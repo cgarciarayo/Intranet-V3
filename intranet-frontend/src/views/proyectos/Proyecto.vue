@@ -64,13 +64,12 @@
           </v-tabs>
         </template>
 
-        <v-tabs-items v-model="tabs">
+        <v-tabs-items v-model="tabs" class="mt-5">
          <v-form ref="form" >
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item >
             <v-card flat class="rounded-xl" color="background3" >
-              <v-card-text>
-                <v-container class="pb-0">
+              <div class="mx-7 mt-5 mb-3">
                   <v-row>
                     <!--nombre-->
                     <v-col
@@ -404,32 +403,28 @@
                         ></v-textarea>
                       </v-col>
                     </v-row>
-                    <v-col v-if="sonProject.length !== 0">
-                      <v-row align="center" justify="center">
+              </div>
+              <div v-if="sonProject.length !== 0">
+
                         <!-- Tabla informativa de proyectos hijos -->
-                        <v-card-title>
-                          <h3>Proyectos hijos</h3>
-                        </v-card-title>
+                      <v-row class="mx-3 my-3">
+                          <h3 class="ml-4">{{ $t('lSonProjects') }}</h3>
                       </v-row>
-                      <v-row>
-                        <v-container>
+
+                      <v-row class="my-3 mx-3">
                           <componente-tabla :headers="headersSons"
                                             :elements="sonProject"
                             >
                           </componente-tabla>
-                        </v-container>
-                    </v-row>
-                  </v-col>
-                </v-container>
-              </v-card-text>
+                      </v-row>
+              </div>
+
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
           <v-tab-item>
             <v-card flat class="rounded-xl" color="background3">
-              <v-card-text>
-                <v-container>
-                  <v-row>
+                  <v-row class="mx-3 my-3">
                     <!--Responsable Comercial-->
                     <v-col
                         cols="12"
@@ -469,17 +464,19 @@
                     </v-row>
 
                     <!--Validadores-->
-                    <v-row class="mb-8">
-                      <h2>{{ $t("tValidators") }}</h2>
-                      <v-spacer></v-spacer>
-                      <v-btn
-                        right
-                        color="primary"
-                        @click="validatorDialog = true"
-                      >
-                        {{ $t("bAddValidators") }}
-                      </v-btn>
-                    </v-row>
+
+                      <v-row class="mx-3 my-3 d-flex justify-space-between">
+                        <h3 class="ml-3">{{ $t("tValidators") }}</h3>
+                        <v-btn
+                            right
+                            color="primary"
+                            @click="validatorDialog = true"
+                            class="mr-3"
+                        >
+                          {{ $t("bAddValidators") }}
+                        </v-btn>
+                      </v-row>
+
                     <!--Tabla Validadores-->
                       <v-dialog
                         content-class="rounded-xl"
@@ -532,31 +529,28 @@
                           </v-card-actions>
                         </v-card>
                       </v-dialog>
-                      <componente-tabla
-                        :headers="validatorsHeaders"
-                        :elements="proyectoDTO.validadores"
-                        :no-data-text="$t('tNoValidatorsAssigned')"
-                        :call-delete="deleteValidator"
-                        :flag-validadores-y-equipo="true">
-                      </componente-tabla>
-                  </v-container>
-                </v-card-text>
+                      <v-row class="my-3">
+                        <v-col cols="12">
+                          <componente-tabla
+                              :headers="validatorsHeaders"
+                              :elements="proyectoDTO.validadores"
+                              :no-data-text="$t('tNoValidatorsAssigned')"
+                              :call-delete="deleteValidator"
+                              :flag-validadores-y-equipo="true">
+                          </componente-tabla>
+                        </v-col>
+                      </v-row>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
-                <v-card-text>
-                  <v-container>
-                    <v-row class="ml-2 mr-0">
-                      <h2>{{ $t("tWorkTeam") }}</h2>
-                      <v-spacer></v-spacer>
-                      <v-btn right color="primary" @click="workTeamDialog = true"
+                    <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
+                      <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
+                      <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
                         >{{ $t("bAddWorkTeam") }}
                       </v-btn>
                     </v-row>
-                    <v-row>
-                      <v-col cols="12" md="12">
                         <v-dialog
                           content-class="rounded-xl"
                           v-model="workTeamDialog"
@@ -681,14 +675,19 @@
                             </v-container>
                           </v-card>
                         </v-dialog>
-                        <componente-tabla
-                        :headers="workTeamHeaders"
-                        :elements="proyectoDTO.empleadosEquipo"
-                        :call-edit="editEmployeeWorkTeam"
-                        :call-delete="deleteWorkTeam"
-                        :flag-validadores-y-equipo="true"
-                        >
-                        </componente-tabla>
+                        <v-row class="my-3">
+                          <v-col cols="12">
+                            <componente-tabla
+                                :headers="workTeamHeaders"
+                                :elements="proyectoDTO.empleadosEquipo"
+                                :call-edit="editEmployeeWorkTeam"
+                                :call-delete="deleteWorkTeam"
+                                :flag-validadores-y-equipo="true"
+                            >
+                            </componente-tabla>
+                          </v-col>
+                        </v-row>
+
                         <v-dialog
                           content-class="rounded-xl"
                           v-model="dialogEditEmployeeWorkTeam"
@@ -770,7 +769,14 @@
                                         ></v-date-picker>
                                       </v-menu>
                                     </v-col>
-                                  </v-row>
+                                  </v-row><componente-tabla
+                                    :headers="workTeamHeaders"
+                                    :elements="proyectoDTO.empleadosEquipo"
+                                    :call-edit="editEmployeeWorkTeam"
+                                    :call-delete="deleteWorkTeam"
+                                    :flag-validadores-y-equipo="true"
+                                >
+                                </componente-tabla>
                                 </v-form>
                               </v-card-text>
                               <v-card-actions class="pa-4">
@@ -787,10 +793,7 @@
                             </v-container>
                           </v-card>
                         </v-dialog>
-                      </v-col>
-                    </v-row>
-                  </v-container>
-                </v-card-text>
+
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
@@ -805,17 +808,13 @@
             <!--          Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
-                <v-card-text>
-                  <v-container>
-                    <v-row class="ml-0 mr-0">
-                      <h2>{{ $t("tOffers") }}</h2>
-                      <v-spacer></v-spacer>
-                      <v-btn right color="primary" @click="altaOferta"
+                    <v-row class="mx-3 my-3 d-flex justify-space-between">
+                      <h3 class="ml-3">{{ $t("tOffers") }}</h3>
+                      <v-btn class="mr-3" right color="primary" @click="altaOferta"
                         >{{ $t("bAddOffert") }}
                       </v-btn>
                     </v-row>
-                    <v-row>
-                      <v-col cols="12" md="12">
+
                         <v-dialog
                           v-model="offerDialog"
                           persistent
@@ -939,7 +938,9 @@
                             </v-card>
                           </v-form>
                         </v-dialog>
-                        <componente-tabla
+                      <v-row class="my-3">
+                        <v-col cols="12">
+                          <componente-tabla
                               :headers="offersHeader"
                               :elements="offers"
                               :page.sync="page"
@@ -948,17 +949,15 @@
                               :call-edit="editOffer"
                               :call-delete="confirmDeleteOffer"
                               :flag-ofertas="true"
-                            >
-                        </componente-tabla>
-                      </v-col>
-                    </v-row>
-                    <v-spacer></v-spacer>
-                    <v-divider class="my-8"></v-divider>
-                    <v-row class="ml-0 mr-0">
-                      <h2>{{ $t("tOrders") }}</h2>
-                      <v-spacer></v-spacer>
-                      <v-spacer></v-spacer>
+                          >
+                          </componente-tabla>
+                        </v-col>
+                      </v-row>
+
+                    <v-row class="mx-3 my-3 mt-5 d-flex justify-space-between">
+                      <h3 class="ml-3">{{ $t("tOrders") }}</h3>
                       <v-btn
+                          class="mr-3"
                         right
                         color="primary"
                         @click="altaPedido"
@@ -966,8 +965,6 @@
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
-                    <v-row>
-                      <v-col cols="12" md="12">
                             <v-dialog
                               v-model="ordersDialog"
                               persistent
@@ -1019,27 +1016,26 @@
                                 </v-card>
                               </v-form>
                             </v-dialog>
-                            <componente-tabla
-                              :headers="ordersHeaders"
-                              :elements="orders"
-                              :page.sync="page"
-                              @page-count="pageCount = $event"
-                              :items-per-page="itemsPerPage"
-                              :call-edit="editOrder"
-                              :call-delete="confirmDeleteOrder"
-                              :flag-pedidos="true"
-                            >
-                            </componente-tabla>
-                      </v-col>
-                    </v-row>
-                  </v-container>
-                </v-card-text>
+                <v-row class="mx-3 my-3">
+                  <v-col>
+                    <componente-tabla
+                        :headers="ordersHeaders"
+                        :elements="orders"
+                        :page.sync="page"
+                        @page-count="pageCount = $event"
+                        :items-per-page="itemsPerPage"
+                        :call-edit="editOrder"
+                        :call-delete="confirmDeleteOrder"
+                        :flag-pedidos="true"
+                    >
+                    </componente-tabla>
+                  </v-col>
+                </v-row>
               </v-card>
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-        <v-card-actions class="mt-5 ml-2">
-         <v-row class="d-flex flex-row">
+         <v-row class="d-flex flex-row mx-3 my-3">
           <v-btn
             right
             class="mr-3" 
@@ -1058,7 +1054,6 @@
             {{ $t("bCancel") }}
           </v-btn>
          </v-row>
-        </v-card-actions>
       </v-card>
     </template>
   </div>
@@ -1938,9 +1933,9 @@ export default {
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
+              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
               this.$router.go(-1)
               this.dialogLoadSpinner = false;
-              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
             }).catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -1950,6 +1945,7 @@ export default {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
               this.$router.go(-1)
+              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
               this.dialogLoadSpinner = false;
               this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
@@ -1963,7 +1959,6 @@ export default {
       this.$router.go(-1)
       this.clearValidations()
     },
-
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
