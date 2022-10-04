@@ -136,6 +136,10 @@ public enum ErroresEnum {
     OFFER_VALUE_IS_NULL("1370","El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
     FATHER_PROJECT_NULL("1371", "El proyecto padre no puede ser el mismo proyecto hijo."),
 
+    USER_HAVE_NOT_PERMISSION("1372", "No tienes permiso para realizar esta acción. Solicita esta acción a Administración."),
+
+    RESPECT_FLOW_STATE_DIAGRAM("1373", "Acción no permitida dentro del ciclo de vida del proyecto. Consulte con administración."),
+
 //    SendingMailError("1305","Se ha producido un error al enviar un correo"),
 //    RentValidationNoAdminRcRt("1306","La Rentabilidad solo puede ser editada por El RT o RC del proyecto y Administracion"),
 //    RentValidationExecutionTable("1307","Los datos de ejecucion de rentabilidad solo pueden ser editados para el mes en curso o meses posteriores pero nunca anteriores al actual"),
@@ -266,6 +270,7 @@ public enum ErroresEnum {
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
     ID_CIA_EMPLOYEE_NULL("1725","Id Cia employee null"),
     INVALID_ID_EMPLOYEE("1726","invalid idCia employee"),
+    EMPLOYEE_IS_RESPONSIBLE("1727","Employee asigned as a Responsabile"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),

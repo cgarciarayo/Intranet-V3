@@ -1,16 +1,35 @@
 
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
                           :add-function="addItem"
                           :flag-search="true">
     </componente-cabecera>
-    <formulario-alarmas @openCloseDialog="openCloseDialog" :dialog="dialog" :edited-index="editedIndex"
-                        :plantilla-event="plantillaEvent" :plantilla-periodic="plantillaPeriodic" :edited-alarm="alarmSend"
-                        :dialog-event-edit="dialogEventEdit" :dialog-periodic-edit="dialogPeriodicEdit"></formulario-alarmas>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <formulario-alarmas ref="formularioAlarmas"
+                        @openCloseDialog="openCloseDialog"
+                        :dialog="dialog" 
+                        :plantilla-event="plantillaEvent" 
+                        :plantilla-periodic="plantillaPeriodic">
+    </formulario-alarmas>
+
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"
                       :viewAlarm="true"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
@@ -22,11 +41,7 @@ import "quill/dist/quill.snow.css";
 import "quill/dist/quill.bubble.css";
 import { alarmaService } from "@/services/mantenimiento/alarma.service.js";
 import formularioAlarmas from "@/components/Formularios/FormularioAlarmas";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion,
-} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 
@@ -34,11 +49,23 @@ export default {
   components:{
     formularioAlarmas,
     componenteTabla,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos
   },
   data() {
 
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filterActive: true,
       dialog: false,
       dialogEventEdit: false,
@@ -73,18 +100,28 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100},
-        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "15%", align: 'left'},
-        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "15%", align: "left"},
-        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "20%"},
-        {text: this.$t("lState"), value: "estado", align: 'left', width: "25%", sortable: false,},
-        { value: "actions", align: 'left', sortable: false, filterable: false},
+        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "15%", align: 'left',class: "headerTableColor"},
+        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "15%", align: "left",class: "headerTableColor"},
+        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "20%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "estado", align: 'left', width: "25%", sortable: false,class: "headerTableColor"},
+        { value: "actions", align: 'left', sortable: false, filterable: false,class: "headerTableColor"},
       ],
-      alarmSend:{}
+      // alarmSend:{}
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     filterSearchFunction(search) {
       this.search = search
     },
@@ -93,8 +130,10 @@ export default {
     },
     openCloseDialog(){
       if(this.dialog === true){
-        this.alarmSend= {}
-      }
+        // this.alarmSend = {}
+        this.$refs.formularioAlarmas.editedAlarm = {}
+        this.$refs.formularioAlarmas.editedIndex = -1
+        }
       this.dialog =!this.dialog
       this.getAlarms(this.filterActive)
     },
@@ -105,62 +144,66 @@ export default {
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
-      let fechaAuxiliar = new Date(Date.parse(item.fechaInicio))
-      this.editedAlarm.fechaInicio = fechaAuxiliar.getDate() + "-" + (fechaAuxiliar.getMonth() + 1) + "-" + fechaAuxiliar.getFullYear()
-      this.editedAlarm.tiempoInicio = fechaAuxiliar.getHours() + ":" + fechaAuxiliar.getMinutes()
+
       if (this.editedAlarm.tipoAlarma) {
         this.plantillaPeriodicEdit = item.plantilla
-        this.dialogPeriodicEdit = true}
+        this.dialogPeriodicEdit = true
+        }
       else {
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
-      this.alarmSend=this.editedAlarm
-      this.openCloseDialog();
+      this.$refs.formularioAlarmas.editedAlarm = this.editedAlarm
+      this.$refs.formularioAlarmas.editedIndex = this.editedIndex
+      this.$refs.formularioAlarmas.fechaInicio = this.editedAlarm.fechaInicio
+      this.$refs.formularioAlarmas.tiempoInicio = this.editedAlarm.tiempoInicio
+      this.openCloseDialog()
     },
     /**
      * Elimina un registro de la tabla y muestra un mensaje de error o de confirmacion de la eliminacion
      * @param item item que se pretende eliminar
      */
     deleteItem(item) {
-      this.editedIndex = this.elements.indexOf(item);
-      this.editedAlarm = Object.assign({}, item);
-      mostrarSolicitudConfirmarOperacion(
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedAlarm = Object.assign({}, item)
+
+      this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
         this.$t("lDeactivateItem"),
-        this.$t("bCancel"),
-        this.$t("bDeactivate")
-      ).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm();
-        } else if (result.isDismissed) {
-          this.closeDelete();
-        }
-      });
+        true,
+          true
+      )
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+          });
     },
 
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */
     closeDelete() {
-      this.editedAlarm = {};
-      this.editedIndex = -1;
-      this.clearValidations();
+      this.editedAlarm = {}
+      this.editedIndex = -1
+      this.clearValidations()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm() {
-      //console.log(this.editedAlarm)
-      this.deleteAlarm();
-      this.closeDelete();
+      this.deleteAlarm()
+      this.closeDelete()
     },
     /**
      * Metodo que cerrara todos
      */
     closeDialogs() {
-      this.dialog = false;
+      this.dialog = false
       this.dialogPeriodicEdit = false;
       this.dialogEventEdit = false;
     },
@@ -172,14 +215,14 @@ export default {
       alarmaService
         .retrieveAlarmas(filterActive)
         .then((response) => {
-          this.elements = response.data;
+          this.elements = response.data
+          this.shortenDateStringAndHours()
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
           );
         });
     },
@@ -191,19 +234,22 @@ export default {
       alarmaService
         .deleteAlarma(this.editedAlarm.idAlarma)
         .then(() => {
-          this.getAlarms(this.filterActive);
-          gestionarAvisos(
+          this.getAlarms(this.filterActive)
+          this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
-            this.$t("lDeactivateAlert")
+            this.$t("lDeactivateAlert"),
+              false,
+              false
           );
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"],
+            false,
+            false)
           );
         });
     },
@@ -211,14 +257,28 @@ export default {
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
      */
     toggleFilterCheckbox() {
-      this.getAlarms(this.filterActive);
+      this.getAlarms(this.filterActive)
     },
+    shortenDateStringAndHours(){
+      for(let element of this.elements){
+        let horasAux = ''
+        let minutosAux = ''
+
+        horasAux = Number.parseInt(element.fechaInicio.slice(11,13))
+        minutosAux = Number.parseInt(element.fechaInicio.slice(14,16))
+        element.tiempoInicio = (horasAux < 10 ? "0" + (horasAux+1) : (horasAux+1)) + ":" + (minutosAux < 10 ? "0" + minutosAux : minutosAux)
+        element.fechaInicio = element.fechaInicio ? element.fechaInicio.split('T')[0] : null
+      }
+    },
+    saveAlarmEmit(){
+      this.getAlarms(this.filterActive)
+    }
   },
   computed: {
     itemDialogTitle() {
       return this.editedAlarm.tipoAlarma
         ? this.$t("tEditPeriodicAlarm")
-        : this.$t("tEditEventAlarm");
+        : this.$t("tEditEventAlarm")
     },
     pageTitle() {
       return this.$route.meta.title;
@@ -227,14 +287,14 @@ export default {
       return this.elements.filter((element) => {
           let toSearch = element.nombre
 
-          return !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
     }
   },
   mounted() {
-    this.getAlarms(this.filterActive);
+    this.getAlarms(this.filterActive)
   },
 };
 </script>

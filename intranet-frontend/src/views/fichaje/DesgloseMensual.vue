@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <load-spinner 
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
@@ -39,14 +52,13 @@
 </template>
 
 <script>
-//import empleadoSelector from "@/components/EmpleadoSelector";
 import validations from "@/mixins/validations";
 import {consultasHorasTotales} from "@/services/fichaje/consultasHorasTotales.service";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "../../components/ComponenteCabecera.vue";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "DesgloseMensual",
@@ -55,10 +67,22 @@ export default {
     //empleadoSelector,
     componenteTabla,
     ComponenteCabecera,
-    LoadSpinner
+    LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
@@ -89,6 +113,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
@@ -114,7 +148,7 @@ export default {
               this.dialogLoadSpinner = false
             })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
               console.log(error)
               this.dialogLoadSpinner = false
         })
@@ -127,15 +161,12 @@ export default {
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
 
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel'),this.$t('bExport'))
-            .then((result) => {
-
-          if (result.isConfirmed)  this.exportHorasTotales()
-          
-        })
-        
-        
+        this.gestionAvisos('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
+        true, true)
+            this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed)  this.exportHorasTotales()
+               })
       }else{
         this.exportHorasTotales()
       }
@@ -160,16 +191,14 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', `DesgloseMensual ${this.fechaInicio} ${this.fechaFin}.xlsx`);
+              link.setAttribute('download', `DesgloseMensual.${this.fechaInicio}_${this.fechaFin}.xlsx`);
               document.body.appendChild(link);
               link.click();
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
               this.dialogLoadSpinner = false
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-              console.log(error)
-              
+              this.gestionAvisos( 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       }
     },

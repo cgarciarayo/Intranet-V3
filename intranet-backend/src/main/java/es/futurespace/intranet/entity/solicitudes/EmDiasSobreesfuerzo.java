@@ -59,20 +59,20 @@ public class EmDiasSobreesfuerzo implements Serializable {
 
     public EmDiasSobreesfuerzo() {}
 
-    public EmDiasSobreesfuerzo(Integer idSolicitudSE, Integer idCiaEmpleado, EmEmpleados empleado, Integer idCiaSolicitor, EmEmpleados emSolicitor, Integer numeroDias, String justificacion, Integer idEstado, CtEstadosSolicitud estadoSolicitud, Timestamp fechaAlta, Timestamp fechaModi, Integer idCiaUsuarioModi, EmEmpleados usuarioModi) {
+    public EmDiasSobreesfuerzo(Integer idSolicitudSE, Integer idCiaEmpleado, Integer idCiaSolicitor,
+                               Integer numeroDias, String justificacion, Integer idEstado,
+                               Timestamp fechaAlta, Timestamp fechaModi,
+                               Integer idCiaUsuarioModi) {
+
         this.idSolicitudSE = idSolicitudSE;
         this.idCiaEmpleado = idCiaEmpleado;
-        this.empleado = empleado;
         this.idCiaSolicitor = idCiaSolicitor;
-        this.emSolicitor = emSolicitor;
         this.numeroDias = numeroDias;
         this.justificacion = justificacion;
         this.idEstado = idEstado;
-        this.estadoSolicitud = estadoSolicitud;
         this.fechaAlta = fechaAlta;
         this.fechaModi = fechaModi;
         this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.usuarioModi = usuarioModi;
     }
 
     public Integer getIdSolicitudSE() {
@@ -91,28 +91,12 @@ public class EmDiasSobreesfuerzo implements Serializable {
         this.idCiaEmpleado = idCiaEmpleado;
     }
 
-    public EmEmpleados getEmpleado() {
-        return empleado;
-    }
-
-    public void setEmpleado(EmEmpleados empleado) {
-        this.empleado = empleado;
-    }
-
     public Integer getIdCiaSolicitor() {
         return idCiaSolicitor;
     }
 
     public void setIdCiaSolicitor(Integer idCiaSolicitor) {
         this.idCiaSolicitor = idCiaSolicitor;
-    }
-
-    public EmEmpleados getEmSolicitor() {
-        return emSolicitor;
-    }
-
-    public void setEmSolicitor(EmEmpleados emSolicitor) {
-        this.emSolicitor = emSolicitor;
     }
 
     public Integer getNumeroDias() {
@@ -170,26 +154,27 @@ public class EmDiasSobreesfuerzo implements Serializable {
     public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
-
-    public EmEmpleados getUsuarioModi() {
-        return usuarioModi;
-    }
-
-    public void setUsuarioModi(EmEmpleados usuarioModi) {
-        this.usuarioModi = usuarioModi;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmDiasSobreesfuerzo that = (EmDiasSobreesfuerzo) o;
-        return Objects.equals(idSolicitudSE, that.idSolicitudSE) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(empleado, that.empleado) && Objects.equals(idCiaSolicitor, that.idCiaSolicitor) && Objects.equals(emSolicitor, that.emSolicitor) && Objects.equals(numeroDias, that.numeroDias) && Objects.equals(justificacion, that.justificacion) && Objects.equals(idEstado, that.idEstado) && Objects.equals(estadoSolicitud, that.estadoSolicitud) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) && Objects.equals(usuarioModi, that.usuarioModi);
+        return Objects.equals(idSolicitudSE, that.idSolicitudSE)
+                && Objects.equals(idCiaEmpleado, that.idCiaEmpleado)
+                && Objects.equals(idCiaSolicitor, that.idCiaSolicitor)
+                && Objects.equals(numeroDias, that.numeroDias)
+                && Objects.equals(justificacion, that.justificacion)
+                && Objects.equals(idEstado, that.idEstado)
+                && Objects.equals(estadoSolicitud, that.estadoSolicitud)
+                && Objects.equals(fechaAlta, that.fechaAlta)
+                && Objects.equals(fechaModi, that.fechaModi)
+                && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idSolicitudSE, idCiaEmpleado, empleado, idCiaSolicitor, emSolicitor, numeroDias, justificacion, idEstado, estadoSolicitud, fechaAlta, fechaModi, idCiaUsuarioModi, usuarioModi);
+        return Objects.hash(idSolicitudSE, idCiaEmpleado, idCiaSolicitor, numeroDias, justificacion, idEstado,
+                fechaAlta, fechaModi, idCiaUsuarioModi);
     }
 
     @Override
@@ -197,17 +182,29 @@ public class EmDiasSobreesfuerzo implements Serializable {
         return "EmDiasSobreesfuerzo{" +
                 "idSolicitudSE=" + idSolicitudSE +
                 ", idCiaEmpleado=" + idCiaEmpleado +
-                ", empleado=" + empleado +
                 ", idCiaSolicitor=" + idCiaSolicitor +
-                ", emSolicitor=" + emSolicitor +
                 ", numeroDias=" + numeroDias +
                 ", justificacion='" + justificacion + '\'' +
                 ", idEstado=" + idEstado +
-                ", estadoSolicitud=" + estadoSolicitud +
                 ", fechaAlta=" + fechaAlta +
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", usuarioModi=" + usuarioModi +
                 '}';
+    }
+
+    public void setEmSolicitor(EmEmpleados emSolitor) {
+        this.emSolicitor = emSolitor;
+    }
+
+    public void setEmpleado(EmEmpleados empleado) {
+        this.empleado = empleado;
+    }
+
+    public EmEmpleados getEmpleado() {
+        return empleado;
+    }
+
+    public EmEmpleados getEmSolicitor() {
+        return emSolicitor;
     }
 }

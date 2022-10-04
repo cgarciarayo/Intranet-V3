@@ -31,27 +31,6 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <!-- Consultas-->
-      <v-list-item-group>
-        <v-list-group style="color:white" sub-group no-action>
-          <template v-slot:activator>
-            <v-list-item-title style="color:white">{{
-              $t("menu.personalSpace.consults.title")
-            }}</v-list-item-title>
-          </template>
-          <v-list-item link :to="{ name: 'consultaEmpleado' }">
-            <v-list-item-title style="color:white">{{
-              $t("menu.personalSpace.consults.IAs")
-            }}</v-list-item-title>
-          </v-list-item>
-        </v-list-group>
-      </v-list-item-group>
-      <!-- Solicitud de vacaciones-->
-      <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.holidays")
-        }}</v-list-item-title>
-      </v-list-item>
       <!--Cambio de cuenta bancaria-->
       <v-list-item link :to="{ name: 'modificacionCuentaBancaria' }">
         <v-list-item-title style="color:white">{{
@@ -64,8 +43,29 @@
           $t("menu.personalSpace.changeAddress")
         }}</v-list-item-title>
       </v-list-item>
-    </v-list-group>
+    <!-- Solicitud de vacaciones-->
+    <v-list-item link :to="{ name: 'solicitudVacacionesEmpleado' }">
+      <v-list-item-title style="color:white">{{
+          $t("menu.personalSpace.holidays")
+        }}</v-list-item-title>
+    </v-list-item>
 
+    <!-- Consultas-->
+    <v-list-item-group>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+              $t("menu.personalSpace.consults.title")
+            }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'consultaEmpleado' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.personalSpace.consults.IAs")
+            }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
+    </v-list-item-group>
+    </v-list-group>
     <!-- Menu Herramientas -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
@@ -76,14 +76,19 @@
           {{$t("menu.tools.title")}}
         </v-list-item-title>
       </template>
+      <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">
+        <v-list-item-title style="color:white">{{
+          $t("menu.tools.gitLab")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item @click="goTo('https://jenkins.futurespace.es', '_blank')">
         <v-list-item-title style="color:white">{{
           $t("menu.tools.jenkins")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item @click="goTo('https://wekan.futurespace.es/', '_blank')">
+      <v-list-item @click="goTo('https://reporte.futurespace.es', '_blank')">
         <v-list-item-title style="color:white">{{
-          $t("menu.tools.wekan")
+          $t("menu.tools.mantis")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item @click="goTo('https://nexus.futurespace.es', '_blank')">
@@ -95,20 +100,15 @@
         <v-list-item-title style="color:white">{{
           $t("menu.tools.sonarQube")
         }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item @click="goTo('https://gitlab.futurespace.es', '_blank')">
+      </v-list-item>          
+      <v-list-item @click="goTo('https://wekan.futurespace.es/', '_blank')">
         <v-list-item-title style="color:white">{{
-          $t("menu.tools.gitLab")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item @click="goTo('https://reporte.futurespace.es', '_blank')">
-        <v-list-item-title style="color:white">{{
-          $t("menu.tools.mantis")
+          $t("menu.tools.wekan")
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
 
-    <!-- Mantenme informado -->
+    <!-- Mantenme informado
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
         <v-list-item-icon class="mx-0"
@@ -119,34 +119,8 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.news.title")
         }}</v-list-item-title>
-      </template>
-      <!--Medidas de conciliacion -->
-      <!-- Medidas de conciliacion Madrid -->
-      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Medidas de conciliacion Cuenca -->
-      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.conciliationMeasure.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Calendario Madrid -->
-      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <!-- Calendario Cuenca -->
-      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
-        <v-list-item-title style="color:white">{{
-          $t("menu.news.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-    </v-list-group>
-
+      </template> -->
+     
     <!-- Recursos humanos -->
     <v-list-group style="color:white" no-action>
       <template v-slot:activator>
@@ -159,30 +133,7 @@
           $t("menu.rrhh.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item
-        :href="corporateBenefits"
-        target="_blank"
-      >
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.corporateBenefits")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item
-        :href="traeteAUnAmigo"
-        target="_blank"
-      >
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.comeWithFriend")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item
-        :href="rrhhBlog"
-        target="_blank"
-      >
-        <v-list-item-title style="color:white">{{
-          $t("menu.rrhh.blog")
-        }}</v-list-item-title>
-      </v-list-item>
+      <!-- Asesoria Madrid -->
       <v-list-item
         :href="asesoria"
         target="_blank"
@@ -191,6 +142,58 @@
           $t("menu.rrhh.advisory")
         }}</v-list-item-title>
       </v-list-item>
+      <!-- Blog -->
+      <v-list-item
+        :href="rrhhBlog"
+        target="_blank"
+      >
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.blog")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Madrid -->
+      <v-list-item v-if="madrid" :href="calendarioMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Calendario Cuenca -->
+      <v-list-item v-if="cuenca" :href="calendarioCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Corporate Benefits-->
+      <v-list-item
+        :href="corporateBenefits"
+        target="_blank"
+      >
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.corporateBenefits")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!--Medidas de conciliacion -->
+      <!-- Medidas de conciliacion Madrid -->
+      <v-list-item v-if="madrid" :href="medidasConciliacionMadrid" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Medidas de conciliacion Cuenca -->
+      <v-list-item v-if="cuenca" :href="medidasConciliacionCuenca" target="_blank">
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.conciliationMeasure.title")
+        }}</v-list-item-title>
+      </v-list-item>
+      <!-- Trae a un amigo -->
+      <v-list-item
+        :href="traeteAUnAmigo"
+        target="_blank"
+      >
+        <v-list-item-title style="color:white">{{
+          $t("menu.rrhh.comeWithFriend")
+        }}</v-list-item-title>
+      </v-list-item>    
     </v-list-group>
 
     <!-- Sistemas -->
@@ -306,15 +309,15 @@
               $t("menu.dividers.communication.manualIdentidad")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item :href="plantillasPresentaciones" target="_blank">
-          <v-list-item-title style="color:white">{{
-            $t("menu.dividers.communication.templates")
-          }}</v-list-item-title>
-        </v-list-item>
         <v-list-item :href="otrosRecursos" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.communication.otrosRecursos")
             }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item :href="plantillasPresentaciones" target="_blank">
+          <v-list-item-title style="color:white">{{
+            $t("menu.dividers.communication.templates")
+          }}</v-list-item-title>
         </v-list-item>
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.communication.icons") }}</v-list-item-title>
@@ -353,6 +356,11 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
         </v-list-item> -->
+        <v-list-item :disabled="true" :href="cursosOnline" target="_blank">
+          <v-list-item-title style="color:white">{{
+              $t("menu.dividers.training.courses")
+            }}</v-list-item-title>
+        </v-list-item>
         <v-list-item v-if="madrid" :href="solicitudFormacionMadrid" target="_blank">
           <v-list-item-title style="color:white">{{
             $t("menu.dividers.training.request")
@@ -361,11 +369,6 @@
         <v-list-item v-if="cuenca" :href="solicitudFormacionCuenca" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.training.request")
-            }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item :disabled="true" :href="cursosOnline" target="_blank">
-          <v-list-item-title style="color:white">{{
-              $t("menu.dividers.training.courses")
             }}</v-list-item-title>
         </v-list-item>
         <!-- <v-list-item link>
@@ -410,14 +413,9 @@
           $t("menu.others.projectLeader.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'proyectos' }">
+      <v-list-item link to="/intranet/gestionProyectos/ResponsableTécnico/proyectos">
         <v-list-item-title style="color:white">{{
           $t("menu.others.projectLeader.projects")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'validacionIAs' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.projectLeader.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
@@ -425,30 +423,37 @@
           $t("menu.others.projectLeader.holidaysValidator")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/ResponsableTécnico">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.projectLeader.IaValidation")
+        }}</v-list-item-title>
+      </v-list-item>      
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.title")
           }}</v-list-item-title>
         </template>
+        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+          <v-list-item-title style="color:white">{{
+            $t(
+              "menu.others.projectLeader.consults.monthlyIncomeDistribution"
+            )
+          }}</v-list-item-title>
+        </v-list-item> 
         <v-list-item link :to="{ name: 'consultaPL' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.IAs")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultaVacacionesRT' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.projectLeader.consults.holidays")
-          }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>               
         <v-list-item link :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+        </v-list-item>        
+        <v-list-item link :to="{ name: 'consultaVacacionesRT' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.projectLeader.consults.qualityProject")
+            $t("menu.others.projectLeader.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -469,10 +474,15 @@
         <v-list-item-title style="color:white">{{
           $t("menu.others.validatorsSpace.IAs")
         }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item>      
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.validatorsSpace.holidays")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/Validador">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.validatorsSpace.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
     </v-list-group>
@@ -488,24 +498,33 @@
           $t("menu.others.comercialResponsable.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item
-        link
-        :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }"
-      >
+      <v-list-item link to="/intranet/gestionProyectos/ResponsableComercial/proyectos">
         <v-list-item-title style="color:white">{{
-          $t("menu.others.comercialResponsable.consults.costEffectiveness")
+          $t("menu.others.comercialResponsable.projects")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'consultaRC' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.personalSpace.consults.comercialResponsable")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
           <v-list-item-title style="color:white">{{
-            $t("menu.others.comercialResponsable.consults.qualityProject")
+            $t("menu.others.comercialResponsable.consults.title")
+          }}</v-list-item-title>
+        </template>        
+        <v-list-item link :to="{ name: 'consultaRC' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.personalSpace.consults.comercialResponsable")
           }}</v-list-item-title>
         </v-list-item>
+        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+            <v-list-item-title style="color:white">{{
+              $t( "menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.comercialResponsable.consults.costEffectiveness")
+          }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
     </v-list-group>
     <!-- Managers -->
     <v-list-group style="color:white" no-action v-if="isManager">
@@ -519,47 +538,47 @@
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.managers.validation")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-group style="color:white" sub-group no-action>
-        <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.title")
-          }}</v-list-item-title>
-        </template>
-        <v-list-item link :to="{ name: 'consultaManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.IAs")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultasVacacionesManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.managers.consults.holidays")
-          }}</v-list-item-title>
-        </v-list-item>
-      </v-list-group>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.title")
             }}</v-list-item-title>
-        </template>
+        </template>        
+        <v-list-item link :to="{ name: 'consultaSobreesfuerzoManager' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.consultoverexertion")
+            }}</v-list-item-title>
+        </v-list-item>
         <v-list-item link :to="{ name: 'solicitudSobreesfurzo' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+      </v-list-group>
+      <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.managers.validation")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link to="/intranet/ia/validacion/Manager">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.projectLeader.IaValidation")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
           <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.validateOverexertion")
+              $t("menu.others.managers.consults.title")
+            }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'consultaManager' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.consults.IAs")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaSobreesfuerzo' }">
+        <v-list-item link :to="{ name: 'consultasVacacionesManager' }">
           <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.consultoverexertion")
+              $t("menu.others.managers.consults.holidays")
             }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -576,30 +595,37 @@
           $t("menu.others.directors.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item link to="/intranet/gestionProyectos/Director/proyectos">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.directors.projects")
+        }}</v-list-item-title>
+      </v-list-item>      
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.title")
           }}</v-list-item-title>
         </template>
+        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+          <v-list-item-title style="color:white">{{
+            $t(
+              "menu.others.directors.consults.monthlyIncomeDistribution"
+            )
+          }}</v-list-item-title>
+        </v-list-item>
         <v-list-item link :to="{ name: 'consultaDirector' }">
           <v-list-item-title style="color:white">{{
             $t("menu.personalSpace.consults.director")
           }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultaVacacionesDirector' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.directors.consults.holidays")
-          }}</v-list-item-title>
-        </v-list-item>
+        </v-list-item>        
         <v-list-item link :to="{ name: 'consultasProyectosDirectorRentabilidad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.costEffectiveness")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+        <v-list-item link :to="{ name: 'consultaVacacionesDirector' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.directors.consults.qualityProject")
+            $t("menu.others.directors.consults.holidays")
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
@@ -615,7 +641,44 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.administrationRrhh.title")
         }}</v-list-item-title>
-      </template>
+      </template>  
+      <v-list-item link :to="{ name: 'calendario' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.administrationRrhh.calendar.title")
+        }}</v-list-item-title>
+      </v-list-item>    
+      <v-list-item link :to="{ name: 'empleado' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.administrationRrhh.employees")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.signing.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link :to="{ name: 'desgloseMensual' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.signing.mensual")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'fichajes' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.signing.signing")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'horasTotales' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.signing.totalHours")
+          }}</v-list-item-title>
+        </v-list-item>        
+        <v-list-item link :to="{ name: 'tarjetas' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.signing.tarjets")
+          }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -633,33 +696,11 @@
           }}</v-list-item-title>
         </v-list-item>
       </v-list-group>
-      <v-list-group style="color:white" sub-group no-action>
-        <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.title")
-          }}</v-list-item-title>
-        </template>
-        <v-list-item link :to="{ name: 'fichajes' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.signing")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'horasTotales' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.totalHours")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'desgloseMensual' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.mensual")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'tarjetas' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.signing.tarjets")
-          }}</v-list-item-title>
-        </v-list-item>
-      </v-list-group>
+      <v-list-item link to="/intranet/gestionProyectos/rrhh/proyectos">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.administrationRrhh.projects")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'solicitudVacacionesAdmin' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.holidays")
@@ -670,63 +711,26 @@
           $t("menu.others.administrationRrhh.validationHollidays")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'calendario' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.calendar.title")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'empleado' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.administrationRrhh.employees")
-        }}</v-list-item-title>
-      </v-list-item>
-
+      <v-list-item link :to="{ name: 'validacionSobreesfurzo' }">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.administrationRrhh.overexertion.validateOverexertion")
+          }}</v-list-item-title>
+      </v-list-item>     
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.title")
           }}</v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaAdmin' }">
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.IAs")
+            $t("menu.others.administrationRrhh.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaEstado' }">
+        <v-list-item link :to="{ name: 'consultaSobreesfuerzoAdmin' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.IAsState")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'informeProductividad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.yieldDocument")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.ValidationStatement")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'empleadosDeManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.employeeManager")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultaVacacionesAdmin' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.holidays")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosAdminRentabilidad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.projects")
-          }}</v-list-item-title>
-        </v-list-item>
-
-        <v-list-item link :to="{ name: 'consultasVacacionesPasadas' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.PastHolidays")
-          }}</v-list-item-title>
+              $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
+            }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaRentabilidad' }">
           <v-list-item-title style="color:white">{{
@@ -735,11 +739,46 @@
             )
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+        <v-list-item link :to="{ name: 'empleadosDeManager' }">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.qualityProject")
+            $t("menu.others.administrationRrhh.consults.employeeManager")
           }}</v-list-item-title>
         </v-list-item>
+        <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.ValidationStatement")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultaEstado' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.IAsState")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultaAdmin' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.IAs")
+          }}</v-list-item-title>
+        </v-list-item>        
+        <v-list-item link :to="{ name: 'informeProductividad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.yieldDocument")
+          }}</v-list-item-title>
+        </v-list-item>         
+        <v-list-item link :to="{ name: 'consultasProyectosAdminRentabilidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.projects")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultaVacacionesAdmin' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.holidays")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasVacacionesPasadas' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.PastHolidays")
+          }}</v-list-item-title>
+        </v-list-item>       
       </v-list-group>
     </v-list-group>
     <!-- Mantenimiento -->
@@ -754,6 +793,19 @@
           $t("menu.others.maintenance.title")
         }}</v-list-item-title>
       </template>
+      <v-list-item link :to="{ name: 'alarmas' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.maintenance.alerts")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link :to="{ name: 'clientes' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.maintenance.clients")
+        }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link :to="{ name: 'compromisos' }">
+        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
+      </v-list-item>
       <v-list-item-group>
         <v-list-group style="color:white" sub-group no-action>
           <template v-slot:activator>
@@ -773,22 +825,9 @@
           </v-list-item>
         </v-list-group>
       </v-list-item-group>
-      <v-list-item link :to="{ name: 'alarmas' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.maintenance.alerts")
-        }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'compromisos' }">
-        <v-list-item-title style="color:white">{{$t("menu.others.maintenance.commitments") }}</v-list-item-title>
-      </v-list-item>
       <v-list-item link :to="{ name: 'contactos' }">
         <v-list-item-title style="color:white">{{$t("menu.others.maintenance.contact") }}</v-list-item-title>
-      </v-list-item>
-      <v-list-item link :to="{ name: 'clientes' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.maintenance.clients")
-        }}</v-list-item-title>
-      </v-list-item>
+      </v-list-item>      
       <v-list-item link :to="{ name: 'estadosOferta' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.offertStatus")
@@ -869,6 +908,7 @@
 </template>
 
 <script>
+import { AUTH_LOGOUT } from '@/store/actions/auth';
 export default {
   props: {
     menu: { type: Array, required: true },
@@ -889,14 +929,14 @@ export default {
       resources: "https://drive.google.com/drive/folders/0B_7EFnQGBZXed0FIM0FVc2F2eG8?resourcekey=0-6ncZgqRoEz_LaB7vcfpp8Q",
       certificateFuture: "",
       securityCertificate: "",
-      calendarioMadrid: "https://drive.google.com/file/d/1WUuD3H9CNmuSk-7RIgTvwn1w20w9Lzn6/view",
+      calendarioMadrid: "https://drive.google.com/file/d/1nz81zSseEDpNt8fV0xv4M8nWZGfMdBs9/view",
       calendarioCuenca: "https://drive.google.com/file/d/1QoVJH7KcVYbcgnQn_0KdXL8QbNoi0A7N/view",
       medidasConciliacionMadrid: "https://drive.google.com/file/d/10B6TUUj1636GULLcudELtrP9IO2My5zI/preview",
       medidasConciliacionCuenca: "https://drive.google.com/file/d/1W5cH7D_LJq8tPTD2-gI7V_t0UMGV0tcv/view",
       traeteAUnAmigo: "https://drive.google.com/file/d/1pyGLO_AddeZJcGRhqKgbdh0N_1przC7q/view",
-      corporateBenefits: "https://futurespace.benefitsatwork.es/",
+      corporateBenefits: "https://comunicaciones.futurespace.es/2021/11/26/en-future-space-disfruta-del-black-friday-los-365-dias-del-ano/",
       rrhhBlog: "https://comunicaciones.futurespace.es/category/rrhh/",
-      asesoria: "https://comunicaciones.futurespace.es/2021/12/29/actualizacion-de-nominas-en-la-oficina-de-madrid/",
+      asesoria: "https://comunicaciones.futurespace.es/2021/10/01/servicio-de-atencion-al-empleado/",
       incidencias: "https://reporte.futurespace.es",
       team: "",
       logotiposFS: "https://drive.google.com/drive/folders/0B5TvuvG5GxiZM0VCTElkYnJwTVk?resourcekey=0-9VyH9SezI4Xhjtzwb9plZg",
@@ -911,6 +951,11 @@ export default {
       normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
       cuenca: false,
+      vistaRT: 'ResponsableTécnico',
+      vistaRC: 'ResponsableComercial',
+      vistaDirector: 'Director',
+      vistaValidador: 'Validador',
+      path: ''
 
     };
   },
@@ -931,6 +976,7 @@ export default {
     logout() {
       this.$vuetify.theme.dark=false
       this.$router.push('/')
+      this.$store.dispatch(AUTH_LOGOUT, true)
     },
     getDocumentation() {
       for (let a of this.communications) {
@@ -943,9 +989,9 @@ export default {
         if (a.idDocumento === 8) {
           this.certificateFuture = a.url;
         }
-        if (a.idDocumento === 14) {
-          this.calendarioMadrid = a.url;
-        }
+        // if (a.idDocumento === 14) {
+        //   this.calendarioMadrid = a.url;
+        // }
         if (a.idDocumento === 2) {
           this.medidasConciliacionMadrid = a.url;
         }

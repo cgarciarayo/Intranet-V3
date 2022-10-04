@@ -1,40 +1,45 @@
 <template>
 <div>
-  <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
+  <v-card elevation="0" class="rounded-xl" tile color="background3">
     <v-row class="d-flex flex-row justify-space-between px-sm-5 mb-2">
       <v-row class="mt-3">
-        <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
+        <v-subheader class="pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</v-subheader>
         <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
       </v-row>
       <v-row class="mr-0 d-flex flex-row justify-end mt-3">
         <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
-        <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
+        <p class="mb-0 mt-3 pr-0 hide_element1300px">{{$t('lGoToPage')}}</p>
         <v-select disabled v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
       </v-row>
     </v-row>
-    <v-data-table :headers="headers"
-                  :items="elements"
-                  :page.sync="page"
-                  :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                  headerTablaDark: isDark, headerTablaLight: !isDark}"
-                  :item-key="itemKey"
-                  v-model="selectedObject"
-                  hide-default-footer
-                  @page-count="pageCount = $event"
-                  :items-per-page="itemsPerPage"
-                  :loading="this.elements.length === 0"
-                  class="elevation-0"
-                  show-select
-                  return-object
-                  :single-select= "selection"
-                  :loading-text="$t('lLoading')"
-                  :search="search"
-                  :no-reults="this.elements.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  :options="options"
-                  style="margin: 5px"
-                  @input="saveObjects"
-                  @toggle-select-all="toggleSelectAllItemsInAssignTable">
+    <v-data-table
+        id="tableSelecableLight"
+        v-if="!isDark"
+        :headers="headers"
+        :items="elements"
+        :page.sync="page"
+        :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+        headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :header-props="{ sortIcon: null }"
+        :item-key="itemKey"
+        v-model="selectedObject"
+        hide-default-footer
+        @page-count="pageCount = $event"
+        :items-per-page="itemsPerPage"
+        :loading="this.elements.length === 0"
+        class="elevation-0"
+        show-select
+        checkbox-color="future"
+        return-object
+        :single-select= "selection"
+        :loading-text="$t('lLoading')"
+        :search="search"
+        :no-reults="this.elements.length===0"
+        :no-data-text="this.$t('tNoDataAvailable')"
+        :options="options"
+        style="margin: 5px"
+        @input="saveObjects"
+        @toggle-select-all="toggleSelectAllItemsInAssignTable">
 
           
           <template v-slot:[`item.fechaInicio`]="{ item }">
@@ -45,14 +50,94 @@
               {{ setSeparatorToDatePickerDays(item.fechaFin) }}
           </template>
 
+          <template v-slot:[`item.idCiaEmpleado`]="{ item }">
+            <span class="text_light font-weight-bold">{{item.idCiaEmpleado}}</span>
+          </template>
+
+          <template v-slot:[`item.idProyecto`]="{ item }">
+            <span class="text_light font-weight-bold">{{item.idProyecto}}</span>
+          </template>
+
+          <template v-slot:[`item.idUnidadEjecucion`]="{ item }">
+            <span class="text_light font-weight-bold">{{item.idUnidadEjecucion}}</span>
+          </template>
+
+          <template v-slot:[`item.idCliente`]="{ item }">
+            <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+          </template>
+
+          <template v-slot:[`item.fullName`]="{ item }">
+            {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+          </template>
+
+
+    </v-data-table>
+    <v-data-table
+        id="tableSelecableDark"
+        v-if="isDark"
+        :headers="headers"
+        :items="elements"
+        :header-props="{ sortIcon: null }"
+        :page.sync="page"
+        :class="{scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+                 headerTablaDark: isDark, headerTablaLight: !isDark}"
+        :item-key="itemKey"
+        v-model="selectedObject"
+        hide-default-footer
+        @page-count="pageCount = $event"
+        :items-per-page="itemsPerPage"
+        :loading="this.elements.length === 0"
+        class="elevation-0"
+        checkbox-color="future"
+        show-select
+        :sort-by="itemKey"
+        return-object
+        :single-select= "selection"
+        :loading-text="$t('lLoading')"
+        :search="search"
+        :no-reults="this.elements.length===0"
+        :no-data-text="this.$t('tNoDataAvailable')"
+        :options="options"
+        style="margin: 5px"
+        @input="saveObjects"
+        @toggle-select-all="toggleSelectAllItemsInAssignTable">
+
+
+      <template v-slot:[`item.fechaInicio`]="{ item }">
+        {{ setSeparatorToDatePickerDays(item.fechaInicio) }}
+      </template>
+
+      <template v-slot:[`item.fechaFin`]="{ item }">
+        {{ setSeparatorToDatePickerDays(item.fechaFin) }}
+      </template>
+
+      <template v-slot:[`item.idCiaEmpleado`]="{ item }">
+        <span class="text_light font-weight-bold">{{item.idCiaEmpleado}}</span>
+      </template>
+      <template v-slot:[`item.idProyecto`]="{ item }">
+        <span class="text_light font-weight-bold">{{item.idProyecto}}</span>
+      </template>
+
+      <template v-slot:[`item.idUnidadEjecucion`]="{ item }">
+        <span class="text_light font-weight-bold">{{item.idUnidadEjecucion}}</span>
+      </template>
+
+      <template v-slot:[`item.idCliente`]="{ item }">
+        <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+      </template>
+
+      <template v-slot:[`item.fullName`]="{ item }">
+        {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
+      </template>
+
     </v-data-table>
   </v-card>
   <v-card color="background1" elevation="0" class="px-5">
     <v-row class="mt-3 d-flex flex-row justify-space-between">
       <v-col cols="auto">
         <v-row>
-          <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+          <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</p>
+          <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1300px" style="max-width: 90px"></v-select>
         </v-row>
       </v-col>
       <v-col cols="auto" class="custom-pagination" >
@@ -60,8 +145,8 @@
       </v-col>
       <v-col cols="auto" md="auto" v-if="deshabilitarPaginacion(pageCount)" class="mr-0">
         <v-row justify="end">
-          <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+          <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lGoToPage')}}</p>
+          <v-select v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px" ></v-select>
         </v-row>
       </v-col>
     </v-row>
@@ -78,7 +163,6 @@ export default {
   props:{
     headers:{type:Array,required:true},
     elements:{type:Array,required:true},
-    selected:{type:Function},
     selectedElements:{type:Array},
     search:{type:String},
     itemKey:{type:String, required:true},
@@ -97,7 +181,8 @@ export default {
   },
   methods:{
     toggleSelectAllItemsInAssignTable(event){
-      this.selected(event,this.selectedObject)
+      if(event){this.saveObjects()}
+      else{this.selectedObject = []}
     },
     /**Envía al padre los objetos seleccionados en la tabla */
     saveObjects(){
@@ -114,6 +199,9 @@ export default {
       } else
       return true
     },
+    getNombreCompleto(item){
+      return item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido
+    }
   },
   watch:{
     selectedElements(newVal, oldVal){
@@ -131,14 +219,15 @@ export default {
         })
       }
       }
-      
     },
   },
   computed:{
     isDark(){
       return this.$vuetify.theme.dark
     }
-
+  },
+  mounted(){
+    this.selectedObject = this.selectedElements
   }
 }
 </script>

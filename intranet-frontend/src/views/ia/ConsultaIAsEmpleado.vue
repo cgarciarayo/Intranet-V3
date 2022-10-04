@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -28,11 +41,11 @@
 import validations from "@/mixins/validations";
 import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
 import { calendarioService } from "../../services/mantenimiento/calendario.service";
-import { gestionarAvisos } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ConsultaEmpleado",
@@ -42,9 +55,21 @@ export default {
     ComponenteCabecera,
     ComponenteTablaConsultaIAs,
     ComponenteTablaResponsivaConsultaIAs,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -77,6 +102,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     getIdEmpleado(idCiaEmpleado) {
       if (idCiaEmpleado === -1) {
@@ -97,7 +132,7 @@ export default {
             this.empleadoImputaciones = response.data;
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
               this.dateSelected = true;
             }
@@ -188,7 +223,7 @@ export default {
             link.click()
           })
           .catch((error) => {
-            gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"] ))
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
     },
   },
@@ -313,7 +348,24 @@ export default {
       })
       //console.log(lista)
       this.contadorTotal(lista)
-      lista.push(this.totalImputado)
+      let ob = {}
+      const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
+      totalImputadoArray.forEach(function(element){
+
+        let year = Object.keys(element)[0]
+        if(Object.values(element) == 'Total horas imputadas'){
+          ob['actividad'] = 'Total horas imputadas'
+          ob['key'] = 'Total horas imputadas'
+        }else if(Object.keys(element) == 'total'){
+          ob['total'] = Object.values(element)[0]
+        }else if(Object.values(element) != 0 && !isNaN(Object.values(element))){
+          ob[year] = {value: Object.values(element)[0], color: 'Diferencia_horas'}
+        }else{
+          ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
+        }
+      })
+
+      lista.push(ob)
       lista.push(this.horasJornada)
       return lista;
     },

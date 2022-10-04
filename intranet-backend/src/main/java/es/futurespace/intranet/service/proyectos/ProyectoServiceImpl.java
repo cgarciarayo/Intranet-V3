@@ -166,9 +166,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 }
             }
 
-            //Equipo de trabajo
-            proyectosDTO.setEquiposTrabajo(equiposTrabajoRepository.getEmpleadosDelProyectoById(pr.getIdProyecto()));
-
             // Empleados equipo de trabajo
             List<EmpleadoEquipoDTO> empleadosEquipo = new ArrayList<>();
             List<PrEquiposTrabajo> result = equiposTrabajoRepository.getEquiposTrabajoById(pr.getIdProyecto());
@@ -182,7 +179,10 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 empleado.setPuesto(et.getEmpleado().getPuesto());
                 empleado.setFechaInicio(et.getFechaInicio()!=null ? this.formatDate(et.getFechaInicio()) : "");
                 empleado.setFechaFin(et.getFechaFin()!=null ? this.formatDate(et.getFechaFin()) : "");
-                empleadosEquipo.add(empleado);
+                if(et.getEmpleado().getFechaBajaCia() == null){//Comprobación de que el empleado no ha sido dado de baja
+                    empleadosEquipo.add(empleado);
+                }
+
             }
             proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 
@@ -239,8 +239,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             if (proyectosDTO.getValidadores() != null) {
                 this.validateResponsableTecnico(proyecto);
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
-                //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
-
+                equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
             } else {
                 log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
@@ -261,7 +260,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             proyectosDTO.setValidadores(new ArrayList<>());
             proyectosDTO.setPedidos(new ArrayList<>());
             proyectosDTO.setOfertas(new ArrayList<>());
-            proyectosDTO.setEquiposTrabajo(new ArrayList<>());
+            proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
             // Obtener datos de RT y RC
             EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
@@ -301,7 +300,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 if (proyectosDTO.getValidadores() != null) {
                     this.validateResponsableTecnico(proyecto);
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(),proyectosDTO.getProyecto().getIdProyecto());
-                    //equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto());
 
                 } else {
                     log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
@@ -318,7 +316,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
                 //Guardad equipo de trabajo
                 equiposTrabajoService.saveEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectoCreado.getIdProyecto());
-
 
                 proyectosDTO.setValidadores(new ArrayList<>());
                 proyectosDTO.setPedidos(new ArrayList<>());
@@ -347,6 +344,11 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        //Empleado logueado
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        //Lista de roles del empleado
+        List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+
         log.info("[{}] updateProyecto", userLoggedIn);
         try {
             validateProject(proyectosDTO);
@@ -358,6 +360,8 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
+            PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(fpro.getIdProyecto());
+
            //Validar responsables y validadores
 
            Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
@@ -367,7 +371,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
            if (proyectosDTO.getValidadores()!=null){
                this.validateResponsableTecnico(proyecto);
                validadoresService.validateValidadores(proyectosDTO.getValidadores(),idProyecto);
-               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
+               equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
            }else {
                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
@@ -387,6 +391,34 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
 
+            //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
+            if(!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
+                if (proyectoBeforeUpdate.getIdEstadoProyecto() > proyecto.getIdEstadoProyecto()) {
+                    log.error("[{}] - Project state can not move back if the user logged is not an admin {}", userLoggedIn, idProyecto);
+                    throw new IntranetException(USER_HAVE_NOT_PERMISSION);
+                }
+                if(//Validación de posibles cambios de estado anterior y actual
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PROPUESTA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(ACUERDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PEDIDO) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(CIERRE) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(FINALIZADA) && proyecto.getIdEstadoProyecto().equals(PERDIDA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(FINALIZADA) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(PEDIDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
+                        proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO)){
+
+                    log.error("[{}] - Project state can not move without respecting the flow project states diagram {}", userLoggedIn, idProyecto);
+
+                    throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
+                }
+            }
+
 
            //Guardar Proyecto
            proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
@@ -398,9 +430,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
            //Guardar Responsables y validadores
            validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
-
-           //Equipos de trabajo
-           //equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
 
             //Empleados equipo de trabajo
             equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
@@ -455,7 +484,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     if (proyectosDTO.getValidadores() != null) {
                         this.validateResponsableTecnico(proyecto);
                         validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
-                        equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEquiposTrabajo(), proyecto);
+                        equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
                     } else {
                         log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
                         throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);

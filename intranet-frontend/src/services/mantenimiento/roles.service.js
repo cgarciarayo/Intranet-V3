@@ -2,12 +2,40 @@ import { AXIOS } from '@/plugins/axios'
 
 export const rolesService = {
   retrieveRolesExcept,
+  retrieveRoles,
   assignRoleToEmployees,
   assignRolesToEmployee,
   deleteRolesFromEmployee,
-  getFilterOptionsForRoles
+  getFilterOptionsForRoles,
+  compruebaSiResponsable,
 }
 
+// executes the request to get all the employees with the desired role
+function compruebaSiResponsable (idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/compruebaSiResponsable',
+    params: { idCiaEmpleado: idCiaEmpleado },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
+// executes the request to get all the employees with the desired role
+function retrieveRoles (idRol) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/rolesEmpleadosWithIdRol',
+    params: { idRol: idRol },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
 // executes the request to get all the employees without the desired role
 function retrieveRolesExcept (idRol) {
@@ -21,7 +49,6 @@ function retrieveRolesExcept (idRol) {
     }
   })
 }
-
 
 // executes the request to set a specific role to several employees
 function assignRoleToEmployees (idRol, idCiasEmpleado) {

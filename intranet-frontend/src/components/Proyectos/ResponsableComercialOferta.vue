@@ -4,7 +4,8 @@
       persistent
       max-width="1000px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitle>
@@ -50,7 +51,7 @@
             {{ $t('bSave') }}
           </v-btn>
           <v-btn
-              color="secondary"
+              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
               @click="cancel"
           >
             {{ $t('bCancel') }}
@@ -114,6 +115,9 @@ export default {
   computed: {
     pageTitle () {
       return this.$t('tSelectClient')
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     }
   },
   watch: {

@@ -38,6 +38,7 @@
         :loading-text="$t('lLoading')"
         :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
+        :header-props="{ sortIcon: null }"
         sort-by="fechaAlta"
         show-expand
         class="elevation-0 mt-3 mb-3"
@@ -181,6 +182,10 @@
         </v-menu>
       </template>
       <!-- Expandible de Distribución Mensual de Ingresos -->
+      <template v-slot:[`item.code`]="{item}">
+        <span class="text_light" style="font-weight: bold">{{ item.code }}</span>
+      </template>
+
       <template v-if="flagDMI" v-slot:expanded-item="{ headers, item }" >
                 <td :colspan="headers.length" >
                   <v-data-table :items="listFinal(item.months)" 
@@ -193,7 +198,7 @@
                     <template v-slot:[`item.earnings`]="{ item }"> {{ formatterEuro(item.earnings) }} </template>
                   </v-data-table>
                 </td>
-      </template>  
+      </template>
       <!----------------------- ------------------->
       <template v-else v-slot:expanded-item="{ item }">
         <td :colspan="headers.length">

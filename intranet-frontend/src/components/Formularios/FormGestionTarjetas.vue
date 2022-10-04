@@ -1,10 +1,10 @@
 <template>
-  <v-dialog v-model="dialogTarjeta" persistent max-width="40%">
+  <v-dialog v-model="dialogTarjeta" @click:outside="closeTarjeta" persistent max-width="50%">
     <v-form ref="form">
-      <v-card tile>
-        <v-card-title>
-          <span class="headline ml-2 mt-2">{{ titleTarjeta }}</span>
-        </v-card-title>
+      <v-card  class="pa-4 rounded-xl" color="background3">
+        <v-row>
+          <h2 class="my-3 mx-5">{{ titleTarjeta }}</h2>
+        </v-row>
         <v-card-text>
           <v-container v-if="isNewEmpleado || isEditEmpleado">
             <v-row v-if="isEditEmpleado">
@@ -205,16 +205,13 @@
             </v-row>
           </v-container>
         </v-card-text>
-        <v-card-actions>
-          <v-row class="ml-3 mx-2 mb-3 justify-left">
-            <v-col cols="auto">
-              <v-btn color="secondary" @click="closeTarjeta">{{ $t('bCancel') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
-            </v-col>
+          <v-row class="mb-3 mx-3">
+
+              <v-btn class="ml-4" color="primary" @click="saveTarjeta">{{ $t('bSave') }}</v-btn>
+
+              <v-btn class="ml-4" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="closeTarjeta">{{ $t('bCancel') }}</v-btn>
+
           </v-row>
-        </v-card-actions>
       </v-card>
     </v-form>
     <!-- Dialog de seleccion de empleado-->
@@ -388,6 +385,11 @@ export default {
   mounted() {
     this.dateNow()
   },
+  computed: {
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+  }
 }
 </script>
 

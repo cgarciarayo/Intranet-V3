@@ -1,24 +1,31 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
-    <componente-cabecera  :page-title="pageTitle"
-                          :search="search"
-                          :filter-search-function="filterSearchFunction"
-                          :flag-search="true">
-    </componente-cabecera>
-
-      <v-list v-for="(item,index) in validacionManager" :key="index" class="py-0 transparent">
+      <v-list v-for="(item,index) in elementsTable" :key="index" class="py-0 transparent">
         <v-list-item v-if="searchFunction(item)" class="pa-0">
           <v-list-item-content class="py-0 mb-5">
-            <componente-tabla-expandible :elements="item.validacionesVacacionesDTOList" :call-accept="confirmarAceptacion"
-                                         :call-reject="confirmarRechazo" :headers="headers" :search="search"
-                                         key-table="solicitudesVacaciones.idSolicitudVacaciones"
-                                         :title-table="getFullName(item.empleado)">
-            </componente-tabla-expandible>
+            <componente-tabla :elements="item.validacionesVacacionesDTOList" :headers="headers" :flag-empleado-data="true"
+                              :empleado-data="getDataEmpleado(item.empleado)" :flag-validacion-vacaciones-manager="true" :call-accept="confirmarAceptacion"
+                              :call-reject="confirmarRechazo"
+            >
+            </componente-tabla>
           </v-list-item-content>
         </v-list-item>
       </v-list>
@@ -30,23 +37,28 @@
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 import '@/views/mantenimiento/calendario/CalendarioLanguage'
 import LoadSpinner from "@/components/LoadSpinner";
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacion, mostrarSolicitudConfirmarOperacionConTextArea,
-} from "@/mixins/gestionAvisos";
-import ComponenteCabecera from "@/components/ComponenteCabecera";
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
-
+import componenteTabla from "@/components/ComponenteTabla";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components: {
     LoadSpinner,
-    ComponenteCabecera,
-    componenteTablaExpandible,
+    componenteTabla,
+    dialogAvisos
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       validacionManager: [],
       search: '',
       dialogLoadSpinner: false,
@@ -58,16 +70,43 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left'},
-        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left'},
-        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones.length', align: 'left',sortable: false, filterable: false},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width:'350px'},
-        { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false },
+        { text: this.$t('lCodeRequest'), value: 'solicitudesVacaciones.idSolicitudVacaciones', align: 'left', class:'headerTableColor'},
+        { text: this.$t('lDateRequest'), value: 'solicitudesVacaciones.fechaAlta', align: 'left', class:'headerTableColor'},
+        { text: this.$t('lNumPeriod'), value: 'periodosVacaciones', align: 'left', filterable: false, class:'headerTableColor'},
+        { text: this.$t('lVacationTotalDays'), value: 'diasTotalesConsumidos' , align: 'left', filterable: false, class:'headerTableColor'},
+        { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false, class:'headerTableColor'},
 
       ],
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
+    getDataEmpleado(empleado){
+      return{
+        idCiaEmpleado: empleado.idCiaEmpleado,
+        nombreCompleto: empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
+      }
+    },
     getFullName(empleado){
       return empleado.idCiaEmpleado + ' - ' + empleado.nombre + ' ' + empleado.primerApellido + ' ' + empleado.segundoApellido
     },
@@ -80,32 +119,36 @@ export default {
         .then((response) => {
           this.validacionManager = response.data
           if(this.validacionManager.length === 0){
-            gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'))
+            this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidaysValidation'), false, false)
           }
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
 
     confirmarAceptacion(item){
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-          this.$t('bCancel'), this.$t('bAccept')).then((result) => {
-        if (result.isConfirmed) {
-          this.validateSolicitud(item)
-        }
-      })
+          this.gestionAvisos('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+                if (result.isConfirmed) {
+                  this.validateSolicitud(item)
+                }
+             })
     },
 
     confirmarRechazo(item){
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
-        if (result.isConfirmed) {
-          this.rejectSolicitud(item,result.value)
-        }
-      })
+          this.confirmaOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+              this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true,
+              true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.rejectSolicitud(item,result.value)
+            }
+          })
+
     },
     getFechaConFormato(date){
       if(date === null){
@@ -128,12 +171,12 @@ export default {
       vacacionesService.responseValidationRequestFormManager(
           item.solicitudesVacaciones.idSolicitudVacaciones,true,'')
           .then(() => {
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
             this.getValidations()
             this.dialogLoadSpinner=false
           }).catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                 this.dialogLoadSpinner=false
           })
     },
@@ -142,13 +185,13 @@ export default {
       vacacionesService.responseValidationRequestFormManager(
           item.solicitudesVacaciones.idSolicitudVacaciones,false,comment)
           .then(() => {
-            gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
             this.getValidations()
             this.dialogLoadSpinner=false
           }).catch((error) => {
-        gestionarErrores(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            this.dialogLoadSpinner=false
+             this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        this.dialogLoadSpinner=false
       })
     },
   },
@@ -158,6 +201,25 @@ export default {
     },
     message: function (){
       return this.$t('tProcessingValidationResponse')
+    },
+    elementsTable(){
+      let elements = []
+
+      this.validacionManager.forEach(function(item){
+            let object = {empleado: item.empleado}
+            let solicitudes = []
+            item.validacionesVacacionesDTOList.forEach(function(solicitud){
+              solicitud['diasTotalesConsumidos'] =
+                  solicitud.solicitudesVacaciones.diasPasadoConsumidos +
+                  solicitud.solicitudesVacaciones.diasPresenteConsumidos +
+                  solicitud.solicitudesVacaciones.diasSobreEsfuerzoConsumidos
+              solicitudes.push(solicitud)
+            })
+            object['validacionesVacacionesDTOList']=solicitudes
+            elements.push(object)
+          }
+      )
+      return elements
     }
   },
   mounted () {

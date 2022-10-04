@@ -1,7 +1,6 @@
 package es.futurespace.intranet.dto.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import javafx.util.Pair;
 
 import java.util.Date;
@@ -16,7 +15,7 @@ public class AcFichajesHorasTotalesDTO {
 
     private List<Pair<String, Integer>> tiempoMes;
 
-    private List<Pair<AcFichajesHorasTotales, Integer>> tiempoDia;
+    private List<AcFichajesHorasTotales> tiempoDia;
 
     private Date fechaInicio;
 
@@ -27,7 +26,7 @@ public class AcFichajesHorasTotalesDTO {
     public AcFichajesHorasTotalesDTO() {
     }
 
-    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<Pair<String, Integer>> tiempoMes, List<Pair<AcFichajesHorasTotales, Integer>> tiempoDia) {
+    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<Pair<String, Integer>> tiempoMes, List<AcFichajesHorasTotales> tiempoDia) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
         this.tiempoMes = tiempoMes;
@@ -35,7 +34,7 @@ public class AcFichajesHorasTotalesDTO {
     }
 
     public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<Pair<String, Integer>> tiempoMes,
-                                     List<Pair<AcFichajesHorasTotales, Integer>> tiempoDia, Date fechaInicio, Date fechaFin, String nombreCompleto) {
+                                     List<AcFichajesHorasTotales> tiempoDia, Date fechaInicio, Date fechaFin, String nombreCompleto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
         this.tiempoMes = tiempoMes;
@@ -57,9 +56,9 @@ public class AcFichajesHorasTotalesDTO {
 
     public void setTiempoMes(List<Pair<String, Integer>> tiempoMes) { this.tiempoMes = tiempoMes; }
 
-    public List<Pair<AcFichajesHorasTotales, Integer>> getTiempoDia() { return tiempoDia; }
+    public List<AcFichajesHorasTotales> getTiempoDia() { return tiempoDia; }
 
-    public void setTiempoDia(List<Pair<AcFichajesHorasTotales, Integer>> tiempoDia) { this.tiempoDia = tiempoDia; }
+    public void setTiempoDia(List<AcFichajesHorasTotales> tiempoDia) { this.tiempoDia = tiempoDia; }
 
     public Date getFechaInicio() { return fechaInicio; }
 

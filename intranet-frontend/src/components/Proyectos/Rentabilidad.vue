@@ -1,307 +1,71 @@
 <template>
-  <v-card flat>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+  <v-card color="background3" flat>
     <v-card-text class="mb-0">
       <v-container>
-        <v-divider class="my-3"></v-divider>
-        <h3>{{ $t('tCostEffectivenessState') }}</h3>
-        <v-row>
-          <v-col cols="12" md="4">
-            <v-text-field
-                v-model="estadosOfertaProyecto.valorOferta"
-                class="mr-4"
-                :label="$t('lOfferValue')"
-                :rules="[rules.required]"
-                type="number"
-                append-icon="mdi-currency-eur"
-                :disabled = disabledRentInicalyValorOferta()
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" md="4">
-            <v-text-field
-                v-model="estadosOfertaProyecto.rentabilidadInicial"
-                class="mr-4"
-                :label="$t('lCostEffectivenessInitial')"
-                :rules="[rules.required]"
-                type="number"
-                append-icon="mdi-percent-outline"
-                oninput="if (this.value > 100) this.value = 100; if (this.value < 0) this.value = 0;"
-                :disabled = disabledRentInicalyValorOferta()
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" md="4">
-            <v-text-field
-                v-model="estadosOfertaProyecto.rentabilidadMinimaObjetivo"
-                class="mr-4"
-                :label="$t('lCostEffectivenessMinimumTarget')"
-                :rules="[rules.required]"
-                type="number"
-                append-icon="mdi-percent-outline"
-                oninput="if (this.value > 100) this.value = 100; if (this.value < 0) this.value = 0;"
-                v-show = "showRentMinObj()"
-                :disabled = disabledRentMinObj()
-            ></v-text-field>
-          </v-col>
+
+        <h2>{{ $t('tCostEffectivenessState') }}</h2>
+        <v-row class="mt-4 mb-8" justify="center">
+          <componente-tabla
+            :headers="headersEstados"
+            :elements="estadosOfertaProyectoArray"
+            :estados-oferta-proyecto="estadosOfertaProyecto"
+            :flag-rentabilidad-proyecto-estados="true"
+            @actualizarEstados="actualizarEstados"
+            :disabled-rent-inicaly-valor-oferta="disabledRentInicalyValorOferta"
+            :disabled-rentmin-obj="disabledRentMinObj"
+            :no-paginacion="true"
+          ></componente-tabla>
         </v-row>
 
-          <v-card
-              class="mx-auto"
-              max-width="344"
-              align="center"
-          >
-            <v-card-text>
-              <div>{{ $t('lCostEffectivenessActual') }}</div>
-              <p
-                  v-if="(estadosOfertaProyecto.rentabilidadActualFinal === null)"
-
-                  class="display-1 black--text"
-              >
-                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
-              </p>
-              <p
-                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal >= (estadosOfertaProyecto.rentabilidadInicial
-                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
-
-                  class="display-1 green--text"
-              >
-                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
-              </p>
-              <p
-                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal <= (estadosOfertaProyecto.rentabilidadInicial
-                  - (estadosOfertaProyecto.rentabilidadInicial*0.2)))"
-
-                  class="display-1 red--text"
-              >
-                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
-              </p>
-              <p
-                  v-else-if="(estadosOfertaProyecto.rentabilidadActualFinal < (estadosOfertaProyecto.rentabilidadInicial
-                  - (estadosOfertaProyecto.rentabilidadInicial*0.1)))"
-
-                  class="display-1 yellow--text"
-              >
-                {{estadosOfertaProyecto.rentabilidadActualFinal}}%
-              </p>
-
-
-            </v-card-text>
-          </v-card>
-
-        <v-spacer></v-spacer>
-        <v-divider class="my-3"></v-divider>
-        <v-row v-show= "showEjecuciones()">
-          <h3>{{ $t('tEjecutionData') }}</h3>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-        </v-row>
-        <v-row justify="center">
-          <v-data-table
-              class="elevation-1 mt-5 "
+        <h2 class="mt-3">{{ $t('tEjecutionData') }}</h2>
+        <v-row class="mt-3" justify="center" v-show="showEjecuciones()">
+            <componente-tabla
+              ref="componenteTabla"
               :headers="headers"
-              :items="filasEjecucion"
-              disable-pagination
-              hide-default-footer
-              v-show= "showEjecuciones()"
-          >
-            <template
-                v-slot:body="{ items, headers }"
-            >
-              <tbody>
-                <tr v-for="(item,idx) in items" :key="idx">
-                  <td v-for="(header,key) in headers" :key="key" >
-                    <div v-if="header.value === 'name'">{{ item[header.value] }}</div>
-
-                    <div class="center"
-                         v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                         && parseFloat(calculoTotal(rentabilidadProyecto.gradoAvance)) > 100"
-                         style="color:red;">
-                      {{calculoTotal(rentabilidadProyecto.gradoAvance) + '%'}}
-                    </div>
-
-                    <div class="center"
-                         v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                         && calculoTotal(rentabilidadProyecto.gradoAvance) !== null">
-                      {{calculoTotal(rentabilidadProyecto.gradoAvance) + '%'}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lDegreeOfProgress') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.gradoAvance[fechas[key-1]]"
-                        class="v-text-field-table"
-                        suffix="%"
-                        oninput="if (this.value > 100) this.value = 100; if (this.value < 0) this.value = 0;"
-                        :disabled=isDatePast2Months(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="item.name===$t('lIncomeDistribution')">
-                      {{ distribucionIngresos[key] !== null ? distribucionIngresos[key]+ "€": null }}
-                    </div>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lTotalHours')">
-                      {{ costeTotalProyecto(horasTotales) !== 0 ? costeTotalProyecto(horasTotales).toString().replace(".", ",") : null}} </div>
-
-                    <div class="center" v-else-if="item.name===$t('lTotalHours')">
-                      {{ horasTotales[key-1] !== undefined ? horasTotales[key-1].toString().replace(".",",") : horasTotales[key-1]}}
-                    </div>
-
-                    <div class="center" v-else-if="item.name===$t('lHoursOthers')">{{ distribucionIngresos[key] }} </div>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursOthers')" >
-                      {{calculoTotal(rentabilidadProyecto.horasOtros)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursOthers') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasOtros[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursProjectLeader')" >
-                      {{calculoTotal(rentabilidadProyecto.horasPl)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursProjectLeader') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasPl[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDesigner')" >
-                      {{calculoTotal(rentabilidadProyecto.horasDesigner)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursDesigner') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasDesigner[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDeveloper')" >
-                      {{calculoTotal(rentabilidadProyecto.horasDeveloper)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursDeveloper') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasDeveloper[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursScholar')" >
-                      {{calculoTotal(rentabilidadProyecto.horasBecario)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursScholar') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasBecario[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalyst')" >
-                      {{calculoTotal(rentabilidadProyecto.horasAnalistaInteligencia)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name === $t('lHoursIntelligenceAnalyst') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasAnalistaInteligencia[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalystJunior')" >
-                      {{calculoTotal(rentabilidadProyecto.horasAnalistaJuniorInteligencia)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursIntelligenceAnalystJunior') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasAnalistaJuniorInteligencia[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalyst')" >
-                      {{calculoTotal(rentabilidadProyecto.horasAnalistaDatos)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursDataAnalyst') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasAnalistaDatos[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalystJunior')" >
-                      {{calculoTotal(rentabilidadProyecto.horasAnalistaDatosJunior)}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name ===$t('lHoursDataAnalystJunior') && header.value !== 'totalProyecto'"
-                        type="number"
-                        v-model="rentabilidadProyecto.horasAnalistaDatosJunior[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=isDatePast(fechas[key-1])
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lOtherCosts')" >
-                      {{otrosCostesTotal(rentabilidadProyecto.otrosCostes) !== null ? otrosCostesTotal(rentabilidadProyecto.otrosCostes) + "€": null}}
-                    </div>
-
-                    <v-text-field
-                        v-else-if="item.name === $t('lOtherCosts')"
-                        type="number"
-                        v-model="rentabilidadProyecto.otrosCostes[fechas[key-1]]"
-                        class="v-text-field-table"
-                        :disabled=otrosCostesDisabled()
-                        suffix="€"
-                    ></v-text-field>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lTotalCosts')" >
-                      {{costeTotalProyecto(costeTotal) === 0 ? null:
-                        costeTotalProyecto(costeTotal).toFixed(2).toString().replace(".", ",") + "€"}}
-                    </div>
-
-                    <div class="center" v-else-if="item.name === $t('lTotalCosts')" >
-                      {{costeTotal[key-1] === 0 ? null:
-                        costeTotal[key-1].toFixed(2).toString().replace(".", ",") + "€"}}
-                    </div>
-
-                    <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin')">
-                      {{costeTotalProyecto(margenBruto.slice(0,-1)) === 0 ? null:
-                        costeTotalProyecto(margenBruto.slice(0,-1)).toFixed(2).toString().replace(".", ",") + "€"}}
-                    </div>
-
-                    <div class="center" v-else-if="item.name === $t('lGrossMargin')" >
-                      {{margenBruto[key] === 0 ? null: margenBruto[key].toFixed(2).toString().replace(".", ",") + "€"}}
-                    </div>
-
-                    <div class="center" v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto'" >
-                      {{!isFinite(parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key])) ?
-                        null : ((parseFloat(costeTotalProyecto(margenBruto.slice(0,-1)))/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
-                    </div>
-
-                    <div class="center" v-else-if="item.name === $t('lRentability')" >
-                      {{!isFinite(parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key])) ?
-                        null : ((parseFloat(margenBruto[key])/parseFloat(distribucionIngresos[key]))*100).toFixed(2).toString().replace(".", ",") + " %"}}
-                    </div>
-
-                    <div v-else>{{ item[header.value] }}</div>
-                  </td>
-                </tr>
-              </tbody>
-            </template>
-          </v-data-table>
+              :elements="filasEjecucion"
+              :flag-rentabilidad-proyecto-datos-ejecucion="true"
+              :rentabilidad-proyecto="rentabilidadProyecto"
+              :fechas-rentabilidad-proyecto="fechas"
+              :calculo-total-grado-avance="calculoTotal(this.rentabilidadProyecto.gradoAvance)"
+              :calculo-total-horas-otros="calculoTotal(this.rentabilidadProyecto.horasOtros)"
+              :distribucion-ingresos="distribucionIngresos"
+              :horas-totales="horasTotales"
+              :coste-total="costeTotal"
+              :margen-bruto="margenBruto"
+              :horas-p-l="calculoTotal(this.rentabilidadProyecto.horasPl)"
+              :horas-designer="calculoTotal(this.rentabilidadProyecto.horasDesigner)"
+              :horas-developer="calculoTotal(this.rentabilidadProyecto.horasDeveloper)"
+              :horas-becario="calculoTotal(this.rentabilidadProyecto.horasBecario)"
+              :horas-analista-inteligencia="calculoTotal(this.rentabilidadProyecto.horasAnalistaInteligencia)"
+              :horas-analista-junior-inteligencia="calculoTotal(this.rentabilidadProyecto.horasAnalistaJuniorInteligencia)"
+              :horas-analista-datos="calculoTotal(this.rentabilidadProyecto.horasAnalistaDatos)"
+              :horas-analista-datos-junior="calculoTotal(this.rentabilidadProyecto.horasAnalistaDatosJunior)"
+              :coste-total-proyecto-horas-totales="costeTotalProyecto(horasTotales)"
+              :coste-total-proyecto-coste-total="costeTotalProyecto(costeTotal)"
+              :coste-total-proyecto-margen-bruto="costeTotalProyecto(margenBruto.slice(0,-1))"
+              :otros-costes-total="otrosCostesTotal(this.rentabilidadProyecto.otrosCostes)"
+              @actualizarDatosEjecucion="actualizarDatosEjecucion"
+              :otros-costes-disabled="otrosCostesDisabled"
+              :id-estado-proyecto="estadoProyecto.idEstadoProyecto"
+              :estado-proyecto-desplegable="estadoProyectoDesplegable"
+              :user-logged-in-id-cia="userLoggedInIdCia"
+              :roles="roles"
+              >
+            </componente-tabla>
         </v-row>
       </v-container>
     </v-card-text>
@@ -310,37 +74,49 @@
       <v-col class=" pt-0 pb-6">
         <v-btn
             color="primary"
-            :disabled= disableSave
+            :disabled="disableSave"
             @click="save()"
         >
           {{ $t('bSaveRentability') }}</v-btn>
       </v-col>
     </v-card-actions>
   </v-card>
+  </div>
 </template>
 
 <script>
 import validations from "@/mixins/validations";
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
+import ComponenteTabla from "../ComponenteTabla.vue"
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const currentYear = new Date().getFullYear();
 
   export default {
     name: 'rentabilidad',
+    components: {
+      ComponenteTabla,
+      dialogAvisos
+    },
     props: {
-      tabItemRentabilidad: {
-        type: Boolean,
-        default: false
-      },
       proyecto: {
         type: Object,
       }
     },
     data() {
-
       return {
+        //Avisos
+        stringAviso: '',
+        titleAviso: '',
+        icon: '',
+        buttonYesOrNo: false,
+        labelTextArea : '',
+        flagTextArea : false,
+        textAreaValidation:'',
+        isPersistent : false,
+        buttonAccpetOrReject: false,
+
         rules: {
           validations: validations,
         },
@@ -365,23 +141,20 @@ const currentYear = new Date().getFullYear();
           rentabilidadInicial: null,
           valorOferta: null
         },
-        estadoProyecto: [],
-        horasTotal: [],
+        estadosOfertaProyectoArray: [],
+        estadoProyecto: {
+          nombre: null,
+          idEstadoProyecto: null,
+        },
         userLoggedInRoles: [],
-        element: [],
-        headers: [{value: 'name', sortable: false, align: 'left'}],
-        items:[],
+        headers: [{value: 'name', sortable: false, align: 'left', class: 'headerTableColor'}],
         fechas:[],
         puestos: [],
         roles: [],
         userLoggedInIdCia: null,
 
-        primeraFilaEjecucion: {sortable: false},
-
         mesInicio: new Date(this.$attrs.estadoProyecto.proyecto.fechaInicio),
         mesFin: new Date(this.$attrs.estadoProyecto.proyecto.fechaFin),
-
-        disableSave: false,
 
         filasEjecucion: [
             {name: this.$t('lDegreeOfProgress')},
@@ -401,11 +174,28 @@ const currentYear = new Date().getFullYear();
             {name: this.$t('lGrossMargin')},
             {name: this.$t('lRentability')}
         ],
+        headersEstados: [
+          {text: this.$t('lOfferValue'), value: 'valorOferta' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
+          {text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
+          {text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
+          {text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
+        ]
       }
     },
     methods: {
+      gestionAvisos(icon, title, message, persistent, buttons){
+        this.icon = icon
+        this.titleAviso = title
+        this.stringAviso = message
+        this.isPersistent = persistent
+        this.buttonYesOrNo = buttons
+
+        !this.buttonYesOrNo ?
+            this.$refs.modalDialog.popUp(): ''
+      },
 
       //////////////////// Métodos get \\\\\\\\\\\\\\\\\\\\
+
       getUserLoggedInRolesAndIdCia(){
         empleadosService.getUserLoggedIn().then((response) => {
           this.userLoggedInRoles = response.data.roles
@@ -416,81 +206,67 @@ const currentYear = new Date().getFullYear();
 
         })
         .catch((error) => {
-         gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+         this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
-
-
       getUserRoles(){
         this.userLoggedInRoles.forEach((rol, index)=>{
           this.roles[index] = this.userLoggedInRoles[index].nombre
         });
       },
-
       getEstadosProyecto(){
         consultasRentabilidadService.getEstadosProyecto().then((response) => {
           var estadoProyecto = response.data.filter(obj => {
             return obj.idEstadoProyecto === this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
           })
           this.estadoProyecto = estadoProyecto[0]
-
-          this.disabledRentInicalyValorOferta()
           this.disableSaveButton()
 
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
-
       getEjecucionesByIdProyecto() {
-
         consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
           this.rentabilidadProyecto = response.data
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
 
       },
-
       getEstadosOfertaByIdProyecto() {
-
         consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
           if (response.data !== ""){
             this.estadosOfertaProyecto = response.data
+            this.estadosOfertaProyectoArray.push(this.estadosOfertaProyecto)
             this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
           }
 
           if (this.estadosOfertaProyecto.rentabilidadInicial !== null && this.estadosOfertaProyecto.rentabilidadMinimaObjetivo === null){
             this.estadosOfertaProyecto.rentabilidadMinimaObjetivo = this.estadosOfertaProyecto.rentabilidadInicial - (this.estadosOfertaProyecto.rentabilidadInicial * 0.25)
           }
-
-
         })
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
-
       },
-
       getPositions () {
-
         consultasRentabilidadService.getCostePuestos(true)
             .then((response) => {
               this.puestos = response.data
             })
 
             .catch((error) => {
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       },
-
       retrieveEjecucionesRentabilidad(){
         let meses = 0
         meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
@@ -520,105 +296,60 @@ const currentYear = new Date().getFullYear();
           else{
             mes = mesAux
           }
-          this.headers.push({text:year + " " + month, value:month+year, sortable: false, align: 'Left', width: '40px'})
+          this.headers.push({text:year + " " + month, value:month+year, sortable: false, align: 'Left', width: '15%', class: 'headerTableColor'})
           //Array con todos los meses en los que ha estado activo el proyecto para acceder a las keys
           this.fechas.push(year + "-" + mes)
           j += 1;
            }
 
-        this.headers.push({text:this.$t('lTotalProject'), value:'totalProyecto', sortable: false, align: 'Left', width: '10px'})
-
+        this.headers.push({text:this.$t('lTotalProject'), value:'totalProyecto', sortable: false, align: 'Left', width: '15%', class: 'headerTableColor'})
       },
 
       //////////////////// Métodos save \\\\\\\\\\\\\\\\\\\\
 
       saveEstadosOferta() {
-
         consultasRentabilidadService.saveEstadosOferta(this.estadosOfertaProyecto).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
-
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
 
         }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       },
-
       save() {
-
-        if (this.estadoProyecto.nombre === "PROPUESTA"){
+        this.estadoProyecto.idEstadoProyecto = this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
+        /** PROPUESTA = 3 */
+        if (this.estadoProyecto.idEstadoProyecto === 3){
           this.saveEstadosOferta()
         }
-
-        if (this.estadoProyecto.nombre === "ACUERDO" || estadoProyecto[0].nombre === "PEDIDO"){
+        /** ACUERDO = 4, PEDIDO = 6 */
+        if (this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6){
           this.saveEjecuciones()
         }
-
       },
-
-      disableSaveButton() {
-
-        if (this.estadoProyecto.nombre !== "PROPUESTA" && this.estadoProyecto.nombre !== "ACUERDO"){
-          this.disableSave = true
-        }
-
-      },
-
 
       //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
+
       checkUserRoles(){
           return !this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRT &&
               this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC
       },
-
-      disabledRentInicalyValorOferta(){
-        let propuesta = false;
-
-        if (this.estadoProyecto.nombre === "PROPUESTA"){
-          propuesta = true
-        }
-
-        if (!this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC){
-          propuesta = false
-        }
-
-        return (!propuesta)
-      },
-
-      disabledRentMinObj(){
-        var propuesta = false;
-
-        if (this.estadoProyecto.nombre === "PROPUESTA"){
-          propuesta = true
-        }
-
-        return (!propuesta)
-      },
-
-      otrosCostesDisabled(){
-          return !(this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO")
-
-      },
-
       showRentMinObj(){
         return this.roles.includes("ROLE_ADMIN")
       },
-
       showEjecuciones(){
         return this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR") ||
             this.userLoggedInIdCia === this.$attrs.estadoProyecto.proyecto.idCiaRT
       },
-
-
 
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
 
@@ -640,52 +371,20 @@ const currentYear = new Date().getFullYear();
          if(month<10){
            month = "" + 0 + month
          }
-
          fecha = year.toString() + "-" +month.toString()
          this.rentabilidadProyecto.costeTotal[fecha] = value
-      }
-
+        }
       },
-
-
-
+      actualizarDatosEjecucion(datos) {
+        this.rentabilidadProyecto = datos
+      },
+      actualizarEstados(estados) {
+        this.estadosOfertaProyecto = estados
+      }
     },
 
     computed: {
-
-      distribucionIngresos: function () {
-        let distribucionIngresos = [];
-        let distribucionIngresosAux;
-        let gradoAvance = this.rentabilidadProyecto.gradoAvance;
-        let valorOferta = this.estadosOfertaProyecto.valorOferta;
-        let sum = 0;
-
-        this.headers.forEach((header, index) =>{
-          distribucionIngresosAux = valorOferta * gradoAvance[this.fechas[index-1]]/100;
-
-          if (isFinite(distribucionIngresosAux)){
-            distribucionIngresos[index] = distribucionIngresosAux.toFixed(2).toString().replace(".", ",");
-            sum += parseFloat(distribucionIngresos[index])
-          }
-
-          else {
-            distribucionIngresos[index] = null
-          }
-        });
-
-        if (sum !== 0){
-          distribucionIngresos[distribucionIngresos.length - 1] = sum.toFixed(2).toString().replace(".", ",");
-        }
-        else{
-          distribucionIngresos[distribucionIngresos.length - 1] = null;
-        }
-
-        return distribucionIngresos
-        },
-
-
       calculoTotal: function () {
-
         return function (array) {
           let sum = 0;
           this.headers.forEach((header, index) =>{
@@ -701,11 +400,35 @@ const currentYear = new Date().getFullYear();
             return null
           }
         };
-
       },
+      distribucionIngresos: function () {
+        let distribucionIngresos = [];
+        let distribucionIngresosAux;
+        let gradoAvance = this.rentabilidadProyecto.gradoAvance;
+        let valorOferta = this.estadosOfertaProyecto.valorOferta;
+        let sum = 0;
 
+        this.headers.forEach((header, index) =>{
+          distribucionIngresosAux = valorOferta * gradoAvance[this.fechas[index-1]]/100;
+
+          if (isFinite(distribucionIngresosAux)){
+            distribucionIngresos[index] = distribucionIngresosAux.toFixed(2).toString().replace(".", ",");
+            sum += parseFloat(distribucionIngresos[index])
+          }
+          else {
+            distribucionIngresos[index] = null
+          }
+        });
+
+        if (sum !== 0){
+          distribucionIngresos[distribucionIngresos.length - 1] = sum.toFixed(2).toString().replace(".", ",");
+        }
+        else{
+          distribucionIngresos[distribucionIngresos.length - 1] = null;
+        }
+        return distribucionIngresos
+      },
       otrosCostesTotal: function () {
-
         return function (array) {
           let sum = 0;
           this.headers.forEach((header, index) =>{
@@ -721,13 +444,10 @@ const currentYear = new Date().getFullYear();
             return null
           }
         };
-
       },
-
       costeTotal: function () {
           let sum = 0;
           let costeTotal = [];
-
 
         this.headers.forEach((header, index) => {
 
@@ -736,7 +456,6 @@ const currentYear = new Date().getFullYear();
             if (isFinite(this.rentabilidadProyecto[puesto][this.fechas[index]] * this.puestos[puesto])) {
               sum += this.rentabilidadProyecto[puesto][this.fechas[index]] * this.puestos[puesto]
             }
-
           }
           if (this.rentabilidadProyecto.otrosCostes[this.fechas[index]] === "") {
             this.rentabilidadProyecto.otrosCostes[this.fechas[index]] = 0
@@ -752,14 +471,10 @@ const currentYear = new Date().getFullYear();
           sum = 0;
 
           this.calcularCosteTotal(header, costeTotal[index])
-
         });
 
-
         return costeTotal
-
       },
-
       horasTotales: function () {
         let horasTotales = [];
         let sum = 0;
@@ -778,7 +493,6 @@ const currentYear = new Date().getFullYear();
 
         return horasTotales
       },
-
       costeTotalProyecto: function () {
         return function (array) {
           let sum = 0;
@@ -786,16 +500,10 @@ const currentYear = new Date().getFullYear();
             if (isFinite(v)){
               sum = sum + v;
             }
-
           }
-
             return sum;
-
-
         }
-
       },
-
       margenBruto: function () {
         let margen = [];
 
@@ -807,73 +515,48 @@ const currentYear = new Date().getFullYear();
             }
             else {
               margen[index] = this.distribucionIngresos[index] - this.costeTotal[index-1]
-
             }
-
         });
-
           return margen;
-
       },
 
+      //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
 
-      isDatePast: function() {
-        let today = new Date();
-        let currentDate;
-        let editable = false;
-
-        if (today.getMonth()>8){
-          currentDate = today.getFullYear()+'-'+(today.getMonth()+1);
+      disableSave()  {
+        /** PROPUESTA = 3, ACUERDO = 4 */
+        if ((this.estadoProyecto.idEstadoProyecto !== 3 && this.estadoProyecto.idEstadoProyecto !== 4) || this.estadoProyecto.idEstadoProyecto === null){
+           return true
+        } else {
+           return false
         }
-        else{
-          currentDate = today.getFullYear()+'-0'+(today.getMonth()+1);
-        }
-
-        // Compruebo que el proyecto está en esta acuerdo o pedido
-
-        if (this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO"){
-          editable = true
-        }
-
-        return function (date) {
-          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
-              && !this.roles.includes("ROLE_ADMIN")) || !editable)
-
-        };
-
       },
-
-      isDatePast2Months: function() {
-        let today = new Date();
-        let currentDate;
-        var editable = false;
-        if (today.getMonth()>8){
-          currentDate = today.getFullYear()+'-'+(today.getMonth());
+      disabledRentInicalyValorOferta() {
+        let propuesta = false
+        /** PROPUESTA = 3*/
+        if (this.estadoProyecto.idEstadoProyecto === 3){
+          propuesta = true
         }
-        else{
-          currentDate = today.getFullYear()+'-0'+(today.getMonth());
+        if (!this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC){
+          propuesta = false
         }
-
-        // Compruebo que el proyecto está en esta acuerdo o pedido
-        if (this.estadoProyecto.nombre === "ACUERDO" || this.estadoProyecto.nombre === "PEDIDO"){
-          editable = true
-        }
-        return function (date) {
-          return (date < currentDate || (this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.fechaInicio.idCiaRT
-              && !this.roles.includes("ROLE_ADMIN")) || !editable)
-
-        };
-
+        return (!propuesta)
       },
-
-
-
-
-
-
-
+      disabledRentMinObj() {
+        var propuesta = false
+        /** PROPUESTA = 3*/
+        if (this.estadoProyecto.idEstadoProyecto === 3){
+          propuesta = true
+        }
+        return (!propuesta)
+      },
+      otrosCostesDisabled() {
+        /** ACUERDO = 4, PEDIDO = 6 */
+        return !(this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6)
+      },
+      estadoProyectoDesplegable() {
+        return this.$attrs.estadoProyecto.proyecto
+      }
     },
-
 
     created () {
       this.getEjecucionesByIdProyecto()
@@ -881,7 +564,6 @@ const currentYear = new Date().getFullYear();
       this.getEstadosOfertaByIdProyecto()
       this.getPositions()
       this.getUserLoggedInRolesAndIdCia()
-
     }
   }
 </script>

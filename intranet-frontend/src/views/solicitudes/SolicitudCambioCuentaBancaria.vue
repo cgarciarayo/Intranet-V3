@@ -1,45 +1,55 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+    >
+    </dialog-avisos>
+
       <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
-        <v-row class="pb-5">
+        <v-row class="mt-5 mb-5 ml-0">
           <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
         </v-row>
         <v-row>
           <!-- Form para mostrar Cuenta Bancaria Anterior -->
           <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
                   <v-row justify="space-between">
-                    <v-col cols="12" md="1" >
+                    <v-col cols="12" lg="1" >
                       <v-text-field v-model.trim="actualBankAccount.countryCode" type="text" outlined
                                     class="text-field-class"></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="1">
+                    <v-col cols="12" lg="2">
                       <v-text-field outlined
                           class="text-field-class"
                           v-model.number="actualBankAccount.controlDigit"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankCode"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankOfficeCode"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankControlDigit"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="4">
+                    <v-col cols="12" lg="3">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankAccountNumber"
@@ -50,9 +60,9 @@
           </v-form>
 
           <!-- Form  para introducir la nueva Cuenta Bancaria-->
-          <v-form ref="formNuevaCuenta" v-model="isValid">
-                  <v-row justify="space-between">
-                    <v-col cols="12" md="1" >
+          <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
+                  <v-row>
+                    <v-col cols="12"  lg="1" >
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -65,7 +75,7 @@
                           :disabled="true"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="1">
+                    <v-col cols="12"  lg="2">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -78,7 +88,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -91,7 +101,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -104,7 +114,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="2">
+                    <v-col cols="12" lg="2">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -117,7 +127,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" md="4">
+                    <v-col cols="12" lg="3">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -134,21 +144,31 @@
           </v-form>
         </v-row>
         <v-row>
-          <v-btn color="primary" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+          <v-btn color="primary" class="ml-3 mt-3 mb-3" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
         </v-row>
       </v-card>
+  </div>
 </template>
 
 <script>
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
 import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/cryptoUtilsAES.js'
-import {gestionarAvisos,gestionarErrores} from '@/mixins/gestionAvisos.js'
+import dialogAvisos from "@/components/Avisos/Dialog";
 const numericRegex = /^[0-9]*$/
 
 export default {
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+
       dialogSave: false,
       rules: {
         validations: validations,
@@ -206,6 +226,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getActualAccount () {
       solicitudCambioCuentaBancariaService.retrieveActualAccount()
         .then((response) => {
@@ -215,7 +245,7 @@ export default {
         })
         .catch((error) => {
           console.log(error)
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status));
+          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
     splitAccountParts (accountBank) {
@@ -236,11 +266,12 @@ export default {
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
         .then(() => {
           this.getActualAccount()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'));
+
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'), false, false)
         })
         .catch((error) => {
           console.log(error)
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
         })
     },
     saveItemConfirm () {
@@ -251,7 +282,7 @@ export default {
           this.close()
         } else {
           console.log('error');
-          gestionarAvisos('error',this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'));
+          this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'), false, false)
         }
       }
     },

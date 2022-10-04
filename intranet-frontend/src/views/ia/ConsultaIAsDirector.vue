@@ -1,5 +1,18 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <load-spinner
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
@@ -37,12 +50,12 @@
 <script>
 
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
-import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "ConsultaAdmin",
@@ -52,10 +65,22 @@ export default {
     ComponenteTablaConsultaIAs,
     ComponenteCabecera,
     ComponenteTablaResponsivaConsultaIAs,
-    LoadSpinner
+    LoadSpinner,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
@@ -105,6 +130,16 @@ export default {
     };
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
 
     searchIAs(Employees) {
         //activamos el LoadSpinner
@@ -133,8 +168,7 @@ export default {
             this.createObject(response.data)
             if (Object.values(this.empleadosImputaciones).length === 0) {
               this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"))
-
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
               this.employeesSelected = true;
               this.horasTotales();
@@ -143,10 +177,8 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))
-
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
-
     },
 
     horasTotales() {
@@ -177,13 +209,14 @@ export default {
       this.selectedEmpleadosIds = this.$refs.componenteCabecera.selectedIdsEmployees
 
       if (this.selectedEmpleadosIds.length === 0) {
-        mostrarSolicitudConfirmarOperacion(
-          "question",
-          this.$t("tExportIAs"),
-          this.$t("lExportIAs"),
-          this.$t("bCancel"),
-          this.$t("bExport")
-        ).then((result) => {
+        this.gestionAvisos("question",
+            this.$t("tExportIAs"),
+            this.$t("lExportIAs"),
+        true,
+        true
+        )
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta();
           }
@@ -221,14 +254,14 @@ export default {
             const url = window.URL.createObjectURL(new Blob([response.data]));
             const link = document.createElement("a");
             link.href = url;
-            link.setAttribute("download", "IAsConsultaDirector" + this.fechaInicio +"-" +this.fechaFin +".xlsx")
+            link.setAttribute("download", "IAsConsultaDirector." + this.fechaInicio +"_" +this.fechaFin +".xlsx")
             document.body.appendChild(link)
             link.click()
             this.dialogLoadSpinner = false
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores(error,"error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             console.log(error)
           })
 

@@ -51,6 +51,7 @@
         :disable-sort="true"
         :items="injectedItems"
         class="fluid-table px-sm-7 pb-5"
+        :header-props="{ sortIcon: null }"
         hide-default-footer
         :class="{fluid_table_dark: isDark, fluid_table_light: !isDark, scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark, headerTablaDark: isDark, headerTablaLight: !isDark}"
         :items-per-page="itemsPerPage"
@@ -63,9 +64,10 @@
               v-for="header in headersFinal"
               class=" headcol centrar_texto pt-3 pb-3"
               :key="header.index"
+              :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
           >
             <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{ item.idCiaEmpleado }}
+              <span style="font-weight: bold;">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
               {{item.empleados}}
@@ -83,7 +85,7 @@
               {{ item.total }}
             </div>
             <div v-else style="text-align: center"
-                 :class="item[header.value] ? estadoImputaciones[item[header.value].state !==0 ? item[header.value].state : ''] : ''"
+
             >
               {{item[header.value] ? item[header.value].horas : ''}}
             </div>
@@ -110,6 +112,7 @@
               v-for="header in headersFinal"
               class="text-left headcol pt-3 pb-3"
               :key="header.codigo"
+              :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'"
           >
             <div v-if="header.value === 'codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               {{ item.codigo }}
@@ -136,10 +139,10 @@
               <div v-if="item.actividad === 'Total horas esperadas'">
                 {{ item[header.value] ? item[header.value] : 0 }}
               </div>
-              <div v-else-if="item.actividad === 'Total horas imputadas'" :class="diferencia(header.value)">
-                {{ item[header.value] }}
+              <div v-else-if="item.actividad === 'Total horas imputadas'">
+                {{ item[header.value].value }}
               </div>
-              <div v-else :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'">
+              <div v-else >
                 {{ item[header.value] ? item[header.value].value : 0 }}
               </div>
             </div>
@@ -252,6 +255,8 @@ export default {
           return 4
         case "Validada":
           return 3
+        case "Diferencia_horas":
+          return 6
       }
     },
     diferencia(index){

@@ -86,7 +86,7 @@ const messages = {
   lDateRequest: 'Request date',
   lDateStringFormat: 'es-ES',
   lDedicationPercentage: '% Dedication',
-  lDegreeOfProgress: '% Degree of progress',
+  lDegreeOfProgress: 'Degree of progress',
   lDeleteAlert: 'Successful deletion operation',
   lDeleteCalendarItem: 'Do you want to delete type of day "%1" of the selected dates?',
   lDeleteDocument: 'Do you want to delete this document?',
@@ -256,6 +256,7 @@ const messages = {
   lMedicalDischarge: 'Medical discharge',
   lMeetingsClientSuplier: 'Meetings with client/supplier',
   lMeetingsClientSuplierDescription: 'Hours dedicated to meetings with clients or suppliers before the existence of a project and a code associated with it.',
+  lMessageLongTerm: 'Public holidays and Future days will be taken into account',
   lMinLength2: 'Min 2 characters',
   lMinLength4: 'Min 4 characters',
   lMinLength10: 'Min 10 characters',
@@ -342,7 +343,7 @@ const messages = {
   lRejected: 'Rejected',
   lRejectedIA: 'Rejected IA',
   lRejectedIAs: 'Rejected IAs',
-  lRentability: '% Rentability',
+  lRentability: 'Rentability',
   lRequired: 'Required field',
   lRequiredPlaceholder: 'Required',
   lRequest: 'Request',
@@ -383,6 +384,7 @@ const messages = {
   lSelectionInterviewsDescription: 'Hours dedicated to carrying out candidate selection interviews.',
   lSelect: 'Select',
   lSelectRol: 'Select a Role',
+  lSelectActivity: 'Seleccione activity',
   lSigningDate: 'Signing Date',
   lStartDate: 'Start Date',
   lState: 'State',
@@ -714,8 +716,8 @@ const messages = {
   bReset: 'Reset',
   bConsult: 'Consult',
   bAdd: 'Add',
-  bAddGuestCard: 'Add Guest Card',
-  bAddTemporaryCard: 'Add Temporary Card',
+  bAddGuestCard: 'Add Guest',
+  bAddTemporaryCard: 'Add Temporary',
   bAddOffert: 'Add Offerts',
   bAddOrder: 'Add Order',
   bAddWorkTeam: 'Add Work Team',
@@ -870,22 +872,24 @@ const messages = {
           holidays: "Holidays",
           IAs: "AIs",
           projects: "Cost effectiveness",
-          qualityProject: 'Quality Project'
-        }
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+        },
       },
       validatorsSpace: {
         title: 'Validators Space',
         IAs: "AIs",
+        IaValidation: "IA Validation",
         holidays: "Holidays"
       },
       comercialResponsable: {
         title: 'Sales Manager',
+        projects: "Projects",
         consults: {
           title: "Consults",
           IAs: "AIs",
           costEffectiveness: "Cost effectiveness",
-          qualityProject: 'Quality Project'
-        }
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+        },
       },
       managers: {
         title: 'Managers',
@@ -900,13 +904,13 @@ const messages = {
       },
       directors: {
         title: 'Directors',
+        projects: "Projects",
         consults: {
           title: "Consults",
           holidays: "Holidays",
           costEffectiveness: "Cost effectiveness",
-          qualityProject: 'Quality Project'
-        },
-
+          monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+        },        
       },
       administrationRrhh: {
         title: 'HR & Management',
@@ -1048,6 +1052,7 @@ const messages = {
   e1003: 'You don´t have the needed roles to do this action',
   e1004: 'Null name',
   e1006: 'Maximum length exceeded',
+  e1009: 'Invalid Email',
   e1012: 'Error sending a notification email',
 
   // ====== Módulo IAs (1100 - 1199) ======
@@ -1083,6 +1088,7 @@ const messages = {
 
   // ====== Modulo Proyectos (1300 - 1399) ======
   e1320: 'Place can not be null',
+  e1321: 'Unidad de Ejecución no puede ser nulo',
   e1326: 'No hay ningún proyecto en el que el usuario sea responsable comercial',
   e1327: 'No hay ningún proyecto en el que el usuario sea responsable técnico',
   e1329: 'Initial date after final date',
@@ -1203,6 +1209,7 @@ const messages = {
   e1724: 'Rol-Empleado relation not found',
   e1725: 'Id Cia employee null',
   e1726: 'invalid idCia employee',
+  e1727: 'Employee asigned to a project as a responsible',
   // ====== CtSectores (1730 - 1739) ======
   e1730: 'Sector not found',
   e1731: 'Sector already exists',

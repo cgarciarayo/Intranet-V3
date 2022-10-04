@@ -4,6 +4,19 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
     <componente-cabecera
                   ref="componenteCabecera"
@@ -35,6 +48,7 @@
                                           :data-table="listaFinal"
                                           :flag-vacaciones="true" 
                                           :flag-abstract="true" 
+                                          :flag-search="true"
                                           :abstract="getAbstract"
                                           class="class_tables_responsive"
                                           />
@@ -45,13 +59,13 @@
 <script>
 
 import validations from "@/mixins/validations";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -69,9 +83,21 @@ export default {
     ComponenteCabecera,
     LoadSpinner,
     componenteTablaResponsivaConsulta,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
@@ -104,6 +130,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     
     searchVacations(){
       /**Para acceder a variables del hijo */
@@ -120,7 +156,7 @@ export default {
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
               this.dialogLoadSpinner = false
-              if(this.empleadosVacaciones.length === 0) gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
+              if(this.empleadosVacaciones.length === 0) this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
                
             })
             .catch((error) => {
@@ -134,8 +170,9 @@ export default {
       this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
 
       if(this.selectedIdsEmployees.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'),
-            this.$t('bCancel'),this.$t('bExport')).then((result) => {
+        this.gestionAvisos('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
           if (result.isConfirmed) {
             this.exportConsulta()
           }
@@ -158,14 +195,15 @@ export default {
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', `VacacionesConsultaDirector_${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
+              link.setAttribute('download', `VacacionesConsultaDirector.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
               this.dialogLoadSpinner = false
 
             }).catch((error) => {
               this.dialogLoadSpinner = false
-              gestionarErrores(error, 'error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+
         })
       }
     
@@ -183,7 +221,7 @@ export default {
         text: this.$t('lCode'),
         value: 'codigo',
         width: '100',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -192,7 +230,7 @@ export default {
         text: this.$t('lEmployee'),
         value: 'nombreCompleto',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -201,7 +239,7 @@ export default {
         text: this.$t('lManager'),
         value: 'manager',
         width: '240',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -210,7 +248,7 @@ export default {
         text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        class: ['headerTableColor', "pt-2"],
+        class: ['headerTableColor'],
         align: 'left',
         sortable: false,
       }
@@ -231,7 +269,7 @@ export default {
           text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
           value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
           width: "90",
-          class: ['headerTableColor', "pt-2"],
+          class: ['headerTableColor'],
           cellClass:'headerTableColor',
           align: "center",
           sortable: false,

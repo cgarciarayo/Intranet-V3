@@ -1,17 +1,32 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogListaClientes"
       persistent
       max-width="60%"
       hide-overlay
-      transition="dialog-bottom-transition">
-      <v-card class="pa-5" v-if=this.pageTitleFinal>
-        <v-card-title>
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
+      <v-card color="background1" class="pa-5" v-if="pageTitleFinal">
+        <v-row class="pt-5 ml-5 pb-5">
           <h2>{{this.pageTitleFinal}}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined
@@ -34,8 +49,7 @@
                   @saveObjects="saveClientes">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row> 
+          <v-row class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -46,26 +60,27 @@
             </v-col>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
+                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                   @click="cancel"
               >
                 {{ $t('bCancel') }}
               </v-btn>
             </v-col> 
           </v-row>
-        </v-card-actions>
       </v-card>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'ClientesSelectorWithFrontPagination',
   components:{
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    dialogAvisos
   },
   props: {
     dialogListaClientes: {
@@ -73,18 +88,18 @@ export default {
       default: false
     },
     clientSelected: {
-      type: Array,
-      default: new Array(0),
+      type: Array
     },
-
+    clientSelectedObject: {
+      type: Object
+    },
     singleSelect: {
       type: Boolean,
       default: false
     },
 
     clientesList:{
-      type: Array,
-      default: new Array(0),
+      type: Array
     },
 
     pageTitle:{
@@ -95,6 +110,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       clientes: [],
       userTextFilter: '',
       loading:false,
@@ -114,6 +140,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getClientes () {
       this.clientes = []
       this.loading =true
@@ -123,8 +159,8 @@ export default {
             this.loading=false
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
@@ -153,10 +189,16 @@ export default {
         return this.pageTitle
       }
     },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   watch: {
     clientSelected: function(){
       this.selectedClient = this.clientSelected
+    },
+    clientSelectedObject: function(){
+      this.selectedClient = this.clientSelectedObject
     },
     clientesList: function(){
       this.clientes = this.clientesList
@@ -164,8 +206,8 @@ export default {
   },
 
   mounted () {
-    this.selectedClient = this.clientSelected
-    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad"){
+    this.selectedClient = !this.singleSelect ? this.clientSelected : this.clientSelectedObject
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad" || this.$route.name === "contactos" || this.$route.name === "proyecto" || this.$route.name === "contactos" || this.$route.name === "proyectoNew"){
       this.getClientes()
     }else {
       this.clientes = this.clientesList

@@ -32,7 +32,7 @@ public interface PedidoRepository extends GenericRepository<PrPedidos>, JpaRepos
 
     @Transactional
     @Modifying
-    @Query("update PrPedidos pedido set pedido.fechaBaja=:fechaBaja where pedido.id=:idPedido")
+    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja WHERE pedido.id=:idPedido")
     void deleteOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja);
 
 

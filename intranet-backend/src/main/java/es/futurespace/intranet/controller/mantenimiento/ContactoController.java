@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -50,6 +51,7 @@ public class ContactoController {
 	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
 	 * o alguna validacion lo lanza
 	 */
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@PostMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 		// Comprobamos el usuario en sesion
@@ -89,6 +91,7 @@ public class ContactoController {
 	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
 	 * o alguna validacion lo lanza
 	 */
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@PutMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 		// Comprobamos el usuario en sesion
@@ -128,6 +131,7 @@ public class ContactoController {
 	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
 	 * o alguna validacion lo lanza
 	 * */
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@GetMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException{
 		// Comprobamos el usuario en sesion
@@ -165,6 +169,7 @@ public class ContactoController {
 	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
 	 * o alguna validacion lo lanza
 	 */
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@GetMapping(value = "/contactos/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<CtContactos> getContacto (@PathVariable Integer id) throws IntranetException {
 		// Comprobamos el usuario en sesion
@@ -200,6 +205,7 @@ public class ContactoController {
 	 * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
 	 * 	 * o alguna validacion lo lanza
 	 */
+	@PreAuthorize("hasRole('ROLE_ADMIN')")
 	@DeleteMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
 											  @RequestParam("idCliente") Integer idCliente) throws IntranetException {

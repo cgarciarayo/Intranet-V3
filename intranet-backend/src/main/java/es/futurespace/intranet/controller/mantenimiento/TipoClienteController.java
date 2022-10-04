@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -45,6 +46,7 @@ public class TipoClienteController {
      *         new tipoCliente, or with status 400 (Bad Request) if the
      *         tipoCliente has already an ID
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping(value = "/tiposCliente",
                 produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
@@ -93,6 +95,7 @@ public class TipoClienteController {
      *         is not valid, or with status 500 (Internal Server Error) if the
      *         tipoCliente couldnt be updated
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
@@ -137,6 +140,7 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 200 (OK) and the list of
      *         tipoCliente in body
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente( @RequestParam boolean filtroActivo) {
@@ -184,6 +188,7 @@ public class TipoClienteController {
      * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = "/tiposCliente/{idTipoCliente}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
@@ -229,6 +234,7 @@ public class TipoClienteController {
          *            the id of the tipoCliente to delete
          * @return the ResponseEntity with status 200 (OK)
          */
+        @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping(value = "/tiposCliente/{idTipoCliente}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente){

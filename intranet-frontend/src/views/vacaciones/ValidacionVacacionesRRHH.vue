@@ -4,46 +4,76 @@
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
                           :flag-search="true">
-    </componente-cabecera>    
+    </componente-cabecera>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
-    <v-card elevation="0" color="background3" class="rounded-xl pa-4 mx-3 mt-5" tile>
-        <v-tabs v-model="tab" show-arrows>
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
+        <v-tabs v-model="tab"
+                show-arrows
+                hide-slider
+                class="pb-2 mb-2 rounded-lg"
+                background-color="background1"
+                active-class="active-tab"
+                >
           <v-tabs-slider></v-tabs-slider>
-          <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
-          <v-tab>{{$t('tHolidaysPendingValidation')}}</v-tab>
-          <v-tab>{{$t('lValidated')}}</v-tab>
-          <v-tab>{{$t('lEnjoyed')}}</v-tab>
+          <v-tab class="tab-all ml-4">{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
+          <v-tab class="tab-all">{{$t('tHolidaysPendingValidation')}}</v-tab>
+          <v-tab class="tab-all">{{$t('lValidated')}}</v-tab>
+          <v-tab class="tab-all">{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
-      </v-card>
+    </v-card>
         <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
-            <componente-tabla-expandible :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
-                                         :call-reject="confirmarRechazo" :headers="headers"
-                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
-            </componente-tabla-expandible>
-
+            <componente-tabla :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
           </v-tab-item>
           <v-tab-item class="mb-3">
-          <!-------  Tabla de pendientes de validar ------------>
+          <!-------  Tabla de pendientes de validar
             <componente-tabla-expandible :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
-            </componente-tabla-expandible>
+            </componente-tabla-expandible> ------------>
+            <componente-tabla :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
           </v-tab-item>
           <v-tab-item class="mb-3">
-            <!------ Tabla de vacaciones validadas --------->
+            <!------ Tabla de vacaciones validadas
             <componente-tabla-expandible :elements="filteredValidadas"
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
-            </componente-tabla-expandible>
+            </componente-tabla-expandible> --------->
+            <componente-tabla :elements="filteredValidadas" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
           </v-tab-item>
           <v-tab-item class="mb-3">
 
-            <!-----   Tabla de vacaciones disfrutadas   --------->
+            <!-----   Tabla de vacaciones disfrutadas
             <componente-tabla-expandible :elements="filteredDisfrutadas"
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
-            </componente-tabla-expandible>
+            </componente-tabla-expandible> --------->
+            <componente-tabla :elements="filteredDisfrutadas" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
           </v-tab-item>
         </v-tabs-items>
   </div>
@@ -51,24 +81,33 @@
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
-} from "@/mixins/gestionAvisos";
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
 
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import validations from "@/mixins/validations";
+import dialogAvisos from "@/components/Avisos/Dialog";
+import componenteTabla from "@/components/ComponenteTabla";
+
 
 export default {
   name: 'ValidacionVacacionesRRHH',
   components:{
-    componenteTablaExpandible,
-    ComponenteCabecera
+    ComponenteCabecera,
+    dialogAvisos,
+    componenteTabla
   },
  data () {
   return {
+    //Avisos
+    stringAviso: '',
+    titleAviso: '',
+    icon: '',
+    buttonYesOrNo: false,
+    labelTextArea : '',
+    flagTextArea : false,
+    textAreaValidation:'',
+    isPersistent : false,
+    buttonAccpetOrReject: false,
+
     validacionRRHH:{
       periodosVacaciones:{},
       solicitudesVacaciones:{},
@@ -93,13 +132,13 @@ export default {
     descripcion: '',
 
     headers: [
-      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false, width:'5%'},
-      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado.nombre', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%'},
-      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left',width:'35%'},
-      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left',width:'10%'},
-      {value: 'actions', align: 'right', sortable: false, filterable: false,width:'5%' },
-      { text: '', value: 'data-table-expand', align: 'left', sortable: false, filterable: false ,width:'10%'}
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false, width:'5%',class: "headerTableColor"},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%',class: "headerTableColor"},
+      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left',width:'15%',class: "headerTableColor"},
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%',class: "headerTableColor"},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', align: 'left',width:'10%',class: "headerTableColor"},
+      { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,width:'5%', class:'headerTableColor'},
+
     ],
 
     rules: {val: validations,},
@@ -107,9 +146,33 @@ export default {
 },
 
 methods: {
-    filterSearchFunction(search) {
-      this.search = search
-    },
+  gestionAvisos(icon, title, message, persistent, buttons){
+    this.icon = icon
+    this.titleAviso = title
+    this.stringAviso = message
+    this.isPersistent = persistent
+    this.buttonYesOrNo = buttons
+    this.flagTextArea = false
+    this.buttonAccpetOrReject = false
+    !this.buttonYesOrNo ?
+        this.$refs.modalDialog.popUp(): ''
+  },
+  confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+    this.icon = icon
+    this.titleAviso = title
+    this.stringAviso = message
+    this.labelTextArea = label
+    this.flagTextArea = textArea
+    this.textAreaValidation = textAreaValidation
+    this.isPersistent = persistent
+    this.buttonAccpetOrReject = buttonAcceptOrReject
+    this.buttonYesOrNo = false
+  },
+
+  filterSearchFunction(search) {
+    this.search = search
+  },
+
   getValidateByRRHH () {
     this.validacionRRHH = []
     this.loading =true
@@ -119,8 +182,8 @@ methods: {
           this.loading=false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
 
   },
@@ -135,8 +198,8 @@ methods: {
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
   },
 
@@ -150,8 +213,8 @@ methods: {
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
   },
 
@@ -164,38 +227,40 @@ methods: {
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
   },
 
   confirmarValidate(item){
-    mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-        this.$t('bCancel'),this.$t('bAccept'),
-        'swal-button-cancel','swal-button-accept-primary').then((result) => {
-      if (result.isConfirmed) {
-        this.message = 'Procesando validación de vacaciones'
-        vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
-          this.getSolicitudesVacacionesPendienteValidarPLManager();
-          this.getVacacionesValdiadas();
-          this.getVacacionesDisfrutadas();
-          this.getValidateByRRHH();
-          gestionarAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'))
-        }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+    this.gestionAvisos('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'), true, true)
+    this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.message = 'Procesando validación de vacaciones'
+            vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
+              this.getSolicitudesVacacionesPendienteValidarPLManager();
+              this.getVacacionesValdiadas();
+              this.getVacacionesDisfrutadas();
+              this.getValidateByRRHH();
+              this.gestionAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'), false, false)
+            }).catch((error) => {
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            })
+          }
         })
-      }
-    })
 
   },
 
   confirmarRechazo(item){
       item.solicitudesVacaciones.idEstadoVacaciones = 15;
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel'),this.$t('bReject')).then((result) => {
+      this.confirmaOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
         if (result.isConfirmed) {
+
           item.solicitudesVacaciones.descripcion = result.value;
           this.message = 'Procesando rechazo de vacaciones'
           vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
@@ -203,10 +268,10 @@ methods: {
             this.getVacacionesValdiadas();
             this.getVacacionesDisfrutadas();
             this.getValidateByRRHH();
-            gestionarAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'))
+            this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
           }).catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
         }
       })
@@ -266,9 +331,7 @@ created () {
 }
 
 </script>
-<style>
-
-
+<style scoped>
 
 </style>
 

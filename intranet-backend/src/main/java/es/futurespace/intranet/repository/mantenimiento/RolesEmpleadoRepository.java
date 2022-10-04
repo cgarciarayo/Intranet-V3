@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
+import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -29,4 +30,9 @@ public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, 
           "WHERE er.idCiaEmpleado = :idCiaEmpleado")
   List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
 
+  @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 5")
+  List<Integer> findIdCiaRtsByRol();
+
+  @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 7")
+  List<Integer> findIdCiaRcsByRol();
 }

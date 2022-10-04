@@ -4,6 +4,19 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -30,11 +43,11 @@
 <script>
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import validations from "@/mixins/validations";
-import { gestionarAvisos, gestionarErrores, mostrarSolicitudConfirmarOperacion } from "@/mixins/gestionAvisos";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteTablaInformeProductividad from "@/components/ComponenteTablaInformeProductividad";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   mixins:[dateFormatting],
@@ -42,11 +55,23 @@ export default {
     ComponenteTablaInformeProductividad,
     ComponenteCabecera,
     LoadSpinner,
+    dialogAvisos
   },
   name: "informeProductividad",
 
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -71,10 +96,10 @@ export default {
         ],
       },
       productivityReportsHeaders: [
-        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%'},
-        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%' },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' },
-        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%'},
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%',class: "headerTableColor"},
+        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%',class: "headerTableColor" },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' ,class: "headerTableColor"},
+        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%',class: "headerTableColor"},
       ],
     }
   },
@@ -89,6 +114,16 @@ export default {
     },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getEstadoClass(estado) {
       let color;
       switch (estado) {
@@ -140,17 +175,18 @@ export default {
       return s;
     },
     confirmExport() {
-        mostrarSolicitudConfirmarOperacion(
+        this.gestionAvisos(
           "question",
           this.$t("tExportIAs"),
           this.$t("lExportIAs"),
-          this.$t("bCancel"),
-          this.$t("bExport")
-        ).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta();
-          }
-        });
+          true, true
+        )
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportConsulta();
+              }
+            });
     },
     exportConsulta() {
       //activamos el LoadSpinner
@@ -181,16 +217,17 @@ export default {
           const url = window.URL.createObjectURL(new Blob([response.data]))
           const link = document.createElement("a")
           link.href = url;
-          link.setAttribute("download","IAsInformeProductividad" + this.fechaInicioAux +"-"+ this.fechaFinAux +".xlsx")
+          link.setAttribute("download","IAsInformeProductividad." + this.fechaInicioAux +"-"+ this.fechaFinAux +".xlsx")
           document.body.appendChild(link)
           link.click()
         })
         .catch((error) => {
-          gestionarErrores(
-            error,
+          this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"])
+            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]),
+              false,
+              false
           );
           this.dialogLoadSpinner = false;
         });
@@ -221,15 +258,14 @@ export default {
 
             if (response.data.length === 0) {
               this.dialogLoadSpinner = false
-              gestionarAvisos("warning", this.$t("tNoDataFound"))
-              
+              this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
             }else{
               this.dialogLoadSpinner = false
             }
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarAvisos("warning", this.$t("tNoDataFound"));
+            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
             console.log(error)
             
           });

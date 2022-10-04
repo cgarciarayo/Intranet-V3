@@ -218,8 +218,10 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
-                if(diasVacacionesPresente > 0 ){
-                    empleado.setDiasVacacionesTotal(diasVacacionesPresente);
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
+                if(diasVacacionesTotales > 0){
+                    empleado.setDiasVacacionesTotal(diasVacacionesTotales);
                 } else {
                     empleado.setDiasVacacionesTotal(0);
                 }
@@ -338,6 +340,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                 boolean vacacionesPasadoNoCaducan = empleado.isVacacionesPasadoNoCaducan();
                 Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
                 Integer diasVacacionesFuturo = empleado.getDiasVacacionesFuturo();
+                Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
@@ -369,7 +372,7 @@ public class EmpleadosServiceImpl implements EmpleadosService{
                         horasSemanales, fechaAltaCia,
                         fechaBajaCia, nombre, primerApellido, segundoApellido, email, idPuesto, idOficina,
                         excluidoNotificaciones, idCiaManager, diasVacacionesPasado, vacacionesPasadoNoCaducan,
-                        diasVacacionesPresente, diasVacacionesFuturo, userUidCia);
+                        diasVacacionesPresente, diasVacacionesFuturo, diasVacacionesTotales, userUidCia);
 
                 if (empleado.getTarjeta() != null) {
 
@@ -1124,13 +1127,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
 
     ///////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
     /**
-     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
-     * obtiene los rts de esos proyectos
-     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre los activos y los inactivos
+     * Busca los empleados que tienen el rol Responsable Técnico
      * @return una lista con los rts encontrados
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
-    public List<EmEmpleados> getRtsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+    public List<EmEmpleados> getRts() throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado.getRoles().stream().filter(
@@ -1145,25 +1146,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
         try {
-            if (empleado.getRoles().stream().filter(
-                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
-                log.info("[{}] - Employee has admin role and can see all projects and RTs", userLoggedIn);
-                if (fromActiveProjects){
-                    log.info("[{}] - Getting RTs from active projects",userLoggedIn);
-                    return empleadosRepository.getAllRtsFromActiveProjects();
-                }else {
-                    log.info("[{}] - Getting RTs from all projects",userLoggedIn);
-                    return empleadosRepository.getAllRtsFromAllProjects();
-                }
-            }
-
-            if (fromActiveProjects){
-                log.info("[{}] - Getting RTs from active projects for this user",userLoggedIn);
-                return empleadosRepository.getAllRtsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
-            }else {
-                log.info("[{}] - Getting RTs from all projects for this user",userLoggedIn);
-                return empleadosRepository.getAllRtsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
-            }
+            log.info("[{}] - Getting RTs",userLoggedIn);
+            List<Integer> idCiaRtsByRol = rolesEmpleadoRepository.findIdCiaRtsByRol();
+            return empleadosRepository.getAllRts(idCiaRtsByRol);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -1173,13 +1158,11 @@ public class EmpleadosServiceImpl implements EmpleadosService{
     }
 
     /**
-     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
-     * obtiene los rcs de esos proyectos
-     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre los activos y los inactivos
+     * Busca los empleados que tienen el rol Responsable Comercial
      * @return una lista con los rcs encontrados
      * @throws IntranetException si el usuario no tiene los roles necesarios
      */
-    public List<EmEmpleados> getRcsFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException{
+    public List<EmEmpleados> getRcs() throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         if (empleado.getRoles().stream().filter(
@@ -1194,25 +1177,9 @@ public class EmpleadosServiceImpl implements EmpleadosService{
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
         try {
-            if (empleado.getRoles().stream().filter(
-                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
-                log.info("[{}] - Employee has admin role and can see all projects and RCs", userLoggedIn);
-                if (fromActiveProjects){
-                    log.info("[{}] - Getting RCs from active projects",userLoggedIn);
-                    return empleadosRepository.getAllRcsFromActiveProjects();
-                }else {
-                    log.info("[{}] - Getting RCs from all projects",userLoggedIn);
-                    return empleadosRepository.getAllRcsFromAllProjects();
-                }
-            }
-
-            if (fromActiveProjects){
-                log.info("[{}] - Getting RCs from active projects for this user",userLoggedIn);
-                return empleadosRepository.getAllRcsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
-            }else {
-                log.info("[{}] - Getting RCs from all projects for this user",userLoggedIn);
-                return empleadosRepository.getAllRcsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
-            }
+            log.info("[{}] - Getting RCs",userLoggedIn);
+            List<Integer> idCiaRcsByRol = rolesEmpleadoRepository.findIdCiaRcsByRol();
+            return empleadosRepository.getAllRcs(idCiaRcsByRol);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

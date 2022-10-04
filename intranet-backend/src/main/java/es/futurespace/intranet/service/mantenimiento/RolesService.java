@@ -22,5 +22,7 @@ public interface RolesService {
 
     void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException;
 
+    EmpleadosDTO getEmpleadoWithRoles(Integer idCiaEmpleado) throws IntranetException;
+
     List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado);
 }

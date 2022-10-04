@@ -435,6 +435,7 @@ function getIAsEmpleadosEstados(params) {
     method: 'get',
     url: '/api/ia/IAempleadosEstado',
     params: {
+      idCiaEmpleado: params.idCiaEmpleado,
       fechaInicio: params.fechaInicio,
       fechaFin: params.fechaFin,
       estadosIAs: params.estadosIAs.toString(),
@@ -526,14 +527,15 @@ function getEstadosImputacionesEmpleadosRT(rts, fechaInicio, fechaFin, estado) {
     }
   })
 }
-function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion) {
+function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen) {
   return AXIOS({
     method: 'get',
     url: '/api/ia/validacionDeImputaciones',
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
-      idEstadoImputacion: idEstadoImputacion
+      idEstadoImputacion: idEstadoImputacion,
+      vistaOrigen: vistaOrigen
     },
     headers: {
       'Content-Type': 'application/json',

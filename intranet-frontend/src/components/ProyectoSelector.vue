@@ -1,18 +1,33 @@
 <template>
+  <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
   <v-dialog
       v-model="dialogProyectoSelector"
       persistent
-      max-width="1000px"
+      max-width="50%"
       overlay-opacity="0"
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
-      <v-card elevation="1">
-        <v-card-title style="background-color: transparent" class="pt-5 pl-5" v-if=this.pageTitleFinal>
+      <v-card color="background1" class="pa-5">
+        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitleFinal>
           <h2>{{ this.pageTitleFinal }}</h2>
-        </v-card-title>
+        </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-text>
-          <v-row>
+          <v-row class="mb-6">
             <v-col cols="12" sm="6">
               <v-text-field
                   outlined
@@ -34,8 +49,7 @@
                   @saveObjects="saveProyectos">
           </componente-tabla-selecable>
         </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row>
+          <v-row class="pb-5 px-6">
             <v-col cols="auto">
               <v-btn
                   color="primary"
@@ -46,27 +60,28 @@
             </v-col>
             <v-col cols="auto">
               <v-btn
-                  color="secondary"
+                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                   @click="cancel"
               >
                 {{ $t('bCancel') }}
               </v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
     </div>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
 import componenteTablaSelecable from './componenteTablaSelecable.vue';
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name:'proyectoSelector',
   components: {
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    dialogAvisos
   },
   props: {
     dialogProyectoSelector: {
@@ -91,6 +106,17 @@ export default {
   },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
       esRT: false,
@@ -114,16 +140,27 @@ export default {
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
         // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '18%' },
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true},
-        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true},
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
       ],
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     retrieveProyectos (){
       this.elements = []
       gestionProyectosService.getAllActiveProjects().then((response) => {
@@ -131,8 +168,8 @@ export default {
             // Paginacion
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByRT (){
@@ -141,8 +178,8 @@ export default {
         this.elements = response.data
       })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByRC (){
@@ -151,8 +188,8 @@ export default {
         this.elements = response.data
       })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByValidador() {
@@ -161,8 +198,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     retrieveProyectosByManager() {
@@ -171,8 +208,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     cancel() {
@@ -254,6 +291,9 @@ export default {
       }else {
         return this.pageTitle
       }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   watch: {
