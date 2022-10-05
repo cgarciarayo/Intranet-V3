@@ -194,7 +194,7 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
@@ -206,7 +206,7 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       } else {
@@ -216,7 +216,7 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       }

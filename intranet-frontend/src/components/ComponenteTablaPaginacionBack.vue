@@ -161,10 +161,10 @@
         </template>
       </v-data-table>
     </v-card>
-    <v-card color="transparent" elevation="0" class="px-5">
+    <v-card color="background1" elevation="0" class="px-5">
       <v-row class="mt-3 d-flex flex-row justify-space-between">
-        <v-col cols="auto" >
-          <v-row class="ml-2">
+        <v-col cols="auto"  >
+          <v-row class="">
             <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
             <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
