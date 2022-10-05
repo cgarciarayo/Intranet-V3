@@ -418,7 +418,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @return una lista de RTs
    */
   @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
-          + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRtsByRol)")
+          + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRtsByRol)")
   List<EmEmpleados> getAllRts(@Param("idCiaRtsByRol") List<Integer> idCiaRtsByRol);
 
   /**
@@ -427,7 +427,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
    * @return una lista de RCs
    */
   @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"
-          + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND e.idCiaEmpleado IN (:idCiaRcsByRol)")
+          + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idCiaRcsByRol)")
   List<EmEmpleados> getAllRcs(@Param("idCiaRcsByRol") List<Integer> idCiaRcsByRol);
 
   @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados as e " +

@@ -59,7 +59,7 @@ public class ProyectosController {
      * @param idProyecto id del proyecto del que se quiere obtener la información
      * @return un DTO con la información del proyecto necesaria
      * */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_USER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = "/proyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -99,7 +99,7 @@ public class ProyectosController {
      * @param idProyecto id del proyecto del que se quiere obtener la información
      * @return un DTO con la información del proyecto necesaria
      * */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_USER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
+    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = "/proyecto/infoIA/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)

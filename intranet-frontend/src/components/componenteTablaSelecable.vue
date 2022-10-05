@@ -26,14 +26,15 @@
         hide-default-footer
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
-        :loading="loadingData"
+        :loading="this.elements.length === 0"
         class="elevation-0"
         show-select
         checkbox-color="future"
-        :single-select="selection"
+        return-object
+        :single-select= "selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="elements.length===0"
+        :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         style="margin: 5px"
@@ -85,15 +86,16 @@
         hide-default-footer
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
-        :loading="loadingData"
+        :loading="this.elements.length === 0"
         class="elevation-0"
         checkbox-color="future"
         show-select
         :sort-by="itemKey"
-        :single-select="selection"
+        return-object
+        :single-select= "selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="elements.length===0"
+        :no-reults="this.elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         style="margin: 5px"
@@ -166,7 +168,6 @@ export default {
     itemKey:{type:String, required:true},
     selection:{type:Boolean, required:true},
     options:{type:Object},
-    loadingData: {type:Boolean}
   },
   data(){
     return{

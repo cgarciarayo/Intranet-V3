@@ -13,12 +13,13 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-card color="background3" flat class="pa-4">
+  <v-card color="background3" flat>
+    <v-card-text class="mb-0">
+      <v-container>
 
-        <v-row class="mx-3 my-3"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
-        <v-row class="my-3" justify="center">
+        <h2>{{ $t('tCostEffectivenessState') }}</h2>
+        <v-row class="mt-4 mb-8" justify="center">
           <componente-tabla
-              style="width: 100% !important;"
             :headers="headersEstados"
             :elements="estadosOfertaProyectoArray"
             :estados-oferta-proyecto="estadosOfertaProyecto"
@@ -30,14 +31,10 @@
           ></componente-tabla>
         </v-row>
 
-        <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
-        <v-row justify="center" v-show="showEjecuciones()">
+        <h2 class="mt-3">{{ $t('tEjecutionData') }}</h2>
+        <v-row class="mt-3" justify="center" v-show="showEjecuciones()">
             <componente-tabla
-                :class="{rentabilidad_table_light: isDark, rentabilidad_table_light: !isDark,
-                         scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
-                         rentabilidad_header_light: isDark, rentabilidad_header_light: !isDark}"
-                style="width: 100% !important;"
-                ref="componenteTabla"
+              ref="componenteTabla"
               :headers="headers"
               :elements="filasEjecucion"
               :flag-rentabilidad-proyecto-datos-ejecucion="true"
@@ -70,14 +67,19 @@
               >
             </componente-tabla>
         </v-row>
-    <v-row class="d-flex justify-center mx-3 mt-15 mb-7">
+      </v-container>
+    </v-card-text>
+
+    <v-card-actions class="text-center">
+      <v-col class=" pt-0 pb-6">
         <v-btn
             color="primary"
             :disabled="disableSave"
             @click="save()"
         >
           {{ $t('bSaveRentability') }}</v-btn>
-    </v-row>
+      </v-col>
+    </v-card-actions>
   </v-card>
   </div>
 </template>
@@ -382,9 +384,6 @@ const currentYear = new Date().getFullYear();
     },
 
     computed: {
-      isDark(){
-        return this.$vuetify.theme.dark
-      },
       calculoTotal: function () {
         return function (array) {
           let sum = 0;
@@ -552,7 +551,7 @@ const currentYear = new Date().getFullYear();
       },
       otrosCostesDisabled() {
         /** ACUERDO = 4, PEDIDO = 6 */
-        return this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6
+        return !(this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6)
       },
       estadoProyectoDesplegable() {
         return this.$attrs.estadoProyecto.proyecto

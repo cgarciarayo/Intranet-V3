@@ -64,12 +64,13 @@
           </v-tabs>
         </template>
 
-        <v-tabs-items v-model="tabs" class="mt-5">
+        <v-tabs-items v-model="tabs">
          <v-form ref="form" >
           <!--Pestaña de Datos del Proyecto-->
           <v-tab-item >
             <v-card flat class="rounded-xl" color="background3" >
-              <div class="mx-7 mt-5 mb-3">
+              <v-card-text>
+                <v-container class="pb-0">
                   <v-row>
                     <!--nombre-->
                     <v-col
@@ -89,7 +90,7 @@
                       ></v-text-field>
                     </v-col>
 
-                      <v-col cols="12" md="4" v-else>
+                      <v-col cols="12" md="3" v-else>
                         <v-text-field
                           outlined
                           class="text-field-class"
@@ -104,7 +105,7 @@
                     <!--cliente-->
                     <v-col
                         cols="12"
-                        md="5"
+                        md="3"
                         v-if="this.$route.params.id === undefined"
                       >
                         <v-text-field
@@ -154,7 +155,7 @@
                     <!--estado proyecto-->
                     <v-col
                         cols="12"
-                        md="3"
+                        md="2"
                         v-show="disableEstadoProyecto"
                     >
                       <v-autocomplete
@@ -166,7 +167,6 @@
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
                           :label="$t('lState')"
-                          :disabled="isOnlyRT ? true: false"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                           @change="actualizarEstadoProyecto"
@@ -174,6 +174,44 @@
                       >
                       </v-autocomplete>
                     </v-col>
+                    <!--Compañia-->
+                    <v-col
+                        cols="12"
+                        md="2"
+                    >
+                     <!-- <v-autocomplete
+                          outlined
+                          class="text-field-class"
+                          v-model="proyectoDTO.compania"
+                          :items="compania"
+                          append-icon="mdi-city"
+                          :label="$t('tMantenimientoCompany')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          :rules="[rules.val.required]"
+                        >
+                        </v-autocomplete>-->
+                      <v-text-field
+                          outlined
+                          class="text-field-class"
+                          :value="changeCompany"
+                          :rules="[rules.val.required]"
+                          :label="$t('tMantenimientoCompany')"
+                          :placeholder="$t('lRequiredPlaceholder')"
+                          append-icon="mdi-city"
+                          @click="dialogListaCompanias=true"
+                          readonly
+                      >
+                      </v-text-field>
+                      <company-selector
+                          :dialog-lista-companies.sync="dialogListaCompanias"
+                          :company-selected.sync="compania"
+                          :singleSelect="true"
+                          @cancel="dialogListaCompanias = false"
+                          @save="saveCompaniaSelector"
+                          class="elevation-2">
+                      </company-selector>
+                      </v-col>
+
                     <!--Lugar-->
                     <v-col
                         cols="12"
@@ -403,29 +441,32 @@
                         ></v-textarea>
                       </v-col>
                     </v-row>
-              </div>
-              <div v-if="sonProject.length !== 0">
-
+                    <v-col v-if="sonProject.length !== 0">
+                      <v-row align="center" justify="center">
                         <!-- Tabla informativa de proyectos hijos -->
-                      <v-row class="mx-3 my-3">
-                          <h3 class="ml-4">{{ $t('lSonProjects') }}</h3>
+                        <v-card-title>
+                          <h3>Proyectos hijos</h3>
+                        </v-card-title>
                       </v-row>
-
-                      <v-row class="my-3 mx-3">
+                      <v-row>
+                        <v-container>
                           <componente-tabla :headers="headersSons"
                                             :elements="sonProject"
-                                            style="width: 100% !important;"
                             >
                           </componente-tabla>
-                      </v-row>
-              </div>
-
+                        </v-container>
+                    </v-row>
+                  </v-col>
+                </v-container>
+              </v-card-text>
             </v-card>
           </v-tab-item>
           <!--          Pestaña de Responsables-->
           <v-tab-item>
             <v-card flat class="rounded-xl" color="background3">
-                  <v-row class="mx-3 my-3">
+              <v-card-text>
+                <v-container>
+                  <v-row>
                     <!--Responsable Comercial-->
                     <v-col
                         cols="12"
@@ -465,19 +506,17 @@
                     </v-row>
 
                     <!--Validadores-->
-
-                      <v-row class="mx-3 my-3 d-flex justify-space-between">
-                        <h3 class="ml-3">{{ $t("tValidators") }}</h3>
-                        <v-btn
-                            right
-                            color="primary"
-                            @click="validatorDialog = true"
-                            class="mr-3"
-                        >
-                          {{ $t("bAddValidators") }}
-                        </v-btn>
-                      </v-row>
-
+                    <v-row class="mb-8">
+                      <h2>{{ $t("tValidators") }}</h2>
+                      <v-spacer></v-spacer>
+                      <v-btn
+                        right
+                        color="primary"
+                        @click="validatorDialog = true"
+                      >
+                        {{ $t("bAddValidators") }}
+                      </v-btn>
+                    </v-row>
                     <!--Tabla Validadores-->
                       <v-dialog
                         content-class="rounded-xl"
@@ -530,28 +569,31 @@
                           </v-card-actions>
                         </v-card>
                       </v-dialog>
-                      <v-row class="my-3">
-                        <v-col cols="12">
-                          <componente-tabla
-                              :headers="validatorsHeaders"
-                              :elements="proyectoDTO.validadores"
-                              :no-data-text="$t('tNoValidatorsAssigned')"
-                              :call-delete="deleteValidator"
-                              :flag-validadores-y-equipo="true">
-                          </componente-tabla>
-                        </v-col>
-                      </v-row>
+                      <componente-tabla
+                        :headers="validatorsHeaders"
+                        :elements="proyectoDTO.validadores"
+                        :no-data-text="$t('tNoValidatorsAssigned')"
+                        :call-delete="deleteValidator"
+                        :flag-validadores-y-equipo="true">
+                      </componente-tabla>
+                  </v-container>
+                </v-card-text>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
-                    <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
-                      <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
-                      <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
+                <v-card-text>
+                  <v-container>
+                    <v-row class="ml-2 mr-0">
+                      <h2>{{ $t("tWorkTeam") }}</h2>
+                      <v-spacer></v-spacer>
+                      <v-btn right color="primary" @click="workTeamDialog = true"
                         >{{ $t("bAddWorkTeam") }}
                       </v-btn>
                     </v-row>
+                    <v-row>
+                      <v-col cols="12" md="12">
                         <v-dialog
                           content-class="rounded-xl"
                           v-model="workTeamDialog"
@@ -676,19 +718,14 @@
                             </v-container>
                           </v-card>
                         </v-dialog>
-                        <v-row class="my-3">
-                          <v-col cols="12">
-                            <componente-tabla
-                                :headers="workTeamHeaders"
-                                :elements="proyectoDTO.empleadosEquipo"
-                                :call-edit="editEmployeeWorkTeam"
-                                :call-delete="deleteWorkTeam"
-                                :flag-validadores-y-equipo="true"
-                            >
-                            </componente-tabla>
-                          </v-col>
-                        </v-row>
-
+                        <componente-tabla
+                        :headers="workTeamHeaders"
+                        :elements="proyectoDTO.empleadosEquipo"
+                        :call-edit="editEmployeeWorkTeam"
+                        :call-delete="deleteWorkTeam"
+                        :flag-validadores-y-equipo="true"
+                        >
+                        </componente-tabla>
                         <v-dialog
                           content-class="rounded-xl"
                           v-model="dialogEditEmployeeWorkTeam"
@@ -770,14 +807,7 @@
                                         ></v-date-picker>
                                       </v-menu>
                                     </v-col>
-                                  </v-row><componente-tabla
-                                    :headers="workTeamHeaders"
-                                    :elements="proyectoDTO.empleadosEquipo"
-                                    :call-edit="editEmployeeWorkTeam"
-                                    :call-delete="deleteWorkTeam"
-                                    :flag-validadores-y-equipo="true"
-                                >
-                                </componente-tabla>
+                                  </v-row>
                                 </v-form>
                               </v-card-text>
                               <v-card-actions class="pa-4">
@@ -794,7 +824,10 @@
                             </v-container>
                           </v-card>
                         </v-dialog>
-
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-card-text>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
@@ -809,13 +842,17 @@
             <!--          Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
-                    <v-row class="mx-3 my-3 d-flex justify-space-between">
-                      <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                      <v-btn class="mr-3" right color="primary" @click="altaOferta"
+                <v-card-text>
+                  <v-container>
+                    <v-row class="ml-0 mr-0">
+                      <h2>{{ $t("tOffers") }}</h2>
+                      <v-spacer></v-spacer>
+                      <v-btn right color="primary" @click="altaOferta"
                         >{{ $t("bAddOffert") }}
                       </v-btn>
                     </v-row>
-
+                    <v-row>
+                      <v-col cols="12" md="12">
                         <v-dialog
                           v-model="offerDialog"
                           persistent
@@ -939,9 +976,7 @@
                             </v-card>
                           </v-form>
                         </v-dialog>
-                      <v-row class="my-3">
-                        <v-col cols="12">
-                          <componente-tabla
+                        <componente-tabla
                               :headers="offersHeader"
                               :elements="offers"
                               :page.sync="page"
@@ -950,22 +985,26 @@
                               :call-edit="editOffer"
                               :call-delete="confirmDeleteOffer"
                               :flag-ofertas="true"
-                          >
-                          </componente-tabla>
-                        </v-col>
-                      </v-row>
-
-                    <v-row class="mx-3 my-3 mt-5 d-flex justify-space-between">
-                      <h3 class="ml-3">{{ $t("tOrders") }}</h3>
+                            >
+                        </componente-tabla>
+                      </v-col>
+                    </v-row>
+                    <v-spacer></v-spacer>
+                    <v-divider class="my-8"></v-divider>
+                    <v-row class="ml-0 mr-0">
+                      <h2>{{ $t("tOrders") }}</h2>
+                      <v-spacer></v-spacer>
+                      <v-spacer></v-spacer>
                       <v-btn
-                          class="mr-3"
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 "
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0"
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
+                    <v-row>
+                      <v-col cols="12" md="12">
                             <v-dialog
                               v-model="ordersDialog"
                               persistent
@@ -973,22 +1012,25 @@
                               @click:outside="ordersDialog = false; $refs.form.reset();"
                             >
                               <v-form ref="form">
-                                <v-card tile color="background3" class="pa-4">
-                                  <v-row class="mx-3 my-3">
-                                    <h3 class="ml-2 mb-3">{{
+                                <v-card tile>
+                                  <v-card-title>
+                                    <span class="headline ml-2 mt-2">{{
                                       $t("tOrders")
-                                    }}</h3>
-                                  </v-row>
-                                  <v-row class= "mx-3 my-3">
+                                    }}</span></v-card-title
+                                  >
+                                  <v-card-text>
+                                    <v-container>
                                       <v-file-input
                                           outlined
-                                          class="text-field-class mx-2"
+                                          class="text-field-class"
                                           @change="getOrderFileName($event)"
                                           multiple
                                           :label="$t('lFile')"
                                           :disabled="!setChanges"
                                       ></v-file-input>
-                                  </v-row>
+                                    </v-container>
+                                  </v-card-text>
+                                  <v-card-actions>
                                     <v-row class="mx-2 mb-3 justify-start">
                                       <v-col cols="auto">
                                         <v-btn
@@ -1014,29 +1056,31 @@
                                         </v-btn>
                                       </v-col>
                                     </v-row>
+                                  </v-card-actions>
                                 </v-card>
                               </v-form>
                             </v-dialog>
-                <v-row class="mx-3 my-3">
-                  <v-col>
-                    <componente-tabla
-                        :headers="ordersHeaders"
-                        :elements="orders"
-                        :page.sync="page"
-                        @page-count="pageCount = $event"
-                        :items-per-page="itemsPerPage"
-                        :call-edit="editOrder"
-                        :call-delete="confirmDeleteOrder"
-                        :flag-pedidos="true"
-                    >
-                    </componente-tabla>
-                  </v-col>
-                </v-row>
+                            <componente-tabla
+                              :headers="ordersHeaders"
+                              :elements="orders"
+                              :page.sync="page"
+                              @page-count="pageCount = $event"
+                              :items-per-page="itemsPerPage"
+                              :call-edit="editOrder"
+                              :call-delete="confirmDeleteOrder"
+                              :flag-pedidos="true"
+                            >
+                            </componente-tabla>
+                      </v-col>
+                    </v-row>
+                  </v-container>
+                </v-card-text>
               </v-card>
             </v-tab-item>
           </v-form>
         </v-tabs-items>
-         <v-row class="d-flex flex-row mx-3 my-3">
+        <v-card-actions class="mt-5 ml-2">
+         <v-row class="d-flex flex-row">
           <v-btn
             right
             class="mr-3" 
@@ -1055,6 +1099,7 @@
             {{ $t("bCancel") }}
           </v-btn>
          </v-row>
+        </v-card-actions>
       </v-card>
     </template>
   </div>
@@ -1064,6 +1109,7 @@
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
+import companySelector from "@/components/CompaniaSelectorWithFrontPagination";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -1079,6 +1125,7 @@ import EmpleadoSelector from "@/components/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
@@ -1097,7 +1144,8 @@ export default {
     componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
-    ComponenteTabla
+    ComponenteTabla,
+    companySelector
   },
   data() {
     return {
@@ -1152,6 +1200,10 @@ export default {
         },
       },
 
+      companiaDefault: {
+        idCompania: null,
+        nombre: null,
+      },
       proyectoDTO: {
         equiposTrabajo: [],
         empleadosEquipo:[],
@@ -1160,6 +1212,8 @@ export default {
         validadores: [],
         proyecto: {
           idProyecto: null,
+          idCliente: null,
+          idCompania: null,
           nombre: null,
           fechaInicio: null,
           fechaFin: null,
@@ -1168,9 +1222,6 @@ export default {
           idTipoGestorDocumental: null,
           fechaGarantia: null,
           observaciones: null,
-          cliente: {
-            nombre: null,
-          },
           idCiaRC: null,
           idCiaRT: null,
           proyectoPadre:{
@@ -1181,11 +1232,14 @@ export default {
 
       //Variables de DATOS DEL PROYECTO
       dialogListaClientes: false,
+      dialogListaCompanias: false,
       disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
       cliente: [],
       clienteSelected: "",
+      companiaSelected: null,
+      compania: [],
       estadosProyecto: [],
       lugar: ["Oficina", "Cliente"],
       tiposDesarrollo: [],
@@ -1339,6 +1393,18 @@ export default {
       } else
       return true
     },
+    getDefaultCompany(){
+      companiaService.getCompaniaDefault()
+          .then((response) => {
+            this.companiaDefault.idCompania = response.data.idCompania
+            this.companiaDefault.nombre = response.data.nombre
+            this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+    },
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
       this.userLoggedInRoles = user.roles
@@ -1350,24 +1416,6 @@ export default {
       this.userLoggedInRoles.forEach((rol, index) => {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
-      if(this.roles.includes("ROLE_JEFE_PROYECTO")) {
-        console.log('si')
-      }
-    },
-    isOnlyRT(){
-      if(this.roles != undefined){
-        //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
-        if(this.roles.includes("ROLE_JEFE_PROYECTO") &&
-            !this.roles.includes("ROLE_ADMIN") &&
-            !this.roles.includes("ROLE_RESPONSABLE_COMERCIAL") &&
-            !this.roles.includes("ROLE_DIRECTOR")){
-          return true
-        }else{
-          return false
-        }
-      }else{
-        return false
-      }
     },
     checkUserRoles(){
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
@@ -1382,6 +1430,19 @@ export default {
           this.proyectoDTO.proyecto.cliente = null
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
+    },
+    saveCompaniaSelector(compania) {
+      this.dialogListaCompanias = false
+      compania != null ?
+          this.proyectoDTO.proyecto.compania = compania :
+          this.proyectoDTO.proyecto.compania = this.companiaDefault
+      if(compania == null){
+        this.proyectoDTO.proyecto.compania = this.companiaDefault
+      }
+
+      this.proyectoDTO.proyecto.idCompania = this.proyectoDTO.proyecto.compania.idCompania
+       //this.companiaSelected = compania.nombre
+      this.companiaSelected = this.companiaSelected == null ? this.companiaDefault.nombre : compania.nombre;
     },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined){
@@ -1425,6 +1486,7 @@ export default {
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
             this.nombreProyectoPadreCompuesto=('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
+            this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
           })
           .catch((error) => {
             console.log(error)
@@ -1934,9 +1996,9 @@ export default {
       if(this.$route.params.id !== undefined){
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
-              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
               this.$router.go(-1)
               this.dialogLoadSpinner = false;
+              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
             }).catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -1946,7 +2008,6 @@ export default {
         proyectoService.saveNewProject(this.proyectoDTO)
             .then(() =>{
               this.$router.go(-1)
-              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
               this.dialogLoadSpinner = false;
               this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
@@ -1960,6 +2021,7 @@ export default {
       this.$router.go(-1)
       this.clearValidations()
     },
+
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
@@ -2019,7 +2081,16 @@ export default {
     },
     isDark(){
       return this.$vuetify.theme.dark;
-    }
+    },
+    changeCompany(){  // Evalua la compañia seleccionada y la compañia seleccionada por defecto
+      let companiaSeleccionada = null;
+      if(this.companiaSelected == null ){
+        companiaSeleccionada = this.companiaDefault.nombre;
+      }else{
+        companiaSeleccionada = this.companiaSelected;
+      }
+      return companiaSeleccionada;
+    },
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
@@ -2032,6 +2103,7 @@ export default {
       this.createProyectDefaultValue()
     }
     this.getAdminUser()
+    this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
     this.getAllResponsablesComerciales()

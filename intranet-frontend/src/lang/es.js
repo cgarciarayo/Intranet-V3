@@ -418,7 +418,6 @@ const messages = {
   lSurnameManager: 'Primer Apellido Mánager',
   lSeconds: 'Segundos',
   lSecondSurname: 'Segundo Apellido',
-  lSonProjects:'Proyectos hijos',
   lSurnames: 'Apellidos',
   lMoreDetails: 'Más detalles',
   lTeam: 'Equipo',
@@ -518,6 +517,7 @@ const messages = {
   tEditActivity: 'Editar Actividad',
   tEditCard: 'Editar Tarjeta',
   tEditClient: 'Editar Cliente',
+  tEditCompany: 'Editar Compañia',
   tEditCommitment: 'Editar Compromiso',
   tEditContact: 'Editar Contacto',
   tEditDevelopmentType: 'Editar Tipo Desarrollo',
@@ -598,8 +598,10 @@ const messages = {
   tManagerWithNoRoleTooltip: 'Este empleado ha perdido su rol de manager y ya no se le pueden asignar mas empleados. ',
   tReportIntranet: 'Reporta aquí tus incidencias sobre la intranet',
   tMantenimientoAlarmas: 'Mantenimiento Alarmas',
+  tMantenimientoCompañia: 'Compañia',
   tMantenimientoCalendario: 'Calendario',
   tMantenimientoClientes: 'Mantenimiento Clientes',
+  tMantenimientoCompany: 'Compañía',
   tMantenimientoCompromisos: 'Mantenimiento Compromisos',
   tMantenimientoContactos: 'Mantenimiento Contactos',
   tMantenimientoEmpleadosManager: 'Mantenimiento Empleados por Mánager',
@@ -624,6 +626,7 @@ const messages = {
   tNewGestCard: 'Alta Tarjeta Invitados',
   tNewTemporaryCard: 'Alta Tarjeta Temporal',
   tNewClient: 'Alta Cliente',
+  tNewCompany: 'Alta Cliente',
   tNewCommitment: 'Alta Compromiso',
   tNewContact: 'Alta Contacto',
   tNewDevelopmentType: 'Alta Tipo Desarrollo',
@@ -674,6 +677,7 @@ const messages = {
   tSaveItem: 'Guardar el registro',
   tSeeImputations: 'Ver Imputaciones',
   tSelectClient: 'Seleccionar Cliente',
+  tSelectCompany: 'Seleccionar compañía',
   tSelectProject: 'Seleccionar Proyecto',
   tSelectEmployee: 'Seleccionar Empleado',
   tSelectActivity: 'Seleccionar Actividad',
@@ -832,7 +836,7 @@ const messages = {
         comercialResponsable: 'Estado IAs',
         IAs: "Estado de IAs",
       },
-      holidays: 'Solicitud de Vacaciones',
+      holidays: 'Solucitud de Vacaciones',
       changeBankAccount: 'Cambio de cuenta bancaria',
       changeAddress: 'Cambio de domicilio',
     },
@@ -844,22 +848,9 @@ const messages = {
       sonarQube: 'SonarQube',
       gitLab: 'gitLab',
       mantis: 'Mantis'
-     },
-    // news: {
-    //   title: "Mantenme Informado",
-    //   conciliationMeasure: {
-    //     title: "Medidas de conciliación",
-    //     conciliationMeasureMadrid: "Madrid",
-    //     conciliationMeasureCuenca: "Cuenca",
-    //   },
-    //   calendar: {
-    //     title: 'Calendarios',
-    //     MadridCalendar: 'Madrid',
-    //     CuencaCalendar: 'Cuenca'
-    //   }
-    // },
-    rrhh: {
-      title: 'Recursos Humanos',
+    },
+    news: {
+      title: "Mantenme Informado",
       conciliationMeasure: {
         title: "Medidas de conciliación",
         conciliationMeasureMadrid: "Madrid",
@@ -869,7 +860,10 @@ const messages = {
         title: 'Calendarios',
         MadridCalendar: 'Madrid',
         CuencaCalendar: 'Cuenca'
-      },
+      }
+    },
+    rrhh: {
+      title: 'Recursos Humanos',
       team: 'Conoce nuestro equipo',
       corporateBenefits: 'Corporate Benefits',
       comeWithFriend: 'Trae a un amigo',
@@ -972,7 +966,6 @@ const messages = {
       },
       administrationRrhh: {
           title:'RRHH & Administración',
-          projects: "Proyectos",
           menuIAs:{
               title:'IAs',
               week:'Semanal',
@@ -1020,6 +1013,7 @@ const messages = {
                     documents:'Documentos',
                 },
                 alerts:'Alarmas',
+                company: 'Compañía',
                 commitments:'Compromisos',
                 contact:'Contacto',
                 clients:'Clientes',
@@ -1258,8 +1252,8 @@ const messages = {
   e1650: 'Un empleado no puede ser su propio manager',
   e1651: 'Un empleado no puede ser el manager de su manager',
   // ====== Estados Oferta (1670 - 1679) ======
-  e1670: 'Estado de la oferta no encontrado',
-  e1671: 'El estado de la oferta ya existe',
+  e1670: 'Offer status not found',
+  e1671: 'Offer status already exist',
   e1672: 'Id of offer status cannot be null',
   // ====== Módulo CtEstadosProyecto (1680-1689) ======
   e1680: 'Estado de proyecto no encontrado',
@@ -1290,7 +1284,6 @@ const messages = {
   e1724: 'Relación Rol-Empleado no encontrada',
   e1725: 'Id Cia del empleado nulo',
   e1726: 'Id Cia del empleado no válido',
-  e1727: 'Este empleado está asignado como responsable a un proyecto',
   // ====== CtSectores (1730 - 1739) ======
   e1730: 'Sector no encontrado',
   e1731: 'El sector ya existe',

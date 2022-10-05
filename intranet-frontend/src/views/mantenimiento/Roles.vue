@@ -1,9 +1,5 @@
 <template>
   <div>
-    <load-spinner
-        :dialogLoadSpinner="dialogLoadSpinner"
-        :message="message"
-    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -80,10 +76,10 @@
               persistent
               max-width="40%"
               @click:outside="closeEdit">
-      <v-card tile color="background3" class="pa-3">
-        <v-row class="mt-5 ml-8">
+      <v-card tile>
+        <v-card-title class="pb-4">
           <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
-        </v-row>
+        </v-card-title>
         <v-card-text class="pb-0 pt-4">
           <v-col cols="12" md="12">
             <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
@@ -117,7 +113,6 @@ import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecable from "@/components/componenteTablaSelecable"
-import LoadSpinner from '../../components/LoadSpinner.vue'
 
 
 export default {
@@ -125,7 +120,6 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     dialogAvisos,
-    LoadSpinner,
     componenteTablaSelecable
   },
   data () {
@@ -141,7 +135,6 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
-      isResponsible: 0, //Valdrá 0 cuando no sea responsable, 1 - RT, 2 - RC, 3 - RT && RC
       elements: [],
       assignElements: [],
       search: '',
@@ -177,12 +170,7 @@ export default {
       assignHeaders: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' ,class: "headerTableColor"},
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true ,class: "headerTableColor"},
-      ],
-
-      //Spinner
-      dialogLoadSpinner: false,
-      message: '',
-
+      ]
     }
   },
   mounted () {
@@ -239,7 +227,6 @@ export default {
         this.assignSearch=''
       }
     },
-
     saveChecksRoles () {
       let roles = []
       for(let ctRoles of this.editedItem.roles){
@@ -259,90 +246,30 @@ export default {
       }
       if(insertRoles.length > 0 || deleteRoles.length > 0){
 
-        //Roles que se han deseleccionado
-        if(!deleteRoles.includes(7) && deleteRoles.includes(5)){
-          this.isResponsible = 1//RT
-        }
-        else if(deleteRoles.includes(7) && !deleteRoles.includes(5)){
-          this.isResponsible = 2//RC
-        }else if(deleteRoles.includes(7) && deleteRoles.includes(5)){
-          this.isResponsible = 3//Es RT y RC
-        }else{
-          this.isResponsible =  0 //Valor por defecto si el empleado no es responsable de un proyecto
-        }
+        rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
+            .then(() => {
 
-        //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
+              rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
+                .then(() => {
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+                  this.getRoles()
+                })
+                .catch((error) => {
+                  this.gestionAvisos('error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.getRoles()
+                })
 
-        rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
-            .then((response)=>{
-              /**
-               * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
-               * como responsable
-               */
-              console.log(this.proveRoles(response.data.idRoles))
-              if(this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0){
-                this.gestionAvisos('warning', 'Info', this.setMessageToDialog, false, true)
-                this.$refs.modalDialog.popUpPromise()
-                    .then((result) => {
-                      if (result.isConfirmed) {
-                          this.dialogLoadSpinner = true
-                          this.assignAndDeleteRoles(insertRoles, deleteRoles)
-                      }
-                      this.buttonYesOrNo = false
-                    })
-              }else{
-                  this.assignAndDeleteRoles(insertRoles, deleteRoles)
-              }
-              })
-              .catch((error) => {
-                this.gestionAvisos('error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-              })
-
+            })
+            .catch((error) => {
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            })
       }else{
         this.gestionAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
       }
       this.dialogEditRoles = false
 
-    },
-    proveRoles(data){
-      console.log(data)
-      if(!data.includes(7) && data.includes(5)){
-        return 1//RT
-      }
-      else if(data.includes(7) && !data.includes(5)){
-        return 2//RC
-      }else if(data.includes(7) && data.includes(5)){
-        return 3//Es RT y RC
-      }else{
-        return  0 //Valor por defecto si el empleado no es responsable de un proyecto
-      }
-    },
-    assignAndDeleteRoles(insertRoles, deleteRoles){
-      //Asignación de roles
-      rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
-          .then(() => {
-            //Borrado de roles
-            rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
-                .then(() => {
-                  this.dialogLoadSpinner = false
-                  this.gestionAvisos('success', this.$t('tOkAlert'),this.$t('lEditAlert'))
-                  this.isResponsible = 0
-                  this.getRoles()
-                })
-                .catch((error) => {
-                  this.isResponsible = 0
-                  this.dialogLoadSpinner = false
-                  this.gestionAvisos('error',this.$t('tErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                  this.getRoles()
-                })
-          })
-          .catch((error) => {
-            this.dialogLoadSpinner = false
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
     },
     getRoles () {
       this.elements = []
@@ -416,20 +343,6 @@ export default {
     },
     ajusteDialog(){
       return this.selectedRole ? '55%' : '500px'
-    },
-    setMessageToDialog(){
-      switch (this.isResponsible){
-        case 0:
-          return this.$t('lEditAlert')
-        case 1:
-          return '¡Atención!, este empleado está asignado como responsable técnico al menos a un proyecto activo. ¿Desea continuar?'
-        case 2:
-          return '¡Atención!, este empleado está asignado como responsable comercial al menos a un proyecto activo. ¿Desea continuar?'
-        case 3:
-          return '¡Atención!, este empleado está asignado como responsable comercial y responsable técnico al menos a un proyecto activo. ¿Desea continuar?'
-        default:
-          return ''
-      }
     }
   }
 }

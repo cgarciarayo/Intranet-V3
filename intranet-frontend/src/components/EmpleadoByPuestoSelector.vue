@@ -33,7 +33,6 @@
                   :search="search"
                   :item-key="itemKey"
                   :selection="singleSelection"
-                  :loading-data="loadingData"
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
@@ -87,7 +86,6 @@ export default {
       empleados: [],
       search: '',
       itemKey: 'idCiaEmpleado',
-      loadingData: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -106,11 +104,10 @@ export default {
   },
   methods: {
     retrieveEmpleadosByIdPuestoTamSdm () {
-      this.loadingData = true
-      empleadosService.getEmployeesByIdPuestoTamSdm()
+
+      empleadosService.getEmployeesByIdPuestoTamSdm( )
             .then((response) => {
                 this.empleados = response.data
-                this.loadingData = false
             })
             .catch((error) => {
               console.log(error)

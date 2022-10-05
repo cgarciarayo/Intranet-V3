@@ -213,6 +213,13 @@ public enum ErroresEnum {
     CLIENT_COUNTRY_NULL("1624", "Client country is null"),
     CLIENT_REGION_NULL("1625", "Client region is null"),
 
+    //Compañia (1620 - 1629)
+    COMPANY_NOT_FOUND("1620", "Company not found"),
+    COMPANY_ALREADY_EXISTS("1621", "Company already exists"),
+    COMPANY_ID_CLIENT("1623", "Invalid company id"),
+    COMPANY_COUNTRY_NULL("1624", "Company country is null"),
+    COMPANY_REGION_NULL("1625", "Company region is null"),
+
     //Estados CtCompromisos (1630 - 1639)
     COMMITMENT_NOT_FOUND("1630", "Commitment not found"),
     COMMITMENT_ALREADY_EXISTS("1631", "Commitment already exists"),
@@ -270,7 +277,6 @@ public enum ErroresEnum {
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
     ID_CIA_EMPLOYEE_NULL("1725","Id Cia employee null"),
     INVALID_ID_EMPLOYEE("1726","invalid idCia employee"),
-    EMPLOYEE_IS_RESPONSIBLE("1727","Employee asigned as a Responsabile"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
