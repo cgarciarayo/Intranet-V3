@@ -133,7 +133,7 @@ export default {
               this.vistaSolicitudes = true
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
@@ -146,9 +146,9 @@ export default {
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                this.fetchSolicitudesSobreesfuerzoValidacion()
+            this.fetchSolicitudesSobreesfuerzoValidacion()
           })
     },
 
@@ -170,7 +170,7 @@ export default {
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 3)
+              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
           }
       })
     },

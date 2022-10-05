@@ -175,10 +175,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 empleado.setPuesto(et.getEmpleado().getPuesto());
                 empleado.setFechaInicio(et.getFechaInicio()!=null ? this.formatDate(et.getFechaInicio()) : "");
                 empleado.setFechaFin(et.getFechaFin()!=null ? this.formatDate(et.getFechaFin()) : "");
-                if(et.getEmpleado().getFechaBajaCia() == null){//Comprobación de que el empleado no ha sido dado de baja
-                    empleadosEquipo.add(empleado);
-                }
-
+                empleadosEquipo.add(empleado);
             }
             proyectosDTO.setEmpleadosEquipo(empleadosEquipo);
 

@@ -173,7 +173,7 @@ export default {
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 3)
+              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 4)
           }
       })
     },

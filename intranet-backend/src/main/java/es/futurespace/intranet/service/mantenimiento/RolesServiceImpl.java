@@ -3,13 +3,11 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -20,11 +18,10 @@ import org.springframework.stereotype.Service;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
@@ -45,13 +42,10 @@ public class RolesServiceImpl implements RolesService{
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
-    private final ProyectoRepository proyectoRepository;
-
     @Autowired
-    public RolesServiceImpl(RolesEmpleadoRepository rolesEmpleadoRepository, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository){
+    public RolesServiceImpl(RolesEmpleadoRepository rolesEmpleadoRepository, EmpleadosRepository empleadosRepository){
         this.empleadosRepository = empleadosRepository;
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
-        this.proyectoRepository = proyectoRepository;
     }
 
     /**
@@ -201,7 +195,6 @@ public class RolesServiceImpl implements RolesService{
             validateIdCiaEmpleado(idCiaEmpleado, userLoggedIn);
             validateIdRolesList(idRoles, userLoggedIn);
             validateRoleIsNotFoundInRoleList(idCiaEmpleado, idRoles, userLoggedIn);
-
             for(Integer idRol: idRoles){
                 List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
                 EmRolesEmpleado rolEmpleado = rolesEmpleados.get(0);
@@ -213,41 +206,6 @@ public class RolesServiceImpl implements RolesService{
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Método que retorna un objeto EmpleadosDTO con el idCia del empleado y los roles
-     * @param idCiaEmpleado
-     * @return
-     * @throws IntranetException
-     */
-    @Override
-    public EmpleadosDTO getEmpleadoWithRoles(Integer idCiaEmpleado) throws IntranetException {
-
-        //Lista de roles que tiene el empleado
-        List<Integer> rolesUser= rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
-        //Proyectos Activos de los que el empleado es RT y RC
-        Optional<List<PrProyectos>> optionalProyectosRT = proyectoRepository.getProjectsByRT(idCiaEmpleado);
-        Optional<List<PrProyectos>> optionalProyectosRC = proyectoRepository.getProjectsByRC(idCiaEmpleado);
-        //Lista de roles que acompaña al idCia del empleado
-        List<Integer> idRoles = new ArrayList<>();
-
-
-        rolesUser.forEach(rol -> {
-            if(rol.equals(ROLE_JEFE_PROYECTO.getIdRol())){//Verifico si el empleado tiene ese rol
-                if(optionalProyectosRT.isPresent()){//Verifico si es RT de algun proyecto
-                    idRoles.add(rol); //Lo añado a la lista
-                }
-            }else if(rol.equals(ROLE_RESP_COMERCIAL.getIdRol())){
-                if(optionalProyectosRC.isPresent()){
-                    idRoles.add(rol);
-                }
-            }
-        });
-
-        EmpleadosDTO empleadoAsignaciones = new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve
-
-        return empleadoAsignaciones;
     }
 
     /**
@@ -271,7 +229,6 @@ public class RolesServiceImpl implements RolesService{
         }
         return filterOptions;
     }
-
 
 
     /**

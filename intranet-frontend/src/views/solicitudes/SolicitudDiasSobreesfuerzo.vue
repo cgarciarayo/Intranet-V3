@@ -91,7 +91,7 @@ export default {
             this.sobreesfuerzo.idCiaEmpleado = null
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('tOkoverexertiondays'),
+            this.gestionAvisos('success', this.$t('tOkoverexertiondays'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
       }
