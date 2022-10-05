@@ -125,7 +125,6 @@
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
-                    :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
 
