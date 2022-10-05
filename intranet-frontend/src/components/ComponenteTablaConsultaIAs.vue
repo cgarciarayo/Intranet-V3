@@ -49,7 +49,6 @@
     <v-data-table
         :headers="headersFinal"
         :disable-sort="true"
-        :header-props="{ sortIcon: null }"
         :items="injectedItems"
         class="fluid-table px-sm-7 pb-5"
         :header-props="{ sortIcon: null }"
