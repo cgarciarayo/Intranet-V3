@@ -752,10 +752,12 @@
         <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
           <tbody>
             <tr v-for="(item,idx) in items" :key="idx">
-              <td v-for="(header,key) in headers" :key="key" >
+              <td v-for="(header,key) in headers" :key="key" style="width: 100px;">
                 <div v-if="header.value === 'name'"
-                style="width: 250px !important;">
-                  <v-icon>mdi-calendar</v-icon> <p>{{ item.name }}</p>
+                style="width: 300px !important;">
+                  <v-row>
+                  <v-icon color="iconColor">{{ getIcon(idx) }}</v-icon><p class="mt-4 ml-2" style="font-weight: bold">{{ item.name }}</p>
+                  </v-row>
                 </div>
                 <!-- Grado de avance -->
                 <div class="center"
@@ -1410,6 +1412,46 @@ export default {
     }
   },
   methods:{
+    getIcon(id){
+      switch (id){
+        case 0:
+          return 'mdi-percent'
+        case 1:
+          return 'mdi-currency-eur'
+        case 2:
+          return 'mdi-alarm'
+        case 3:
+          return 'mdi-account-clock'
+        case 4:
+          return 'mdi-account-star'
+        case 5:
+          return 'mdi-format-color-fill'
+        case 6:
+          return 'mdi-laptop-account'
+        case 7:
+          return 'mdi-school'
+        case 8:
+          return 'mdi-chart-bar'
+        case 9:
+          return 'mdi-account-details'
+        case 10:
+          return 'mdi-chart-scatter-plot'
+        case 11:
+          return 'mdi-chart-scatter-plot'
+        case 12:
+          return 'mdi-currency-eur'
+        case 13:
+          return 'mdi-currency-eur'
+        case 14:
+          return 'mdi-currency-eur'
+        case 15:
+          return 'mdi-chart-line'
+        default:
+          return ''
+
+
+      }
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title

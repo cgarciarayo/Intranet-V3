@@ -414,6 +414,7 @@
                       <v-row class="my-3 mx-3">
                           <componente-tabla :headers="headersSons"
                                             :elements="sonProject"
+                                            style="width: 100% !important;"
                             >
                           </componente-tabla>
                       </v-row>

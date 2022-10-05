@@ -18,7 +18,7 @@
         <v-row class="mx-3 my-3"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
         <v-row class="my-3" justify="center">
           <componente-tabla
-              style="width: 95% !important;"
+              style="width: 100% !important;"
             :headers="headersEstados"
             :elements="estadosOfertaProyectoArray"
             :estados-oferta-proyecto="estadosOfertaProyecto"
@@ -31,10 +31,13 @@
         </v-row>
 
         <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
-        <v-row class="mx-3" justify="center" v-show="showEjecuciones()">
+        <v-row justify="center" v-show="showEjecuciones()">
             <componente-tabla
-                style="width: 95% !important;"
-              ref="componenteTabla"
+                :class="{rentabilidad_table_light: isDark, rentabilidad_table_light: !isDark,
+                         scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+                         rentabilidad_header_light: isDark, rentabilidad_header_light: !isDark}"
+                style="width: 100% !important;"
+                ref="componenteTabla"
               :headers="headers"
               :elements="filasEjecucion"
               :flag-rentabilidad-proyecto-datos-ejecucion="true"
@@ -379,6 +382,9 @@ const currentYear = new Date().getFullYear();
     },
 
     computed: {
+      isDark(){
+        return this.$vuetify.theme.dark
+      },
       calculoTotal: function () {
         return function (array) {
           let sum = 0;
