@@ -27,15 +27,14 @@
         :header-props="{ sortIcon: null }"
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
-        :loading="this.elements.length === 0"
+        :loading="loadingData"
         class="elevation-0"
         show-select
         checkbox-color="future"
-        return-object
-        :single-select= "selection"
+        :single-select="selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="this.elements.length===0"
+        :no-reults="elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         style="margin: 5px"
@@ -88,16 +87,15 @@
         :header-props="{ sortIcon: null }"
         @page-count="pageCount = $event"
         :items-per-page="itemsPerPage"
-        :loading="this.elements.length === 0"
+        :loading="loadingData"
         class="elevation-0"
         checkbox-color="future"
         show-select
         :sort-by="itemKey"
-        return-object
-        :single-select= "selection"
+        :single-select="selection"
         :loading-text="$t('lLoading')"
         :search="search"
-        :no-reults="this.elements.length===0"
+        :no-reults="elements.length===0"
         :no-data-text="this.$t('tNoDataAvailable')"
         :options="options"
         style="margin: 5px"
@@ -170,6 +168,7 @@ export default {
     itemKey:{type:String, required:true},
     selection:{type:Boolean, required:true},
     options:{type:Object},
+    loadingData: {type:Boolean}
   },
   data(){
     return{

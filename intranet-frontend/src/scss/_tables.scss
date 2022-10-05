@@ -454,6 +454,19 @@
   }
 }
 
+//Tabla de rentabilidad
+.rentabilidad_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 0;
+}
+.rentabilidad_table_dark td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 0;
+}
+
+
 //Tablas resumen consulta estado Vacaciones
 
 #tablaResumen{

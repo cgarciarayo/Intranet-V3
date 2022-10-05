@@ -277,6 +277,7 @@ public enum ErroresEnum {
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
     ID_CIA_EMPLOYEE_NULL("1725","Id Cia employee null"),
     INVALID_ID_EMPLOYEE("1726","invalid idCia employee"),
+    EMPLOYEE_IS_RESPONSIBLE("1727","Employee asigned as a Responsabile"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),

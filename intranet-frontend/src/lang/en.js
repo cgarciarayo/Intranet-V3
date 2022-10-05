@@ -394,6 +394,7 @@ const messages = {
   lSurnameManager: 'Surname Manager',
   lSeconds: 'Seconds',
   lSecondSurname: 'Second Surname',
+  lSonProjects: 'Son projects',
   lSurnames: 'Surnames',
   lTeam: 'Team',
   lTemplatePlaceholder: 'Template of Email...',
@@ -1215,6 +1216,7 @@ const messages = {
   e1724: 'Rol-Empleado relation not found',
   e1725: 'Id Cia employee null',
   e1726: 'invalid idCia employee',
+  e1727: 'Employee asigned to a project as a responsible',
   // ====== CtSectores (1730 - 1739) ======
   e1730: 'Sector not found',
   e1731: 'Sector already exists',

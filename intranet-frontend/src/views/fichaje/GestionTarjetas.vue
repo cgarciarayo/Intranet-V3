@@ -153,7 +153,7 @@ export default {
         tipoTarjeta: null,
       },
 
-      raspberryCards: [],
+      //raspberryCards: [],
       GuestCards: [],
       Cards: [],
       tab: null,
@@ -205,21 +205,21 @@ export default {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
-      gestionTarjetasService.retrieveRaspberryCards()
-          .then((response) => {
-            this.raspberryCards = response.data
+      // gestionTarjetasService.retrieveRaspberryCards()
+      //     .then((response) => {
+      //       this.raspberryCards = response.data
 
-            for(let row of this.employeeCards) {
-              this.Cards.push({
-                ...row,
-                ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
-              );
-            }
-          })
-          .catch((error) => {
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          });
+      //       for(let row of this.employeeCards) {
+      //         this.Cards.push({
+      //           ...row,
+      //           ...(this.raspberryCards.find((itmInner) => itmInner.idUsuario === row.idCiaEmpleado))}
+      //         );
+      //       }
+      //     })
+      //     .catch((error) => {
+      //       this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+      //           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+      //     });
     },
 
     getGuestCards(){

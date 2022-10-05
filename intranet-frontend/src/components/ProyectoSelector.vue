@@ -22,7 +22,7 @@
       @click:outside="cancel">
     <div>
       <v-card color="background1" class="pa-5">
-        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitleFinal>
+        <v-row class="pt-5 ml-5 pb-5" v-if="pageTitleFinal">
           <h2>{{ this.pageTitleFinal }}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
@@ -46,6 +46,8 @@
                   :search="search"
                   :item-key="itemKey"
                   :selection="singleSelection"
+                  :loading-data="loadingData"
+                  :selected-elements="selectedProyecto"
                   @saveObjects="saveProyectos">
           </componente-tabla-selecable>
         </v-card-text>
@@ -134,6 +136,7 @@ export default {
       emptySelection: [{}],
       search: '',
       itemKey: 'idProyecto',
+      loadingData: false,
 
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -163,8 +166,10 @@ export default {
 
     retrieveProyectos (){
       this.elements = []
+      this.loadingData = true
       gestionProyectosService.getAllActiveProjects().then((response) => {
             this.elements = response.data
+            this.loadingData = false
             // Paginacion
           })
           .catch((error) => {
@@ -174,8 +179,10 @@ export default {
     },
     retrieveProyectosByRT (){
       this.elements = []
+      this.loadingData = true
       gestionProyectosService.getProjectsByIdRT(this.usserLoggedIn.idCiaEmpleado).then((response) => {
         this.elements = response.data
+        this.loadingData = false
       })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -184,8 +191,10 @@ export default {
     },
     retrieveProyectosByRC (){
       this.elements = []
+      this.loadingData = true
       gestionProyectosService.getProjectsByIdRC(this.usserLoggedIn.idCiaEmpleado).then((response) => {
         this.elements = response.data
+        this.loadingData = false
       })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -193,9 +202,11 @@ export default {
           })
     },
     retrieveProyectosByValidador() {
+      this.loadingData = true
       gestionProyectosService.getProjectsByIdValidador(this.usserLoggedIn.idCiaEmpleado)
           .then(response => {
             this.elements = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -203,9 +214,11 @@ export default {
           })
     },
     retrieveProyectosByManager() {
+      this.loadingData = true
       gestionProyectosService.getProjectsByIdManager(this.usserLoggedIn.idCiaEmpleado)
           .then(response => {
             this.elements = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -221,9 +234,21 @@ export default {
       this.selectedProyecto = proyectos
     },
     save() {
+      switch(Object.prototype.toString.call(this.selectedProyecto)) {
+        case '[object Array]':
+          // Es un arreglo
+          break;
+        case '[object Object]':
+          this.selectedProyecto = [this.selectedProyecto]
+          break;
+        default:
+          // Es cualquier otro tipo incluyendo "Null", "Undefined",
+          // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
+          // "Number", "RegExp" y "String"
+      }
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
-      this.selectedProyecto = this.emptySelection
+      //this.selectedProyecto = this.emptySelection
     },
     checkView() {
 
@@ -298,7 +323,12 @@ export default {
   },
   watch: {
     proyectoSelected: function(){
-      this.selectedProyecto = this.proyectoSelected
+      //this.selectedProyecto = this.proyectoSelected
+      if(this.singleSelection){
+        this.afterSelectionProyecto[0] = this.selectedProyecto[0] = this.proyectoSelected
+      }else{
+        this.afterSelectionProyecto = this.selectedProyecto = this.proyectoSelected
+      }
     },
     proyectosList: function (){
       this.elements = this.proyectosList
