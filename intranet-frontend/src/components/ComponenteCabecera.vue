@@ -401,7 +401,8 @@
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true">
+                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                                  @click:clear="selectedProyectoId=[], selectedProyecto = []">
             </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">

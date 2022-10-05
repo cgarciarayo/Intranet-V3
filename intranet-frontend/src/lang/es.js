@@ -832,7 +832,7 @@ const messages = {
         comercialResponsable: 'Estado IAs',
         IAs: "Estado de IAs",
       },
-      holidays: 'Solucitud de Vacaciones',
+      holidays: 'Solicitud de Vacaciones',
       changeBankAccount: 'Cambio de cuenta bancaria',
       changeAddress: 'Cambio de domicilio',
     },

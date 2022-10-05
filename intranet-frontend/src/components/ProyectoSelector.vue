@@ -47,6 +47,7 @@
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :loading-data="loadingData"
+                  :selected-elements="selectedProyecto"
                   @saveObjects="saveProyectos">
           </componente-tabla-selecable>
         </v-card-text>
@@ -233,9 +234,21 @@ export default {
       this.selectedProyecto = proyectos
     },
     save() {
+      switch(Object.prototype.toString.call(this.selectedProyecto)) {
+        case '[object Array]':
+          // Es un arreglo
+          break;
+        case '[object Object]':
+          this.selectedProyecto = [this.selectedProyecto]
+          break;
+        default:
+          // Es cualquier otro tipo incluyendo "Null", "Undefined",
+          // "Arguments", "Boolean", "Date", "Error", "Function", "JSON", "Math",
+          // "Number", "RegExp" y "String"
+      }
       this.$emit('save', this.selectedProyecto)
       this.afterSelectionProyecto = this.selectedProyecto
-      this.selectedProyecto = this.emptySelection
+      //this.selectedProyecto = this.emptySelection
     },
     checkView() {
 
@@ -310,7 +323,12 @@ export default {
   },
   watch: {
     proyectoSelected: function(){
-      this.selectedProyecto = this.proyectoSelected
+      //this.selectedProyecto = this.proyectoSelected
+      if(this.singleSelection){
+        this.afterSelectionProyecto[0] = this.selectedProyecto[0] = this.proyectoSelected
+      }else{
+        this.afterSelectionProyecto = this.selectedProyecto = this.proyectoSelected
+      }
     },
     proyectosList: function (){
       this.elements = this.proyectosList
