@@ -44,6 +44,12 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         this.emailService = emailService;
     }
 
+    /**
+     * Este método devuelve todas las solicitudes de sobreesfuerzo pendientes de validar por RRHH, de tal forma que
+     * las solicitudes más antiguas son las que llegan antes que las más nuevas.
+     * @return
+     * @throws IntranetException
+     */
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
         //this.checkAdminPermissions();
@@ -112,26 +118,30 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         if (sobreesfuerzo == null)
             throw new IntranetException(ERROR_SOLICITUD_NOT_FOUND);
 
-        solicitudSobreesfuerzo.setFechaModi(new Timestamp(System.currentTimeMillis()));
+        solicitudSobreesfuerzo.setFechaModi(new Timestamp(System.currentTimeMillis())); // Cambiar new TimeStamp por new Date y probar de nuevo
         solicitudSobreesfuerzo.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
         if (solicitudesSobreesfuerzoRepository.updateSolicitudSobreesfuerzo(solicitudSobreesfuerzo.getIdEstado(), new Timestamp(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia(), solicitudSobreesfuerzo.getIdSolicitudSE()) != 1)
             throw new IntranetException(ERROR_SOLICITUD_UPDATE_ESTADO);
 
-        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
-        emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
-        emp.setDiasVacacionesTotal(emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias());
-        empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
-
         try {
-            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA))
+            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)){
+                // Si la solicitud es validada por RRHH, se añaden dias de sobreesfuerzo a las vacaciones del empleado adjunto a la solicitud
+                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
+                emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
+                emp.setDiasVacacionesTotal(emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias());
+                empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
+
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
-            else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA))
+            }
+
+            else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)){
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
+            }
         }catch (Exception e){
             e.printStackTrace();
         }

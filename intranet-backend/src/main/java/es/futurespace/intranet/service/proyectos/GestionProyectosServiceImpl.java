@@ -290,7 +290,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("Director"))){
-            log.info("[{}] - Employee has Director role, he can see projects where he is Director of the execution " +
+            log.info("[{}] - Employee has Director role, he can see all projects" +
                     "unit", userLoggedIn);
             return "";
             /*

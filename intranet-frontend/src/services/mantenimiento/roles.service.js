@@ -6,7 +6,21 @@ export const rolesService = {
   assignRoleToEmployees,
   assignRolesToEmployee,
   deleteRolesFromEmployee,
-  getFilterOptionsForRoles
+  getFilterOptionsForRoles,
+  compruebaSiResponsable,
+}
+
+// executes the request to get all the employees with the desired role
+function compruebaSiResponsable (idCiaEmpleado) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/compruebaSiResponsable',
+    params: { idCiaEmpleado: idCiaEmpleado },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 

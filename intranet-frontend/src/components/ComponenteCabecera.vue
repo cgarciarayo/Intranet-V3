@@ -401,7 +401,8 @@
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true">
+                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                                  @click:clear="selectedProyectoId=[], selectedProyecto = []">
             </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
@@ -473,7 +474,7 @@
           <!--          Filtro por Código-->
           <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
-                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify' " hide-details>
+                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagOriginProject">

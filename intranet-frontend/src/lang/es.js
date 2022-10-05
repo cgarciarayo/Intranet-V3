@@ -418,6 +418,7 @@ const messages = {
   lSurnameManager: 'Primer Apellido Mánager',
   lSeconds: 'Segundos',
   lSecondSurname: 'Segundo Apellido',
+  lSonProjects:'Proyectos hijos',
   lSurnames: 'Apellidos',
   lMoreDetails: 'Más detalles',
   lTeam: 'Equipo',
@@ -831,7 +832,7 @@ const messages = {
         comercialResponsable: 'Estado IAs',
         IAs: "Estado de IAs",
       },
-      holidays: 'Solucitud de Vacaciones',
+      holidays: 'Solicitud de Vacaciones',
       changeBankAccount: 'Cambio de cuenta bancaria',
       changeAddress: 'Cambio de domicilio',
     },
@@ -843,9 +844,22 @@ const messages = {
       sonarQube: 'SonarQube',
       gitLab: 'gitLab',
       mantis: 'Mantis'
-    },
-    news: {
-      title: "Mantenme Informado",
+     },
+    // news: {
+    //   title: "Mantenme Informado",
+    //   conciliationMeasure: {
+    //     title: "Medidas de conciliación",
+    //     conciliationMeasureMadrid: "Madrid",
+    //     conciliationMeasureCuenca: "Cuenca",
+    //   },
+    //   calendar: {
+    //     title: 'Calendarios',
+    //     MadridCalendar: 'Madrid',
+    //     CuencaCalendar: 'Cuenca'
+    //   }
+    // },
+    rrhh: {
+      title: 'Recursos Humanos',
       conciliationMeasure: {
         title: "Medidas de conciliación",
         conciliationMeasureMadrid: "Madrid",
@@ -855,10 +869,7 @@ const messages = {
         title: 'Calendarios',
         MadridCalendar: 'Madrid',
         CuencaCalendar: 'Cuenca'
-      }
-    },
-    rrhh: {
-      title: 'Recursos Humanos',
+      },
       team: 'Conoce nuestro equipo',
       corporateBenefits: 'Corporate Benefits',
       comeWithFriend: 'Trae a un amigo',
@@ -961,6 +972,7 @@ const messages = {
       },
       administrationRrhh: {
           title:'RRHH & Administración',
+          projects: "Proyectos",
           menuIAs:{
               title:'IAs',
               week:'Semanal',
@@ -1278,6 +1290,7 @@ const messages = {
   e1724: 'Relación Rol-Empleado no encontrada',
   e1725: 'Id Cia del empleado nulo',
   e1726: 'Id Cia del empleado no válido',
+  e1727: 'Este empleado está asignado como responsable a un proyecto',
   // ====== CtSectores (1730 - 1739) ======
   e1730: 'Sector no encontrado',
   e1731: 'El sector ya existe',

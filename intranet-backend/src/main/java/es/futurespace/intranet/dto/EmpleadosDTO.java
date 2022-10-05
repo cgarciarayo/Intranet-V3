@@ -25,6 +25,21 @@ public class EmpleadosDTO {
 
     private CtPuestos puesto;
 
+    private List<Integer> idRoles;
+
+    public List<Integer> getIdRoles() {
+        return idRoles;
+    }
+
+    public void setIdRoles(List<Integer> idRoles) {
+        this.idRoles = idRoles;
+    }
+
+    public EmpleadosDTO(Integer idCiaEmpleado, List<Integer> idRoles) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.idRoles = idRoles;
+    }
+
     public EmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, List<CtRoles> roles, CtOficinas oficina, CtPuestos puesto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
