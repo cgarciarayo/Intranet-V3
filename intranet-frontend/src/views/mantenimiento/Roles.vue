@@ -259,6 +259,7 @@ export default {
       }
       if(insertRoles.length > 0 || deleteRoles.length > 0){
 
+        //Roles que se han deseleccionado
         if(!deleteRoles.includes(7) && deleteRoles.includes(5)){
           this.isResponsible = 1//RT
         }
@@ -267,40 +268,55 @@ export default {
         }else if(deleteRoles.includes(7) && deleteRoles.includes(5)){
           this.isResponsible = 3//Es RT y RC
         }else{
-          this.isResponsible = 0 //Valor por defecto si el empleado no es responsable de un proyecto
+          this.isResponsible =  0 //Valor por defecto si el empleado no es responsable de un proyecto
         }
 
-        if(deleteRoles.includes(7) || deleteRoles.includes(5)){
-          //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
-          rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
+        //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
+
+        rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
+            .then((response)=>{
+              /**
+               * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
+               * como responsable
+               */
+              console.log(this.proveRoles(response.data.idRoles))
+              if(this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0){
+                this.gestionAvisos('warning', 'Info', this.setMessageToDialog, false, true)
+                this.$refs.modalDialog.popUpPromise()
+                    .then((result) => {
+                      if (result.isConfirmed) {
+                          this.dialogLoadSpinner = true
+                          this.assignAndDeleteRoles(insertRoles, deleteRoles)
+                      }
+                      this.buttonYesOrNo = false
+                    })
+              }else{
+                  this.assignAndDeleteRoles(insertRoles, deleteRoles)
+              }
+              })
               .catch((error) => {
                 this.gestionAvisos('error',this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
               })
-        }
-
-        if(this.isResponsible != 0){
-          this.gestionAvisos('warning', 'Info', this.setMessageToDialog, false, true)
-          this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  this.dialogLoadSpinner = true
-                  this.assignAndDeleteRoles(insertRoles, deleteRoles)
-                }else{
-
-                }
-                this.buttonYesOrNo = false
-              })
-        }else if(this.isResponsible == 0){
-          this.assignAndDeleteRoles(insertRoles, deleteRoles)
-        }
-
 
       }else{
         this.gestionAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
       }
       this.dialogEditRoles = false
 
+    },
+    proveRoles(data){
+      console.log(data)
+      if(!data.includes(7) && data.includes(5)){
+        return 1//RT
+      }
+      else if(data.includes(7) && !data.includes(5)){
+        return 2//RC
+      }else if(data.includes(7) && data.includes(5)){
+        return 3//Es RT y RC
+      }else{
+        return  0 //Valor por defecto si el empleado no es responsable de un proyecto
+      }
     },
     assignAndDeleteRoles(insertRoles, deleteRoles){
       //Asignación de roles

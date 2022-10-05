@@ -394,6 +394,7 @@ const messages = {
   lSurnameManager: 'Surname Manager',
   lSeconds: 'Seconds',
   lSecondSurname: 'Second Surname',
+  lSonProjects: 'Son projects',
   lSurnames: 'Surnames',
   lTeam: 'Team',
   lTemplatePlaceholder: 'Template of Email...',

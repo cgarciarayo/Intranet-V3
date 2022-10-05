@@ -418,6 +418,7 @@ const messages = {
   lSurnameManager: 'Primer Apellido Mánager',
   lSeconds: 'Segundos',
   lSecondSurname: 'Segundo Apellido',
+  lSonProjects:'Proyectos hijos',
   lSurnames: 'Apellidos',
   lMoreDetails: 'Más detalles',
   lTeam: 'Equipo',
