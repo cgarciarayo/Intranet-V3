@@ -200,6 +200,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
+
             CaCalendariosVacaciones calendariosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(
                     empleadoSolicitante.getIdOficina(), diasSolicitados.get(0).toLocalDate().getYear());
             if (calendariosVacaciones == null) {
@@ -207,6 +208,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.VACATION_CALENDAR_NOT_FOUND);
             }
+
             /* Ordenacion de dias solicitados */
             Collections.sort(diasSolicitados);
 
@@ -253,10 +255,23 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 }
 
+
+
+
                 /* Sending mails to validators */
 
                 VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
                 SolicitudesVacacionesDTO solVacDto= new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+
+                //Verify if the user who order vacations is PL
+                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
+                rolesUser.forEach(rol -> {
+                            if (rol.equals(ROLE_JEFE_PROYECTO.getIdRol())) {//IF is PL
+                                solVacDto.setIdEstadoVacaciones(PENDIENTE_MANAGER.getIdEstadoVacaciones());
+                            }
+                        }
+                    );
+
                 vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia);
             }
             return generatedRequest;
