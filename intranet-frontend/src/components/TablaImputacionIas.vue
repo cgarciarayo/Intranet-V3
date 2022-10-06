@@ -41,7 +41,7 @@
                       class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                       @blur="setProjectTextField(item)">
           <template v-slot:append>
-            <v-icon color="#026FC1" @click="openProyectoSelector(item)">
+            <v-icon color="#026FC1" @click="openProyectoSelector(item, rows.indexOf(item))">
               mdi-pencil
             </v-icon>
           </template>
@@ -251,6 +251,7 @@
 
 
     <proyecto-selector
+        ref="selectorProyectos"
         :dialog-proyecto-selector.sync="dialogProyectoSelector"
         :proyecto-selected.sync="proyectoSelected"
         @cancel="dialogProyectoSelector = false"
@@ -301,6 +302,8 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      rowsBeginning: null,
+      indexItemSelected: null,
       proyectoSelected:null,
       idProyectoInput:'',
       dialogProyectoSelector:false,
@@ -320,7 +323,26 @@ export default {
     }
   },
   computed:{
+    validaImputacionesProyectos(){
 
+      let proyectosSeleccionados = []
+      this.rows.forEach((pr) =>{
+        proyectosSeleccionados.push(pr.idProyecto)
+      })
+      console.log(proyectosSeleccionados)
+      const duplicates = proyectosSeleccionados.filter((item, index) => index !== proyectosSeleccionados.indexOf(item));
+      if(duplicates.length == 0){
+        return true
+      }else if(duplicates.length == 1){
+        if(duplicates[0] == 0){
+          return true
+        }else{
+          return false
+        }
+      }else{
+        return false
+      }
+    },
     idRows() {
       let newRows = []
       if (this.rows) {
@@ -392,93 +414,145 @@ export default {
       this.idProyectoInput = id
     },
     setProjectTextField(item) {
-      if (item.idProyecto.toString() === "0") {
+
+      item.idProyecto = parseInt(item.idProyecto)
+      if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
             this.rows.indexOf(item),
             1,
             this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
         );
         return
+      }else{
+        let proyectosSelected = []
+        this.rows.forEach(pr =>{
+          proyectosSelected.push(pr.idProyecto)
+        })
+        proyectosSelected.splice(this.rows.indexOf(item), 1) //Borro el último proy que se ha metido
+        if(proyectosSelected.includes(item.idProyecto)){ //Verifico si este último proy que acabo de borrar existía antes
+          this.gestionAvisos('error','Este proyecto ya se ha seleccionado', 'Proyecto ya seleccionado en la IA', false)
+          this.rows[this.rows.indexOf(item)].idProyecto = 0
+        }else{
+          proyectoService.retrieveProjectInfo(item.idProyecto).then(
+              (result) => {
+                if (result.data) {
+                  result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+                  result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
+                  result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
+                  if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                    result.data.proyecto.idEstado = 3;
+                  } else {
+                    result.data.proyecto.idEstado = 2;
+                  }
+                  this.rows.splice(
+                      this.rows.indexOf(item),
+                      1,
+                      this.addDefaultDayTime(result.data.proyecto, true, true)
+                  );
+                } else {
+                  result.data.proyecto.idEstado = 2
+                  item.idProyecto = this.idProyectoInput
+                }
+              }, (reason) => {
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
+                item.idProyecto = this.idProyectoInput
+              })
+        }
+
       }
-      proyectoService.retrieveProjectInfo(item.idProyecto).then(
-          (result) => {
-            if (result.data) {
-              result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-              result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
-              result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
-              if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-                result.data.proyecto.idEstado = 3;
-              } else {
-                result.data.proyecto.idEstado = 2;
-              }
-              this.rows.splice(
-                  this.rows.indexOf(item),
-                  1,
-                  this.addDefaultDayTime(result.data.proyecto, true, true)
-              );
-            } else {
-              result.data.proyecto.idEstado = 2
-              item.idProyecto = this.idProyectoInput
-            }
-          }, (reason) => {
-            console.log(reason)
-            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('tErrorProject') + " " + item.idProyecto + " " + this.$t('tErrordoesNotExistOrNotFound'), false, false)
-            item.idProyecto = this.idProyectoInput
-          })
+
     },
     saveProyectoSelector(item) {
-      this.dialogProyectoSelector=false
-      let proyecto = {
-        actividad: null,
-        activities: null,
-        nombre: null,
-        idProyecto: null,
-        idProyectoPadre: null,
-        fechaFin: null,
-        fechaGarantia: null,
-        fechaInicio: null,
-        idCiaRC: null,
-        idCiaRT: null,
-        idCliente: null,
-        idEstadoProyecto: null,
-        idEstado: null
-      }
-      proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
-        if (result.data.idProyecto === 0) {
-          proyecto.actividad = null
-          proyecto.activities = this.proyectoOriginal.activities
-        }
-        else {
-          proyecto.actividad = this.proyectoOriginal.activities[2]
-          proyecto.activities = [this.proyectoOriginal.activities[2]]
-        }
-          proyecto.nombre=result.data.nombre
-          proyecto.idProyecto=result.data.idProyecto
-          proyecto.idProyectoPadre=result.data.idProyectoPadre
-          proyecto.fechaFin=result.data.fechaFin
-          proyecto.fechaGarantia=result.data.fechaGarantia
-          proyecto.fechaInicio=result.data.fechaInicio
-          proyecto.idCiaRC=result.data.idCiaRC
-          proyecto.idCiaRT=result.data.idCiaRT
-          proyecto.idCliente=result.data.idCliente
-          proyecto.idEstadoProyecto=result.data.idEstadoProyecto
-        if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-          proyecto.idEstado = 3
-        } else {
-          proyecto.idEstado = 2
-        }
-        this.rows.splice(this.rows.indexOf(this.proyectoSelected), 1, this.addDefaultDayTime(proyecto, true, true))
-      }).catch(error => {
-        console.log(error)
-        this.gestionAvisos('error',this.$t('e1101'),this.$t('e1103'), false, false)
+
+      let proyectosSelected = []
+      this.rows.forEach((item) =>{ //Guardo en el array los ids de los proeyctos seleccionados
+        proyectosSelected.push(item.idProyecto)
       })
+      //Compruebo si el ultimo que se ha añadido es distinto de 0 y además se ha incluido previamente
+      if(item[0].idProyecto != undefined){
+        if(proyectosSelected.includes(item[0].idProyecto) && item[0].idProyecto != 0){
+          this.gestionAvisos('error','Este proyecto ya se ha seleccionado', 'Proyecto ya seleccionado en la IA', false)
+          this.$refs.selectorProyectos.selectedProyecto = item
+          this.rows[this.indexItemSelected].idProyecto = 0 //Seteo el proy 0 en caso de que ya existiese la imp al proycto
+          this.rowsBeginning = this.rows
+        }else{
+          console.log(item[0].idProyecto)
+          this.dialogProyectoSelector=false
+          let proyecto = {
+            actividad: null,
+            activities: null,
+            nombre: null,
+            idProyecto: null,
+            idProyectoPadre: null,
+            fechaFin: null,
+            fechaGarantia: null,
+            fechaInicio: null,
+            idCiaRC: null,
+            idCiaRT: null,
+            idCliente: null,
+            idEstadoProyecto: null,
+            idEstado: null
+          }
+          proyectoService.retrieveProjectInfoIA(item[0].idProyecto).then((result) => {
+            if (result.data.idProyecto === 0) {
+              proyecto.actividad = null
+              proyecto.activities = this.proyectoOriginal.activities
+            }
+            else {
+              proyecto.actividad = this.proyectoOriginal.activities[2]
+              proyecto.activities = [this.proyectoOriginal.activities[2]]
+            }
+            proyecto.nombre=result.data.nombre
+            proyecto.idProyecto=result.data.idProyecto
+            proyecto.idProyectoPadre=result.data.idProyectoPadre
+            proyecto.fechaFin=result.data.fechaFin
+            proyecto.fechaGarantia=result.data.fechaGarantia
+            proyecto.fechaInicio=result.data.fechaInicio
+            proyecto.idCiaRC=result.data.idCiaRC
+            proyecto.idCiaRT=result.data.idCiaRT
+            proyecto.idCliente=result.data.idCliente
+            proyecto.idEstadoProyecto=result.data.idEstadoProyecto
+            if (result.data.idCiaRT === this.user.idCiaEmpleado) {
+              proyecto.idEstado = 3
+            } else {
+              proyecto.idEstado = 2
+            }
+
+            this.rows.splice(this.indexItemSelected, 1, this.addDefaultDayTime(proyecto, true, true))
+            this.rowsBeginning = this.rows
+          }).catch(error => {
+            console.log(error)
+            this.gestionAvisos('error',this.$t('e1101'),this.$t('e1103'), false, false)
+          })
+      }
+
+      }
     },
-    openProyectoSelector(item) {
+    openProyectoSelector(item, index) {
+      this.indexItemSelected = index
       this.proyectoSelected = item
       this.dialogProyectoSelector = true
     },
     activitiesDisabled(item) {
-      return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
+      let disabled = false
+      if(item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13 || item.idTipoActividad === 21){
+        disabled = true
+      }
+      let actividadesSeleccionadasP0 = []
+      let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto == 0) //Selecciono las imputaciones al pr 0
+
+      imputacionesProyecto0.forEach((i) =>{
+        actividadesSeleccionadasP0.push(i.actividad == null ? null : i.actividad.idTipoActividad)
+      })
+      actividadesSeleccionadasP0.forEach((actividad) => {
+        if(actividad != null){
+          if(item.idTipoActividad === actividad){ //En el caso de que ya se haya seleccionado esa act, la dehabilito
+            disabled = true
+          }
+        }
+      })
+
+      return disabled
     },
     sumaFila(item) {
       item.sumaFila = (parseFloat((item.L).toString().replace(",", ".")) + parseFloat((item.M).toString().replace(",", ".")) + parseFloat((item.X).toString().replace(",", ".")) + parseFloat((item.J).toString().replace(",", ".")) + parseFloat((item.V).toString().replace(",", "."))
@@ -689,6 +763,9 @@ export default {
         return item
     },
   },
+  created() {
+    this.rowsBeginning = this.rows
+  }
 }
 </script>
 

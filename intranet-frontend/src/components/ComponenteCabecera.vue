@@ -401,7 +401,8 @@
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
                                 :label="$t('tGestionProyectosProyecto')"  type="text" readonly
-                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true">
+                                :append-icon="projectIcon" clearable @click="dialogProyectoSelector = true"
+                                  @click:clear="selectedProyectoId=[], selectedProyecto = []">
             </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagUE">
@@ -473,7 +474,7 @@
           <!--          Filtro por Código-->
           <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
-                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify' " hide-details>
+                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagOriginProject">
@@ -545,7 +546,6 @@
             <v-textarea
                 class="text-field-class"
                 outlined
-                color="white"
                 validate-on-blur
                 :rules="[rules.notEmptyField]"
                 v-model.trim="justificacionSobreesfuerzoAct"
@@ -1100,7 +1100,7 @@ export default {
     /**
      * Obtiene las unidades de ejecución
      */
-    getUnidadesEjecucion(filterActive) {
+    getUnidadesEjecucion() {
       unidadesEjecucionService.getAllUnits()
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
@@ -1122,19 +1122,15 @@ export default {
       this.dialogRCsSelector = false
     },
     openDialogRC(){
-      if(this.flagFilterActive){
-        this.getResponsablesComerciales(this.filterActive)
-      }else{
-        this.getResponsablesComerciales(false)
-      }
+      this.getResponsablesComerciales()
       this.dialogRCsSelector=true
     },
     /**
      * Obtiene los responsables comerciales
      */
-    getResponsablesComerciales(filterActive) {
+    getResponsablesComerciales() {
       this.rcsList = []
-      empleadosService.getRcsFromProjectsByUser(filterActive)
+      empleadosService.getRcs()
           .then((response) => {
             this.rcsList = response.data
             this.rcFilterActive = this.rcsList.length > 1;
@@ -1174,17 +1170,13 @@ export default {
 
     },
     openDialogRT(){
-      if(this.flagFilterActive){
-        this.getResponsablesTecnicos(this.filterActive)
-      }else{
-        this.getResponsablesTecnicos(false)
-      }
+      this.getResponsablesTecnicos()
       this.dialogRTsSelector=true
     },
     /**
      * Obtiene responsables técnicos
      */
-    getResponsablesTecnicos(filterActive) {
+    getResponsablesTecnicos() {
       this.rtsList = []
       if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
         let idRolResponsableTecnico = 5;
@@ -1198,7 +1190,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           });
       } else{
-        empleadosService.getRtsFromProjectsByUser(filterActive)
+        empleadosService.getRts()
             .then((response) => {
               this.rtsList = response.data
               this.rtFilterActive = this.rtsList.length > 1;

@@ -135,6 +135,13 @@ public class SolicitudesController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
+    /**
+     * Guarda una solicitud de sobreesfuerzo realizada por el mánager y pendiente de validar por RRHH
+     * @param solicitudSobreesfuerzo
+     * @return
+     * @throws IntranetException
+     */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
     @PostMapping(value= "/solicitudes/sobreesfuerzo/save",produces = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody

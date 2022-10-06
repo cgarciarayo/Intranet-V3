@@ -48,6 +48,7 @@
                       :search="userTextFilter"
                       :item-key="itemKey"
                       :selection="singleSelect"
+                      :loading-data="loadingData"
                       @saveObjects="saveClientes">
               </componente-tabla-selecable>
             </v-flex>
@@ -125,7 +126,7 @@ export default {
         sorting: 'idCliente' + ',' + 'asc'
 
       },
-      loading: false,
+      loadingData: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -153,13 +154,13 @@ export default {
     },
     getClientes () {
       this.clientes = []
-      this.loading =true
+      this.loadingData =true
       clientesService.getClientsPageable(this.userTextFilter,this.pageOptions)
           .then((response) => {
             this.clientes = response.data.content
             this.pageOptions.totalItems=response.data.totalElements
             this.footerProps["items-per-page-options"][3].value= this.pageOptions.totalItems
-            this.loading=false
+            this.loadingData=false
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),

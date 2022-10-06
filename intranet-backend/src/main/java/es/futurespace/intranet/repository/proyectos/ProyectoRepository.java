@@ -13,6 +13,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -102,7 +103,31 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
             " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
     List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
 
-    /*@Modifying
+    /**
+     * Método para obtener los proyectos por RC
+     * @param idCiaRC id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "select p " +
+            "from PrProyectos p " +
+            "where p.idCiaRC = :idCiaRC " +
+            "and ((p.fechaGarantia >= current_date )" +
+            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    Optional<List<PrProyectos>> getProjectsByRC(@Param("idCiaRC") Integer idCiaRC);
+
+    /**
+     * Método para obtener los proyectos por RT
+     * @param idCiaRT id cia del responsable.
+     * @return lista de proyectos
+     */
+    @Query(value = "select p " +
+            "from PrProyectos p " +
+            "where p.idCiaRT = :idCiaRT " +
+            "and ((p.fechaGarantia >= current_date )" +
+            "or (p.fechaGarantia is null and p.fechaFin>= current_date))")
+    Optional<List<PrProyectos>> getProjectsByRT(@Param("idCiaRT") Integer idCiaRT);
+
+    @Modifying
     @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
             "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +
             "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," +"p.idProyectoPadre=:idProyectoPadre," +
@@ -116,24 +141,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
                        @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
                        @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC);*/
-
-    @Modifying
-    @Query(value = "UPDATE PrProyectos p SET p.nombre = :nombre, p.idCliente = :idCliente, " +
-            "p.idEstadoProyecto=:idEstadoProyecto," + "p.lugar=:lugar,"+ "p.idTipoProyecto=:idTipoProyecto," +
-            "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," +"p.idProyectoPadre=:idProyectoPadre," +
-            "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," +"p.fechaGarantia=:fechaGarantia," +
-            "p.idTipoGestorDocumental=:idTipoGestorDocumental," +"p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT,"+
-            "p.idCiaRC=:idCiaRC,"+ "p.idCompania=:idCompania" + " WHERE p.idProyecto = :idProyecto")
-    void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
-                       @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto,@Param("lugar") String lugar,
-                       @Param("idTipoProyecto") Integer idTipoProyecto,  @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion,@Param("idProyectoPadre") Integer idProyectoPadre,
-                       @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
-                       @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
-                       @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania);
-
+                       @Param("idCiaRC") Integer idCiaRC);
 
     @Modifying
     @Query(value = "UPDATE PrProyectos p SET " + "p.idEstadoProyecto=:idEstadoProyecto" + " WHERE p.idProyecto = :idProyecto")

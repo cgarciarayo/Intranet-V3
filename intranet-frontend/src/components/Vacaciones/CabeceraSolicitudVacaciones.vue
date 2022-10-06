@@ -66,7 +66,7 @@
             </v-row>
             <v-row>
             <v-card-text  v-show="infoVacaciones.vacacionesTotal>=0" >
-              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente }}</span>
+              <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesSobreesfuerzo}}</span>
             </v-card-text>
             </v-row>
             <v-row class="justify-center mt-4">

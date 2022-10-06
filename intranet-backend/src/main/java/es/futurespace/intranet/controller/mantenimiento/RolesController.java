@@ -1,9 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,9 +30,12 @@ public class RolesController {
 
     private final RolesService rolesService;
 
+    private final EmpleadosService empleadosService;
+
     @Autowired
-    public RolesController(RolesService rolesService){
+    public RolesController(RolesService rolesService, EmpleadosService empleadosService){
         this.rolesService = rolesService;
+        this.empleadosService = empleadosService;
     }
 
     /**
@@ -51,6 +57,31 @@ public class RolesController {
 
             return new ResponseEntity<>(empleados, httpStatus);
 
+        } catch(Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET  api/compruebaSiResponsable
+     * Metodo que devuelve una lista un objeto EmpleadosDTO con el id del empleado y su rol
+     * @param idCiaEmpleado id del rol a partir del que se quieren obtener los empleados que lo poseen
+     * @return ResponseEntity con status 200 (OK) y body con los roles deseados
+     *         ResponseEntity con status 400 (Bad Request)
+     *         ResponseEntity con status 500 (Internal Server Error)
+     */
+    @GetMapping(value = "/compruebaSiResponsable",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            EmpleadosDTO empleadoDTO = rolesService.getEmpleadoWithRoles(idCiaEmpleado);
+            httpStatus = HttpStatus.OK;
+            return new ResponseEntity<>(empleadoDTO, httpStatus);
         } catch(Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);

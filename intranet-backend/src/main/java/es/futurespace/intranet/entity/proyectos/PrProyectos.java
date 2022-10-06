@@ -59,14 +59,6 @@ public class PrProyectos {
             referencedColumnName = "idCliente",insertable = false,updatable = false)
     private ClClientes cliente;
 
-    @Column(name="idCompania")
-    private Integer idCompania;
-
-    @ManyToOne
-    @JoinColumn(name="idCompania",
-            referencedColumnName = "idCompania",insertable = false,updatable = false)
-    private CoCompania compania;
-
     @Column(name="idUnidadEjecucion")
     private Integer idUnidadEjecucion;
 
@@ -184,93 +176,6 @@ public class PrProyectos {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, CtTiposProyecto tipoProyecto, Integer idProyectoPadre, PrProyectos proyectoPadre, Integer idCliente, ClClientes cliente, Integer idCompania, Integer idUnidadEjecucion, CtUnidadesEjecucion unidadEjecucion, Integer idCiaRT, EmEmpleados responsableTecnico, Integer idCiaRC, EmEmpleados responsableComercial, Integer idEstadoProyecto, CtEstadosProyecto estadoProyecto, Integer idTipoDesarrollo, CtTiposDesarrollo tipoDesarrollo, Integer idTipoGestorDocumental, CtTiposGestorDocumental tipoGestorDocumental, java.util.Date fechaAlta, Integer idCiaUsuarioAlta, java.util.Date fechaModi, Integer idCiaUsuarioModi) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.idTipoProyecto = idTipoProyecto;
-        this.tipoProyecto = tipoProyecto;
-        this.idProyectoPadre = idProyectoPadre;
-        this.proyectoPadre = proyectoPadre;
-        this.idCliente = idCliente;
-        this.cliente = cliente;
-        this.idCompania = idCompania;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idCiaRT = idCiaRT;
-        this.responsableTecnico = responsableTecnico;
-        this.idCiaRC = idCiaRC;
-        this.responsableComercial = responsableComercial;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.estadoProyecto = estadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.tipoDesarrollo = tipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, CtTiposProyecto tipoProyecto, Integer idProyectoPadre, PrProyectos proyectoPadre, Integer idCliente, ClClientes cliente, Integer idCompania, CoCompania compania, Integer idUnidadEjecucion, CtUnidadesEjecucion unidadEjecucion, Integer idCiaRT, EmEmpleados responsableTecnico, Integer idCiaRC, EmEmpleados responsableComercial, Integer idEstadoProyecto, CtEstadosProyecto estadoProyecto, Integer idTipoDesarrollo, CtTiposDesarrollo tipoDesarrollo, Integer idTipoGestorDocumental, CtTiposGestorDocumental tipoGestorDocumental, java.util.Date fechaAlta, Integer idCiaUsuarioAlta, java.util.Date fechaModi, Integer idCiaUsuarioModi) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.idTipoProyecto = idTipoProyecto;
-        this.tipoProyecto = tipoProyecto;
-        this.idProyectoPadre = idProyectoPadre;
-        this.proyectoPadre = proyectoPadre;
-        this.idCliente = idCliente;
-        this.cliente = cliente;
-        this.idCompania = idCompania;
-        this.compania = compania;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idCiaRT = idCiaRT;
-        this.responsableTecnico = responsableTecnico;
-        this.idCiaRC = idCiaRC;
-        this.responsableComercial = responsableComercial;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.estadoProyecto = estadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.tipoDesarrollo = tipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.idTipoProyecto = idTipoProyecto;
-        this.idProyectoPadre = idProyectoPadre;
-        this.idCliente = idCliente;
-        this.idCompania = idCompania;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.idCiaRT = idCiaRT;
-        this.idCiaRC = idCiaRC;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
-    }
-
     public static PrProyectos getProjectLimited(PrProyectos proyecto) {
         Integer idProyectoAux = proyecto.getIdProyecto();
         String nombreAux = proyecto.getNombre();
@@ -360,10 +265,12 @@ public class PrProyectos {
         this.idProyectoPadre = idProyectoPadre;
     }
 
+    @Deprecated
     public PrProyectos getProyectoPadre() {
         return proyectoPadre;
     }
 
+    @Deprecated
     public void setProyectoPadre(PrProyectos proyectoPadre) {
         this.proyectoPadre = proyectoPadre;
     }
@@ -512,56 +419,27 @@ public class PrProyectos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public Integer getIdCompania() {
-        return idCompania;
-    }
-
-    public void setIdCompania(Integer idCompania) {
-        this.idCompania = idCompania;
-    }
-
-    public CoCompania getCompania() {
-        return compania;
-    }
-
-    public void setCompania(CoCompania compania) {
-        this.compania = compania;
-    }
-
     @Override
     public String toString() {
-        return "PrProyectos{" +
+        return "Proyecto{" +
                 "idProyecto=" + idProyecto +
                 ", nombre='" + nombre + '\'' +
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
-                ", fechaGarantia=" + fechaGarantia +
+                ", fechaGarantía=" + fechaGarantia +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
-                ", idTipoProyecto=" + idTipoProyecto +
-                ", tipoProyecto=" + tipoProyecto +
-                ", idProyectoPadre=" + idProyectoPadre +
-                ", proyectoPadre=" + proyectoPadre +
-                ", idCliente=" + idCliente +
-                ", cliente=" + cliente +
-                ", idCompania=" + idCompania +
-                ", compania=" + compania +
-                ", idUnidadEjecucion=" + idUnidadEjecucion +
+                ", tipoproyecto=" + tipoProyecto +
                 ", unidadEjecucion=" + unidadEjecucion +
-                ", idCiaRT=" + idCiaRT +
-                ", responsableTecnico=" + responsableTecnico +
-                ", idCiaRC=" + idCiaRC +
-                ", responsableComercial=" + responsableComercial +
-                ", idEstadoProyecto=" + idEstadoProyecto +
-                ", estadoProyecto=" + estadoProyecto +
-                ", idTipoDesarrollo=" + idTipoDesarrollo +
-                ", tipoDesarrollo=" + tipoDesarrollo +
-                ", idTipoGestorDocumental=" + idTipoGestorDocumental +
+                ", proyectopadre=" + idProyectoPadre +
+                ", cliente=" + cliente +
+                ", empresponsable=" + responsableTecnico +
+                ", empcomercial=" + responsableComercial +
+                ", estadopro=" + estadoProyecto +
+                ", tipodesarrollo=" + tipoDesarrollo +
+                ", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
+                ", usumodi='" + idCiaUsuarioModi + '\'' +
                 ", tipoGestorDocumental=" + tipoGestorDocumental +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
                 '}';
     }
 
@@ -584,7 +462,6 @@ public class PrProyectos {
                 && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental)
                 && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta)
                 && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi)
-                && Objects.equals(compania, that.compania) && Objects.equals(idCompania, that.idCompania)
                 && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
@@ -594,6 +471,6 @@ public class PrProyectos {
                 idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idUnidadEjecucion,
                 unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto,
                 estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental,
-                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, compania, idCompania);
+                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }

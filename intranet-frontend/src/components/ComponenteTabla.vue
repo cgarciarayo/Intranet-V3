@@ -120,11 +120,12 @@
           <v-select v-if="deshabilitarPaginacion(pageCount)" v-model="page" :items="getArrayNumPages(pageCount)" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
         </v-row>
       </v-row>
-      <v-data-table v-if="historial" :header-props="{ sortIcon: null }" :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
+      <v-data-table v-if="historial" :headers="headers" :disable-sort="false" :items="elements" :page.sync="page"
                     hide-default-footer  @page-count="pageCount = $event" :items-per-page="itemsPerPage"
                     :loading="this.loadingData" class="elevation-0 table mt-3 mb-3 pb-3"
                     :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
                     :loading-text="$t('lLoading')" :search="dataSearched" :no-results="this.elements.length===0"
+                    :header-props="{ sortIcon: null }"
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
 
@@ -407,7 +408,7 @@
 
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada'"
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
                      @click="confirmarRechazo(item)"
                      class="ml-5"
                      v-bind="attrs"
@@ -627,7 +628,7 @@
                 type="number"
                 append-icon="mdi-currency-eur"
                 @change="actualizarEstados(item)"
-                :disabled="disabledRentInicalyValorOferta"
+                :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
         <template v-else v-slot:[`item.valorOferta`]="{ item }">
@@ -641,7 +642,7 @@
               type="number"
               append-icon="mdi-percent-outline"
               @change="actualizarEstados(item)"
-              :disabled="disabledRentMinObj"
+              :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
         <template v-else v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
@@ -751,8 +752,13 @@
         <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
           <tbody>
             <tr v-for="(item,idx) in items" :key="idx">
-              <td v-for="(header,key) in headers" :key="key" >
-                <div v-if="header.value === 'name'">{{ item.name }}</div>
+              <td v-for="(header,key) in headers" :key="key" style="width: 100px;">
+                <div v-if="header.value === 'name'"
+                style="width: 300px !important;">
+                  <v-row>
+                  <v-icon color="iconColor">{{ getIcon(idx) }}</v-icon><p class="mt-4 ml-2" style="font-weight: bold">{{ item.name }}</p>
+                  </v-row>
+                </div>
                 <!-- Grado de avance -->
                 <div class="center"
                      v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
@@ -771,7 +777,7 @@
                     class="v-text-field-table"
                     suffix="%"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
                 ></v-text-field>
                 <!-- Distribución de ingresos -->
                 <div class="center" v-else-if="item.name===$t('lIncomeDistribution') && distribucionIngresos[key] >= 0" style="color:green">
@@ -907,7 +913,7 @@
                     class="v-text-field-table"
                     suffix="€"
                     @change="actualizarDatosEjecucion"
-                    :disabled="otrosCostesDisabled"
+                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
                 ></v-text-field>
                 <!-- Costes Total -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lTotalCosts') && costeTotalProyectoCosteTotal >=0" style="color:green">
@@ -1227,10 +1233,10 @@
 
       </v-data-table>
     </v-card>
-    <v-card color="background1" elevation="0" class="px-5" v-if="historial && (!noPaginacion || noPaginacion === null)" >
+    <v-card color="transparent" elevation="0" class="px-5" v-if="historial && (!noPaginacion || noPaginacion === null)" >
       <v-row class="mt-3 d-flex flex-row justify-space-between">
-        <v-col cols="auto"  >
-          <v-row class="">
+        <v-col cols="auto" >
+          <v-row class="ml-2">
             <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
             <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
           </v-row>
@@ -1342,7 +1348,7 @@ export default {
     horasAnalistaDatos: {type:String},
     horasAnalistaDatosJunior: {type:String},
     // Validación IAs
-    obj: {type:Array}
+    obj: {type:Array},
   },
   data() {
     return {
@@ -1401,9 +1407,51 @@ export default {
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
       historial: true,
+      rolesEmployee: [],
+      isOnlyRT: false,
     }
   },
   methods:{
+    getIcon(id){
+      switch (id){
+        case 0:
+          return 'mdi-percent'
+        case 1:
+          return 'mdi-currency-eur'
+        case 2:
+          return 'mdi-alarm'
+        case 3:
+          return 'mdi-account-clock'
+        case 4:
+          return 'mdi-account-star'
+        case 5:
+          return 'mdi-format-color-fill'
+        case 6:
+          return 'mdi-laptop-account'
+        case 7:
+          return 'mdi-school'
+        case 8:
+          return 'mdi-chart-bar'
+        case 9:
+          return 'mdi-account-details'
+        case 10:
+          return 'mdi-chart-scatter-plot'
+        case 11:
+          return 'mdi-chart-scatter-plot'
+        case 12:
+          return 'mdi-currency-eur'
+        case 13:
+          return 'mdi-currency-eur'
+        case 14:
+          return 'mdi-currency-eur'
+        case 15:
+          return 'mdi-chart-line'
+        default:
+          return ''
+
+
+      }
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -1650,7 +1698,7 @@ export default {
     },
     actualizarEstados(item){
       this.$emit('actualizarEstados', item)
-    }
+    },
   },
   computed:{
     searchData:{
@@ -1707,6 +1755,28 @@ export default {
               && !this.roles.includes("ROLE_ADMIN")) || !editable)
         };
       },
+  },
+  mounted() {
+    let user = JSON.parse(this.$store.getters.user)
+    user.roles.forEach((rol, index) => {
+      this.rolesEmployee[index] = user.roles[index].nombre;
+    });
+
+    if(this.rolesEmployee != undefined){
+      //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
+      if(this.rolesEmployee.includes("ROLE_JEFE_PROYECTO") &&
+          !this.rolesEmployee.includes("ROLE_ADMIN") &&
+          !this.rolesEmployee.includes("ROLE_RESPONSABLE_COMERCIAL") &&
+          !this.rolesEmployee.includes("ROLE_DIRECTOR")){
+        console.log('se cumple')
+        this.isOnlyRT = true
+      }else{
+        this.isOnlyRT = false
+      }
+    }else{
+      this.isOnlyRT =false
+    }
+
   },
   created() {
     if (this.flagHistorialSolicitudesVacaciones) {

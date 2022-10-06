@@ -47,7 +47,6 @@ import Calendario from '@/views/mantenimiento/calendario/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
 import GestionProyectos from '@/views/proyectos/GestionProyectos'
 import Alarmas from '@/views/mantenimiento/Alarmas'
-import Compañia from '@/views/mantenimiento/Compañia'
 import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
@@ -382,12 +381,6 @@ const routes = [
         name: 'alarmas',
         component: Alarmas,
         meta: {requiresAuth: true, title: i18n.t('tMantenimientoAlarmas')}
-      },
-      {
-        path: '/intranet/mantenimiento/compañia',
-        name: 'compañia',
-        component: Compañia,
-        meta: {requiresAuth: true, title: i18n.t('tMantenimientoCompañia')}
       },
       {
         path: '/intranet/mantenimiento/puestos',
