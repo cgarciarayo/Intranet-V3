@@ -46,9 +46,13 @@ public class EmailService {
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER = "[{}] Preparing to send activity allocation reminder email [{}]";
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REJECT = "[{}] Preparing to send activity allocation reject email [{}]";
+
+    private static final String LOG_MAIL_RESICENSE_UPDATE = "[{}] Preparing to send update residence email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
+    //Cambiar en producción
+    private static final String ENV_MAIL_ASESORIA = "mail.asesoria";
 
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
@@ -682,6 +686,18 @@ public class EmailService {
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
         mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException{
+
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH),env.getProperty(ENV_MAIL_ASESORIA),emp.getEmail());
+        log.debug(LOG_MAIL_RESICENSE_UPDATE, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagSolicitudCambioDomicilio(emp.getNombre() +' '+ emp.getPrimerApellido() +' '+ emp.getSegundoApellido()));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+
     }
 
 }
