@@ -8,6 +8,7 @@ import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
@@ -24,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 
@@ -48,11 +50,14 @@ public class EmailService {
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
 
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
+
     private final MailSender mailSender;
     private final Environment env;
 
     @Autowired
-    public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env) {
+    public EmailService(RolesEmpleadoRepository rolesEmpleadoRepository, @Qualifier("smtpMailSender") MailSender mailSender, Environment env) {
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.mailSender = mailSender;
         this.env = env;
     }
@@ -94,13 +99,18 @@ public class EmailService {
         else {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                 //Correo para PL
-                String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                log.debug(LOG_MAIL_VACATION_REQUEST, trId, emailPL);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
+                //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
+                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(emp.getIdCiaEmpleado());
+                if(!rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                    String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+                    String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                    log.debug(LOG_MAIL_VACATION_REQUEST, trId, emailPL);
+                    mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
+                    log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                    mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
+                    log.debug(LOG_MAIL_SENT, trId);
+                }
+
             }
         }
 
