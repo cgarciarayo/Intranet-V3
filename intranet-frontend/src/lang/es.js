@@ -54,6 +54,7 @@ const messages = {
   lCif: 'CIF',
   lCity: 'Ciudad',
   lClient: 'Cliente',
+  lCompany: 'Compañia',
   lCode: 'Código',
   lCodeManager: 'Código Mánager',
   lCodeEmployee: 'Código empleado',
@@ -518,6 +519,7 @@ const messages = {
   tEditActivity: 'Editar Actividad',
   tEditCard: 'Editar Tarjeta',
   tEditClient: 'Editar Cliente',
+  tEditCompany: 'Editar Compañía',
   tEditCommitment: 'Editar Compromiso',
   tEditContact: 'Editar Contacto',
   tEditDevelopmentType: 'Editar Tipo Desarrollo',
@@ -600,6 +602,7 @@ const messages = {
   tMantenimientoAlarmas: 'Mantenimiento Alarmas',
   tMantenimientoCalendario: 'Calendario',
   tMantenimientoClientes: 'Mantenimiento Clientes',
+  tMantenimientoCompañia: 'Mantenimiento Compañia',
   tMantenimientoCompromisos: 'Mantenimiento Compromisos',
   tMantenimientoContactos: 'Mantenimiento Contactos',
   tMantenimientoEmpleadosManager: 'Mantenimiento Empleados por Mánager',
@@ -624,6 +627,7 @@ const messages = {
   tNewGestCard: 'Alta Tarjeta Invitados',
   tNewTemporaryCard: 'Alta Tarjeta Temporal',
   tNewClient: 'Alta Cliente',
+  tNewCompany: 'Alta Compañía',
   tNewCommitment: 'Alta Compromiso',
   tNewContact: 'Alta Contacto',
   tNewDevelopmentType: 'Alta Tipo Desarrollo',
@@ -674,6 +678,7 @@ const messages = {
   tSaveItem: 'Guardar el registro',
   tSeeImputations: 'Ver Imputaciones',
   tSelectClient: 'Seleccionar Cliente',
+  tSelectCompany: 'Seleccionar compañía',
   tSelectProject: 'Seleccionar Proyecto',
   tSelectEmployee: 'Seleccionar Empleado',
   tSelectActivity: 'Seleccionar Actividad',
@@ -1020,6 +1025,7 @@ const messages = {
                     documents:'Documentos',
                 },
                 alerts:'Alarmas',
+                company: 'Compañía',
                 commitments:'Compromisos',
                 contact:'Contacto',
                 clients:'Clientes',
@@ -1373,6 +1379,13 @@ const messages = {
   e1911: 'No tienes autorización para ver los estados de rentabilidad',
   e1913: 'La rentabilidad actual-final es demasiado baja',
   e1914: 'El valor de la rentabilidad inicial no puede ser nulo',
+
+  // ====== Compañía (1915 - 1919) ======
+  e1915: 'Compañia no encontrada',
+  e1916: 'La compañía ya existe',
+  e1917: 'Id de la compañía no es válido',
+  e1918: 'El país de la compañía es nulo',
+  e1919: 'La región de la compañía es nula',
 }
 
 export default messages

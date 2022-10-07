@@ -174,6 +174,8 @@
                       >
                       </v-autocomplete>
                     </v-col>
+
+
                     <!--Lugar-->
                     <v-col
                         cols="12"
@@ -193,6 +195,30 @@
                       </v-col>
                     </v-row>
                     <v-row>
+                      <!--Compañia-->
+                      <v-col
+                      >
+                        <v-text-field
+                            outlined
+                            class="text-field-class"
+                            :value="changeCompany"
+                            :rules="[rules.val.required]"
+                            :label="$t('lCompany')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            append-icon="mdi-city"
+                            @click="dialogListaCompanias=true"
+                            readonly
+                        >
+                        </v-text-field>
+                        <company-selector
+                            :dialog-lista-companies.sync="dialogListaCompanias"
+                            :company-selected.sync="compania"
+                            :singleSelect="true"
+                            @cancel="dialogListaCompanias = false"
+                            @save="saveCompaniaSelector"
+                            class="elevation-2">
+                        </company-selector>
+                      </v-col>
                       <!--tipo proyecto-->
                       <v-col>
                         <v-autocomplete
@@ -1064,6 +1090,7 @@
 import dialogAvisos from "@/components/Avisos/Dialog";
 import {proyectoService} from '@/services/proyectos/proyecto.service'
 import validations from '@/mixins/validations'
+import companySelector from "@/components/CompaniaSelectorWithFrontPagination";
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
@@ -1079,6 +1106,7 @@ import EmpleadoSelector from "@/components/EmpleadoSelector";
 import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
 import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
+import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
@@ -1097,7 +1125,8 @@ export default {
     componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
-    ComponenteTabla
+    ComponenteTabla,
+    companySelector
   },
   data() {
     return {
@@ -1152,6 +1181,10 @@ export default {
         },
       },
 
+      companiaDefault: {
+        idCompania: null,
+        nombre: null,
+      },
       proyectoDTO: {
         equiposTrabajo: [],
         empleadosEquipo:[],
@@ -1160,6 +1193,8 @@ export default {
         validadores: [],
         proyecto: {
           idProyecto: null,
+          idCliente: null,
+          idCompania: null,
           nombre: null,
           fechaInicio: null,
           fechaFin: null,
@@ -1181,11 +1216,14 @@ export default {
 
       //Variables de DATOS DEL PROYECTO
       dialogListaClientes: false,
+      dialogListaCompanias: false,
       disableEstadoProyecto: true,
       dialogProyectoSelector: false,
       selectedProyecto: null,
       cliente: [],
       clienteSelected: "",
+      companiaSelected: null,
+      compania: [],
       estadosProyecto: [],
       lugar: ["Oficina", "Cliente"],
       tiposDesarrollo: [],
@@ -1340,6 +1378,18 @@ export default {
       } else
       return true
     },
+    getDefaultCompany(){
+      companiaService.getCompaniaDefault()
+          .then((response) => {
+            this.companiaDefault.idCompania = response.data.idCompania
+            this.companiaDefault.nombre = response.data.nombre
+            this.proyectoDTO.proyecto.idCompania = response.data.idCompania     // Si no se selecciona ninguna compañia por defecto, es FUTURE SPACE.
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+    },
     getUserLoggedInRolesAndIdCia(){
       let user = JSON.parse(this.$store.getters.user)
       this.userLoggedInRoles = user.roles
@@ -1386,6 +1436,19 @@ export default {
       this.proyectoDTO.proyecto.idCliente = this.proyectoDTO.proyecto.cliente.idCliente
       this.clienteSelected = cliente.nombre
     },
+    saveCompaniaSelector(compania) {
+      this.dialogListaCompanias = false
+      compania != null ?
+          this.proyectoDTO.proyecto.compania = compania :
+          this.proyectoDTO.proyecto.compania = this.companiaDefault
+      if(compania == null){
+        this.proyectoDTO.proyecto.compania = this.companiaDefault
+      }
+
+      this.proyectoDTO.proyecto.idCompania = this.proyectoDTO.proyecto.compania.idCompania
+       //this.companiaSelected = compania.nombre
+      this.companiaSelected = this.companiaSelected == null ? this.companiaDefault.nombre : compania.nombre;
+    },
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined){
         this.selectedEmpleado = empleado[0]
@@ -1428,6 +1491,7 @@ export default {
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
             this.nombreProyectoPadreCompuesto=('{} - {}', this.proyectoDTO.proyecto.idProyectoPadre.toString(), this.proyectoDTO.proyecto.nombreProyectoPadre)
             this.clienteSelected = this.proyectoDTO.proyecto.nombreCliente
+            this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
           })
           .catch((error) => {
             console.log(error)
@@ -2022,7 +2086,16 @@ export default {
     },
     isDark(){
       return this.$vuetify.theme.dark;
-    }
+    },
+    changeCompany(){  // Evalua la compañia seleccionada y la compañia seleccionada por defecto
+      let companiaSeleccionada = null;
+      if(this.companiaSelected == null ){
+        companiaSeleccionada = this.companiaDefault.nombre;
+      }else{
+        companiaSeleccionada = this.companiaSelected;
+      }
+      return companiaSeleccionada;
+    },
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
@@ -2035,6 +2108,7 @@ export default {
       this.createProyectDefaultValue()
     }
     this.getAdminUser()
+    this.getDefaultCompany()
     this.getEU()
     this.getEstadosProyecto()
     this.getAllResponsablesComerciales()
