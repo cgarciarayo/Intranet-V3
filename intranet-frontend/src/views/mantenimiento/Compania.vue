@@ -220,8 +220,9 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
-                                   :total-pages="totalPages"
-                                   :total-items="totalItems"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   :loading-data="loadingData"
                                    :search="userTextFilter"
                                     @updateData="retrieveCompanias"
     ></ComponenteTablaPaginacionBack>
@@ -267,8 +268,12 @@ export default {
       sectores: [],
       tiposCliente: [],
       paises: [],
-      totalPages: 0,
-      totalItems: 0,
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
       provincias: [],
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
@@ -331,6 +336,7 @@ export default {
       selectedEmpleado: [{}],
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
+      loadingData: false,
     }
   },
   methods: {
@@ -377,20 +383,24 @@ export default {
       }
     },
     retrieveCompanias(pageOptions) {
-      if(pageOptions == undefined)
-        pageOptions ={
-          page:1,
-          itemsPerPage:10,
-          userTextFilter:this.userTextFilter,
-        }
+      if(pageOptions == undefined){
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else{
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page-1
       this.elements = []
-      this.loading = true
-      companiaService.getCompaniaPageable(this.userTextFilter,pageOptions)
+      this.loadingData = true
+      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
-              this.totalPages = response.data.totalPages
-              this.totalItems = response.data.totalElements
-              this.loading = false
+              // Paginacion
+              this.optionsTable.totalItems = response.data.totalElements
+              this.optionsTable.totalPages = response.data.totalPages
+              this.loadingData = false
             })
             .catch((error) => {
               if(error.response)
