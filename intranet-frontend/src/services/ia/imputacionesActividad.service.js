@@ -36,7 +36,8 @@ export const imputacionesActividadService = {
   getEmployeesWithoutIA,
   sendReminderEmail,
   sendRejectedWarningEmail,
-  findWorkingDaysBetweenDates
+  findWorkingDaysBetweenDates,
+  getIasPendientesValidacionManager
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
@@ -534,6 +535,20 @@ function getIAsByWeekForValidation(fechaInicio, fechaFin, idEstadoImputacion, vi
     params: {
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
+      idEstadoImputacion: idEstadoImputacion,
+      vistaOrigen: vistaOrigen
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function getIasPendientesValidacionManager(idEstadoImputacion, vistaOrigen) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/ia/imputacionesPendientesManager',
+    params: {
       idEstadoImputacion: idEstadoImputacion,
       vistaOrigen: vistaOrigen
     },
