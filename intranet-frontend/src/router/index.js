@@ -47,7 +47,7 @@ import Calendario from '@/views/mantenimiento/calendario/Calendario'
 import Roles from '@/views/mantenimiento/Roles.vue'
 import GestionProyectos from '@/views/proyectos/GestionProyectos'
 import Alarmas from '@/views/mantenimiento/Alarmas'
-import Compañia from '@/views/mantenimiento/Compañia'
+import Compañia from '@/views/mantenimiento/Compania'
 import EmpleadosManager from "@/views/mantenimiento/EmpleadosManager";
 import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";

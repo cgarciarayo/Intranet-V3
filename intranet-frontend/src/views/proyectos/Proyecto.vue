@@ -174,43 +174,7 @@
                       >
                       </v-autocomplete>
                     </v-col>
-                    <!--Compañia-->
-                    <v-col
-                        cols="12"
-                        md="2"
-                    >
-                     <!-- <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                          v-model="proyectoDTO.compania"
-                          :items="compania"
-                          append-icon="mdi-city"
-                          :label="$t('tMantenimientoCompañia')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :rules="[rules.val.required]"
-                        >
-                        </v-autocomplete>-->
-                      <v-text-field
-                          outlined
-                          class="text-field-class"
-                          :value="changeCompany"
-                          :rules="[rules.val.required]"
-                          :label="$t('lCompany')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          append-icon="mdi-city"
-                          @click="dialogListaCompanias=true"
-                          readonly
-                      >
-                      </v-text-field>
-                      <company-selector
-                          :dialog-lista-companies.sync="dialogListaCompanias"
-                          :company-selected.sync="compania"
-                          :singleSelect="true"
-                          @cancel="dialogListaCompanias = false"
-                          @save="saveCompaniaSelector"
-                          class="elevation-2">
-                      </company-selector>
-                      </v-col>
+
 
                     <!--Lugar-->
                     <v-col
@@ -231,6 +195,30 @@
                       </v-col>
                     </v-row>
                     <v-row>
+                      <!--Compañia-->
+                      <v-col
+                      >
+                        <v-text-field
+                            outlined
+                            class="text-field-class"
+                            :value="changeCompany"
+                            :rules="[rules.val.required]"
+                            :label="$t('lCompany')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            append-icon="mdi-city"
+                            @click="dialogListaCompanias=true"
+                            readonly
+                        >
+                        </v-text-field>
+                        <company-selector
+                            :dialog-lista-companies.sync="dialogListaCompanias"
+                            :company-selected.sync="compania"
+                            :singleSelect="true"
+                            @cancel="dialogListaCompanias = false"
+                            @save="saveCompaniaSelector"
+                            class="elevation-2">
+                        </company-selector>
+                      </v-col>
                       <!--tipo proyecto-->
                       <v-col>
                         <v-autocomplete
