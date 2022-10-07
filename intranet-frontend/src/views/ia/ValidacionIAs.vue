@@ -147,6 +147,50 @@
            -->
           </v-card>
         </v-dialog>
+
+
+    <!-- IAs pendientes validar Manager -->
+    <v-card  elevation="0" color="background3" v-show="iasPendientesValidarManager"
+             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasPendientesManager" :key="i">
+      <v-row class="d-flex flex-row justify-space-between">
+        <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
+        <div>
+          <v-tooltip content-class="custom-tooltip" top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])">
+                info
+              </v-icon>
+            </template>
+            <span>{{ $t('tEmployeesWithoutIA') }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" top>
+            <template v-slot:activator="{ on, attrs }">
+              <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
+                mdi-pencil
+              </v-icon>
+            </template>
+            <span>{{ $t('tSeeImputations') }}</span>
+          </v-tooltip>
+        </div>
+      </v-row>
+      <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+        <componente-tabla
+            v-if="mostrarIAsRechazadas"
+            :headers="imputacionHeaders"
+            :elements="loadData(obj)"
+            :callReject="confirmRejectIA"
+            :callAccept="confirmValidateIA"
+            :loading-data="showLoading"
+            :flag-validacion-ia-rt-val="true"
+            :no-paginacion="true"
+            :obj="obj"
+        ></componente-tabla>
+      </v-card>
+      <v-card-actions v-if="isOpen">
+        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+      </v-card-actions>
+    </v-card>
   </div>
 </template>
 <script>
@@ -235,6 +279,9 @@ export default {
         { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
         { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
       ],
+
+      iasPendientesValidarManager: false,
+      iasPendientesManager: [],
     }
   },
   methods: {
@@ -448,8 +495,6 @@ export default {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
         const p = new Promise(r => setTimeout(r, 2000));
         p.then(() => {
-          console.log('entra')
-          console.log(Object.values(this.iasItems).length)
           this.getIAs()
         })
 
@@ -526,6 +571,31 @@ export default {
       this.user.roles.forEach((rol, index)=>{
         this.roles[index] = rol.nombre
       });
+    },
+
+    IAsPendienteValidacionManager(){
+      imputacionesActividadService.getIasPendientesValidacionManager(2, this.$route.params.originView)
+
+          .then((result) =>{
+            if(result.data.length != 0){
+              this.iasPendientesValidarManager = true
+              this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
+                  '¿Desea validar ahora?', true, true)
+              this.$refs.modalDialog.popUpPromise()
+                  .then((response) =>{
+                    if (response.isConfirmed) {
+                      this.buttonYesOrNo = false
+                      this.iasPendientesValidarManager = true
+                      this.iasPendientesManager = response.data
+                    }else{
+                      this.buttonYesOrNo = false
+                      this.iasPendientesValidarManager = false
+                    }
+                  })
+            }else{
+              this.iasPendientesValidarManager = false
+            }
+          })
     }
   },
   computed: {
@@ -547,6 +617,10 @@ export default {
         this.$refs.componenteCabecera.filterInitialDate = ''
       }
     )
+  },
+  mounted(){
+    console.log(this.$route.params.originView)
+    this.IAsPendienteValidacionManager()
   },
 }
 </script>
