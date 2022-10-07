@@ -229,6 +229,19 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                         @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
     /**
+     * Consultar los idImputacion de los periodos anteriores de IAs pendientes por validar de un manager
+     */
+    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
+            "ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
+            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    List<Integer> getIdPeriodoImputacionesPendientesValidar(@Param("fechaFin") Date fechaFin,
+                                                                   @Param("idEstadoImputacion") Integer idEstadoImputacion,
+                                                                   @Param("idProyecto") Integer idProyecto,
+                                                                   @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+
+    /**
      * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado
      **/
     @Query(value = "SELECT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputacion)")

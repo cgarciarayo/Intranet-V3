@@ -16,7 +16,6 @@ import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import javafx.util.Pair;
@@ -190,6 +189,85 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     }
 
     /**
+     * Devuelve las imputaciones de los empleados pendientes de validar del pasado
+     *
+     * @return ias, lista de imputaciones de actividad de los empleados
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
+     */
+
+    @Override
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesPendientesValidar(Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
+        if(vistaOrigen.equals("Manager")){
+            this.checkValidatorPermissions();
+        }
+
+        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
+        List<String> nombreRoles = new ArrayList<>();
+        List<Integer> idProyectos = new ArrayList<>();
+        List<Integer> idImputacionesProyectos = new ArrayList<>();
+
+        for (CtRoles rol : roles) {
+            String nombreRol = rol.getNombre();
+            nombreRoles.add(nombreRol);
+        }
+
+        //Obtener la fecha pasada a partir de la cual se mostrarán las IAs pendientes
+        //DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy/MM/dd");
+        //Date today = Date.valueOf(dtf.format(LocalDateTime.now()));
+
+        Calendar c = Calendar.getInstance();
+        java.util.Date today = c.getTime();
+        c.add(Calendar.DATE, -7);
+        java.util.Date lastWeek = c.getTime();
+        java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
+
+        List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+
+
+
+        //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
+        if (nombreRoles.contains("ROLE_MANAGER") && ( vistaOrigen.equals("Manager"))){
+
+            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar (sqlLastWeekDate, idEstadoImputacion, 0, idEmpleadosManager);
+            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
+            idImputacionesProyectos.addAll(idImputacionesProyectosManager);
+            idProyectos.add(0);
+        }
+
+        Map<Integer, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
+        Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> result = new TreeMap<>();
+
+
+            mapIdEmpleadoImputaciones = new TreeMap<>();
+
+
+            for (Integer idEmpleado : idEmpleadosManager) {
+
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectos, 0);
+
+                if(iaHorasEmpleado.size() != 0){
+                    for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
+
+                        ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
+                        ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
+
+                        validacionProyecto.setPeriodoImputacion(validacionPeriodo);
+
+                        validacionHoras.setImputacionProyecto(validacionProyecto);
+                    }
+
+                    mapIdEmpleadoImputaciones.put(idEmpleado, iaHorasEmpleado);
+                }
+
+            }
+            result.put(0, mapIdEmpleadoImputaciones);
+
+
+
+        return result;
+    }
+
+    /**
      * Devuelve las imputaciones de los empleados pendientes de validar para un periodo concreto
      *
      * @param fechaInicio fecha de inicio de la consulta
@@ -275,6 +353,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         return result;
     }
+
+
 
     /**
      * Método para actualizar el estado de las imputaciones a validadas
