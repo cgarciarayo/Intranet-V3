@@ -365,7 +365,14 @@ public enum ErroresEnum {
     EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911","Employee has no permission to see rentability state for the project"),
     DUPLICATED_TOTAL_COST_REGISTERS("1912","The project has duplicated total cost registers in database"),
     RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
-    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914","Inicial Rentability value cannot be null");
+    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914","Inicial Rentability value cannot be null"),
+
+    //Compañia (1915 - 1919)
+    COMPANY_NOT_FOUND("1620", "Company not found"),
+    COMPANY_ALREADY_EXISTS("1621", "Company already exists"),
+    INVALID_ID_COMPANY("1623", "Invalid company id"),
+    COMPANY_COUNTRY_NULL("1624", "Company country is null"),
+    COMPANY_REGION_NULL("1625", "Company region is null");
 
     private final String code;
     private final String value;
