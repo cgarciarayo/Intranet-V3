@@ -2,10 +2,10 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
-import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
-import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -20,10 +20,19 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
 
     private final DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
 
+    private final EmailService emailService;
+
+
+    private final EmpleadosRepository empleadosRepository;
+
+
+
 
     @Autowired
-    public DomicilioEmpleadoImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository){
+    public DomicilioEmpleadoImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository){
         this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
+        this.emailService = emailService;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /** implementación del metodo del repository para obtener domicilio habitual **/
@@ -71,6 +80,16 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
                                                     updatedAdress.getIdCiaUsuarioAlta(),
                                                     updatedAdress.getFechaModi(),
                                                     updatedAdress.getIdCiaUsuarioModi());
+
+        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia);
+        if(emp != null){
+            try {
+                emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
 
     }
 

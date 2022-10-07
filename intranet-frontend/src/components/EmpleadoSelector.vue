@@ -48,6 +48,7 @@
                   :selection="singleSelection"
                   :options="optionsTable"
                   :selected-elements="empleadoSelected"
+                  :loading-data="loadingData"
                   @saveObjects="saveEmpleados">
           </componente-tabla-selecable>
         </v-card-text>
@@ -135,6 +136,7 @@ export default {
       IdEmpleadoManager: null,
       search: '',
       itemKey: 'idCiaEmpleado',
+      loadingData: false,
       optionsTable: {
         sortBy: ['idCiaEmpleado'],
         sortDesc: [false],
@@ -160,9 +162,11 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     retrieveEmpleados () {
+      this.loadingData = true
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
             this.empleados = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -170,9 +174,11 @@ export default {
           })
     },
     retrieveEmpleadosByManager () {
+      this.loadingData = true
       empleadosService.getEmployeeByIdCiaManager(this.IdEmpleadoManager)
           .then((response) => {
             this.empleados = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -181,9 +187,11 @@ export default {
     },
     //método que será llamado por el componente padre
     retrieveEmployeesByidManagersList(idManagersList){
+      this.loadingData = true
       empleadosService.getEmployeeByIdManagerList(idManagersList.toString())
       .then((response) => {
         this.empleados = response.data
+        this.loadingData = false
       })
       .catch((error) => {
         this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -191,6 +199,7 @@ export default {
           })
     },
     retrieveEmpleadosByRT () {
+      this.loadingData = true
       gestionProyectosService.getProjectsIdsByIdRT(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.proyectosIds = response.data
@@ -200,6 +209,7 @@ export default {
                   empleadosService.getEmployeesByIdsCia(this.empleadosIds.toString())
                       .then((response) => {
                         this.empleados = response.data
+                        this.loadingData = false
                       })
                       .catch((error) => {
                         this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -218,9 +228,11 @@ export default {
     },
     //método que será llamado por el componente padre
     retrieveEmployeesByIdRTList(idRTList){
+      this.loadingData = true
       empleadosService.getEmployeeByIdRTList(idRTList.toString())
       .then((response) => {
         this.empleados = response.data
+        this.loadingData = false
       })
       .catch((error) => {
         this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -228,9 +240,11 @@ export default {
           })
     },
     retrieveEmpleadosByValidador() {
+      this.loadingData = true
       empleadosService.getEmployeesByIdCiaValidador(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.empleados = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -238,9 +252,11 @@ export default {
           })
     },
     retrieveEmpleadosByRC() {
+      this.loadingData = true
       empleadosService.getEmployeesByIdCiaRC(this.idCiaUsserLoggedIn)
           .then((response) => {
             this.empleados = response.data
+            this.loadingData = false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),

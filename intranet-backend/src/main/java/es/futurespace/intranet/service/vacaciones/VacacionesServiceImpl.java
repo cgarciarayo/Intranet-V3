@@ -200,6 +200,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
+
             CaCalendariosVacaciones calendariosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(
                     empleadoSolicitante.getIdOficina(), diasSolicitados.get(0).toLocalDate().getYear());
             if (calendariosVacaciones == null) {
@@ -207,6 +208,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userLoggedIn, idCiaEmpleado, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.VACATION_CALENDAR_NOT_FOUND);
             }
+
             /* Ordenacion de dias solicitados */
             Collections.sort(diasSolicitados);
 
@@ -243,7 +245,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userUidCia);
 
                 /* Save projects of employee */
-                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), proyectsEmployeeList);
+                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), proyectsEmployeeList, empleadoSolicitante);
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
@@ -420,16 +422,22 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param idSolicitud      el id de la solicitud a la que se quieren asociar los proyectos
      * @param projectsEmployee lista de de proyectos asociados al empleado que ha solicitado las vacaciones
      */
-    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee) {
+    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee, EmEmpleados empleado) {
 
         Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
+        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
         for (PrProyectos proyecto : projectsEmployee) {
 
             VcSolicitudesVacacionesProyecto solicitudVacacionesProyecto = new VcSolicitudesVacacionesProyecto();
             solicitudVacacionesProyecto.setIdSolicitudVacaciones(idSolicitud);
             solicitudVacacionesProyecto.setIdProyecto(proyecto.getIdProyecto());
-            solicitudVacacionesProyecto.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
+            //En el caso de que el empleado sea PL, la petición pasa a pendiente de validar por Manager
+            if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                solicitudVacacionesProyecto.setIdEstadoVacaciones(PENDIENTE_MANAGER.getIdEstadoVacaciones());
+            }else{
+                solicitudVacacionesProyecto.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
+            }
             solicitudVacacionesProyecto.setIdCiaUsuarioAlta(userIdCia);
 
             solicitudesVacacionesProyectoRepository.save(solicitudVacacionesProyecto);
@@ -453,6 +461,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                                                               CaCalendariosVacaciones calendariosVacaciones, List<PrProyectos> proyectosEmpleadoList,
                                                               String userLoggedIn, Integer userUidCia) throws IntranetException {
         List<VcPeriodosVacaciones> result = new ArrayList<>();
+
+        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
 
         // Agrupamos las fechas de entrada en listas separadas cada una correspondiente a una solicitud
         List<List<Date>> fechasSolicitudes = new ArrayList<>();
@@ -537,7 +547,12 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
                 solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
-                solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
+                //En el caso de que el empleado sea PL, la petición pasa a pendiente de validar por Manager
+                if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                    solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_MANAGER.getIdEstadoVacaciones());
+                }else{
+                    solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
+                }
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
@@ -1763,7 +1778,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
             if (rolesUser.contains(ROLE_ADMIN.getIdRol())) {
                 return empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-
             } else {
                 return null;
             }

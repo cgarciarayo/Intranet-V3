@@ -23,6 +23,11 @@ public class SmtpMailSender implements MailSender {
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
     public static final String SPRING_PROFILE_DES = "INTRANET DES -";
     private static final String CID_LOGO_FUTURE = java.util.UUID.randomUUID().toString();
+    private static final String ENV_MAIL_ASESORIA = "mail.asesoria";
+
+    private static final String ENV_MAIL_RRHH = "mail.rrhh";
+
+
 
 
     @Value("${spring.profiles.active}")
@@ -71,7 +76,12 @@ public class SmtpMailSender implements MailSender {
             helper.setTo(to.toArray(new String[0]));
             helper.setText(body, true); // true indicates html
             helper.addInline(CID_LOGO_FUTURE, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Future_Space_logo.png")));
-            helper.setFrom(env.getProperty("spring.mail.username"));
+            if(to.contains(env.getProperty(ENV_MAIL_ASESORIA))){//En el caso de que el destino sea la asesoria el remitente será rrhh
+                helper.setFrom(env.getProperty(ENV_MAIL_ASESORIA));
+            }else{
+                helper.setFrom(env.getProperty("spring.mail.username"));//Mail de la intranet
+            }
+
 
         } else {
             throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");

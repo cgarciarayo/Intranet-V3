@@ -46,6 +46,7 @@
                   :search="userTextFilter"
                   :item-key="itemKey"
                   :selection="singleSelect"
+                  :loading-data="loadingData"
                   @saveObjects="saveClientes">
           </componente-tabla-selecable>
         </v-card-text>
@@ -123,8 +124,8 @@ export default {
 
       clientes: [],
       userTextFilter: '',
-      loading:false,
       itemKey: 'idCliente',
+      loadingData: false,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -152,11 +153,11 @@ export default {
     },
     getClientes () {
       this.clientes = []
-      this.loading =true
+      this.loadingData =true
       clientesService.getClientesLimited()
           .then((response) => {
             this.clientes = response.data
-            this.loading=false
+            this.loadingData=false
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),

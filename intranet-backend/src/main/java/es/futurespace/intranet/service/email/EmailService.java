@@ -8,6 +8,7 @@ import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.mail.MailSender;
 import org.apache.logging.log4j.Logger;
@@ -24,6 +25,7 @@ import java.util.Collections;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 
@@ -44,15 +46,22 @@ public class EmailService {
     private static final String LOG_MAIL_OVEREXERTION_DAYS = "[{}] Preparing to send validated overexertion days email [{}]";
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REMINDER = "[{}] Preparing to send activity allocation reminder email [{}]";
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REJECT = "[{}] Preparing to send activity allocation reject email [{}]";
+
+    private static final String LOG_MAIL_RESICENSE_UPDATE = "[{}] Preparing to send update residence email [{}]";
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
+    //Cambiar en producción
+    private static final String ENV_MAIL_ASESORIA = "mail.asesoria";
+
+    private final RolesEmpleadoRepository rolesEmpleadoRepository;
 
     private final MailSender mailSender;
     private final Environment env;
 
     @Autowired
-    public EmailService(@Qualifier("smtpMailSender") MailSender mailSender, Environment env) {
+    public EmailService(RolesEmpleadoRepository rolesEmpleadoRepository, @Qualifier("smtpMailSender") MailSender mailSender, Environment env) {
+        this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.mailSender = mailSender;
         this.env = env;
     }
@@ -94,13 +103,18 @@ public class EmailService {
         else {
             for (PrProyectos proyectoAux : proyectosEmpleadoList) {
                 //Correo para PL
-                String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
-                String emailPL = proyectoAux.getResponsableTecnico().getEmail();
-                log.debug(LOG_MAIL_VACATION_REQUEST, trId, emailPL);
-                mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
-                log.debug(LOG_MAIL_BODY_GENERATED, trId);
-                mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
-                log.debug(LOG_MAIL_SENT, trId);
+                //En el caso de que sea el PL el que haya solicitado las vacaciones no se mandará un correo a el mismo
+                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(emp.getIdCiaEmpleado());
+                if(!rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                    String proyectoIdNombre = proyectoAux.getIdProyecto() + " - " + proyectoAux.getNombre();
+                    String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                    log.debug(LOG_MAIL_VACATION_REQUEST, trId, emailPL);
+                    mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacacionesPL(empleado, proyectoIdNombre, periodos.toString()));
+                    log.debug(LOG_MAIL_BODY_GENERATED, trId);
+                    mailSender.send(Collections.singletonList(emailPL), null, null, mailBean.getSubject(), mailBean.getBody());
+                    log.debug(LOG_MAIL_SENT, trId);
+                }
+
             }
         }
 
@@ -672,6 +686,18 @@ public class EmailService {
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
         mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
+    }
+
+    public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException{
+
+        List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH),env.getProperty(ENV_MAIL_ASESORIA),emp.getEmail());
+        log.debug(LOG_MAIL_RESICENSE_UPDATE, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagSolicitudCambioDomicilio(emp.getNombre() +' '+ emp.getPrimerApellido() +' '+ emp.getSegundoApellido()));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+
     }
 
 }
