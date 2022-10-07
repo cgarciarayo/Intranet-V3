@@ -166,7 +166,7 @@
                           item-value="idEstadoProyecto"
                           append-icon="mdi-history"
                           :label="$t('lState')"
-                          :disabled="isOnlyRT ? true: false"
+                          :disabled="employeeIsOnlyRT"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
                           @change="actualizarEstadoProyecto"
@@ -962,7 +962,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 "
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 || employeeIsOnlyRT "
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -1320,6 +1320,7 @@ export default {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
+      employeeIsOnlyRT: false,
     }
   },
   methods: {
@@ -1356,18 +1357,20 @@ export default {
     },
     isOnlyRT(){
       if(this.roles != undefined){
+        console.log(this.roles)
         //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
         if(this.roles.includes("ROLE_JEFE_PROYECTO") &&
             !this.roles.includes("ROLE_ADMIN") &&
-            !this.roles.includes("ROLE_RESPONSABLE_COMERCIAL") &&
+            !this.roles.includes("ROLE_RESP_COMERCIAL") &&
             !this.roles.includes("ROLE_DIRECTOR")){
-          return true
+          this.employeeIsOnlyRT = true
         }else{
-          return false
+          this.employeeIsOnlyRT = false
         }
       }else{
-        return false
+        this.employeeIsOnlyRT = false
       }
+      console.log(this.employeeIsOnlyRT)
     },
     checkUserRoles(){
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
@@ -2045,6 +2048,7 @@ export default {
     this.getSonsProjects()
     this.getUserLoggedInRolesAndIdCia()
     this.getAllWorkTeam()
+    this.isOnlyRT()
   }
 }
 </script>
