@@ -1068,12 +1068,6 @@
             class="mr-3" 
             color="primary"
             @click="saveCreateProyect"
-            :disabled="
-              (proyectoDTO.proyecto.idEstadoProyecto === 6 &&
-                offers.length === 0) ||
-                (proyectoDTO.proyecto.idEstadoProyecto === 5 &&
-                  offers.length === 0)
-            "
           >
             {{ $t("bSave") }}
           </v-btn>
