@@ -16,8 +16,13 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,7 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -43,6 +55,7 @@ public class OfertasServiceImpl implements OfertasService {
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
 private static final String OFERTAS = "PrOfertas";
+    private Path ficheroEncontrado;
     private static final String BARRA = System.getProperty("file.separator");//Recoge el tipo de slash dependiendo del entono (Unix o Win).
 
 
@@ -235,8 +248,10 @@ private static final String OFERTAS = "PrOfertas";
 
 
                 try {
-                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(), oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
-                            oferta.getNumeroVersion(), oferta.getNumeroRevision(), urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(),
+                            oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
+                            oferta.getNumeroVersion(), oferta.getNumeroRevision(),
+                            urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -406,6 +421,49 @@ private static final String OFERTAS = "PrOfertas";
         }
         return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                 projectDescription + "/" + "20 Confección de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
+    }
+
+    /**
+     * Método que guarda en un directorio una oferta y que devuelve el nombre del fichero guardado
+     * @param multipartFile
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
+        //El fichero se va a guardar en este directorio
+        File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
+                multipartFile.getOriginalFilename());
+        path.createNewFile();
+        // Se escribe en ese directorio el contenido del fichero enviado.
+        FileOutputStream output = new FileOutputStream(path);
+        output.write(multipartFile.getBytes());
+        output.close();
+        return multipartFile.getOriginalFilename();
+    }
+
+    /**
+     * Se descarga la oferta desde el directorio correspondiente.
+     * @param nombreFichero
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException {
+
+        Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos");
+        // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
+        Files.list(uploadDirectory).forEach(file -> {
+            if(file.getFileName().toString().equals(nombreFichero)){
+                ficheroEncontrado = file;
+                return;
+            }
+        });
+        if(ficheroEncontrado != null){
+            UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
+            return prueba;
+        }
+        return null;
     }
 
     @Override

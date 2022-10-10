@@ -7,12 +7,18 @@ import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.http.HttpHeaders;
+import org.springframework.core.io.Resource;
 
+import javax.servlet.ServletContext;
+import java.io.*;
 import java.util.Date;
 import java.util.List;
 
@@ -24,6 +30,9 @@ public class OfertasController {
     private final Logger log = FsLogManager.getLogger(OfertasController.class);
 
     private final OfertasService ofertasService;
+
+    @Autowired
+    private ServletContext servletContext;
 
     @Autowired
     public OfertasController(OfertasService ofertasService) {
@@ -189,5 +198,75 @@ public class OfertasController {
         }
     }
 
+    /**
+     * POST /altaOferta: Guarda una oferta adjunta cuando se da de alta una oferta desde el bloque
+     * de Documentacion/Alta oferta de la aplicación.
+     * @return
+     */
+    @PostMapping(value = "/altaOferta",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try{
+            log.info("[{}] {} - Se da de alta una nueva oferta: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
+            httpStatus = HttpStatus.OK;
+            String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
+            return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
+                    nombreFichero), httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
 
+    /**
+     * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     * @param nombreFichero
+     * @return
+     * @throws IOException
+     */
+    @GetMapping("/descargarOferta/{nombreFichero}")
+    public ResponseEntity<InputStreamSource> descargaOferta(@PathVariable("nombreFichero") String nombreFichero) throws IOException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        Resource resource = null;
+        try{
+            resource = ofertasService.descargaFicheroGuardadPorNombre(nombreFichero);
+            httpStatus = HttpStatus.OK;
+
+        }catch(IOException e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+
+        if(resource == null){
+            httpStatus = HttpStatus.NOT_FOUND;
+            return new ResponseEntity<>(httpStatus);
+        }
+        // Se obtiene el tipo de archivo que se va a descargar
+        String mineType;
+        if(nombreFichero.endsWith(".xlsx")){ // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+            mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        }else{                               // Para el resto de tipos de los ficheros, se hace de esta manera
+            mineType = this.servletContext.getMimeType(nombreFichero);
+        }
+
+        MediaType mediaType = MediaType.parseMediaType(mineType);
+
+        // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+nombreFichero);
+        headers.add("DownloadFileName", nombreFichero);
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(mediaType)
+                .contentLength(resource.contentLength())
+                .body(resource);
+    }
 }
