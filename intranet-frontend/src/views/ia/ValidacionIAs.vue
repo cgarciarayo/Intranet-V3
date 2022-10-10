@@ -149,15 +149,22 @@
         </v-dialog>
 
 
-    <!-- IAs pendientes validar Manager -->
-    <v-card  elevation="0" color="background3" v-show="iasPendientesValidarManager"
-             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasPendientesManager" :key="i">
+    <v-row class="ma-5 pb-2" v-if="iasPendientesValidarManager">
+      <div><h2>{{ $t('lValidatorProject') }}</h2></div>
+    </v-row>
+    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile v-for="(item,i) in iasPendientesManager" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
         <div>
           <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
-              <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+              >
                 info
               </v-icon>
             </template>
@@ -165,7 +172,12 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ on, attrs }">
-              <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
+              <v-icon
+                  class="mr-4 mt-5"
+                  v-bind="attrs"
+                  v-on="on"
+                  @click="loadIAsCard(i)"
+              >
                 mdi-pencil
               </v-icon>
             </template>
@@ -173,10 +185,10 @@
           </v-tooltip>
         </div>
       </v-row>
-      <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
+      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
         <componente-tabla
-            v-if="mostrarIAsRechazadas"
+            v-if="iasPendientesValidarManager"
             :headers="imputacionHeaders"
             :elements="loadData(obj)"
             :callReject="confirmRejectIA"
@@ -191,6 +203,29 @@
         <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
+
+
+    <!-- IAs pendientes validar Manager
+    <v-card  elevation="0" color="background3" v-show="iasPendientesValidarManager"
+             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasPendientesManager" :key="i">
+      <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e">
+        <componente-tabla
+            v-if="iasPendientesValidarManager"
+            :headers="imputacionHeaders"
+            :elements="loadData(obj)"
+            :callReject="confirmRejectIA"
+            :callAccept="confirmValidateIA"
+            :loading-data="showLoading"
+            :flag-validacion-ia-rt-val="true"
+            :no-paginacion="true"
+            :obj="obj"
+        ></componente-tabla>
+      </v-card>
+      <v-card-actions v-if="isOpen">
+        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+      </v-card-actions>
+    </v-card>
+    -->
   </div>
 </template>
 <script>
@@ -282,6 +317,7 @@ export default {
 
       iasPendientesValidarManager: false,
       iasPendientesManager: [],
+      iasPendientesEmployeesManagerObject: {}
     }
   },
   methods: {
@@ -390,6 +426,7 @@ export default {
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
+      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -586,7 +623,8 @@ export default {
                     if (response.isConfirmed) {
                       this.buttonYesOrNo = false
                       this.iasPendientesValidarManager = true
-                      this.iasPendientesManager = response.data
+                      //Acceso a la primera posición del objeto
+                      this.iasPendientesManager = result.data
                     }else{
                       this.buttonYesOrNo = false
                       this.iasPendientesValidarManager = false
