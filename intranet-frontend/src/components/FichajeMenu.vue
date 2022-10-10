@@ -16,12 +16,12 @@
     <v-card v-if="open"  class="py-0 flex flex-column overflow-y-auto" max-height="400px" max-width="350px" :class="{SigningScrollBarDark: isDark, SigningScrollBarLight: !isDark}">
 
         <v-list dense color="barTool">
-          <v-list-item>
+          <!-- <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
             <v-switch color="green" input-value="false" inset dense class="pa-0" v-model="conectado" disabled>
             </v-switch>
-          </v-list-item>
-          <v-divider class="py-2"></v-divider>
+          </v-list-item> -->
+          <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-icon>
               <v-icon v-if = "estadoFichaje === 2"  color="red darken-2">mdi-history </v-icon>
@@ -78,9 +78,9 @@
               </v-col>
               <v-col align="right">
                 <v-btn-toggle v-model="estadoFichaje" rounded dense class="my-0">
-                  <v-btn x-small @click="saveFichajeConexion"><v-text>ON</v-text></v-btn>
-                  <v-btn x-small @click="saveFichajePause"><v-icon>mdi-pause</v-icon></v-btn>
-                  <v-btn x-small @click="saveFichajeDesconexion"><v-text>OFF</v-text></v-btn>
+                  <v-btn x-small @click="saveFichajeConexion" :disabled="disabledConnect"><v-text>ON</v-text></v-btn>
+                  <v-btn x-small @click="saveFichajePause" :disabled="disabledPause"><v-icon>mdi-pause</v-icon></v-btn>
+                  <v-btn x-small @click="saveFichajeDesconexion" :disabled="disabledDisconnect"><v-text>OFF</v-text></v-btn>
                 </v-btn-toggle>
               </v-col>
             </v-row>
@@ -128,6 +128,9 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      disabledConnect: false,
+      disabledDisconnect: false,
+      disabledPause: false,
       currentDateTime:'',
       conectado: false,
       horaConexion:'',
@@ -307,18 +310,28 @@ export default {
             }else{
               fichaje = response.data.acTipoFichaje.tipoFichaje
               if (fichaje>2 || fichaje===1){
-                this.estadoFichaje =2
+                this.estadoFichaje=2
                 this.conectado=false
+                this.disabledConnect=false
+                this.disabledPause=false
+                this.disabledDisconnect=true
               }
               else if(fichaje===2){
                 this.estadoFichaje=1
                 this.conectado=true
+                this.disabledConnect=false
+                this.disabledPause=true
+                this.disabledDisconnect=false
               }
               else{
                 this.estadoFichaje=0
                 this.conectado=true
+                this.disabledConnect=true
+                this.disabledPause=false
+                this.disabledDisconnect=false
               }
             }
+          this.$emit('getStatusColor', this.estadoFichaje)
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -331,6 +344,9 @@ export default {
     saveFichajeConexion(){
       this.conectado=true
       this.overlay=true
+      this.disabledConnect=true
+      this.disabledPause=false
+      this.disabledDisconnect=false
       fichajesOnlineService.newFichajeConexion()
           .then(() => {
             this.refresh()
@@ -350,6 +366,9 @@ export default {
     saveFichajeDesconexion(){
       this.conectado=false
       this.overlay=true
+      this.disabledConnect=false
+      this.disabledPause=false
+      this.disabledDisconnect=true
       fichajesOnlineService.newFichajeDesconexion()
           .then(() => {
             this.refresh()
@@ -369,6 +388,9 @@ export default {
     saveFichajePause(){
       this.conectado=true
       this.overlay=true
+      this.disabledConnect=false
+      this.disabledPause=true
+      this.disabledDisconnect=false
       fichajesOnlineService.newFichajePausa()
           .then(() => {
             this.refresh()
