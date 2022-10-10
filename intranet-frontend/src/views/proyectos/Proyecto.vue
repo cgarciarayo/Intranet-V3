@@ -876,8 +876,16 @@
                                 </v-row>
                                 <v-row>
                                   <v-col cols="12" md="6">
-                                    <v-file-input                                
+                                    <!-- <v-file-input                                
                                         @change="getOfferFileName($event)"
+                                        outlined
+                                        class="text-field-class adjuntar"
+                                        multiple
+                                        :label="$t('lFile')"
+                                        :disabled="!setChanges"
+                                    ></v-file-input> -->
+                                    <v-file-input                                
+                                        @change="getOfferFileName"
                                         outlined
                                         class="text-field-class adjuntar"
                                         multiple
@@ -1275,7 +1283,7 @@ export default {
       numeroVersion: null,
       numeroRevision: null,
       idEstadoOferta: null,
-      urlOffer: null,
+      urlOffer: null,               // Nombre completo de la oferta subida cuando se adjunta
       uriOrder: null,
       offerFile: null,
       orderFile: null,
@@ -1699,6 +1707,7 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta(){
+      console.log('Aquí se entra antes de dar de alta la oferta se entra dentro de la documentacion, funcion altaOferta()')
       this.setChanges=true    
       this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
@@ -1732,6 +1741,17 @@ export default {
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
+
+                  console.log('Se crea la oferta con ' + this.offerSelected)
+                  // Aquí se llama al endpoint que he creado y guardar el archivo con el nombre de la oferta
+                  console.log('El nombre del archivo que se va a guardar es ' + this.offerSelected.url)
+                  ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                    console.log('Fichero con nombre ' + response.data + ' subido correctamente ')
+                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                  }).catch((error) => {
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
                   ofertasService.createOffers(this.offerSelected).then(() =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
                   }).catch((error) => {
@@ -1753,6 +1773,7 @@ export default {
           })
     },
     editOffer(item) {
+      console.log(item)
       this.offerSelected = Object.assign({}, item)
       this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
       this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
@@ -1763,6 +1784,7 @@ export default {
       this.numeroRevision = this.offerSelected.numeroRevision
       this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
       this.urlOffer =  this.offerSelected.url
+      console.log(this.urlOffer)
       this.offerDialog = true
     },
     saveOffer() {
@@ -1882,8 +1904,12 @@ export default {
       })
     },
     getOfferFileName(event) {
+      let file = event
+      console.log(file)
       this.offerFile = event ? event[0] : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
+      console.log('Lo que contiene offerFile ' + this.offerFile)
+      console.log('Lo que contiene urlOffer ' + this.urlOffer)
     },
     getOrderFileName(event) {
       this.orderFile = event ? event[0] : null
