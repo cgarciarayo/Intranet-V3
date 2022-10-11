@@ -210,6 +210,13 @@ public class OfertasController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try{
+            if(!multipartFile.isEmpty())
+            {
+                // Se obtiene la extensión del archivo adjunto a la oferta
+                String extension  =  multipartFile.getOriginalFilename().split("\\.")[1];
+                if(!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
+                    return ResponseEntity.status(500).body(null);
+            }
             log.info("[{}] {} - Se da de alta una nueva oferta: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
             httpStatus = HttpStatus.OK;
             String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
@@ -250,10 +257,15 @@ public class OfertasController {
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
-        if(nombreFichero.endsWith(".xlsx")){ // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+        if(nombreFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
             mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        }else{                               // Para el resto de tipos de los ficheros, se hace de esta manera
+        }else if(nombreFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
+            mineType = "application/msword";
+        }else if(nombreFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
             mineType = this.servletContext.getMimeType(nombreFichero);
+        }else{
+            // Formato de archivo incorrecto incorrecto
+            return ResponseEntity.status(500).body(null);
         }
 
         MediaType mediaType = MediaType.parseMediaType(mineType);

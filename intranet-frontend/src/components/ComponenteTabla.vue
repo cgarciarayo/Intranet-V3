@@ -237,9 +237,14 @@
             :tooltipText= "item.url"
             textMaxLength= 25
           ></tooltip-tabla>
-          <template v-if="flagOfertas">
+           <!-- <template v-if="flagOfertas">
             {{ item.url ? item.url.split("/")[7] : null }}
-          </template>
+          </template>  -->
+           <template v-if="flagOfertas">
+            <a @click="downloadOffer(item.url)">
+              {{ item.url ? item.url.split("/")[7] : null }}
+            </a>
+          </template> 
         </template>
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
@@ -1430,6 +1435,9 @@ export default {
     confirmarEnvioEmail(item){
       this.callEmail(item)
     },
+    downloadOffer(nameFileFromUrl){
+      this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
      * con las horas totales
@@ -1644,7 +1652,7 @@ export default {
     },
     confirmarVerSolape(item){
       this.callShowSolape(item)
-    },
+    },    
     actualizarDatosEjecucion(){
       let datos = this.rentabilidadProyecto
       this.$emit('actualizarDatosEjecucion', datos)

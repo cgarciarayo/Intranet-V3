@@ -888,9 +888,10 @@
                                         @change="getOfferFileName"
                                         outlined
                                         class="text-field-class adjuntar"
+                                        accept=".xlsx, .docx, .pdf"
                                         multiple
+                                        :value="currentFile"
                                         :label="$t('lFile')"
-                                        :disabled="!setChanges"
                                     ></v-file-input>
                                   </v-col>
                                   <v-col cols="12" md="6">
@@ -951,6 +952,7 @@
                               :elements="offers"
                               :page.sync="page"
                               @page-count="pageCount = $event"
+                              @downloadOfferEvent="getOfferFromLocal"
                               :items-per-page="itemsPerPage"
                               :call-edit="editOffer"
                               :call-delete="confirmDeleteOffer"
@@ -1268,6 +1270,9 @@ export default {
       },
 
       //Variables de DOCUMENTACIÓN
+      currentFile: null,
+      fileFromOffer: null,
+      nombreFicheroOferta: null,
       offers: [],
       offersStatus: [],
       offerSelected: [],
@@ -1707,7 +1712,6 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta(){
-      console.log('Aquí se entra antes de dar de alta la oferta se entra dentro de la documentacion, funcion altaOferta()')
       this.setChanges=true    
       this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
@@ -1742,16 +1746,14 @@ export default {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
 
-                  console.log('Se crea la oferta con ' + this.offerSelected)
-                  // Aquí se llama al endpoint que he creado y guardar el archivo con el nombre de la oferta
-                  console.log('El nombre del archivo que se va a guardar es ' + this.offerSelected.url)
+                  // Se llama al endpoint que he creado y guardar el archivo con el nombre de la oferta
                   ofertasService.uploadOffer(this.offerFile).then((response) =>{
-                    console.log('Fichero con nombre ' + response.data + ' subido correctamente ')
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
                   }).catch((error) => {
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                   })
+
                   ofertasService.createOffers(this.offerSelected).then(() =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
                   }).catch((error) => {
@@ -1773,7 +1775,6 @@ export default {
           })
     },
     editOffer(item) {
-      console.log(item)
       this.offerSelected = Object.assign({}, item)
       this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
       this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
@@ -1784,8 +1785,34 @@ export default {
       this.numeroRevision = this.offerSelected.numeroRevision
       this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
       this.urlOffer =  this.offerSelected.url
-      console.log(this.urlOffer)
+      // Nombre del fichero adjunto a la oferta
+      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null
+      this.currentFile =new File([""], nameFile.toString(), {
+                    type: 'application/*',
+                    });
       this.offerDialog = true
+    },
+    // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
+    getOfferFromLocal(nombreFichero){
+      // Se obtiene el nombre del fichero junton con la extension a partir de la url
+      let nombreSinPath =  nombreFichero ? nombreFichero.split("/")[7] : null
+      ofertasService.downloadOffer(nombreSinPath.toString())
+                .then(async (response) =>{
+                   let blob = new Blob([response.data], {type: 'application/*'})
+                   let name = response.headers.downloadfilename
+                   // Se procesa la respuesta
+                   const url = window.URL.createObjectURL(blob)
+                   const link = document.createElement('a')
+                   link.href = url
+                   link.setAttribute('download', name)
+                   document.body.appendChild(link)
+                   link.click()
+                   document.parentNode.removeChild(link)                 
+
+                  }).catch((error) => {
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
     },
     saveOffer() {
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
@@ -1800,6 +1827,13 @@ export default {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
+                  // Subida del fichero adjunto a la oferta
+                  ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                  }).catch((error) => {
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
 
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
@@ -1904,12 +1938,8 @@ export default {
       })
     },
     getOfferFileName(event) {
-      let file = event
-      console.log(file)
       this.offerFile = event ? event[0] : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
-      console.log('Lo que contiene offerFile ' + this.offerFile)
-      console.log('Lo que contiene urlOffer ' + this.urlOffer)
     },
     getOrderFileName(event) {
       this.orderFile = event ? event[0] : null

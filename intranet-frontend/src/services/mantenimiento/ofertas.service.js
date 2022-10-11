@@ -70,14 +70,14 @@ function uploadOffer (file) {
   })
 }
 
-function downloadOffer (outputFile) {
+function downloadOffer (nombreFichero) {
   return AXIOS({
       method: 'get',
-      url: '/api/ofertas/obtenerOferta',
+      url: '/api/ofertas/descargarOferta/' + nombreFichero,
       responseType: 'blob',
-      data: outputFile,
       headers: {
-          Authorization: sessionStorage.getItem('token')
+        'Content-Type': 'application/json',
+         Authorization: sessionStorage.getItem('token')
       }
   })
 }
