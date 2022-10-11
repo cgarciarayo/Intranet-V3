@@ -1,5 +1,10 @@
 <template>
+
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -14,7 +19,7 @@
     >
     </dialog-avisos>
       <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>
-      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3" v-show="!iasPendientesValidarManager">
         <v-row>
           <v-col cols="6" md="6">
             <span>{{ $t('lPeriodAllocationIs') }}: </span>
@@ -149,83 +154,37 @@
         </v-dialog>
 
 
-    <v-row class="ma-5 pb-2" v-if="iasPendientesValidarManager">
+    <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
     <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in iasPendientesManager" :key="i">
-      <v-row class="d-flex flex-row justify-space-between">
-        <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
-        <div>
-          <v-tooltip content-class="custom-tooltip" top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon
-                  class="mr-4 mt-5"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
-              >
-                info
-              </v-icon>
-            </template>
-            <span>{{ $t('tEmployeesWithoutIA') }}</span>
-          </v-tooltip>
-          <v-tooltip content-class="custom-tooltip" top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-icon
-                  class="mr-4 mt-5"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="loadIAsCard(i)"
-              >
-                mdi-pencil
-              </v-icon>
-            </template>
-            <span>{{ $t('tSeeImputations') }}</span>
-          </v-tooltip>
-        </div>
-      </v-row>
-      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
-        <componente-tabla
+
+      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
+        <v-row class="d-flex flex-row justify-space-between">
+          <h3 class="ma-5" > {{ e }} </h3>
+        </v-row>
+        <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
+          <h4 class="ml-2">{{periodo}}</h4>
+          <componente-tabla
             v-if="iasPendientesValidarManager"
-            :headers="imputacionHeaders"
-            :elements="loadData(obj)"
-            :callReject="confirmRejectIA"
-            :callAccept="confirmValidateIA"
+            :headers="getHeaders(imp)"
+            :elements="loadDataPro0(imp)"
+            :callReject="confirmRejectIAPro0"
+            :callAccept="confirmValidatePro0"
             :loading-data="showLoading"
             :flag-validacion-ia-rt-val="true"
             :no-paginacion="true"
-            :obj="obj"
+            :obj="imp"
         ></componente-tabla>
+        </v-card>
+
+
       </v-card>
       <v-card-actions v-if="isOpen">
         <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
       </v-card-actions>
     </v-card>
-
-
-    <!-- IAs pendientes validar Manager
-    <v-card  elevation="0" color="background3" v-show="iasPendientesValidarManager"
-             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasPendientesManager" :key="i">
-      <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e">
-        <componente-tabla
-            v-if="iasPendientesValidarManager"
-            :headers="imputacionHeaders"
-            :elements="loadData(obj)"
-            :callReject="confirmRejectIA"
-            :callAccept="confirmValidateIA"
-            :loading-data="showLoading"
-            :flag-validacion-ia-rt-val="true"
-            :no-paginacion="true"
-            :obj="obj"
-        ></componente-tabla>
-      </v-card>
-      <v-card-actions v-if="isOpen">
-        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
-      </v-card-actions>
-    </v-card>
-    -->
   </div>
 </template>
 <script>
@@ -235,6 +194,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 
 export default {
@@ -244,7 +204,8 @@ export default {
   components: {
     ComponenteCabecera,
     ComponenteTabla,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
 
   data() {
@@ -317,7 +278,10 @@ export default {
 
       iasPendientesValidarManager: false,
       iasPendientesManager: [],
-      iasPendientesEmployeesManagerObject: {}
+
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   methods: {
@@ -380,44 +344,49 @@ export default {
       }
     },
     getIAs(){
+      this.iasPendientesValidarManager = false
       this.showIAs = true
       this.showLoading = true
       this.isIAsLoaded = false
-      //obtenemos las fechas de las que queremos tener los proyectos
-      this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
-      let p1 = new Promise((resolve, reject) => {
-        //las IAs con estado=2 son las que están completadas y pendientes de validar
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
-            .then((response) => {
-              this.iasItems = response.data
-              this.mostrarIAs = Object.values(this.iasItems).length !== 0;
-              resolve(this.mostrarIAs)
-            }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+      if(this.$refs.componenteCabecera.filterInitialDate.length === 0){
+        this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false)
+      }else{
+        //obtenemos las fechas de las que queremos tener los proyectos
+        this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
+        let p1 = new Promise((resolve, reject) => {
+          //las IAs con estado=2 son las que están completadas y pendientes de validar
+          imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
+              .then((response) => {
+                this.iasItems = response.data
+                this.mostrarIAs = Object.values(this.iasItems).length !== 0;
+                resolve(this.mostrarIAs)
+              }).catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
+        });
+        let p2 = new Promise((resolve, reject) => {
+          //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
+          imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
+              .then((responseRejectedIAs) => {
+                this.iasRechazadasItems = responseRejectedIAs.data
+                this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
+                resolve(this.mostrarIAsRechazadas)
+              }).catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          })
         })
-      });
-      let p2 = new Promise((resolve, reject) => {
-        //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
-        imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
-            .then((responseRejectedIAs) => {
-              this.iasRechazadasItems = responseRejectedIAs.data
-              this.mostrarIAsRechazadas = Object.values(this.iasRechazadasItems).length !== 0;
-              resolve(this.mostrarIAsRechazadas)
-            }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+        Promise.all([p1, p2]).then(values => {
+          if (!values[0] && !values[1]) {
+            this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
+          }
+          this.showLoading = false
+          this.loadDaysOnTable()
         })
-      })
-      Promise.all([p1, p2]).then(values => {
-        if (!values[0] && !values[1]) {
-          this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
-        }
-        this.showLoading = false
-        this.loadDaysOnTable()
-      })
+      }
     },
 
     loadData(object){
@@ -426,7 +395,6 @@ export default {
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
-      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -437,6 +405,103 @@ export default {
       data = this.loadIAs(myData, idList)
       return data
     },
+
+    //Métodos para mapear el objeto y representarlo en la tabla
+    loadDataPro0(object){
+      let data = []
+      let idList = []
+      const myData = Object.keys(object).map(key => {
+        return object[key];
+      });
+
+      for (let myD of myData){
+        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
+          idList.push(myD.imputacionProyecto.idTipoActividad)
+        }
+      }
+      data = this.loadIAsPro0(myData, idList)
+      return data
+    },
+    loadIAsPro0(data, list){
+
+
+      let fecha = new Date(data[0].fechaImputacion)
+      let fechas = []
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+
+
+      let newArray = []
+      newArray.length=list.length
+
+      for (let i of list) {
+        let horasL = 0
+        let horasM = 0
+        let horasX = 0
+        let horasJ = 0
+        let horasV = 0
+        let horasS = 0
+        let horasD = 0
+        let nombreActividad = null
+        let total = 0
+        let idCia = 0
+        let nombre = null
+        for (let j of data) {
+          if (i === j.imputacionProyecto.idTipoActividad) {
+            nombreActividad = j.imputacionProyecto.tipoActividad.nombre
+            idCia= j.imputacionProyecto.periodoImputacion.idCiaEmpleado
+            nombre = j.imputacionProyecto.periodoImputacion.nombre + " " +j.imputacionProyecto.periodoImputacion.primerApellido +
+                " "+j.imputacionProyecto.periodoImputacion.segundoApellido
+            switch (j.fechaImputacion.substring(0,10)) {
+              case fechas[0]:
+                horasL = j.horasImputadas
+                break
+              case fechas[1]:
+                horasM = j.horasImputadas
+                break
+              case fechas[2]:
+                horasX = j.horasImputadas
+                break
+              case fechas[3]:
+                horasJ = j.horasImputadas
+                break
+              case fechas[4]:
+                horasV = j.horasImputadas
+                break
+              case fechas[5]:
+                horasS = j.horasImputadas
+                break
+              case fechas[6]:
+                horasD = j.horasImputadas
+                break
+            }
+          }
+        }
+        total = horasL + horasM + horasX + horasJ + horasV + horasS + horasD
+        newArray.push({
+          idCiaEmpleado: idCia,
+          nombre: nombre,
+          nombreActividad: nombreActividad,
+          horasLunes: horasL,
+          horasMartes: horasM,
+          horasMiercoles: horasX,
+          horasJueves: horasJ,
+          horasViernes: horasV,
+          horasSabado: horasS,
+          horasDomingo: horasD,
+          total: total
+        })
+      }
+
+      return newArray
+    },
+
     validateAll(item){
       for(let i in item){
         this.validateIA(item[i], true, '')
@@ -509,12 +574,70 @@ export default {
       return newArray
     },
 
+    //Metodos para obtener los headers y representarlos en la tabla al proyecto 0
+    getHeaders(object){
+      let data = []
+      let idList = []
+      const myData = Object.keys(object).map(key => {
+        return object[key];
+      });
+
+      for (let myD of myData){
+        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
+          idList.push(myD.imputacionProyecto.idTipoActividad)
+        }
+      }
+      data = this.loadHeadersPro0(myData)
+      return data
+    },
+    loadHeadersPro0(data){
+
+
+      let fecha = new Date(data[0].fechaImputacion)
+      let fechas = []
+
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+
+      let imputacionHeaders = [
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, width: '20%',class: "headerTableColor" },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' ,class: "headerTableColor"},
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
+        { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
+      ]
+
+      imputacionHeaders[3].text = "L - " + fechas[0].split('-')[2]
+      imputacionHeaders[4].text = "M - " + fechas[1].split('-')[2]
+      imputacionHeaders[5].text = "X - " + fechas[2].split('-')[2]
+      imputacionHeaders[6].text = "J - " + fechas[3].split('-')[2]
+      imputacionHeaders[7].text = "V - " + fechas[4].split('-')[2]
+      imputacionHeaders[8].text = "S - " + fechas[5].split('-')[2]
+      imputacionHeaders[9].text = "D - " + fechas[6].split('-')[2]
+
+
+      return imputacionHeaders
+    },
+
     loadIAsCard(idProyecto){
       this.isOpen=true
       this.idProjectSelected = idProyecto
       this.isIAsLoaded = this.isIAsLoaded === false;
     },
-
+    //Método para cargar los dias de la consulta en los headers de la tabla
     loadDaysOnTable(){
       this.imputacionHeaders[3].text = "L - " + this.fechas[0].split('-')[2]
       this.imputacionHeaders[4].text = "M - " + this.fechas[1].split('-')[2]
@@ -524,15 +647,29 @@ export default {
       this.imputacionHeaders[8].text = "S - " + this.fechas[5].split('-')[2]
       this.imputacionHeaders[9].text = "D - " + this.fechas[6].split('-')[2]
     },
+    //Metodo para confirmar la validacion
     confirmValidateIA(obj){
       this.validateIA(obj, true, '')
     },
-    validateIA(ia, estado, comentario){
+    //Método para confirmar validacion al proyecto 0
+    confirmValidatePro0(obj){
+      this.validateIA(obj, true, '', 1)
+    },
+
+    validateIA(ia, estado, comentario, comeFromPro0){
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
         const p = new Promise(r => setTimeout(r, 2000));
         p.then(() => {
-          this.getIAs()
+          //En el caso de que el método previa venga de rechazar o validar una imputacion pendiente
+          //Al proeycto 0, comeFromPro0 será 1. En caso contrario será 'undefined'
+          if(comeFromPro0 == undefined){
+            this.getIAs()
+          }else{
+            let periodo = ia[0].fechaImputacion + ' ' + ia[ia.length-1].fechaImputacion
+            this.dialogLoadSpinner = true
+            this.removeImputacion(periodo)
+          }
         })
 
       }).catch((error) => {
@@ -540,48 +677,55 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
+    //Metodo para confirmar rechazo
     confirmRejectIA(obj){
       this.rejectIA(obj, false, this.fechas[0], this.fechas[6])
     },
-    rejectIA(ia, estado, fechaInicio, fechaFin){
+    //Método para confirmar rechazo de imp al proyecto 0
+    confirmRejectIAPro0(obj){
+      this.rejectIA(obj, false, obj[0].fechaImputacion, obj[obj.length-1].fechaImputacion, 1)
+    },
+    //Método de rechazo del IA
+    rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0){
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
           this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
       this.$refs.modalDialog.popUpPromise()
         .then((result) => {
           if (result.isConfirmed) {
-            console.log(result)
             this.flagTextArea = false
             this.buttonAccpetOrReject = false
             this.textAreaValidation = ''
-            this.validateIA(ia, estado, result.value)
+            this.validateIA(ia, estado, result.value, comeFromPro0)
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
           }else{
-            console.log('ha entrado 2')
             this.$refs.modalDialog.flagButtonCancelOrReject = false
             this.$refs.modalDialog.flagTextArea = false
           }
 
       })
     },
+
     createStringProject(object, id){
       let data = Object.values(object)
       let imputacion= Object(data[0])
       return id + " - " + Object(imputacion[0]).imputacionProyecto.nombreProyecto
     },
+
     getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin){
       this.dialogEmployeesIAs = true;
       this.idProyectoSeleccionado = idProyecto;
       imputacionesActividadService.getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin).then((response) => {
         this.employeesWithoutIAs = response.data
-        console.log(response.data)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
+
     confirmarEnviarRecordatorio(item){
       this.enviarCorreoRecordatorio(item.idCiaEmpleado, this.idProyectoSeleccionado, this.fechas[0], this.fechas[6])
     },
+
     enviarCorreoRecordatorio(idCiaEmpleado, idProyecto, fechaInicio, fechaFin){
       imputacionesActividadService.sendReminderEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaFin).then(() => {
         this.flagTextArea = false
@@ -609,12 +753,13 @@ export default {
         this.roles[index] = rol.nombre
       });
     },
-
+    //Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacionManager(){
       imputacionesActividadService.getIasPendientesValidacionManager(2, this.$route.params.originView)
 
           .then((result) =>{
-            if(result.data.length != 0){
+            if(result.data.length != undefined || result.data.length != 0){
+              this.dialogLoadSpinner = false
               this.iasPendientesValidarManager = true
               this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
                   '¿Desea validar ahora?', true, true)
@@ -625,6 +770,7 @@ export default {
                       this.iasPendientesValidarManager = true
                       //Acceso a la primera posición del objeto
                       this.iasPendientesManager = result.data
+                      //this.removeImputacion('2022-02-28 2022-03-04')
                     }else{
                       this.buttonYesOrNo = false
                       this.iasPendientesValidarManager = false
@@ -632,9 +778,27 @@ export default {
                   })
             }else{
               this.iasPendientesValidarManager = false
+              this.dialogLoadSpinner = false
             }
           })
-    }
+    },
+
+    //Método utilizado para borrar imputaciones pendientes del mánager (proyecto 0) una vez han salido validadas o rechazadas
+    removeImputacion(imputation){
+      for(let proyecto in this.iasPendientesManager){
+        for(let empleado in this.iasPendientesManager[proyecto]){
+          for(let periodoImputacion in this.iasPendientesManager[proyecto][empleado]){
+            //Contenido -> console.log(this.iasPendientesManager[proyecto])
+            //Key       -> console.log(proyecto)
+
+            if(periodoImputacion == imputation){
+              delete this.iasPendientesManager[proyecto][empleado][periodoImputacion]
+            }
+          }
+        }
+      }
+      this.dialogLoadSpinner = false
+    },
   },
   computed: {
     pageTitle () {
@@ -657,8 +821,12 @@ export default {
     )
   },
   mounted(){
-    console.log(this.$route.params.originView)
-    this.IAsPendienteValidacionManager()
+    //Accederá a este método en el caso de que se entre desde la vista de manager
+    if(this.$route.params.originView == 'Manager'){
+      this.dialogLoadSpinner = true
+      this.IAsPendienteValidacionManager()
+    }
+
   },
 }
 </script>

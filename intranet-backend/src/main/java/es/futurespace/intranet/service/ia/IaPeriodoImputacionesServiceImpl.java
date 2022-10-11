@@ -296,8 +296,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Put al mapa
             result.put(0, mapIdEmpleadoPeriodo);
 
-
-
         return result;
     }
 
