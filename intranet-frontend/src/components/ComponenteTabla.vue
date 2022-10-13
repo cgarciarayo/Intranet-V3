@@ -14,8 +14,6 @@
     >
     </dialog-avisos>
     <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
-
-
         <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
           <h2 class="font-weight-bold mt-1 "> {{ cardTitle }} </h2>
           <div class="ml-2 mt-n1" v-show="flagHistorialSolicitudesVacaciones && !historial">
@@ -322,28 +320,11 @@
             <v-checkbox  class="mt-3 ml-4" v-model="item.showSolape" @change="confirmarVerSolape(item)"></v-checkbox>
           </v-row>
         </template>
-        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
+        <!-- Tabla historial solicitud de vacaciones -->
+        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
 
-              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Pendiente'"
-                  :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                  :type="'solicitudPendiente'">
-              </badge>
-              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Cancelada'"
-                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudCancelada'">
-              </badge>
-              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Validada'"
-                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudValidada'">
-              </badge>
-              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada'"
-                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudDisfrutada'">
-              </badge>
-              <badge v-if="item.solicitudesVacaciones.estadoVacaciones.estado == 'Rechazada'"
-                     :title="item.solicitudesVacaciones.estadoVacaciones.estado"
-                     :type="'solicitudRechazada'">
-              </badge>
+          <span>{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
+
         </template>
 
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
