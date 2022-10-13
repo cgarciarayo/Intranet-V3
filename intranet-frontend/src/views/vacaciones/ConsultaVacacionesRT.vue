@@ -26,6 +26,7 @@
         :flagFinalMonth="true"
         :flagSelectorEmployee="true"
         :flagEstadosVacaciones="true"
+        :flagExpandDateRange="true"
         :flag-selector-project="true"
         :itemsEstadoVacaciones="estadosArray"
         :searchFunction="searchVacations"

@@ -432,12 +432,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             VcSolicitudesVacacionesProyecto solicitudVacacionesProyecto = new VcSolicitudesVacacionesProyecto();
             solicitudVacacionesProyecto.setIdSolicitudVacaciones(idSolicitud);
             solicitudVacacionesProyecto.setIdProyecto(proyecto.getIdProyecto());
-            //En el caso de que el empleado sea PL, la petición pasa a pendiente de validar por Manager
-            if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
-                solicitudVacacionesProyecto.setIdEstadoVacaciones(PENDIENTE_MANAGER.getIdEstadoVacaciones());
-            }else{
-                solicitudVacacionesProyecto.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
-            }
             solicitudVacacionesProyecto.setIdCiaUsuarioAlta(userIdCia);
 
             solicitudesVacacionesProyectoRepository.save(solicitudVacacionesProyecto);
@@ -498,7 +492,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.debug("[{}] Generating {} vacation request for dates {}",
                 userLoggedIn, fechasSolicitudes.size(), diasSolicitados.stream().map(Date::toLocalDate).collect(Collectors.toList()));
 
-        //Calculamos los días consumidos ne la solicitud
+        //Calculamos los días consumidos en la solicitud
         Optional<Triple<Integer, Integer, Integer>> contadoresDias = calculateVacationCounters(
                 diasSolicitados, calendariosVacaciones.getFechaCaducidad(), diasPresenteEmpleado,
                 diasPasadoEmpleado, diasSobreEsfuerzoEmpleado, !empleadoSolicitante.isVacacionesPasadoNoCaducan());
@@ -547,12 +541,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                 solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
                 solicitudVacaciones.setIdCiaUsuarioAlta(userUidCia);
-                //En el caso de que el empleado sea PL, la petición pasa a pendiente de validar por Manager
-                if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
-                    solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_MANAGER.getIdEstadoVacaciones());
-                }else{
-                    solicitudVacaciones.setIdEstadoVacaciones(PENDIENTE_PL.getIdEstadoVacaciones());
-                }
                 solicitudVacaciones.setDiasPresenteConsumidos(contadorPresente);
                 solicitudVacaciones.setDiasPasadoConsumidos(contadorPasado);
                 solicitudVacaciones.setDiasSobreEsfuerzoConsumidos(contadorSobreEsfuerzo);
@@ -1800,16 +1788,21 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @return EstadoVacacionesEnum correspondiente a la solicitud a guardar
      */
     private EstadoVacacionesEnum calculateVacationPeriodState(@NonNull Date fechaFinSolicitud, Integer idCiaEmpleado, boolean isEmployeeInProject) {
-        EstadoVacacionesEnum result;
+        EstadoVacacionesEnum result = null;
         LocalDate today = LocalDate.now();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         if (userUidCia.equals(idCiaEmpleado)) {
-            if (!fechaFinSolicitud.toLocalDate().isAfter(today)) {
+            if (fechaFinSolicitud.toLocalDate().isBefore(today)) {
                 result = EstadoVacacionesEnum.DISFRUTADA_PENDIENTE_RRHH;
             } else if (!isEmployeeInProject) {
                 result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
             } else {
-                result = EstadoVacacionesEnum.PENDIENTE_PL;
+                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+                if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                    result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
+                }else{
+                    result = EstadoVacacionesEnum.PENDIENTE_PL;
+                }
             }
         } else {
             if (!fechaFinSolicitud.toLocalDate().isAfter(today)) {

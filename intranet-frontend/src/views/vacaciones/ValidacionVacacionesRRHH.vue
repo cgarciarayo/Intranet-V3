@@ -136,7 +136,7 @@ export default {
       { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%',class: "headerTableColor"},
       { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left',width:'15%',class: "headerTableColor"},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%',class: "headerTableColor"},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', align: 'left',width:'10%',class: "headerTableColor"},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left',width:'10%',class: "headerTableColor"},
       { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,width:'5%', class:'headerTableColor'},
 
     ],
