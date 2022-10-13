@@ -35,6 +35,9 @@ public class EmpleadosDTO {
         this.idRoles = idRoles;
     }
 
+    public EmpleadosDTO() {
+    }
+
     public EmpleadosDTO(Integer idCiaEmpleado, List<Integer> idRoles) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.idRoles = idRoles;
