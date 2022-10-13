@@ -12,7 +12,7 @@
           <v-row justify="center" class="px-15">
             <v-tabs class="rounded-lg" center-active>
               <v-tab v-for="item in menuCanalEnVivo" :key="item.title" class="">
-                <v-chip color="primary" v-on:click="getVideos(item.title)">
+                <v-chip color="primary" v-on:click="getVideos(item.id)">
                   {{item.title}}
                 </v-chip>
               </v-tab>
@@ -76,14 +76,14 @@ export default {
       videos: [],
       originView: 'home',
       menuCanalEnVivo:[
-        {title:'Eventos'},
-        {title:'Webinars'},
-        {title:'Team Future'},
-        {title:'Tecnologías'},
-        {title:'Transformando el futuro'},
-        {title:'Team Building'},
-        {title:'FS Interno'},
-        {title:'Datathones'},
+        {title:'Eventos', id:0},
+        {title:'Webinars', id:1},
+        {title:'Team Future', id:2},
+        {title:'Tecnologías', id:3},
+        {title:'Transformando el futuro', id:4},
+        {title:'Team Building', id:5},
+        {title:'FS Interno', id:6},
+        {title:'Datathones', id:7},
       ],
     }
   },
@@ -100,8 +100,8 @@ export default {
     }
   },
   methods: {
-    getVideos(tipoVideo){
-      comunicacionService.getVideos(this.originView, tipoVideo)
+    getVideos(idTipoVideo){
+      comunicacionService.getVideos(this.originView, idTipoVideo)
           .then((response) => {
             this.videos = response.data
           })
@@ -111,7 +111,7 @@ export default {
     }
   },
   created() {
-    this.getVideos(this.menuCanalEnVivo[0].title)
+    this.getVideos(this.menuCanalEnVivo[0].id)
   }
 }
 </script>

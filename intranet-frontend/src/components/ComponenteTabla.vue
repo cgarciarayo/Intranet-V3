@@ -1004,13 +1004,6 @@
             </v-col>
           </v-row>
         </template>
-        <template v-slot:[`item.portada`]="{ item }">
-        <span>
-           <v-icon color="green" v-if="item.portada === true">
-             mdi-check-circle-outline
-           </v-icon>
-        </span>
-        </template>
         <template v-slot:[`item.fechaInicio`]="{ item }">
           <span v-if="item.fechaInicio ? item.fechaInicio.includes('-') : null"> {{ item.fechaInicio ? item.fechaInicio.split('-').reverse().join('.') : null }} </span>
           <span v-else-if="item.fechaInicio ? item.fechaInicio.includes('/') : null">{{ item.fechaInicio ? item.fechaInicio.split('/').join('.') : null }}</span>
