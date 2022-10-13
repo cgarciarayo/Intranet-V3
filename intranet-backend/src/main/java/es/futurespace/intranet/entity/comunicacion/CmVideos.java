@@ -20,9 +20,6 @@ public class CmVideos {
     @Column(name = "descripcion", length = 200)
     private String descripcion;
 
-    @Column(name = "portada", length = 100, nullable = false)
-    private boolean portada;
-
     @Column(name = "url", length = 200, nullable = false)
     private String url;
 
@@ -41,8 +38,8 @@ public class CmVideos {
     @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
 
-    @Column(name = "tipoVideo", length = 50)
-    private String tipoVideo;
+    @Column(name = "idTipoVideo")
+    private Integer idTipoVideo;
 
     public Integer getIdVideo() {
         return idVideo;
@@ -66,14 +63,6 @@ public class CmVideos {
 
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
-    }
-
-    public boolean isPortada() {
-        return portada;
-    }
-
-    public void setPortada(boolean portada) {
-        this.portada = portada;
     }
 
     public String getUrl() {
@@ -124,12 +113,12 @@ public class CmVideos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public String getTipoVideo() {
-        return tipoVideo;
+    public Integer getIdTipoVideo() {
+        return idTipoVideo;
     }
 
-    public void setTipoVideo(String tipoVideo) {
-        this.tipoVideo = tipoVideo;
+    public void setIdTipoVideo(Integer idTipoVideo) {
+        this.idTipoVideo = idTipoVideo;
     }
 
     @Override
@@ -137,12 +126,12 @@ public class CmVideos {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         CmVideos cmVideos = (CmVideos) o;
-        return portada == cmVideos.portada && Objects.equals(idVideo, cmVideos.idVideo) && Objects.equals(nombre, cmVideos.nombre) && Objects.equals(descripcion, cmVideos.descripcion) && Objects.equals(url, cmVideos.url) && Objects.equals(fechaPublicacion, cmVideos.fechaPublicacion) && Objects.equals(fechaAlta, cmVideos.fechaAlta) && Objects.equals(idCiaUsuarioAlta, cmVideos.idCiaUsuarioAlta) && Objects.equals(fechaModi, cmVideos.fechaModi) && Objects.equals(idCiaUsuarioModi, cmVideos.idCiaUsuarioModi) && Objects.equals(tipoVideo, cmVideos.tipoVideo);
+        return Objects.equals(idVideo, cmVideos.idVideo) && Objects.equals(nombre, cmVideos.nombre) && Objects.equals(descripcion, cmVideos.descripcion) && Objects.equals(url, cmVideos.url) && Objects.equals(fechaPublicacion, cmVideos.fechaPublicacion) && Objects.equals(fechaAlta, cmVideos.fechaAlta) && Objects.equals(idCiaUsuarioAlta, cmVideos.idCiaUsuarioAlta) && Objects.equals(fechaModi, cmVideos.fechaModi) && Objects.equals(idCiaUsuarioModi, cmVideos.idCiaUsuarioModi) && Objects.equals(idTipoVideo, cmVideos.idTipoVideo);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idVideo, nombre, descripcion, portada, url, fechaPublicacion, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, tipoVideo);
+        return Objects.hash(idVideo, nombre, descripcion, url, fechaPublicacion, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, idTipoVideo);
     }
 
     @Override
@@ -151,14 +140,13 @@ public class CmVideos {
                 "idVideo=" + idVideo +
                 ", nombre='" + nombre + '\'' +
                 ", descripcion='" + descripcion + '\'' +
-                ", portada=" + portada +
                 ", url='" + url + '\'' +
                 ", fechaPublicacion=" + fechaPublicacion +
                 ", fechaAlta=" + fechaAlta +
                 ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
                 ", fechaModi=" + fechaModi +
                 ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", tipoVideo='" + tipoVideo + '\'' +
+                ", idTipoVideo=" + idTipoVideo +
                 '}';
     }
 }

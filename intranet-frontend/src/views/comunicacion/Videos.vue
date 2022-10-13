@@ -62,9 +62,16 @@
             </v-row>
             <v-row>
               <v-col cols="12">
-                <v-checkbox v-model="editedItem.portada"
-                            :label="$t('lCoverVideo')">
-                </v-checkbox>
+                <v-autocomplete
+                  outlined
+                  class="text-field-class"
+                  v-model="editedItem.idTipoVideo"
+                  :items="tiposVideo"
+                  :item-text="item => item.nombre"
+                  item-value="idTipoVideo"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :rules="[rules.required]">
+                </v-autocomplete>
               </v-col>
             </v-row>
             <v-row>
@@ -86,7 +93,7 @@
                     outlined
                     class="text-field-class"
                     v-model="editedItem.descripcion"
-                    :rules="[!editedItem.portada || rules.required ]"
+                    :rules="[rules.required]"
                     :label="$t('lDescription')"
                     :counter="600"
                     rows="1"
@@ -141,15 +148,20 @@ export default {
       buttonAccpetOrReject: false,
 
       dialogEdit: false,
-      defaultCoverValue: { portada: false },
       modalInit: false,
       modalDate: false,
       fechaPublicacion: null,
       fechaPublicacionFormateada: null,
       editedIndex: -1,
-      editedItem: {},
+      editedItem: {
+        idVideo: null,
+        nombre: null,
+        descripcion: null,
+        url: null,
+        idTipoVideo: null,
+        fechaPublicacion: null,
+      },
       headers: [
-        { text: this.$t('lCover'), value: 'portada', align: 'left', sortable: false, width: 100 ,class: "headerTableColor"},
         { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100,class: "headerTableColor" },
         { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
         { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
@@ -157,7 +169,9 @@ export default {
       ],
       rules: validations,
       search: '',
-      videos: []
+      videos: [],
+      tiposVideo: [],
+      // tiposVideoSelector: []
     }
   },
   computed: {
@@ -196,12 +210,14 @@ export default {
     },
     getVideos () {
       const originView = 'cmVideos'
-
       comunicacionService.getVideos(originView)
         .then((response) => {
           this.videos = response.data
         })
-
+        .catch((error) => {
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
@@ -218,7 +234,6 @@ export default {
     addItem () {
       this.editItem(this.editedItem)
       this.fechaPublicacionFormateada = null
-      this.editedItem.portada = false
     },
     editItem (item) {
       this.editedIndex = this.videos.indexOf(item)
@@ -262,7 +277,6 @@ export default {
     },
     deleteVideo (item) {
       const idVideo = item.idVideo
-
       comunicacionService.deleteVideo(idVideo)
         .then(() => {
           this.getVideos()
@@ -272,10 +286,22 @@ export default {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
-    }
+    },
+    getTiposVideo(){
+      comunicacionService.getTiposVideo()
+        .then((response) => {
+          this.tiposVideo = response.data
+          console.log(this.tiposVideo)
+        })
+        .catch((error) => {
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
+    },
   },
   mounted () {
     this.getVideos()
+    this.getTiposVideo()
   }
 }
 </script>

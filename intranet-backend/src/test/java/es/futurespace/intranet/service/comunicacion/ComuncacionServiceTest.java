@@ -27,8 +27,6 @@ public class ComuncacionServiceTest {
     private static final Integer ID_OFICINA = 0;
     private static final String URL = "url";
     private static final String DESCRIPCION = "descripción";
-    private static final boolean PORTADA_FALSE = false;
-    private static final boolean PORTADA_TRUE = true;
     private static final String USER_LOGGED_IN = "userLoggedIn";
     private static final Integer USER_ID_CIA = 0;
 
@@ -213,7 +211,6 @@ public class ComuncacionServiceTest {
 
         video.setNombre(null);
         video.setDescripcion(DESCRIPCION);
-        video.setPortada(PORTADA_FALSE);
         video.setFechaPublicacion(FECHA_PUBLICACION);
         video.setUrl(URL);
 
@@ -238,7 +235,6 @@ public class ComuncacionServiceTest {
 
         video.setNombre(NOMBRE);
         video.setDescripcion(null);
-        video.setPortada(PORTADA_TRUE);
         video.setFechaPublicacion(FECHA_PUBLICACION);
         video.setUrl(URL);
 
@@ -263,7 +259,6 @@ public class ComuncacionServiceTest {
 
         video.setNombre(NOMBRE);
         video.setDescripcion(DESCRIPCION);
-        video.setPortada(PORTADA_TRUE);
         video.setFechaPublicacion(null);
         video.setUrl(URL);
 
@@ -288,7 +283,6 @@ public class ComuncacionServiceTest {
 
         video.setNombre(NOMBRE);
         video.setDescripcion(DESCRIPCION);
-        video.setPortada(PORTADA_TRUE);
         video.setFechaPublicacion(FECHA_PUBLICACION);
         video.setUrl(null);
 
@@ -314,7 +308,6 @@ public class ComuncacionServiceTest {
         video.setIdVideo(0);
         video.setNombre(NOMBRE);
         video.setDescripcion(DESCRIPCION);
-        video.setPortada(PORTADA_TRUE);
         video.setFechaPublicacion(FECHA_PUBLICACION);
         video.setUrl(URL);
 

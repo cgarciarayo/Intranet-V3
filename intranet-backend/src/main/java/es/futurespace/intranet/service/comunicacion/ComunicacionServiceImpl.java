@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
+import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -9,6 +10,7 @@ import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import io.swagger.models.auth.In;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -223,33 +225,13 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     }
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-
-    /**
-     * Método para obtener el vídeo que se mostrará en la portada de la pantalla Home
-     * @return vista "home": devuelve una lista con el vídeo de portada.
-     */
-    public List <CmVideos> getHomeCoverVideo() {
-
-        List <CmVideos> listVideos;
-
-        try{
-            listVideos = videosRepository.getHomeCoverVideo();
-
-        } catch (Exception e) {
-            log.error ("Error getting home cover video", e);
-
-            throw e;
-        }
-        return listVideos;
-    }
-
     /**
      * Método para obtener la lista de vídeos dependiendo de la vista desde la que se realice la petición
      * @param vistaOrigen vista desde la que se reliza la petición
      * @return vista "home": devuelve una lista con los últimos 10 vídeos publicados.
      *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      */
-    public List <CmVideos> getAllVideos(String vistaOrigen, String tipoVideo) {
+    public List <CmVideos> getAllVideos(String vistaOrigen, Integer idTipoVideo) {
 
         List <CmVideos> listVideos = new ArrayList<>();
 
@@ -258,7 +240,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 listVideos = videosRepository.findAll();
             }
             else if (vistaOrigen.equals(HOME)) {
-                listVideos = videosRepository.getAllVideosHome(tipoVideo);
+                listVideos = videosRepository.getAllVideosHome(idTipoVideo);
             }
         } catch (Exception e) {
             log.error ("Error getting list of videos for {}", vistaOrigen, e);
@@ -280,19 +262,8 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             validateVideo(video,userLoggedIn);
-            boolean portada = video.isPortada();
-            Integer idCoverVideo = videosRepository.getIdCoverVideo();
-
-            if ((idCoverVideo != null) && portada) {
-                beforeChangeCoverVideo(userUidCia, userLoggedIn);
-                log.info ("[{}] changes cover video", userLoggedIn);
-            }
-            else if (idCoverVideo == null && portada) {
-                log.info ("[{}] sets cover video", userLoggedIn);
-            }
             video.setIdCiaUsuarioAlta(userUidCia);
             videosRepository.save(video);
-
             log.info("Video created");
             return video;
         } catch (Exception e){
@@ -316,51 +287,19 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             Integer idVideo = video.getIdVideo();
             CmVideos videoExist = getVideoByID(idVideo);
             validateVideo(video,userLoggedIn);
-            boolean portada = video.isPortada();
 
             if (videoExist != null) {
-
-                Integer idCoverVideo = videosRepository.getIdCoverVideo();
-
-                if ((idCoverVideo != null) && !idCoverVideo.equals(idVideo) && portada) {
-                    log.info ("[{}] changes cover video", userLoggedIn);
-
-                    beforeChangeCoverVideo(userUidCia, userLoggedIn);
-                }
-                else if (idCoverVideo == null && portada) {
-                    log.info ("[{}] sets cover video", userLoggedIn);
-                }
-                else if ( idCoverVideo != null && idCoverVideo.equals(idVideo) && !portada) {
-                    log.info ("[{}] eliminates cover video", userLoggedIn);
-                }
                 Date fechaPublicacion = video.getFechaPublicacion();
                 String nombre = video.getNombre();
                 String descripcion = video.getDescripcion();
                 String url = video.getUrl();
+                Integer idTipoVideo = video.getIdTipoVideo();
 
-                videosRepository.updateVideo(idVideo,nombre,descripcion,portada,url,fechaPublicacion,userUidCia);
+                videosRepository.updateVideo(idVideo,nombre,descripcion,url,fechaPublicacion,idTipoVideo,userUidCia);
 
                 log.info ("video updated");
             }
             return video;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Submétodo que quita el vídeo actual de la portada antes de poner el nuevo
-     * @param userUidCia idCia del usuario que realiza el cambio de vídeo
-     * @param userLoggedIn nombre de usuario persistido en sesión
-     */
-    private void beforeChangeCoverVideo (Integer userUidCia, String userLoggedIn){
-
-        try {
-            videosRepository.updateBeforeChangeCoverVideo(userUidCia);
-
-            log.info ("Previous cover video eliminated");
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -423,6 +362,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         return videoToDelete;
     }
 
+    public List<CtTiposVideo> getTiposVideo () throws IntranetException{
+
+        List<CtTiposVideo> tiposVideo;
+        try{
+            tiposVideo = videosRepository.getTiposVideo();
+        } catch (Exception e){
+            throw e;
+        }
+        return tiposVideo;
+    }
+
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
@@ -438,12 +388,11 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         Date fechaPublicacion = video.getFechaPublicacion();
         String nombre = video.getNombre();
         String descripcion = video.getDescripcion();
-        boolean portada = video.isPortada();
         String url = video.getUrl();
 
         validateDocumentAndVideoCommonsCamps(fechaPublicacion, nombre, url, userLoggedIn);
 
-        if(portada && (descripcion == null || descripcion.equals(""))){
+        if(descripcion == null || descripcion.equals("")){
             log.error("[{}] descripcion is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.DESCRIPTION_NULL);

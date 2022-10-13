@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.comunicacion;
 
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
+import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -224,7 +224,7 @@ public class ComunicacionController {
      *                          o su sesión ha caducado.
      */
     @GetMapping(value = "/communication/videos")
-    public ResponseEntity <List<CmVideos>> getAllVideos (String vistaOrigen, String tipoVideo) throws IntranetException {
+    public ResponseEntity <List<CmVideos>> getAllVideos (String vistaOrigen, Integer idTipoVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List <CmVideos> cmVideosList;
@@ -233,7 +233,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            cmVideosList = comunicacionService.getAllVideos(vistaOrigen, tipoVideo);
+            cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
 
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {
@@ -241,29 +241,6 @@ public class ComunicacionController {
         }
     }
 
-    /**
-     * Método para obtener el vídeo que se muestre en la portada de la pantalla home
-     * @return Lista con el vídeo (en principio se muestra solo uno, pero se podría requerir más de uno)
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado.
-     */
-    @GetMapping(value = "/communication/videos/home/cover")
-    public ResponseEntity<List<CmVideos>> getHomeCoverVideo() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<CmVideos> cmVideosList;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        try {
-            cmVideosList = comunicacionService.getHomeCoverVideo();
-
-            return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity <> (HttpStatus.BAD_REQUEST);
-        }
-    }
 
     /**
      * Método para dar de alta un video en Comunicación/Vídeos
@@ -386,6 +363,32 @@ public class ComunicacionController {
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    @GetMapping(value = "/communication/videos/tiposVideo")
+    public ResponseEntity<List<CtTiposVideo>> getTiposVideo () throws IntranetException{
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
+            httpStatus = HttpStatus.OK;
+            return new ResponseEntity<>(tiposVideo, httpStatus);
+
+        } catch (IntranetException e){
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return new ResponseEntity<>(httpStatus);
 
         } catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
