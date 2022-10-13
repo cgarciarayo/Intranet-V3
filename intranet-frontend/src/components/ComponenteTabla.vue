@@ -743,12 +743,12 @@
                 <!-- Grado de avance -->
                 <div class="center"
                      v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                     && parseFloat(calculoTotalGradoAvance) > 100" style="color:red">
+                     && parseFloat(calculoTotalGradoAvance) > 100" style="color:red;">
                      {{ calculoTotalGradoAvance ? calculoTotalGradoAvance : null + '%' }}
                 </div>
                 <div class="center"
                       v-else-if="header.value === 'totalProyecto' && item.name===$t('lDegreeOfProgress')
-                      && calculoTotalGradoAvance !== null" style="color:green">
+                      && calculoTotalGradoAvance !== null" style="color:green;">
                       {{ calculoTotalGradoAvance ? calculoTotalGradoAvance : null + '%' }}
                 </div>
                 <v-text-field
@@ -756,6 +756,7 @@
                     type="number"
                     v-model="rentabilidadProyecto.gradoAvance[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
+                    style="width: 100px !important;"
                     suffix="%"
                     @change="actualizarDatosEjecucion"
                     :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
