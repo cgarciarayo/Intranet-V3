@@ -228,9 +228,10 @@ const currentYear = new Date().getFullYear();
             })
       },
       getEjecucionesByIdProyecto() {
-        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
-          this.rentabilidadProyecto = response.data
-        })
+        consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto)
+            .then((response) => {
+            this.rentabilidadProyecto = response.data
+            })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -317,7 +318,6 @@ const currentYear = new Date().getFullYear();
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
-
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -346,7 +346,7 @@ const currentYear = new Date().getFullYear();
       },
       showEjecuciones(){
         return this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR") ||
-            this.userLoggedInIdCia === this.$attrs.estadoProyecto.proyecto.idCiaRT
+            this.userLoggedInIdCia === this.$attrs.estadoProyecto.proyecto.idCiaRT || this.roles.includes("ROLE_RESP_COMERCIAL")
       },
 
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
@@ -417,7 +417,7 @@ const currentYear = new Date().getFullYear();
             sum += parseFloat(distribucionIngresos[index])
           }
           else {
-            distribucionIngresos[index] = null
+            distribucionIngresos[index] = '0'
           }
         });
 
@@ -425,7 +425,7 @@ const currentYear = new Date().getFullYear();
           distribucionIngresos[distribucionIngresos.length - 1] = sum.toFixed(2).toString().replace(".", ",");
         }
         else{
-          distribucionIngresos[distribucionIngresos.length - 1] = null;
+          distribucionIngresos[distribucionIngresos.length - 1] = '0';
         }
         return distribucionIngresos
       },
@@ -510,12 +510,18 @@ const currentYear = new Date().getFullYear();
 
         this.costeTotal.forEach((header, index) =>{
 
-            if (isFinite(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
-                && parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) !== 0){
+            if (
+                isFinite(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1])) &&
+                parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) !== 0)
+            {
               margen[index] = (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
             }
             else {
-              margen[index] = this.distribucionIngresos[index] - this.costeTotal[index-1]
+              console.log(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
+              if(isNaN(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1])) ||
+                  (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) == 0)) {
+                margen[index] = 0
+              }
             }
         });
           return margen;

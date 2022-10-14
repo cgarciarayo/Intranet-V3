@@ -340,7 +340,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             dateEjecucion,ejecucion.getValue());
 
                 }
-                //Si se intenta editar a pasado sin cuando no está permitido se lanza una excepcion
+                //Si se intenta editar a pasado cuando no está permitido se lanza una excepcion
                 else if (ejecucion2Update !=null && ejecucion.getValue()!=null ) {
                     log.error("[{}] - Not allowed to modify past execution data. Project {}, type {} and date {}",
                             userLoggedIn,idProyecto,
@@ -350,8 +350,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 //Si no existe el registro y la fecha del registro no es anterior a la fecha actual o tiene
                 //rol de administrador se guarda un nuevo registro
-                else if (ejecucion.getValue()!=null &&(!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
-                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))){
+                else if (ejecucion.getValue()!=null ||
+                                (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin)){
+
                     //Si el registro no existe en base de datos se crea uno nuevo
                     RtEjecuciones newEjecucion = new RtEjecuciones();
                     newEjecucion.setIdTipoCalculoRentabilidad(idTipoRentabilidad);
@@ -969,6 +970,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
                     userLoggedIn);
             return ROLE_DIRECTOR.getIdRol();
+        }else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())){
+            log.info("[{}] - Employee is RC of the project and can see all execution data",
+                    userLoggedIn);
+            return ROLE_RESP_COMERCIAL.getIdRol();
         }
 
         return -1;

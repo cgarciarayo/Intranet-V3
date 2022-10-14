@@ -762,10 +762,10 @@
                     :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
                 ></v-text-field>
                 <!-- Distribución de ingresos -->
-                <div class="center" v-else-if="item.name===$t('lIncomeDistribution') && distribucionIngresos[key] >= 0" style="color:green">
+                <div class="center" v-else-if="item.name===$t('lIncomeDistribution') && parseFloat(distribucionIngresos[key]) >= 0" style="color:green">
                     {{ distribucionIngresos[key] !== null ? distribucionIngresos[key]+ "€": null }}
                 </div>
-                <div class="center" v-else-if="item.name===$t('lIncomeDistribution') && distribucionIngresos[key] < 0" style="color:red">
+                <div class="center" v-else-if="item.name===$t('lIncomeDistribution') && parseFloat(distribucionIngresos[key]) < 0" style="color:red">
                     {{ distribucionIngresos[key] !== null ? distribucionIngresos[key]+ "€": null }}
                 </div>
                 <!-- Total Horas -->
@@ -785,7 +785,7 @@
                     v-model="rentabilidadProyecto.horasOtros[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <div class="center" v-else-if="item.name===$t('lHoursOthers')">{{ distribucionIngresos[key] }} </div>
                 <!-- Horas PL -->
@@ -798,7 +798,7 @@
                     v-model="rentabilidadProyecto.horasPl[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Designer -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDesigner')" >
@@ -810,7 +810,7 @@
                     v-model="rentabilidadProyecto.horasDesigner[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Developer -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDeveloper')" >
@@ -822,7 +822,7 @@
                     v-model="rentabilidadProyecto.horasDeveloper[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Becario -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursScholar')" >
@@ -834,7 +834,7 @@
                     v-model="rentabilidadProyecto.horasBecario[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Analista Inteligencia -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalyst')" >
@@ -846,7 +846,7 @@
                     v-model="rentabilidadProyecto.horasAnalistaInteligencia[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Analista Junior Inteligencia -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursIntelligenceAnalystJunior')" >
@@ -858,7 +858,7 @@
                     v-model="rentabilidadProyecto.horasAnalistaJuniorInteligencia[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Analista Datos -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalyst')" >
@@ -870,7 +870,7 @@
                     v-model="rentabilidadProyecto.horasAnalistaDatos[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Horas Analista Datos Junior -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lHoursDataAnalystJunior')" >
@@ -882,7 +882,7 @@
                     v-model="rentabilidadProyecto.horasAnalistaDatosJunior[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
                     @change="actualizarDatosEjecucion"
-                    :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
+                    :disabled="isDatePast2Months(fechasRentabilidadProyecto[key+1])"
                 ></v-text-field>
                 <!-- Otros Costes -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name===$t('lOtherCosts')" >
@@ -912,15 +912,15 @@
                 </div>
                 <!-- Margen Bruto -->
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin') && costeTotalProyectoMargenBruto >= 0" style="color:green">
-                  {{ costeTotalProyectoMargenBruto === 0 ? null:
+                  {{ costeTotalProyectoMargenBruto === 0 ? '0':
                     costeTotalProyectoMargenBruto.toFixed(2).toString().replace(".", ",") + "€"}}
                 </div>
                 <div class="center" v-else-if="header.value === 'totalProyecto' && item.name === $t('lGrossMargin') && costeTotalProyectoMargenBruto < 0" style="color:red">
-                  {{ costeTotalProyectoMargenBruto === 0 ? null:
+                  {{ costeTotalProyectoMargenBruto === 0 ? '0':
                     costeTotalProyectoMargenBruto.toFixed(2).toString().replace(".", ",") + "€"}}
                 </div>
                 <div class="center" v-else-if="item.name === $t('lGrossMargin')" >
-                  {{margenBruto[key] === 0 ? null: margenBruto[key].toFixed(2).toString().replace(".", ",") + "€"}}
+                  {{margenBruto[key] === 0 ? '0': margenBruto[key].toFixed(2).toString().replace(".", ",") + "€"}}
                 </div>
                 <!-- Rentabilidad -->
                 <div class="center" v-else-if="item.name === $t('lRentability') && header.value === 'totalProyecto' && parseFloat(costeTotalProyectoMargenBruto)/parseFloat(distribucionIngresos[key]) >= 0" style="color:green">
@@ -1741,9 +1741,8 @@ export default {
       //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
       if(this.rolesEmployee.includes("ROLE_JEFE_PROYECTO") &&
           !this.rolesEmployee.includes("ROLE_ADMIN") &&
-          !this.rolesEmployee.includes("ROLE_RESPONSABLE_COMERCIAL") &&
+          !this.rolesEmployee.includes("ROLE_RESP_COMERCIAL") &&
           !this.rolesEmployee.includes("ROLE_DIRECTOR")){
-        console.log('se cumple')
         this.isOnlyRT = true
       }else{
         this.isOnlyRT = false
@@ -1751,6 +1750,7 @@ export default {
     }else{
       this.isOnlyRT =false
     }
+
 
   },
   created() {
