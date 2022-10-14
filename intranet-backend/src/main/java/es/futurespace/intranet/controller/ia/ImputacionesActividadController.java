@@ -1177,7 +1177,7 @@ public class ImputacionesActividadController {
      * método para recuperar las IAs pendientes de periodos anteriores
      */
     @GetMapping(value = "/ia/imputacionesPendientesManager", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
+    public ResponseEntity<Map<Integer, Map<Integer,Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
                                                                                                             String vistaOrigen) throws IntranetException{
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
@@ -1187,7 +1187,7 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen);
+            Map<Integer, Map<Integer,Map<String, List<ValidacionIAsHorasDTO>>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

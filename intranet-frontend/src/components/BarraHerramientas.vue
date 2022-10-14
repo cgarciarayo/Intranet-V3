@@ -45,7 +45,7 @@
               <span>{{$t('menu.tooltips.signing')}}</span>
             </v-tooltip>
           </template>
-          <fichaje-menu  :open="isOpenSigning" :user="user" ></fichaje-menu>
+          <fichaje-menu ref="fichajeMenu" @getStatusColor="getStatusColor" :open="isOpenSigning" :user="user" ></fichaje-menu>
         </v-menu>
         <v-divider  class="mx-4" vertical></v-divider>
 
@@ -55,7 +55,7 @@
             <template v-slot:activator="{ on, attrs }">
               <v-list-item class="px-0 mx-0" v-bind="attrs" v-on="on" @click="openMyAccount">
                 <v-list-item-avatar left class="mx-0 px-0">
-                  <v-badge bordered bottom color="green" dot offset-x="10" offset-y="10">
+                  <v-badge bordered bottom :color="statusColor" dot offset-x="10" offset-y="10">
                     <v-icon large @click="openMyAccount">mdi-account</v-icon>
                   </v-badge>
                 </v-list-item-avatar>
@@ -65,7 +65,7 @@
                 </v-list-item-content>
               </v-list-item>
             </template>
-            <perfil :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
+            <perfil  :open="isMyAccountOpened" @closeMyAccount="closeMyAccount" />
           </v-menu>
         </div>
         <v-tooltip content-class="custom-tooltip" bottom class="text-no-wrap">
@@ -89,7 +89,7 @@
             </v-list-item>
           </v-list>
           <perfil :open="isMyAccountOpenedMini" />
-          <fichaje-menu  :open="isOpenSigning" :user="user"></fichaje-menu>
+          <fichaje-menu ref="fichajeMenu" @getStatusColor="getStatusColor" :open="isOpenSigning" :user="user"></fichaje-menu>
         </v-menu>
       </v-toolbar-items>
     </v-app-bar>
@@ -126,7 +126,7 @@ export default {
 
       isMyAccountOpened:false,
       isMyAccountOpenedMini:false,
-
+      statusColor: null,
       isOpenSigning:false,
 
       menuMovil: [
@@ -189,8 +189,22 @@ export default {
     goTo (link) {
       window.open(link)
     },
-
-  }
+    getStatusColor(estadoFichaje){
+      switch(estadoFichaje){
+        case 0: 
+          this.statusColor = 'green'
+          break
+        case 1:
+          this.statusColor = 'yellow'
+          break
+        case 2:
+          this.statusColor = 'red'
+          break
+        default:
+          break
+      }
+    },
+  },
 }
 </script>
 

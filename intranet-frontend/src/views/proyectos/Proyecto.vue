@@ -1395,13 +1395,9 @@ export default {
       this.userLoggedInRoles.forEach((rol, index) => {
         this.roles[index] = this.userLoggedInRoles[index].nombre;
       });
-      if(this.roles.includes("ROLE_JEFE_PROYECTO")) {
-        console.log('si')
-      }
     },
     isOnlyRT(){
       if(this.roles != undefined){
-        console.log(this.roles)
         //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
         if(this.roles.includes("ROLE_JEFE_PROYECTO") &&
             !this.roles.includes("ROLE_ADMIN") &&
@@ -1414,7 +1410,6 @@ export default {
       }else{
         this.employeeIsOnlyRT = false
       }
-      console.log(this.employeeIsOnlyRT)
     },
     checkUserRoles(){
       if (this.roles.includes("ROLE_ADMIN") || this.userLoggedInIdCia === this.proyectoDTO.proyecto.idCiaRT ||
@@ -1488,7 +1483,6 @@ export default {
             this.companiaSelected = this.proyectoDTO.proyecto.nombreCompania
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

@@ -191,7 +191,11 @@
   }
 </script>
 
-<style lang="scss">
+<style lang="scss" >
+
+  .v-text-field__details{
+    margin-top: 6px !important;
+  }
 
   .login-bg {
     /* Location of the image */

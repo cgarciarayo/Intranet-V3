@@ -26,6 +26,7 @@
                   :flagEstadosVacaciones="true"
                   :flagManagers="true"
                   :itemsEstadoVacaciones="estadosArray"
+                  :flagExpandDateRange="true"
                   :searchFunction="searchVacations"
                   :exportFunction="confirmExport"
                   />
