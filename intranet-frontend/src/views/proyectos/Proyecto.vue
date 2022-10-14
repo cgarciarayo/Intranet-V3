@@ -1736,6 +1736,7 @@ export default {
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.url = this.urlOffer
+      console.log(this.offerSelected.url)
       this.offerSelected.numeroOferta = 1
       this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
@@ -1746,16 +1747,16 @@ export default {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
 
-                  // Se llama al endpoint que he creado y guardar el archivo con el nombre de la oferta
-                  ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                  // Se crea la oferta
+                  ofertasService.createOffers(this.offerSelected).then((response) =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                  }).catch((error) => {
-                    this.gestionAvisos('error',this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                  })
-
-                  ofertasService.createOffers(this.offerSelected).then(() =>{
-                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    // Se llama al endpoint y guarda el archivo con el nombre de la oferta
+                    ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    }).catch((error) => {
+                      this.gestionAvisos('error',this.$t('tErrorAlert'),
+                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                    })
                   }).catch((error) => {
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1793,10 +1794,15 @@ export default {
       this.offerDialog = true
     },
     // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
-    getOfferFromLocal(nombreFichero){
+    getOfferFromLocal(url){
       // Se obtiene el nombre del fichero junton con la extension a partir de la url
-      let nombreSinPath =  nombreFichero ? nombreFichero.split("/")[7] : null
-      ofertasService.downloadOffer(nombreSinPath.toString())
+      //let urlSinBarra =  url ? url.split("/")[1] : null
+      console.log(url)
+      //C:\Users\palvarez\Documents\Intranet\UploadDownloadFiles;
+      let a = '/PrOfertasCCISCO15824-prueba eq420ConfecciondelaOferta21PropuestaTecnica-OfertapruebaPDFFront.pdf'
+      let n = '/PrOfertasCCISCO15824pruebaeq420ConfecciondelaOferta21PropuestaTecnicaOfertapruebaPDFFront.pdf'  
+      console.log(n)   
+      ofertasService.downloadOffer(url.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
                    let name = response.headers.downloadfilename
@@ -1827,19 +1833,21 @@ export default {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
-                  // Subida del fichero adjunto a la oferta
-                  ofertasService.uploadOffer(this.offerFile).then((response) =>{
-                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                  }).catch((error) => {
-                    this.gestionAvisos('error',this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                  })
-
+                  // Se actualiza la oferta
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
                     this.closeOffer()
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    // Primero se actualiza la oferta y luego el fichero
+                    // Subida del fichero adjunto a la oferta
+                    ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    }).catch((error) => {
+                      this.gestionAvisos('error',this.$t('tErrorAlert'),
+                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                    })
+
                   }).catch((error) => {
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1862,7 +1870,7 @@ export default {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
 
-
+          //console.log('Se da de baja la oferta')
           this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
               this.$refs.modalDialog.popUpPromise()

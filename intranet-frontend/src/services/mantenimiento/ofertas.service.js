@@ -70,10 +70,11 @@ function uploadOffer (file) {
   })
 }
 
-function downloadOffer (nombreFichero) {
+function downloadOffer (urlFichero) {
   return AXIOS({
       method: 'get',
-      url: '/api/ofertas/descargarOferta/' + nombreFichero,
+      url: '/api/ofertas/descargarOferta',
+      params: {urlFichero: urlFichero},
       responseType: 'blob',
       headers: {
         'Content-Type': 'application/json',

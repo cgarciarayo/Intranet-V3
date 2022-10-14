@@ -151,7 +151,7 @@ public class OfertasController {
         } catch (Exception e){
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -171,7 +171,7 @@ public class OfertasController {
         } catch (Exception e){
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally{
-            log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -209,6 +209,7 @@ public class OfertasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        //  TODO Validar que el nombre del archivo no contenga caracteres especiales y tildes
         try{
             if(!multipartFile.isEmpty())
             {
@@ -232,18 +233,18 @@ public class OfertasController {
 
     /**
      * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
-     * @param nombreFichero
+     * @param urlFichero
      * @return
      * @throws IOException
      */
-    @GetMapping("/descargarOferta/{nombreFichero}")
-    public ResponseEntity<InputStreamSource> descargaOferta(@PathVariable("nombreFichero") String nombreFichero) throws IOException {
+    @GetMapping(value = "/descargarOferta")
+    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
         try{
-            resource = ofertasService.descargaFicheroGuardadPorNombre(nombreFichero);
+            resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
             httpStatus = HttpStatus.OK;
 
         }catch(IOException e){
@@ -257,12 +258,12 @@ public class OfertasController {
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
-        if(nombreFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+        if(urlFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
             mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        }else if(nombreFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
+        }else if(urlFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
             mineType = "application/msword";
-        }else if(nombreFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
-            mineType = this.servletContext.getMimeType(nombreFichero);
+        }else if(urlFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
+            mineType = this.servletContext.getMimeType(urlFichero);
         }else{
             // Formato de archivo incorrecto incorrecto
             return ResponseEntity.status(500).body(null);
@@ -272,8 +273,8 @@ public class OfertasController {
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+nombreFichero);
-        headers.add("DownloadFileName", nombreFichero);
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+urlFichero);
+        headers.add("DownloadFileName", urlFichero);
 
         return ResponseEntity.ok()
                 .headers(headers)
