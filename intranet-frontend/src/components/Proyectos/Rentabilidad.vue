@@ -70,6 +70,7 @@
               >
             </componente-tabla>
         </v-row>
+    <!-- Boton de rentabilidad
     <v-row class="d-flex justify-center mx-3 mt-15 mb-7">
         <v-btn
             color="primary"
@@ -78,6 +79,7 @@
         >
           {{ $t('bSaveRentability') }}</v-btn>
     </v-row>
+    -->
   </v-card>
   </div>
 </template>
@@ -132,6 +134,7 @@ const currentYear = new Date().getFullYear();
           costeTotal: {},
           gradoAvance: {}
         },
+        estadosOfertaProyectoHasChanged: false,
         estadosOfertaProyecto: {
           idProyecto: null,
           rentabilidadActualFinal: null,
@@ -382,6 +385,7 @@ const currentYear = new Date().getFullYear();
     },
 
     computed: {
+
       isDark(){
         return this.$vuetify.theme.dark
       },
@@ -517,7 +521,6 @@ const currentYear = new Date().getFullYear();
               margen[index] = (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
             }
             else {
-              console.log(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
               if(isNaN(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1])) ||
                   (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) == 0)) {
                 margen[index] = 0
@@ -551,10 +554,10 @@ const currentYear = new Date().getFullYear();
       disabledRentMinObj() {
         var propuesta = false
         /** PROPUESTA = 3*/
-        if (this.estadoProyecto.idEstadoProyecto === 3){
+        if (this.estadoProyecto.idEstadoProyecto !== 3){
           propuesta = true
         }
-        return (!propuesta)
+        return propuesta
       },
       otrosCostesDisabled() {
         /** ACUERDO = 4, PEDIDO = 6 */
@@ -564,7 +567,6 @@ const currentYear = new Date().getFullYear();
         return this.$attrs.estadoProyecto.proyecto
       }
     },
-
     created () {
       this.getEjecucionesByIdProyecto()
       this.retrieveEjecucionesRentabilidad()

@@ -1984,9 +1984,22 @@ export default {
       this.proyectoDTO.pedidos=this.orders
     },
     save() {
-      this.message = this.$t("lSavingProject");
+      this.message = this.$t("lSavingProfitability");
       this.dialogLoadSpinner = true;
       if(this.$route.params.id !== undefined){
+
+        /** Guardando datos de rentabilidad.. **/
+        /** PROPUESTA = 3 */
+        if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3){
+          this.$refs.rentabilidad.saveEstadosOferta()
+        }
+        /** ACUERDO = 4, PEDIDO = 6 */
+        if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6){
+          this.$refs.rentabilidad.saveEjecuciones()
+        }
+
+        this.message = this.$t("lSavingProject");
+        /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)

@@ -394,6 +394,7 @@ const messages = {
   lSaveWorkdayBeforeUpdatingCalendar: 'Establezca horas de jornada antes de guardar días en el calendario',
   lSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas?',
   lSavingProject: 'Guardando Proyecto',
+  lSavingProfitability: 'Guardando Rentabilidad',
   lAlertSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas? Si hay alguna solicitud de vacaciones en este día se cancelarán',
   lSearching: 'Buscando',
   lSector: 'Sector',
