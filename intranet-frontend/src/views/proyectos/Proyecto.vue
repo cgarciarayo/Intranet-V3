@@ -1799,7 +1799,7 @@ export default {
       console.log(nameFileTest)
       //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
       //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
-      let nameFile = nameFileTest ? nameFileTest.split("/")[7] : null // En Linux(DEV/PRE)
+      let nameFile = nameFileTest ? nameFileTest.split("\\")[7] : null // En Linux(DEV/PRE)
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
