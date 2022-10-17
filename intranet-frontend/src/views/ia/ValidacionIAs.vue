@@ -39,14 +39,6 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])">
-                    info
-                  </v-icon>
-                </template>
-                <span>{{ $t('tEmployeesWithoutIA') }}</span>
-              </v-tooltip>
-              <v-tooltip content-class="custom-tooltip" top>
-                <template v-slot:activator="{ on, attrs }">
                   <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
                     mdi-pencil
                   </v-icon>

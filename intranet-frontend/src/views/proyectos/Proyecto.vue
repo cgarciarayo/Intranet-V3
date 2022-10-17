@@ -2018,6 +2018,8 @@ export default {
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
+      }else{
+        this.gestionAvisos('warning', 'Faltan datos por rellenar', 'Los datos introducidos no son suficientes para guardar el proyecto. Revise los datos del proyecto y los responsables del mismo.', false, false)
       }
     },
     validate() {
