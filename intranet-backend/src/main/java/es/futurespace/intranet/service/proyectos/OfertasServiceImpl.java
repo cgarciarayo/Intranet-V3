@@ -434,8 +434,8 @@ public class OfertasServiceImpl implements OfertasService {
         // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
         String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
-        if (projectDescription.contains("/")) {
-            Integer index = projectDescription.indexOf('/');
+        if (projectDescription.contains(BARRA)) {
+            Integer index = projectDescription.indexOf(BARRA);
             String projectDescriptionCut = projectDescription.substring(0, index);
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
@@ -490,11 +490,12 @@ public class OfertasServiceImpl implements OfertasService {
         //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
         String fileName = null;
 
-        if(urlFichero.contains("\\")){
+        /*if(urlFichero.contains("\\")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
         }else if(urlFichero.contains("/")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
-        }
+        }*/
+        fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
         Path uploadDirectory = Paths.get(urlFicheroSinNombre);
