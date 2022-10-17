@@ -733,7 +733,7 @@
         <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
           <tbody>
             <tr v-for="(item,idx) in items" :key="idx">
-              <td v-for="(header,key) in headers" :key="key" style="width: 100px;">
+              <td v-for="(header,key) in headers" :key="key">
                 <div v-if="header.value === 'name'"
                 style="width: 300px !important;">
                   <v-row>
@@ -756,7 +756,6 @@
                     type="number"
                     v-model="rentabilidadProyecto.gradoAvance[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
-                    style="width: 100px !important;"
                     suffix="%"
                     @change="actualizarDatosEjecucion"
                     :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
@@ -1727,7 +1726,7 @@ export default {
         }
         return function (date) {
           return (date < currentDate || (this.userLoggedInIdCia !== this.estadoProyectoDesplegable.idCiaRC
-              && !this.roles.includes("ROLE_ADMIN")) || !editable)
+              && !this.roles.includes("ROLE_ADMIN") && !this.roles.includes("ROLE_JEFE_PROYECTO")) || !editable)
         };
       },
   },

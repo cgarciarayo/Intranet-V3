@@ -18,6 +18,7 @@
                   :pageTitle="this.pageTitle"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
+                  :flag-expand-date-range="true"
                   :flagSelectorProject="true"
                   :flagUE="true"
                   :searchFunction="searchIAs"

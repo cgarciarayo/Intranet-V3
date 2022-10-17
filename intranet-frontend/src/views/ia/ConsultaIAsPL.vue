@@ -23,6 +23,7 @@
                   :viewIAsEmpleado="true"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
+                  :flag-expand-date-range="true"
                   :flagSelectorEmployee="true"
                   :flagSelectorProject="true"
                   :flagUE="true"

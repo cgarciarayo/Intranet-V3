@@ -23,6 +23,7 @@
                   :pageTitle="this.pageTitle"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
+                  :flag-expand-date-range="true"
                   :flagManagers="true"
                   :flagRT="true"
                   :flagSelectorEmployee="true"

@@ -2018,6 +2018,8 @@ export default {
     saveCreateProyect(){
       if (this.validate()) {
         this.save()
+      }else{
+        this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'),this.$t('tLackOfData2CreateAProject'), false, false)
       }
     },
     validate() {

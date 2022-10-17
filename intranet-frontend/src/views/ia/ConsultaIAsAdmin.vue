@@ -25,6 +25,7 @@
                   :flagInitialDate="true"
                   :flagFinalDate="true"
                   :flagManagers="true"
+                  :flag-expand-date-range="true"
                   :flagRT="true"
                   :flagSelectorEmployee="true"
                   :flagUE="true"
