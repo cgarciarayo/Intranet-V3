@@ -22,6 +22,7 @@
                   :pageTitle="this.pageTitle"
                   :viewIAsEmpleado="true"
                   :flagInitialDate="true"
+                  :flag-expand-date-range="true"
                   :flagFinalDate="true"
                   :flagSelectorEmployee="true"
                   :flagSelectorProject="true"

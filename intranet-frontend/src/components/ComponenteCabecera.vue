@@ -147,7 +147,7 @@
                 v-if="calendarFinalDate"
                 v-model="filterFinalDate"
                 :min="filterInitialDate"
-                :max="nowDate"
+                :max="(flagExpandDateRange ? lastDayOfTheYear : nowDate )"
                 width="300"
                 locale="es-ES"
                 first-day-of-week="1"
