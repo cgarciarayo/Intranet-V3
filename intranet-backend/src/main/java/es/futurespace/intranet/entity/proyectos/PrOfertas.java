@@ -145,6 +145,19 @@ public class PrOfertas {
         this.fechaAlta = fechaAlta;
     }
 
+    public PrOfertas(Integer idOferta, Integer idResponsableComercial, Integer idProyecto, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta, Date fechaAlta, Integer idCiaUsuarioAlta) {
+        this.idOferta = idOferta;
+        this.idResponsableComercial = idResponsableComercial;
+        this.idProyecto = idProyecto;
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
+        this.url = url;
+        this.idEstadoOferta = idEstadoOferta;
+        this.fechaAlta = fechaAlta;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+    }
+
     /**
      * Constructor mínimo para la migración
      *

@@ -14,10 +14,13 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.Utilities;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,7 +30,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -42,9 +51,13 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-private static final String OFERTAS = "PrOfertas";
-    private static final String BARRA = System.getProperty("file.separator");//Recoge el tipo de slash dependiendo del entono (Unix o Win).
-
+    private static final String OFERTAS = "PrOfertas";
+    private Path ficheroEncontrado;
+    //Recoge el tipo de slash dependiendo del entono (Unix o Win).
+    private static final String BARRA = System.getProperty("file.separator");
+    //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
+    private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev
+    private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
 
@@ -164,12 +177,12 @@ private static final String OFERTAS = "PrOfertas";
             }
 
             log.debug("REST request to create Oferta's list: {} by {}", listaOfertas.size(), userLoggedIn);
-            String rootDirectory = "";
-            boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
+            //String rootDirectory = "C:";
+            /*boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
 
             if (env.getActiveProfiles()[0].equals("pre") && origin) {
                 rootDirectory = "C:";
-            }
+            }*/
 
             for (PrOfertas oferta : listaOfertas) {
                 log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
@@ -182,8 +195,9 @@ private static final String OFERTAS = "PrOfertas";
                 oferta.setNumeroOferta(oferta.getNumeroOferta());
                 oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-//                String urlFinal = parseUrl(oferta, proyectoDTO);
-//                oferta.setURL(rootDirectory + urlFinal);
+                //String urlFinal = parseUrl(oferta);
+                String urlFinal = oferta.getURL();
+                oferta.setURL(urlFinal);
                 try {
                     ofertasRepository.save(oferta);
                     resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.OK);
@@ -232,11 +246,14 @@ private static final String OFERTAS = "PrOfertas";
 
 
                 String urlOferta = parseUrl(oferta);
-
-
+                oferta.setURL(rootDirectory + urlOferta);
+                urlOferta = oferta.getURL();
+                urlOfertaNew = urlOferta;
                 try {
-                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(), oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
-                            oferta.getNumeroVersion(), oferta.getNumeroRevision(), urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
+                            oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
+                            oferta.getNumeroVersion(), oferta.getNumeroRevision(),
+                            urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -261,6 +278,14 @@ private static final String OFERTAS = "PrOfertas";
     @Override
     public PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
         try {
+
+            //String rootDirectory = "C:"; // Descomentar subida a pre/dev
+            /*boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
+
+            if (env.getActiveProfiles()[0].equals("pre") && origin) {
+                rootDirectory = "C:";
+            }*/
+
             log.debug("REST request to edit Offer: {} by {}", oferta.getIdOferta(), userLoggedIn);
 
             if(oferta!=null) {
@@ -282,11 +307,12 @@ private static final String OFERTAS = "PrOfertas";
                     ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
                     proyecto.setCliente(cliente);
 
-                    String urlOferta = parseUrl(oferta);
+                    //String urlOferta = parseUrl(oferta);
+                    //oferta.setURL(rootDirectory + urlOferta);
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
 
-                    ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, urlOferta,
+                    ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, oferta.getURL(),
                             idEstadoOferta, idResponsableComercial);
                 } catch (Exception e) {
                     log.error("Error al editar la oferta : {}: \t{}", oferta.getIdOferta(), e.getMessage());
@@ -339,6 +365,15 @@ private static final String OFERTAS = "PrOfertas";
                 logError.error("No se ha podido borrar la oferta {}: \n\t{}", oferta.getIdOferta(), e.getMessage());
                 throw new IntranetException("Error durante el guardado, No se ha podido borrar la oferta. Error Interno");
             }
+
+            // Al dar de baja la oferta en BBDD, se elimina también el fichero guardado en la URL de la ruta determinada
+            try {
+                String rutaOferta = oferta.getURL();
+                FileUtils.forceDelete(FileUtils.getFile(rutaOferta));
+                log.info("\n{} ha eliminado la oferta correctamente: {}", userLoggedIn, oferta.getURL());
+            } catch (IOException e) {
+                log.error("Excepcion al intentar eliminar la ruta del fichero: {}", e.getMessage());
+            }
         }
 
         //Eliminamos la oferta de la bbdd
@@ -359,12 +394,12 @@ private static final String OFERTAS = "PrOfertas";
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        String rootDirectory = "";
+        /*String rootDirectory = "";
         boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
 
         if (env.getActiveProfiles()[0].equals("pre") && origin) {
             rootDirectory = "C:";
-        }
+        }*/
 
         log.debug("REST request to update Oferta's list: {}", listaOfertas.size());
 
@@ -392,21 +427,94 @@ private static final String OFERTAS = "PrOfertas";
      */
     @Override
     public String parseUrl(PrOfertas oferta) {
-//        String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
+        //String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
         String projectID = oferta.getProyecto().getIdProyecto().toString();
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
-        String fileName = oferta.getURL();
+        // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
+        String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
-            int index = projectDescription.indexOf('/');
+            Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
-            return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                    projectDescriptionCut + "/" + "20 Confección de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
+            return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                    projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
+        }
+        return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
+       /*String ret = "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
+                    projectDescriptionCut + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
+            return ret.replaceAll("/", "\");
         }
         return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confección de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
+                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
     }
+
+    /**
+     * Método que guarda en un directorio una oferta y que devuelve el nombre del fichero guardado
+     * @param multipartFile
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
+        //El fichero se va a guardar en este directorio
+        /*File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
+                multipartFile.getOriginalFilename());*/ // Pruebas en localhost
+        File path = new File(urlOfertaNew);   // Pruebas en DEV/PRE
+        if(!path.exists()){
+            log.info("\nSe crea un nuevo directorio" );
+            String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
+            File path2 = new File(nuevo);
+            path2.mkdirs();
+        }
+
+        path.createNewFile();
+
+        // Se escribe en ese directorio el contenido del fichero enviado.
+        FileOutputStream output = new FileOutputStream(path);
+        output.write(multipartFile.getBytes());
+        output.close();
+        return multipartFile.getOriginalFilename();
+    }
+
+    /**
+     * Se descarga la oferta desde el directorio correspondiente.
+     * @param urlFichero
+     * @param urlFichero
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
+        //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
+        String fileName = null;
+
+        if(urlFichero.contains("\\")){
+             fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+        }else if(urlFichero.contains("/")){
+             fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
+        }
+
+        String urlFicheroSinNombre = urlFichero.replace(fileName, "");
+        Path uploadDirectory = Paths.get(urlFicheroSinNombre);
+
+        // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
+        String finalFileName = fileName;
+        Files.list(uploadDirectory).forEach(file -> {
+            if(finalFileName.contains(file.getFileName().toString())){
+                ficheroEncontrado = file;
+                return;
+            }
+        });
+
+        if(ficheroEncontrado != null){
+            UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
+            return prueba;
+        }
+        return null;
+    }
+
 
     @Override
     public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {

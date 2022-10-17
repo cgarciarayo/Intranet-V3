@@ -1,13 +1,13 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
-
+import org.springframework.core.io.Resource;
+import java.io.IOException;
+import java.net.MalformedURLException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +32,7 @@ public interface OfertasService {
     Integer bajaOferta(Integer idOfertas, Date fechaBaja, String userLoggedIn) throws Exception;
 
     //Método para dar de alta ofertas
-    List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
+    public List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn)  throws Exception;
 
     // Método que actualiza ofertas
     PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
@@ -44,6 +44,10 @@ public interface OfertasService {
     String parseUrl(PrOfertas oferta);
 
     PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException;
+
+    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException;
+
+    Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException;
 
     PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 
