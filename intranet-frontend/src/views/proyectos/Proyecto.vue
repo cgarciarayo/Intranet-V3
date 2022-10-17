@@ -1860,12 +1860,12 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      let nameFileTest = this.urlOffer.substring(2)
+      //let nameFileTest = this.urlOffer.substring(2)
       console.log('Contenido de nameFileTest')
       console.log(nameFileTest)
       //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
       //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
-      let nameFile = nameFileTest ? nameFileTest.split("/")[7] : null // En Linux(DEV/PRE)
+      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null // En Linux(DEV/PRE)
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
