@@ -223,7 +223,7 @@ public class OfertasServiceImpl implements OfertasService {
     public List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
         try {
             HttpHeaders responseHeaders = new HttpHeaders();
-            String uri = "/ofertasProyecto";
+            String uri = BARRA + "ofertasProyecto";
             responseHeaders.setLocation(new URI(uri));
             responseHeaders.add("Crear_ofertas", "Creando ofertas");
             List<PrOfertas> resultado = new ArrayList<>();
@@ -338,7 +338,7 @@ public class OfertasServiceImpl implements OfertasService {
     public Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception {
         List<PrOfertas> ofertaList = new ArrayList<>();
         HttpHeaders responseHeaders = new HttpHeaders();
-        String uri = "/oferta";
+        String uri = BARRA + "oferta";
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add("Borrado de ofertas", "Borrando ofertas");
 
