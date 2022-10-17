@@ -4,7 +4,9 @@ export const ofertasService = {
     deleteOffers,
     createOffers,
     updateOffer,
-    emptyOffer
+    emptyOffer,
+    uploadOffer,
+    downloadOffer
 }
 
 function deleteOffers (idOffer) {
@@ -49,4 +51,34 @@ function emptyOffer () {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+
+function uploadOffer (file) {
+  let formData = new FormData();
+  formData = new FormData();
+  formData.append("file", file);
+
+  return AXIOS({
+      method: 'post',
+      url: '/api/ofertas/altaOferta',
+      data: formData,
+      //params: {file: formData},
+      headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+
+function downloadOffer (urlFichero) {
+  return AXIOS({
+      method: 'get',
+      url: '/api/ofertas/descargarOferta',
+      params: {urlFichero: urlFichero},
+      responseType: 'blob',
+      headers: {
+        'Content-Type': 'application/json',
+         Authorization: sessionStorage.getItem('token')
+      }
+  })
 }

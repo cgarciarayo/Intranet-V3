@@ -235,9 +235,19 @@
             :tooltipText= "item.url"
             textMaxLength= 25
           ></tooltip-tabla>
-          <template v-if="flagOfertas">
+           <!-- <template v-if="flagOfertas">
             {{ item.url ? item.url.split("/")[7] : null }}
-          </template>
+          </template>  -->
+           <!-- <template v-if="flagOfertas">
+            <a @click="downloadOffer(item.url)">
+              {{ item.url ? item.url.split("/")[7] : null }}
+            </a>
+          </template>  -->
+          <template v-if="flagOfertas">
+            <a @click="downloadOffer(item.url)">
+              {{ item.url ? item.url.split("/")[7] : null }}  <!-- Link pruebas directorio local con windows, en DEV/PRE es [7]-->
+            </a>
+          </template>-->
         </template>
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
@@ -733,7 +743,7 @@
         <template v-else-if="flagRentabilidadProyectoDatosEjecucion" v-slot:body="{ items, headers }">
           <tbody>
             <tr v-for="(item,idx) in items" :key="idx">
-              <td v-for="(header,key) in headers" :key="key" style="width: 100px;">
+              <td v-for="(header,key) in headers" :key="key">
                 <div v-if="header.value === 'name'"
                 style="width: 300px !important;">
                   <v-row>
@@ -756,7 +766,6 @@
                     type="number"
                     v-model="rentabilidadProyecto.gradoAvance[fechasRentabilidadProyecto[key-1]]"
                     class="v-text-field-table"
-                    style="width: 100px !important;"
                     suffix="%"
                     @change="actualizarDatosEjecucion"
                     :disabled="isDatePast(fechasRentabilidadProyecto[key-1])"
@@ -1452,6 +1461,11 @@ export default {
     confirmarEnvioEmail(item){
       this.callEmail(item)
     },
+    downloadOffer(nameFileFromUrl){
+      console.log('Se descarga la oferta a partir de la url')
+      console.log(nameFileFromUrl)
+      this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable
      * con las horas totales
@@ -1666,7 +1680,7 @@ export default {
     },
     confirmarVerSolape(item){
       this.callShowSolape(item)
-    },
+    },    
     actualizarDatosEjecucion(){
       let datos = this.rentabilidadProyecto
       this.$emit('actualizarDatosEjecucion', datos)
@@ -1727,7 +1741,7 @@ export default {
         }
         return function (date) {
           return (date < currentDate || (this.userLoggedInIdCia !== this.estadoProyectoDesplegable.idCiaRC
-              && !this.roles.includes("ROLE_ADMIN")) || !editable)
+              && !this.roles.includes("ROLE_ADMIN") && !this.roles.includes("ROLE_JEFE_PROYECTO")) || !editable)
         };
       },
   },

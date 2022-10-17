@@ -557,6 +557,8 @@ const messages = {
   tAllToolsatOnlyClick: 'All your work tools in a single click',
   tLargoPlazo: 'Long-Term IAs Administration',
   tLackOfIAWarning: 'Warn of lack of allocation',
+  tLackOfData2FillIn: 'Lack of data to fill in',
+  tLackOfData2CreateAProject:'The data entered is not enough to save the project. Review the data of the project and those responsible for it.',
   tLegendProfitabilityProject: 'Legend of the Profitability of a project',
   tListRequests: 'List of requests',
   lLinkJenkins: 'Go to Jenkins',

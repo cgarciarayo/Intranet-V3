@@ -24,6 +24,7 @@
                   :pageTitle="this.pageTitle"
                   :flagInitialDate="true"
                   :flagFinalDate="true"
+                  :flag-expand-date-range="true"
                   :flagSelectorEmployee="true"
                   :flagManagers="true"
                   :flagRT="true"

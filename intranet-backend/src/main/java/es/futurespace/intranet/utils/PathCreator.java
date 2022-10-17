@@ -194,7 +194,7 @@ public class PathCreator {
     private static final String[] subDirectory2 = new String[]
             {"20 Documento no Oficial",
 //                    "21 Propuesta T_cnica-Oferta",
-                    "21 Propuesta Técnica-Oferta",
+                    "21 Propuesta Tecnica-Oferta",
                     "22 Informe especificado en MDGP",
 //                    "23 Plan de Calidad-Planificaci_n detallada",
                     "23 Plan de Calidad-Planificación detallada",

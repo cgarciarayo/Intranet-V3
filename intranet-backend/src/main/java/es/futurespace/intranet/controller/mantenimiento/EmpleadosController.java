@@ -140,17 +140,18 @@ public class EmpleadosController {
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN") && !listRoles.contains("ROLE_ADMIN")
-                && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && userUidCia != idCia.intValue()){
+        }else if(listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
+                && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && !listRoles.contains("ROLE_RESP_COMERCIAL")
+                && userUidCia != idCia.intValue()){
                 log.error("Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}",
                           EmpleadosController.class.getSimpleName());
                   throw new IntranetException("Un usuario sin privilegios no puede acceder a la informacion de otro empleado "+ ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, idCia);
+        log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, userUidCia);
 
         try{
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(userUidCia);
             return new ResponseEntity<>(empleado, httpStatus);
 
         } catch (Exception e){

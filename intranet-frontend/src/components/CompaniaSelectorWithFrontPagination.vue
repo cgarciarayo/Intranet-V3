@@ -58,8 +58,8 @@
           <componente-tabla-selecable-pagination
               :selection="singleSelect"
               :item-key="itemKey"
-              :total-items="totalItems"
-              :total-pages="totalPages"
+              :total-items="optionsTable.totalItems"
+              :total-pages="optionsTable.totalPages"
               :elements="companies"
               :headers="headers"
               @updateData="getCompanies"
@@ -136,9 +136,12 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
-      totalPages: 0,
-      totalItems: 0,
-
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
       companies: [],
       userTextFilter: '',
       loading:false,
@@ -170,20 +173,23 @@ export default {
     },
     getCompanies (pageOptions) {
 
-      if(pageOptions == undefined)
-        pageOptions ={
-          page:1,
-          itemsPerPage:10,
-        }
-
+      if(pageOptions == undefined){
+        this.page = 1
+        this.itemsPerPage = 10
+      } else{
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page-1
       this.companies = []
       this.loading =true
-      companiaService.getCompaniasLimited(pageOptions)
+      companiaService.getCompaniasLimited(optionsAux)
           .then((response) => {
 
             this.companies = response.data.content
-            this.totalPages=response.data.totalPages
-            this.totalItems = response.data.totalElements
+            this.optionsTable.totalPages=response.data.totalPages
+            this.optionsTable.totalItems = response.data.totalElements
             this.loading=false
           })
           .catch((error) => {

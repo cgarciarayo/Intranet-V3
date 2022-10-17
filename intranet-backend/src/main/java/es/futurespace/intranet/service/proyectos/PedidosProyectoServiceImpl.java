@@ -533,10 +533,10 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                    projectDescriptionCut + "/" + "20 Confección de la Pedido" + "/" + "21 Propuesta Técnica-Pedido" + "/" + fileName;
+                    projectDescriptionCut + "/" + "20 Confeccion de la Pedido" + "/" + "21 Propuesta Tecnica-Pedido" + "/" + fileName;
         }
         return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confección de la Pedido" + "/" + "21 Propuesta Técnica-Pedido" + "/" + fileName;
+                projectDescription + "/" + "20 Confeccion de la Pedido" + "/" + "21 Propuesta Tecnica-Pedido" + "/" + fileName;
     }
 
 }
