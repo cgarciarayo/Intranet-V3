@@ -55,8 +55,8 @@ public class OfertasServiceImpl implements OfertasService {
     private Path ficheroEncontrado;
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
-    private static final String DIRLOCAL = "C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";
-    private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";
+    //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
+    private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -195,8 +195,9 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta.setNumeroOferta(oferta.getNumeroOferta());
                 oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                String urlFinal = parseUrl(oferta);
-                oferta.setURL(rootDirectory + urlFinal);
+                //String urlFinal = parseUrl(oferta);
+                String urlFinal = oferta.getURL();
+                oferta.setURL(urlFinal);
                 try {
                     ofertasRepository.save(oferta);
                     resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.OK);
@@ -247,9 +248,9 @@ public class OfertasServiceImpl implements OfertasService {
                 String urlOferta = parseUrl(oferta);
                 oferta.setURL(rootDirectory + urlOferta);
                 urlOferta = oferta.getURL();
-                urlOfertaNew = urlOferta.replace('/','\\');
+                urlOfertaNew = urlOferta;
                 try {
-                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getIdResponsableComercial(),
+                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
                             oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(),
                             urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
@@ -307,12 +308,11 @@ public class OfertasServiceImpl implements OfertasService {
                     proyecto.setCliente(cliente);
 
                     //String urlOferta = parseUrl(oferta);
-                    String urlOferta = parseUrl(oferta);
-                    oferta.setURL(rootDirectory + urlOferta);
+                    //oferta.setURL(rootDirectory + urlOferta);
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
 
-                    ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, urlOferta,
+                    ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, oferta.getURL(),
                             idEstadoOferta, idResponsableComercial);
                 } catch (Exception e) {
                     log.error("Error al editar la oferta : {}: \t{}", oferta.getIdOferta(), e.getMessage());
@@ -427,25 +427,27 @@ public class OfertasServiceImpl implements OfertasService {
      */
     @Override
     public String parseUrl(PrOfertas oferta) {
-//        String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
+        //String createUrl = oferta.getURL(); //.replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_")
         String projectID = oferta.getProyecto().getIdProyecto().toString();
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
-        String fileName = oferta.getURL();
+        // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
+        String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
-            int index = projectDescription.indexOf('/');
+            Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
-           /* return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescriptionCut + BARRA + "20 Confección de la Oferta" + BARRA + "21 Propuesta Técnica-Oferta" + BARRA + fileName;
+            return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                    projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
         return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                projectDescription + BARRA + "20 Confección de la Oferta" + BARRA + "21 Propuesta Técnica-Oferta" + BARRA + fileName;*/
-            return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
+                projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
+       /*String ret = "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                     projectDescriptionCut + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
+            return ret.replaceAll("/", "\");
         }
         return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;
+                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
     }
 
     /**
@@ -479,34 +481,33 @@ public class OfertasServiceImpl implements OfertasService {
     /**
      * Se descarga la oferta desde el directorio correspondiente.
      * @param urlFichero
+     * @param urlFichero
      * @return
      * @throws IOException
      */
     @Override
     public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
-        //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos");
-        Path uploadDirectory;
-        if(urlFichero.contains(rootDirectory)){
-            String urlAux = urlFichero;
-            String[] strings = urlAux.split("\\s");
-        }
-        if(urlFichero.contains("/")){
-            String urlFicheroCambiada = urlFichero.replaceAll("//", "\\");
-            uploadDirectory = Paths.get(urlOfertaNew+urlFicheroCambiada);
-        }else{
-            uploadDirectory = Paths.get(urlOfertaNew+urlFichero);
+        //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
+        String fileName = null;
+
+        if(urlFichero.contains("\\")){
+             fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+        }else if(urlFichero.contains("/")){
+             fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
         }
 
+        String urlFicheroSinNombre = urlFichero.replace(fileName, "");
+        Path uploadDirectory = Paths.get(urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
-        String finalUrlFichero = urlFichero;
+        String finalFileName = fileName;
         Files.list(uploadDirectory).forEach(file -> {
-            //if(file.getFileName().toString().equals(urlFichero)){
-            if(finalUrlFichero.contains(file.getFileName().toString())){
+            if(finalFileName.contains(file.getFileName().toString())){
                 ficheroEncontrado = file;
                 return;
             }
         });
+
         if(ficheroEncontrado != null){
             UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
             return prueba;

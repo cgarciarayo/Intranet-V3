@@ -1419,6 +1419,8 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
+            console.log('Lo que contiene this.offers en getProjectInfo')
+            console.log(response.data.ofertas)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = response.data.ofertas
@@ -1736,6 +1738,7 @@ export default {
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.url = this.urlOffer
+      console.log('Entra a createOffer')
       console.log(this.offerSelected.url)
       this.offerSelected.numeroOferta = 1
       this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
@@ -1776,6 +1779,8 @@ export default {
           })
     },
     editOffer(item) {
+      console.log('Entra a editOffer')
+      console.log(item)
       this.offerSelected = Object.assign({}, item)
       this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
       this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
@@ -1787,30 +1792,41 @@ export default {
       this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
       this.urlOffer =  this.offerSelected.url
       // Nombre del fichero adjunto a la oferta
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null
+      console.log('Contenido de this.urlOffer')
+      console.log(this.urlOffer)
+      let nameFileTest = this.urlOffer.substring(2)
+      console.log('Contenido de nameFileTest')
+      console.log(nameFileTest)
+      //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
+      //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
+      let nameFile = nameFileTest ? nameFileTest.split("/")[7] : null // En Linux(DEV/PRE)
+      console.log('Nombre del fichero adjunto a la oferta')
+      console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
+      this.offerSelected.url = null
     },
     // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
     getOfferFromLocal(url){
       // Se obtiene el nombre del fichero junton con la extension a partir de la url
       //let urlSinBarra =  url ? url.split("/")[1] : null
+      console.log('Entra a getOfferFromLocal')
       console.log(url)
-      //C:\Users\palvarez\Documents\Intranet\UploadDownloadFiles;
-      let a = '/PrOfertasCCISCO15824-prueba eq420ConfecciondelaOferta21PropuestaTecnica-OfertapruebaPDFFront.pdf'
-      let n = '/PrOfertasCCISCO15824pruebaeq420ConfecciondelaOferta21PropuestaTecnicaOfertapruebaPDFFront.pdf'  
-      console.log(n)   
+      //C:\Users\palvarez\Documents\Intranet\UploadDownloadFiles;  
       ofertasService.downloadOffer(url.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
                    let name = response.headers.downloadfilename
+                   console.log('Cuando se descarga la oferta')
+                   console.log(name)
                    // Se procesa la respuesta
                    const url = window.URL.createObjectURL(blob)
                    const link = document.createElement('a')
                    link.href = url
                    link.setAttribute('download', name)
+                   console.log(link)
                    document.body.appendChild(link)
                    link.click()
                    document.parentNode.removeChild(link)                 
@@ -1825,6 +1841,8 @@ export default {
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
       this.offerSelected.url = this.urlOffer
+      console.log('Lo que contiene saveOffer')
+      console.log(this.offerSelected.url)
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
@@ -1834,6 +1852,8 @@ export default {
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
                   // Se actualiza la oferta
+                  console.log('Lo que contiene this.offerSelected')
+                  console.log(this.offerSelected)
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
@@ -1948,6 +1968,8 @@ export default {
     getOfferFileName(event) {
       this.offerFile = event ? event[0] : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
+      console.log('Funcion getOfferFileName')
+      console.log(this.urlOffer)
     },
     getOrderFileName(event) {
       this.orderFile = event ? event[0] : null

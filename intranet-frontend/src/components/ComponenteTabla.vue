@@ -240,11 +240,16 @@
            <!-- <template v-if="flagOfertas">
             {{ item.url ? item.url.split("/")[7] : null }}
           </template>  -->
-           <template v-if="flagOfertas">
+           <!-- <template v-if="flagOfertas">
             <a @click="downloadOffer(item.url)">
               {{ item.url ? item.url.split("/")[7] : null }}
             </a>
-          </template> 
+          </template>  -->
+          <template v-if="flagOfertas">
+            <a @click="downloadOffer(item.url)">
+              {{ item.url ? item.url.split("/")[7] : null }}  <!-- Link pruebas directorio local con windows, en DEV/PRE es [7]-->
+            </a>
+          </template>-->
         </template>
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
@@ -1436,6 +1441,8 @@ export default {
       this.callEmail(item)
     },
     downloadOffer(nameFileFromUrl){
+      console.log('Se descarga la oferta a partir de la url')
+      console.log(nameFileFromUrl)
       this.$emit('downloadOfferEvent', nameFileFromUrl)
     },
     /**

@@ -273,8 +273,8 @@ public class OfertasController {
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+urlFichero);
-        headers.add("DownloadFileName", urlFichero);
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+resource.getFilename());
+        headers.add("DownloadFileName", resource.getFilename());
 
         return ResponseEntity.ok()
                 .headers(headers)
