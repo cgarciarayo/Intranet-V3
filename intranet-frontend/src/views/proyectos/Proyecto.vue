@@ -830,6 +830,7 @@
                 class="rounded-xl"
                 :tab-item-rentabilidad="true"
                 :estadoProyecto="proyectoDTO"
+                @addPresupuesto="addPresupuesto"
               />
             </v-tab-item><!-- :tab-item-rentabilidad="true" -->
             <!--          Pestaña de Documentación-->
@@ -1356,6 +1357,29 @@ export default {
     }
   },
   methods: {
+    addPresupuesto(plusBudget, newFinalDate){
+      if(newFinalDate != undefined && plusBudget != undefined){
+        this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
+            parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+        this.$refs.rentabilidad.saveEstadosOferta()
+        this.proyectoDTO.proyecto.fechaFin = newFinalDate
+
+        //Actualización del proyecto
+        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+            .then(() =>{
+              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+              this.$refs.rentabilidad.showEditPresupuesto = false
+              this.$refs.rentabilidad.plusBudget = ''
+              this.$refs.rentabilidad.newFinalDate = ''
+              this.dialogLoadSpinner = false;
+            }).catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
+
+      }
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
