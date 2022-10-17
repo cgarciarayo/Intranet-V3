@@ -1794,19 +1794,15 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      //let nameFileTest = this.urlOffer.substring(2)
-      console.log('Contenido de nameFileTest')
-      console.log(nameFileTest)
-      //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
-      //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null // En Linux(DEV/PRE)
+      let nameFile = nameFileTest ? nameFileTest.split("/")[7] : null       // En dev/pre
+      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null // En Linux(DEV/PRE)
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
-      this.offerSelected.url = null
+      //this.offerSelected.url = null
     },
     // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
     getOfferFromLocal(url){
@@ -1819,6 +1815,7 @@ export default {
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
                    let name = response.headers.downloadfilename
+                   //let name = nameAux.replace('-->', '')
                    console.log('Cuando se descarga la oferta')
                    console.log(name)
                    // Se procesa la respuesta
@@ -1853,7 +1850,7 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
                   // Se actualiza la oferta
                   console.log('Lo que contiene this.offerSelected')
-                  console.log(this.offerSelected)
+                  console.log(this.offerSelected.url)
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
