@@ -246,9 +246,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                 String urlOferta = parseUrl(oferta);
-                oferta.setURL(rootDirectory + urlOferta);
-                urlOferta = oferta.getURL();
-                urlOfertaNew = urlOferta;
+                oferta.setURL(urlOferta);
+                //oferta.setURL(rootDirectory + urlOferta);
+                urlOfertaNew = oferta.getURL();
                 try {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
                             oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
@@ -461,7 +461,7 @@ public class OfertasServiceImpl implements OfertasService {
         //El fichero se va a guardar en este directorio
         /*File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
                 multipartFile.getOriginalFilename());*/ // Pruebas en localhost
-        File path = new File(urlOfertaNew);   // Pruebas en DEV/PRE
+        File path = new File(rootDirectory + urlOfertaNew);   // Pruebas en DEV/PRE
         if(!path.exists()){
             log.info("\nSe crea un nuevo directorio" );
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
