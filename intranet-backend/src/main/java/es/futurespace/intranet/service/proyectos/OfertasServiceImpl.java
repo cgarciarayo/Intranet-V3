@@ -57,7 +57,6 @@ public class OfertasServiceImpl implements OfertasService {
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
     private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
-    //private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "C:/";
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -442,12 +441,12 @@ public class OfertasServiceImpl implements OfertasService {
         // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
         String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
-        if (projectDescription.contains("/")) {
+        /*if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
-        }
+        }*/
         // Se obtiene el nombre del documento
         if(!oferta.getURL().contains(OFERTAS)){
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
