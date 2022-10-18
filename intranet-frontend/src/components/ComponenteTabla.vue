@@ -246,11 +246,11 @@
             </a>
           </template>  -->
           <!-- Pruebas directorio local con Windows -->
-          <!-- <template v-if="flagOfertas">
+           <!-- <template v-if="flagOfertas">
             <a @click="downloadOffer(item.url)">
               {{ item.url ? item.url.split("\\")[7] : null }}  
             </a>
-          </template>  -->
+          </template>   -->
           <!-- Pruebas directorio DEV/PRE con Windows -->
           <template v-if="flagOfertas">
             <a @click="downloadOffer(item.url)">

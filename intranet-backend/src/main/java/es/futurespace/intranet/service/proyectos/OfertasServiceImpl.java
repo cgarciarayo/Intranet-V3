@@ -56,7 +56,8 @@ public class OfertasServiceImpl implements OfertasService {
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
-    private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
+    //private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
+    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -501,12 +502,12 @@ public class OfertasServiceImpl implements OfertasService {
         //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
         String fileName = null;
 
-        /*if(urlFichero.contains("\\")){
+        if(urlFichero.contains("\\")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
         }else if(urlFichero.contains("/")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
-        }*/
-        fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+        }
+       //fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
         Path uploadDirectory = Paths.get(rootDirectory+urlFicheroSinNombre);
