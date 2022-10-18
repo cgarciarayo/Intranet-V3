@@ -1420,6 +1420,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             console.log('Lo que contiene this.offers en getProjectInfo')
+            console.log(response)
             console.log(response.data.ofertas)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
@@ -1749,11 +1750,15 @@ export default {
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
-
+                  console.log('Metodo getEmployeesByIdCia ejecutado correctamente')
+                  console.log('Va a entrar a createOffers, valor de this.offerSelected')
+                  console.log(this.offerSelected)
                   // Se crea la oferta
                   ofertasService.createOffers(this.offerSelected).then((response) =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
+                    console.log('Valor de this.offerFile')
+                    console.log(this.offerFile)
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     }).catch((error) => {
@@ -1794,8 +1799,8 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null       // En la maquina local
-      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de dev/pre
+      //let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null       // En la maquina local
+      let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de dev/pre
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {

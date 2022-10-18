@@ -51,13 +51,13 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final String OFERTAS = "PrOfertas";
+    private static final String OFERTAS = "Ofertas";
     private Path ficheroEncontrado;
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
     //private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
-    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
+    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "C:/";
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -442,7 +442,7 @@ public class OfertasServiceImpl implements OfertasService {
         // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
         String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
-        if (projectDescription.contains(BARRA)) {
+        if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
@@ -454,9 +454,7 @@ public class OfertasServiceImpl implements OfertasService {
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
         return "";
-       /*String ret = "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                    projectDescriptionCut + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
-            return ret.replaceAll("/", "\");
+       /*
         }
         return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                 projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
