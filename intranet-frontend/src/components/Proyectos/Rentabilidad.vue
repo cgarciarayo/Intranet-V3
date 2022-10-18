@@ -77,6 +77,7 @@
         <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
         <v-row justify="center" v-show="showEjecuciones()">
             <componente-tabla
+                v-if="renderKey"
                 :class="{rentabilidad_table_light: isDark, rentabilidad_table_light: !isDark,
                          scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                          rentabilidad_header_light: isDark, rentabilidad_header_light: !isDark}"
@@ -135,7 +136,6 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import ComponenteTabla from "../ComponenteTabla.vue"
 import dialogAvisos from "@/components/Avisos/Dialog";
 
-const currentYear = new Date().getFullYear();
 
   export default {
     name: 'rentabilidad',
@@ -233,6 +233,7 @@ const currentYear = new Date().getFullYear();
         newFinalDate: '',
         calendarFechaFin: false,
         showAceptPresupuesto: false,
+        renderKey: true ,
       }
     },
     methods: {
@@ -289,13 +290,12 @@ const currentYear = new Date().getFullYear();
       getEjecucionesByIdProyecto() {
         consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto)
             .then((response) => {
-            this.rentabilidadProyecto = response.data
+              this.rentabilidadProyecto = response.data
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
-
       },
       getEstadosOfertaByIdProyecto() {
         consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
@@ -362,7 +362,7 @@ const currentYear = new Date().getFullYear();
            }
 
         this.headers.push({text:this.$t('lTotalProject'), value:'totalProyecto', sortable: false, align: 'Left', width: '15%', class: 'headerTableColor'})
-        console.log(this.headers)
+
       },
 
       addPresupuesto2Project(){
@@ -370,12 +370,20 @@ const currentYear = new Date().getFullYear();
       },
       acceptPresupuesto(){
         this.$emit('addPresupuesto', this.plusBudget, this.newFinalDate)
-        this.headers = []
         this.mesFin = new Date(this.newFinalDate)
-        this.retrieveEjecucionesRentabilidad()
       },
       //////////////////// Métodos save \\\\\\\\\\\\\\\\\\\\
+      resetData(){
+        this.rentabilidadProyecto = {}
+        this.headers = []
+        this.puestos = []
 
+        this.getEjecucionesByIdProyecto()
+        this.retrieveEjecucionesRentabilidad()
+        this.getPositions()
+
+
+      },
       saveEstadosOferta() {
         consultasRentabilidadService.saveEstadosOferta(this.estadosOfertaProyecto).then(() => {
           //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
@@ -386,7 +394,7 @@ const currentYear = new Date().getFullYear();
       },
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)

@@ -1106,6 +1106,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
 const originView = "Proyecto";
 export default {
@@ -1359,26 +1360,129 @@ export default {
   methods: {
     addPresupuesto(plusBudget, newFinalDate){
       if(newFinalDate != undefined && plusBudget != undefined){
-        this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
-            parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
-        this.$refs.rentabilidad.saveEstadosOferta()
-        this.proyectoDTO.proyecto.fechaFin = newFinalDate
 
-        //Actualización del proyecto
-        proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
-            .then(() =>{
-              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-              this.$refs.rentabilidad.showEditPresupuesto = false
-              this.$refs.rentabilidad.plusBudget = ''
-              this.$refs.rentabilidad.newFinalDate = ''
-              this.dialogLoadSpinner = false;
-            }).catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-        })
+        if(newFinalDate < this.proyectoDTO.proyecto.fechaFin){
+          this.gestionAvisos('warning', 'Atención:', 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?', true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+
+                  //Actualización del valor de la oferta
+                  this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
+                      parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+                  //Guardado de la oferta
+                  this.$refs.rentabilidad.saveEstadosOferta()
+
+                  //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
+                  let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
+
+                  consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
+
+                  //Actualización dela fecha fin
+                  this.proyectoDTO.proyecto.fechaFin = newFinalDate
+
+
+                  //Guardado de los datos de rentabilidad
+                  //this.$refs.rentabilidad.saveEjecuciones()
+
+
+                  //Actualización del proyecto
+                  proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+                      .then(() =>{
+                        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                        this.$refs.rentabilidad.showEditPresupuesto = false
+                        this.$refs.rentabilidad.plusBudget = ''
+                        this.$refs.rentabilidad.newFinalDate = ''
+                        this.$refs.rentabilidad.resetData()
+                        this.dialogLoadSpinner = false;
+                      }).catch((error) => {
+                    this.dialogLoadSpinner = false
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
+
+                }
+              })
+        }else{
+
+          //En caso de que se posponga la fecha de finalización del proyecto..
+
+          //Actualización del valor de la oferta
+          this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
+              parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+          //Guardado de la oferta
+          this.$refs.rentabilidad.saveEstadosOferta()
+          //Actualización dela fecha fin
+          this.proyectoDTO.proyecto.fechaFin = newFinalDate
+
+          //Borrado de datos de rentabilidad mes anterior
+
+
+
+          //Actualización del proyecto
+          proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+              .then(() =>{
+                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                this.$refs.rentabilidad.showEditPresupuesto = false
+                this.$refs.rentabilidad.plusBudget = ''
+                this.$refs.rentabilidad.newFinalDate = ''
+                this.$refs.rentabilidad.resetData()
+                this.dialogLoadSpinner = false;
+              }).catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+
+        }
+
 
       }
+    },
+    getMonthsDeleted(newFinalDate, finalDate){
+      //newFinalDate es a la fecha a la que se ha acortado el proyecto
+      //finalDate es la fecha final inicialmente del proyecto
+
+      let newFinalDateFormat = new Date(newFinalDate)
+      let finalDateFormat = new Date(finalDate)
+
+      let newFinalDateMonth = newFinalDateFormat.getMonth() + 1
+      let finalDateMonth = finalDateFormat.getMonth() + 1
+      let diffMonths = 0
+      //En el caso de que el mes actualizado Ej:  12 > 9
+      if(finalDateMonth > newFinalDateMonth){
+        diffMonths = finalDateMonth - newFinalDateMonth
+      }else{ //En el caso de que el mes actualizado con cambio de año:  1 > 9
+        diffMonths = 12 - newFinalDateMonth + finalDateMonth
+      }
+      // diffMonths será la diferencia de meses
+
+      //A continuación se busca obtener tantas fechas como meses se haya recortado el proyecto
+      //se buscará el dia uno de cada fecha porque en bbdd se guardan los datos como dia 1
+      //Ire sumando tantos meses a la nueva fecha final como meses se haya retrasado el proyecto
+      //de cara a obtener todos los meses recortados
+
+      //Array donde guardaré los meses
+      const dateList = []
+
+      let counter = 1
+      do{
+        //Inicialización
+        let mes = newFinalDateFormat.getMonth()+counter
+        let year = newFinalDateFormat.getFullYear()
+        //En el caso de que se sumen meses y pasen de diciembre se resetea la variable del mes y se suma un año
+        if(mes == 12){
+          mes = 0
+          year++
+        }
+        //Creación de la fecha
+        let date = new Date(year, mes, 1)
+        counter ++
+        dateList.push(new Date(date))
+        diffMonths --
+      }while (diffMonths != 0)
+
+      return dateList
     },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
