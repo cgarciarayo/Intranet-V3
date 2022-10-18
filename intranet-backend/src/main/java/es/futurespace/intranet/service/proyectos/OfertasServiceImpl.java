@@ -56,8 +56,8 @@ public class OfertasServiceImpl implements OfertasService {
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
-    //private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
-    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "C:/";
+    private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev/pre
+    //private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "C:/";
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
