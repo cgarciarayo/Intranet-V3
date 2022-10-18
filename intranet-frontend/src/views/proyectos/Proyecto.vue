@@ -1865,8 +1865,8 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      //let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null       // En la maquina local
-      let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de dev/pre
+      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null       // En la maquina dev/pre
+      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
