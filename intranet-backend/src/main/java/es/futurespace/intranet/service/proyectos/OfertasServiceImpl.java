@@ -246,14 +246,16 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                 String urlOferta = parseUrl(oferta);
-                oferta.setURL(urlOferta);
+                if(!urlOferta.equals("")){
+                    oferta.setURL(urlOferta);
+                }
                 //oferta.setURL(rootDirectory + urlOferta);
                 urlOfertaNew = oferta.getURL();
                 try {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
                             oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(),
-                            urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                            oferta.getURL(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -309,7 +311,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                     String urlOferta = parseUrl(oferta);
-                    oferta.setURL(urlOferta);
+                    if(!urlOferta.equals("")){
+                        oferta.setURL(urlOferta);
+                    }
                     urlOfertaNew = oferta.getURL();
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
@@ -444,8 +448,7 @@ public class OfertasServiceImpl implements OfertasService {
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
         // Se obtiene el nombre del documento
-
-        if(oferta.getURL().contains(".")){
+        if(!oferta.getURL().contains(OFERTAS)){
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
