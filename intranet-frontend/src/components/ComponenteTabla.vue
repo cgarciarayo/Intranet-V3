@@ -240,7 +240,7 @@
           </template>  -->
            <template v-if="flagOfertas">
             <a @click="downloadOffer(item.url)">
-              {{ item.url ? item.url.split("/")[7] : null }}
+              {{ item.url ? item.url.split("/")[6] : null }}
             </a>
           </template> 
           <!-- Pruebas directorio local con Windows -->
@@ -592,7 +592,7 @@
         <!-- PROYECTO (DOCUMENTACIÓN) -->
         <template v-slot:[`item.uri`]="{ item }">
           <template>
-            {{ item.uri ? item.uri.split("/")[7] : null }}
+            {{ item.uri ? item.uri.split("/")[6] : null }}
           </template>
         </template>
         <template v-slot:[`item.autor`]="{ item }">
