@@ -451,7 +451,7 @@ public class OfertasServiceImpl implements OfertasService {
         }*/
         // Se obtiene el nombre del documento
         if(!oferta.getURL().contains(OFERTAS)){
-            return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+            return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
         return "";
