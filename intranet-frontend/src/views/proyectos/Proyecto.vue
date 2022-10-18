@@ -1812,6 +1812,7 @@ export default {
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
+            console.log('Llega a getEmployeesByIdCiaCorrectamente')
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data

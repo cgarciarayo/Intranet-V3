@@ -246,9 +246,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                 String urlOferta = parseUrl(oferta);
-                if(!urlOferta.equals("")){
+               // if(!urlOferta.equals("")){
                     oferta.setURL(urlOferta);
-                }
+               // }
                 //oferta.setURL(rootDirectory + urlOferta);
                 urlOfertaNew = oferta.getURL();
                 try {
@@ -311,9 +311,9 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                     String urlOferta = parseUrl(oferta);
-                    if(!urlOferta.equals("")){
+                   // if(!urlOferta.equals("")){
                         oferta.setURL(urlOferta);
-                    }
+                   // }
                     urlOfertaNew = oferta.getURL();
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
@@ -441,22 +441,19 @@ public class OfertasServiceImpl implements OfertasService {
         // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
         String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
-        /*if (projectDescription.contains("/")) {
+        if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
-        }*/
+        }
         // Se obtiene el nombre del documento
-        if(!oferta.getURL().contains(OFERTAS)){
+        /*if(!oferta.getURL().contains(OFERTAS)){
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
-        }
-        return "";
-       /*
-        }
+        }*/
         return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
+                projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;
     }
 
     /**
@@ -499,12 +496,12 @@ public class OfertasServiceImpl implements OfertasService {
         //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
         String fileName = null;
 
-        if(urlFichero.contains("\\")){
+       /* if(urlFichero.contains("\\")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
         }else if(urlFichero.contains("/")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
-        }
-       //fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+        }*/
+       fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
         Path uploadDirectory = Paths.get(rootDirectory+urlFicheroSinNombre);
