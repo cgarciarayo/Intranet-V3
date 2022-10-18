@@ -243,12 +243,19 @@
               {{ item.url ? item.url.split("/")[7] : null }}
             </a>
           </template>  -->
+          <!-- Pruebas directorio local con Windows -->
+          <!-- <template v-if="flagOfertas">
+            <a @click="downloadOffer(item.url)">
+              {{ item.url ? item.url.split("\\")[7] : null }}  
+            </a>
+          </template>  -->
+          <!-- Pruebas directorio DEV/PRE con Windows -->
           <template v-if="flagOfertas">
             <a @click="downloadOffer(item.url)">
-              {{ item.url ? item.url.split("/")[7] : null }}  <!-- Link pruebas directorio local con windows, en DEV/PRE es [7]-->
+              {{ item.url ? item.url.split("/")[7] : null }}  
             </a>
-          </template>-->
-        </template>
+          </template>
+        </template> 
         <!-- FICHAJE -->
         <template v-slot:[`item.value`]="{ item }">
           <tooltip-tabla

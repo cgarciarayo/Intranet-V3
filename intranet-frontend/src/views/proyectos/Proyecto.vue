@@ -1112,7 +1112,7 @@ import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
-import componenteTabla from "@/components/ComponenteTabla"
+//import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
 
@@ -1126,7 +1126,7 @@ export default {
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
-    componenteTabla,
+    //componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
     ComponenteTabla,
@@ -1818,10 +1818,10 @@ export default {
 
                   // Se crea la oferta
                   ofertasService.createOffers(this.offerSelected).then((response) =>{
-                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
-                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1860,27 +1860,18 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      //let nameFileTest = this.urlOffer.substring(2)
-      console.log('Contenido de nameFileTest')
-      console.log(nameFileTest)
-      //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
-      //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
-      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null // En Linux(DEV/PRE)
+      let nameFile = this.urlOffer ? this.urlOffer.split("/")[7] : null       // En la maquina local
+      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de dev/pre
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
-      this.offerSelected.url = null
     },
-    // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
     getOfferFromLocal(url){
-      // Se obtiene el nombre del fichero junton con la extension a partir de la url
-      //let urlSinBarra =  url ? url.split("/")[1] : null
       console.log('Entra a getOfferFromLocal')
       console.log(url)
-      //C:\Users\palvarez\Documents\Intranet\UploadDownloadFiles;  
       ofertasService.downloadOffer(url.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
@@ -1919,7 +1910,7 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
                   // Se actualiza la oferta
                   console.log('Lo que contiene this.offerSelected')
-                  console.log(this.offerSelected)
+                  console.log(this.offerSelected.url)
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
