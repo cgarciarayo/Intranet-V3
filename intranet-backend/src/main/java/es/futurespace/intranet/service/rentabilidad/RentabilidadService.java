@@ -23,6 +23,8 @@ public interface RentabilidadService {
 
     void getProyectosHijosToUpdateProyectoPadre();
 
+    void deleteEjecution(List<Date> meses, Integer idProyecto);
+
 
 
 
