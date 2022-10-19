@@ -800,7 +800,7 @@ export default {
 
                         imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
                             .then((resultIA) => {
-                              console.log(resultIA)
+
                               if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
 
                                 this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
@@ -840,9 +840,9 @@ export default {
                                   proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
 
                                   this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
-                                  console.log(this.rows)
+
                                   this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
-                                  console.log(this.rowsBeginning)
+
                                   if (this.rows.length >= 2) {
                                     this.deleteEnabled = true
                                   }
@@ -859,7 +859,7 @@ export default {
                               this.saveButton = true
                             })
                       }else if(this.estadoIA === "Rechazada"){
-                        console.log('rechazada')
+
                         imputacionesActividadService.getIARechazada(this.fechas[0], this.fechas[6], this.selectedIA.idCiaEmpleado)
                             .then((resultRechazada) => {
                               if (resultRechazada.data.length === 0) {
@@ -940,7 +940,7 @@ export default {
                                   proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
                                   proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
                                   proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
-                                  console.log(proyecto)
+
                                   this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
                                   this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
 
