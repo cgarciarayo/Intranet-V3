@@ -394,9 +394,11 @@ import dialogAvisos from "@/components/Avisos/Dialog";
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
           //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          return true
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          return false
         })
       },
       save() {

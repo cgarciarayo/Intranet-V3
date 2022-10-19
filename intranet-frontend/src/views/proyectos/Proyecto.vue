@@ -826,6 +826,7 @@
             <!--          Pestaña de Rentabilidad-->
             <v-tab-item>
               <rentabilidad
+                  :key="rentabilidadKey"
                 ref="rentabilidad"
                 class="rounded-xl"
                 :tab-item-rentabilidad="true"
@@ -1126,6 +1127,8 @@ export default {
   },
   data() {
     return {
+      rentabilidadKey: 0,
+
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -1359,85 +1362,63 @@ export default {
   },
   methods: {
     addPresupuesto(plusBudget, newFinalDate){
-      if(newFinalDate != undefined && plusBudget != undefined){
 
+      if(newFinalDate != undefined && plusBudget != undefined){
         if(newFinalDate < this.proyectoDTO.proyecto.fechaFin){
           this.gestionAvisos('warning', 'Atención:', 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?', true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
-
-                  //Actualización del valor de la oferta
-                  this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
-                      parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
-                  //Guardado de la oferta
-                  this.$refs.rentabilidad.saveEstadosOferta()
-
+                  this.message = "Actualizando rentabilidad"
+                  this.dialogLoadSpinner = true
                   //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
                   let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
-                  console.log(monthsDeleted)
                   consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
 
-                  //Actualización dela fecha fin
-                  this.proyectoDTO.proyecto.fechaFin = newFinalDate
-
-
-                  //Guardado de los datos de rentabilidad
-                  //this.$refs.rentabilidad.saveEjecuciones()
-
-
-                  //Actualización del proyecto
-                  proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
-                      .then(() =>{
-                        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                        this.$refs.rentabilidad.showEditPresupuesto = false
-                        this.$refs.rentabilidad.plusBudget = ''
-                        this.$refs.rentabilidad.newFinalDate = ''
-                        this.$refs.rentabilidad.resetData()
-                        this.dialogLoadSpinner = false;
-                      }).catch((error) => {
-                    this.dialogLoadSpinner = false
-                    this.gestionAvisos('error',this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                  })
-
+                }else{
+                  return
                 }
+                this.message = "Actualizando rentabilidad"
+                this.packedData(plusBudget, newFinalDate)
+                this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
               })
         }else{
-
-          //En caso de que se posponga la fecha de finalización del proyecto..
-
-          //Actualización del valor de la oferta
-          this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
-              parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
-          //Guardado de la oferta
-          this.$refs.rentabilidad.saveEstadosOferta()
-          //Actualización dela fecha fin
-          this.proyectoDTO.proyecto.fechaFin = newFinalDate
-
-          //Borrado de datos de rentabilidad mes anterior
-
-
-
-          //Actualización del proyecto
-          proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
-              .then(() =>{
-                this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                this.$refs.rentabilidad.showEditPresupuesto = false
-                this.$refs.rentabilidad.plusBudget = ''
-                this.$refs.rentabilidad.newFinalDate = ''
-                this.$refs.rentabilidad.resetData()
-                this.dialogLoadSpinner = false;
-              }).catch((error) => {
-            this.dialogLoadSpinner = false
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
-
+          this.dialogLoadSpinner = true
+          this.packedData(plusBudget, newFinalDate)
+          this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
         }
-
-
       }
+    },
+    packedData(plusBudget, newFinalDate){
+      //Actualización del valor de la oferta
+      this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
+          parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+      //Guardado de la oferta
+      this.$refs.rentabilidad.saveEstadosOferta()
+
+      //Actualización de la fecha fin
+      this.proyectoDTO.proyecto.fechaFin = newFinalDate
+
+      //Guardado de los datos de rentabilidad
+      //this.$refs.rentabilidad.saveEjecuciones()
+
+
+
+      //Actualización del proyecto
+      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+          .then(() =>{
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+            this.$refs.rentabilidad.showEditPresupuesto = false
+            this.$refs.rentabilidad.plusBudget = ''
+            this.$refs.rentabilidad.newFinalDate = ''
+            this.$refs.rentabilidad.resetData()
+            this.dialogLoadSpinner = false;
+          }).catch((error) => {
+        this.dialogLoadSpinner = false
+        this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+      })
+
     },
     getMonthsDeleted(newFinalDate, finalDate){
       //newFinalDate es a la fecha a la que se ha acortado el proyecto
@@ -1493,6 +1474,18 @@ export default {
       this.flagTextArea = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
+    },
+    proveProgressDegree(progressDegree){
+      //Conersión de todos los datos de entrada a numeros
+      const progressDegreeNumbers = Object.values(progressDegree).map(element => {
+        return Number(element)
+      })
+      const progress = progressDegreeNumbers.reduce((a, b) => a + b, 0)
+      if(progress == 100){
+        return true
+      }else{
+        return false
+      }
     },
     deshabilitarPaginacion(pageCount){
       if(pageCount==1){
@@ -2117,16 +2110,37 @@ export default {
       if(this.$route.params.id !== undefined){
 
         /** Guardando datos de rentabilidad.. **/
-        /** PROPUESTA = 3 */
-        if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3){
-          this.$refs.rentabilidad.saveEstadosOferta()
-        }
-        /** ACUERDO = 4, PEDIDO = 6 */
-        if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6){
-          this.$refs.rentabilidad.saveEjecuciones()
+
+        /**
+         * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
+         * Esto se ha añadido porque cuando se estaba usando el método save si haber entrado a la pestaña de rentabilidad aparecían errores de consola
+         */
+        if((typeof this.$refs.rentabilidad) != 'undefined'){
+
+          /** PROPUESTA = 3 */
+          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3){
+            this.$refs.rentabilidad.saveEstadosOferta()
+          }
+          /** ACUERDO = 4, PEDIDO = 6 */
+          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6) &&
+              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                  this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                  this.roles.includes("ROLE_DIRECTOR") ||
+                  this.roles.includes("ROLE_ADMIN")))
+          {
+            //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+            if(!this.proveProgressDegree(this.$refs.rentabilidad.rentabilidadProyecto.gradoAvance)){
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
+              return //Corto el método
+            }else{
+              this.$refs.rentabilidad.saveEjecuciones()
+            }
+          }
         }
 
         this.message = this.$t("lSavingProject");
+
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
