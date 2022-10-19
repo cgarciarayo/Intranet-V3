@@ -1374,7 +1374,6 @@ export default {
                   //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
                   let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
                   consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
-
                 }else{
                   return
                 }
