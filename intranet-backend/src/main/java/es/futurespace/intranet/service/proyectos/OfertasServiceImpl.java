@@ -51,12 +51,14 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final String OFERTAS = "PrOfertas";
+    private static final String OFERTAS = "Ofertas";
+
     private Path ficheroEncontrado;
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String rootDirectory ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
-    private static final String rootDirectory ="C:";                                                                  // Para pruebas en dev
+    private static final String rootDirectory =(BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
+    //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
     private static String urlOfertaNew;
 
     private final ClienteRepository clienteRepository;
@@ -246,14 +248,16 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                 String urlOferta = parseUrl(oferta);
-                oferta.setURL(rootDirectory + urlOferta);
-                urlOferta = oferta.getURL();
-                urlOfertaNew = urlOferta;
+                if(!urlOferta.equals("")){
+                    oferta.setURL(urlOferta);
+                }
+                //oferta.setURL(rootDirectory + urlOferta);
+                urlOfertaNew = oferta.getURL();
                 try {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
                             oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(),
-                            urlOferta, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                            oferta.getURL(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -307,13 +311,18 @@ public class OfertasServiceImpl implements OfertasService {
                     ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
                     proyecto.setCliente(cliente);
 
-                    //String urlOferta = parseUrl(oferta);
-                    //oferta.setURL(rootDirectory + urlOferta);
+
+                    String urlOferta = parseUrl(oferta);
+                    if(!urlOferta.equals("")){
+                        oferta.setURL(urlOferta);
+                    }
+                    urlOfertaNew = oferta.getURL();
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
 
                     ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, oferta.getURL(),
                             idEstadoOferta, idResponsableComercial);
+                    urlOfertaNew = oferta.getURL();
                 } catch (Exception e) {
                     log.error("Error al editar la oferta : {}: \t{}", oferta.getIdOferta(), e.getMessage());
                     e.printStackTrace();
@@ -434,19 +443,19 @@ public class OfertasServiceImpl implements OfertasService {
         // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
         String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         char firstCharRoot = nombreCliente.charAt(0);
-        if (projectDescription.contains("/")) {
+        /*if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
+        }*/
+        // Se obtiene el nombre del documento
+        if(!oferta.getURL().contains(OFERTAS)){
+            return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                    projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
-        return BARRA + OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
-       /*String ret = "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                    projectDescriptionCut + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Técnica-Oferta" + "/" + fileName;
-            return ret.replaceAll("/", "\");
-        }
-        return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
+        return "";
+        /*return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
                 projectDescription + "/" + "20 Confeccion de la Oferta" + "/" + "21 Propuesta Tecnica-Oferta" + "/" + fileName;*/
     }
 
@@ -461,7 +470,7 @@ public class OfertasServiceImpl implements OfertasService {
         //El fichero se va a guardar en este directorio
         /*File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
                 multipartFile.getOriginalFilename());*/ // Pruebas en localhost
-        File path = new File(urlOfertaNew);   // Pruebas en DEV/PRE
+        File path = new File(rootDirectory + urlOfertaNew);   // Pruebas en DEV/PRE
         if(!path.exists()){
             log.info("\nSe crea un nuevo directorio" );
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
@@ -495,9 +504,10 @@ public class OfertasServiceImpl implements OfertasService {
         }else if(urlFichero.contains("/")){
              fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
         }
+       //fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(rootDirectory+urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;

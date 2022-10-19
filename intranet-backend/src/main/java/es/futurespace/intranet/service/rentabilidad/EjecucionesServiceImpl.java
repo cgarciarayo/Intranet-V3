@@ -208,6 +208,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(ejecucionesProyectoDTO.getIdProyecto());
 
+        //Se comprueba si el estado del proyecto es distinto de acuerdo o pedido y además el usuario no tiene rol de admin
         if (!proyecto.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto())
                 &&!proyecto.getIdEstadoProyecto().equals(PEDIDO.getIdEstadoProyecto())
                 && !userPermissions.equals(ROLE_ADMIN.getIdRol())){

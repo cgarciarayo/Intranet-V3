@@ -189,6 +189,23 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query(value = "SELECT DISTINCT r.idProyecto FROM RtEjecuciones r WHERE r.idTipoCalculoRentabilidad = 1")
     List<Integer> getProyectosUpdateRent();
 
+    /**
+     * Método para borrar los datos de ejecucion
+     */
+    @Modifying
+    @Transactional
+    @Query(value = "DELETE FROM RtEjecuciones rt WHERE rt.idProyecto = :idProyecto and rt.mes IN (:mes)")
+    void deleteEjecucionesByIdProyectoAndMonth(@Param("idProyecto") Integer idPRoyecto,
+                                       @Param("mes") List<Date> mes);
+
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE RtEjecuciones rt SET rt.valor = :valorRent  WHERE rt.idProyecto = :idProyecto")
+    void updateValuesRtEjecuiones(@Param("idProyecto") int idPRoyecto,
+                                  @Param("valorRent") double valorRent);
+
+
 
 
 

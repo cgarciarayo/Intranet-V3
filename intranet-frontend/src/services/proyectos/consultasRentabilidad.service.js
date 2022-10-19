@@ -18,7 +18,26 @@ export const consultasRentabilidadService = {
   exportRentabilidadRCExcel,
   exportCalidadExcel,
   exportDistribucionMensualIngresos,
+  deleteRentabilidadEjecucionMonth
 }
+
+
+function deleteRentabilidadEjecucionMonth(meses, idProyecto){
+  return AXIOS({
+    method: 'delete',
+    url:'/api/rentabilidad/deleteEjecucion',
+    params: {
+      meses: meses.toString(),
+      idProyecto: idProyecto,
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+
 
 function getCalidadProyectos(fechaInicio, fechaFin, idsProjects, idsRT ){
   return AXIOS({

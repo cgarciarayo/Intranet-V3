@@ -826,10 +826,12 @@
             <!--          Pestaña de Rentabilidad-->
             <v-tab-item>
               <rentabilidad
+                  :key="rentabilidadKey"
                 ref="rentabilidad"
                 class="rounded-xl"
                 :tab-item-rentabilidad="true"
                 :estadoProyecto="proyectoDTO"
+                @addPresupuesto="addPresupuesto"
               />
             </v-tab-item><!-- :tab-item-rentabilidad="true" -->
             <!--          Pestaña de Documentación-->
@@ -1112,9 +1114,10 @@ import proyectoSelector from "@/components/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
-import componenteTabla from "@/components/ComponenteTabla"
+//import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
 const originView = "Proyecto";
 export default {
@@ -1126,7 +1129,7 @@ export default {
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
-    componenteTabla,
+    //componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
     ComponenteTabla,
@@ -1134,6 +1137,8 @@ export default {
   },
   data() {
     return {
+      rentabilidadKey: 0,
+
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -1369,6 +1374,109 @@ export default {
     }
   },
   methods: {
+    addPresupuesto(plusBudget, newFinalDate){
+
+      if(newFinalDate != undefined && plusBudget != undefined){
+        if(newFinalDate < this.proyectoDTO.proyecto.fechaFin){
+          this.gestionAvisos('warning', 'Atención:', 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?', true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.message = "Actualizando rentabilidad"
+                  this.dialogLoadSpinner = true
+                  //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
+                  let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
+                  consultasRentabilidadService.deleteRentabilidadEjecucionMonth(monthsDeleted, this.proyectoDTO.proyecto.idProyecto)
+                }else{
+                  return
+                }
+                this.message = "Actualizando rentabilidad"
+                this.packedData(plusBudget, newFinalDate)
+                this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
+              })
+        }else{
+          this.dialogLoadSpinner = true
+          this.packedData(plusBudget, newFinalDate)
+          this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
+        }
+      }
+    },
+    packedData(plusBudget, newFinalDate){
+      //Actualización del valor de la oferta
+      this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta =
+          parseFloat(this.$refs.rentabilidad.estadosOfertaProyecto.valorOferta) + parseFloat(plusBudget)
+      //Guardado de la oferta
+      this.$refs.rentabilidad.saveEstadosOferta()
+
+      //Actualización de la fecha fin
+      this.proyectoDTO.proyecto.fechaFin = newFinalDate
+
+      //Guardado de los datos de rentabilidad
+      //this.$refs.rentabilidad.saveEjecuciones()
+
+
+
+      //Actualización del proyecto
+      proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
+          .then(() =>{
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+            this.$refs.rentabilidad.showEditPresupuesto = false
+            this.$refs.rentabilidad.plusBudget = ''
+            this.$refs.rentabilidad.newFinalDate = ''
+            this.$refs.rentabilidad.resetData()
+            this.dialogLoadSpinner = false;
+          }).catch((error) => {
+        this.dialogLoadSpinner = false
+        this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+      })
+
+    },
+    getMonthsDeleted(newFinalDate, finalDate){
+      //newFinalDate es a la fecha a la que se ha acortado el proyecto
+      //finalDate es la fecha final inicialmente del proyecto
+
+      let newFinalDateFormat = new Date(newFinalDate)
+      let finalDateFormat = new Date(finalDate)
+
+      let newFinalDateMonth = newFinalDateFormat.getMonth() + 1
+      let finalDateMonth = finalDateFormat.getMonth() + 1
+      let diffMonths = 0
+      //En el caso de que el mes actualizado Ej:  12 > 9
+      if(finalDateMonth > newFinalDateMonth){
+        diffMonths = finalDateMonth - newFinalDateMonth
+      }else{ //En el caso de que el mes actualizado con cambio de año:  1 > 9
+        diffMonths = 12 - newFinalDateMonth + finalDateMonth
+      }
+      // diffMonths será la diferencia de meses
+
+      //A continuación se busca obtener tantas fechas como meses se haya recortado el proyecto
+      //se buscará el dia uno de cada fecha porque en bbdd se guardan los datos como dia 1
+      //Ire sumando tantos meses a la nueva fecha final como meses se haya retrasado el proyecto
+      //de cara a obtener todos los meses recortados
+
+      //Array donde guardaré los meses
+      const dateList = []
+
+      let counter = 1
+      do{
+        //Inicialización
+        let mes = newFinalDateFormat.getMonth()+counter
+        let year = newFinalDateFormat.getFullYear()
+        //En el caso de que se sumen meses y pasen de diciembre se resetea la variable del mes y se suma un año
+        if(mes == 12){
+          mes = 0
+          year++
+        }
+        //Creación de la fecha
+        let date = new Date(year, mes, 1)
+        counter ++
+        dateList.push(date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + '01')
+        diffMonths --
+      }while (diffMonths != 0)
+
+      return dateList
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -1378,6 +1486,18 @@ export default {
       this.flagTextArea = false
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
+    },
+    proveProgressDegree(progressDegree){
+      //Conersión de todos los datos de entrada a numeros
+      const progressDegreeNumbers = Object.values(progressDegree).map(element => {
+        return Number(element)
+      })
+      const progress = progressDegreeNumbers.reduce((a, b) => a + b, 0)
+      if(progress == 100){
+        return true
+      }else{
+        return false
+      }
     },
     deshabilitarPaginacion(pageCount){
       if(pageCount==1){
@@ -1486,6 +1606,7 @@ export default {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
             console.log('Lo que contiene this.offers en getProjectInfo')
+            console.log(response)
             console.log(response.data.ofertas)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
@@ -1811,17 +1932,22 @@ export default {
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
+            console.log('Llega a getEmployeesByIdCiaCorrectamente')
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
-
+                  console.log('Metodo getEmployeesByIdCia ejecutado correctamente')
+                  console.log('Va a entrar a createOffers, valor de this.offerSelected')
+                  console.log(this.offerSelected)
                   // Se crea la oferta
                   ofertasService.createOffers(this.offerSelected).then((response) =>{
-                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                    this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
+                    console.log('Valor de this.offerFile')
+                    console.log(this.offerFile)
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
-                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                      this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1860,27 +1986,18 @@ export default {
       // Nombre del fichero adjunto a la oferta
       console.log('Contenido de this.urlOffer')
       console.log(this.urlOffer)
-      let nameFileTest = this.urlOffer.substring(2)
-      console.log('Contenido de nameFileTest')
-      console.log(nameFileTest)
-      //let nameFile = nameFileTest ? nameFileTest.split("\\")[12] : null // En Windows
-      //let nameFile = nameFileTest ? nameFileTest.split("/")[12] : null // En Linux
-      let nameFile = nameFileTest ? nameFileTest.split("/")[7] : null // En Linux(DEV/PRE)
+      let nameFile = this.urlOffer ? this.urlOffer.split("/")[6] : null       // En la maquina dev/pre
+      //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
       this.currentFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
-      this.offerSelected.url = null
     },
-    // Funcion que obtiene el fichero guardado en la oferta del apartado Documentacion
     getOfferFromLocal(url){
-      // Se obtiene el nombre del fichero junton con la extension a partir de la url
-      //let urlSinBarra =  url ? url.split("/")[1] : null
       console.log('Entra a getOfferFromLocal')
       console.log(url)
-      //C:\Users\palvarez\Documents\Intranet\UploadDownloadFiles;  
       ofertasService.downloadOffer(url.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
@@ -1919,7 +2036,7 @@ export default {
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
                   // Se actualiza la oferta
                   console.log('Lo que contiene this.offerSelected')
-                  console.log(this.offerSelected)
+                  console.log(this.offerSelected.url)
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
@@ -2070,9 +2187,43 @@ export default {
       this.proyectoDTO.pedidos=this.orders
     },
     save() {
-      this.message = this.$t("lSavingProject");
+      this.message = this.$t("lSavingProfitability");
       this.dialogLoadSpinner = true;
       if(this.$route.params.id !== undefined){
+
+        /** Guardando datos de rentabilidad.. **/
+
+        /**
+         * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
+         * Esto se ha añadido porque cuando se estaba usando el método save si haber entrado a la pestaña de rentabilidad aparecían errores de consola
+         */
+        if((typeof this.$refs.rentabilidad) != 'undefined'){
+
+          /** PROPUESTA = 3 */
+          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3){
+            this.$refs.rentabilidad.saveEstadosOferta()
+          }
+          /** ACUERDO = 4, PEDIDO = 6 */
+          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6) &&
+              (this.roles.includes("ROLE_RESP_COMERCIAL") ||
+                  this.roles.includes("ROLE_JEFE_PROYECTO") ||
+                  this.roles.includes("ROLE_DIRECTOR") ||
+                  this.roles.includes("ROLE_ADMIN")))
+          {
+            //En el caso de que no se cumpla que la suma del grado de avance sea 100...
+            if(!this.proveProgressDegree(this.$refs.rentabilidad.rentabilidadProyecto.gradoAvance)){
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
+              return //Corto el método
+            }else{
+              this.$refs.rentabilidad.saveEjecuciones()
+            }
+          }
+        }
+
+        this.message = this.$t("lSavingProject");
+
+        /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
               this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
