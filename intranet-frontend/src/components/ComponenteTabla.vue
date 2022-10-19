@@ -610,8 +610,26 @@
         </template>
         <!-- PROYECTO (DOCUMENTACIÓN) -->
         <template v-slot:[`item.uri`]="{ item }">
-          <template>
+          <!-- <template>
             {{ item.uri ? item.uri.split("/")[7] : null }}
+          </template> -->  
+          <!-- Pruebas en dev/pre -->
+          <!-- <template v-if="flagPedidos">
+            <a @click="downloadOffer(item.uri)">
+              {{ item.uri ? item.uri.split("/")[7] : null }}
+            </a>
+          </template>   -->
+          <!-- Pruebas en local -->
+          <!-- <template v-if="flagPedidos">
+            <a @click="downloadOrder(item.uri)">
+              {{ item.uri ? item.uri.split("\\")[6] : null }}
+            </a>
+          </template> -->
+          <!-- Pruebas directorio local con Windows -->
+          <template v-if="flagPedidos">
+            <a @click="downloadOffer(item.uri)">
+              {{ item.url ? item.url.split("/")[6] : null }}  
+            </a>
           </template>
         </template>
         <template v-slot:[`item.autor`]="{ item }">
@@ -1451,6 +1469,11 @@ export default {
       console.log('Se descarga la oferta a partir de la url')
       console.log(nameFileFromUrl)
       this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
+    downloadOrder(nameFileFromUrl){
+      console.log('Se descarga el pedido a partir de la url')
+      console.log(nameFileFromUrl)
+      this.$emit('downloadOrderEvent', nameFileFromUrl)
     },
     /**
      * Mét0do que convierte segundos a minutos y horas. Además incrementa una variable

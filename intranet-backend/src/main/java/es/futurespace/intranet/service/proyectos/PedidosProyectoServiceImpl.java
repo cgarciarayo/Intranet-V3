@@ -19,6 +19,8 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,8 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 
@@ -42,7 +46,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-    private static final String PEDIDOS = "PrPedidos";
+    private Path ficheroEncontrado;
+
+    //Recoge el tipo de slash dependiendo del entono (Unix o Win).
+    private static final String BARRA = System.getProperty("file.separator");
+    private static final String PEDIDOS = "Ofertas";
+    private static final String rootDirectory =(BARRA.equals("\\")) ? "C:\\" : "C:/";
+    private static String urlPedidoNew;
 
     private final EntityManager entityManager;
 
@@ -119,7 +129,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
 
                 if (empleadoLogado != null) {
-                    if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
+                    //if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
 
                         PrPedidos prPedidosAGuardar = new PrPedidos();
 
@@ -167,7 +177,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                         saveAndFlush(prPedidosAGuardar);
                     } else {
                         controlErrores(userLoggedIn, idProyecto);
-                    }
+                    //}
                 }
             }
         } catch (Exception e){
@@ -204,10 +214,14 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     pedido.setProyecto(proyecto);
                 }
 
-
+                // Se obtiene el directorio donde se almacenara el fichero del pedido
                 String urlPedido = parseUrl(pedido);
+                if(!urlPedido.equals("")){
+                    pedido.setUri(urlPedido);
+                }
+                urlPedidoNew = pedido.getUri();
                 try {
-                    nuevoPedido = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    nuevoPedido = new PrPedidos(pedido.getIdProyecto(), pedido.getUri(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     pedidoRepository.save(nuevoPedido);
                 } catch (DataAccessException e) {
                     log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
@@ -220,6 +234,68 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             throw e;
         }
     }
+    /**
+     * Método que guarda en un directorio un pedido y que devuelve el nombre del fichero guardado
+     * @param multipartFile
+     * @return
+     * @throws IOException
+     */
+    @Override
+    public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
+        //El fichero se va a guardar en este directorio
+        File path = new File(rootDirectory + urlPedidoNew);   // Pruebas en DEV/PRE
+        if(!path.exists()){
+            log.info("\nSe crea un nuevo directorio" );
+            String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
+            File path2 = new File(nuevo);
+            path2.mkdirs();
+        }
+
+        path.createNewFile();
+
+        // Se escribe en ese directorio el contenido del fichero enviado.
+        FileOutputStream output = new FileOutputStream(path);
+        output.write(multipartFile.getBytes());
+        output.close();
+        return multipartFile.getOriginalFilename();
+    }
+
+    /**
+     * Se descarga el pedido desde el directorio correspondiente.
+     * @param urlFichero
+     * @return Resource
+     * @throws IOException
+     */
+    @Override
+    public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
+        String fileName = null;
+
+        if(urlFichero.contains("\\")){
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+        }else if(urlFichero.contains("/")){
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
+        }
+        //fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
+
+        String urlFicheroSinNombre = urlFichero.replace(fileName, "");
+        Path uploadDirectory = Paths.get(rootDirectory+urlFicheroSinNombre);
+
+        // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
+        String finalFileName = fileName;
+        Files.list(uploadDirectory).forEach(file -> {
+            if(finalFileName.contains(file.getFileName().toString())){
+                ficheroEncontrado = file;
+                return;
+            }
+        });
+
+        if(ficheroEncontrado != null){
+            UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
+            return prueba;
+        }
+        return null;
+    }
+
 
     /**
      * Crea múltiples pedidos en base de datos
@@ -256,6 +332,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     }
 
                     String urlPedido = parseUrl(pedido);
+                    if(!urlPedido.equals("")){
+                        pedido.setUri(urlPedido);
+                    }
                     try {
                         PrPedidos pedidoRepo = new PrPedidos();
                         pedidoNuevo = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
@@ -323,8 +402,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 proyecto.setCliente(cliente);
                 pedido.setProyecto(proyecto);
 
-                String uri = parseUrl(pedido);
-                pedidoRepository.editOrder(idPedido, uri);
+                String uriPedido = parseUrl(pedido);
+                if(!uriPedido.equals("")){
+                    pedido.setUri(uriPedido);
+                }
+                urlPedidoNew = pedido.getUri();
+                pedidoRepository.editOrder(idPedido, pedido.getUri());
             }
         }catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -527,16 +610,24 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         String projectID = pedido.getProyecto().getIdProyecto().toString();
         String nombreCliente = pedido.getProyecto().getCliente().getNombre();
         String projectDescription = pedido.getProyecto().getNombre();
-        String fileName = pedido.getUri();
+        // Si el URI del pedido contiene caracteres especiales, los sustituye por "_"
+        String fileName = pedido.getUri().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
         Character firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
-            return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                    projectDescriptionCut + "/" + "20 Confeccion de la Pedido" + "/" + "21 Propuesta Tecnica-Pedido" + "/" + fileName;
+            return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                    projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
         }
-        return "/" + PEDIDOS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
-                projectDescription + "/" + "20 Confeccion de la Pedido" + "/" + "21 Propuesta Tecnica-Pedido" + "/" + fileName;
+        // Se obtiene el nombre del documento
+        if(!pedido.getUri().contains(PEDIDOS)){
+            return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                    projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
+        }
+        return "";
+   /*     return BARRA + PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
+                projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
+ */
     }
 
 }
