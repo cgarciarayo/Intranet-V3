@@ -1015,9 +1015,8 @@
                                   <v-row class="mx-3 my-3">
                                     <h3 class="ml-2 mb-3">{{
                                       $t("tOrders")
-                                    }}</span></v-card-title
-                                  >
-                                  <v-card-text>
+                                    }}</h3>
+                                  </v-row>
                                     <v-container>
                                       <!-- <v-file-input
                                           outlined
@@ -1037,8 +1036,6 @@
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                     </v-container>
-                                  </v-card-text>
-                                  <v-card-actions>
                                     <v-row class="mx-2 mb-3 justify-start">
                                       <v-col cols="auto">
                                         <v-btn
@@ -1068,7 +1065,7 @@
                               </v-form>
                             </v-dialog>
                 <v-row class="mx-3 my-3">
-                  <v-col>
+                  <v-col cols="12">
                      <componente-tabla
                       :headers="ordersHeaders"
                       :elements="orders"
