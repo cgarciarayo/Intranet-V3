@@ -769,6 +769,7 @@ const messages = {
   bAddTemporaryCard: 'Alta Temporal',
   bAddOffert: 'Añadir Ofertas',
   bAddOrder: 'Añadir Pedido',
+  bAddBudget: 'Añadir Presupuesto',
   bAddWorkTeam: 'Añadir Equipo de Trabajo',
   bAddValidators: 'Añadir Validadores',
   bAddActivity: 'Añadir',

@@ -31,7 +31,7 @@
         </v-row>
     <!--Boton para añadir presupuesto, solo puede verse en proyectos de cliente con rent  -->
         <v-row class="mx-3 my-3 mb-5 d-flex justify-space-between" v-show="addPresupuesto">
-          <v-btn color="primary" @click="addPresupuesto2Project()">Añadir presupuesto</v-btn>
+          <v-btn color="primary" @click="addPresupuesto2Project()">{{ $t('bAddBudget') }}</v-btn>
           <v-text-field
               v-model="plusBudget"
               outlined
@@ -71,7 +71,7 @@
             </v-date-picker>
           </v-menu>
           <v-btn color="primary" v-if="showEditPresupuesto"
-          :disabled="showAceptPresupuesto" @click="acceptPresupuesto">Aceptar</v-btn>
+          :disabled="newFinalDate == '' || plusBudget == '' || plusBudget <= 0 " @click="acceptPresupuesto">{{ $t('bAccept') }}</v-btn>
         </v-row>
 
         <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
@@ -164,7 +164,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         rules: {
           validations: validations,
           numberRule: (value) => {
-            return (!isNaN(parseFloat(value)))
+            return (!isNaN(parseFloat(value)) && !(value <= 0))
           },
         },
         rentabilidadProyecto: {
@@ -229,10 +229,9 @@ import dialogAvisos from "@/components/Avisos/Dialog";
           {text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
         ],
         showEditPresupuesto: false,
-        plusBudget: "",
+        plusBudget: '',
         newFinalDate: '',
         calendarFechaFin: false,
-        showAceptPresupuesto: false,
         renderKey: true ,
       }
     },

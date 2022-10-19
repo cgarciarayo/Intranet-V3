@@ -724,6 +724,7 @@ const messages = {
   bReset: 'Reset',
   bConsult: 'Consult',
   bAdd: 'Add',
+  bAddBudget: 'Add Budget',
   bAddGuestCard: 'Add Guest',
   bAddTemporaryCard: 'Add Temporary',
   bAddOffert: 'Add Offerts',
