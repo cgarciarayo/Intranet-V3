@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -24,6 +25,9 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 @RestController
 @RequestMapping("/api")
@@ -321,6 +325,36 @@ public class RentabilidadController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /**
+     * Método para eliminar ejecuciones de un proyecto
+     */
+
+    @DeleteMapping(value = "/rentabilidad/deleteEjecucion",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> deleteEjecution(@RequestParam List<Date> meses, Integer idProyecto) throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            log.info(LOG_ERROR_RESPONSE+ " - delete execution date:{}",
+                    userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idProyecto);
+
+            rentabilidadService.deleteEjecution(meses, idProyecto);
+
+            return ResponseEntity.ok().build();
+
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
 
     /**
      * Método que guarda los datos de ejecución de un proyecto

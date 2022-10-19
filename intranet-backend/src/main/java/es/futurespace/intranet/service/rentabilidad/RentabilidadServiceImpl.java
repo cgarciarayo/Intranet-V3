@@ -207,6 +207,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     }
 
+    @Override
+    public void deleteEjecution(List<Date> meses, Integer idProyecto) {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] - deleteEjectuion", userLoggedIn);
+
+        ejecucionesRepository.deleteEjecucionesByIdProyectoAndMonth(idProyecto, meses);
+
+    }
+
 
     /**
      //     * Metodo que calcula la rentabilidad del proyecto padre

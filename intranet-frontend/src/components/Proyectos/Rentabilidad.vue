@@ -29,10 +29,55 @@
             :no-paginacion="true"
           ></componente-tabla>
         </v-row>
+    <!--Boton para añadir presupuesto, solo puede verse en proyectos de cliente con rent  -->
+        <v-row class="mx-3 my-3 mb-5 d-flex justify-space-between" v-show="addPresupuesto">
+          <v-btn color="primary" @click="addPresupuesto2Project()">{{ $t('bAddBudget') }}</v-btn>
+          <v-text-field
+              v-model="plusBudget"
+              outlined
+              class="text-field-class mx-3"
+              v-if="showEditPresupuesto"
+              :rules="[rules.numberRule]"
+              type="number"
+              label="Presupuesto"
+          ></v-text-field>
+          <v-menu
+              v-if="showEditPresupuesto"
+              v-model="calendarFechaFin"
+              class="px-4 ma-4"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class mx-3"
+                            :value="setSeparatorToDatePickerDays(newFinalDate)"
+                            append-icon="mdi-calendar-month-outline"
+                            :label="$t('lEndDate')"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on"
+                            @click:append="on.click"
+                            @click:clear="newFinalDate=''">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarFechaFin=false"
+                v-model="newFinalDate"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+            </v-date-picker>
+          </v-menu>
+          <v-btn color="primary" v-if="showEditPresupuesto"
+          :disabled="newFinalDate == '' || plusBudget == '' || plusBudget <= 0 " @click="acceptPresupuesto">{{ $t('bAccept') }}</v-btn>
+        </v-row>
 
         <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
         <v-row justify="center" v-show="showEjecuciones()">
             <componente-tabla
+                v-if="renderKey"
                 :class="{rentabilidad_table_light: isDark, rentabilidad_table_light: !isDark,
                          scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                          rentabilidad_header_light: isDark, rentabilidad_header_light: !isDark}"
@@ -70,6 +115,7 @@
               >
             </componente-tabla>
         </v-row>
+    <!-- Boton de rentabilidad
     <v-row class="d-flex justify-center mx-3 mt-15 mb-7">
         <v-btn
             color="primary"
@@ -78,6 +124,7 @@
         >
           {{ $t('bSaveRentability') }}</v-btn>
     </v-row>
+    -->
   </v-card>
   </div>
 </template>
@@ -89,7 +136,6 @@ import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import ComponenteTabla from "../ComponenteTabla.vue"
 import dialogAvisos from "@/components/Avisos/Dialog";
 
-const currentYear = new Date().getFullYear();
 
   export default {
     name: 'rentabilidad',
@@ -117,6 +163,9 @@ const currentYear = new Date().getFullYear();
 
         rules: {
           validations: validations,
+          numberRule: (value) => {
+            return (!isNaN(parseFloat(value)) && !(value <= 0))
+          },
         },
         rentabilidadProyecto: {
           horasOtros: {},
@@ -132,6 +181,7 @@ const currentYear = new Date().getFullYear();
           costeTotal: {},
           gradoAvance: {}
         },
+        estadosOfertaProyectoHasChanged: false,
         estadosOfertaProyecto: {
           idProyecto: null,
           rentabilidadActualFinal: null,
@@ -145,7 +195,7 @@ const currentYear = new Date().getFullYear();
           idEstadoProyecto: null,
         },
         userLoggedInRoles: [],
-        headers: [{value: 'name', sortable: false, align: 'left', class: 'headerTableColor'}],
+        headers: [],
         fechas:[],
         puestos: [],
         roles: [],
@@ -177,7 +227,12 @@ const currentYear = new Date().getFullYear();
           {text: this.$t('lCostEffectivenessInitial'), value: 'rentabilidadInicial' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
           {text: this.$t('lCostEffectivenessMinimumTarget'), value: 'rentabilidadMinimaObjetivo' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
           {text: this.$t('lCostEffectivenessActual'), value: 'rentabilidadActualFinal' , width: '25%', sortable: false, filterable: false, class: "headerTableColor"},
-        ]
+        ],
+        showEditPresupuesto: false,
+        plusBudget: '',
+        newFinalDate: '',
+        calendarFechaFin: false,
+        renderKey: true ,
       }
     },
     methods: {
@@ -190,6 +245,10 @@ const currentYear = new Date().getFullYear();
 
         !this.buttonYesOrNo ?
             this.$refs.modalDialog.popUp(): ''
+      },
+      setSeparatorToDatePickerDays(date){
+        if (date==null || date ==='') return null
+        return date.split('-').reverse().join('.')
       },
 
       //////////////////// Métodos get \\\\\\\\\\\\\\\\\\\\
@@ -230,13 +289,12 @@ const currentYear = new Date().getFullYear();
       getEjecucionesByIdProyecto() {
         consultasRentabilidadService.getEjecucionesByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto)
             .then((response) => {
-            this.rentabilidadProyecto = response.data
+              this.rentabilidadProyecto = response.data
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
-
       },
       getEstadosOfertaByIdProyecto() {
         consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
@@ -267,6 +325,7 @@ const currentYear = new Date().getFullYear();
             })
       },
       retrieveEjecucionesRentabilidad(){
+        this.headers = [{value: 'name', sortable: false, align: 'left', class: 'headerTableColor'}]
         let meses = 0
         meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
         meses -= this.mesInicio.getMonth();
@@ -302,14 +361,31 @@ const currentYear = new Date().getFullYear();
            }
 
         this.headers.push({text:this.$t('lTotalProject'), value:'totalProyecto', sortable: false, align: 'Left', width: '15%', class: 'headerTableColor'})
+
       },
 
+      addPresupuesto2Project(){
+        this.showEditPresupuesto = !this.showEditPresupuesto
+      },
+      acceptPresupuesto(){
+        this.$emit('addPresupuesto', this.plusBudget, this.newFinalDate)
+        this.mesFin = new Date(this.newFinalDate)
+      },
       //////////////////// Métodos save \\\\\\\\\\\\\\\\\\\\
+      resetData(){
+        this.rentabilidadProyecto = {}
+        this.headers = []
+        this.puestos = []
 
+        this.getEjecucionesByIdProyecto()
+        this.retrieveEjecucionesRentabilidad()
+        this.getPositions()
+
+
+      },
       saveEstadosOferta() {
         consultasRentabilidadService.saveEstadosOferta(this.estadosOfertaProyecto).then(() => {
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
-
+          //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -317,10 +393,12 @@ const currentYear = new Date().getFullYear();
       },
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          return true
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          return false
         })
       },
       save() {
@@ -347,6 +425,12 @@ const currentYear = new Date().getFullYear();
       showEjecuciones(){
         return this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR") ||
             this.userLoggedInIdCia === this.$attrs.estadoProyecto.proyecto.idCiaRT || this.roles.includes("ROLE_RESP_COMERCIAL")
+      },
+      addPresupuesto() {
+        //El presupuesto solo lo podrá añadir Admin, RC o Director
+        return
+        (this.roles.includes("ROLE_RESP_COMERCIAL") || this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR")) &&
+        (this.estadoProyecto.idEstadoProyecto == 4 || this.estadoProyecto.idEstadoProyecto == 4)
       },
 
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
@@ -378,10 +462,12 @@ const currentYear = new Date().getFullYear();
       },
       actualizarEstados(estados) {
         this.estadosOfertaProyecto = estados
-      }
+      },
+
     },
 
     computed: {
+
       isDark(){
         return this.$vuetify.theme.dark
       },
@@ -517,7 +603,6 @@ const currentYear = new Date().getFullYear();
               margen[index] = (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
             }
             else {
-              console.log(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]))
               if(isNaN(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1])) ||
                   (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) == 0)) {
                 margen[index] = 0
@@ -526,6 +611,7 @@ const currentYear = new Date().getFullYear();
         });
           return margen;
       },
+
 
       //////////////////// Métodos para deshabilitar o dejar de mostrar campos \\\\\\\\\\\\\\\\\\\\
 
@@ -551,10 +637,10 @@ const currentYear = new Date().getFullYear();
       disabledRentMinObj() {
         var propuesta = false
         /** PROPUESTA = 3*/
-        if (this.estadoProyecto.idEstadoProyecto === 3){
+        if (this.estadoProyecto.idEstadoProyecto !== 3){
           propuesta = true
         }
-        return (!propuesta)
+        return propuesta
       },
       otrosCostesDisabled() {
         /** ACUERDO = 4, PEDIDO = 6 */
@@ -564,7 +650,6 @@ const currentYear = new Date().getFullYear();
         return this.$attrs.estadoProyecto.proyecto
       }
     },
-
     created () {
       this.getEjecucionesByIdProyecto()
       this.retrieveEjecucionesRentabilidad()
