@@ -51,7 +51,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     private static final String PEDIDOS = "Ofertas";
-    private static final String rootDirectory =(BARRA.equals("\\")) ? "C:\\" : "C:/";
+    private static final String rootDirectory =(BARRA.equals("\\")) ? "C:\\" : "/";
     private static String urlPedidoNew;
 
     private final EntityManager entityManager;

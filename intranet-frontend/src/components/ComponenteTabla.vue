@@ -601,17 +601,17 @@
             </a>
           </template>   -->
           <!-- Pruebas en local -->
+           <template v-if="flagPedidos">
+            <a @click="downloadOrder(item.uri)">
+              {{ item.uri ? item.uri.split("/")[6] : null }}
+            </a>
+          </template>
+          <!-- Pruebas directorio local con Windows -->
           <!-- <template v-if="flagPedidos">
             <a @click="downloadOrder(item.uri)">
               {{ item.uri ? item.uri.split("\\")[6] : null }}
             </a>
           </template> -->
-          <!-- Pruebas directorio local con Windows -->
-          <template v-if="flagPedidos">
-            <a @click="downloadOffer(item.uri)">
-              {{ item.url ? item.url.split("/")[6] : null }}
-            </a>
-          </template>
         </template>
         <template v-slot:[`item.autor`]="{ item }">
             <tooltip-tabla        
