@@ -3,7 +3,10 @@ import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import org.springframework.core.io.Resource;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 
@@ -51,4 +54,9 @@ public interface PedidosProyectoService {
     // Método que devuelve el path adaptado al pedido
     String parseUrl(PrPedidos pedido);
 
+    // Sube un fichero a un determinado directorio
+    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException ;
+
+    // Descarga un fichero de un determinado directorio
+    Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException;
 }

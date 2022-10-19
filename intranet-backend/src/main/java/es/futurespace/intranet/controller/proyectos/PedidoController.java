@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
+import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
@@ -7,13 +8,19 @@ import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamSource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.web.multipart.MultipartFile;
+import javax.servlet.ServletContext;
 import javax.validation.constraints.NotNull;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -21,14 +28,19 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/pedido")
+@CrossOrigin
 public class PedidoController {
 
     private final Logger log = FsLogManager.getLogger(PedidoController.class);
     private static final String RESPONSE = "[{}] Response {}";
 
     @Autowired
-    private PedidosProyectoService pedidosProyectoService;
+    private ServletContext servletContext;
 
+    private final PedidosProyectoService pedidosProyectoService;
+
+    @Autowired
+    public PedidoController(PedidosProyectoService pedidosProyectoService){ this.pedidosProyectoService = pedidosProyectoService; }
     /**
      * Método que obtiene el pedido cuyo identificador se pasa por parámetro
      * @param idPedido identificador del pedido que se quiere obtener
@@ -123,7 +135,6 @@ public class PedidoController {
         }
     }
 
-
     /**
      * POST /crearPedidos: Pone fechaBaja a un pedido determinado
      * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
@@ -131,7 +142,7 @@ public class PedidoController {
      */
     @PostMapping(value = "/crearPedido",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> altaPedido(@RequestBody PrPedidos pedido) {
+    public ResponseEntity<PrPedidos> createPedido(@RequestBody PrPedidos pedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -140,7 +151,7 @@ public class PedidoController {
         }
 
         try{
-            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
+            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.POST);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
         } catch (Exception e){
@@ -149,6 +160,88 @@ public class PedidoController {
         } finally{
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
+    }
+
+    /**
+     * POST /altaOferta: Guarda un pedido cuando se da de alta un pedido desde el bloque
+     * de Documentacion/Alta pedido de la aplicación.
+     * @return
+     */
+    @PostMapping(value = "/altaPedido",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try{
+            if(!multipartFile.isEmpty())
+            {
+                // Se obtiene la extensión del archivo adjunto al pedido
+                String extension  =  multipartFile.getOriginalFilename().split("\\.")[1];
+                if(!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
+                    return ResponseEntity.status(500).body(null);
+            }
+            log.info("[{}] {} - Se da de alta un nuevo pedido: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
+            httpStatus = HttpStatus.OK;
+            String nombreFichero = pedidosProyectoService.subidaNombreFicheroGuardado(multipartFile);
+            return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
+                    nombreFichero), httpStatus);
+        } catch (Exception e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally{
+            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     * @param urlFichero
+     * @return
+     * @throws IOException
+     */
+    @GetMapping(value = "/descargarPedido")
+    public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException {
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        Resource resource = null;
+        try{
+            resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
+            httpStatus = HttpStatus.OK;
+
+        }catch(IOException e){
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        }
+
+        if(resource == null){
+            httpStatus = HttpStatus.NOT_FOUND;
+            return new ResponseEntity<>(httpStatus);
+        }
+        // Se obtiene el tipo de archivo que se va a descargar
+        String mineType;
+        if(urlFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+            mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        }else if(urlFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
+            mineType = "application/msword";
+        }else if(urlFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
+            mineType = this.servletContext.getMimeType(urlFichero);
+        }else{
+            // Formato de archivo incorrecto incorrecto
+            return ResponseEntity.status(500).body(null);
+        }
+
+        MediaType mediaType = MediaType.parseMediaType(mineType);
+
+        // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+resource.getFilename());
+        headers.add("DownloadFileName", resource.getFilename());
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(mediaType)
+                .contentLength(resource.contentLength())
+                .body(resource);
     }
 
     @PostMapping(value = "/crearPedidos",

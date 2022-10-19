@@ -919,7 +919,7 @@
                                         class="text-field-class adjuntar"
                                         accept=".xlsx, .docx, .pdf"
                                         multiple
-                                        :value="currentFile"
+                                        :value="currentOfferFile"
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                   </v-col>
@@ -1017,16 +1017,25 @@
                                       $t("tOrders")
                                     }}</h3>
                                   </v-row>
-                                  <v-row class= "mx-3 my-3">
-                                      <v-file-input
+                                    <v-container>
+                                      <!-- <v-file-input
                                           outlined
                                           class="text-field-class mx-2"
                                           @change="getOrderFileName($event)"
                                           multiple
                                           :label="$t('lFile')"
                                           :disabled="!setChanges"
-                                      ></v-file-input>
-                                  </v-row>
+                                      ></v-file-input> -->
+                                      <v-file-input
+                                        @change="getOrderFileName"
+                                        outlined
+                                        class="text-field-class"
+                                        accept=".xlsx, .docx, .pdf"
+                                        multiple
+                                        :value="currentOrderFile"
+                                        :label="$t('lFile')"
+                                    ></v-file-input>
+                                    </v-container>
                                     <v-row class="mx-2 mb-3 justify-start">
                                       <v-col cols="auto">
                                         <v-btn
@@ -1056,16 +1065,17 @@
                               </v-form>
                             </v-dialog>
                 <v-row class="mx-3 my-3">
-                  <v-col>
-                    <componente-tabla
-                        :headers="ordersHeaders"
-                        :elements="orders"
-                        :page.sync="page"
-                        @page-count="pageCount = $event"
-                        :items-per-page="itemsPerPage"
-                        :call-edit="editOrder"
-                        :call-delete="confirmDeleteOrder"
-                        :flag-pedidos="true"
+                  <v-col cols="12">
+                     <componente-tabla
+                      :headers="ordersHeaders"
+                      :elements="orders"
+                      :page.sync="page"
+                      @downloadOrderEvent="getOrderFromLocal"
+                      @page-count="pageCount = $event"
+                      :items-per-page="itemsPerPage"
+                      :call-edit="editOrder"
+                      :call-delete="confirmDeleteOrder"
+                      :flag-pedidos="true"
                     >
                     </componente-tabla>
                   </v-col>
@@ -1300,7 +1310,8 @@ export default {
       },
 
       //Variables de DOCUMENTACIÓN
-      currentFile: null,
+      currentOfferFile: null,
+      currentOrderFile: null,
       fileFromOffer: null,
       nombreFicheroOferta: null,
       offers: [],
@@ -1990,7 +2001,7 @@ export default {
       //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
       console.log('Nombre del fichero adjunto a la oferta')
       console.log(nameFile)
-      this.currentFile =new File([""], nameFile.toString(), {
+      this.currentOfferFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
@@ -2102,9 +2113,11 @@ export default {
       return this.offers
     },
     altaPedido(){
+      console.log('Entra en altaPedido')
       this.setChanges=true
       pedidosService.emptyOrder().then((response) =>{
-        this.orderSelected=response.data
+        this.orderSelected=response
+        console.log(this.orderSelected)
         this.ordersDialog=true
         this.orderSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.orderSelected.proyecto=this.proyectoDTO.proyecto
@@ -2118,23 +2131,74 @@ export default {
       this.uriOrder = null
     },
     createOrder(){
+      console.log('Entra en createOrder')
+      console.log(this.uriOrder)
       this.orderSelected.uri = this.uriOrder
-      pedidosService.createOrder(this.orderSelected).then(() =>{
+      console.log('Valor de this.orderSelected antes de enviar el pedido')
+      console.log(this.orderSelected.uri)
+      pedidosService.createOrder(this.orderSelected).then((response) =>{
+        console.log('Pedido Creado')
+        console.log(this.orderFile)
+        // Se llama al endpoint y guarda el archivo con el nombre del pedido
+        pedidosService.uploadOrder(this.orderFile).then((response) =>{
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+        }).catch((error) => {
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
+
         this.setChanges=false
         this.getProjectInfo()
         this.closeOrder()
         this.ordersDialog=false
-        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+        this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
     editOrder(item) {
+      console.log('Entran en editOrder')
       //this.nameUrl=null
       this.orderSelected = Object.assign({}, item)
+      console.log('Valor de this.orderSelected')
+      console.log(this.orderSelected)
       this.uriOrder = this.orderSelected.uri
+      // Nombre adjunto al pedido
+      console.log('Contenido de this.uriOrder')
+      console.log(this.uriOrder)
+      let nameOrderFile = this.uriOrder ? this.uriOrder.split("/")[6] : null     // En las maquinas de dev/pre
+      //let nameOrderFile = this.uriOrder ? this.uriOrder.split("\\")[6] : null  // En la maquina local
+      console.log('Nombre del fichero adjunto al pedido')
+      console.log(nameOrderFile)
+      this.currentOrderFile = new File([""], nameOrderFile.toString(), {
+                    type: 'application/*',
+                    });
       this.ordersDialog=true
+    },
+    getOrderFromLocal(uri){
+      console.log('Entra a getOrderFromLocal')
+      console.log(uri)
+      pedidosService.downloadOrder(uri.toString())
+                .then(async (response) =>{
+                   let blob = new Blob([response.data], {type: 'application/*'})
+                   let name = response.headers.downloadfilename
+                   console.log('Cuando se descarga la oferta')
+                   console.log(name)
+                   // Se procesa la respuesta
+                   const uri = window.URL.createObjectURL(blob)
+                   const link = document.createElement('a')
+                   link.href = uri
+                   link.setAttribute('download', name)
+                   console.log(link)
+                   document.body.appendChild(link)
+                   link.click()
+                   document.parentNode.removeChild(link)
+
+                  }).catch((error) => {
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
     },
     saveOrder(){
       this.orderSelected.uri = this.uriOrder
@@ -2157,6 +2221,9 @@ export default {
     getOrderFileName(event) {
       this.orderFile = event ? event[0] : null
       this.uriOrder = this.orderFile ? this.orderFile.name : null
+
+      console.log('Funcion getOrderFileName')
+      console.log(this.uriOrder)
     },
     confirmDeleteOrder(item){
       this.deleteOrder(item)
