@@ -1912,7 +1912,7 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta(){
-      this.setChanges=true    
+      this.setChanges=true
       this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
@@ -1959,6 +1959,7 @@ export default {
                     console.log(this.offerFile)
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+                      this.getProjectInfo()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1968,7 +1969,7 @@ export default {
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                   })
                   this.setChanges=false
-                  this.getProjectInfo()
+                  //this.getProjectInfo()
                   this.closeOffer()
                 })
                 .catch((error) => {
@@ -2202,11 +2203,22 @@ export default {
     },
     saveOrder(){
       this.orderSelected.uri = this.uriOrder
+      console.log('Entra en saveOrder')
+      console.log('Valor de this.orderSelected')
+      console.log(this.orderSelected)
       pedidosService.updateOrder(this.orderSelected).then(() =>{
         this.ordersDialog = false;
         this.getProjectInfo()
         this.closeOrder()
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+        console.log('Contenido de this.orderFile')
+        console.log(this.orderFile)
+        pedidosService.uploadOrder(this.orderFile).then((response) =>{
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+        }).catch((error) => {
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
