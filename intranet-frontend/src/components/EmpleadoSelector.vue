@@ -417,7 +417,7 @@ export default {
     },
     filteredElements(){
       return this.empleados.filter((element) => {
-          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido + element.fullName
 
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
