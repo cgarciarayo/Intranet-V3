@@ -18,7 +18,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-      <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>
+      <!--El primer componente cabecera se ha comentado porque es el que permite traer cualquier periodo de validacion
+      Se ha usado el segundo que solo permite validar en base al periodo de validación de V2-->
+      <!--<componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>-->
+      <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flag-week-date = "true" :searchFunction="getIAs" @sendDates="getDates"/>
       <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3" v-show="!iasPendientesValidarManager">
         <v-row>
           <v-col cols="6" md="6">
@@ -278,6 +281,10 @@ export default {
   },
   methods: {
 
+    getDates(d1, d2){
+      this.dateSelection(d1)
+    },
+
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -335,16 +342,25 @@ export default {
         }
       }
     },
+    selectImputationPeriodByDateValidation(date){
+      let datePeriodoValidacion = new Date(date)
+      let datePeriodoImputacion = new Date()
+      let fecha = new Date(datePeriodoImputacion.setDate(datePeriodoValidacion.getDate()-7)).toISOString().substring(0,10)
+
+      return fecha
+    },
     getIAs(){
+
       this.iasPendientesValidarManager = false
       this.showIAs = true
       this.showLoading = true
       this.isIAsLoaded = false
-      if(this.$refs.componenteCabecera.filterInitialDate.length === 0){
+      if(this.$refs.componenteCabecera.periodOfValidation.first.length === 0){
         this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false)
       }else{
         //obtenemos las fechas de las que queremos tener los proyectos
-        this.dateSelection(this.$refs.componenteCabecera.filterInitialDate)
+        this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.periodOfValidation.first))
+        console.log(this.fechas[0], this.fechas[6])
         let p1 = new Promise((resolve, reject) => {
           //las IAs con estado=2 son las que están completadas y pendientes de validar
           imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
@@ -747,13 +763,13 @@ export default {
     },
     //Método ejecutado en el caso de que se sea Mánager
     IAsPendienteValidacionManager(){
-      imputacionesActividadService.getIasPendientesValidacionManager(2, this.$route.params.originView)
+      imputacionesActividadService.getIasPendientesValidacionManager(4, this.$route.params.originView)
 
           .then((result) =>{
             if(result.data.length != undefined || result.data.length != 0){
               this.dialogLoadSpinner = false
               this.iasPendientesValidarManager = true
-              this.gestionAvisos('warning', 'IAs pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
+              this.gestionAvisos('warning', 'IAs rechazadas pendientes de validar', 'Tiene imputaciones al proyecto 0 pendientes de validar,' +
                   '¿Desea validar ahora?', true, true)
               this.$refs.modalDialog.popUpPromise()
                   .then((response) =>{

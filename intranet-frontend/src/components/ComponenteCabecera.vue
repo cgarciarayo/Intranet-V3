@@ -92,6 +92,38 @@
             </v-date-picker>
           </v-menu>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagWeekDate">
+          <!-- Date picker periodo de validacion de IAs-->
+          <v-menu
+              class="px-4 ma-4"
+              v-model="calendarValidationDate"
+              ref="validationDatePîcker"
+              :close-on-content-click="false"
+              transition="scale-transition"
+              offset-y min-width="auto"
+          >
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined readonly
+                            class="text-field-class"
+                            append-icon="mdi-calendar-month-outline" :value="setSeparatorToDatePickerDays(validationDate)"
+                            :label="$t('lStartDate')" :placeholder="$t('lRequiredPlaceholder')"
+                            v-bind="attrs" v-on="on" @click:append="on.click" @click:clear="validationDate = ''">
+              </v-text-field>
+            </template>
+            <v-date-picker
+                @input="calendarValidationDate = false"
+                v-if="calendarValidationDate"
+                v-model="validationDate"
+                :max="periodOfValidation.last"
+                :min = "periodOfValidation.first"
+                width="300"
+                locale="es-ES"
+                first-day-of-week="1"
+            >
+
+            </v-date-picker>
+          </v-menu>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagInitialDate">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
@@ -789,6 +821,7 @@ export default {
     flagFinalMonth:{type:Boolean},
     flagFinalMonthBR:{type:Boolean},
     flagInitialDate:{type:Boolean},
+    flagWeekDate:{type:Boolean},
     flagInitialLongTermDate:{type:Boolean},
     flagFinalDate:{type:Boolean},
     flagFinalLongTermDate:{type:Boolean},
@@ -930,6 +963,12 @@ export default {
       filterFinalMonth:'',
       filterInitialDate:'',
       filterFinalDate:'',
+
+      validationDate:'',
+      calendarValidationDate: false,
+      endValidationWeek: '',
+      startValidationWeek:'',
+
       calendarInitialMonth:false,
       calendarFinalMonth:false,
       calendarStartDate:false,
@@ -1385,6 +1424,20 @@ export default {
     },
   },
   computed: {
+    periodOfValidation(){
+      let fecha = new Date()
+      let fechas = []
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+
+      return {first: fechas[0], last: fechas[6]}
+    },
     isDark(){
       return this.$vuetify.theme.dark;
     },
