@@ -182,7 +182,7 @@ export default {
     exportConsulta(){
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
-        this.message = this.$t("lSearching");
+        this.message = this.$t("lProcessingExcel");
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedIdsEmployees = this.$refs.componenteCabecera.selectedIdsEmployees
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate

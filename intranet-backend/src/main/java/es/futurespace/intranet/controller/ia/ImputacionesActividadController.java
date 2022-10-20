@@ -19,7 +19,6 @@ import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
-import io.swagger.models.auth.In;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -435,10 +434,7 @@ public class ImputacionesActividadController {
                                              @RequestParam Date fechaFin,
                                              @RequestParam(required = false) Integer idEstado,
                                              @RequestParam(required = false) String estado,
-                                             @RequestParam Integer source,
-                                             HttpServletResponse response)
-            throws IntranetException {
-        log.debug(idsCiaEmpleados);
+                                             HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -450,29 +446,10 @@ public class ImputacionesActividadController {
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
 
         try {
-            List<Integer> idsEmpleados = new ArrayList<>();
-            switch (source) {
-                case 1:
-                    List<List<EmEmpleados>> empleadosPorManager = empleadosService.getAllEmpleadoPorManager(idsCiaEmpleados);
-                    for (List<EmEmpleados> empleados : empleadosPorManager) {
-                        for (EmEmpleados empleado : empleados) {
-                            idsEmpleados.add(empleado.getIdCiaEmpleado());
-                        }
-                    }
-                    break;
-                case 2:
-                    List<EmEmpleados> empleadosPorRt = empleadosService.getAllEmpleadoPorRt(idsCiaEmpleados);
-                    for (EmEmpleados empleado : empleadosPorRt) {
-                        idsEmpleados.add(empleado.getIdCiaEmpleado());
-                    }
-                    break;
-                default:
-                    idsEmpleados = idsCiaEmpleados;
-            }
-            log.debug(idsEmpleados);
+            List<Integer> idsEmpleados = idsCiaEmpleados;
             List<ConsultaEstadoDTO> consultaEstado = imputacionesActividadService.getEstadosImputacionesEmpleados
                     (fechaInicio, fechaFin, idEstado, idsEmpleados);
-            return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, source, idsCiaEmpleados, nombreEmpleados, estado, response);
+            return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, idsCiaEmpleados, nombreEmpleados, estado, response);
 
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
