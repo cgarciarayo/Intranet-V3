@@ -100,22 +100,10 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
             Cell cellFFin = row.createCell(1);
             cellFFin.setCellValue(formatter.format(dateFechaFin));
 
-            // Filtro seleccionado
-            String cellValue = "";
-            switch ((Integer) mapAuxiliar.get("source")) {
-                case 1:
-                    cellValue = LANGUAGE_FILE.getString("lManagers");
-                    break;
-                case 2:
-                    cellValue = LANGUAGE_FILE.getString("lRTs");
-                    break;
-                default:
-                    cellValue = LANGUAGE_FILE.getString("lEmployees");
-            }
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellFilter = row.createCell(iColumn);
-            cellFilter.setCellValue(cellValue);
+            cellFilter.setCellValue(LANGUAGE_FILE.getString("lEmployees"));
             cellFilter.setCellStyle(headerCellStyle);
 
             for (String empleado : (List<String>) mapAuxiliar.get("nombreEmpleado")) {
@@ -267,10 +255,10 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
             case COMPLETADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.TURQUOISE.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
                 break;
             case VALIDADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
                 break;
             case RECHAZADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());

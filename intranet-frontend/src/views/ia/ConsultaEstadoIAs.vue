@@ -188,31 +188,11 @@ export default {
         this.dialogLoadSpinner = true;
         this.message = this.$t("lProcessingExcel");
         let idEmpleados = [];
-        let source = 0;
         let nombreEmpleados = [];
-        if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
-          this.$refs.componenteCabecera.selectedEmpleados.forEach((empleado) => {
-            idEmpleados.push(empleado.idCiaEmpleado);
-            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
-            source = 0;
-          });
-        } else if (this.$refs.componenteCabecera.managerSelected.length > 0) {
-          this.$refs.componenteCabecera.managerSelected.forEach((empleado) => {
-            idEmpleados.push(empleado.idCiaEmpleado);
-            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
-            source = 1;
-          });
-        }
-        else if (this.$refs.componenteCabecera.rtsSelected.length > 0) {
-          this.$refs.componenteCabecera.rtsSelected.forEach((empleado) => {
-            idEmpleados.push(empleado.idCiaEmpleado);
-            nombreEmpleados.push(empleado.nombre + " " + empleado.primerApellido + " " + empleado.segundoApellido)
-            source = 2;
-          });
-        }
-        else {
-          idEmpleados = []
-        }
+        this.listaFinal.forEach((empleado) => {
+            idEmpleados.push(empleado.idCiaEmpleado)
+            nombreEmpleados.push(empleado.nombre)
+        })
         imputacionesActividadService
           .exportIAsConsultaEstado(
             idEmpleados.toString(),
@@ -221,7 +201,6 @@ export default {
             this.getPeriodoByDate(this.fechaFin)[6],
             this.estadosImputaciones.indexOf(this.$refs.componenteCabecera.estadoSelected),
             this.$refs.componenteCabecera.estadoSelected,
-            source
           )
           .then((response) => {
             this.dialogLoadSpinner = false;
@@ -257,7 +236,6 @@ export default {
         if (estados === null || estados === '' || estados === -1) {
           estados = 0
         }
-        console.log(estados)
         if (this.$refs.componenteCabecera.selectedEmpleados.length > 0) {
           imputacionesActividadService
             .getEstadosImputacionesEmpleados(
@@ -267,7 +245,6 @@ export default {
               this.estadosImputaciones.indexOf(estados)
             )
             .then((response) => {
-              console.log(response.data);
               this.empleadosImputaciones = response.data;
               if (this.empleadosImputaciones.length === 0) {
                 this.gestionAvisos("warning",
@@ -486,7 +463,6 @@ export default {
         };
         header.push(o);
       }
-      //console.log(header)
       return header;
     },
 
@@ -526,14 +502,11 @@ export default {
               estadoFinal = 'Modificada'
               break    
                 }
-            //console.log(estadoFinal)
             ob[fecha] = { value: estadoFinal, color: estadoFinal}
             i++
             })
-        //console.log(ob)
         lista.push(ob)
           }
-
       })
       
       return lista;
