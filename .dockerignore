@@ -1,0 +1,10 @@
+.dockerignore
+.gitignore
+.git
+.idea
+Dockerfile
+Jenkinsfile
+package-lock.json
+frontend/node_modules
+frontend/node
+**/target
