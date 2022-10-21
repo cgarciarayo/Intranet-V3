@@ -1,4 +1,4 @@
-package es.futurespace.intranet.dto.proyectos;
+package es.futurespace.intranet.dto.mantenimiento;
 
 import java.util.Objects;
 

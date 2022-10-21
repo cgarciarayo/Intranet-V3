@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.dto.proyectos.CompaniaDTO;
+import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
