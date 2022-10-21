@@ -74,6 +74,16 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     List<PrProyectos> findProyectosByManager(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
+     * Método para obtener los id's de los proyectos de los empleados que se es Manager
+     *
+     * @param idCiaEmpleado el código del empleado
+     * @return una lista con los ids de los proyectos
+     */
+    @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)")
+    List<Integer> findIdProyectosByManager(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /**
      * Método para obtener los ids de proyectos de los que un empleado es validador
      *
      * @param idCiaEmpleado el código del empleado
