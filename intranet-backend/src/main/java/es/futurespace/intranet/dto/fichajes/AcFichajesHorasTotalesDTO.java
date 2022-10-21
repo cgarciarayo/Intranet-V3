@@ -1,7 +1,7 @@
 package es.futurespace.intranet.dto.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 
 import java.util.Date;
 import java.util.List;

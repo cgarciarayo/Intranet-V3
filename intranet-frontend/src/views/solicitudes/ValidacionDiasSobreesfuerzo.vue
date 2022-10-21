@@ -21,7 +21,7 @@
 <script>
 
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
-import componenteTabla from "@/components/ComponenteTabla";;
+import componenteTabla from "@/components/ComponenteTabla";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 /* Constantes comunes */

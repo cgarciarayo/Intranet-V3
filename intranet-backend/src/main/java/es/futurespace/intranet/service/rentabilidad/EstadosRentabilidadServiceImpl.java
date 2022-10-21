@@ -19,7 +19,7 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -431,7 +431,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         }
 
-        return new Pair<>(listaRentabilidad, listSinRentabilidad);
+        return Pair.of(listaRentabilidad, listSinRentabilidad);
     }
 
 //    /**

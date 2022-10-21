@@ -11,9 +11,9 @@ import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import javafx.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -326,7 +326,7 @@ public class FichajesController {
             String userLogged = SecurityUtils.getCurrentUserLogin();
             List<Pair<Pair<Integer,String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
             log.info("[{}] Excel con los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(),
-                    fichajesPorEmpleado.stream().map(f -> f.getKey().getKey()).collect(Collectors.toList()));
+                    fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
         }catch(IntranetException ie){

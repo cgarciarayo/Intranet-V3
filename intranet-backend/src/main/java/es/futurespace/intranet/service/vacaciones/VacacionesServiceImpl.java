@@ -34,7 +34,7 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1750,7 +1750,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         EmpleadosDTO managerDTO = new EmpleadosDTO(emp.getManager().getIdCiaEmpleado(), emp.getManager().getNombre(), emp.getManager().getPrimerApellido(), emp.getManager().getSegundoApellido(), emp.getManager().getEmail(), emp.getManager().getRoles(), emp.getOficina(), emp.getPuesto());
         VacacionesEmpleadoDTO empleadoDTO = new VacacionesEmpleadoDTO(emp.getIdCiaEmpleado(), emp.getNombre(), emp.getPrimerApellido(), emp.getSegundoApellido(), emp.getEmail(), managerDTO);
-        return new Pair<>(empleadoDTO, validacionesVacacionesDTOList);
+        return Pair.of(empleadoDTO, validacionesVacacionesDTOList);
     }
 
     /**

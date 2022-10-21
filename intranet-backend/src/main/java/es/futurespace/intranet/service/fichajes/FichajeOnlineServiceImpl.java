@@ -19,7 +19,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -299,16 +299,16 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             for(Integer id : idList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
                 EmEmpleados emp = empleadosService.findEmpleadoByIdCia(id);
-                key = new Pair<>(emp.getIdCiaEmpleado(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido());
-                result.add(new Pair<>(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
+                key = Pair.of(emp.getIdCiaEmpleado(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido());
+                result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
             }
         }else{
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
 
             for(EmEmpleados e : empleadosList){
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
-                key = new Pair<>(e.getIdCiaEmpleado(), e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
-                result.add(new Pair<>(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
+                key = Pair.of(e.getIdCiaEmpleado(), e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
+                result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
             }
 
         }
@@ -383,7 +383,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             Date finalFechaInicio = fechaInicio;
             Date finalFechaFinAux = fechaFinAux;
             Integer horasDiasAlMes = fichajesHorasList.stream().filter(d -> !d.getFechaJornada().before(finalFechaInicio) && !d.getFechaJornada().after(finalFechaFinAux)).mapToInt(AcFichajesHorasTotales::getTiempoTotal).sum();
-            result.add(new Pair<>(format.format(cal.getTime()).toUpperCase(), horasDiasAlMes));
+            result.add(Pair.of(format.format(cal.getTime()).toUpperCase(), horasDiasAlMes));
             cal.add(Calendar.MONTH, 1);
             cal.set(Calendar.DATE, cal.getActualMinimum(Calendar.DATE));
             fechaInicio = cal.getTime();

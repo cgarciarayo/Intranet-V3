@@ -1,7 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -40,8 +40,8 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
 
         Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> listaProyectos = (Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>) map.get("contenido");
 
-        List<RentabilidadProyectoDTO> proyectosConRentabilidad = listaProyectos.getKey();
-        List<RentabilidadProyectoDTO> proyectosSinRentabilidad = listaProyectos.getValue();
+        List<RentabilidadProyectoDTO> proyectosConRentabilidad = listaProyectos.getFirst();
+        List<RentabilidadProyectoDTO> proyectosSinRentabilidad = listaProyectos.getSecond();
 
         String fechaInicioConsulta = (String) map.get("fechaInicio");
         Date fechaInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicioConsulta);

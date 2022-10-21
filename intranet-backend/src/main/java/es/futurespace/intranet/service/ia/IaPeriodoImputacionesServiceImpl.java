@@ -18,7 +18,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -170,7 +170,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 List<Pair<Float, Integer>> horasImputadas = new ArrayList<>();
 
                 for (Float ih : arrayList) {
-                    horasImputadas.add(new Pair(ih, 0));
+                    horasImputadas.add(Pair.of(ih, 0));
                 }
 
                 empleadosIaDTO.setHorasImputadas(horasImputadas);

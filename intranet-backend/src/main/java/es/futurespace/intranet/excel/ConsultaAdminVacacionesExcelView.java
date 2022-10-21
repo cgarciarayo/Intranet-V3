@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.vacaciones.SolicitudesVacacionesDTO;
 import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
 import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -30,10 +30,13 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
     private String[] cEmpleado;
 
     @Override
-    protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+    protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
+            HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
-        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"), LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"), LANGUAGE_FILE.getString("hTotal")};
+        cFechas = new String[] { LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate") };
+        cEmpleado = new String[] { LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
+                LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
+                LANGUAGE_FILE.getString("hTotal") };
         String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
@@ -43,7 +46,8 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar.get("contenido");
+        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar
+                .get("contenido");
 
         sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaVacaciones"));
         if (listaSolicitudes.isEmpty()) {
@@ -54,21 +58,26 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
             if (!mapAuxiliar.containsKey("proyectos")) {
                 mapAuxiliar.put("proyectos", null);
             }
-            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"), (List<String>) mapAuxiliar.get("proyectos"));
+            crearCabeceras(sheet, headerCellStyle, listaSolicitudes, (String) mapAuxiliar.get("estado"),
+                    (List<String>) mapAuxiliar.get("proyectos"));
 
             for (Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> par : listaSolicitudes) {
                 iHeader = 5;
-                Date dateFechaPuntero = par.getValue().get(0).getFechaInicio();
-                Date dateFechaFin = par.getValue().get(0).getFechaFin();
+                Date dateFechaPuntero = par.getSecond().get(0).getFechaInicio();
+                Date dateFechaFin = par.getSecond().get(0).getFechaFin();
                 LocalDate ldFechaPuntero = dateFechaPuntero.toLocalDate();
                 LocalDate ldFechaFin = dateFechaFin.toLocalDate();
 
                 iRow++;
                 Row empleadoRow = sheet.createRow(iRow);
-                empleadoRow.createCell(0).setCellValue(par.getKey().getIdCiaEmpleado());
-                empleadoRow.createCell(1).setCellValue(par.getKey().getNombre());
-                empleadoRow.createCell(2).setCellValue(par.getKey().getPrimerApellido() + " " + par.getKey().getSegundoApellido());
-                empleadoRow.createCell(3).setCellValue(par.getKey().getManager().getNombre() + " " + par.getKey().getManager().getPrimerApellido() + " " + par.getKey().getManager().getSegundoApellido());
+                empleadoRow.createCell(0).setCellValue(par.getFirst().getIdCiaEmpleado());
+                empleadoRow.createCell(1).setCellValue(par.getFirst().getNombre());
+                empleadoRow.createCell(2)
+                        .setCellValue(par.getFirst().getPrimerApellido() + " " + par.getFirst().getSegundoApellido());
+                empleadoRow.createCell(3)
+                        .setCellValue(par.getFirst().getManager().getNombre() + " "
+                                + par.getFirst().getManager().getPrimerApellido() + " "
+                                + par.getFirst().getManager().getSegundoApellido());
 
                 int iCelda = 5;
                 int conTotal = 0;
@@ -84,7 +93,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
                     iCelda++;
                     // Celdas con 1 ó 0
-                    for (ValidacionesVacacionesDTO dto : par.getValue()) {
+                    for (ValidacionesVacacionesDTO dto : par.getSecond()) {
                         for (VcPeriodosVacaciones per : dto.getPeriodosVacaciones()) {
                             if ((ldFechaPuntero.isAfter(per.getFechaInicio().toLocalDate()) ||
                                     ldFechaPuntero.isEqual(per.getFechaInicio().toLocalDate())) &&
@@ -95,7 +104,8 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                             }
                         }
                     }
-                    if (empleadoCell.getStringCellValue().equals("1")) conTotal += 1;
+                    if (empleadoCell.getStringCellValue().equals("1"))
+                        conTotal += 1;
                     ldFechaPuntero = ldFechaPuntero.plusDays(1);
                 }
                 // Total
@@ -114,7 +124,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         Cell cellFi = headerRow.createCell(iHeader);
         cellFi.setCellValue(cFechas[0]);
         cellFi.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getValue().get(0).getFechaInicio()));
+        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getSecond().get(0).getFechaInicio()));
 
         // Fecha fin
         iRow++;
@@ -123,7 +133,7 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         Cell cellFf = headerRow.createCell(iHeader);
         cellFf.setCellValue(cFechas[1]);
         cellFf.setCellStyle(headerCellStyle);
-        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getValue().get(0).getFechaFin()));
+        headerRow.createCell(1).setCellValue(formatter.format(listaSolicitudes.get(0).getSecond().get(0).getFechaFin()));
 
         // Estado
         iRow++;
@@ -217,4 +227,3 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         return backgroundStyle;
     }
 }
-
