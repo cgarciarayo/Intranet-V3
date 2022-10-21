@@ -1183,7 +1183,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @GetMapping(value = "/ia/consultas/infoOtherProjects", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Map<Integer, List<Map<Integer, List<ValidacionIAsHorasDTO>>>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
+    public ResponseEntity<Map<Integer, Map <Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
                                                                                                                 @RequestParam Date fechaFin,
                                                                                                               String vistaOrigen) throws IntranetException {
 
@@ -1195,7 +1195,7 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            List<Map<Integer, List<Map<Integer, List<ValidacionIAsHorasDTO>>>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
             return new ResponseEntity<>(iasOtherProjects, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

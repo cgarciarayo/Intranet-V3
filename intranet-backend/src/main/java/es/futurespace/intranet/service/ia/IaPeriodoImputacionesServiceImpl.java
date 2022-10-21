@@ -389,9 +389,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     /**
      * Método para obtener las imputaciones a otros proyectos de una IA en la que se ha imputado al proyecto 0
      * para informar al Mánager de la distribución de las horas en la ia
-     *
      */
-    public List<Map<Integer, List<Map<Integer, List<ValidacionIAsHorasDTO>>>>> getImputationOtherProjectsInfo(Date fechaInicio, Date fechaFin, String vistaOrigen)
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputationOtherProjectsInfo(Date fechaInicio, Date fechaFin, String vistaOrigen)
         throws IntranetException{
 
         List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
@@ -428,11 +427,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Id del proyecto y la lista de imputaciones
             Map<Integer, List<ValidacionIAsHorasDTO>> imputacionProyecto;
             //Lista de imputaciones a proyectos:
-            List<Map<Integer, List<ValidacionIAsHorasDTO>>> imputacionesProyectosList = new ArrayList<>();
+            Map<Integer, List<ValidacionIAsHorasDTO>> imputacionesProyectosList = new TreeMap<>();
             //Id del empleado, Id del proyecto y las imputaciones
-            Map<Integer, List<Map<Integer, List<ValidacionIAsHorasDTO>>>> empleadoProyectos = new TreeMap<>();
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> empleadoProyectos = new TreeMap<>();
 
-            List<Map<Integer, List<Map<Integer, List<ValidacionIAsHorasDTO>>>>> result = new ArrayList<>();
 
 
             //Empleados que han imputado al proy 0
@@ -443,10 +441,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
             for(Integer idEmpleado : idEmpleadosProyecto){
-
+                imputacionProyecto = new TreeMap<>();
 
                 for(Integer idProyecto: idOtrosProyectos){
-                    imputacionProyecto = new TreeMap<>();
 
                     List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectosManager, idProyecto);
 
@@ -459,47 +456,25 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                         validacionHoras.setImputacionProyecto(validacionProyecto);
                     }
-                    imputacionProyecto.put(idProyecto, iaHorasEmpleado);
-                    imputacionesProyectosList.add(imputacionProyecto);
+                    if(iaHorasEmpleado.size() != 0){
+                        imputacionProyecto.put(idProyecto, iaHorasEmpleado);
+                    }
+
+
                 }
-                empleadoProyectos.put(idEmpleado, imputacionesProyectosList);
-                result.add(empleadoProyectos);
+                empleadoProyectos.put(idEmpleado, imputacionProyecto);
+
             }
 
-            return result;
-
-
-
-            /*
-            for (Integer idProyecto : idProyectosPeriodo) {
-                mapIdEmpleadoImputaciones = new TreeMap<>();
-
-
-                for (Integer idEmpleado : idEmpleadosProyecto) {
-
-                    List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectosManager, idProyecto);
-
-                    for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
-
-                        ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
-                        ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
-
-                        validacionProyecto.setPeriodoImputacion(validacionPeriodo);
-
-                        validacionHoras.setImputacionProyecto(validacionProyecto);
-                    }
-
-                    mapIdEmpleadoImputaciones.put(idEmpleado, iaHorasEmpleado);
-                }
-                result.put(idProyecto, mapIdEmpleadoImputaciones);
-            }*/
+            return empleadoProyectos;
 
 
 
 
 
+        }else{
+            return null;
         }
-        return null;
     }
 
 
