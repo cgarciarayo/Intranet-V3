@@ -21,8 +21,8 @@
       <!--El primer componente cabecera se ha comentado porque es el que permite traer cualquier periodo de validacion
       Se ha usado el segundo que solo permite validar en base al periodo de validación de V2-->
       <!--<componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>-->
-      <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flag-week-date = "true" :searchFunction="getIAs" @sendDates="getDates"/>
-      <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3" v-show="!iasPendientesValidarManager">
+    <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flag-week-date = "true" :searchFunction="getIAs" />
+    <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3" v-show="!iasPendientesValidarManager">
         <v-row>
           <v-col cols="6" md="6">
             <span>{{ $t('lPeriodAllocationIs') }}: </span>
@@ -32,10 +32,12 @@
           </v-col>
         </v-row>
       </v-card>
-        <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
+
+      <!-- Ias rechazadas -->
+    <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
           <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
-        <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
+    <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasRechazadasItems" :key="i">
           <v-row class="d-flex flex-row justify-space-between">
           <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
@@ -69,10 +71,11 @@
           </v-card-actions>
         </v-card>
 
-        <v-row class="ma-5 pb-2" v-if="mostrarIAs">
+    <!-- IAs pendientes de validar incluida la del proy 0 cuando se es manager -->
+    <v-row class="ma-5 pb-2" v-if="mostrarIAs">
           <div><h2>{{ $t('lValidatorProject') }}</h2></div>
         </v-row>
-        <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+    <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in iasItems" :key="i">
           <v-row class="d-flex flex-row justify-space-between">
             <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
@@ -123,7 +126,7 @@
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
-        <v-dialog v-model="dialogEmployeesIAs"
+    <v-dialog v-model="dialogEmployeesIAs"
                   persistent
                   max-width="60%"
                   @click:outside="dialogEmployeesIAs = false"
@@ -147,6 +150,27 @@
            -->
           </v-card>
         </v-dialog>
+
+    <!-- Imputacion a otros proyectos-->
+    <v-row class="ma-5 pb-2" v-if="mostrarIAs && isManager">
+      <div><h2>Imputacion a otros proyectos</h2></div>
+    </v-row>
+    <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile v-for="(item,i) in imputationsOtherProjects" :key="i">
+      <v-row class="d-flex flex-row justify-space-between">
+        <h3 class="ma-5"> {{ createStringOtherProjects(item,i) }} </h3>
+      </v-row>
+      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
+        <componente-tabla
+            v-if="mostrarIAs"
+            :headers="imputacionHeadersOtherProjects"
+            :elements="loadOtherProjectsData(obj)"
+            :loading-data="showLoading"
+            :no-paginacion="true"
+            :obj="obj"
+        ></componente-tabla>
+      </v-card>
+    </v-card>
 
 
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
@@ -270,6 +294,19 @@ export default {
         { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
         { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
       ],
+      imputacionHeadersOtherProjects: [
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombreProyecto', align: 'left', sortable: false, width: '20%',class: "headerTableColor" },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' ,class: "headerTableColor"},
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
+      ],
 
       iasPendientesValidarManager: false,
       iasPendientesManager: [],
@@ -277,12 +314,19 @@ export default {
       //Spinner
       dialogLoadSpinner: false,
       message: '',
+
+      imputationsOtherProjects:{},
     }
   },
   methods: {
 
-    getDates(d1, d2){
-      this.dateSelection(d1)
+    isProyect0(proyect){
+      if(proyect == 0){
+        return true
+      }
+      else{
+        return false
+      }
     },
 
     gestionAvisos(icon, title, message, persistent, buttons){
@@ -360,7 +404,7 @@ export default {
       }else{
         //obtenemos las fechas de las que queremos tener los proyectos
         this.dateSelection(this.selectImputationPeriodByDateValidation(this.$refs.componenteCabecera.periodOfValidation.first))
-        console.log(this.fechas[0], this.fechas[6])
+
         let p1 = new Promise((resolve, reject) => {
           //las IAs con estado=2 son las que están completadas y pendientes de validar
           imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 2, this.$route.params.originView)
@@ -374,6 +418,18 @@ export default {
             reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
         });
+
+        if(this.isManager){
+
+          imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
+              .then((response)=>{
+                this.imputationsOtherProjects = response.data
+              }).catch((error)=>{
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+
+        }
         let p2 = new Promise((resolve, reject) => {
           //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
           imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
@@ -403,6 +459,7 @@ export default {
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
+      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -411,6 +468,26 @@ export default {
       }
 
       data = this.loadIAs(myData, idList)
+      console.log(data)
+      return data
+    },
+
+    loadOtherProjectsData(object){
+      let data = []
+      let idList = []
+      const myData = Object.keys(object).map(key => {
+        return object[key];
+      });
+      console.log(myData)
+
+      for (let myD of myData){
+        if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
+          idList.push(myD.imputacionProyecto.idTipoActividad)
+        }
+      }
+
+      data = this.loadIAsOtherProjects(myData, idList)
+      console.log(data)
       return data
     },
 
@@ -581,6 +658,70 @@ export default {
       }
       return newArray
     },
+    loadIAsOtherProjects(data, list){
+
+      let newArray = []
+      newArray.length=list.length
+
+      for (let i of list) {
+        let horasL = 0
+        let horasM = 0
+        let horasX = 0
+        let horasJ = 0
+        let horasV = 0
+        let horasS = 0
+        let horasD = 0
+        let nombreActividad = null
+        let total = 0
+        let idProyecto = 0
+        let nombreProyecto = null
+        for (let j of data) {
+          if (i === j.imputacionProyecto.idTipoActividad) {
+            nombreActividad = j.imputacionProyecto.tipoActividad.nombre
+            idProyecto= j.imputacionProyecto.idProyecto
+            nombreProyecto = j.imputacionProyecto.nombreProyecto
+            switch (j.fechaImputacion.substring(0,10)) {
+              case this.fechas[0]:
+                horasL = j.horasImputadas
+                break
+              case this.fechas[1]:
+                horasM = j.horasImputadas
+                break
+              case this.fechas[2]:
+                horasX = j.horasImputadas
+                break
+              case this.fechas[3]:
+                horasJ = j.horasImputadas
+                break
+              case this.fechas[4]:
+                horasV = j.horasImputadas
+                break
+              case this.fechas[5]:
+                horasS = j.horasImputadas
+                break
+              case this.fechas[6]:
+                horasD = j.horasImputadas
+                break
+            }
+          }
+        }
+        total = horasL + horasM + horasX + horasJ + horasV + horasS + horasD
+        newArray.push({
+          idProyecto: idProyecto,
+          nombreProyecto: nombreProyecto,
+          nombreActividad: nombreActividad,
+          horasLunes: horasL,
+          horasMartes: horasM,
+          horasMiercoles: horasX,
+          horasJueves: horasJ,
+          horasViernes: horasV,
+          horasSabado: horasS,
+          horasDomingo: horasD,
+          total: total
+        })
+      }
+      return newArray
+    },
 
     //Metodos para obtener los headers y representarlos en la tabla al proyecto 0
     getHeaders(object){
@@ -718,6 +859,13 @@ export default {
       let imputacion= Object(data[0])
       return id + " - " + Object(imputacion[0]).imputacionProyecto.nombreProyecto
     },
+    createStringOtherProjects(object,id){
+      let data = Object.values(object)
+      let imputacion= Object(data[0])
+      return id + " - " + Object(imputacion[0]).imputacionProyecto.periodoImputacion.nombre + ' ' +
+          Object(imputacion[0]).imputacionProyecto.periodoImputacion.primerApellido + ' ' +
+          Object(imputacion[0]).imputacionProyecto.periodoImputacion.segundoApellido
+    },
 
     getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin){
       this.dialogEmployeesIAs = true;
@@ -815,6 +963,9 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark;
     },
+    isManager(){
+      return this.$route.params.originView == 'Manager'
+    }
   },
   created(){
     this.dateSelection(new Date())
@@ -829,11 +980,14 @@ export default {
     )
   },
   mounted(){
+    /*
     //Accederá a este método en el caso de que se entre desde la vista de manager
     if(this.$route.params.originView == 'Manager'){
       this.dialogLoadSpinner = true
       this.IAsPendienteValidacionManager()
     }
+
+     */
 
   },
 }
