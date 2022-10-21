@@ -533,8 +533,7 @@
                             </v-row>
                             <componente-tabla-selecable
                               :headers="headers"
-                              :elements="allValidators"
-                              :search="validatorSearch"
+                              :elements="filteredValidators"
                               :selection="false"
                               :item-key="itemKey"
                               :selected-elements="validatorsSelected"
@@ -679,8 +678,7 @@
                                 <componente-tabla-selecable
                                   ref="componenteTablaSelecableWorkTeam"
                                   :headers="headers"
-                                  :elements="allWorkTeam"
-                                  :search="workTeamSearch"
+                                  :elements="filteredWorkTeam"
                                   :item-key="itemKey"
                                   :selection="false"
                                   :selected-elements="workTeamSelected"
@@ -2402,6 +2400,24 @@ export default {
       }
       return companiaSeleccionada;
     },
+    filteredWorkTeam(){
+      return this.allWorkTeam.filter((element) => {
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
+
+          return (this.workTeamSearch ? !this.workTeamSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
+    },
+    filteredValidators(){
+      return this.allValidators.filter((element) => {
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
+
+          return (this.validatorSearch ? !this.validatorSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
+    }
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
