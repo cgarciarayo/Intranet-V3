@@ -244,6 +244,11 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     iColumn++;
                     ldFechaPuntero = ldFechaInicio;
                     List<String> fechaImputacion = empleado.getFechaImputacion();
+
+                    // Formateo de fechas para la comparación con fechaPuntero (formato dd.MM.yyyy)
+                    for(int f = 0; f < fechaImputacion.size(); f++){
+                        fechaImputacion.set(f,fechaImputacion.get(f).replace("/","."));
+                    }
                     List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;
                     int k = 0;
@@ -313,13 +318,13 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
             case 2:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
-                break;
-            case 3:
                 backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
                 break;
+            case 3:
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+                break;
             case 4:
-                backgroundStyle.setFillForegroundColor(IndexedColors.PINK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
                 break;
             case 5:
                 backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());

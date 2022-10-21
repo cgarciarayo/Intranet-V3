@@ -1,6 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.dto.proyectos.CompaniaDTO;
+import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;

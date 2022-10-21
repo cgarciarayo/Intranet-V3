@@ -1,4 +1,4 @@
-package es.futurespace.intranet.dto.proyectos.adapters;;
+package es.futurespace.intranet.dto.proyectos.adapters;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;

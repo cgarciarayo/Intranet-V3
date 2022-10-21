@@ -21,7 +21,7 @@
       transition="dialog-bottom-transition"
       @click:outside="cancel">
       <v-card color="background1" class="pa-5">
-        <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitleFinal>
+        <v-row class="pt-5 ml-5 pb-5" v-if="pageTitleFinal">
             <h2>{{ this.pageTitleFinal }}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
@@ -42,8 +42,7 @@
           <!-- Componente tabla del selector -->
           <componente-tabla-selecable
                   :headers="headers"
-                  :elements="empleados"
-                  :search="search"
+                  :elements="filteredElements"
                   :item-key="itemKey"
                   :selection="singleSelection"
                   :options="optionsTable"
@@ -415,6 +414,15 @@ export default {
     },
     isDark(){
       return this.$vuetify.theme.dark;
+    },
+    filteredElements(){
+      return this.empleados.filter((element) => {
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido + element.fullName
+
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
     },
   },
 

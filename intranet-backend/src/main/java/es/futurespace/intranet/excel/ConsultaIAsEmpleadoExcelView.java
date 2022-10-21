@@ -323,10 +323,10 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
                 break;
             case COMPLETADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
                 break;
             case VALIDADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
                 break;
             case RECHAZADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.PINK.getIndex());

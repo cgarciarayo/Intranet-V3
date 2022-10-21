@@ -533,8 +533,7 @@
                             </v-row>
                             <componente-tabla-selecable
                               :headers="headers"
-                              :elements="allValidators"
-                              :search="validatorSearch"
+                              :elements="filteredValidators"
                               :selection="false"
                               :item-key="itemKey"
                               :selected-elements="validatorsSelected"
@@ -679,8 +678,7 @@
                                 <componente-tabla-selecable
                                   ref="componenteTablaSelecableWorkTeam"
                                   :headers="headers"
-                                  :elements="allWorkTeam"
-                                  :search="workTeamSearch"
+                                  :elements="filteredWorkTeam"
                                   :item-key="itemKey"
                                   :selection="false"
                                   :selected-elements="workTeamSelected"
@@ -1912,7 +1910,7 @@ export default {
     },
     /*DOCUMENTACIÓN*/
     altaOferta(){
-      this.setChanges=true    
+      this.setChanges=true
       this.offerDialog=true
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
@@ -1959,6 +1957,7 @@ export default {
                     console.log(this.offerFile)
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+                      this.getProjectInfo()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -1968,7 +1967,7 @@ export default {
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                   })
                   this.setChanges=false
-                  this.getProjectInfo()
+                  //this.getProjectInfo()
                   this.closeOffer()
                 })
                 .catch((error) => {
@@ -2202,11 +2201,22 @@ export default {
     },
     saveOrder(){
       this.orderSelected.uri = this.uriOrder
+      console.log('Entra en saveOrder')
+      console.log('Valor de this.orderSelected')
+      console.log(this.orderSelected)
       pedidosService.updateOrder(this.orderSelected).then(() =>{
         this.ordersDialog = false;
         this.getProjectInfo()
         this.closeOrder()
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+        console.log('Contenido de this.orderFile')
+        console.log(this.orderFile)
+        pedidosService.uploadOrder(this.orderFile).then((response) =>{
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+        }).catch((error) => {
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2390,6 +2400,24 @@ export default {
       }
       return companiaSeleccionada;
     },
+    filteredWorkTeam(){
+      return this.allWorkTeam.filter((element) => {
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
+
+          return (this.workTeamSearch ? !this.workTeamSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
+    },
+    filteredValidators(){
+      return this.allValidators.filter((element) => {
+          let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido
+
+          return (this.validatorSearch ? !this.validatorSearch.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
+    }
   },
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
