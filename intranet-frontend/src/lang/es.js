@@ -529,6 +529,7 @@ const messages = {
   tEditEU: 'Editar Unidad de Ejecución',
   tEditEventAlarm: 'Editar Alarma Evento',
   tEditOfferState: 'Editar Estado de Oferta',
+  tEditParticipation: 'Editar participación del empleado',
   tEditPeriodicAlarm: 'Editar Alarma Periodica',
   tEditProyect: 'Editar Proyecto',
   tEditProyectState: 'Editar Estado Proyecto',
