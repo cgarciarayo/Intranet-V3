@@ -544,6 +544,7 @@ const messages = {
   tHolidaysPendingValidation: 'Pending validation',
   tImputationDate: 'Imputation date',
   tImputationReject: 'Imputation Reject',
+  tImputationOtherProjects: 'Imputation to other projects',
   tChangeAddressRequest: '',
   tInfoAlert: 'Info',
   tIntranet: 'Future Space',

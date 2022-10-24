@@ -80,7 +80,7 @@
           <v-row class="d-flex flex-row justify-space-between">
             <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
             <div>
-              <v-tooltip content-class="custom-tooltip" top>
+              <v-tooltip v-if="!isProyect0(i)" content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
@@ -151,11 +151,11 @@
           </v-card>
         </v-dialog>
 
-    <!-- Imputacion a otros proyectos-->
+    <!-- Imputacion a otros proyectos, solo aparecerá en el caso de que se entre a la vista de Manager-->
     <v-row class="ma-5 pb-2" v-if="mostrarIAs && isManager">
-      <div><h2>Imputacion a otros proyectos</h2></div>
+      <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+    <v-card elevation="0" color="background3" v-show="mostrarIAs && isManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in imputationsOtherProjects" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringOtherProjects(item,i) }} </h3>
