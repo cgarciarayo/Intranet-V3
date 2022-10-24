@@ -163,7 +163,7 @@
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
         <componente-tabla
             v-if="mostrarIAs"
-            :headers="imputacionHeadersOtherProjects"
+            :headers="loadHeadersOtherProjects(obj)"
             :elements="loadOtherProjectsData(obj)"
             :loading-data="showLoading"
             :no-paginacion="true"
@@ -767,6 +767,45 @@ export default {
         { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
         { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
         { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
+      ]
+
+      imputacionHeaders[3].text = "L - " + fechas[0].split('-')[2]
+      imputacionHeaders[4].text = "M - " + fechas[1].split('-')[2]
+      imputacionHeaders[5].text = "X - " + fechas[2].split('-')[2]
+      imputacionHeaders[6].text = "J - " + fechas[3].split('-')[2]
+      imputacionHeaders[7].text = "V - " + fechas[4].split('-')[2]
+      imputacionHeaders[8].text = "S - " + fechas[5].split('-')[2]
+      imputacionHeaders[9].text = "D - " + fechas[6].split('-')[2]
+
+
+      return imputacionHeaders
+    },
+    loadHeadersOtherProjects(data){
+
+      let fecha = new Date(data[0].fechaImputacion)
+      let fechas = []
+
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+
+      let imputacionHeaders = [
+        { text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombreProyecto', align: 'left', sortable: false, width: '20%',class: "headerTableColor" },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' ,class: "headerTableColor"},
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
       ]
 
       imputacionHeaders[3].text = "L - " + fechas[0].split('-')[2]
