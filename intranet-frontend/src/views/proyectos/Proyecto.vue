@@ -847,7 +847,7 @@
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
-            <v-tab-item>
+            <v-tab-item v-if="!showRent">
               <rentabilidad
                   :key="rentabilidadKey"
                 ref="rentabilidad"
@@ -1366,6 +1366,8 @@ export default {
 
       dedicationPorcentage: null,
       dedicationPorcentageEdit: null,
+
+      showRent: true,
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%',class: "headerTableColor"},
@@ -1651,7 +1653,9 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            console.log(response.data)
+
+            this.sinRentabilidad(response.data.proyecto.idTipoProyecto)
+
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = response.data.ofertas
@@ -1974,8 +1978,8 @@ export default {
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.url = this.urlOffer
-      console.log('Entra a createOffer')
-      console.log(this.offerSelected.url)
+
+
       this.offerSelected.numeroOferta = 1
       this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
@@ -2123,7 +2127,7 @@ export default {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
 
-          //console.log('Se da de baja la oferta')
+
           this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
               this.$refs.modalDialog.popUpPromise()
@@ -2340,7 +2344,6 @@ export default {
 
         this.message = this.$t("lSavingProject");
 
-        console.log(this.proyectoDTO)
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
@@ -2424,8 +2427,17 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
+    sinRentabilidad(idTipoProyecto){
+      if(idTipoProyecto != 1){
+        this.tabItems.splice(3, 1)
+        this.showRent = true
+      }else{
+        this.showRent = false
+      }
+    },
   },
   computed: {
+
     pageTitle() {
       return this.$route.meta.title
     },
@@ -2463,6 +2475,7 @@ export default {
   mounted() {
     if(this.$route.params.rent === 'rentabilidad')
       this.tabs = 3
+
 
     if (this.$route.params.id !== undefined){
       this.getProjectInfo(this.$route.params.id)
