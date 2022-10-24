@@ -12,7 +12,7 @@
     </dialog-avisos>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
-        <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <div class="my-5" v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-card-subtitle>
         <v-card-subtitle class="pa-0 ma-0">
@@ -228,6 +228,7 @@
 
 
 import {proyectoService} from "@/services/proyectos/proyecto.service"
+import {empleadosService} from "../../services/mantenimiento/empleados.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
@@ -340,7 +341,11 @@ export default {
       truerow:false,
       proyectoAuxiliar: {},
       saveButton: true,
-      saveButtonRechazada: true
+      saveButtonRechazada: true,
+      idEmpleadoManager: null,
+      idCiasRTs: [],
+      idsProyectos: [],
+      rts: [],
     }
   },
   computed: {
@@ -490,21 +495,19 @@ export default {
           this.rowsBeginning.push(row)
         })
       }).catch(error => {
-
         this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
-        console.log(error)
       })
       return true
     },
 
     saveIARechazada() {
-
       this.alertSaveIARechazada = false
       this.rowsRechazada.forEach(row => {
         if (row.actividad === null) {
           this.alertSaveIARechazada = true
           row.actividadNull = true
         }
+        this.idsProyectos.push(row.idProyecto)
       })
       if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
           this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
@@ -514,7 +517,6 @@ export default {
       if (this.alertSaveIARechazada) {
         return false
       }
-
       new Promise((resolve, reject) => {
         this.gestionAvisos('warning',this.$t('tSendIA'),this.$t('lSendIA'),
             true, true)
@@ -526,12 +528,17 @@ export default {
                     imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
                       this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
                       this.iaRechazada = false
-
+                      imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
+                        .then(() => {
+                          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
+                          this.idsProyectos = []
+                        }).catch((error) => {
+                          this.gestionAvisos('error', this.$t('tErrorAlert'),
+                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        })
                       resolve(true)
                     }).catch(error => {
                       this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
-
-                      console.log(error)
                       resolve(false)
                     })
                   } else if (result.isDismissed) {
@@ -555,6 +562,7 @@ export default {
           this.alertSaveIARechazada = true
           row.actividadNull = true
         }
+        this.idsProyectos.push(row.idProyecto)
       })
       if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
           this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
@@ -567,15 +575,21 @@ export default {
         this.setRowsList(true)
         imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
           this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-
           this.iaRechazada = false
-          return true
+          imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
+            .then(() => {
+              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
+              this.idsProyectos = []
+              return true
+            }).catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            })
         }).catch(error => {
           this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
-
-          console.log(error)
           return false
         })
+      
       return true
     },
     pastWeekIA(actual) {
@@ -644,7 +658,6 @@ export default {
             }
           })
           .catch((error) => {
-            console.log(error);
             this.rows.push(
                 this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
             );
@@ -790,7 +803,6 @@ export default {
       if(this.rowsToDeleteRechazada.length !==0) {
         // TODO
         // Revisar este barrido (¿?)
-        console.log('ha entrado en borrar row rechazada')
         this.gestionAvisos('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             true, true)
             this.$refs.modalDialog.popUpPromise()
@@ -902,6 +914,16 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
+    getManagerUser(){
+      empleadosService.getManagerUser().then((response) => {
+       
+        this.idEmpleadoManager = response.data.idCiaManager 
+      })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
+    },
   },
   created() {
     Date.prototype.GetDaysOfWeek = function(actual) {
@@ -988,7 +1010,6 @@ export default {
                             }
                           })
                           .catch((error) => {
-                            console.log(error);
                             this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
                             this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false, true))
@@ -1043,9 +1064,8 @@ export default {
                           })
                     })
               })
-        })
-
-
+        });
+    this.getManagerUser()
   }
 }
 </script>
