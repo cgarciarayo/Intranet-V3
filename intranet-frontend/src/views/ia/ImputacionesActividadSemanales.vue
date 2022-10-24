@@ -109,7 +109,8 @@
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA==='Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA == 'Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else-if = "estadoIA == 'Completada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
@@ -251,10 +252,8 @@ export default {
               });
               p1.then(value => {
                 if (value) {
-                  console.log('se cumple')
+
                   next()
-                }else{
-                  console.log('no se cumple')
                 }
               })
             } else if (result.isDenied) {
@@ -346,6 +345,8 @@ export default {
       idCiasRTs: [],
       idsProyectos: [],
       rts: [],
+
+      idEstadoImputacion : null,
     }
   },
   computed: {
@@ -542,7 +543,7 @@ export default {
                       resolve(false)
                     })
                   } else if (result.isDismissed) {
-                    console.log("Dismissed")
+
                     resolve(false)
                   }
                   else {
@@ -655,6 +656,15 @@ export default {
               this.deleteEnabled = true;
             } else {
               this.deleteEnabled = false;
+            }
+
+            this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
+            this.estadoIA = resultIA.data.estadoImputacion.nombre
+
+            if(this.idEstadoImputacion == 3){
+              this.saveButton = true
+            }else{
+              this.saveButton = false
             }
           })
           .catch((error) => {
@@ -796,6 +806,12 @@ export default {
               // Empty rowsToDelete
               this.rowsToDelete = []
               this.$refs.tablaImputaciones.rowsToDelete = []
+
+              if(this.idEstadoImputacion == 3){
+                this.saveButton = true
+              }else{
+                this.saveButton = false
+              }
             })
       }
     },
