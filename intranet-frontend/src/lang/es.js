@@ -1053,7 +1053,7 @@ const messages = {
         report:'¿Tiene algún incidente?',
         title:'¡Bienvenido a la intranet!',
         subtitle:'Inicia sesión con tu correo personal de Future Space para acceder',
-        expired:'Las sesión de usuario ha caducado'
+        expired:'La sesión de usuario ha caducado'
     },
 
     //MI ESPACIO

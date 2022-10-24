@@ -12,7 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     ></dialog-avisos>
-    <v-card class="mt-6 pt-3  mr-4 rounded-xl"  elevation="1" color="background3">
+    <v-card class="mt-6 pt-3 mr-4 rounded-xl"  elevation="1" color="background3">
     <v-row no-gutters justify="center" class="pr-10 mt-2 ">
       <v-col cols="12" sm="6" class="justify-start">
         <v-row>
@@ -26,7 +26,7 @@
       </v-col>
     </v-row>
     <v-row no-gutters justify="center" class="px-8 mt-0 pb-5">
-      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
+      <v-col cols="12" md="6" xl="3" class="my-5">
           <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject" >
             <v-row class="justify-center mt-1">
               <div style="position: relative; left: 0; top: 0;">
@@ -82,7 +82,7 @@
             </v-card-actions>
           </v-card>
       </v-col>
-      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
+      <v-col cols="12" md="6" xl="3" class="my-5">
           <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject">
             <v-spacer></v-spacer>
             <v-spacer></v-spacer>
@@ -123,7 +123,7 @@
             </v-card-actions>
           </v-card>
       </v-col>
-      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
+      <v-col cols="12" md="6" xl="3" class="my-5">
 
           <v-card class="my-0 px-0 mx-3 py-0 rounded-lg d-flex flex-column" color="backgroundMiEspacio" height="100%" elevation="0" :style="borderStyleObject">
             <v-spacer></v-spacer>
@@ -171,7 +171,7 @@
             </v-card-actions>
         </v-card>
       </v-col>
-      <v-col cols="12" xs="3" sm="6" md="3" class="my-5">
+      <v-col cols="12" md="6" xl="3" class="my-5">
 
           <v-card class=" px-0 mx-3 py-0 rounded-lg d-flex flex-column" height="100%" color="backgroundMiEspacio" elevation="0" :style="borderStyleObject">
             <v-spacer></v-spacer>
