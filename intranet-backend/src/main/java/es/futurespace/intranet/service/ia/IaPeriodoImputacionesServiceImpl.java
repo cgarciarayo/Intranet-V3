@@ -386,6 +386,97 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         return result;
     }
 
+    /**
+     * Método para obtener las imputaciones a otros proyectos de una IA en la que se ha imputado al proyecto 0
+     * para informar al Mánager de la distribución de las horas en la ia
+     */
+    public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputationOtherProjectsInfo(Date fechaInicio, Date fechaFin, String vistaOrigen)
+        throws IntranetException{
+
+        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
+        List<String> nombreRoles = new ArrayList<>();
+        List<Integer> idProyectos = new ArrayList<>();
+
+        for (CtRoles rol : roles) {
+            String nombreRol = rol.getNombre();
+            nombreRoles.add(nombreRol);
+        }
+
+
+        //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
+        if (nombreRoles.contains("ROLE_MANAGER") && ( vistaOrigen.equals("Manager"))){
+
+            //Obtengo los empleados de los que se es Manager
+            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+
+            //Obtengo los proyectos a los que estásn asociados los empleados de los que soy mánager
+            idProyectos = proyectosRepository.findIdProyectosByManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+
+            //Obtengo los idPeriodoImputaciones de los empleados de los que se es mánager y que hayan imputado al proyecto 0
+            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodosByDatesAndEmployee (fechaInicio, fechaFin, 0,  idEmpleadosManager);
+
+            //Una vez tenemos los id's de los periodos accedemos a las imputaciones de todos los proyectos del periodo pasado en los que se ha imputado al 0
+            List<Integer> idPeriodoImputacionP0Manager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectos(idPeriodosImputacionesManager,  Collections.singletonList(0));
+
+            //Obtengo los periodos de la misma semana en los que se han imputado al 0
+            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectos(idPeriodosImputacionesManager,  idProyectos);
+            idProyectos.add(0);
+
+            //Estructura objeto =>  idEmpleado : { idPRoyecto1: Imputaciones }
+
+            //Id del proyecto y la lista de imputaciones
+            Map<Integer, List<ValidacionIAsHorasDTO>> imputacionProyecto;
+            //Lista de imputaciones a proyectos:
+            Map<Integer, List<ValidacionIAsHorasDTO>> imputacionesProyectosList = new TreeMap<>();
+            //Id del empleado, Id del proyecto y las imputaciones
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> empleadoProyectos = new TreeMap<>();
+
+
+
+            //Empleados que han imputado al proy 0
+
+            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(0, idPeriodoImputacionP0Manager);
+
+            List<Integer> idOtrosProyectos = imputacionesProyectosRepository.getIdProyectoByIdImputacionProyecto(idImputacionesProyectosManager);
+
+
+            for(Integer idEmpleado : idEmpleadosProyecto){
+                imputacionProyecto = new TreeMap<>();
+
+                for(Integer idProyecto: idOtrosProyectos){
+
+                    List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectosManager, idProyecto);
+
+                    for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
+
+                        ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
+                        ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
+
+                        validacionProyecto.setPeriodoImputacion(validacionPeriodo);
+
+                        validacionHoras.setImputacionProyecto(validacionProyecto);
+                    }
+                    if(iaHorasEmpleado.size() != 0){
+                        imputacionProyecto.put(idProyecto, iaHorasEmpleado);
+                    }
+
+
+                }
+                empleadoProyectos.put(idEmpleado, imputacionProyecto);
+
+            }
+
+            return empleadoProyectos;
+
+
+
+
+
+        }else{
+            return null;
+        }
+    }
+
 
 
     /**

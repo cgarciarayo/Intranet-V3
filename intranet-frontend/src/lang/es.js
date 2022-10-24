@@ -570,6 +570,7 @@ const messages = {
   tHolidaysPendingValidation: 'Pendientes de validar',
   tImputationDate: 'Fecha de imputación',
   tImputationReject: 'Rechazo de Imputación',
+  tImputationOtherProjects: 'Imputación a otros proyectos',
   tChangeAddressRequest: 'Solicitud de Cambio de Domicilio',
   tIAsAdmin: 'IAs Administración',
   tIAsPasadas: 'IAs Pasadas',

@@ -37,7 +37,24 @@ export const imputacionesActividadService = {
   sendReminderEmail,
   sendRejectedWarningEmail,
   findWorkingDaysBetweenDates,
-  getIasPendientesValidacionManager
+  getIasPendientesValidacionManager,
+  getImputationOtherProjects
+}
+
+function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/ia/consultas/infoOtherProjects',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      vistaOrigen: vistaOrigen
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
