@@ -23,10 +23,12 @@ public class EmpleadoEquipoDTO {
 
     private String fechaFin;
 
+    private Integer dedicacion;
+
     public EmpleadoEquipoDTO() {
     }
 
-    public EmpleadoEquipoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, CtOficinas oficina, CtPuestos puesto, String fechaInicio, String fechaFin) {
+    public EmpleadoEquipoDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, CtOficinas oficina, CtPuestos puesto, String fechaInicio, String fechaFin, Integer dedicacion) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -35,6 +37,7 @@ public class EmpleadoEquipoDTO {
         this.puesto = puesto;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+        this.dedicacion = dedicacion;
     }
 
     public Integer getIdCiaEmpleado() {
@@ -99,6 +102,14 @@ public class EmpleadoEquipoDTO {
 
     public void setFechaFin(String fechaFin) {
         this.fechaFin = fechaFin;
+    }
+
+    public Integer getDedicacion() {
+        return dedicacion;
+    }
+
+    public void setDedicacion(Integer dedicacion) {
+        this.dedicacion = dedicacion;
     }
 
     @Override

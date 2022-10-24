@@ -132,6 +132,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                     PrEquiposTrabajo empleadoEquipo = equiposTrabajoRepository.findByIdCiaEmpleadoAndIdProyecto(empleado.getIdCiaEmpleado(), idProyecto);
                     empleadoEquipo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
                     empleadoEquipo.setFechaFin(this.formatString(empleado.getFechaFin()));
+                    empleadoEquipo.setDedicacion(empleado.getDedicacion());
                     equiposTrabajoRepository.updateFechasEquipoTrabajo(empleadoEquipo.getFechaInicio(), empleadoEquipo.getFechaFin(), empleado.getIdCiaEmpleado(), idProyecto);
                 }
             }
@@ -195,7 +196,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
         equipoTrabajo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
         equipoTrabajo.setFechaFin(this.formatString(empleado.getFechaFin()));
-        equipoTrabajo.setDedicacion(0);
+        equipoTrabajo.setDedicacion(empleado.getDedicacion());
 
         equiposTrabajoRepository.save(equipoTrabajo);
 

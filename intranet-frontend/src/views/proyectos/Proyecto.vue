@@ -592,13 +592,23 @@
                                   <v-row>
                                     <v-col>
                                       <v-text-field
+                                          outlined
+                                          class="text-field-class"
+                                          v-model="workTeamSearch"
+                                          append-icon="mdi-magnify"
+                                          :label="$t('lFilterCiaCode')"
+                                          single-line
+                                          hide-details
+                                      ></v-text-field>
+                                    </v-col>
+                                    <!-- Porcentaje de dedicación del empleado al proyecto  -->
+                                    <v-col>
+                                      <v-text-field
                                         outlined
                                         class="text-field-class"
-                                        v-model="workTeamSearch"
-                                        append-icon="mdi-magnify"
-                                        :label="$t('lFilterCiaCode')"
-                                        single-line
-                                        hide-details
+                                        v-model="dedicationPorcentage"
+                                        :label="$t('lDedicationPercentage')"
+                                        :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
                                       ></v-text-field>
                                     </v-col>
                                     <!-- fecha inicio empleado -->
@@ -720,14 +730,26 @@
                           max-width="1000px"
                           @click:outside="cancelEditEmpleadoEquipo"
                           >
-                          <v-card class=" rounded-xl" color="background1">
+                          <v-card class=" rounded-xl" color="background3">
                             <v-container>
-                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tWorkTeam") }}</h2>
+                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tEditParticipation") }}</h2>
+                              <v-row class="ml-5 pt-5 pb-5">
+                                <h3 class="text_light">{{editedItem.idCiaEmpleado + ' '}}</h3><h3 class="ml-3">{{editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido }}</h3>
+                              </v-row>
                               <v-card-text>
                                 <v-form ref="formEmpleadoEquipo">
                                   <v-row>
+                                    <v-col cols="12" sm = "4" md="4">
+                                      <v-text-field
+                                          outlined
+                                          class="text-field-class"
+                                          v-model="dedicationPorcentageEdit"
+                                          :label="$t('lDedicationPercentage')"
+                                          :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                                      ></v-text-field>
+                                    </v-col>
                                     <!-- fecha inicio empleado -->
-                                    <v-col cols="12" sm = "3" md="3">
+                                    <v-col cols="12" sm = "4" md="4">
                                       <v-menu
                                         class="px-4 ma-4"
                                         v-model="fechaInicioEmDialogEdit"
@@ -762,7 +784,7 @@
                                       </v-menu>
                                     </v-col>
                                     <!-- fecha fin empleado -->
-                                    <v-col cols="12" sm = "3" md="3">
+                                    <v-col cols="12" sm = "4" md="4">
                                       <v-menu
                                           v-model="fechaFinEmDialogEdit"
                                           :close-on-content-click="false"
@@ -794,7 +816,9 @@
                                         ></v-date-picker>
                                       </v-menu>
                                     </v-col>
-                                  </v-row><componente-tabla
+                                  </v-row>
+                                    <!-- tabla de empleados que comento porque no tiene sentido que aparezca de nuevo en el dialog al editar un empleado
+                                  <componente-tabla
                                     :headers="workTeamHeaders"
                                     :elements="proyectoDTO.empleadosEquipo"
                                     :call-edit="editEmployeeWorkTeam"
@@ -802,6 +826,7 @@
                                     :flag-validadores-y-equipo="true"
                                 >
                                 </componente-tabla>
+                                -->
                                 </v-form>
                               </v-card-text>
                               <v-card-actions class="pa-4">
@@ -1196,6 +1221,12 @@ export default {
             this.$t("lMaxLengthDefault")
           );
         },
+
+        dedicationPorcentage: (value) =>{
+          return (
+              value >= 0 && value <= 100
+          )
+        }
       },
 
       companiaDefault: {
@@ -1295,6 +1326,7 @@ export default {
         puesto: null,
         fechaInicio: null,
         fechaFin: null,
+        dedicacion: null
       },
       defaultEditItem: {
         idCiaEmpleado: null,
@@ -1331,6 +1363,9 @@ export default {
       uriOrder: null,
       offerFile: null,
       orderFile: null,
+
+      dedicationPorcentage: null,
+      dedicationPorcentageEdit: null,
       //Headers de las tablas
       offersHeader: [
         {text: this.$t('lOffer'), value: 'url', sortable: true, align: 'left', width: '30%',class: "headerTableColor"},
@@ -1362,13 +1397,15 @@ export default {
         { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor"}
       ],
       workTeamHeaders: [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '12%',class: "headerTableColor"},
-        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true, width: '36%',class: "headerTableColor"},
-        {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false, width: '12%',class: "headerTableColor"},
-        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, width: '10%',class: "headerTableColor"}
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left',class: "headerTableColor"},
+        {text: this.$t('lName'), value: 'fullName', sortable: true, align: 'left', filterable: true,class: "headerTableColor"},
+        {text: this.$t('lOffice'), value: 'oficina.nombre', align: 'left', sortable: false,class: "headerTableColor"},
+        {text: this.$t('lDedicationPercentage'), value: 'dedicacion', align: 'left', sortable: false,class: "headerTableColor"},
+        {text: this.$t('lPosition'), value: 'puesto.nombre', align: 'left', sortable: false,class: "headerTableColor"},
+        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: false,class: "headerTableColor"},
+        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: false,class: "headerTableColor"},
+        {text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false,class: "headerTableColor"},
+
       ],
       ordersHeaders: [
         {text: this.$t('lOrder'), value: 'uri', sortable: true, align: 'left', width: '45%',class: "headerTableColor"},
@@ -1614,9 +1651,7 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            console.log('Lo que contiene this.offers en getProjectInfo')
-            console.log(response)
-            console.log(response.data.ofertas)
+            console.log(response.data)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = response.data.ofertas
@@ -1843,6 +1878,8 @@ export default {
           if (indexEmSelected===-1){
             emAux.fechaInicio = this.parseDate(this.fechaInicioEm)
             emAux.fechaFin = this.parseDate(this.fechaFinEm)
+            emAux.dedicacion = this.dedicationPorcentage
+
             this.proyectoDTO.empleadosEquipo.push(emAux)
           }
         }
@@ -1858,6 +1895,7 @@ export default {
         if(empleadoEdit !== null){
           empleadoEdit.fechaInicio = this.parseDate(this.fechaInicioEmEdit)
           empleadoEdit.fechaFin = this.parseDate(this.fechaFinEmEdit)
+          empleadoEdit.dedicacion = this.dedicationPorcentageEdit
           this.proyectoDTO.empleadosEquipo.splice(this.editedIndex,1)
           this.proyectoDTO.empleadosEquipo.push(empleadoEdit)
         }
@@ -1877,6 +1915,7 @@ export default {
       this.editedItem = Object.assign({}, item)
       this.fechaInicioEmEdit = (this.editedItem.fechaInicio !== null && this.editedItem.fechaInicio !== "") ? this.editedItem.fechaInicio.split('/').reverse().join('-') : null
       this.fechaFinEmEdit = (this.editedItem.fechaFin !== null && this.editedItem.fechaFin !== "") ? this.editedItem.fechaFin.split('/').reverse().join('-') : null
+      this.dedicationPorcentageEdit = this.editedItem.dedicacion
       this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
@@ -1891,6 +1930,7 @@ export default {
       this.workTeamSearch = ''
       this.fechaInicioEm = ''
       this.fechaFinEm = ''
+      this.dedicationPorcentage = ''
       this.$refs.formWorkTeam.reset()
     },
     closeEditEmpleadoEquipo(){
@@ -2300,6 +2340,7 @@ export default {
 
         this.message = this.$t("lSavingProject");
 
+        console.log(this.proyectoDTO)
         /** Actualizando los demás datos del proyecto.. **/
         proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
             .then(() =>{
