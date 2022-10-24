@@ -667,7 +667,7 @@ public class EmailService {
     }
 
     /**
-     * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
+     * Envia correos correspondientes al rechazo de IAs
      *
      * @param trId identificador de la operacion
      * @param emp empleado al que se le va a enviar el email
@@ -688,6 +688,27 @@ public class EmailService {
         log.debug(LOG_MAIL_SENT, trId);
     }
 
+    /**
+     * Envia correos correspondientes al rechazo de IAs
+     *
+     * @param trId identificador de la operacion
+     * @param emp empleado al que se le va a enviar el email
+     * @param proyecto  proyecto al que ha imputado el empleado
+     * @param fechaInicio  fecha de inicio del período de imputación
+     * @param fechaFin  fecha de fin del período de imputación
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void emailAvisoManagerRtIARechazadaEditada(String trId,EmEmpleados emp, PrProyectos proyecto,
+                                    String fechaInicio, String fechaFin) throws MessagingException {
+
+        List<String> to = Collections.singletonList(emp.getEmail());
+        log.debug(LOG_MAIL_ACTIVITY_ALLOCATION_REJECT, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagIARechazadaEditada(proyecto.getIdProyecto().toString(), proyecto.getNombre(), fechaInicio, fechaFin));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+    }
     public void emailAvisoCambioDomicilio(String trId, EmEmpleados emp) throws MessagingException{
 
         List<String> to = Arrays.asList(env.getProperty(ENV_MAIL_RRHH),env.getProperty(ENV_MAIL_ASESORIA),emp.getEmail());

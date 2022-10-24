@@ -1369,4 +1369,38 @@ public class ImputacionesActividadController {
 
     }
 
+    /**
+     * /** Método que envía un correo de aviso al mánager o RT de que el empleado ha modificado una IA Rechazada
+     **/
+    @GetMapping(value = "/ia/enviarEmailAvisoIARechazadaEditada", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> enviarEmailAvisoIARechazadaEditada(@RequestParam Integer idCiaManager,
+                                                              @RequestParam List<Integer> idsProyectos,
+                                                              @RequestParam String fechaInicio,
+                                                              @RequestParam String fechaFin) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleadoLoggeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+            for (Integer idProyecto : idsProyectos){
+                PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, proyecto.getResponsableTecnico(), proyecto, fechaInicio, fechaFin);
+                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, empleadoManager, proyecto, fechaInicio, fechaFin);
+            }
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
 }
