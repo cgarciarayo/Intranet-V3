@@ -172,7 +172,8 @@
       </v-card>
     </v-card>
 
-
+    <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
+    <!--
     <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
       <div><h2>{{ $t('lValidatorProject') }}</h2></div>
     </v-row>
@@ -203,7 +204,7 @@
       <v-card-actions v-if="isOpen">
         <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
       </v-card-actions>
-    </v-card>
+    </v-card>-->
   </div>
 </template>
 <script>
@@ -459,7 +460,6 @@ export default {
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
-      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -468,7 +468,6 @@ export default {
       }
 
       data = this.loadIAs(myData, idList)
-      console.log(data)
       return data
     },
 
@@ -478,7 +477,6 @@ export default {
       const myData = Object.keys(object).map(key => {
         return object[key];
       });
-      console.log(myData)
 
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
@@ -487,7 +485,7 @@ export default {
       }
 
       data = this.loadIAsOtherProjects(myData, idList)
-      console.log(data)
+
       return data
     },
 
