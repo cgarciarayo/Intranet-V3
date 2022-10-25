@@ -255,7 +255,7 @@ public class ProyectosController {
     /**
      * POST /proyecto/creaproyectos
      * Metodo que se utiliza para guardar la información del panel de alta de proyectos de la intranet
-     * @param proyectosDTO contiene la información del proyecto indicada en el formulario
+     * @param proyectosDTOList contiene la información del proyecto indicada en el formulario
      * @return responseEntity
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +

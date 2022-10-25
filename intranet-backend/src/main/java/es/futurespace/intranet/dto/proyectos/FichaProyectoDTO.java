@@ -13,6 +13,7 @@ public class FichaProyectoDTO {
     private Date fechaInicio;
     private Date fechaFin;
     private Date fechaGarantia;
+    private Date fechaKickOff;
     private String lugar;
     private String observaciones;
     private Integer idTipoProyecto;
@@ -28,7 +29,6 @@ public class FichaProyectoDTO {
     private Integer idTipoGestorDocumental;
     private Integer idCompania;
     private String nombreCompania;
-
 
 
     public FichaProyectoDTO() {
@@ -55,7 +55,7 @@ public class FichaProyectoDTO {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
-    public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania) {
+    public FichaProyectoDTO(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, Date fechaKickOff) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
@@ -75,6 +75,7 @@ public class FichaProyectoDTO {
         this.idTipoDesarrollo = idTipoDesarrollo;
         this.idTipoGestorDocumental = idTipoGestorDocumental;
         this.idCompania = idCompania;
+        this.fechaKickOff = fechaKickOff;
     }
 
     // TEST //
@@ -103,12 +104,13 @@ public class FichaProyectoDTO {
                             Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre,
                             String nombreProyectoPadre, Integer idCliente, String nombreCliente, Integer idUnidadEjecucion,
                             Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo,
-                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania) {
+                            Integer idTipoGestorDocumental, Integer idCompania, String nombreCompania, Date fechaKickOff) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
+        this.fechaKickOff = fechaKickOff;
         this.lugar = lugar;
         this.observaciones = observaciones;
         this.idTipoProyecto = idTipoProyecto;
@@ -124,10 +126,6 @@ public class FichaProyectoDTO {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
         this.idCompania = idCompania;
         this.nombreCompania = nombreCompania;
-
-
-
-
     }
 
 
@@ -318,17 +316,12 @@ public class FichaProyectoDTO {
         this.nombreCompania = nombreCompania;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        FichaProyectoDTO that = (FichaProyectoDTO) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(idCompania, that.idCompania) && Objects.equals(nombreCompania, that.nombreCompania) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(nombreProyectoPadre, that.nombreProyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(nombreCliente, that.nombreCliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental);
+    public Date getFechaKickOff() {
+        return fechaKickOff;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones, idTipoProyecto, idProyectoPadre, nombreProyectoPadre, idCliente, nombreCliente, idUnidadEjecucion, idCiaRT, idCiaRC, idEstadoProyecto, idTipoDesarrollo, idTipoGestorDocumental, idCompania, nombreCompania);
+    public void setFechaKickOff(Date fechaKickOff) {
+        this.fechaKickOff = fechaKickOff;
     }
 
     @Override
@@ -339,6 +332,7 @@ public class FichaProyectoDTO {
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
                 ", fechaGarantia=" + fechaGarantia +
+                ", fechaKickOff=" + fechaKickOff +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
                 ", idTipoProyecto=" + idTipoProyecto +
@@ -355,5 +349,18 @@ public class FichaProyectoDTO {
                 ", idCompania=" + idCompania +
                 ", nombreCompania='" + nombreCompania + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        FichaProyectoDTO that = (FichaProyectoDTO) o;
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(fechaKickOff, that.fechaKickOff) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(nombreProyectoPadre, that.nombreProyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(nombreCliente, that.nombreCliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental) && Objects.equals(idCompania, that.idCompania) && Objects.equals(nombreCompania, that.nombreCompania);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, fechaKickOff, lugar, observaciones, idTipoProyecto, idProyectoPadre, nombreProyectoPadre, idCliente, nombreCliente, idUnidadEjecucion, idCiaRT, idCiaRC, idEstadoProyecto, idTipoDesarrollo, idTipoGestorDocumental, idCompania, nombreCompania);
     }
 }

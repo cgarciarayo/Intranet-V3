@@ -29,6 +29,9 @@ public class PrProyectos {
     @Column(name = "fechaGarantia")
     private Date fechaGarantia;
 
+    @Column(name = "fechaKickOff")
+    private Date fechaKickOff;
+
     @Column(name = "lugar", length = 30)
     private String lugar;
 
@@ -61,8 +64,6 @@ public class PrProyectos {
 
     @Column(name="idCompania")
     private Integer idCompania;
-
-
 
     @ManyToOne
     @JoinColumn(name="idCompania",
@@ -186,45 +187,13 @@ public class PrProyectos {
         this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, CtTiposProyecto tipoProyecto, Integer idProyectoPadre, PrProyectos proyectoPadre, Integer idCliente, ClClientes cliente, Integer idCompania, Integer idUnidadEjecucion, CtUnidadesEjecucion unidadEjecucion, Integer idCiaRT, EmEmpleados responsableTecnico, Integer idCiaRC, EmEmpleados responsableComercial, Integer idEstadoProyecto, CtEstadosProyecto estadoProyecto, Integer idTipoDesarrollo, CtTiposDesarrollo tipoDesarrollo, Integer idTipoGestorDocumental, CtTiposGestorDocumental tipoGestorDocumental, java.util.Date fechaAlta, Integer idCiaUsuarioAlta, java.util.Date fechaModi, Integer idCiaUsuarioModi) {
+    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, Date fechaKickOff, String lugar, String observaciones, Integer idTipoProyecto, CtTiposProyecto tipoProyecto, Integer idProyectoPadre, PrProyectos proyectoPadre, Integer idCliente, ClClientes cliente, Integer idCompania, CoCompania compania, Integer idUnidadEjecucion, CtUnidadesEjecucion unidadEjecucion, Integer idCiaRT, EmEmpleados responsableTecnico, Integer idCiaRC, EmEmpleados responsableComercial, Integer idEstadoProyecto, CtEstadosProyecto estadoProyecto, Integer idTipoDesarrollo, CtTiposDesarrollo tipoDesarrollo, Integer idTipoGestorDocumental, CtTiposGestorDocumental tipoGestorDocumental, java.util.Date fechaAlta, Integer idCiaUsuarioAlta, java.util.Date fechaModi, Integer idCiaUsuarioModi) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.idTipoProyecto = idTipoProyecto;
-        this.tipoProyecto = tipoProyecto;
-        this.idProyectoPadre = idProyectoPadre;
-        this.proyectoPadre = proyectoPadre;
-        this.idCliente = idCliente;
-        this.cliente = cliente;
-        this.idCompania = idCompania;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.unidadEjecucion = unidadEjecucion;
-        this.idCiaRT = idCiaRT;
-        this.responsableTecnico = responsableTecnico;
-        this.idCiaRC = idCiaRC;
-        this.responsableComercial = responsableComercial;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.estadoProyecto = estadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.tipoDesarrollo = tipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
-        this.tipoGestorDocumental = tipoGestorDocumental;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, CtTiposProyecto tipoProyecto, Integer idProyectoPadre, PrProyectos proyectoPadre, Integer idCliente, ClClientes cliente, Integer idCompania, CoCompania compania, Integer idUnidadEjecucion, CtUnidadesEjecucion unidadEjecucion, Integer idCiaRT, EmEmpleados responsableTecnico, Integer idCiaRC, EmEmpleados responsableComercial, Integer idEstadoProyecto, CtEstadosProyecto estadoProyecto, Integer idTipoDesarrollo, CtTiposDesarrollo tipoDesarrollo, Integer idTipoGestorDocumental, CtTiposGestorDocumental tipoGestorDocumental, java.util.Date fechaAlta, Integer idCiaUsuarioAlta, java.util.Date fechaModi, Integer idCiaUsuarioModi) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
+        this.fechaKickOff = fechaKickOff;
         this.lugar = lugar;
         this.observaciones = observaciones;
         this.idTipoProyecto = idTipoProyecto;
@@ -253,12 +222,13 @@ public class PrProyectos {
         this.idCiaUsuarioModi = idCiaUsuarioModi;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania) {
+    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, Date fechaKickOff) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.fechaGarantia = fechaGarantia;
+        this.fechaKickOff = fechaKickOff;
         this.lugar = lugar;
         this.observaciones = observaciones;
         this.idTipoProyecto = idTipoProyecto;
@@ -530,6 +500,14 @@ public class PrProyectos {
         this.compania = compania;
     }
 
+    public Date getFechaKickOff() {
+        return fechaKickOff;
+    }
+
+    public void setFechaKickOff(Date fechaKickOff) {
+        this.fechaKickOff = fechaKickOff;
+    }
+
     @Override
     public String toString() {
         return "PrProyectos{" +
@@ -538,6 +516,7 @@ public class PrProyectos {
                 ", fechaInicio=" + fechaInicio +
                 ", fechaFin=" + fechaFin +
                 ", fechaGarantia=" + fechaGarantia +
+                ", fechaKickOff=" + fechaKickOff +
                 ", lugar='" + lugar + '\'' +
                 ", observaciones='" + observaciones + '\'' +
                 ", idTipoProyecto=" + idTipoProyecto +
@@ -572,30 +551,11 @@ public class PrProyectos {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         PrProyectos that = (PrProyectos) o;
-        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre)
-                && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin)
-                && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(lugar, that.lugar)
-                && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto)
-                && Objects.equals(tipoProyecto, that.tipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre)
-                && Objects.equals(proyectoPadre, that.proyectoPadre) && Objects.equals(idCliente, that.idCliente)
-                && Objects.equals(cliente, that.cliente) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion)
-                && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT)
-                && Objects.equals(responsableTecnico, that.responsableTecnico) && Objects.equals(idCiaRC, that.idCiaRC)
-                && Objects.equals(responsableComercial, that.responsableComercial) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto)
-                && Objects.equals(estadoProyecto, that.estadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo)
-                && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental)
-                && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta)
-                && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi)
-                && Objects.equals(compania, that.compania) && Objects.equals(idCompania, that.idCompania)
-                && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
+        return Objects.equals(idProyecto, that.idProyecto) && Objects.equals(nombre, that.nombre) && Objects.equals(fechaInicio, that.fechaInicio) && Objects.equals(fechaFin, that.fechaFin) && Objects.equals(fechaGarantia, that.fechaGarantia) && Objects.equals(fechaKickOff, that.fechaKickOff) && Objects.equals(lugar, that.lugar) && Objects.equals(observaciones, that.observaciones) && Objects.equals(idTipoProyecto, that.idTipoProyecto) && Objects.equals(tipoProyecto, that.tipoProyecto) && Objects.equals(idProyectoPadre, that.idProyectoPadre) && Objects.equals(proyectoPadre, that.proyectoPadre) && Objects.equals(idCliente, that.idCliente) && Objects.equals(cliente, that.cliente) && Objects.equals(idCompania, that.idCompania) && Objects.equals(compania, that.compania) && Objects.equals(idUnidadEjecucion, that.idUnidadEjecucion) && Objects.equals(unidadEjecucion, that.unidadEjecucion) && Objects.equals(idCiaRT, that.idCiaRT) && Objects.equals(responsableTecnico, that.responsableTecnico) && Objects.equals(idCiaRC, that.idCiaRC) && Objects.equals(responsableComercial, that.responsableComercial) && Objects.equals(idEstadoProyecto, that.idEstadoProyecto) && Objects.equals(estadoProyecto, that.estadoProyecto) && Objects.equals(idTipoDesarrollo, that.idTipoDesarrollo) && Objects.equals(tipoDesarrollo, that.tipoDesarrollo) && Objects.equals(idTipoGestorDocumental, that.idTipoGestorDocumental) && Objects.equals(tipoGestorDocumental, that.tipoGestorDocumental) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, lugar, observaciones,
-                idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idUnidadEjecucion,
-                unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto,
-                estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental,
-                fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, compania, idCompania);
+        return Objects.hash(idProyecto, nombre, fechaInicio, fechaFin, fechaGarantia, fechaKickOff, lugar, observaciones, idTipoProyecto, tipoProyecto, idProyectoPadre, proyectoPadre, idCliente, cliente, idCompania, compania, idUnidadEjecucion, unidadEjecucion, idCiaRT, responsableTecnico, idCiaRC, responsableComercial, idEstadoProyecto, estadoProyecto, idTipoDesarrollo, tipoDesarrollo, idTipoGestorDocumental, tipoGestorDocumental, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
     }
 }
