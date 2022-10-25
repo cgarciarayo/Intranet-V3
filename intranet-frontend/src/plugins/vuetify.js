@@ -12,7 +12,7 @@ export default new Vuetify({
            sm: 600,
            md: 960,
            lg: 1264,
-           xl: 1450
+           xl: 1600
         }
     },
     icons: {
