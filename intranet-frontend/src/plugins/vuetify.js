@@ -1,11 +1,20 @@
 import Vue from 'vue'
 import Vuetify from 'vuetify/lib'
-import 'vuetify/dist/vuetify.min.css'
+//import 'vuetify/dist/vuetify.min.css'
 import 'material-design-icons-iconfont/dist/material-design-icons.css'
 
 Vue.use(Vuetify)
 
 export default new Vuetify({
+    breakpoint: {
+        thresholds: {
+           xs: 0,
+           sm: 600,
+           md: 960,
+           lg: 1264,
+           xl: 1450
+        }
+    },
     icons: {
         iconfont: 'md'
     },

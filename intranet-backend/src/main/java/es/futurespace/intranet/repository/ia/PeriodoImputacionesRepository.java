@@ -216,7 +216,7 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                         @Param("idProyectosRT") List<Integer> idProyectosRT);
 
     /**
-     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado para el proyecto 0 y un mager determinado
+     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado para el proyecto 0
      **/
     @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
             "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
@@ -227,6 +227,20 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                         @Param("idEstadoImputacion") Integer idEstadoImputacion,
                                                         @Param("idProyecto") Integer idProyecto,
                                                         @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    /**
+     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas  para el proyecto 0 sin importar estado
+     **/
+    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
+            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
+            "AND ia.imputacionProyecto.idProyecto = :idProyecto " +
+            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    List<Integer> getIdPeriodosByDatesAndEmployee(@Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin,
+                                                                   @Param("idProyecto") Integer idProyecto,
+                                                                   @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+
 
     /**
      * Consultar los idImputacion de los periodos anteriores de IAs pendientes por validar de un manager

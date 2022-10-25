@@ -34,7 +34,7 @@
           </v-col>
 
           <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
-            <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column margin_card2"  elevation="1" height="100%" color="background1">
+            <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column margin_card2"  elevation="1" height="100%" color="background1" style="box-shadow: none !important">
               <v-row class="justify-center mt-n8">
                 <div style="position: relative; left: 0; top: 0;">
                   <v-img  :src="require(`@/assets/VectorTime.svg`)"></v-img>
@@ -55,7 +55,7 @@
           </v-col>
 
           <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
-            <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column"  elevation="1" height="100%" color="background1">
+            <v-card class="my-0 px-0 ml-3 mr-3 py-0 rounded-lg d-flex flex-column"  elevation="1" height="100%" color="background1" style="box-shadow: none !important">
               <v-row class="justify-center mt-n8">
                 <div style="position: relative; left: 0; top: 0;">
                   <v-img  :src="require(`@/assets/VectorGraduation.svg`)"></v-img>
@@ -76,7 +76,7 @@
           </v-col>
 
           <v-col cols="12" md="6" lg="3" class="pt-sm-7 mt-5 mt-sm-0">
-            <v-card class="my-0 px-0 ml-3 mr-3 py-0 mr-3 rounded-lg d-flex flex-column"  elevation="1"  height="100%" color="background1">
+            <v-card class="my-0 px-0 ml-3 mr-3 py-0 mr-3 rounded-lg d-flex flex-column"  elevation="1"  height="100%" color="background1" style="box-shadow: none !important">
               <v-row class="justify-center mt-n8">
                 <div style="position: relative; left: 0; top: 0;">
                   <v-img  :src="require(`@/assets/VectorLaptop.svg`)"></v-img>

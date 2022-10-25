@@ -14,7 +14,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import javafx.util.Pair;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -325,8 +325,8 @@ public class FichajesCron {
                 }
             } else {
                 Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
-                horasTotales.setEstado(estadoHoras.getKey());
-                horasTotales.setTiempoTotal(estadoHoras.getValue());
+                horasTotales.setEstado(estadoHoras.getFirst());
+                horasTotales.setTiempoTotal(estadoHoras.getSecond());
             }
 
 
@@ -393,7 +393,7 @@ public class FichajesCron {
             tiempoTrabajado += (fin - inicioJornada);
         }
 
-        result = new Pair<>(estado, (int) tiempoTrabajado / 1000);
+        result = Pair.of(estado, (int) tiempoTrabajado / 1000);
         return result;
     }
 

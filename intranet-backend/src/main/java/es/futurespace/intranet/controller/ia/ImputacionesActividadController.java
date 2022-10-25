@@ -1173,6 +1173,40 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
     }
+
+    /**
+     * GET /api/ia/consultas/getImputationOtherProjects
+     * método para consultar las IAs pendientes de validar en un período
+     *
+     * @return - ResponseEntity con status 201 (Created),
+     * - ResponseEntity con status 400 (Bad Request),
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
+     */
+    @GetMapping(value = "/ia/consultas/infoOtherProjects", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<Integer, Map <Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
+                                                                                                                @RequestParam Date fechaFin,
+                                                                                                              String vistaOrigen) throws IntranetException {
+
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
+            return new ResponseEntity<>(iasOtherProjects, httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
+
     /**
      * GET /api/ia/validacionDeImputaciones
      * método para consultar las IAs pendientes de validar en un período
@@ -1325,6 +1359,40 @@ public class ImputacionesActividadController {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
             emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
+            return new ResponseEntity<>(httpStatus);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+
+    }
+
+    /**
+     * /** Método que envía un correo de aviso al mánager o RT de que el empleado ha modificado una IA Rechazada
+     **/
+    @GetMapping(value = "/ia/enviarEmailAvisoIARechazadaEditada", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> enviarEmailAvisoIARechazadaEditada(@RequestParam Integer idCiaManager,
+                                                              @RequestParam List<Integer> idsProyectos,
+                                                              @RequestParam String fechaInicio,
+                                                              @RequestParam String fechaFin) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
+        HttpStatus httpStatus = HttpStatus.OK;
+
+        if (idCiaEmpleadoLoggeado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+            for (Integer idProyecto : idsProyectos){
+                PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
+                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, proyecto.getResponsableTecnico(), proyecto, fechaInicio, fechaFin);
+                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, empleadoManager, proyecto, fechaInicio, fechaFin);
+            }
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

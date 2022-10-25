@@ -36,8 +36,26 @@ export const imputacionesActividadService = {
   getEmployeesWithoutIA,
   sendReminderEmail,
   sendRejectedWarningEmail,
+  sendRejectedWarningEmailManagerRT,
   findWorkingDaysBetweenDates,
-  getIasPendientesValidacionManager
+  getIasPendientesValidacionManager,
+  getImputationOtherProjects
+}
+
+function getImputationOtherProjects(fechaInicio, fechaFin, vistaOrigen) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/ia/consultas/infoOtherProjects',
+    params: {
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
+      vistaOrigen: vistaOrigen
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
 }
 
 function getStatusValidationsManagers(fechaInicio, fechaFin, idManagerList) {
@@ -656,6 +674,23 @@ function sendRejectedWarningEmail(idCiaEmpleado, idProyecto, fechaInicio, fechaF
       fechaInicio: fechaInicio,
       fechaFin: fechaFin,
       motivoRechazo: motivoRechazo
+    },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function sendRejectedWarningEmailManagerRT(idCiaManager, idsProyectos, fechaInicio, fechaFin) {
+  return AXIOS({
+    method: 'get',
+    url: 'api/ia/enviarEmailAvisoIARechazadaEditada',
+    params: {
+      idCiaManager: idCiaManager,
+      idsProyectos: idsProyectos.toString(),
+      fechaInicio: fechaInicio,
+      fechaFin: fechaFin,
     },
     headers: {
       'Content-Type': 'application/json',

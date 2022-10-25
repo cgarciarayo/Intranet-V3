@@ -529,6 +529,7 @@ const messages = {
   tEditEU: 'Editar Unidad de Ejecución',
   tEditEventAlarm: 'Editar Alarma Evento',
   tEditOfferState: 'Editar Estado de Oferta',
+  tEditParticipation: 'Editar participación del empleado',
   tEditPeriodicAlarm: 'Editar Alarma Periodica',
   tEditProyect: 'Editar Proyecto',
   tEditProyectState: 'Editar Estado Proyecto',
@@ -570,6 +571,7 @@ const messages = {
   tHolidaysPendingValidation: 'Pendientes de validar',
   tImputationDate: 'Fecha de imputación',
   tImputationReject: 'Rechazo de Imputación',
+  tImputationOtherProjects: 'Imputación a otros proyectos',
   tChangeAddressRequest: 'Solicitud de Cambio de Domicilio',
   tIAsAdmin: 'IAs Administración',
   tIAsPasadas: 'IAs Pasadas',
@@ -1052,7 +1054,7 @@ const messages = {
         report:'¿Tiene algún incidente?',
         title:'¡Bienvenido a la intranet!',
         subtitle:'Inicia sesión con tu correo personal de Future Space para acceder',
-        expired:'Las sesión de usuario ha caducado'
+        expired:'La sesión de usuario ha caducado'
     },
 
     //MI ESPACIO
