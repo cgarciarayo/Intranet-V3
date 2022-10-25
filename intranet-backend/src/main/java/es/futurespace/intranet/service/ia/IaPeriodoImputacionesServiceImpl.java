@@ -459,10 +459,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     if(iaHorasEmpleado.size() != 0){
                         imputacionProyecto.put(idProyecto, iaHorasEmpleado);
                     }
-
-
                 }
-                empleadoProyectos.put(idEmpleado, imputacionProyecto);
+                if(imputacionProyecto.size() != 0){
+                    empleadoProyectos.put(idEmpleado, imputacionProyecto);
+                }
 
             }
 
