@@ -18,7 +18,7 @@ import java.sql.Date;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.List;
-
+/*
 @Service
 @EnableScheduling
 public class IasCron {
@@ -120,6 +120,8 @@ public class IasCron {
         });
 
     }
-    */
+
 
 }
+*/
+
