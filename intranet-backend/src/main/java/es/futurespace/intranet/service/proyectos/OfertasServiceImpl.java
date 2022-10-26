@@ -197,6 +197,7 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta.setNumeroOferta(oferta.getNumeroOferta());
                 oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                 oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                oferta.setAutor(oferta.getAutor());
                 //String urlFinal = parseUrl(oferta);
                 String urlFinal = oferta.getURL();
                 oferta.setURL(urlFinal);
@@ -257,7 +258,7 @@ public class OfertasServiceImpl implements OfertasService {
                     PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
                             oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
                             oferta.getNumeroVersion(), oferta.getNumeroRevision(),
-                            oferta.getURL(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                            oferta.getURL(), oferta.getAutor(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
@@ -299,10 +300,6 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
 
                 try {
-                    Integer idOferta = oferta.getIdOferta();
-                    Integer numeroVersion = oferta.getNumeroVersion();
-                    Integer numeroRevision = oferta.getNumeroRevision();
-
                     //Añado el objeto proyecto a la oferta
                     PrProyectos proyecto = proyectoRepository.findProyectoById(oferta.getIdProyecto());
                     oferta.setProyecto(proyecto);
@@ -310,7 +307,6 @@ public class OfertasServiceImpl implements OfertasService {
                     //Añado el objeto cliente a la oferta
                     ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
                     proyecto.setCliente(cliente);
-
 
                     String urlOferta = parseUrl(oferta);
                     if(!urlOferta.equals("")){
@@ -320,8 +316,8 @@ public class OfertasServiceImpl implements OfertasService {
                     Integer idEstadoOferta=oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
 
-                    ofertasRepository.editarOferta(idOferta, numeroVersion, numeroRevision, oferta.getURL(),
-                            idEstadoOferta, idResponsableComercial);
+                    ofertasRepository.editarOferta(oferta.getIdOferta(), oferta.getNumeroVersion(), oferta.getNumeroRevision(), oferta.getURL(),
+                            idEstadoOferta, idResponsableComercial, oferta.getAutor());
                     urlOfertaNew = oferta.getURL();
                 } catch (Exception e) {
                     log.error("Error al editar la oferta : {}: \t{}", oferta.getIdOferta(), e.getMessage());
@@ -589,4 +585,5 @@ public class OfertasServiceImpl implements OfertasService {
             throw e;
         }
     }
+
 }

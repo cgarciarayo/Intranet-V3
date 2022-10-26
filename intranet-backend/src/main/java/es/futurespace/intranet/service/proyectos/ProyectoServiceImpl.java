@@ -198,7 +198,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             //Documentación
             List <PrOfertas> ofertas = ofertasRepository.findByProyectoLimited(pr.getIdProyecto());
 
-            proyectosDTO.setOfertas(ofertasRepository.findByProyectoLimited(pr.getIdProyecto()));
+            proyectosDTO.setOfertas(ofertas);
             proyectosDTO.setPedidos(pedidoRepository.findActiveByIdProLimited(pr.getIdProyecto()));
 
             return proyectosDTO;
