@@ -48,6 +48,9 @@ public class EmailService {
     private static final String LOG_MAIL_ACTIVITY_ALLOCATION_REJECT = "[{}] Preparing to send activity allocation reject email [{}]";
 
     private static final String LOG_MAIL_RESICENSE_UPDATE = "[{}] Preparing to send update residence email [{}]";
+
+    private static final String LOG_MAIL_MANAGER_REMINDER = "[{}] Preparing to send reminder to managers [{}]";
+
     private static final String LOG_MAIL_BODY_GENERATED = "[{}] Mail body generated";
     private static final String LOG_MAIL_SENT = "[{}] Mail sent";
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
@@ -718,6 +721,20 @@ public class EmailService {
         log.debug(LOG_MAIL_BODY_GENERATED, trId);
         mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
         log.debug(LOG_MAIL_SENT, trId);
+
+    }
+
+    public void emailInicioPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException{
+
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_MANAGER_REMINDER, trId, to);
+        String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagCronIaStartValidations(nombreEmpleado,fechaInicio, fechaFin));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+
 
     }
 
