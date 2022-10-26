@@ -61,13 +61,6 @@ public class IasCron {
     private void setMessageToManagersOfFirstDayValidation() {
         log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
 
-        /**
-         * Necesito todos los empleados que tienen rol de mánager.
-         * Necesito también conseguir el periodo anterior (fechas)
-         * Crear un template para mandar correo electrónico
-         */
-
-
         List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
 
         Date date = new Date(System.currentTimeMillis());
@@ -84,14 +77,6 @@ public class IasCron {
         String startDate = sm.format(start);
         String endDate = sm.format(end);
 
-        EmEmpleados jcano = empleadosRepository.findByIdCiaEmpleado(3017);
-        try {
-            emailService.emailInicioPeriodoValidacionManager(CRON_INICIO_PERIODO_VALIDACION, jcano, startDate, endDate);
-        } catch (MessagingException e) {
-            throw new RuntimeException(e);
-        }
-
-        /*
         managers.forEach(item -> {
             try {
                 emailService.emailInicioPeriodoValidacionManager(CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
@@ -99,13 +84,6 @@ public class IasCron {
                 throw new RuntimeException(e);
             }
         });
-
-         */
-
-
-
-
-
     }
 
     /**

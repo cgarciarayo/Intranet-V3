@@ -724,6 +724,14 @@ public class EmailService {
 
     }
 
+    /**
+     * Correo de aviso a los mánagers de que empieza el periodo de validación al proyecto 0
+     * @param trId
+     * @param emp
+     * @param fechaInicio
+     * @param fechaFin
+     * @throws MessagingException
+     */
     public void emailInicioPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException{
 
         List<String> to = Arrays.asList(emp.getEmail());
