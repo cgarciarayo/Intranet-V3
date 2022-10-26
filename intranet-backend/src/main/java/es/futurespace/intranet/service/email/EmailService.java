@@ -731,7 +731,7 @@ public class EmailService {
      * @param fechaInicio
      * @param fechaFin
      * @throws MessagingException
-
+     */
     public void emailInicioPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException{
 
         List<String> to = Arrays.asList(emp.getEmail());
@@ -759,7 +759,6 @@ public class EmailService {
 
 
     }
-    */
 
 }
 
