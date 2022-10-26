@@ -439,6 +439,10 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
           "from EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado")
   EmEmpleados getEmployeeNameByidCia( @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
+  @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)"  +
+          "FROM EmEmpleados e WHERE e.idCiaEmpleado = :idCiaEmpleado")
+  EmEmpleados getEmployeeByidCia( @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
   @Query("SELECT e.idPuesto FROM EmEmpleados e WHERE e.idCiaEmpleado=:idCiaEmpleado")
   public Integer findTipoCategoria(@Param("idCiaEmpleado")Integer idCiaEmpleado);
 

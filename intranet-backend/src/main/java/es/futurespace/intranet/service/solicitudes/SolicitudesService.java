@@ -15,7 +15,7 @@ public interface SolicitudesService {
 
     Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException;
 
-    void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException;
+    void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException;
 
     void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException;
 }

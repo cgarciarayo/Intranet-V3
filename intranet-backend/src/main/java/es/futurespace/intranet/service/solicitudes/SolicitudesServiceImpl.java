@@ -110,7 +110,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException {
+    public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException {
         //this.checkAdminPermissions();
 
         EmDiasSobreesfuerzo sobreesfuerzo =
@@ -133,14 +133,14 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                 empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
 
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
-                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
-                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
+                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()));
             }
 
             else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)){
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
-                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaEmpleado()),
-                        empleadosRepository.getEmployeeNameByidCia(sobreesfuerzo.getIdCiaSolicitor()));
+                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
+                        empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()), motivoRechazo);
             }
         }catch (Exception e){
             e.printStackTrace();
