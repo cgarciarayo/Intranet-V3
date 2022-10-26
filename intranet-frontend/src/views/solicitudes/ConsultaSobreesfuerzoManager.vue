@@ -138,9 +138,9 @@ export default {
           })
     },
 
-    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado) {
+    fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
       this.buttonYesOrNo = false
-      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado)
+      solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
@@ -170,7 +170,7 @@ export default {
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 3)
+              this.fetchValidarSolicitudSobreesfuerzo(solicitud, 3, result.value)
           }
       })
     },

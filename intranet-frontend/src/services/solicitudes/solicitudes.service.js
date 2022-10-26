@@ -66,7 +66,7 @@ function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
 
 }
 
-function validarSolicitudSobreesfuerzo(solicitud, idEstado) {
+function validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo) {
     return AXIOS({
         method: 'put',
         url: '/api/solicitudes/sobreesfuerzo/validacion',
@@ -81,6 +81,7 @@ function validarSolicitudSobreesfuerzo(solicitud, idEstado) {
             fechaModi: solicitud.fechaModi,
             idCiaUsuarioModi: solicitud.idCiaUsuarioModi,
         }),
+        params: {motivoRechazo: motivoRechazo},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
