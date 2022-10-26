@@ -53,10 +53,11 @@ public class IasCron {
         this.proyectoRepository = proyectoRepository;
         this.emailService = emailService;
     }
+    /*
 
     /**
      * Manda correo de aviso a los mánagers de que ya ha empezado el periodo de validación.
-     */
+
     @Scheduled(cron = "${ias.inicio.periodoValidacion}")
     private void setMessageToManagersOfFirstDayValidation() {
         log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
@@ -89,7 +90,7 @@ public class IasCron {
     /**
      * TODO
      * Manda correo de aviso a los mánagers de que ya ha terminado el periodo de validación.
-     */
+
     @Scheduled(cron = "${ias.final.periodoValidacion}")
     private void setMessageToManagersOfLastDayValidation() {
         log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
@@ -119,4 +120,6 @@ public class IasCron {
         });
 
     }
+    */
+
 }
