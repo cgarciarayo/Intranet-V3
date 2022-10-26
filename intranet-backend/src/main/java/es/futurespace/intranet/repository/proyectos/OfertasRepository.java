@@ -20,7 +20,7 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     List<PrOfertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select new PrOfertas(f.idOferta, f.idResponsableComercial, f.empleadoResponsableComercial, f.numeroOferta, " +
-            "f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe) FROM PrOfertas f " +
+            "f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe, f.autor) FROM PrOfertas f " +
             "WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
     List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
 
@@ -44,9 +44,9 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
     @Transactional
     @Modifying
     @Query("UPDATE PrOfertas o SET o.numeroVersion=:numeroVersion, o.numeroRevision=:numeroRevision, o.url=:url, " +
-            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial WHERE o.idOferta=:idOferta")
+            "o.idEstadoOferta=:idEstadoOferta, o.idResponsableComercial=:idResponsableComercial, o.autor=:autor WHERE o.idOferta=:idOferta")
     void editarOferta(@Param("idOferta") Integer idOferta, @Param("numeroVersion") Integer numeroVersion, @Param("numeroRevision") Integer numeroRevision,
                       @Param("url") String url, @Param("idEstadoOferta") Integer idEstadoOferta,
-                      @Param("idResponsableComercial") Integer idResponsableComercial);
+                      @Param("idResponsableComercial") Integer idResponsableComercial, @Param("autor") String autor);
 
 }

@@ -894,7 +894,7 @@
                           v-model="offerDialog"
                           persistent
                           max-width="1000px"
-                          @click:outside="offerDialog=false; selectedEmpleado = null; nombreEmpleado = null; $refs.form.reset(); closeOffer()"
+                          @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.form.reset(); closeOffer()"
                           >
                           <v-form ref="form">
                             <v-card tile color="background3">
@@ -971,7 +971,7 @@
                                   </v-col>
                                   <v-col cols="12" md="6">
                                     <v-text-field
-                                        :value="nombreEmpleado"
+                                        :value="autorOferta"
                                         class="mr-4 text-field-class"
                                         outlined
                                         readonly
@@ -1012,7 +1012,7 @@
                                   <v-col cols="auto">
                                     <v-btn
                                       :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                      @click="offerDialog=false; selectedEmpleado = null; nombreEmpleado = null; $refs.form.reset(); closeOffer()"
+                                      @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.form.reset(); closeOffer()"
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
@@ -1377,8 +1377,7 @@ export default {
       orders: [],
       orderSelected: [],
       selectedEmpleado: null,
-      nombreEmpleado: '',
-      idCiaEmpleadoSelec: null,
+      autorOferta: null,
       dialogEmpleadoSelector: false,
       setChanges: false,
       numeroVersion: null,
@@ -1565,7 +1564,7 @@ export default {
       const progressDegreeNumbers = Object.values(progressDegree).map(element => {
         return Number(element)
       })
-      const progress = progressDegreeNumbers.reduce((a, b) => a + b, 0)
+      const progress = progressDegreeNumbers ? progressDegreeNumbers.reduce((a, b) => a + b, 0) : null
       if(progress == 100){
         return true
       }else{
@@ -1647,16 +1646,14 @@ export default {
     saveEmpleadoSelector(empleado) {
       if (empleado[0] !== null && empleado[0] !== undefined){
         this.selectedEmpleado = empleado[0]
-        this.nombreEmpleado = empleado[0].idCiaEmpleado + ' - ' +
+        this.autorOferta = empleado[0].idCiaEmpleado + ' - ' +
             empleado[0].nombre + ' ' +
             empleado[0].primerApellido + ' ' +
             empleado[0].segundoApellido
-        this.idCiaEmpleadoSelec = empleado[0].idCiaEmpleado
       }
       else{
         this.selectedEmpleado = null
-        this.nombreEmpleado = null
-        this.idCiaEmpleadoSelec = null
+        this.autorOferta = null
       }
       this.dialogEmpleadoSelector = false
     },
@@ -1695,7 +1692,6 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
-      this.idCiaEmpleadoSelec=this.offers.idResponsableComercial
     },
     getEstadosProyecto() {
       let filteredActive = true;
@@ -1998,14 +1994,14 @@ export default {
       this.numeroVersion = null
       this.numeroRevision = null
       this.idEstadoOferta = null
+      this.autorOferta = null
     },
     createOffer(){
       this.offerDialog = false
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
       this.offerSelected.url = this.urlOffer
-
-
+      this.offerSelected.autor = this.autorOferta
       this.offerSelected.numeroOferta = 1
       this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
@@ -2037,7 +2033,6 @@ export default {
                         this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                   })
                   this.setChanges=false
-                  //this.getProjectInfo()
                   this.closeOffer()
                 })
                 .catch((error) => {
@@ -2054,11 +2049,7 @@ export default {
       console.log('Entra a editOffer')
       console.log(item)
       this.offerSelected = Object.assign({}, item)
-      this.idCiaEmpleadoSelec=this.offerSelected.idResponsableComercial
-      this.nombreEmpleado = this.offerSelected.empleadoResponsableComercial.idCiaEmpleado + ' - ' +
-          this.offerSelected.empleadoResponsableComercial.nombre + ' ' +
-          this.offerSelected.empleadoResponsableComercial.primerApellido + ' ' +
-          this.offerSelected.empleadoResponsableComercial.segundoApellido
+      this.autorOferta = this.offerSelected.autor
       this.numeroVersion = this.offerSelected.numeroVersion
       this.numeroRevision = this.offerSelected.numeroRevision
       this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
@@ -2102,14 +2093,15 @@ export default {
     saveOffer() {
       this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
       this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
-      this.offerSelected.idResponsableComercial=this.idCiaEmpleadoSelec
+      this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
       this.offerSelected.url = this.urlOffer
+      this.offerSelected.autor = this.autorOferta
       console.log('Lo que contiene saveOffer')
       console.log(this.offerSelected.url)
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
-            empleadosService.getEmployeesByIdCia(this.idCiaEmpleadoSelec)
+            empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta

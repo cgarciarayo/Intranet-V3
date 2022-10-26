@@ -615,7 +615,7 @@
         </template>
         <template v-slot:[`item.autor`]="{ item }">
             <tooltip-tabla        
-              :tooltipText= "flagPedidos ? item.empleadoAlta.nombre + ' ' + item.empleadoAlta.primerApellido + ' ' + item.empleadoAlta.segundoApellido : item.empleadoResponsableComercial.nombre + ' ' + item.empleadoResponsableComercial.primerApellido + ' ' + item.empleadoResponsableComercial.segundoApellido"
+              :tooltipText= "flagPedidos ? item.empleadoAlta.nombre + ' ' + item.empleadoAlta.primerApellido + ' ' + item.empleadoAlta.segundoApellido : item.autor"
               textMaxLength= 25
           ></tooltip-tabla>
         </template>
