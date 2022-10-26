@@ -3,7 +3,7 @@
 #
 # Build stage
 #
-FROM maven:3.8.1-jdk-8-slim AS build
+FROM maven:3.8.6-eclipse-temurin-8-focal AS build
 # ARG ARG_NEXUS_USERNAME
 # ARG ARG_NEXUS_PWD
 # Using Nexus repo
@@ -62,3 +62,13 @@ ENTRYPOINT ["java","-jar","intranetv3.war", "-Dname=intranetv3", "--spring.profi
 
 # docker build -o out --target export .
 # docker build --build-arg ARG_GIT_COMMIT=${GIT_COMMIT_ID} --build-arg ARG_GIT_BRANCH=${SRC_BRANCH} --build-arg ARG_NEXUS_USERNAME --build-arg ARG_NEXUS_PWD .
+
+FROM build AS development
+
+# update dependencies
+RUN apt update
+
+# install Git
+RUN apt install -y git
+
+CMD ["tail", "-f", "/dev/null"]
