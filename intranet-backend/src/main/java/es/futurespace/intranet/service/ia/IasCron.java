@@ -87,17 +87,36 @@ public class IasCron {
     }
 
     /**
-     * Manda correo de aviso a los mánagers de que ya ha empezado el periodo de validación.
+     * TODO
+     * Manda correo de aviso a los mánagers de que ya ha terminado el periodo de validación.
      */
-    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
+    @Scheduled(cron = "${ias.final.periodoValidacion}")
     private void setMessageToManagersOfLastDayValidation() {
-        log.info("[{}] CRON - setProjectFinalState", USER_LOGGED);
+        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
 
-        /**
-         * Necesito todos los empleados que tienen rol de mánager.
-         * Necesito también conseguir el periodo anterior (fechas)
-         * Crear un template para mandar correo electrónico
-         */
+        List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
+
+        Date date = new Date(System.currentTimeMillis());
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        int i = c.get(Calendar.DAY_OF_WEEK) - c.getFirstDayOfWeek();
+        c.add(Calendar.DATE, -i - 7);
+        java.util.Date start = c.getTime();
+        c.add(Calendar.DATE, 6);
+        java.util.Date end = c.getTime();
+
+        //Formateo de fechas
+        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        String startDate = sm.format(start);
+        String endDate = sm.format(end);
+
+        managers.forEach(item -> {
+            try {
+                emailService.emailFinalPeriodoValidacionManager(CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+        });
 
     }
 }

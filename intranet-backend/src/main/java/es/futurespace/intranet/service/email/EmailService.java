@@ -746,5 +746,19 @@ public class EmailService {
 
     }
 
+    public void emailFinalPeriodoValidacionManager(String trId, EmEmpleados emp, String fechaInicio, String fechaFin) throws MessagingException{
+
+        List<String> to = Arrays.asList(emp.getEmail());
+        log.debug(LOG_MAIL_MANAGER_REMINDER, trId, to);
+        String nombreEmpleado = emp.getNombre() + ' ' + emp.getPrimerApellido() + ' ' + emp.getSegundoApellido();
+        MailBean mailBean = MailTemplateLoader.generateBody(trId,
+                new TagCronIaStartValidations(nombreEmpleado,fechaInicio, fechaFin));
+        log.debug(LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LOG_MAIL_SENT, trId);
+
+
+    }
+
 }
 
