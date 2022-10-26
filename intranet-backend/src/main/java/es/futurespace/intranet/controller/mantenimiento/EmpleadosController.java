@@ -151,7 +151,7 @@ public class EmpleadosController {
         log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, userUidCia);
 
         try{
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(userUidCia);
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
             return new ResponseEntity<>(empleado, httpStatus);
 
         } catch (Exception e){
