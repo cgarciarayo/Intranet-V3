@@ -118,7 +118,7 @@ export default {
       this.textAreaIsValid = true
       this.textAreaText = ''
     },
-    reject(){//Método que se ejecuta cunado se aprieta el botón rechazar
+    reject(){//Método que se ejecuta cuando se aprieta el botón rechazar
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false

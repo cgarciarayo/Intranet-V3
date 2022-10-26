@@ -44,7 +44,7 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(i)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -53,7 +53,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && isIAsLoadedRechazada">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :headers="imputacionHeaders"
@@ -66,7 +66,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="isOpen">
+          <v-card-actions v-if="isOpenRechazada">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -268,6 +268,11 @@ export default {
       idProjectSelected: null,
       disableSearch: false,
       showIAs: false,
+
+      isOpenRechazada: false,
+      idProjectSelectedRechazada: null,
+      isIAsLoadedRechazada: false,
+
       user: {},
       roles: [],
 
@@ -319,6 +324,12 @@ export default {
     }
   },
   methods: {
+
+    loadIAsRechazadasCard(idProyecto){
+        this.isOpenRechazada=true
+        this.idProjectSelectedRechazada = idProyecto
+        this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
+    },
 
     isProyect0(proyect){
       if(proyect == 0){
@@ -434,7 +445,7 @@ export default {
           })
         })
 
-
+        this.imputationsOtherProjects = null
         Promise.all([p1, p2]).then(values => {
           if (!values[0] && !values[1]) {
             this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
@@ -850,6 +861,11 @@ export default {
     },
 
     validateIA(ia, estado, comentario, comeFromPro0){
+
+      //Reseteo variables del dialog
+      this.buttonAccpetOrReject = false
+      this.flagTextArea = false
+
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
         const p = new Promise(r => setTimeout(r, 2000));
@@ -880,6 +896,7 @@ export default {
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0){
+      console.log('ha entrado')
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
           this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
       this.$refs.modalDialog.popUpPromise()
@@ -890,12 +907,9 @@ export default {
             this.textAreaValidation = ''
             this.validateIA(ia, estado, result.value, comeFromPro0)
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-          }else{
-            this.$refs.modalDialog.flagButtonCancelOrReject = false
-            this.$refs.modalDialog.flagTextArea = false
           }
-
       })
+
     },
 
     createStringProject(object, id){
