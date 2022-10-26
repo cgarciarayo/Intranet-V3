@@ -2454,8 +2454,14 @@ export default {
       return date.split('-').reverse().join('/')
     },
     sinRentabilidad(idTipoProyecto){
-      console.log(idTipoProyecto)
+
       if(idTipoProyecto != 1){
+        //Se inicializa aquí tabitems porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
+        this.tabItems = [this.$t("tProyectData"),
+          this.$t("tResponsible"),
+          this.$t("tProyectWorkTeam"),
+          this.$t("tProyectCostEffectiveness"),
+          this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
       }else{
