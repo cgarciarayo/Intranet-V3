@@ -1351,7 +1351,7 @@ export default {
         puesto: null,
         fechaInicio: null,
         fechaFin: null,
-        dedicacion: null
+        dedicacion: 0
       },
       defaultEditItem: {
         idCiaEmpleado: null,
@@ -1389,8 +1389,8 @@ export default {
       offerFile: null,
       orderFile: null,
 
-      dedicationPorcentage: null,
-      dedicationPorcentageEdit: null,
+      dedicationPorcentage: 0,
+      dedicationPorcentageEdit: 0,
 
       showRent: true,
       //Headers de las tablas
@@ -1851,6 +1851,7 @@ export default {
                     segundoApellido: empleado.segundoApellido,
                     oficina: null,
                     puesto: null,
+                    dedicacion: 0,
                     fechaInicio: this.parseDate(year + (month < 10 ? "-0" + month : "-" + month) + (day < 10 ? "-0" + day : "-" + day)),
                     fechaFin: null
                   }
