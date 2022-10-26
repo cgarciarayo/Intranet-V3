@@ -870,7 +870,7 @@
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
-            <v-tab-item v-if="!showRent">
+            <v-tab-item v-if="showRent">
               <rentabilidad
                   :key="rentabilidadKey"
                 ref="rentabilidad"
@@ -2454,11 +2454,12 @@ export default {
       return date.split('-').reverse().join('/')
     },
     sinRentabilidad(idTipoProyecto){
+      console.log(idTipoProyecto)
       if(idTipoProyecto != 1){
         this.tabItems.splice(3, 1)
-        this.showRent = true
-      }else{
         this.showRent = false
+      }else{
+        this.showRent = true
       }
     },
   },
