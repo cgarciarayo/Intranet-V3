@@ -84,6 +84,7 @@
                 style="width: 100% !important;"
                 ref="componenteTabla"
               :headers="headers"
+                :no-paginacion = "true"
               :elements="filasEjecucion"
               :flag-rentabilidad-proyecto-datos-ejecucion="true"
               :rentabilidad-proyecto="rentabilidadProyecto"

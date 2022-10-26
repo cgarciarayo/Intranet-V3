@@ -395,7 +395,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
         List<String> nombreRoles = new ArrayList<>();
-        List<Integer> idProyectos = new ArrayList<>();
+        //List<Integer> idProyectos = new ArrayList<>();
 
         for (CtRoles rol : roles) {
             String nombreRol = rol.getNombre();
@@ -410,16 +410,34 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
             //Obtengo los proyectos a los que estásn asociados los empleados de los que soy mánager
-            idProyectos = proyectosRepository.findIdProyectosByManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            //idProyectos = proyectosRepository.findIdProyectosByManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
+            //Obtengo los proyectos a los que han imputado los empleados de los que soy mánager
+            List<Integer> idPeriodos = periodoImputacionesRepository.getImputationsOnDateRangeByIdCiaEmpleados(idEmpleadosManager, fechaInicio, fechaFin);
+            List<Integer> idProyectos = imputacionesProyectosRepository.getIdProyectosByIdPeriodoImputacion(idPeriodos);
+            //idProyectos.remove(idProyectos.indexOf(0));
+
+            List <Integer> idProyectosWithOut0 = new ArrayList<>();
+            for(int i = 0; i< idProyectos.size(); i++){
+                if(idProyectos.get(i) != 0){
+                    idProyectosWithOut0.add(idProyectos.get(i));
+                }
+            }
+
+            //idPeriodoImputacion
             //Obtengo los idPeriodoImputaciones de los empleados de los que se es mánager y que hayan imputado al proyecto 0
-            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodosByDatesAndEmployee (fechaInicio, fechaFin, 0,  idEmpleadosManager);
+            //List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodosByDatesAndEmployee (fechaInicio, fechaFin, 0,  idEmpleadosManager);
+            List<Integer> idEstados = new ArrayList<>();
+            idEstados.add(2);
+            idEstados.add(5);
+            List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStatesAndEmpleado (fechaInicio, fechaFin, idEstados, 0, idEmpleadosManager);
 
+            //idImputacionProyectos
             //Una vez tenemos los id's de los periodos accedemos a las imputaciones de todos los proyectos del periodo pasado en los que se ha imputado al 0
             List<Integer> idPeriodoImputacionP0Manager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectos(idPeriodosImputacionesManager,  Collections.singletonList(0));
 
             //Obtengo los periodos de la misma semana en los que se han imputado al 0
-            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectos(idPeriodosImputacionesManager,  idProyectos);
+            List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectos(idPeriodosImputacionesManager,  idProyectosWithOut0);
             idProyectos.add(0);
 
             //Estructura objeto =>  idEmpleado : { idPRoyecto1: Imputaciones }
@@ -436,6 +454,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Empleados que han imputado al proy 0
 
             List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(0, idPeriodoImputacionP0Manager);
+
+            //Lista de otros proyectos a los que se han imputado en el mismo periodo
 
             List<Integer> idOtrosProyectos = imputacionesProyectosRepository.getIdProyectoByIdImputacionProyecto(idImputacionesProyectosManager);
 
@@ -459,10 +479,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     if(iaHorasEmpleado.size() != 0){
                         imputacionProyecto.put(idProyecto, iaHorasEmpleado);
                     }
-
-
                 }
-                empleadoProyectos.put(idEmpleado, imputacionProyecto);
+                if(imputacionProyecto.size() != 0){
+                    empleadoProyectos.put(idEmpleado, imputacionProyecto);
+                }
 
             }
 

@@ -143,7 +143,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
             "p.idTipoDesarrollo=:idTipoDesarrollo," + "p.idUnidadEjecucion=:idUnidadEjecucion," +"p.idProyectoPadre=:idProyectoPadre," +
             "p.fechaInicio=:fechaInicio," + "p.fechaFin=:fechaFin," +"p.fechaGarantia=:fechaGarantia," +
             "p.idTipoGestorDocumental=:idTipoGestorDocumental," +"p.observaciones=:observaciones," + "p.idCiaRT=:idCiaRT,"+
-            "p.idCiaRC=:idCiaRC,"+ "p.idCompania=:idCompania" + " WHERE p.idProyecto = :idProyecto")
+            "p.idCiaRC=:idCiaRC,"+ "p.idCompania=:idCompania," + "p.fechaKickOff=:fechaKickOff" + " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto,@Param("lugar") String lugar,
                        @Param("idTipoProyecto") Integer idTipoProyecto,  @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
@@ -151,7 +151,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
                        @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
                        @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania);
+                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaKickOff") java.util.Date fechaKickOff);
 
 
 

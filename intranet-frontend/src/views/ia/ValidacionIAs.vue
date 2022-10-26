@@ -44,7 +44,7 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(i)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(i)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -53,7 +53,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && isIAsLoadedRechazada">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :headers="imputacionHeaders"
@@ -66,7 +66,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="isOpen">
+          <v-card-actions v-if="isOpenRechazada">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -152,17 +152,16 @@
         </v-dialog>
 
     <!-- Imputacion a otros proyectos, solo aparecerá en el caso de que se entre a la vista de Manager-->
-    <v-row class="ma-5 pb-2" v-if="mostrarIAs && isManager">
+    <v-row class="ma-5 pb-2" v-if="imputationsOtherProjects != null ">
       <div><h2>{{ $t('tImputationOtherProjects') }}</h2></div>
     </v-row>
-    <v-card elevation="0" color="background3" v-show="mostrarIAs && isManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+    <v-card elevation="0" color="background3" v-show="Object.keys(imputationsOtherProjects)!= 0 " class="rounded-xl ma-5 pb-2 card-formValidacionIA"
             tile v-for="(item,i) in imputationsOtherProjects" :key="i">
       <v-row class="d-flex flex-row justify-space-between">
         <h3 class="ma-5"> {{ createStringOtherProjects(item,i) }} </h3>
       </v-row>
       <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
         <componente-tabla
-            v-if="mostrarIAs"
             :headers="loadHeadersOtherProjects(obj)"
             :elements="loadOtherProjectsData(obj)"
             :loading-data="showLoading"
@@ -269,6 +268,11 @@ export default {
       idProjectSelected: null,
       disableSearch: false,
       showIAs: false,
+
+      isOpenRechazada: false,
+      idProjectSelectedRechazada: null,
+      isIAsLoadedRechazada: false,
+
       user: {},
       roles: [],
 
@@ -316,10 +320,16 @@ export default {
       dialogLoadSpinner: false,
       message: '',
 
-      imputationsOtherProjects:{},
+      imputationsOtherProjects: null,
     }
   },
   methods: {
+
+    loadIAsRechazadasCard(idProyecto){
+        this.isOpenRechazada=true
+        this.idProjectSelectedRechazada = idProyecto
+        this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
+    },
 
     isProyect0(proyect){
       if(proyect == 0){
@@ -420,17 +430,7 @@ export default {
           })
         });
 
-        if(this.isManager){
 
-          imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
-              .then((response)=>{
-                this.imputationsOtherProjects = response.data
-              }).catch((error)=>{
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
-
-        }
         let p2 = new Promise((resolve, reject) => {
           //las IAs rechazadas son las que se han rechazado previamente y ahora están modificadas por el empleado por eso se busca por el estado 5
           imputacionesActividadService.getIAsByWeekForValidation(this.fechas[0], this.fechas[6], 5, this.$route.params.originView)
@@ -444,12 +444,30 @@ export default {
             reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })
         })
+
+        this.imputationsOtherProjects = null
         Promise.all([p1, p2]).then(values => {
           if (!values[0] && !values[1]) {
             this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lNoIAs'), false, false )
+            this.imputationsOtherProjects = null
+          }else{
+            if(this.isManager && this.mostrarIAs || (this.isManager && this.mostrarIAsRechazadas)){
+
+              imputacionesActividadService.getImputationOtherProjects(this.fechas[0], this.fechas[6], this.$route.params.originView)
+                  .then((response)=>{
+                    this.imputationsOtherProjects = response.data
+                  }).catch((error)=>{
+                this.gestionAvisos('error', this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              })
+
+            }
           }
           this.showLoading = false
           this.loadDaysOnTable()
+
+
+
         })
       }
     },
@@ -843,6 +861,11 @@ export default {
     },
 
     validateIA(ia, estado, comentario, comeFromPro0){
+
+      //Reseteo variables del dialog
+      this.buttonAccpetOrReject = false
+      this.flagTextArea = false
+
       imputacionesActividadService.validateIA(ia, estado, comentario).then(() => {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lQueryAlertOk'), false, false)
         const p = new Promise(r => setTimeout(r, 2000));
@@ -873,6 +896,7 @@ export default {
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0){
+      console.log('ha entrado')
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
           this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
       this.$refs.modalDialog.popUpPromise()
@@ -883,12 +907,9 @@ export default {
             this.textAreaValidation = ''
             this.validateIA(ia, estado, result.value, comeFromPro0)
             this.enviarCorreoRechazo(ia[0].imputacionProyecto.periodoImputacion.idCiaEmpleado, ia[0].imputacionProyecto.idProyecto, fechaInicio, fechaFin, result.value)
-          }else{
-            this.$refs.modalDialog.flagButtonCancelOrReject = false
-            this.$refs.modalDialog.flagTextArea = false
           }
-
       })
+
     },
 
     createStringProject(object, id){

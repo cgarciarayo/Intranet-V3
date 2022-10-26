@@ -1728,6 +1728,7 @@ export default {
         this.dataSearched = value
       }
     },
+
     isDark(){
       return this.$vuetify.theme.dark
     },
@@ -1793,6 +1794,11 @@ export default {
       }
     }else{
       this.isOnlyRT =false
+    }
+
+    //En el caso de que no haya paginación para la tabla de ejecuciones de rentabilidad
+    if(this.noPaginacion){
+      this.itemsPerPage = this.elements.length
     }
 
 

@@ -228,6 +228,7 @@ const messages = {
   lnoOnlySpecialCharacters: 'Cannot contain only special characters',
   lnoOnlynumber: 'Cannot contain only numbers',
   lKey: 'Key',
+  lKickOffDate: 'Kick Off Date',
   lLeavingDate: 'Leaving Date',
   lLimitDateValidateIA: 'Limit date exceeded to validate this period',
   lLoading: 'Loading... Please wait',
