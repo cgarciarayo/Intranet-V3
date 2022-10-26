@@ -34,26 +34,14 @@ public class IasCron {
     private static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación a los Mánagers";
     private static final Integer USER_UIDCIA = 0;
 
-    //private final EmailService emailService;
-    //private final Environment env;
-    private final CalendarioService calendarioService;
     private final EmpleadosRepository empleadosRepository;
-
-    private final ProyectoRepository proyectoRepository;
 
     private final EmailService emailService;
 
-
-
-
-
-    public IasCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository, EmailService emailService) {
-        this.calendarioService = calendarioService;
+    public IasCron(EmpleadosRepository empleadosRepository, EmailService emailService) {
         this.empleadosRepository = empleadosRepository;
-        this.proyectoRepository = proyectoRepository;
         this.emailService = emailService;
     }
-
 
     /**
      * Manda correo de aviso a los mánagers de que ya ha empezado el periodo de validación.
