@@ -287,7 +287,8 @@ export default {
     calendario:{type:Object},
     fechasActual:{type:Array},
     fechasAnterior:{type:Array},
-    updateRows:{type:Boolean}
+    updateRows:{type:Boolean},
+    idEstadoImputacion: {type: Number, default: null},
   },
   data() {
     return{
@@ -399,7 +400,13 @@ export default {
       })
       if (isNotNull && !(this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
       this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24)) {
-        this.$emit("save-button", false)
+        //En caso de que este validada la IA no permito enviarla
+        if(this.idEstadoImputacion == 3){
+          this.$emit("save-button", true)
+        }else{
+          this.$emit("save-button", false)
+        }
+
       }
       return isNotNull
     },
@@ -569,7 +576,11 @@ export default {
         this.$emit("save-button", true)
       }
       else {
-        this.$emit("save-button", false)
+        if(this.idEstadoImputacion == 3){
+          this.$emit("save-button", true)
+        }else{
+          this.$emit("save-button", false)
+        }
       }
       this.$emit("rows-beginning", this.idRows)
       return item.sumaFila

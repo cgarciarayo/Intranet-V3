@@ -161,7 +161,7 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButton" @click="saveIA()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButtonDisabled" @click="saveIA()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
@@ -216,6 +216,7 @@
           :fechas-actual="fechasActual"
           :fechas-anterior="fechasAnterior"
           ref="tablaImputaciones"
+          :id-estado-imputacion="idEstadoImputacion"
           @save-button="(disabled) => this.saveButton = disabled"
           @rows-beginning="(value) => this.rows = value"
           @update-rows="(value) => this.rowsAux = value"
@@ -322,7 +323,7 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 3,
       currentWeekButton: false,
       currentWeek: true,
       imputationData:{},
@@ -350,6 +351,13 @@ export default {
     }
   },
   computed: {
+    saveButtonDisabled(){
+      if(this.saveButton){
+        return true
+      }else{
+        return false
+      }
+    },
     pageTitle () {
       return this.$route.meta.title
     },
@@ -661,11 +669,7 @@ export default {
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
             this.estadoIA = resultIA.data.estadoImputacion.nombre
 
-            if(this.idEstadoImputacion == 3){
-              this.saveButton = true
-            }else{
-              this.saveButton = false
-            }
+            this.proveIsValidated()
           })
           .catch((error) => {
             this.rows.push(
@@ -703,6 +707,8 @@ export default {
           this.saveButton = false
         }
       }
+
+
       return item.sumaFila
 
     },
@@ -774,6 +780,13 @@ export default {
       })
       return aux
     },
+    proveIsValidated(){
+      if(this.idEstadoImputacion == 3){
+        this.saveButton = true
+      }else{
+        this.saveButton = false
+      }
+    },
     removeRow () {
       if(this.rowsToDelete.length !==0) {
         // TODO
@@ -791,6 +804,9 @@ export default {
                   deletedRows++
                   this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
                       this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
+
+                  this.proveIsValidated()
+
                 } else if (result.isConfirmed && this.rows.length === 1) {
                   this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
 
@@ -807,11 +823,7 @@ export default {
               this.rowsToDelete = []
               this.$refs.tablaImputaciones.rowsToDelete = []
 
-              if(this.idEstadoImputacion == 3){
-                this.saveButton = true
-              }else{
-                this.saveButton = false
-              }
+              this.proveIsValidated()
             })
       }
     },
