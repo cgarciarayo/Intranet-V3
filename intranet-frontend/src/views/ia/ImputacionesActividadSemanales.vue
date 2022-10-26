@@ -323,7 +323,7 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 3,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData:{},
