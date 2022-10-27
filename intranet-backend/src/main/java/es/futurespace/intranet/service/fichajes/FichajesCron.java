@@ -556,7 +556,7 @@ public class FichajesCron {
         calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusMinutes(
                 calculoAproximadoHoraCorteFichaje.getMinute());
         calculoAproximadoHoraCorteFichaje = calculoAproximadoHoraCorteFichaje.minusSeconds(
-                calculoAproximadoHoraCorteFichaje.getValue());
+                calculoAproximadoHoraCorteFichaje.getSecond());
 
         //Diferencia de tiempo en horas entre la la hora del fichaje y la hora actual
         float differenceBetweenCheckAndCurrentTimestamp =
