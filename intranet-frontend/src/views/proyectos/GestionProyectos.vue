@@ -31,6 +31,7 @@
                          :flag-waranty-date-between="true"
                          :estados="estadosProyecto"
                          :flag-gestion-proyectos="true"
+                         :flag-kick-off-date="true"
     ></componente-cabecera>
     <!--
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
@@ -94,6 +95,7 @@ export default {
       filterEndDateHasta: '',
       filterWarrantyDateDesde: '',
       filterWarrantyDateHasta: '',
+      filterKickOffDate: '',
       estadosSelected: [],
       clientesSelectedFilter: [],
       rtsSelectedIds: [],
@@ -145,10 +147,10 @@ export default {
 
     updatePage(pageOptions){
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
           this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido, pageOptions)
     },
-    getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+    getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
 
       /*if(UE == undefined){
@@ -204,6 +206,7 @@ export default {
           rcsSelectedIds: rcsSelectedIds.toString(),
           filterWarrantyDateDesde: warantyDateInitial,
           filterWarrantyDateHasta: warantyDateFinal,
+          filterKickOffDate: kickOffDate,
           filterEquipoTrabajo: filterEquipoTrabajo,
           filterOferta: filterOferta,
           filterPedido: filterPedido,
@@ -241,7 +244,7 @@ export default {
             .then((result) => {
               if (result.isConfirmed) {
                 this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-                          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
                           this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
               }
         })
@@ -250,12 +253,12 @@ export default {
           this.gestionAvisos('warning',this.$t('tInfoAlert'), this.$t('lDataError'), false, false)
         }else{
           this.exportProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
                       this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
         }
       }
     },
-    exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal,
+    exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
                   status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
 
         this.sorting()
@@ -280,6 +283,7 @@ export default {
             rcsSelectedIds: rcsSelectedIds.toString(),
             filterWarrantyDateDesde: warantyDateInitial,
             filterWarrantyDateHasta: warantyDateFinal,
+            filterKickOffDate: kickOffDate,
             filterEquipoTrabajo: filterEquipoTrabajo,
             filterOferta: filterOferta,
             filterPedido: filterPedido,
@@ -321,7 +325,7 @@ export default {
       this.filterActive=this.$refs.componenteCabecera.filterActive
       this.estadosSelected = []
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
           this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
       this.getEstadosProyecto()
     },
@@ -338,6 +342,7 @@ export default {
       this.filterEndDateHasta= this.$refs.componenteCabecera.filterEndDateHasta
       this.filterWarrantyDateDesde=this.$refs.componenteCabecera.filterWarrantyDateDesde
       this.filterWarrantyDateHasta= this.$refs.componenteCabecera.filterWarrantyDateHasta
+      this.filterKickOffDate=this.$refs.componenteCabecera.filterKickOffDate 
       this.estadosSelected= this.$refs.componenteCabecera.estadosSelected
       this.clientesSelectedFilter= this.$refs.componenteCabecera.clientesSelectedFilter
       this.rtsSelectedIds= this.$refs.componenteCabecera.rtsSelectedIds
@@ -349,7 +354,7 @@ export default {
     clickSearchButton(){
       this.getDataChild()
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta,this.estadosSelected,
+                      this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
                       this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
 
     },
@@ -370,7 +375,7 @@ export default {
     this.getEstadosProyecto()
     this.getProjects(this.filterActive,'', '','','','','','','' ,'',
         '',
-        '','','','', false,false,false)
+        '','','','','', false,false,false)
   },
   created() {
     window.addEventListener('keyup', (e) => {
@@ -379,7 +384,7 @@ export default {
         this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode,
             this.searchVariableByName,this.proyectosPadreSelectedIds, this.filterEndDateDesde,
             this.filterStartDateHasta, this.filterEndDateDesde, this.filterEndDateHasta ,
-            this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.estadosSelected,
+            this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
             this.clientesSelectedFilter, this.rtsSelectedIds,this.rcsSelectedIds,
             this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
       }
@@ -388,7 +393,7 @@ export default {
       () => this.$route.params.originView, (toParams, previousParam) => {
         this.getProjects(this.filterActive,'', '','','','','','','' ,'',
             '',
-            '','','','', false,false,false)
+            '','','','','', false,false,false)
       }
     )
   },

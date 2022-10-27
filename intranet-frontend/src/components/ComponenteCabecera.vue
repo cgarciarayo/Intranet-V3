@@ -428,7 +428,23 @@
             </v-date-picker>
           </v-menu>
         </v-col>-->
-      <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
+        <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
+        <v-col cols="12" sm="3" v-if="flagKickOffDate">
+          <!-- Filtro por fecha kick off -->
+          <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
+                  ref="menuKickOffDate" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
+            <template v-slot:activator="{ on, attrs }">
+              <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
+                            :value="setSeparatorToDatePickerDays(filterKickOffDate)" readonly clearable
+                            :label="$t('lKickOffDate') + ' ' + $t('lFrom')" v-bind="attrs" v-on="on" @click:clear="filterKickOffDate=''"
+                            @click:append="on.click">
+              </v-text-field>
+            </template>
+            <v-date-picker @input="calendarKickOffDate = false" v-if="calendarKickOffDate"
+                           v-model="filterKickOffDate" :max="filterEndDateDesde" :min="filterStartDateDesde" width="300" locale="es-ES" first-day-of-week="1">
+            </v-date-picker>
+          </v-menu>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagSelectorProject">
           <!--    Filtro por proyectos-->
           <v-text-field class="text-field-class v-selector-class" outlined :value="selectedProyectoId.join(', ')"
@@ -625,7 +641,6 @@
         </v-checkbox>
         <v-checkbox  v-if="flagDesglose" v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="ml-3 mb-4 mt-n3">
         </v-checkbox>
-
         <v-col cols="12" sm="12" v-if="flagEmpleadosVacacionesPasadas">
           <v-checkbox  v-model="filterEmpleadosVacacionesPasadas" @change="toggleFilterCheckbox" hide-details :label="$t('lEmployeesPastDaysVacation')" class="mt-n5 ml-0 pb-6"></v-checkbox>
         </v-col>
@@ -841,6 +856,7 @@ export default {
     flagDesglose:{type:Boolean},
     flagMonthlyBreakdown: {type:Boolean},
     flagExpandDateRange: {type: Boolean},
+    flagKickOffDate: {type:Boolean},
     //Estados imputaciones
     flagEstadosImputaciones: {type: Boolean},
     estadosImputaciones:{type:Array},
@@ -958,6 +974,8 @@ export default {
       calendarWarrantyDateEndActive:false,
       filterWarrantyDateDesde:'',
       filterWarrantyDateHasta:'',
+      filterKickOffDate: '',
+      
       //Filta por mes:
       filterStartMonth:'',
       filterFinalMonth:'',
@@ -973,6 +991,7 @@ export default {
       calendarFinalMonth:false,
       calendarStartDate:false,
       calendarFinalDate:false,
+      calendarKickOffDate: false,
       //lista de nombres
       selectedRTname: [],
       selectedProName: [],
@@ -1413,7 +1432,7 @@ export default {
         this.flagRT,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
         this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
         this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
-        this.flagWarantyDateBetween]
+        this.flagWarantyDateBetween,this.filterKickOffDate]
 
       filters.forEach(filter => {
         if (filter) {
