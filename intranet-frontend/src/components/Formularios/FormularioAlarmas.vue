@@ -214,13 +214,9 @@
                 </v-col>
               </v-row>
               </v-form>
-              <v-row class="justify-start">
-                <v-col cols="12" md="6" sm="6">
-                  <v-btn color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
-                </v-col>
-                <v-col cols="12" md="6" sm="6">
+              <v-row class="pb-3 mt-4 justify-start">
+                  <v-btn class="mx-3" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
                   <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-                </v-col>
               </v-row>
             </div>
           </v-card>

@@ -65,13 +65,9 @@
             </v-row>
           </v-container>
         </div>
-        <v-row class="justify-start">
-          <v-col cols="12" md="6" sm="6">
-            <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-          </v-col>
-          <v-col cols="12" md="6" sm="6">
+        <v-row class="pb-3 justify-start">
+            <v-btn class="ml-2 mr-8" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
             <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeSave">{{ $t('bCancel') }}</v-btn>
-          </v-col>
         </v-row>
       </v-card>
     </v-dialog>
