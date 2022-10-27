@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull;
 
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -93,7 +93,7 @@ public class VacacionesController {
      *         devolver el CalendarioDTO
      */
     @GetMapping(value = "/vacaciones/calendario", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<Date, String>>> getVacationCalendar(@Param("year") Integer year,
+    public ResponseEntity<List<AbstractMap.SimpleEntry<Date, String>>> getVacationCalendar(@Param("year") Integer year,
             @Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
@@ -118,19 +118,19 @@ public class VacacionesController {
             CaCalendariosVacaciones datosVacaciones = calendarioService.getVacationDataByIdOfficeAndYear(userIdOffice,
                     year);
 
-            List<Pair<Date, String>> result = new ArrayList<>();
+            List<AbstractMap.SimpleEntry<Date, String>> result = new ArrayList<>();
             for (CaCalendarios item : calendario) {
                 if (item.getTipoDia() != null) {
                     if (item.getTipoDia().getNombre().equals(NOMBRE_DIA_FUTURE)) {
-                        result.add(Pair.of(item.getFechaCalendario(), NOMBRE_DIA_FUTURE));
+                        result.add(new AbstractMap.SimpleEntry<>(item.getFechaCalendario(), NOMBRE_DIA_FUTURE));
                     }
                     if (item.getTipoDia().getNombre().equals(NOMBRE_DIA_FESTIVO)) {
-                        result.add(Pair.of(item.getFechaCalendario(), NOMBRE_DIA_FESTIVO));
+                        result.add(new AbstractMap.SimpleEntry<>(item.getFechaCalendario(), NOMBRE_DIA_FESTIVO));
                     }
                 }
             }
             if (datosVacaciones != null) {
-                result.add(Pair.of(datosVacaciones.getFechaCaducidad(), NOMBRE_DIA_CADUCIDAD));
+                result.add(new AbstractMap.SimpleEntry<>(datosVacaciones.getFechaCaducidad(), NOMBRE_DIA_CADUCIDAD));
             }
 
             return ResponseEntity.ok()
@@ -356,7 +356,7 @@ public class VacacionesController {
      * Devuelve las vacaciones a validar donde el empleado es RT
      * 
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -398,7 +398,7 @@ public class VacacionesController {
      * solicitud de vacaciones dada
      * 
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -800,7 +800,7 @@ public class VacacionesController {
      * @param fechaFin        fecha de fin de la consulta
      * @param estado          valor del estado a consultar de la consulta
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -809,7 +809,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "')")
     @GetMapping(value = "/vacaciones/consultaVacacionesAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(
+    public ResponseEntity<List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam List<Integer> idRTsList,
             @RequestParam java.sql.Date fechaInicio,
@@ -823,7 +823,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
+            List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok()
@@ -894,7 +894,7 @@ public class VacacionesController {
      * @param fechaFin        fecha de fin de la consulta
      * @param estado          valor del estado a consultar de la consulta
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -903,7 +903,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = "/vacaciones/consultaVacacionesDirector", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(
+    public ResponseEntity<List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
@@ -916,7 +916,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
+            List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
@@ -946,7 +946,7 @@ public class VacacionesController {
      * @param fechaFin        fecha de fin de la consulta
      * @param estado          valor del estado a consultar de la consulta
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -955,7 +955,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = "/vacaciones/consultaVacacionesManager", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(
+    public ResponseEntity<List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
@@ -968,7 +968,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
+            List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);
@@ -1000,7 +1000,7 @@ public class VacacionesController {
      *                        información
      * @param estado          valor del estado a consultar de la consulta
      * @return
-     *         - ResponseEntity con status 201 (Created) y body Pair<EmEmpleado,
+     *         - ResponseEntity con status 201 (Created) y body AbstractMap.SimpleEntry<EmEmpleado,
      *         VcPeriodosVacaciones>,
      *         - ResponseEntity con status 400 (Bad Request) si se lanza Intranet
      *         Exception,
@@ -1009,7 +1009,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "')")
     @GetMapping(value = "/vacaciones/consultaVacacionesRT", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(
+    public ResponseEntity<List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
@@ -1023,7 +1023,7 @@ public class VacacionesController {
 
             checkCurrentUser(userLogin);
 
-            List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
+            List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado);
 
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES)).body(result);

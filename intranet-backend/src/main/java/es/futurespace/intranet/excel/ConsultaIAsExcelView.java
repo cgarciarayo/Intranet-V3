@@ -2,7 +2,7 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -249,7 +249,7 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     for(int f = 0; f < fechaImputacion.size(); f++){
                         fechaImputacion.set(f,fechaImputacion.get(f).replace("/","."));
                     }
-                    List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
+                    List<AbstractMap.SimpleEntry<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;
                     int k = 0;
                     while (ldFechaPuntero.isBefore(ldFechaFin.plusDays(1))) {
@@ -258,10 +258,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                         Cell cellHoras = row.createCell(iColumn);
                         cellHoras.setCellStyle(cellStyleNumber);
                         if (j < fechaImputacion.size() && fechaPuntero.equals(fechaImputacion.get(j))) {
-                            Pair<Float, Integer> horasImputadasDia = horasImputadas.get(j);
-                            horasDia = horasImputadasDia.getFirst();
+                            AbstractMap.SimpleEntry<Float, Integer> horasImputadasDia = horasImputadas.get(j);
+                            horasDia = horasImputadasDia.getKey();
                             cellHoras.setCellValue(horasDia);
-                            cellHoras.setCellStyle(setBackgroundStyle(horasImputadasDia.getSecond(), workbook));
+                            cellHoras.setCellStyle(setBackgroundStyle(horasImputadasDia.getValue(), workbook));
                             j++;
                         } else {
                             horasDia = 0.0f;

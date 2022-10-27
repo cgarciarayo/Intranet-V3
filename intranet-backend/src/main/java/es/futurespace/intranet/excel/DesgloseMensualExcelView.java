@@ -1,7 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -66,9 +66,9 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
 
         int i = 2;
         // Cabecera meses
-        for (Pair<String, Integer> mesHoras : listaHorasTotales.get(0).getTiempoMes()) {
+        for (AbstractMap.SimpleEntry<String, Integer> mesHoras : listaHorasTotales.get(0).getTiempoMes()) {
             Cell cellM = row.createCell(i);
-            cellM.setCellValue(mesHoras.getFirst());
+            cellM.setCellValue(mesHoras.getKey());
             cellM.setCellStyle(headerCellStyle);
             i++;
         }
@@ -79,8 +79,8 @@ public class DesgloseMensualExcelView extends AbstractXlsView {
             row.createCell(0).setCellValue(horasTotalesEmpleado.getIdCiaEmpleado());
             row.createCell(1).setCellValue(horasTotalesEmpleado.getNombreCompleto());
             i = 2;
-            for (Pair<String, Integer> horasMes : horasTotalesEmpleado.getTiempoMes()) {
-                row.createCell(i).setCellValue(calculateHyM(horasMes.getSecond()));
+            for (AbstractMap.SimpleEntry<String, Integer> horasMes : horasTotalesEmpleado.getTiempoMes()) {
+                row.createCell(i).setCellValue(calculateHyM(horasMes.getValue()));
                 i++;
             }
         }

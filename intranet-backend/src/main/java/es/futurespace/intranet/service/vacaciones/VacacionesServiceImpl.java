@@ -34,7 +34,7 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -1418,7 +1418,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     //////////////////////////////////////////////// Consultas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList,
+    public List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList,
                                                                                                            List<Integer> idRTsList,
                                                                                                            Date fechaInicio,
                                                                                                            Date fechaFin,
@@ -1459,7 +1459,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException si falla la consulta
      */
     @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
+    public List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
                                                                                                     Date fechaInicio,
                                                                                                     Date fechaFin,
                                                                                                     String estado) throws IntranetException {
@@ -1491,7 +1491,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException si falla la consulta
      */
     @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
+    public List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
                                                                                                    Date fechaInicio,
                                                                                                    Date fechaFin,
                                                                                                    String estado) throws IntranetException {
@@ -1536,7 +1536,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @throws IntranetException si falla la consulta
      */
     @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
+    public List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
                                                                                               List<Integer> idProyectos,
                                                                                               Date fechaInicio,
                                                                                               Date fechaFin,
@@ -1600,7 +1600,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             throws IntranetException {
         this.checkAdminPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
         mapaAuxiliar.put("estado", estado);
 
@@ -1625,7 +1625,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             throws IntranetException {
         this.checkDirectorPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
                 fechaInicio,
                 fechaFin,
                 estado);
@@ -1653,7 +1653,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             throws IntranetException {
         this.checkManagerPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryManager(idEmpleadosList,
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryManager(idEmpleadosList,
                 fechaInicio,
                 fechaFin,
                 estado);
@@ -1690,7 +1690,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
             }
         }
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryRT(idEmpleadosList,
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryRT(idEmpleadosList,
                 idProyectos,
                 fechaInicio,
                 fechaFin,
@@ -1715,8 +1715,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     }
 
-    private List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) {
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
+    private List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin) {
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
         for (Integer idCiaEmpleado : idEmpleadosList) {
             List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList = solicitudesVacacionesRepository.findByIdCiaEmpleadoAndFechasPeriodo(idCiaEmpleado, fechaInicio, fechaFin);
             if (!vcSolicitudesVacacionesList.isEmpty())
@@ -1725,8 +1725,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         return result;
     }
 
-    private List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleadoAndEstado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) {
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
+    private List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getAllByIdsCiaEmpleadoAndEstado(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) {
+        List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = new ArrayList<>();
         for (Integer idCiaEmpleado : idEmpleadosList) {
             List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList = solicitudesVacacionesRepository.findByIdCiaEmpleadoAndFechasPeriodoAndEstado(idCiaEmpleado, fechaInicio, fechaFin, estado);
             if (!vcSolicitudesVacacionesList.isEmpty())
@@ -1735,7 +1735,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         return result;
     }
 
-    private Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> createPairEmpleadoListValidaciones(Date fechaInicio,
+    private AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> createPairEmpleadoListValidaciones(Date fechaInicio,
                                                                                                   Date fechaFin,
                                                                                                   Integer idCiaEmpleado,
                                                                                                   List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList) {
@@ -1750,7 +1750,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
         EmpleadosDTO managerDTO = new EmpleadosDTO(emp.getManager().getIdCiaEmpleado(), emp.getManager().getNombre(), emp.getManager().getPrimerApellido(), emp.getManager().getSegundoApellido(), emp.getManager().getEmail(), emp.getManager().getRoles(), emp.getOficina(), emp.getPuesto());
         VacacionesEmpleadoDTO empleadoDTO = new VacacionesEmpleadoDTO(emp.getIdCiaEmpleado(), emp.getNombre(), emp.getPrimerApellido(), emp.getSegundoApellido(), emp.getEmail(), managerDTO);
-        return Pair.of(empleadoDTO, validacionesVacacionesDTOList);
+        return new AbstractMap.SimpleEntry<>(empleadoDTO, validacionesVacacionesDTOList);
     }
 
     /**

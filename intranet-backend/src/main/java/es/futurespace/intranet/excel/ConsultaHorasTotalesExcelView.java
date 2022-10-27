@@ -2,7 +2,7 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;

@@ -4,7 +4,7 @@ import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EstadoRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
@@ -14,19 +14,19 @@ import java.util.List;
 public interface EstadosRentabilidadService {
 
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+    AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
                                                                                            List<Integer> idsUnits, List<Integer> idsRT,
                                                                                            List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+    AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
                                                                                        List<Integer> idsUnits, List<Integer> idsRT,
                                                                                        List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+    AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                  List<Integer> idsClientes) throws IntranetException;
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+    AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
                                                                                  Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                  List<Integer> idsClientes) throws IntranetException;
 

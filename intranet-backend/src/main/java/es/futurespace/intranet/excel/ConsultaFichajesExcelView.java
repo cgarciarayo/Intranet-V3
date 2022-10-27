@@ -3,7 +3,7 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -43,13 +43,13 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        List<Pair<Pair<Integer, String>, List<AcFichajes>>> map = (List<Pair<Pair<Integer, String>, List<AcFichajes>>>) mapAuxiliar
+        List<AbstractMap.SimpleEntry<AbstractMap.SimpleEntry<Integer, String>, List<AcFichajes>>> map = (List<AbstractMap.SimpleEntry<AbstractMap.SimpleEntry<Integer, String>, List<AcFichajes>>>) mapAuxiliar
                 .get("contenido");
         List<Date> listaFechas = (List<java.util.Date>) mapAuxiliar.get("fechas");
 
-        for (Pair<Pair<Integer, String>, List<AcFichajes>> datos : map) {
-            List<AcFichajes> listaFichajes = datos.getSecond();
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(datos.getFirst().getFirst());
+        for (AbstractMap.SimpleEntry<AbstractMap.SimpleEntry<Integer, String>, List<AcFichajes>> datos : map) {
+            List<AcFichajes> listaFichajes = datos.getValue();
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(datos.getKey().getKey());
 
             Sheet sheet = workbook
                     .createSheet(LANGUAGE_FILE.getString("lEmployee") + " - " + empleado.getIdCiaEmpleado());
@@ -64,7 +64,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             Cell cellId = headerRow.createCell(0);
             cellId.setCellValue(columns[0]);
             cellId.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(datos.getFirst().getFirst());
+            headerRow.createCell(1).setCellValue(datos.getKey().getKey());
 
             // Rango de fechas
             iRow++;

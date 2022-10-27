@@ -19,7 +19,7 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -96,7 +96,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
+    public AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
                                                                                                   List<Integer> idsProjects,
                                                                                                   List<Integer> idsUnits, List<Integer> idsRT,
                                                                                                   List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
@@ -127,7 +127,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
                 idsUnits, idsRT, idsRC, idsCliente);
 
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+        AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
 
         String fechaIn = this.formatDate(fechaInicio);
         String fechaFi = this.formatDate(fechaFin);
@@ -154,7 +154,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         this.checkRTPermissions();
 
         List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+        AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
 
         String fechaIn = this.formatDate(fechaInicio);
         String fechaFi = this.formatDate(fechaFin);
@@ -181,7 +181,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         this.checkRCPermissions();
 
         List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+        AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
 
         String fechaIn = this.formatDate(fechaInicio);
         String fechaFi = this.formatDate(fechaFin);
@@ -254,7 +254,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * Método de consulta Director
      **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
+    public AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
                                                                                               List<Integer> idsProjects,
                                                                                               List<Integer> idsUnits, List<Integer> idsRT,
                                                                                               List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
@@ -278,7 +278,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * Método de consulta Responsable Comercial
      **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+    public AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
                                                                                         Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                         List<Integer> idsClientes) throws IntranetException {
         //comprobamos si tiene rol de RC
@@ -299,7 +299,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * Método de consulta Responsable Técnico
      **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+    public AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
                                                                                         Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                         List<Integer> idsClientes) throws IntranetException {
         //comprobamos si tiene el rol de RT
@@ -398,7 +398,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     /**
      * Método para construir la lista de rentabilidad de proyectos
      **/
-    private Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
+    private AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> builderRentList(List<RtEstadosRentabilidad> listaRent) {
 
         List<RentabilidadProyectoDTO> listaRentabilidad = new ArrayList<>();
         List<RentabilidadProyectoDTO> listSinRentabilidad = new ArrayList<>();
@@ -431,7 +431,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
         }
 
-        return Pair.of(listaRentabilidad, listSinRentabilidad);
+        return new AbstractMap.SimpleEntry<>(listaRentabilidad, listSinRentabilidad);
     }
 
 //    /**

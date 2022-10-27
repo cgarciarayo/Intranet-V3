@@ -1,6 +1,6 @@
 package es.futurespace.intranet.dto.ia;
 
-import org.springframework.data.util.Pair;
+import java.util.AbstractMap;
 
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +19,7 @@ public class EmpleadosIaDTO {
 
     private String oficina;
 
-    private List<Pair<Float, Integer>> horasImputadas;
+    private List<AbstractMap.SimpleEntry<Float, Integer>> horasImputadas;
 
     private String actividad;
 
@@ -36,7 +36,7 @@ public class EmpleadosIaDTO {
     /**
      * Contructores con parámetros
      **/
-    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<Pair<Float, Integer>> horasImputadas, String actividad, List<String> fechaImputacion, Float horasTotales) {
+    public EmpleadosIaDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String puesto, String oficina, List<AbstractMap.SimpleEntry<Float, Integer>> horasImputadas, String actividad, List<String> fechaImputacion, Float horasTotales) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -97,11 +97,11 @@ public class EmpleadosIaDTO {
         this.oficina = oficina;
     }
 
-    public List<Pair<Float, Integer>> getHorasImputadas() {
+    public List<AbstractMap.SimpleEntry<Float, Integer>> getHorasImputadas() {
         return horasImputadas;
     }
 
-    public void setHorasImputadas(List<Pair<Float, Integer>> horasImputadas) {
+    public void setHorasImputadas(List<AbstractMap.SimpleEntry<Float, Integer>> horasImputadas) {
         this.horasImputadas = horasImputadas;
     }
 
