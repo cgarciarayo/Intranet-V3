@@ -13,7 +13,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -267,7 +267,7 @@ public class FichajesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN +"') ")
     @GetMapping(value = "/fichajes/ids/",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AbstractMap.SimpleEntry<AbstractMap.SimpleEntry<Integer,String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
+    public ResponseEntity<List<Pair<Pair<Integer,String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
                                                                                              @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin){
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -324,9 +324,9 @@ public class FichajesController {
                                          HttpServletResponse response){
         try {
             String userLogged = SecurityUtils.getCurrentUserLogin();
-            List<AbstractMap.SimpleEntry<AbstractMap.SimpleEntry<Integer,String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
+            List<Pair<Pair<Integer,String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
             log.info("[{}] Excel con los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(),
-                    fichajesPorEmpleado.stream().map(f -> f.getKey().getKey()).collect(Collectors.toList()));
+                    fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
         }catch(IntranetException ie){

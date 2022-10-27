@@ -10,7 +10,7 @@ import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
@@ -55,7 +55,7 @@ public class RentabilidadController {
      * Consulta Rentabilidad Administracion
      **/
     @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
                                                                                                                 @RequestParam Date fechaFin,
                                                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                                                 @RequestParam(required = false) List<Integer> idsUnits,
@@ -71,7 +71,7 @@ public class RentabilidadController {
         }
 
         try {
-            AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio, fechaFin, idsProjects,
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio, fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, httpStatus);
 
@@ -214,7 +214,7 @@ public class RentabilidadController {
      * Consulta Rentabilidad Director
      **/
     @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
                                                                                                              @RequestParam Date fechaFin,
                                                                                                              @RequestParam(required = false) List<Integer> idsProjects,
                                                                                                              @RequestParam(required = false) List<Integer> idsUnits,
@@ -230,7 +230,7 @@ public class RentabilidadController {
         }
 
         try {
-            AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio, fechaFin, idsProjects,
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio, fechaFin, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, httpStatus);
 
@@ -245,7 +245,7 @@ public class RentabilidadController {
      * Consulta Rentabilidad Responsable Comercial
      **/
     @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
                                                                                                        @RequestParam Date fechaFin,
                                                                                                        @RequestParam Integer idCiaEmpleado,
                                                                                                        @RequestParam(required = false) List<Integer> idsProjects,
@@ -259,7 +259,7 @@ public class RentabilidadController {
         }
 
         try {
-            AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
             return new ResponseEntity<>(list, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -271,7 +271,7 @@ public class RentabilidadController {
      * Consulta Rentabilidad Responsable Técnico
      **/
     @GetMapping(value = "/rentabilidad/proyectos/rt", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
                                                                                                        @RequestParam Date fechaFin,
                                                                                                        @RequestParam Integer idCiaEmpleado,
                                                                                                        @RequestParam(required = false) List<Integer> idsProjects,
@@ -285,7 +285,7 @@ public class RentabilidadController {
         }
 
         try {
-            AbstractMap.SimpleEntry<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
             return new ResponseEntity<>(list, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

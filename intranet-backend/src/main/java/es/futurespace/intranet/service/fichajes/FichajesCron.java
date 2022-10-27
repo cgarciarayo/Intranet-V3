@@ -14,7 +14,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -324,9 +324,9 @@ public class FichajesCron {
                     horasTotales.setTiempoTotal(0); // 23:59:59
                 }
             } else {
-                AbstractMap.SimpleEntry<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
-                horasTotales.setEstado(estadoHoras.getKey());
-                horasTotales.setTiempoTotal(estadoHoras.getValue());
+                Pair<String, Integer> estadoHoras = calculoTiempoTrabajado(listaFichajes);
+                horasTotales.setEstado(estadoHoras.getFirst());
+                horasTotales.setTiempoTotal(estadoHoras.getSecond());
             }
 
 
@@ -341,8 +341,8 @@ public class FichajesCron {
      * @param listaFichajesEmpleado lista de objetos tipo AcFichajes con los fichajes realizados por un empleado en un día
      * @return nùmero de horas totales trabajadas
      */
-    private AbstractMap.SimpleEntry<String, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
-        AbstractMap.SimpleEntry<String, Integer> result;
+    private Pair<String, Integer> calculoTiempoTrabajado(List<AcFichajes> listaFichajesEmpleado) {
+        Pair<String, Integer> result;
         Integer tipoFichaje = ESTADO_PRIMERO;
         String estado = "";
         Integer procedenciaFichaje = ESTADO_PRIMERO;
@@ -393,7 +393,7 @@ public class FichajesCron {
             tiempoTrabajado += (fin - inicioJornada);
         }
 
-        result = new AbstractMap.SimpleEntry<>(estado, (int) tiempoTrabajado / 1000);
+        result = Pair.of(estado, (int) tiempoTrabajado / 1000);
         return result;
     }
 
