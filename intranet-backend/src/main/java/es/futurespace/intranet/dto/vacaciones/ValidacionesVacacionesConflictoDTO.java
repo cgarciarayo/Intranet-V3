@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 
 import java.util.List;
 import java.util.Objects;

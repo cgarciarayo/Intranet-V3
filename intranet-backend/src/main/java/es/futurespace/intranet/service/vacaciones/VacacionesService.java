@@ -5,7 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -47,15 +47,15 @@ public interface VacacionesService {
 
     ValidacionesVacacionesDTO updateValidationDTOByRRHH ( ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException, MessagingException;
 
-    List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
+    List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
-    List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
+    List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
-    List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
+    List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
     List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idRTsList) throws IntranetException;
 
-    List<AbstractMap.SimpleEntry<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
+    List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio, Date fechaFin, String estado) throws IntranetException;
 
     List<ValidacionesVacacionesGroupByEmpleadoDTO> getSolicitudesVacacionesPendienteValidarByManager() throws IntranetException;
 

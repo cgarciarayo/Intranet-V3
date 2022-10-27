@@ -1,7 +1,7 @@
 package es.futurespace.intranet.dto.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 
 import java.util.Date;
 import java.util.List;
@@ -13,7 +13,7 @@ public class AcFichajesHorasTotalesDTO {
 
     private Integer tiempoTotal;
 
-    private List<AbstractMap.SimpleEntry<String, Integer>> tiempoMes;
+    private List<Pair<String, Integer>> tiempoMes;
 
     private List<AcFichajesHorasTotales> tiempoDia;
 
@@ -26,14 +26,14 @@ public class AcFichajesHorasTotalesDTO {
     public AcFichajesHorasTotalesDTO() {
     }
 
-    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<AbstractMap.SimpleEntry<String, Integer>> tiempoMes, List<AcFichajesHorasTotales> tiempoDia) {
+    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<Pair<String, Integer>> tiempoMes, List<AcFichajesHorasTotales> tiempoDia) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
         this.tiempoMes = tiempoMes;
         this.tiempoDia = tiempoDia;
     }
 
-    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<AbstractMap.SimpleEntry<String, Integer>> tiempoMes,
+    public AcFichajesHorasTotalesDTO(Integer idCiaEmpleado, Integer tiempoTotal, List<Pair<String, Integer>> tiempoMes,
                                      List<AcFichajesHorasTotales> tiempoDia, Date fechaInicio, Date fechaFin, String nombreCompleto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.tiempoTotal = tiempoTotal;
@@ -52,9 +52,9 @@ public class AcFichajesHorasTotalesDTO {
 
     public void setTiempoTotal(Integer tiempoTotal) { this.tiempoTotal = tiempoTotal; }
 
-    public List<AbstractMap.SimpleEntry<String, Integer>> getTiempoMes() { return tiempoMes; }
+    public List<Pair<String, Integer>> getTiempoMes() { return tiempoMes; }
 
-    public void setTiempoMes(List<AbstractMap.SimpleEntry<String, Integer>> tiempoMes) { this.tiempoMes = tiempoMes; }
+    public void setTiempoMes(List<Pair<String, Integer>> tiempoMes) { this.tiempoMes = tiempoMes; }
 
     public List<AcFichajesHorasTotales> getTiempoDia() { return tiempoDia; }
 

@@ -31,7 +31,7 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import java.util.AbstractMap;
+import org.springframework.data.util.Pair;
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -1257,38 +1257,38 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             List<Float> horasImpUltimoPeriodo = new ArrayList<>();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFinLargoPlazo, ultDomingo, idUltimoPeriodoImputacion, imputacion, false);
-            Float horasUltimoDomingo = ultimoDomingo.getValue();
+            Pair<Boolean, Float> ultimoDomingo = setHorasDiaSemana(fechaFinLargoPlazo, ultDomingo, idUltimoPeriodoImputacion, imputacion, false);
+            Float horasUltimoDomingo = ultimoDomingo.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoDomingo);
-            Boolean sobreescribirUltimoSabado = ultimoDomingo.getKey();
+            Boolean sobreescribirUltimoSabado = ultimoDomingo.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFinLargoPlazo, ultSabado, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoSabado);
-            Float horasUltimoSabado = ultimoSabado.getValue();
+            Pair<Boolean, Float> ultimoSabado = setHorasDiaSemana(fechaFinLargoPlazo, ultSabado, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoSabado);
+            Float horasUltimoSabado = ultimoSabado.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoSabado);
-            Boolean sobreescribirUltimoViernes = ultimoSabado.getKey();
+            Boolean sobreescribirUltimoViernes = ultimoSabado.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFinLargoPlazo, ultViernes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoViernes);
-            Float horasUltimoViernes = ultimoViernes.getValue();
+            Pair<Boolean, Float> ultimoViernes = setHorasDiaSemana(fechaFinLargoPlazo, ultViernes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoViernes);
+            Float horasUltimoViernes = ultimoViernes.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoViernes);
-            Boolean sobreescribirUltimoJueves = ultimoViernes.getKey();
+            Boolean sobreescribirUltimoJueves = ultimoViernes.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFinLargoPlazo, ultJueves, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoJueves);
-            Float horasUltimoJueves = ultimoJueves.getValue();
+            Pair<Boolean, Float> ultimoJueves = setHorasDiaSemana(fechaFinLargoPlazo, ultJueves, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoJueves);
+            Float horasUltimoJueves = ultimoJueves.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoJueves);
-            Boolean sobreescribirUltimoMiercoles = ultimoJueves.getKey();
+            Boolean sobreescribirUltimoMiercoles = ultimoJueves.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFinLargoPlazo, ultMiercoles, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMiercoles);
-            Float horasUltimoMiercoles = ultimoMiercoles.getValue();
+            Pair<Boolean, Float> ultimoMiercoles = setHorasDiaSemana(fechaFinLargoPlazo, ultMiercoles, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMiercoles);
+            Float horasUltimoMiercoles = ultimoMiercoles.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoMiercoles);
-            Boolean sobreescribirUltimoMartes = ultimoMiercoles.getKey();
+            Boolean sobreescribirUltimoMartes = ultimoMiercoles.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFinLargoPlazo, ultMartes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMartes);
-            Float horasUltimoMartes = ultimoMartes.getValue();
+            Pair<Boolean, Float> ultimoMartes = setHorasDiaSemana(fechaFinLargoPlazo, ultMartes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoMartes);
+            Float horasUltimoMartes = ultimoMartes.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoMartes);
-            Boolean sobreescribirUltimoLunes = ultimoMartes.getKey();
+            Boolean sobreescribirUltimoLunes = ultimoMartes.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFinLargoPlazo, ultLunes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoLunes);
-            Float horasUltimoLunes = ultimoLunes.getValue();
+            Pair<Boolean, Float> ultimoLunes = setHorasDiaSemana(fechaFinLargoPlazo, ultLunes, idUltimoPeriodoImputacion, imputacion, sobreescribirUltimoLunes);
+            Float horasUltimoLunes = ultimoLunes.getSecond();
             horasImpUltimoPeriodo.add(horasUltimoLunes);
 
             Collections.reverse(horasImpUltimoPeriodo);
@@ -1310,28 +1310,28 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             List<Float> horasImpPrimerPeriodo = new ArrayList<>();
 
-            AbstractMap.SimpleEntry<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicioLargoPlazo, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
-            Float horasPrimerLunes = primerLunes.getValue();
+            Pair<Boolean, Float> primerLunes = setHorasDiaSemana(fechaInicioLargoPlazo, iniLunes, idPrimerPeriodoImputacion, imputacion, false);
+            Float horasPrimerLunes = primerLunes.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerLunes);
-            Boolean sobreescribirPrimerMartes = primerLunes.getKey();
+            Boolean sobreescribirPrimerMartes = primerLunes.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicioLargoPlazo, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
-            Float horasPrimerMartes = primerMartes.getValue();
+            Pair<Boolean, Float> primerMartes = setHorasDiaSemana(fechaInicioLargoPlazo, iniMartes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMartes);
+            Float horasPrimerMartes = primerMartes.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerMartes);
-            Boolean sobreescribirPrimerMiercoles = primerMartes.getKey();
+            Boolean sobreescribirPrimerMiercoles = primerMartes.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicioLargoPlazo, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
-            Float horasPrimerMiercoles = primerMiercoles.getValue();
+            Pair<Boolean, Float> primerMiercoles = setHorasDiaSemana(fechaInicioLargoPlazo, iniMiercoles, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerMiercoles);
+            Float horasPrimerMiercoles = primerMiercoles.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerMiercoles);
-            Boolean sobreescribirPrimerJueves = primerMiercoles.getKey();
+            Boolean sobreescribirPrimerJueves = primerMiercoles.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicioLargoPlazo, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
-            Float horasPrimerJueves = primerJueves.getValue();
+            Pair<Boolean, Float> primerJueves = setHorasDiaSemana(fechaInicioLargoPlazo, iniJueves, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerJueves);
+            Float horasPrimerJueves = primerJueves.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerJueves);
-            Boolean sobreescribirPrimerViernes = primerJueves.getKey();
+            Boolean sobreescribirPrimerViernes = primerJueves.getFirst();
 
-            AbstractMap.SimpleEntry<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicioLargoPlazo, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
-            Float horasPrimerViernes = primerViernes.getValue();
+            Pair<Boolean, Float> primerViernes = setHorasDiaSemana(fechaInicioLargoPlazo, iniViernes, idPrimerPeriodoImputacion, imputacion, sobreescribirPrimerViernes);
+            Float horasPrimerViernes = primerViernes.getSecond();
             horasImpPrimerPeriodo.add(horasPrimerViernes);
 
             horasImpPrimerPeriodo.add(0.0f); // horas del primer sábado seteadas a 0
@@ -1349,7 +1349,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         saveIASemanaLargoPlazo(primeraImputacionActividadDTO, fechaInicioLargoPlazo, null);
     }
 
-    private AbstractMap.SimpleEntry<Boolean, Float> setHorasDiaSemana(Date fecha, Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion, boolean sobreescribir) {
+    private Pair<Boolean, Float> setHorasDiaSemana(Date fecha, Date dia, Integer idPeriodoImputacion, ActividadLargoPlazoDTO imputacion, boolean sobreescribir) {
 
         Float horas = 0.0f;
         if (fecha.toLocalDate().equals(dia.toLocalDate()) || sobreescribir) {
@@ -1373,7 +1373,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
         }
-        return new AbstractMap.SimpleEntry<>(sobreescribir, horas);
+        return Pair.of(sobreescribir, horas);
     }
 
     private java.sql.Date addOneDay(Date date) {
@@ -1934,7 +1934,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin) {
 
         Map<String, List<ImputacionesProyectoDTO>> mapa = new HashMap<>();
-        List<AbstractMap.SimpleEntry<Float, Integer>> horasImputadas;
+        List<Pair<Float, Integer>> horasImputadas;
         List<String> fechaImputacion;
         Float horasTotales;
         EmpleadosIaDTO emp;
@@ -1951,7 +1951,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             fechaImputacion = imputacionesHorasRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdTipoActividad(), imp.getPeriodoImputacion().getIdCiaEmpleado(), imp.getIdProyecto());
 
             for (IaImputacionesHoras ih : horasImp) {
-                horasImputadas.add(new AbstractMap.SimpleEntry<>(ih.getHorasImputadas(), ih.getImputacionProyecto().getPeriodoImputacion().getIdEstadoImputacion()));
+                horasImputadas.add(Pair.of(ih.getHorasImputadas(), ih.getImputacionProyecto().getPeriodoImputacion().getIdEstadoImputacion()));
                 horasTotales += ih.getHorasImputadas();
 
             }
