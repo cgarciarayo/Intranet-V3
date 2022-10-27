@@ -4,17 +4,19 @@
 # Build stage
 #
 FROM maven:3.8.6-eclipse-temurin-8-focal AS build
-# ARG ARG_NEXUS_USERNAME
-# ARG ARG_NEXUS_PWD
+ARG ARG_NEXUS_USERNAME
+ARG ARG_NEXUS_PWD
 # Using Nexus repo
-# ENV NEXUS_USERNAME=$ARG_NEXUS_USERNAME
-# ENV NEXUS_PWD=$ARG_NEXUS_PWD
+ENV NEXUS_USERNAME=$ARG_NEXUS_USERNAME
+ENV NEXUS_PWD=$ARG_NEXUS_PWD
 # Install Future certificate - Nexus and Sonar
-# COPY deploy/CA_FUTURE.crt $JAVA_HOME/jre/lib/security
-# RUN cd $JAVA_HOME/jre/lib/security \
-#     && keytool -keystore cacerts -storepass changeit -noprompt -trustcacerts -importcert -alias futurecert -file CA_FUTURE.crt
-# RUN mkdir -p /root/.m2
-# COPY deploy/mvn_settings.xml /root/.m2/settings.xml
+COPY deploy/CA_FUTURE.crt $JAVA_HOME/jre/lib/security
+RUN cd $JAVA_HOME/jre/lib/security \
+    && keytool -keystore cacerts -storepass changeit -noprompt -trustcacerts -importcert -alias futurecert -file CA_FUTURE.crt
+RUN mkdir -p /root/.m2
+COPY deploy/mvn_settings.xml /root/.m2/settings.xml
+
+WORKDIR /code
 # using dockerignore to avoid copying unnecessary files
 COPY . .
 # avoiding error while npm dependencies were installed
@@ -23,14 +25,6 @@ RUN --mount=type=cache,target=/root/.m2/repository --mount=type=cache,target=./f
 # adding label to the image to allow identify it and not removing when cleaning
 LABEL origin=frontend
 LABEL build=true
-
-#
-# Export stage
-# Files copied here will be exported to the host into folder selected by -o option into docker.build context
-#
-FROM scratch AS export
-COPY --from=build backend/target/intranetv3.war /artifacts/
-COPY --from=build backend/target /target
 
 #
 # Package stage
