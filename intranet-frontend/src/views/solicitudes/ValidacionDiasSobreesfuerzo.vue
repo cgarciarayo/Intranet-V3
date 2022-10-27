@@ -138,7 +138,11 @@ export default {
       this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
+            if(idEstado === 2){
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
+            } else {
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejectAlert'), false, false)
+            }
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {

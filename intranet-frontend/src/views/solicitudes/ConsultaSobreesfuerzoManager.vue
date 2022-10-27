@@ -142,7 +142,7 @@ export default {
       this.buttonYesOrNo = false
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivoRechazo)
           .then(() => {
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejectAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
