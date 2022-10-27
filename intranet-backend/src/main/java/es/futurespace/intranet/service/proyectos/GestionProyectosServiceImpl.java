@@ -70,6 +70,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String FECHA_INICIO = "p.fechaInicio";
     private static final String FECHA_FIN = "p.fechaFin";
     private static final String FECHA_GARANTIA = "p.fechaGarantia";
+    private static final String FECHA_KICKOFF = "p.fechaKickOff";
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
@@ -194,6 +195,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
+            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterKickOffDate(),
+                    null,
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,
@@ -949,6 +955,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
+            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterKickOffDate(),
+                    null,
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,

@@ -18,6 +18,7 @@ public class SolicitudListaProyectosDTO {
     private String filterEndDateHasta;
     private String filterWarrantyDateDesde;
     private String filterWarrantyDateHasta;
+    private String filterKickOffDate;
     private List<Integer> estados;
     private List<Integer> clientesSelectedIds;
     private List<Integer> rtsSelectedIds;
@@ -179,17 +180,25 @@ public class SolicitudListaProyectosDTO {
         this.filterPedido = filterPedido;
     }
 
+    public String getFilterKickOffDate() {
+        return filterKickOffDate;
+    }
+
+    public void setFilterKickOffDate(String filterKickOffDate) {
+        this.filterKickOffDate = filterKickOffDate;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         SolicitudListaProyectosDTO that = (SolicitudListaProyectosDTO) o;
-        return isActivos() == that.isActivos() && isFilterEquipoTrabajo() == that.isFilterEquipoTrabajo() && isFilterOferta() == that.isFilterOferta() && isFilterPedido() == that.isFilterPedido() && Objects.equals(getPageable(), that.getPageable()) && Objects.equals(getUnidadesEjecucion(), that.getUnidadesEjecucion()) && Objects.equals(getSearchByCode(), that.getSearchByCode()) && Objects.equals(getSearchByName(), that.getSearchByName()) && Objects.equals(getFilterStartDateDesde(), that.getFilterStartDateDesde()) && Objects.equals(getFilterStartDateHasta(), that.getFilterStartDateHasta()) && Objects.equals(getFilterEndDateDesde(), that.getFilterEndDateDesde()) && Objects.equals(getFilterEndDateHasta(), that.getFilterEndDateHasta()) && Objects.equals(getFilterWarrantyDateDesde(), that.getFilterWarrantyDateDesde()) && Objects.equals(getFilterWarrantyDateHasta(), that.getFilterWarrantyDateHasta()) && Objects.equals(getEstados(), that.getEstados()) && Objects.equals(getClientesSelectedIds(), that.getClientesSelectedIds()) && Objects.equals(getRtsSelectedIds(), that.getRtsSelectedIds()) && Objects.equals(getRcsSelectedIds(), that.getRcsSelectedIds()) && Objects.equals(getProyectosPadreSelectedIds(), that.getProyectosPadreSelectedIds());
+        return activos == that.activos && filterEquipoTrabajo == that.filterEquipoTrabajo && filterOferta == that.filterOferta && filterPedido == that.filterPedido && Objects.equals(pageable, that.pageable) && Objects.equals(unidadesEjecucion, that.unidadesEjecucion) && Objects.equals(searchByCode, that.searchByCode) && Objects.equals(searchByName, that.searchByName) && Objects.equals(filterStartDateDesde, that.filterStartDateDesde) && Objects.equals(filterStartDateHasta, that.filterStartDateHasta) && Objects.equals(filterEndDateDesde, that.filterEndDateDesde) && Objects.equals(filterEndDateHasta, that.filterEndDateHasta) && Objects.equals(filterWarrantyDateDesde, that.filterWarrantyDateDesde) && Objects.equals(filterWarrantyDateHasta, that.filterWarrantyDateHasta) && Objects.equals(filterKickOffDate, that.filterKickOffDate) && Objects.equals(estados, that.estados) && Objects.equals(clientesSelectedIds, that.clientesSelectedIds) && Objects.equals(rtsSelectedIds, that.rtsSelectedIds) && Objects.equals(rcsSelectedIds, that.rcsSelectedIds) && Objects.equals(proyectosPadreSelectedIds, that.proyectosPadreSelectedIds);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getPageable(), getUnidadesEjecucion(), isActivos(), getSearchByCode(), getSearchByName(), getFilterStartDateDesde(), getFilterStartDateHasta(), getFilterEndDateDesde(), getFilterEndDateHasta(), getFilterWarrantyDateDesde(), getFilterWarrantyDateHasta(), getEstados(), getClientesSelectedIds(), getRtsSelectedIds(), getRcsSelectedIds(), getProyectosPadreSelectedIds(), isFilterEquipoTrabajo(), isFilterOferta(), isFilterPedido());
+        return Objects.hash(pageable, unidadesEjecucion, activos, searchByCode, searchByName, filterStartDateDesde, filterStartDateHasta, filterEndDateDesde, filterEndDateHasta, filterWarrantyDateDesde, filterWarrantyDateHasta, filterKickOffDate, estados, clientesSelectedIds, rtsSelectedIds, rcsSelectedIds, proyectosPadreSelectedIds, filterEquipoTrabajo, filterOferta, filterPedido);
     }
 
     @Override
@@ -206,6 +215,7 @@ public class SolicitudListaProyectosDTO {
                 ", filterEndDateHasta='" + filterEndDateHasta + '\'' +
                 ", filterWarrantyDateDesde='" + filterWarrantyDateDesde + '\'' +
                 ", filterWarrantyDateHasta='" + filterWarrantyDateHasta + '\'' +
+                ", filterKickOffDate='" + filterKickOffDate + '\'' +
                 ", estados=" + estados +
                 ", clientesSelectedIds=" + clientesSelectedIds +
                 ", rtsSelectedIds=" + rtsSelectedIds +
