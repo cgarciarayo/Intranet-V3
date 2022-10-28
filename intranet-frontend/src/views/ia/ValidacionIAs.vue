@@ -112,7 +112,7 @@
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
             <componente-tabla
               v-if="mostrarIAs"
-              :headers="imputacionHeaders"
+              :headers="loadHeaders(obj)"
               :elements="loadData(obj)"
               :callReject="confirmRejectIA"
               :callAccept="confirmValidateIA"
@@ -466,10 +466,39 @@ export default {
           this.showLoading = false
           this.loadDaysOnTable()
 
-
-
         })
       }
+    },
+
+    loadHeaders(object){
+      const myData = Object.keys(object).map(key => {
+        return object[key].fechaImputacion;
+      });
+
+      let imputacionHeaders = [
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: false, width: '10%',class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, width: '20%',class: "headerTableColor" },
+        { text: this.$t('lActivity'), value: 'nombreActividad', align: 'left', sortable: false, width: '20%' ,class: "headerTableColor"},
+        { text: 'L - ' , value: 'horasLunes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'M - ' , value: 'horasMartes', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'X - ' , value: 'horasMiercoles', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'J - ' , value: 'horasJueves', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: 'V - ' , value: 'horasViernes', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'S - ' , value: 'horasSabado', sortable: false, width: '%', align: 'left',class: "headerTableColor" },
+        { text: 'D - ' , value: 'horasDomingo', sortable: false, width: '%', align: 'left' ,class: "headerTableColor"},
+        { text: this.$t('hTotal'), value: 'total', sortable: false, width: '2%', align: 'left' ,class: "headerTableColor"},
+        { text: '', value: 'actions', sortable: false, width: '4%', align: 'right' ,class: "headerTableColor"}
+      ]
+
+      imputacionHeaders[3].text = "L - " + myData[0].split('-')[2]
+      imputacionHeaders[4].text = "M - " + myData[1].split('-')[2]
+      imputacionHeaders[5].text = "X - " + myData[2].split('-')[2]
+      imputacionHeaders[6].text = "J - " + myData[3].split('-')[2]
+      imputacionHeaders[7].text = "V - " + myData[4].split('-')[2]
+      imputacionHeaders[8].text = "S - " + myData[5].split('-')[2]
+      imputacionHeaders[9].text = "D - " + myData[6].split('-')[2]
+
+      return imputacionHeaders
     },
 
     loadData(object){
@@ -479,13 +508,17 @@ export default {
         return object[key];
       });
 
+      const fechas = Object.keys(object).map(key => {
+        return object[key].fechaImputacion;
+      });
+
       for (let myD of myData){
         if (!idList.includes(myD.imputacionProyecto.idTipoActividad)) {
           idList.push(myD.imputacionProyecto.idTipoActividad)
         }
       }
+      data = this.loadIAs(myData, idList, fechas)
 
-      data = this.loadIAs(myData, idList)
       return data
     },
 
@@ -609,7 +642,7 @@ export default {
       }
       this.getIAs()
     },
-    loadIAs(data, list){
+    loadIAs(data, list, fechas){
 
       let newArray = []
       newArray.length=list.length
@@ -633,25 +666,25 @@ export default {
             nombre = j.imputacionProyecto.periodoImputacion.nombre + " " +j.imputacionProyecto.periodoImputacion.primerApellido +
                 " "+j.imputacionProyecto.periodoImputacion.segundoApellido
             switch (j.fechaImputacion.substring(0,10)) {
-              case this.fechas[0]:
+              case fechas[0]:
                 horasL = j.horasImputadas
                 break
-              case this.fechas[1]:
+              case fechas[1]:
                 horasM = j.horasImputadas
                 break
-              case this.fechas[2]:
+              case fechas[2]:
                 horasX = j.horasImputadas
                 break
-              case this.fechas[3]:
+              case fechas[3]:
                 horasJ = j.horasImputadas
                 break
-              case this.fechas[4]:
+              case fechas[4]:
                 horasV = j.horasImputadas
                 break
-              case this.fechas[5]:
+              case fechas[5]:
                 horasS = j.horasImputadas
                 break
-              case this.fechas[6]:
+              case fechas[6]:
                 horasD = j.horasImputadas
                 break
             }
@@ -896,7 +929,7 @@ export default {
     },
     //Método de rechazo del IA
     rejectIA(ia, estado, fechaInicio, fechaFin, comeFromPro0){
-      console.log('ha entrado')
+
       this.confirmaOperacionConTextArea('question',this.$t('tImputationReject'),this.$t('lImputationValidationReject'),this.$t('lImputationRefuseTextAreaMessage'),
           this.$t('lImputationRefuseTextAreaMessageCanNotBeEmpty'), true, true , true)
       this.$refs.modalDialog.popUpPromise()

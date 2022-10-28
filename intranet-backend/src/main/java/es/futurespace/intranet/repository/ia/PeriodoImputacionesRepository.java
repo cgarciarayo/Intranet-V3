@@ -243,6 +243,15 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                         @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
     @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
+            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio " +
+            "AND ia.imputacionProyecto.idEstadoImputacion = :idEstadoImputacion AND ia.imputacionProyecto.idProyecto = :idProyecto " +
+            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
+    List<Integer> getIdPeriodoImputacionByFIniAndStateAndEmpleado(@Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("idEstadoImputacion") Integer idEstadoImputacion,
+                                                                   @Param("idProyecto") Integer idProyecto,
+                                                                   @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
+
+    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
             "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
             "AND ia.imputacionProyecto.idEstadoImputacion IN (:idEstadoImputacion) AND ia.imputacionProyecto.idProyecto = :idProyecto " +
             "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
