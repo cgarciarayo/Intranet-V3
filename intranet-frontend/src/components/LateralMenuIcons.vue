@@ -356,7 +356,7 @@
         <!-- <v-list-item link>
           <v-list-item-title style="color:white">{{$t("menu.dividers.training.check") }}</v-list-item-title>
         </v-list-item> -->
-        <v-list-item :disabled="true" :href="cursosOnline" target="_blank">
+        <v-list-item :href="cursosOnline" target="_blank">
           <v-list-item-title style="color:white">{{
               $t("menu.dividers.training.courses")
             }}</v-list-item-title>
@@ -951,7 +951,7 @@ export default {
       blogFutureBites: "https://www.futurespace.es/blog-future-bites/",
       solicitudFormacionMadrid: "https://docs.google.com/document/d/0B5tj8Jy1IwVBZC1TWFhzdmtWSXM/edit?resourcekey=0-VIXzHowBqNkKcLNu_is0GQ",
       solicitudFormacionCuenca: "https://docs.google.com/document/d/1Bg8TszbgVUqHeKh_oWFuwRH32-4lfilS/edit",
-      cursosOnline: "",
+      cursosOnline: "https://www.youtube.com/channel/UCE5B4NVXjFSgmbzEH93gdxw/featured",
       rgpd: "https://drive.google.com/drive/folders/10GHrWGEBekQ26FZ4vkOG99gULupyfEOj",
       normasIso: "https://drive.google.com/drive/folders/0B4ciacj3lKWseWVMakl2cWZqcDQ?resourcekey=0-v1aaWkGDuZ-NMfyfYrgh-w",
       madrid: false,
