@@ -149,7 +149,6 @@ export default {
     getCalendarsByEmployeeAndDates() {
       calendarioService.getCalendarsByEmployeeAndDates(this.idCiaEmpleado, this.fechaInicio, this.fechaFin)
         .then((response) => {
-          //console.log(response.data)
           this.horasJornada = [];
           this.horasJornada = response.data;
           this.contadorHorasEsperadas();
@@ -171,7 +170,6 @@ export default {
         suma[head.value] = 0;
       });
       listas.forEach(function(lista) {
-        //console.log(lista)
         suma["total"] = suma["total"] + lista.total;
 
         header.forEach(function(head) {
@@ -181,7 +179,6 @@ export default {
         });
       });
       suma["actividad"] = this.$t('lTotalHoursCharged')
-      //console.log(suma)
       this.totalImputado = suma;
     },
     //contador para las horas totales esperadas
@@ -197,13 +194,11 @@ export default {
       jornadas.forEach(function(jornada) {
         header.forEach(function(head) {
           if (head.value == jornada.fechaCalendario) {
-            // console.log('las horas de la jornada '+head.text+' es '+jornada.tipoJornada.horas)
             suma[head.value] = jornada.tipoJornada.horas;
             suma["total"] = suma["total"] + jornada.tipoJornada.horas;
           }
         });
       });
-      //console.log(suma)
       this.horasJornada = suma;
     },
 
@@ -347,7 +342,6 @@ export default {
           }
         }
       })
-      //console.log(lista)
       this.contadorTotal(lista)
       let ob = {}
       const totalImputadoArray = Object.entries(this.totalImputado).map((e) => ( { [e[0]] : e[1]}))
