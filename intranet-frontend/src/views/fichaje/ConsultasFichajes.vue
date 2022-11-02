@@ -33,8 +33,8 @@
               hide-slider
               background-color="background1"
               active-class="active-tab">
-        <v-tab class="tab-all" @click="typeChangeRightSignings()">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
-        <v-tab class="tab-all" @click="typeChangeWrongSignings()">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
+        <v-tab class="tab-all" @click="isRight = true">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
+        <v-tab class="tab-all" @click="isRight = false">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tabDif">
         <v-tabs v-if="employeesSelected && isRight"
@@ -42,24 +42,24 @@
                 hide-slider
                 background-color="background1"
                 active-class="active-tab">
-          <v-tab v-for="emp in empleadosFichajesMap" :key="emp.key.key">
-            {{emp.key.key}} - {{emp.key.value}}
+          <v-tab v-for="(value, index) in empleadosFichajesList" :key="index">
+            {{value.first.first}} - {{value.first.second}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
-            <v-btn icon small plain @click="removeEmpleado(emp)">
+            <v-btn icon small plain @click="removeEmpleado(value)">
               <v-icon>mdi-close</v-icon>
             </v-btn>
           </v-tab>
         </v-tabs>
         <v-tabs-items v-model="tab">
-          <v-tab-item v-for="item in empleadosFichajesMap" :key="item.key.key">
+          <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.first.first">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
               <v-row class="px-5 pt-5">
                 <v-text-field v-model="search" class="mx-3 text-field-class" append-icon="mdi-magnify"
                     :label="$t('lFilterSigning')" outlined>
                 </v-text-field>
               </v-row>
-              <componente-tabla :elements="item.value" :headers="headers" :search="search"></componente-tabla>
+              <componente-tabla :elements="value.second" :headers="headers" :search="search"></componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
@@ -144,8 +144,8 @@ export default {
             (val.split(",").length)<=10 || 'Máximo 10 empleados',]
       },
 
-      //Map of the relations between the clocks of an employee and its id
-      empleadosFichajesMap: [],
+      //List of the relations between the clocks of an employee and its id
+      empleadosFichajesList: [],
 
       // Boolean to model the v-card
       employeesSelected: false,
@@ -153,7 +153,6 @@ export default {
 
       // Object to model tabs
       tabDif: null,
-      dataToShow: [],
       wrongSignings : [],
       isRight: true,
       tab: null,
@@ -192,8 +191,9 @@ export default {
 
         consultasFichajes.getAllFichajesByIdList(this.selectedIds.toString(),this.fechaInicio + '-01',this.fechaFin + '-31')
             .then((response) => {
-              this.empleadosFichajesMap = response.data
-              // this.selectedEmpleadosTab= Object.keys(this.empleadosFichajesMap).sort()
+              for (let d of response.data){
+                this.empleadosFichajesList.push(d)
+              }
               this.employeesSelected = true
               this.dialogLoadSpinner = false
             })
@@ -262,18 +262,16 @@ export default {
 
     },
     removeEmpleado(empleado){
-      this.selectedEmpleadosTab.splice( this.selectedEmpleadosTab.indexOf( empleado ), 1 )
-      delete this.empleadosFichajesMap[empleado.idCiaEmpleado]
+      let indexEmpleadoRemove = this.empleadosFichajesList.indexOf(empleado)
+      this.empleadosFichajesList.splice(indexEmpleadoRemove,1)
     },
 
     typeChangeRightSignings(){
-      this.dataToShow=this.empleadosFichajesMap;
-      this.isRight=true;
+      this.isRight=true
     },
 
     typeChangeWrongSignings(){
-      this.dataToShow=this.wrongSignings;
-      this.isRight=false;
+      this.isRight=false
     },
 
   },

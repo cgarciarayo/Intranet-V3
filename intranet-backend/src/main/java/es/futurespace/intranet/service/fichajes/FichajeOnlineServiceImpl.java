@@ -335,10 +335,10 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
-    public List <AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
+    public List<AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException {
         validateList (idList);
         validateDatesParameters(fechaInicio, fechaFin);
-        List <AcFichajesHorasTotalesDTO> result = new ArrayList<>();
+        List<AcFichajesHorasTotalesDTO> result = new ArrayList<>();
         List<AcFichajesHorasTotales> acFichajesHorasTotalesList = null;
 
         List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList) ;
