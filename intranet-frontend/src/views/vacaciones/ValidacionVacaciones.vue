@@ -809,7 +809,6 @@ export default {
     loadVacationCalendar(){
       this.vistaCalendario = false
       this.dataSourceCalendar = []
-      console.log(this.calendarItemsList)
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.calendarItemsList.map(calendarItem => {
             return {
