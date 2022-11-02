@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import javax.mail.MessagingException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -86,11 +87,25 @@ public class EmailService {
 
         // Dia solicitado MENOR o IGUAL a fecha actual
         if (DAYS.between(LocalDate.now(), fechaInicio) <= 0) {
+            List<String> toSubList = to.subList(0,2);
+            List<String> emailPLs = new ArrayList<>();
+            for (PrProyectos proyectoAux : proyectosEmpleadoList) {
+                //Correo para PL
+                //Aviso a los PL's en copia
+                //Que el PL no sea el mismo empleado
+                if( proyectoAux.getIdCiaRT() != null && proyectoAux.getIdCiaRT().intValue() != emp.getIdCiaEmpleado().intValue()){
+                    String emailPL = proyectoAux.getResponsableTecnico().getEmail();
+                    //Que el PL no este ya en el to y que no se añada varias veces el PL
+                    if(!toSubList.contains(emailPL) && !emailPLs.contains(emailPL)){
+                        emailPLs.add(emailPL);
+                    }
+                }
+            }
             // Correo para RRHH y el Manager
             log.debug(LOG_MAIL_VACATION_REQUEST, trId, to.subList(0, 2));
             mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudVacaciones(empleado, periodos.toString()));
             log.debug(LOG_MAIL_BODY_GENERATED, trId);
-            mailSender.send(to.subList(0, 2), null, null, mailBean.getSubject(), mailBean.getBody());
+            mailSender.send(to, emailPLs, null, mailBean.getSubject(), mailBean.getBody());
             log.debug(LOG_MAIL_SENT, trId);
         }
         // Dia solicitado MAYOR a fecha actual y empleado solicitante sin proyecto
