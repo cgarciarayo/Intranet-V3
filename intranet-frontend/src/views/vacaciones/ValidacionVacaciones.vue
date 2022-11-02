@@ -809,17 +809,17 @@ export default {
     loadVacationCalendar(){
       this.vistaCalendario = false
       this.dataSourceCalendar = []
-
+      console.log(this.calendarItemsList)
       this.dataSourceCalendar = this.dataSourceCalendar
           .concat( this.calendarItemsList.map(calendarItem => {
             return {
-              startDate: new Date(calendarItem.key),
-              endDate: new Date(calendarItem.key),
-              name: calendarItem.value,
+              startDate: new Date(calendarItem.first),
+              endDate: new Date(calendarItem.first),
+              name: calendarItem.second,
             }})
           )
 
-      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+      this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
       this.fechaCaducidad.setHours(0)
 
       this.vistaCalendario = true
