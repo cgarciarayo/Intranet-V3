@@ -398,9 +398,11 @@ export default {
       }
     },
     selectImputationPeriodByDateValidation(date){
+      console.log(date)
       let datePeriodoValidacion = new Date(date)
-      let datePeriodoImputacion = new Date()
-      let fecha = new Date(datePeriodoImputacion.setDate(datePeriodoValidacion.getDate()-7)).toISOString().substring(0,10)
+      let datePeriodoImputacion = new Date(datePeriodoValidacion)
+      datePeriodoImputacion.setDate(datePeriodoImputacion.getDate() - 6)
+      let fecha = new Date(datePeriodoImputacion).toISOString().substring(0,10)
 
       return fecha
     },
