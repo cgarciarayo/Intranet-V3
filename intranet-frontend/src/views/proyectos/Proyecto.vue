@@ -607,7 +607,7 @@
                           max-width="1000px"
                           @click:outside="cancelWorkTeam"
                         >
-                          <v-card class="rounded-xl" color="background1">
+                          <v-card class="rounded-xl" color="background3">
                             <v-container>
                               <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
                               <v-card-text>
@@ -630,6 +630,7 @@
                                         outlined
                                         class="text-field-class"
                                         v-model="dedicationPorcentage"
+                                        append-icon="mdi-percent"
                                         :label="$t('lDedicationPercentage')"
                                         :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
                                       ></v-text-field>
@@ -706,8 +707,7 @@
                                     </v-col>
                                   </v-row>
                                 </v-form>
-                                <v-spacer></v-spacer>
-                                <v-spacer></v-spacer>
+
                                 <componente-tabla-selecable
                                   ref="componenteTablaSelecableWorkTeam"
                                   :headers="headers"
