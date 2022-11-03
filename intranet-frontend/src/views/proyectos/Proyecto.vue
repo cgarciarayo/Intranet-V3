@@ -32,7 +32,6 @@
               hide-slider
               background-color="background1"
               active-class="active-tab"
-              
           >
             <template v-for="(n,i) in tabItems">
               <div :key="n" style="height: 100%" >

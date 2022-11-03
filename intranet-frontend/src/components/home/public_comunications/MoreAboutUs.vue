@@ -9,16 +9,17 @@
           <v-row>
             <p class="pl-10 pt-4 mx-5">{{ $t('tDiscoverMoreSubtitle')}}</p>
           </v-row>
-          <v-row justify="center" class="px-15">
-            <v-tabs class="rounded-lg" center-active>
-              <v-tab v-for="item in menuCanalEnVivo" :key="item.title" class="">
-                <v-chip color="primary" v-on:click="getVideos(item.id)">
+            <v-tabs class="px-16 pa-6 rounded-lg"
+                    centered
+                    hide-slider
+                    background-color="background1"
+                    active-class="active-tab">
+              <v-tab v-for="item in menuCanalEnVivo" :key="item.title" class="tab-all mx-3">
+                <div color="primary" v-on:click="getVideos(item.id)">
                   {{item.title}}
-                </v-chip>
+                </div>
               </v-tab>
-              <v-spacer></v-spacer>
             </v-tabs>
-          </v-row>
           <v-row>
             <div class="row">
               <div class="col-lg-6 col-md-6 px-15 my-3 mx-2">

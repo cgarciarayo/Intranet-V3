@@ -9,15 +9,22 @@
     <v-row>
       <p class="pl-10 ml-3"> {{ $t('tFutureBreakNews')}} </p>
     </v-row>
-    <v-row justify="space-between" class="px-12">
+    <v-row justify="space-between" class="mx-4 pr-2">
       <v-col cols="11">
-        <v-tabs class="rounded-lg" center-active>
-          <v-tab v-for="item in menuComunications" :key="item.title" class="">
-            <v-chip color="primary" v-on:click="getPost(item.title)">
+        <v-row justify="center" class="mx-4">
+        <v-tabs
+                class="pa-4 rounded-lg"
+                centered
+                hide-slider
+                background-color="background1"
+                active-class="active-tab">
+          <v-tab class="tab-all mx-3 d-flex justify-center" v-for="item in menuComunications" :key="item.title">
+            <div v-on:click="getPost(item.title)">
               {{item.title}}
-            </v-chip>
+            </div>
           </v-tab>
         </v-tabs>
+        </v-row>
       </v-col>
       <v-col cols="1" class="align-self-center pr-0 mr-0">
         <v-menu offset-y bottom v-model="menuSelected" :close-on-click="true">
