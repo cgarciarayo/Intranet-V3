@@ -223,7 +223,6 @@
                           v-clipboard:copy="decryptedActualBankAccountSliced"
                           v-clipboard:success="onCopy"
                           v-clipboard:error="onError"
-                          :disabled="bankAccountNumberIsEmpty"
                           style="margin-top: 4px"
                       >mdi-content-copy</v-icon>
                     </template>
@@ -406,7 +405,6 @@ export default {
       rolesEmployee: null,
       calendarRegisterDate: false,
       calendarLeavingDate: false,
-      bankAccountNumberIsEmpty: true,
       decryptedActualBankAccountSliced: '',
       defaultEmployee: {
         diasVacacionesPasado: 0,
@@ -506,7 +504,6 @@ export default {
               this.decryptedActualBankAccount =
                   Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
               this.splitAccountParts(this.decryptedActualBankAccount)
-              this.bankAccountNumberIsEmpty = false
             }
           })
           .catch(() => {
@@ -539,7 +536,7 @@ export default {
       alert(this.$t('mAccountNumberCopied')+': ' + e.text)
     },
     onError: function (e) {
-      alert(this.$t('mFailCopyAccountNumber') +e.text)
+      alert(this.$t('mFailCopyAccountNumber')+': ' + e.text)
     },
     splitAccountParts (accountBank) {
       let countryCode = accountBank.slice(0, 2)
@@ -553,7 +550,6 @@ export default {
     },
     actionSelection (editedItem) {
       if (this.$refs.form.validate()) {
-        this.bankAccountNumberIsEmpty = true
         if (editedItem.idEmpleado != null) {
           this.updateEmployee(editedItem)
         } else {
@@ -629,7 +625,6 @@ export default {
       this.editedItem = {}
       this.editedIndex = -1
       this.dialog = false
-      this.bankAccountNumberIsEmpty = true
       this.decryptedActualBankAccountSliced = ''
       this.$refs.form.reset()
     }
