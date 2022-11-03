@@ -2,12 +2,12 @@
   <v-dialog
       v-model="dialogEmpleadoByPuestoSelector"
       persistent
-      max-width="50%"
+      max-width="70%"
       hide-overlay
       transition="dialog-bottom-transition"
       @click:outside="cancel">
     <div>
-      <v-card color="background1">
+      <v-card color="background3">
         <v-row class="pt-5 ml-5 pb-5" v-if=this.pageTitle>
           <h2>{{this.pageTitle}}</h2>
         </v-row>
