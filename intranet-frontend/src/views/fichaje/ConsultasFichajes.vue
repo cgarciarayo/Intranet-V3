@@ -27,22 +27,26 @@
                 :exportFunction="confirmExport"
                 />
 
-    <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mx-3 my-5">
-      <v-tabs v-if="searched"
+    <v-card v-model="employeesSelected" v-if="employeesSelected"  class="rounded-xl mx-3 my-5" color="background3">
+      <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
+      <v-tabs class="my-3 rounded-lg" v-if="searched"
               v-model="tabDif"
               hide-slider
               background-color="background1"
               active-class="active-tab">
-        <v-tab class="tab-all" @click="isRight = true">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
-        <v-tab class="tab-all" @click="isRight = false">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
+        <v-tab class="tab-all mx-3" @click="isRight = true">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
+        <v-tab class="tab-all mr-3" @click="isRight = false">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
+      </v-card>
       <v-tabs-items v-model="tabDif">
+        <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
         <v-tabs v-if="employeesSelected && isRight"
+                class="rounded-lg"
                 v-model="tab"
                 hide-slider
                 background-color="background1"
                 active-class="active-tab">
-          <v-tab v-for="(value, index) in empleadosFichajesList" :key="index">
+          <v-tab class="ml-3" v-for="(value, index) in empleadosFichajesList" :key="index">
             {{value.first.first}} - {{value.first.second}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
@@ -51,6 +55,7 @@
             </v-btn>
           </v-tab>
         </v-tabs>
+        </v-card>
         <v-tabs-items v-model="tab">
           <v-tab-item v-for="(value) in empleadosFichajesList" :key="value.first.first">
             <v-card v-if="isRight" tile elevation="0" color="background3" class="rounded-xl">
