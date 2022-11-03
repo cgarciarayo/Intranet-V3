@@ -114,7 +114,7 @@ public class SolicitudesController {
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
     @PutMapping(value= "/solicitudes/sobreesfuerzo/validacion",produces = MediaType.APPLICATION_JSON_VALUE )
     @ResponseBody
-    public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo) throws IntranetException{
+    public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException{
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -124,9 +124,11 @@ public class SolicitudesController {
         }
         log.info("[{}] {} -  Set overexertion request validation",
                 userLoggedIn, RequestMethod.PUT);
-
+        if(motivoRechazo == null){
+            motivoRechazo = "";
+        }
         try{
-            solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo);
+            solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         }catch (Exception e){
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

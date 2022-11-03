@@ -28,7 +28,7 @@
                               :flagMonthlyBreakdown="true"
                               />
 
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas ma-3">
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-8 mx-3">
             <v-row>
               <v-text-field v-if="employeesSelected"
                             v-model="search"
@@ -64,7 +64,6 @@ export default {
   name: "DesgloseMensual",
   mixins:[dateFormatting],
   components: {
-    //empleadoSelector,
     componenteTabla,
     ComponenteCabecera,
     LoadSpinner,
@@ -142,14 +141,12 @@ export default {
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
-              //console.log('empleadosFichajesMap1: ' + this.empleadosFichajesMap)
               this.employeesSelected = true
               this.loading = false
               this.dialogLoadSpinner = false
             })
             .catch((error) => {
               this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-              console.log(error)
               this.dialogLoadSpinner = false
         })
       }
@@ -227,7 +224,6 @@ export default {
   },
 
   computed: {
-    
     pageTitle () {
       return this.$route.meta.title
     },
@@ -252,50 +248,40 @@ export default {
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.key,
-          value: x.key,
+          text: x.first,
+          value: x.first,
           width: 100,
           align: 'left',
         }
         header.push(o)
       })
-
       return header;
     },
     listaFinal() {
       let lista = []
-      let i = 0;
-      //console.log('empleadosFichajesMap: ' + this.empleadosFichajesMap)
-
       this.empleadosFichajesMap.forEach(function (emp){
-        //console.log('emp: ' + emp.nombreCompleto)
         let ob = {
           idCiaEmpleado: emp.idCiaEmpleado,
           nombreCompleto: emp.nombreCompleto
         };
-
         emp.tiempoMes.forEach(function (x){
-          let t;
-          let h = Math.floor(x.value / 3600)
-          let m = Math.floor(x.value % 3600 / 60)
+          x.second = Number(x.second)
+          let h = Math.floor(x.second / 3600)
+          let m = Math.floor(x.second % 3600 / 60)
           if(h===0 && m === 0){
-            t = '--'
+            ob[x.first] = '--'
           } else {
             if(h<10)
               h = "0" + h;
             if(m<10)
               m = "0" + m;
-            t = h + ':' + m
+            ob[x.first] = h + ':' + m
           }
-          ob[x.key] = t;
         })
-        lista.push(ob);
-        i++;
+        lista.push(ob)
       })
-
       return lista;
     },
-
   }
 }
 </script>

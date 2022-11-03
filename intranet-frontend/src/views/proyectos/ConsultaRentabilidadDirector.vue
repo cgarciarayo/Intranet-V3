@@ -190,10 +190,10 @@ export default {
 
         consultasRentabilidadService.getRentabilidadDirector( this.fechaInicio+'-01', this.fechaFin+'-31',  this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
         .then((response) => {
-          this.itemsProyectoRentabilidad = response.data.key
-          this.showProyectosRentabilidad = response.data.key.length != 0
-          this.itemsProyectoSinRentabilidad = response.data.value
-          this.showProyectosSinRentabilidad = response.data.value.length != 0
+          this.itemsProyectoRentabilidad = response.data.first
+          this.showProyectosRentabilidad = response.data.first.length != 0
+          this.itemsProyectoSinRentabilidad = response.data.second
+          this.showProyectosSinRentabilidad = response.data.second.length != 0
 
           if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
             this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'), false, false)

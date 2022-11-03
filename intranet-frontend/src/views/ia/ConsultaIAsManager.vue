@@ -222,9 +222,7 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))
-            console.log(error)
-            
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t( "e" + error.response.headers["x-intranetbaseapp-errorkey"]))            
           })
     },
 
@@ -237,10 +235,8 @@ export default {
 
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
-
           const imputaciones=[]
           const imputacionesAuxiliar=[]
-
           let object = {
             idCiaEmpleado: array[i][j].empleados.idCiaEmpleado,
             empleados: array[i][j].empleados.nombre + " " +
@@ -251,55 +247,37 @@ export default {
             total: array[i][j].empleados.horasTotales,
             key: j
           }
-
           let headerFechas = this.headersFinal.slice(5)
-
-
           headerFechas.forEach( function (fecha){
-
-            //fecha.value = "day"+ headerFechas.indexOf(fecha).toString()
             if(array[i][j].empleados.fechaImputacion.includes(fecha.value)){
-
               const index = array[i][j].empleados.fechaImputacion.indexOf(fecha.value)
-
-              const hora = array[i][j].empleados.horasImputadas[index].key
-              const estado = array[i][j].empleados.horasImputadas[index].value
+              const hora = array[i][j].empleados.horasImputadas[index].first
+              const estado = array[i][j].empleados.horasImputadas[index].second
               const day =  fecha.value
-
               const imputacion = {[day]: hora}
               const imputacionAuxiliar = {[day]: {horas: hora, state: estado}}
-
               object[[day]] = {horas: hora, state: estado}
-
               imputacionesAuxiliar.push(imputacionAuxiliar)
               imputaciones.push(imputacion)
-
             }else{
-
               const day = fecha.value
               const imputacion = {[day]: 0}
-
               const imputacionAuxiliar = {[day]: {horas: 0, state: 0}}
               imputacionesAuxiliar.push(imputacionAuxiliar)
               object[[day]] = {horas: 0, state: 0}
               imputaciones.push(imputacion)
-
             }
           })
           this.sumasTotales = this.sumasTotales + object.total
           this.dataImputaciones.push(imputaciones)
           this.itemsTable.push(object)
-
         }
-
         const infoGeneral ={
           idProyecto: array[i][0].idProyecto,
           nombreProyecto: array[i][0].nombreProyecto,
           cliente: array[i][0].cliente
         }
         this.claves.push(infoGeneral)
-
-
         const imputacionTotalProyecto = {
           actividad: this.$t('lTotalHoursCalculated'),
           total: this.sumasTotales}

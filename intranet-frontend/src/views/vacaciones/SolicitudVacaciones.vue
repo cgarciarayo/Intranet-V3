@@ -137,68 +137,6 @@ export default {
       diasVacacionesTotal: -1,
       infoDias : {},
       currentYear: null,
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -426,9 +364,9 @@ export default {
 
       this.dataSourceCalendar = this.dataSourceCalendar.concat( this.globalCalendarItemsList.map(calendarItem => {
         return {
-          startDate: new Date(calendarItem.key),
-          endDate: new Date(calendarItem.key),
-          name: calendarItem.value
+          startDate: new Date(calendarItem.first),
+          endDate: new Date(calendarItem.first),
+          name: calendarItem.second
         }})
       )
 
@@ -456,9 +394,9 @@ export default {
 
       this.dataSourceCalendar = this.dataSourceCalendar.concat( this.calendarItemsList.map(calendarItem => {
         return {
-          startDate: new Date(calendarItem.key),
-          endDate: new Date(calendarItem.key),
-          name: calendarItem.value
+          startDate: new Date(calendarItem.first),
+          endDate: new Date(calendarItem.first),
+          name: calendarItem.second
         }})
       )
     },
@@ -577,6 +515,7 @@ export default {
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
             || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
+
           element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
           element.style.color = '#97C04C';
           element.parentElement.className = "day disabled"
@@ -622,17 +561,6 @@ export default {
         }
       }
     },
-    statusColorRenderer: function (status){
-      switch (status.estado){
-        case ESTADO_CANCELADA: return this.estadosVacaciones.cancelada.color
-        case ESTADO_VALIDADA: return this.estadosVacaciones.validada.color
-        case ESTADO_DISFRUTADA: return this.estadosVacaciones.disfrutada.color
-        case ESTADO_RECHAZADA: return this.estadosVacaciones.rechazadaPL.color
-        case ESTADO_PENDIENTE: return this.estadosVacaciones.pendientePL.color
-        case ESTADO_DISFRUTADA_PENDIENTE: return this.estadosVacaciones.disfrutadaPendiente.color
-      }
-    },
-
     calculateDays(){
       this.dataTable = []
 
@@ -649,8 +577,6 @@ export default {
         object['diasTotalesPeriodo'] = diasPeriodo
         this.dataTable.push(object)
       }
-      console.log(this.dataTable)
-
     },
     getAdminUser(){
       proyectoService.getAdminUser().then((response) => {
@@ -732,7 +658,7 @@ export default {
       vacacionesService.getVacationCalendar(/*this.currentYear == null ? new Date().getFullYear() : this.currentYear*/new Date().getFullYear()  , idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
-            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
             this.fechaCaducidad.setHours(0)
 
             this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
@@ -741,7 +667,7 @@ export default {
               vacacionesService.getVacationCalendar(new Date().getFullYear() , idCiaEmpleado)
                   .then((response) => {
                     if(response.data.length != 0){
-                      this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                      this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
                     }
                     this.fechaCaducidad.setHours(0)
                   })

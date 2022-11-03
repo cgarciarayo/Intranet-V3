@@ -17,26 +17,26 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-      <v-form ref="form" lazy-validation>
-        <componente-cabecera  ref="componenteCabecera"
-                              :page-title="pageTitle"
-                              :flag-initial-date="true"
-                              :flag-final-date="true"
-                              :flag-selector-employee="true"
-                              :flag-desglose="true"
-                              :export-function="confirmExport"
-                              :search-function="searchHorasTotales"
-                              />
+    <v-form ref="form" lazy-validation>
+      <componente-cabecera  ref="componenteCabecera"
+                            :page-title="pageTitle"
+                            :flag-initial-date="true"
+                            :flag-final-date="true"
+                            :flag-selector-employee="true"
+                            :flag-desglose="true"
+                            :export-function="confirmExport"
+                            :search-function="searchHorasTotales"
+                            />
 
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
-          <v-card elevation="0" color="background3" class="pa-4 mx-3 rounded-xl" tile>
+      <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl mt-5 mx-3">
+        <v-card elevation="0" color="background3" class="pa-4 mx-2 rounded-xl" tile>
           <!--      V_Tab para mostrar cada empleado seleccionado-->
           <v-tabs v-model="tab"
                   class="pb-2 mb-2 rounded-lg"
                   hide-slider
                   background-color="background1"
                   active-class="active-tab">
-            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class="tab-all" @click="selEmpleado(emp)">
+            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class="tab-all ml-3" @click="selEmpleado(emp)">
               {{emp.idCiaEmpleado}} - {{emp.nombreCompleto}}
               <!--botón para eliminar el empleado de la selección-->
               <v-btn icon small plain @click="removeEmpleado(emp)">
@@ -44,26 +44,23 @@
               </v-btn>
             </v-tab>
           </v-tabs>
-          </v-card>
-          <v-tabs-items v-model="tab">
-            <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
-            <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
-              <!-- Horas totales -->
-              <v-row class="mt-6 ml-6">
-                  <h3>{{$t('lTotalTime')}} - {{secondsToHms(items.tiempoTotal)}}</h3>
-                  <p class="pl-5"></p>
-              </v-row>
-
-              <!-- data table con meses de cada empleado-->
-              <componente-tabla v-if=!showDes :elements="listaFinal" :headers="headersFinal"/>
-
-              <componente-tabla v-if=showDes :elements="items.tiempoDia" :headers="headers"/>
-
-              </v-tab-item>
-            </v-tabs-items>
         </v-card>
-      </v-form>
-    </div>
+        <v-tabs-items v-model="tab">
+          <!--relaciono el contenido de cada empleadosFichajeMap (items) con el data iterator-->
+          <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
+            <!-- Horas totales -->
+            <v-row class="mt-6 ml-6">
+                <h3>{{$t('lTotalTime')}} - {{secondsToHms(items.tiempoTotal)}}</h3>
+                <p class="pl-5"></p>
+            </v-row>
+            <!-- data table con meses de cada empleado-->
+            <componente-tabla v-if="!showDes" :elements="listaFinal" :headers="headersFinal"/>
+            <componente-tabla v-if="showDes" :elements="items.tiempoDia" :headers="headers"/>
+          </v-tab-item>
+        </v-tabs-items>
+      </v-card>
+    </v-form>
+  </div>
 </template>
 
 <script>
@@ -128,8 +125,6 @@ export default {
       showDes: false,
       // Dialog of empleadoSelector
       dialogEmpleadoSelector: false,
-      //Employees selected
-      selectedEmpleados: [],
       // Empleado seleccionado
       empleadoSeleccionado: null,
       // Ids of selected employees
@@ -151,7 +146,6 @@ export default {
         {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 'auto', align: 'left'},
         {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 'auto', align: 'left'},
         {text: this.$t('lState'), value: 'estado', width: 'auto', align: 'left'},
-        // {text: this.$t('lActivityAllocation'), value: 'value', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'},
       ],
 
       // DataTable loading
@@ -188,7 +182,6 @@ export default {
      */
     searchHorasTotales(){
       /**Para acceder a variables del hijo */
-      this.selectedEmpleados = this.$refs.componenteCabecera.selectedEmpleados
       this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
       this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -202,7 +195,8 @@ export default {
         this.loading = true
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, this.desglose)
             .then((response) => {
-              this.empleadosFichajesMap = [];
+              this.empleadosFichajesMap = []
+             
               this.empleadosFichajesMap = response.data
               if(this.selectedIds.length === 0)
                 this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
@@ -211,7 +205,7 @@ export default {
                 this.empleadoSeleccionado = this.selectedIds[0]
 
               this.dialogLoadSpinner = false
-              this.showDes = this.desglose;
+              this.showDes = this.desglose
               this.employeesSelected = true
               this.loading = false
               
@@ -223,23 +217,9 @@ export default {
         });
       }
     },
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
-    },
-
     openDialogEmpleados(){
       this.dialogEmpleadoSelector = true
-      this.empleadosFichajesMap = null
+      this.empleadosFichajesMap = []
     },
 
     selEmpleado(emp){
@@ -251,23 +231,10 @@ export default {
      * @param empleado empleado que se va a eliminar
      */
     removeEmpleado(empleado){
-      let i = this.selectedIds.indexOf( empleado.idCiaEmpleado )
-      let j = this.selectedEmpleados.indexOf( empleado );
-
-      if ( i !== -1 ) {
-        this.selectedIds.splice( i, 1 );
-        if(this.selectedIds.length !== 0){
-          this.searchHorasTotales();
-        } else {
-          this.employeesSelected = false
-        }
-      }
-      if ( j !== -1 ) {
-        this.selectedEmpleados.splice( j, 1 );
-        if (this.selectedEmpleados.length !== 0) {
-          this.empleadoSeleccionado = this.selectedEmpleados[j]
-        }
-      }
+      let indexEmpleadoRemove = this.empleadosFichajesMap.indexOf(empleado)
+      this.empleadosFichajesMap.splice(indexEmpleadoRemove,1)
+      let i = this.selectedIds.indexOf(empleado.idCiaEmpleado)
+      this.selectedIds.splice(i,1)
     },
 
     confirmExport(){
@@ -329,19 +296,20 @@ export default {
      * @returns {string} Cadena con horas y minutos
      */
     secondsToHms(d) {
-      d = Number(d);
+      d = Number(d)
       let h = Math.floor(d / 3600)
-      let m = Math.floor(d % 3600 / 60)
+      let m = Math.floor((d % 3600) / 60)
       if(h===0 && m === 0){
         return '--'
       } else {
-        if(h<10)
-          h = "0" + h;
-        if(m<10)
-          m = "0" + m;
+        if(h<10){
+         h = "0" + h 
+        }
+        if(m<10){
+          m = "0" + m
+        }
         return h + ':' + m
       }
-
     },
     setColorStatus(item){
       switch(item.estado){
@@ -394,51 +362,34 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-
     headersFinal() {
       let header = []
-      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
+      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
       if(this.empleadosFichajesMap[pos] === null || pos === -1) {
         pos = 0
       }
       this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
         let o = {
-          text: x.key,
-          value: x.key
+          text: x.first,
+          value: x.first
         }
         header.push(o)
       })
       return header;
     },
-
     listaFinal() {
-      let ob = {};
+      let ob = {}
       let lista = []
-      let pos = this.selectedIds.indexOf( this.empleadoSeleccionado.idCiaEmpleado )
-
+      let pos = this.selectedIds.indexOf(this.empleadoSeleccionado.idCiaEmpleado)
       if(this.empleadosFichajesMap[pos] === null || pos === -1) {
         pos = 0
       }
-      this.empleadosFichajesMap[pos].tiempoMes.forEach(function (x) {
-        let t;
-        let h = Math.floor(x.value / 3600)
-        let m = Math.floor(x.value % 3600 / 60)
-        if(h===0 && m === 0){
-          t = '--'
-        } else {
-          if(h<10)
-            h = "0" + h;
-          if(m<10)
-            m = "0" + m;
-          t = h + ':' + m
-        }
-        ob[x.key] = t;
-      })
-      lista.push(ob);
-
-      return lista;
+      for(let x of this.empleadosFichajesMap[pos].tiempoMes) {
+        ob[x.first] = this.secondsToHms(x.second)
+      }
+      lista.push(ob)
+      return lista
     },
-
   }
 }
 </script>

@@ -130,7 +130,7 @@
 
     </v-data-table>
   </v-card>
-  <v-card color="background1" elevation="0" class="px-5">
+  <v-card color="transparent" elevation="0" class="px-5">
     <v-row class="mt-3 d-flex flex-row justify-space-between">
       <v-col cols="auto">
         <v-row>

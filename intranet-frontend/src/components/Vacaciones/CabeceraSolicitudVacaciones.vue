@@ -103,7 +103,7 @@
                   >
                     <span style="font-size:4ex; color: white" class="ml-4">{{ infoVacaciones.vacacionesTotal - (infoVacaciones.vacacionesPresente + infoVacaciones.vacacionesPasado
                         + infoVacaciones.vacacionesSobreesfuerzo) }}</span>
-                    <span style="font-size:4ex; color:white">/{{ infoVacaciones.vacacionesTotal }}</span>
+                    <!--<span style="font-size:4ex; color:white">/{{ infoVacaciones.vacacionesTotal }}</span>-->
                   </v-card-text>
                 </template>
                 <span>{{ $t('lVacationDaysExplanation') }}</span>

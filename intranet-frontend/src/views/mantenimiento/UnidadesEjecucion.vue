@@ -22,77 +22,77 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="35%">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
           <v-form ref="form">
             <v-card tile color="background3" class="pa-5">
-              <v-row class="ml-3 py-3">
-                <h3 class="">{{ itemDialogTitle }}</h3>
+              <v-row >
+                <h3 class="ml-3 py-3">{{ itemDialogTitle }}</h3>
               </v-row>
-              <div>
+              <div class="py-2">
                 <v-container>
                 <v-row justify="space-between">
-                    <v-col cols="12" md="12">
-                      <v-text-field
+                  <v-col cols="12" md="12">
+                    <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model.trim="editedItem.nombre"
+                      :rules="[rules.validations.required, rules.validations.notEmptyText, 
+                      rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
+                      rules.validations.noOnlynumber]"
+                      :placeholder="$t('lRequiredPlaceholder')"
+                      :label="$t('lName')"
+                    ></v-text-field>
+                  </v-col>
+                </v-row>
+                <v-row justify="space-between">
+                  <v-col
+                    cols="12"
+                    md="12"
+                  >
+                    <v-autocomplete
                         outlined
                         class="text-field-class"
-                        v-model.trim="editedItem.nombre"
-                        :rules="[rules.validations.required, rules.validations.notEmptyText, 
-                        rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
-                        rules.validations.noOnlynumber]"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                        :label="$t('lName')"
-                      ></v-text-field>
-                    </v-col>
+                      :items="directores"
+                      :rules="[rules.validations.required]"
+                      item-value="idCiaEmpleado"
+                      v-model.number="editedItem.idCiaDirector"
+                      :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                      :label="$t('lDirector')"
+                      :placeholder="directorPlaceholder"
+                    ></v-autocomplete>
+                    {{editedItem.idCiaDirector}}
+                  </v-col>
                 </v-row>
                 <v-row justify="space-between">
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                        :items="directores"
-                        :rules="[rules.validations.required]"
-                        item-value="idCiaEmpleado"
-                        v-model.number="editedItem.idCiaDirector"
-                        :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                        :label="$t('lDirector')"
-                        :placeholder="directorPlaceholder"
-                      ></v-autocomplete>
-                      {{editedItem.idCiaDirector}}
-                    </v-col>
-                </v-row>
-                <v-row justify="space-between">
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
-                      <v-autocomplete
-                          outlined
-                          class="text-field-class"
-                        :items="productManagers"
-                        item-value="idCiaEmpleado"
-                        v-model.number="editedItem.idCiaPM"
-                        :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                        :label="$t('lProductManager')"
-                        :placeholder="pmPlaceholder"
-                      ></v-autocomplete>
-                      {{editedItem.idCiaPM}}
-                    </v-col>
+                  <v-col
+                    cols="12"
+                    md="12"
+                  >
+                    <v-autocomplete
+                        outlined
+                        class="text-field-class"
+                      :items="productManagers"
+                      item-value="idCiaEmpleado"
+                      v-model.number="editedItem.idCiaPM"
+                      :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                      :label="$t('lProductManager')"
+                      :placeholder="pmPlaceholder"
+                    ></v-autocomplete>
+                    {{editedItem.idCiaPM}}
+                  </v-col>
                 </v-row>
                 </v-container>
               </div>
-
-
-                <v-row class="d-flex flex-row justify-start mx-2 mb-3">
-                    <v-btn color="primary" class="mr-3 ml-1" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
+                <v-row class="justify-start">
+                  <v-col cols="12" md="6" sm="6">
+                    <v-btn color="primary" class="mx-2" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                  </v-col>
+                  <v-col cols="12" md="6" sm="6">
+                    <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" class="ml-2" @click="close">{{ $t('bCancel') }}</v-btn>
+                  </v-col>
                 </v-row>
-
             </v-card>
           </v-form>
-
         </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>

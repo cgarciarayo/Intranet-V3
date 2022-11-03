@@ -126,33 +126,44 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         LocalDate dateFechaInicio = LocalDate.parse(fechaInicio);
         LocalDate dateFechaFin = LocalDate.parse(fechaFin);
 
+        //Empleados período actual
+        List<Integer> empleadosPeriodoActual = new ArrayList<>();
+        //Empleados último período
+        List<Integer> empleadosPeriodoAnterior = new ArrayList<>();
+        //Empleados penúltimo período
+        List<Integer> empleadosPeriodoAnterior2 = new ArrayList<>();
+
         Date ultimoPeriodoFechaInicio = Date.valueOf(dateFechaInicio.minusDays(7));
         Date ultimoPeriodoFechaFin = Date.valueOf(dateFechaFin.minusDays(7));
         Date penultimoPeriodoFechaInicio = Date.valueOf(dateFechaInicio.minusDays(14));
         Date penultimoPeriodoFechaFin = Date.valueOf(dateFechaFin.minusDays(14));
 
-        //Empleados período actual
-        List<Integer> empleadosPeriodoActual = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
-        //Empleados último período
-        List<Integer> empleadosPeriodoAnterior = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
-        //Empleados penúltimo período
-        List<Integer> empleadosPeriodoAnterior2 = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
+        if(idProyecto != 0){
+            //Empleados período actual
+            empleadosPeriodoActual = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
+            //Empleados último período
+            empleadosPeriodoAnterior = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
+            //Empleados penúltimo período
+            empleadosPeriodoAnterior2 = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
+            // Me quedo con los empleados que aparecen en el ultimo período y en el anterior
+            empleadosPeriodoAnterior.retainAll(empleadosPeriodoAnterior2);
 
-        // Me quedo con los empleados que aparecen en el ultimo período y en el anterior
-        empleadosPeriodoAnterior.retainAll(empleadosPeriodoAnterior2);
+            //Elimino los empleados que sí que han imputado en el período actual
+            empleadosPeriodoAnterior.removeAll(empleadosPeriodoActual);
 
-        //Elimino los empleados que sí que han imputado en el período actual
-        empleadosPeriodoAnterior.removeAll(empleadosPeriodoActual);
+            List<EmEmpleados> empleadosSinIA = new ArrayList<>();
 
-        List<EmEmpleados> empleadosSinIA = new ArrayList<>();
+            for (Integer idCia : empleadosPeriodoAnterior){
+                EmEmpleados empleado = empleadosRepository.getEmployeeNameByidCia(idCia);
+                empleado.setIdCiaEmpleado(idCia);
 
-        for (Integer idCia : empleadosPeriodoAnterior){
-            EmEmpleados empleado = empleadosRepository.getEmployeeNameByidCia(idCia);
-            empleado.setIdCiaEmpleado(idCia);
+                empleadosSinIA.add(empleado);
+            }
 
-            empleadosSinIA.add(empleado);
+            return empleadosSinIA;
+        }else{
+            return null;
         }
 
-        return empleadosSinIA;
     }
 }

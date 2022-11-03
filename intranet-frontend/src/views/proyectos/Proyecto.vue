@@ -607,7 +607,7 @@
                           max-width="1000px"
                           @click:outside="cancelWorkTeam"
                         >
-                          <v-card class="rounded-xl" color="background1">
+                          <v-card class="rounded-xl" color="background3">
                             <v-container>
                               <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
                               <v-card-text>
@@ -630,6 +630,7 @@
                                         outlined
                                         class="text-field-class"
                                         v-model="dedicationPorcentage"
+                                        append-icon="mdi-percent"
                                         :label="$t('lDedicationPercentage')"
                                         :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
                                       ></v-text-field>
@@ -706,8 +707,7 @@
                                     </v-col>
                                   </v-row>
                                 </v-form>
-                                <v-spacer></v-spacer>
-                                <v-spacer></v-spacer>
+
                                 <componente-tabla-selecable
                                   ref="componenteTablaSelecableWorkTeam"
                                   :headers="headers"
@@ -2007,20 +2007,14 @@ export default {
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
-            console.log('Llega a getEmployeesByIdCiaCorrectamente')
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
                 .then((response) => {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
-                  console.log('Metodo getEmployeesByIdCia ejecutado correctamente')
-                  console.log('Va a entrar a createOffers, valor de this.offerSelected')
-                  console.log(this.offerSelected)
                   // Se crea la oferta
                   ofertasService.createOffers(this.offerSelected).then((response) =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
-                    console.log('Valor de this.offerFile')
-                    console.log(this.offerFile)
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                       this.getProjectInfo()
@@ -2046,8 +2040,6 @@ export default {
           })
     },
     editOffer(item) {
-      console.log('Entra a editOffer')
-      console.log(item)
       this.offerSelected = Object.assign({}, item)
       this.autorOferta = this.offerSelected.autor
       this.numeroVersion = this.offerSelected.numeroVersion
@@ -2055,32 +2047,23 @@ export default {
       this.idEstadoOferta = this.offerSelected.estadoOferta.nombre
       this.urlOffer =  this.offerSelected.url
       // Nombre del fichero adjunto a la oferta
-      console.log('Contenido de this.urlOffer')
-      console.log(this.urlOffer)
       let nameFile = this.urlOffer ? this.urlOffer.split("/")[6] : null       // En la maquina dev/pre
       //let nameFile = this.urlOffer ? this.urlOffer.split("\\")[7] : null    // En las maquinas de local
-      console.log('Nombre del fichero adjunto a la oferta')
-      console.log(nameFile)
       this.currentOfferFile =new File([""], nameFile.toString(), {
                     type: 'application/*',
                     });
       this.offerDialog = true
     },
     getOfferFromLocal(url){
-      console.log('Entra a getOfferFromLocal')
-      console.log(url)
       ofertasService.downloadOffer(url.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
                    let name = response.headers.downloadfilename
-                   console.log('Cuando se descarga la oferta')
-                   console.log(name)
                    // Se procesa la respuesta
                    const url = window.URL.createObjectURL(blob)
                    const link = document.createElement('a')
                    link.href = url
                    link.setAttribute('download', name)
-                   console.log(link)
                    document.body.appendChild(link)
                    link.click()
                    document.parentNode.removeChild(link)                 
@@ -2096,8 +2079,6 @@ export default {
       this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
       this.offerSelected.url = this.urlOffer
       this.offerSelected.autor = this.autorOferta
-      console.log('Lo que contiene saveOffer')
-      console.log(this.offerSelected.url)
       estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
@@ -2107,8 +2088,6 @@ export default {
                   this.offerSelected.idEstadoOferta = this.offerSelected.estadoOferta.idEstadoOferta
                   this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
                   // Se actualiza la oferta
-                  console.log('Lo que contiene this.offerSelected')
-                  console.log(this.offerSelected.url)
                   ofertasService.updateOffer(this.offerSelected).then(() =>{
                     this.offerDialog = false;
                     this.getProjectInfo()
@@ -2174,11 +2153,9 @@ export default {
       return this.offers
     },
     altaPedido(){
-      console.log('Entra en altaPedido')
       this.setChanges=true
       pedidosService.emptyOrder().then((response) =>{
         this.orderSelected=response
-        console.log(this.orderSelected)
         this.ordersDialog=true
         this.orderSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.orderSelected.proyecto=this.proyectoDTO.proyecto
@@ -2192,14 +2169,8 @@ export default {
       this.uriOrder = null
     },
     createOrder(){
-      console.log('Entra en createOrder')
-      console.log(this.uriOrder)
       this.orderSelected.uri = this.uriOrder
-      console.log('Valor de this.orderSelected antes de enviar el pedido')
-      console.log(this.orderSelected.uri)
       pedidosService.createOrder(this.orderSelected).then((response) =>{
-        console.log('Pedido Creado')
-        console.log(this.orderFile)
         // Se llama al endpoint y guarda el archivo con el nombre del pedido
         pedidosService.uploadOrder(this.orderFile).then((response) =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
@@ -2219,39 +2190,26 @@ export default {
       })
     },
     editOrder(item) {
-      console.log('Entran en editOrder')
-      //this.nameUrl=null
       this.orderSelected = Object.assign({}, item)
-      console.log('Valor de this.orderSelected')
-      console.log(this.orderSelected)
       this.uriOrder = this.orderSelected.uri
       // Nombre adjunto al pedido
-      console.log('Contenido de this.uriOrder')
-      console.log(this.uriOrder)
       let nameOrderFile = this.uriOrder ? this.uriOrder.split("/")[6] : null     // En las maquinas de dev/pre
       //let nameOrderFile = this.uriOrder ? this.uriOrder.split("\\")[6] : null  // En la maquina local
-      console.log('Nombre del fichero adjunto al pedido')
-      console.log(nameOrderFile)
       this.currentOrderFile = new File([""], nameOrderFile.toString(), {
                     type: 'application/*',
                     });
       this.ordersDialog=true
     },
     getOrderFromLocal(uri){
-      console.log('Entra a getOrderFromLocal')
-      console.log(uri)
       pedidosService.downloadOrder(uri.toString())
                 .then(async (response) =>{
                    let blob = new Blob([response.data], {type: 'application/*'})
                    let name = response.headers.downloadfilename
-                   console.log('Cuando se descarga la oferta')
-                   console.log(name)
                    // Se procesa la respuesta
                    const uri = window.URL.createObjectURL(blob)
                    const link = document.createElement('a')
                    link.href = uri
                    link.setAttribute('download', name)
-                   console.log(link)
                    document.body.appendChild(link)
                    link.click()
                    document.parentNode.removeChild(link)
@@ -2263,16 +2221,11 @@ export default {
     },
     saveOrder(){
       this.orderSelected.uri = this.uriOrder
-      console.log('Entra en saveOrder')
-      console.log('Valor de this.orderSelected')
-      console.log(this.orderSelected)
       pedidosService.updateOrder(this.orderSelected).then(() =>{
         this.ordersDialog = false;
         this.getProjectInfo()
         this.closeOrder()
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-        console.log('Contenido de this.orderFile')
-        console.log(this.orderFile)
         pedidosService.uploadOrder(this.orderFile).then((response) =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
@@ -2287,15 +2240,10 @@ export default {
     getOfferFileName(event) {
       this.offerFile = event ? event[0] : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
-      console.log('Funcion getOfferFileName')
-      console.log(this.urlOffer)
     },
     getOrderFileName(event) {
       this.orderFile = event ? event[0] : null
       this.uriOrder = this.orderFile ? this.orderFile.name : null
-
-      console.log('Funcion getOrderFileName')
-      console.log(this.uriOrder)
     },
     confirmDeleteOrder(item){
       this.deleteOrder(item)
