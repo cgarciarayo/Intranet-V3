@@ -28,7 +28,7 @@
                               :flagMonthlyBreakdown="true"
                               />
 
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas ma-3">
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-8 mx-3">
             <v-row>
               <v-text-field v-if="employeesSelected"
                             v-model="search"
