@@ -23,13 +23,9 @@
     >
     </dialog-avisos>
     <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false; $refs.form[0].resetValidation()" persistent width="fit-content">
-      <v-form ref="form">
-        <v-card tile>
-          <v-card-title><span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-          <v-card-text>
-            <v-container>
-              <v-row>
-                <v-col>
+        <v-card class="pa-4" color="background3">
+         <v-row class="mx-3 my-3"><h3 class="mb-3">{{ itemDialogTitle }}</h3></v-row>
+              <v-row class="mx-3 my-3">
                   <v-select
                       v-model="editedItem.idCiaManager"
                       :items="allAssignableManagers"
@@ -38,40 +34,30 @@
                       label="Manager"
                       type="number"
                       :placeholder="$t('lRequiredPlaceholder')"
-                      required outlined
+                      required
+                      outlined class="text-field-class"
                       :rules="[rules.required]"
                   >
                   </v-select>
-                </v-col>
               </v-row>
-            </v-container>
-          </v-card-text>
+            <v-row class="mx-3 mb-3 justify-start">
 
-          <v-card-actions>
-            <v-row class="mx-2 mb-3 justify-start">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
+                <v-btn class="mr-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                       @click="dialogEditManager = false; $refs.form[0].resetValidation()"
-                >{{ $t('bCancel') }}
-                </v-btn>
-              </v-col>
+                >{{ $t('bCancel') }}</v-btn>
             </v-row>
-          </v-card-actions>
+
         </v-card>
-      </v-form>
     </v-dialog>
     <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="show">
         <!--Tabs for each manager's table-->
         <v-tabs v-model="tab"
-                show-arrows
+                class="pa-4 rounded-lg"
                 hide-slider
                 background-color="background1"
                 active-class="active-tab">
-          <v-tabs-slider></v-tabs-slider>
-          <v-tab v-for="n in menu" :key="n.tab" class="tab-all"
+          <v-tab v-for="n in menu" :key="n.tab" class="tab-all mx-3"
               @change="idCiaSelectedManager=n.idCiaEmpleado;checkIfCanAssignNewEmployee();">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <v-divider></v-divider>
@@ -99,9 +85,10 @@
                     {{ $t('bAssignNewEmployee2Manager') }}
                   </v-btn>
                 </v-row>
+            </v-card>
               <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"
                                 :search="empleadoSearch"></componente-tabla>
-            </v-card>
+
           </v-tab-item>
         </v-tabs-items>
     </v-card>
