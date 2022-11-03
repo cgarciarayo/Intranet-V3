@@ -13,8 +13,8 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="800px">
-    <v-card class="pa-8" color="background3">
+  <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="900px">
+    <v-card class="pa-4" color="background3">
       <v-tabs v-model="tab"
               class="rounded-lg"
               grow
@@ -153,7 +153,7 @@
 
               <v-row class="pb-3 mt-4 justify-start">
                   <v-btn class="mx-3" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" class="ml-3" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
               </v-row>
             </div>
           </v-card>
