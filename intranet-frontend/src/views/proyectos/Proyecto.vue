@@ -963,8 +963,8 @@
                                         outlined
                                         class="text-field-class adjuntar"
                                         accept=".xlsx, .docx, .pdf"
-                                        multiple
                                         :value="currentOfferFile"
+                                        :rules="[rules.noSpecialCharacters, rules.maxLength100]"
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                   </v-col>
@@ -1002,8 +1002,9 @@
                                       color="primary"
                                       @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
-                                      :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta || !this.urlOffer
-                                                  || this.numeroRevision > 100 || this.numeroVersion > 100"
+                                      :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
+                                                  !this.urlOffer || !this.validName || !this.maxLength100 || 
+                                                  this.numeroRevision > 100 || this.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
                                     </v-btn>
@@ -1076,8 +1077,8 @@
                                         outlined
                                         class="text-field-class"
                                         accept=".xlsx, .docx, .pdf"
-                                        multiple
                                         :value="currentOrderFile"
+                                        :rules="[rules.noSpecialCharacters, rules.maxLength100]"
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                     </v-container>
@@ -1247,6 +1248,20 @@ export default {
         dedicationPorcentage: (value) =>{
           return (
               value >= 0 && value <= 100
+          )
+        },
+
+        noSpecialCharacters: (value) => {
+          value == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(value.name);
+          return (
+            this.validName || this.$t("lNotEmptyNeitherSpecialCharacters")
+          )
+        },
+
+        maxLength100: (value) => {
+          value == null? this.maxLength100 = false : this.maxLength100 = (value.name.length <= 100);
+          return (
+            this.maxLength100 || this.$t("lMaxLength100")
           )
         }
       },
@@ -1449,11 +1464,11 @@ export default {
 
       if(newFinalDate != undefined && plusBudget != undefined){
         if(newFinalDate < this.proyectoDTO.proyecto.fechaFin){
-          this.gestionAvisos('warning', 'Atención:', 'Con la nueva fecha fin del proyecto, al guardar, se borrarán los datos de la tabla ejecución correspondientes a los meses posteriores. ¿Desea continuar?', true, true)
+          this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningNewProjectEndDate'), true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
-                  this.message = "Actualizando rentabilidad"
+                  this.message = this.$t('lUpdatingProfitability')
                   this.dialogLoadSpinner = true
                   //Obtengo la lista de fechas de los meses que se van a eliminar la rentabilidad
                   let monthsDeleted = this.getMonthsDeleted(newFinalDate, this.proyectoDTO.proyecto.fechaFin)
@@ -1461,7 +1476,7 @@ export default {
                 }else{
                   return
                 }
-                this.message = "Actualizando rentabilidad"
+                this.message = this.$t('lUpdatingProfitability')
                 this.packedData(plusBudget, newFinalDate)
                 this.rentabilidadKey++ //Esta key se ha usado para rerenderizar el componente rentabilidad
               })
@@ -1490,7 +1505,7 @@ export default {
       //Actualización del proyecto
       proyectoService.updateProject(this.proyectoDTO.proyecto.idProyecto,this.proyectoDTO)
           .then(() =>{
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             this.$refs.rentabilidad.showEditPresupuesto = false
             this.$refs.rentabilidad.plusBudget = ''
             this.$refs.rentabilidad.newFinalDate = ''
@@ -1498,7 +1513,7 @@ export default {
             this.dialogLoadSpinner = false;
           }).catch((error) => {
         this.dialogLoadSpinner = false
-        this.gestionAvisos('error',this.$t('tErrorAlert'),
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
 
@@ -2237,12 +2252,16 @@ export default {
       })
     },
     getOfferFileName(event) {
-      this.offerFile = event ? event[0] : null
+      this.offerFile = event ? event : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
+      this.offerFile == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(this.offerFile.name);
+      this.offerFile == null? this.maxLength100 = false : this.maxLength100 = (this.offerFile.name.length <= 100);
     },
     getOrderFileName(event) {
-      this.orderFile = event ? event[0] : null
+      this.orderFile = event ? event : null
       this.uriOrder = this.orderFile ? this.orderFile.name : null
+      this.orderFile == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(this.orderFile.name);
+      this.orderFile == null? this.maxLength100 = false : this.maxLength100 = (this.orderFile.name.length <= 100);
     },
     confirmDeleteOrder(item){
       this.deleteOrder(item)
