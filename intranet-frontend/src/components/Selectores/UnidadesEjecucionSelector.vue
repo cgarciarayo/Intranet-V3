@@ -75,7 +75,7 @@
 <script>
 
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
-import componenteTablaSelecable from "./componenteTablaSelecable.vue";
+import componenteTablaSelecable from "../componenteTablaSelecable.vue";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {

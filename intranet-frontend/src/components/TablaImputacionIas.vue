@@ -265,7 +265,7 @@
 
 <script>
 import {proyectoService} from "@/services/proyectos/proyecto.service";
-import proyectoSelector from "@/components/ProyectoSelector";
+import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
 

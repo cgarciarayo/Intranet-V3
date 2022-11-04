@@ -162,7 +162,7 @@ import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import validations from "@/mixins/validations";
 import createSeparator from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import proyectoSelector from "@/components/ProyectoSelector"
+import proyectoSelector from "@/components/Selectores/ProyectoSelector"
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {

@@ -1164,9 +1164,9 @@ import {ofertasService} from "@/services/mantenimiento/ofertas.service";
 import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import {tipoGestorDocumentacionService} from "@/services/mantenimiento/tiposGestorDocumentacion.service";
 import rentabilidad from "@/components/Proyectos/Rentabilidad";
-import EmpleadoSelector from "@/components/EmpleadoSelector";
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
-import proyectoSelector from "@/components/ProyectoSelector";
+import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
+import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
+import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";

@@ -238,7 +238,7 @@
 
 <script>
 import validations from '@/mixins/validations'
-import empleadoByPuestoSelector from "@/components/EmpleadoByPuestoSelector"
+import empleadoByPuestoSelector from "@/components/Selectores/EmpleadoByPuestoSelector"
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
