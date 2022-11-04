@@ -22,28 +22,12 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-dialog v-model="dialog" @click:outside="close" persistent max-width="78%">
+    <v-dialog v-model="dialog" @click:outside="close" persistent max-width="70%">
       <v-form ref="form">
-        <v-card tile color="background3">
-          <v-card-title>
-            <h3 class="ml-2 mt-2">{{ itemDialogTitle }}</h3></v-card-title>
-          <v-card-text>
-            <v-container>
+        <v-card tile color="background3" class="pa-8">
+            <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
               <v-row>
-                <v-col cols="12" sm="6" md="2">
-                  <v-text-field
-                      outlined
-                      class="text-field-class"
-                      v-model="editedItem.idCiaEmpleado"
-                      :rules="[rules.required, rules.noNegativeValue]"
-                      :label="$t('lCode')"
-                      type="number"
-                      append-icon="mdi-numeric"
-                      :disabled="!idCiaEditable"
-                      min="0"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="6" md="2">
+                <v-col cols="12" sm="6" md="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -75,7 +59,7 @@
                       append-icon="mdi-account-outline"
                   ></v-text-field>
                 </v-col>
-                <v-col cols="12" sm="6" md="2">
+                <v-col cols="12" sm="6" md="3">
                   <v-text-field
                       outlined
                       class="text-field-class"
@@ -89,7 +73,7 @@
                 </v-col>
               </v-row>
               <v-row>
-                <v-col cols="12" sm="6" md="2">
+                <v-col cols="12" sm="6" md="3">
                   <v-select
                       outlined
                       class="v-selector-class"
@@ -104,7 +88,7 @@
                       @change="onChangeOffice()"
                   ></v-select>
                 </v-col>
-                <v-col cols="12" sm="6" md="4">
+                <v-col cols="12" sm="6" md="3">
                   <v-select
                       outlined
                       class="v-selector-class"
@@ -144,6 +128,19 @@
               </v-row>
               <v-row>
                 <v-col cols="12" sm="6" md="2">
+                  <v-text-field
+                      outlined
+                      class="text-field-class"
+                      v-model="editedItem.idCiaEmpleado"
+                      :rules="[rules.required, rules.noNegativeValue]"
+                      :label="$t('lCode')"
+                      type="number"
+                      append-icon="mdi-numeric"
+                      :disabled="!idCiaEditable"
+                      min="0"
+                  ></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="6" md="3">
                   <v-menu
                       class="px-4 ma-4"
                       v-model="calendarRegisterDate"
@@ -173,7 +170,7 @@
                     </v-date-picker>
                   </v-menu>
                 </v-col>
-                <v-col cols="12" sm="6" md="2">
+                <v-col cols="12" sm="6" md="3">
                   <v-menu
                       class="px-4 ma-4"
                       v-model="calendarLeavingDate"
@@ -316,8 +313,6 @@
                   >
                   </v-text-field>
                 </v-col>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
               </v-row>
               <v-divider class="my-3"></v-divider>
               <v-row>
@@ -337,23 +332,13 @@
                   >
                   </v-autocomplete>
                 </v-col>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
               </v-row>
-            </v-container>
-          </v-card-text>
-          <v-card-actions>
-            <v-row class="mx-2 mb-3">
-              <v-col cols="auto">
-                <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-              </v-col>
-              <v-col cols="auto">
+            <v-row class="justify-start">
+                <v-btn class="ml-3 mr-8" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                        @click="close"
                 >{{ $t('bCancel') }}</v-btn>
-              </v-col>
             </v-row>
-          </v-card-actions>
         </v-card>
       </v-form>
     </v-dialog>

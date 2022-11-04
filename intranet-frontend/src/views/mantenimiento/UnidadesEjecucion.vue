@@ -24,73 +24,63 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
           <v-form ref="form">
-            <v-card tile color="background3" class="pa-5">
-              <v-row >
-                <h3 class="ml-3 py-3">{{ itemDialogTitle }}</h3>
+            <v-card tile color="background3" class="pa-8">
+              <v-row class="pb-4">
+                <h3 class="ml-3">{{ itemDialogTitle }}</h3>
               </v-row>
-              <div class="py-2">
-                <v-container>
-                <v-row justify="space-between">
-                  <v-col cols="12" md="12">
-                    <v-text-field
+              <v-row>
+                <v-col cols="12" md="12">
+                  <v-text-field
+                    outlined
+                    class="text-field-class"
+                    v-model.trim="editedItem.nombre"
+                    :rules="[rules.validations.required, rules.validations.notEmptyText, 
+                    rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
+                    rules.validations.noOnlynumber]"
+                    :placeholder="$t('lRequiredPlaceholder')"
+                    :label="$t('lName')"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col
+                  cols="12"
+                  md="12"
+                >
+                  <v-autocomplete
                       outlined
                       class="text-field-class"
-                      v-model.trim="editedItem.nombre"
-                      :rules="[rules.validations.required, rules.validations.notEmptyText, 
-                      rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
-                      rules.validations.noOnlynumber]"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      :label="$t('lName')"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-                <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                      :items="directores"
-                      :rules="[rules.validations.required]"
-                      item-value="idCiaEmpleado"
-                      v-model.number="editedItem.idCiaDirector"
-                      :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                      :label="$t('lDirector')"
-                      :placeholder="directorPlaceholder"
-                    ></v-autocomplete>
-                    {{editedItem.idCiaDirector}}
-                  </v-col>
-                </v-row>
-                <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="12"
-                  >
-                    <v-autocomplete
-                        outlined
-                        class="text-field-class"
-                      :items="productManagers"
-                      item-value="idCiaEmpleado"
-                      v-model.number="editedItem.idCiaPM"
-                      :item-text="item => item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                      :label="$t('lProductManager')"
-                      :placeholder="pmPlaceholder"
-                    ></v-autocomplete>
-                    {{editedItem.idCiaPM}}
-                  </v-col>
-                </v-row>
-                </v-container>
-              </div>
-                <v-row class="justify-start">
-                  <v-col cols="12" md="6" sm="6">
-                    <v-btn color="primary" class="mx-2" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  </v-col>
-                  <v-col cols="12" md="6" sm="6">
-                    <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" class="ml-2" @click="close">{{ $t('bCancel') }}</v-btn>
-                  </v-col>
-                </v-row>
+                    :items="directores"
+                    :rules="[rules.validations.required]"
+                    item-value="idCiaEmpleado"
+                    v-model.number="editedItem.idCiaDirector"
+                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                    :label="$t('lDirector')"
+                    :placeholder="directorPlaceholder"
+                  ></v-autocomplete>
+                </v-col>
+              </v-row>
+              <v-row>
+                <v-col
+                  cols="12"
+                  md="12"
+                >
+                  <v-autocomplete
+                      outlined
+                      class="text-field-class"
+                    :items="productManagers"
+                    item-value="idCiaEmpleado"
+                    v-model.number="editedItem.idCiaPM"
+                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                    :label="$t('lProductManager')"
+                    :placeholder="pmPlaceholder"
+                  ></v-autocomplete>
+                </v-col>
+              </v-row>
+              <v-row class="justify-start">
+                <v-btn class="ml-3 mr-8" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+              </v-row>
             </v-card>
           </v-form>
         </v-dialog>

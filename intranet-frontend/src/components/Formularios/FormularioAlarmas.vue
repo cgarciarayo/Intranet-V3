@@ -14,7 +14,7 @@
     >
     </dialog-avisos>
   <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="900px">
-    <v-card class="pa-4" color="background3">
+    <v-card class="pa-8" color="background3">
       <v-tabs v-model="tab"
               class="rounded-lg"
               grow
@@ -27,148 +27,145 @@
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
         <v-tab-item>
-          <v-card color="background3" class="pt-3">
-            <v-row class="ml-3 mb-3"><h3 class="mt-5">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
-            <div class="pt-4 px-3">
+          <v-card color="background3">
+            <v-row class="pb-4 pt-6"><h3 class="ml-3">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
               <v-form ref="periodicForm">
-              <v-row class="mb-n7">
-                <v-col cols="12" md="4">
-                  <v-text-field class="text-field-class" outlined
-                                v-model.trim="editedAlarm.nombre"
-                                :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
-                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')">
-                  </v-text-field>
-                </v-col>
-                <v-col cols="12" md="4">
-                  <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.tipoNotificacion"
-                                  :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo" item-value="valor"
-                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
-                                  :disabled="tiposNotificacion.length === 0">
-                  </v-autocomplete>
-                </v-col>
-                <!-- Campo de peiodicidad-->
-                <v-col cols="12" md="4">
-                  <v-text-field class="text-field-class" outlined v-model.trim="editedAlarm.periodicidad"
-                                :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
-                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
-                  ></v-text-field>
-                </v-col>
-                <!-- Cuadro de texto de tipo de notificacion-->
-              </v-row>
-              <v-row class="mb-n7">
-                <v-col cols="12" md="4">
-                  <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field class="text-field-class" outlined
-                                    v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
-                                    v-model="editedAlarm.columnasEmail" type="number"
-                                    :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
-                      </v-text-field>
-                    </template>
-                    <span>{{ $t("ttEmailColumn") }}</span>
-                  </v-tooltip>
-                </v-col>
-                <!-- Campo de fecha de inicio-->
-                <v-col cols="12" md="4">
-                  <v-menu class="px-4 ma-4" v-model="modalDate"
-                          ref="fechaInicio" :close-on-content-click="false"
-                          transition="scale-transition" offset-y min-width="auto">
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field outlined
-                                    class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
-                                    :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
-                                    :label="$t('lStartDate')"
-                                    :rules="[rules.val.required,rules.val.notBeforeCurrentDate(fechaInicio, true)]"
-                                    v-bind="attrs" v-on="on">
-                      </v-text-field>
-                    </template>
-                    <v-date-picker v-model="fechaInicio"
-                                   width="300" locale="es-ES" :first-day-of-week="1"
-                                   show-current @input="modalDate = false">
-                    </v-date-picker>
-                  </v-menu>
-                </v-col>
-                <!-- Campo de tiempo de inicio-->
-                <v-col cols="12" md="4">
-                  <v-menu ref="dialogTiempo" v-model="modalTime" class="px-4 ma-4"
-                          :close-on-content-click="false" :nudge-right="40" transition="scale-transition"
-                          offset-y min-width="auto">
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-text-field
-                          class="text-field-class" outlined
-                          :value="tiempoInicio"
-                          :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
-                                          fechaInicio,true)]"
-                          append-icon="access_time" :label="$t('lInitialHour')"
-                          v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
-                      </v-text-field>
-                    </template>
-                    <v-time-picker width="300" locale="es-ES" v-model="tiempoInicio"
-                                   @input="modalTime = false" format="ampm">
-                    </v-time-picker>
-                  </v-menu>
-                </v-col>
-              </v-row>
-              <v-row class="mb-n7">
-                <!-- Cuadro de texto de descripcion-->
-                <v-col cols="12" md="4">
-                  <v-textarea class="text-field-class" outlined rows="1" :counter="150"
-                              v-model.trim="editedAlarm.descripcion"
-                              :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
-                              :placeholder="$t('lRequiredPlaceholder')" :label="$t('lDescription')"
-                  ></v-textarea>
-                </v-col>
-                <!-- Campo de consulta SQL (Posiblemente se acabe cambiando)-->
-                <v-col cols="12" md="8">
-                  <v-textarea class="text-field-class" outlined :label="$t('lQuery')"
-                              :counter="3000" :placeholder="$t('lRequiredPlaceholder')"
-                              rows="1" v-model="editedAlarm.consulta"
-                              :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthConsulta]">
-                  </v-textarea>
-                </v-col>
-              </v-row>
-              <v-row >
-                <h3 class="pt-5 ml-3">{{ $t("tNotificationEmail") }}</h3>
-              </v-row>
-              <v-row class="pt-4 mx-0">
-
-                <v-text-field class="text-field-class mt-3" outlined
-                                :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
-                                v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
-                                    rules.maxLengthAsunto]">
-                </v-text-field>
-              </v-row>
-              <!--<v-row>
-                <v-col>
-                  <p>{{ $t("lEmailTemplate") }}</p>
-                </v-col>
-              </v-row>-->
-              <v-row>
-                <v-col>
-                  <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
-                  </quill-editor>
-                </v-col>
-              </v-row>
+                <v-row>
+                  <v-col cols="12" md="4">
+                    <v-text-field class="text-field-class" outlined
+                                  v-model.trim="editedAlarm.nombre"
+                                  :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
+                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')">
+                    </v-text-field>
+                  </v-col>
+                  <v-col cols="12" md="4">
+                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.tipoNotificacion"
+                                    :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo" item-value="valor"
+                                    :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
+                                    :disabled="tiposNotificacion.length === 0">
+                    </v-autocomplete>
+                  </v-col>
+                  <!-- Campo de peiodicidad-->
+                  <v-col cols="12" md="4">
+                    <v-text-field class="text-field-class" outlined v-model.trim="editedAlarm.periodicidad"
+                                  :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
+                                  :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
+                    ></v-text-field>
+                  </v-col>
+                  <!-- Cuadro de texto de tipo de notificacion-->
+                </v-row>
+                <v-row>
+                  <v-col cols="12" md="4">
+                    <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field class="text-field-class" outlined
+                                      v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
+                                      v-model="editedAlarm.columnasEmail" type="number"
+                                      :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
+                        </v-text-field>
+                      </template>
+                      <span>{{ $t("ttEmailColumn") }}</span>
+                    </v-tooltip>
+                  </v-col>
+                  <!-- Campo de fecha de inicio-->
+                  <v-col cols="12" md="4">
+                    <v-menu class="px-4 ma-4" v-model="modalDate"
+                            ref="fechaInicio" :close-on-content-click="false"
+                            transition="scale-transition" offset-y min-width="auto">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field outlined
+                                      class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
+                                      :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
+                                      :label="$t('lStartDate')"
+                                      :rules="[rules.val.required,rules.val.notBeforeCurrentDate(fechaInicio, true)]"
+                                      v-bind="attrs" v-on="on">
+                        </v-text-field>
+                      </template>
+                      <v-date-picker v-model="fechaInicio"
+                                    width="300" locale="es-ES" :first-day-of-week="1"
+                                    show-current @input="modalDate = false">
+                      </v-date-picker>
+                    </v-menu>
+                  </v-col>
+                  <!-- Campo de tiempo de inicio-->
+                  <v-col cols="12" md="4">
+                    <v-menu ref="dialogTiempo" v-model="modalTime" class="px-4 ma-4"
+                            :close-on-content-click="false" :nudge-right="40" transition="scale-transition"
+                            offset-y min-width="auto">
+                      <template v-slot:activator="{ on, attrs }">
+                        <v-text-field
+                            class="text-field-class" outlined
+                            :value="tiempoInicio"
+                            :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
+                                            fechaInicio,true)]"
+                            append-icon="access_time" :label="$t('lInitialHour')"
+                            v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
+                        </v-text-field>
+                      </template>
+                      <v-time-picker width="300" locale="es-ES" v-model="tiempoInicio"
+                                    @input="modalTime = false" format="ampm">
+                      </v-time-picker>
+                    </v-menu>
+                  </v-col>
+                </v-row>
+                <v-row>
+                  <!-- Cuadro de texto de descripcion-->
+                  <v-col cols="12" md="4">
+                    <v-textarea class="text-field-class" outlined rows="1" :counter="150"
+                                v-model.trim="editedAlarm.descripcion"
+                                :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
+                                :placeholder="$t('lRequiredPlaceholder')" :label="$t('lDescription')"
+                    ></v-textarea>
+                  </v-col>
+                  <!-- Campo de consulta SQL (Posiblemente se acabe cambiando)-->
+                  <v-col cols="12" md="8">
+                    <v-textarea class="text-field-class" outlined :label="$t('lQuery')"
+                                :counter="3000" :placeholder="$t('lRequiredPlaceholder')"
+                                rows="1" v-model="editedAlarm.consulta"
+                                :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthConsulta]">
+                    </v-textarea>
+                  </v-col>
+                </v-row>
+                <v-row class="pb-2">
+                  <h3 class="ml-3">{{ $t("tNotificationEmail") }}</h3>
+                </v-row>
+                <v-row>
+                  <v-col>
+                    <v-text-field class="text-field-class" outlined
+                                    :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
+                                    v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
+                                        rules.maxLengthAsunto]">
+                    </v-text-field>
+                  </v-col>
+                </v-row>
+                <!--<v-row>
+                  <v-col>
+                    <p>{{ $t("lEmailTemplate") }}</p>
+                  </v-col>
+                </v-row>-->
+                <v-row>
+                  <v-col>
+                    <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
+                    </quill-editor>
+                  </v-col>
+                </v-row>
               </v-form>
-
-              <v-row class="pb-3 mt-4 justify-start">
-                  <v-btn class="mx-3" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" class="ml-3" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+              <v-row class="py-4 justify-start">
+                <v-btn class="ml-3 mr-8" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
               </v-row>
-            </div>
           </v-card>
         </v-tab-item>
         <!-- Tabulacion de alarma de evento -->
         <v-tab-item>
-          <v-card tile color="background3" class="pt-5">
-            <v-row class="ml-3 mb-3">
-              <h3 class="mt-3">{{$t("tNewEventAlarm") }}</h3>
+          <v-card tile color="background3">
+            <v-row class="pb-4 pt-6">
+              <h3 class="ml-3">{{$t("tNewEventAlarm") }}</h3>
             </v-row>
-            <div class="pt-4 px-3">
-              <v-form ref="eventForm">
-              <v-row justify="space-between" class="mb-n7">
+            <v-form ref="eventForm">
+              <v-row justify="space-between">
                 <!-- Cuadro de texto de nombre-->
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="6">
                   <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
                                   :rules="[rules.val.required]" :items="nombresEventos"
                                   :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')"
@@ -176,9 +173,9 @@
                   ></v-autocomplete>
                 </v-col>
               </v-row>
-              <v-row class="mb-n7">
+              <v-row>
                 <!-- Cuadro de texto de descripcion-->
-                <v-col cols="12" md="4">
+                <v-col cols="12" md="12">
                   <v-textarea class="text-field-class" outlined
                               rows="1" :counter="150"
                               v-model="editedAlarm.descripcion"
@@ -191,10 +188,10 @@
                   </v-textarea>
                 </v-col>
               </v-row>
-              <v-row class="pt-4 mb-2">
+              <v-row class="pb-4">
                 <h3 class="ml-3" >{{ $t("tNotificationEmail") }}</h3>
               </v-row>
-              <v-row class="mt-4 mb-n7">
+              <v-row>
                 <v-col>
                   <v-text-field class="text-field-class" outlined
                                 :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
@@ -213,12 +210,11 @@
                   </quill-editor>
                 </v-col>
               </v-row>
-              </v-form>
-              <v-row class="pb-3 mt-4 justify-start">
-                  <v-btn class="mx-3" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
-              </v-row>
-            </div>
+            </v-form>
+            <v-row class="py-4 justify-start">
+              <v-btn class="ml-3 mr-8" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+            </v-row>
           </v-card>
         </v-tab-item>
       </v-tabs-items>

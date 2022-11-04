@@ -22,162 +22,154 @@
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-8">
-          <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
-          <div class="py-4">
-            <v-container>
-              <v-row>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.nombre"
-                                :label="$t('lName')"
-                                type="text"
-                                :rules="[rules.length30ValidationMax, rules.validations.required]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.primerApellido"
-                                :label="$t('lSurname')"
-                                type="text"
-                                :rules="[rules.length60ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.segundoApellido"
-                                :label="$t('lSecondSurname')"
-                                type="text"
-                                :rules="[rules.length60ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.email"
-                                :label="$t('lEmail')"
-                                type="text"
-                                :rules="[rules.length40ValidationMax,rules.validations.email]"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.telefono1"
-                                :rules="[rules.validations.phoneNumber]"
-                                :label="$t('lPhoneNumber1')"
-                                type="text"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.telefono2"
-                                :rules="[rules.validations.phoneNumber]"
-                                :label="$t('lPhoneNumber2')"
-                                type="text"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.departamento"
-                                :label="$t('lDepartment')"
-                                type="text"
-                                :rules="[rules.length25ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.cargo"
-                                :label="$t('lPosition')"
-                                type="text"
-                                :rules="[rules.length100ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="3">
-                  <v-autocomplete outlined
-                                  class="text-field-class"
-                                  item-text="nombre"
-                                  v-model="editedItem.pais"
-                                  :items="paises"
-                                  :label="$t('lCountry')"
-                                  @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
-                                  return-object
-                  ></v-autocomplete>
-                </v-col>
-                <v-col cols="3">
-                  <v-autocomplete outlined
-                                  class="text-field-class"
-                                  item-text="nombre"
-                                  v-model="editedItem.provincia"
-                                  :items="provincias"
-                                  :label="$t('lProvince')"
-                                  :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
-                                  return-object
-                  ></v-autocomplete>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.localidad"
-                                :label="$t('lCity')"
-                                type="text"
-                                :rules="[rules.length30ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="3">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.codigoPostal"
-                                :label="$t('lPostalCode')"
-                                type="text"
-                                :rules="[rules.validations.alphanumeric, rules.length5ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col cols="6">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                v-model.trim="editedItem.direccion"
-                                :label="$t('lAddress')"
-                                type="text"
-                                :rules="[rules.length40ValidationMax]"
-                  ></v-text-field>
-                </v-col>
-                <v-col cols="6">
-                  <v-text-field outlined
-                                class="text-field-class"
-                                :value="editedItem.cliente !== null ?
-                                      editedItem.cliente.nombre
-                                    : ''"
-                                :rules="[rules.validations.required]"
-                                :label="$t('lClient')"
-                                :placeholder="$t('lRequired')"
-                                type="text"
-                                readonly
-                                append-icon="mdi-briefcase-search"
-                                @click="openClientSelection"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-            </v-container>
-          </div>
+          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+          <v-row>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.nombre"
+                            :label="$t('lName')"
+                            type="text"
+                            :rules="[rules.length30ValidationMax, rules.validations.required]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.primerApellido"
+                            :label="$t('lSurname')"
+                            type="text"
+                            :rules="[rules.length60ValidationMax]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.segundoApellido"
+                            :label="$t('lSecondSurname')"
+                            type="text"
+                            :rules="[rules.length60ValidationMax]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.email"
+                            :label="$t('lEmail')"
+                            type="text"
+                            :rules="[rules.length40ValidationMax,rules.validations.email]"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.telefono1"
+                            :rules="[rules.validations.phoneNumber]"
+                            :label="$t('lPhoneNumber1')"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.telefono2"
+                            :rules="[rules.validations.phoneNumber]"
+                            :label="$t('lPhoneNumber2')"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.departamento"
+                            :label="$t('lDepartment')"
+                            type="text"
+                            :rules="[rules.length25ValidationMax]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.cargo"
+                            :label="$t('lPosition')"
+                            type="text"
+                            :rules="[rules.length100ValidationMax]"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="3">
+              <v-autocomplete outlined
+                              class="text-field-class"
+                              item-text="nombre"
+                              v-model="editedItem.pais"
+                              :items="paises"
+                              :label="$t('lCountry')"
+                              @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
+                              return-object
+              ></v-autocomplete>
+            </v-col>
+            <v-col cols="3">
+              <v-autocomplete outlined
+                              class="text-field-class"
+                              item-text="nombre"
+                              v-model="editedItem.provincia"
+                              :items="provincias"
+                              :label="$t('lProvince')"
+                              :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              return-object
+              ></v-autocomplete>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.localidad"
+                            :label="$t('lCity')"
+                            type="text"
+                            :rules="[rules.length30ValidationMax]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.codigoPostal"
+                            :label="$t('lPostalCode')"
+                            type="text"
+                            :rules="[rules.validations.alphanumeric, rules.length5ValidationMax]"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+          <v-row>
+            <v-col cols="6">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model.trim="editedItem.direccion"
+                            :label="$t('lAddress')"
+                            type="text"
+                            :rules="[rules.length40ValidationMax]"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="6">
+              <v-text-field outlined
+                            class="text-field-class"
+                            :value="editedItem.cliente !== null ?
+                                  editedItem.cliente.nombre
+                                : ''"
+                            :rules="[rules.validations.required]"
+                            :label="$t('lClient')"
+                            :placeholder="$t('lRequired')"
+                            type="text"
+                            readonly
+                            append-icon="mdi-briefcase-search"
+                            @click="openClientSelection"
+              ></v-text-field>
+            </v-col>
+          </v-row>
           <v-row class="justify-start">
-            <v-col cols="auto">
-              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+            <v-btn class="ml-3 mr-8" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
           </v-row>
         </v-card>
       </v-form>
