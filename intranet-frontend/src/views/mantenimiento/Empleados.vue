@@ -314,7 +314,7 @@
                   </v-text-field>
                 </v-col>
               </v-row>
-              <v-divider class="my-3"></v-divider>
+              <v-divider></v-divider>
               <v-row>
                 <v-col cols="12" sm="4">
                   <v-autocomplete
@@ -334,10 +334,14 @@
                 </v-col>
               </v-row>
             <v-row class="justify-start">
-                <v-btn class="ml-3 mr-8" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              <v-col cols="auto">
+                <v-btn class="mr-7" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                        @click="close"
                 >{{ $t('bCancel') }}</v-btn>
+              </v-col>
             </v-row>
         </v-card>
       </v-form>
