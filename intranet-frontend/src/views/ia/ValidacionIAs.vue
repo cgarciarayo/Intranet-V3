@@ -56,6 +56,7 @@
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && isIAsLoadedRechazada">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
+              :info-actividad="true"
               :headers="imputacionHeaders"
               :elements="loadData(obj)"
               :callReject="confirmRejectIA"
@@ -112,6 +113,7 @@
               v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
             <componente-tabla
               v-if="mostrarIAs"
+              :info-actividad="true"
               :headers="loadHeaders(obj)"
               :elements="loadData(obj)"
               :callReject="confirmRejectIA"

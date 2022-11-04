@@ -127,6 +127,13 @@
                     :no-data-text="this.$t('tNoDataAvailable')" :item-class="itemClass">
 
 
+        <template v-slot:[`header.nombreActividad`] ="{header}" v-if="infoActividad">
+          <div class="d-flex flex-row justify-start help-button" >
+            <v-icon class="mr-2" @click="infoHelp = true" :color="isDark ? 'white' : '#1B1B1B'" >mdi-help-circle</v-icon>
+            <span >{{ header.text }}</span>
+          </div>
+        </template>
+
         <template v-slot:[`item.fullName`]="{ item }">
           {{item.nombre}} {{item.primerApellido}} {{item.segundoApellido}}
         </template>
@@ -1242,6 +1249,7 @@
 
       </v-data-table>
     </v-card>
+
     <v-card color="transparent" elevation="0" class="px-5" v-if="historial && (!noPaginacion || noPaginacion === null)" >
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto" >
@@ -1261,6 +1269,16 @@
         </v-col>
       </v-row>
     </v-card>
+
+    <v-dialog
+        v-if="infoActividad"
+        v-model="this.infoHelp"
+        width="50%"
+        max-height="50%"
+        @click:outside="infoHelp = false"
+    >
+      <info-proyectos-imputacion-actividad></info-proyectos-imputacion-actividad>
+    </v-dialog>
   </div>
 </template>
 
@@ -1270,13 +1288,15 @@ import TooltipTabla from '../components/TooltipTabla.vue'
 import Badge from '../components/ui/BaseBadge.vue'
 import validations from "@/mixins/validations";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 
 export default {
   name: "ComponenteTabla",
   components: {
     TooltipTabla,
     Badge,
-    dialogAvisos
+    dialogAvisos,
+    infoProyectosImputacionActividad
   },
   props:{
     headers:{type:Array, required:true},
@@ -1358,6 +1378,7 @@ export default {
     horasAnalistaDatosJunior: {type:String},
     // Validación IAs
     obj: {type:Array},
+    infoActividad: {type: Boolean, default: false}
   },
   data() {
     return {
@@ -1418,6 +1439,8 @@ export default {
       historial: true,
       rolesEmployee: [],
       isOnlyRT: false,
+
+      infoHelp: false,
     }
   },
   methods:{
