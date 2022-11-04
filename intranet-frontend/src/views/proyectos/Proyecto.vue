@@ -888,7 +888,6 @@
                         >{{ $t("bAddOffert") }}
                       </v-btn>
                     </v-row>
-
                         <v-dialog
                           v-model="offerDialog"
                           persistent
