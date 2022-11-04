@@ -61,7 +61,7 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import componenteTablaSelecable from '../componenteTablaSelecable.vue'
+import componenteTablaSelecable from '../ComponenteTablaSelecable.vue'
 
 export default {
   name:'empleadoByPuestoSelector',

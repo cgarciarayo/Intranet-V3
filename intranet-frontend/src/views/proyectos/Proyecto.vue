@@ -1171,7 +1171,7 @@ import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
 //import componenteTabla from "@/components/ComponenteTabla";
-import ComponenteTablaSelecable from '../../components/componenteTablaSelecable.vue';
+import ComponenteTablaSelecable from '../../components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 

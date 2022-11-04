@@ -112,7 +112,7 @@ import { rolesService } from '@/services/mantenimiento/roles.service'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
-import componenteTablaSelecable from "@/components/componenteTablaSelecable"
+import componenteTablaSelecable from "@/components/ComponenteTablaSelecable"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 
 

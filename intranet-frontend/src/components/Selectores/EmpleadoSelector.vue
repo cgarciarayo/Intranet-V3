@@ -76,7 +76,7 @@
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import componenteTablaSelecable from '../componenteTablaSelecable.vue';
+import componenteTablaSelecable from '../ComponenteTablaSelecable.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
 const originView = 'selectorEmpleados'
 

@@ -47,7 +47,7 @@
 import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
-import componenteTablaExpandible from "@/components/componenteTablaExpandible";
+import componenteTablaExpandible from "@/components/ComponenteTablaExpandible";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 

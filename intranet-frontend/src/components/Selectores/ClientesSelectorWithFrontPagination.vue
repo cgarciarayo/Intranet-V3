@@ -74,7 +74,7 @@
 </template>
 <script>
 import {clientesService} from '@/services/mantenimiento/clientes.service'
-import componenteTablaSelecable from '../componenteTablaSelecable.vue';
+import componenteTablaSelecable from '../ComponenteTablaSelecable.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
