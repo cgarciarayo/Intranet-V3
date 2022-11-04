@@ -13,61 +13,60 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog
+    <v-dialog
       v-model="dialogUnidadesEjecucionSelector"
       persistent
       max-width="70%"
-      overlay-opacity="0"
+      hide-overlay
       transition="dialog-bottom-transition"
       @click:outside="cancel">
-      <v-card color="background3" class="pa-5">
-        <v-row class="pt-5 ml-5 pb-5" v-if="pageTitleFinal"><h2>{{this.pageTitleFinal}}</h2></v-row>
+      <v-card color="background3" class="pa-10">
+        <v-row class="pb-4" v-if="pageTitleFinal"><h2 class="ml-3">{{this.pageTitleFinal}}</h2></v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-text>
-          <v-row class="mb-6">
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  outlined
-                  class="text-field-class mr-6"
-                  v-model="search"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilterEUCode')"
-                  single-line
-                  hide-details
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <!-- Componente tabla del selector -->
-          <componente-tabla-selecable
-                  :headers="headers"
-                  :elements="unidadesEjecucion"
-                  :search="search"
-                  :item-key="itemKey"
-                  :selection="singleSelection"
-                  :options="optionsTable"
-                  :selected-elements="unidadesSelected"
-                  :loading-data="loadingData"
-                  @saveObjects="saveUE">
-          </componente-tabla-selecable>
-        </v-card-text>
-          <v-row class="pb-5 px-6">
-            <v-col cols="auto">
-              <v-btn
-                  color="primary"
-                  @click="save"
-              >
-                {{ $t('bSave') }}
-              </v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn
-                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                  @click="cancel"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-            </v-col>
-          </v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="search"
+                append-icon="mdi-magnify"
+                :label="$t('lFilterEUCode')"
+                single-line
+                hide-details
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <!-- Componente tabla del selector -->
+        <componente-tabla-selecable
+                :headers="headers"
+                :elements="unidadesEjecucion"
+                :search="search"
+                :item-key="itemKey"
+                :selection="singleSelection"
+                :options="optionsTable"
+                :selected-elements="unidadesSelected"
+                :loading-data="loadingData"
+                @saveObjects="saveUE">
+        </componente-tabla-selecable>
+        <v-row class="mt-4 justify-start">
+          <v-col cols="auto">
+            <v-btn
+                class="ml-3 mr-4"
+                color="primary"
+                @click="save"
+            >
+              {{ $t('bSave') }}
+            </v-btn>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
+                @click="cancel"
+            >
+              {{ $t('bCancel') }}
+            </v-btn>
+          </v-col>
+        </v-row>
       </v-card>
   </v-dialog>
   </div>

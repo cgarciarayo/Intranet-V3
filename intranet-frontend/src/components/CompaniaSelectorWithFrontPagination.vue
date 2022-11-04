@@ -20,56 +20,55 @@
         hide-overlay
         transition="dialog-bottom-transition"
         @click:outside="cancel">
-      <v-card color="background3" class="pa-5">
-        <v-row class="pt-7 ml-5 pb-5">
-          <h2>{{this.$t('tSelectCompany')}}</h2>
+      <v-card color="background3" class="pa-10">
+        <v-row class="pb-4">
+          <h2 class="mñ-3">{{this.$t('tSelectCompany')}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-text>
-          <v-row>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  outlined
-                  class="text-field-class mr-6"
-                  v-model="userTextFilter"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilterClients')"
-                  single-line
-                  hide-details
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <!-- Componente tabla del selector
-          <componente-tabla-selecable
-              :headers="headers"
-              :elements="companies"
-              :search="userTextFilter"
-              :item-key="itemKey"
-              :selection="singleSelect"
-              @saveObjects="saveCompanies">
-          </componente-tabla-selecable>
-          <ComponenteTablaPaginacionBack :headers="headers"
-                                         :elements="companies"
-                                         :total-pages="totalPages"
-                                         :total-items="totalItems"
-                                         @updateData="getCompanies"
-          ></ComponenteTablaPaginacionBack>-->
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="userTextFilter"
+                append-icon="mdi-magnify"
+                :label="$t('lFilterClients')"
+                single-line
+                hide-details
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <!-- Componente tabla del selector
+        <componente-tabla-selecable
+            :headers="headers"
+            :elements="companies"
+            :search="userTextFilter"
+            :item-key="itemKey"
+            :selection="singleSelect"
+            @saveObjects="saveCompanies">
+        </componente-tabla-selecable>
+        <ComponenteTablaPaginacionBack :headers="headers"
+                                        :elements="companies"
+                                        :total-pages="totalPages"
+                                        :total-items="totalItems"
+                                        @updateData="getCompanies"
+        ></ComponenteTablaPaginacionBack>-->
 
-          <componente-tabla-selecable-pagination
-              :selection="singleSelect"
-              :item-key="itemKey"
-              :total-items="optionsTable.totalItems"
-              :total-pages="optionsTable.totalPages"
-              :elements="companies"
-              :headers="headers"
-              @updateData="getCompanies"
-              @saveObjects="saveCompanies"
-              >
-          </componente-tabla-selecable-pagination>
-        </v-card-text>
-        <v-row class="pb-5 px-6">
+        <componente-tabla-selecable-pagination
+            :selection="singleSelect"
+            :item-key="itemKey"
+            :total-items="optionsTable.totalItems"
+            :total-pages="optionsTable.totalPages"
+            :elements="companies"
+            :headers="headers"
+            @updateData="getCompanies"
+            @saveObjects="saveCompanies"
+            >
+        </componente-tabla-selecable-pagination>
+        <v-row class="mt-4 justify-start">
           <v-col cols="auto">
             <v-btn
+                class="ml-3 mr-4"
                 color="primary"
                 @click="save"
             >
