@@ -43,10 +43,14 @@
             </v-col>
           </v-row>
             <v-row class="justify-start">
-                <v-btn class="ml-3 mr-8" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              <v-col cols="auto">
+                <v-btn class="mr-7" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                       @click="dialogEditManager = false; $refs.form[0].resetValidation()"
                 >{{ $t('bCancel') }}</v-btn>
+              </v-col>
             </v-row>
         </v-card>
     </v-dialog>
