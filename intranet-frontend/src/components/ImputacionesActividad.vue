@@ -371,7 +371,7 @@ import { imputacionesActividadService } from "@/services/ia/imputacionesActivida
 import { proyectoService } from "@/services/proyectos/proyecto.service";
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import { calendarioService } from "@/services/mantenimiento/calendario.service";
-import proyectoSelector from "@/components/ProyectoSelector";
+import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {

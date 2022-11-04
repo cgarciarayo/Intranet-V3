@@ -112,7 +112,7 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from "@/mixins/validations"
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
-import EmpleadoSelector from '../../components/EmpleadoSelector.vue'
+import EmpleadoSelector from '../../components/Selectores/EmpleadoSelector.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {

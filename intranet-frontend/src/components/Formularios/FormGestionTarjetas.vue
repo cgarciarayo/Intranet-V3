@@ -229,7 +229,7 @@
 import dateFormatting from "@/mixins/dateFormatting";
 import validations from "@/mixins/validations";
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import EmpleadoSelector from "@/components/EmpleadoSelector";
+import EmpleadoSelector from "@/components/Selectores/EmpleadoSelector";
 
 export default {
   name: "FormGestionTarjetas",

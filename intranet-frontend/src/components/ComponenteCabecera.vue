@@ -782,13 +782,13 @@
 <script>
 import validations from '@/mixins/validations'
 import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
+import UnidadesEjecucionSelector from "@/components/Selectores/UnidadesEjecucionSelector"
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
-import empleadoSelector from "@/components/EmpleadoSelector"
+import empleadoSelector from "@/components/Selectores/EmpleadoSelector"
 import {empleadosService} from "@/services/mantenimiento/empleados.service"
-import ClientesSelectorWithFrontPagination from "@/components/ClientesSelectorWithFrontPagination"
+import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
-import proyectoSelector from "@/components/ProyectoSelector"
+import proyectoSelector from "@/components/Selectores/ProyectoSelector"
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
