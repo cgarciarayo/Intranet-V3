@@ -27,7 +27,6 @@ public class IasCron {
 
     private static final String USER_LOGGED = "FUTURE SPACE";
     private static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
-    private static final Integer USER_UIDCIA = 0;
 
     private final EmpleadosRepository empleadosRepository;
 
