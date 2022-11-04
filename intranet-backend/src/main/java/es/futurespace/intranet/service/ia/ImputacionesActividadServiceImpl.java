@@ -1951,7 +1951,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             fechaImputacion = imputacionesHorasRepository.getFechasImputacionByIdImputacionProyecto(fechaInicio, fechaFin, imp.getIdTipoActividad(), imp.getPeriodoImputacion().getIdCiaEmpleado(), imp.getIdProyecto());
 
             for (IaImputacionesHoras ih : horasImp) {
-                horasImputadas.add(Pair.of(ih.getHorasImputadas(), ih.getImputacionProyecto().getPeriodoImputacion().getIdEstadoImputacion()));
+                horasImputadas.add(Pair.of(ih.getHorasImputadas(), ih.getImputacionProyecto().getIdEstadoImputacion()));
                 horasTotales += ih.getHorasImputadas();
 
             }
