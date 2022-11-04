@@ -884,7 +884,7 @@
               <v-card flat class="rounded-xl" color="background3">
                     <v-row class="mx-3 my-3 d-flex justify-space-between">
                       <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                      <v-btn class="mr-3" right color="primary" @click="altaOferta"
+                      <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto == 6" class="mr-3" right color="primary" @click="altaOferta"
                         >{{ $t("bAddOffert") }}
                       </v-btn>
                     </v-row>
