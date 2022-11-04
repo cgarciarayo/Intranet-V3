@@ -20,7 +20,6 @@
                   centered
                   background-color="background1"
                   active-class="active-tab"
-                  style="max-width: 490px"
                   class="rounded-lg"
                   >
             <v-tab @click="showDomHabitual" class="tab-all ml-4">
@@ -58,7 +57,7 @@
 
                     <v-row>
                       <!-- Codigo Postal -->
-                      <v-col cols="12" sm="3">
+                      <v-col cols="12" md="3" sm="6">
                         <v-text-field
                             outlined
                             class="text-field-class"
@@ -72,7 +71,7 @@
                         ></v-text-field>
                       </v-col>
                       <!-- Pais -->
-                      <v-col cols="12" sm="3">
+                      <v-col cols="12" md="3" sm="6">
                         <v-autocomplete
                             outlined
                             class="text-field-class"
@@ -87,7 +86,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Provincia -->
-                      <v-col cols="12" sm="3">
+                      <v-col cols="12" md="3" sm="6">
                         <v-autocomplete
                             outlined
                             class="text-field-class"
@@ -102,7 +101,7 @@
                         ></v-autocomplete>
                       </v-col>
                       <!-- Localidad -->
-                      <v-col cols="12" sm="3">
+                      <v-col cols="12" md="3" sm="6">
                         <v-text-field
                             outlined
                             class="text-field-class"
@@ -145,7 +144,7 @@
 
                   <v-row>
                     <!-- Codigo Postal -->
-                    <v-col cols="12" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -159,7 +158,7 @@
                       ></v-text-field>
                     </v-col>
                     <!-- Pais -->
-                    <v-col cols="6" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-autocomplete
                           outlined
                           class="text-field-class "
@@ -174,7 +173,7 @@
                       ></v-autocomplete>
                     </v-col>
                     <!-- Provincia -->
-                    <v-col cols="6" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-autocomplete
                           outlined
                           class="text-field-class"
@@ -189,7 +188,7 @@
                       ></v-autocomplete>
                     </v-col>
                     <!-- Localidad -->
-                    <v-col cols="12" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -205,7 +204,7 @@
                   </v-row>
                   <v-row>
                     <!-- Fecha Inicio Estancia -->
-                    <v-col cols="6" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-menu
                           ref="menuFechaInicio"
                           v-model="modalInit"
@@ -239,7 +238,7 @@
                       </v-menu>
                     </v-col>
                     <!-- Fecha Fin Estancia -->
-                    <v-col cols="6" sm="3">
+                    <v-col cols="12" md="3" sm="6">
                       <v-menu
                           ref="menuFechaFin"
                           v-model="modalFin"
