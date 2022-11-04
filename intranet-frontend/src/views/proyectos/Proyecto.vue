@@ -1091,6 +1091,7 @@
                                               ? saveOrder()
                                               : createOrder()
                                           "
+                                          :disabled="!this.uriOrder || !this.validName || !this.maxLength100"
                                         >
                                           {{ $t("bSave") }}
                                         </v-btn>
