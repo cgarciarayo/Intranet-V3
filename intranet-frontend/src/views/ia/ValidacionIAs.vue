@@ -400,7 +400,6 @@ export default {
       }
     },
     selectImputationPeriodByDateValidation(date){
-      console.log(date)
       let datePeriodoValidacion = new Date(date)
       let datePeriodoImputacion = new Date(datePeriodoValidacion)
       datePeriodoImputacion.setDate(datePeriodoImputacion.getDate() - 6)
@@ -470,6 +469,9 @@ export default {
           this.showLoading = false
           this.loadDaysOnTable()
 
+        }).catch((error)=>{
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
       }
     },
