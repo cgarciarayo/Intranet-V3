@@ -42,6 +42,7 @@ public enum ErroresEnum {
     INVALID_ASSOCIATED_EMPLOYEE_CODE("1107","Código de empleado asociado no válido"),
     INVALID_RT_ID("1108","Código de responsable técnico no válido"),
     INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
+    OUT_OF_TIME_VALIDATION("1111","Está fuera del periodo de validación"),
 
     //Modulo Vacaciones (1200 - 1299)
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),

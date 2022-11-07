@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.ia;
 
+import es.futurespace.intranet.controller.ia.ImputacionesActividadController;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
@@ -10,6 +11,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
@@ -345,8 +347,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idProyectos = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
         Date newFechaInicio = null;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<Integer> idPeriodosImputacionesManager = new ArrayList<>();
         List<Integer> idPeriodosImputacionesManagerFreeDays = new ArrayList<>();
+        int validDay;
 
         //SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
 
@@ -374,20 +378,55 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
         if (nombreRoles.contains("ROLE_MANAGER") && ( vistaOrigen.equals("Manager"))){
 
+            Date nowDate = new Date(System.currentTimeMillis());
+            //Esta funcion devolverá un número del 1 al 7 siendo 1 Domingo y 7 Sábado
+            //Nosotros queremos saber si el rango está entre el 2 (Lunes) y 5 (Jueves)
+
+            validDay = getDayNumberOld(nowDate);
+
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
-            //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
-            newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
-            if(newFechaInicio != null){
-                idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
-            }
-            List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
+            if(validDay <= 5 && validDay >= 2){//Se encuentra en el periodo de validación
 
+                //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
+                newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
+                if(newFechaInicio != null){
+                    idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
+                }
+
+            }else{
+                //Revisar si el periodo pasado ha tenido algún dia de vacaciones para ampliar
+                //En caso contrario lanzar error alegando que se ha acabado el periodo de validación.
+
+                //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
+
+                newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
+
+                try{
+                    if(newFechaInicio != null){
+                        idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
+                    }else{
+                        log.error("El periodo de validación de IAs se ha acabado.");
+                        throw new IntranetException(OUT_OF_TIME_VALIDATION);
+                    }
+                }
+                catch (Exception e){
+                    log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                    errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    throw e;
+                }
+
+
+
+            }
+
+            List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado (fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerLastWeek);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerFreeDays);
             List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
             idImputacionesProyectos.addAll(idImputacionesProyectosManager);
             idProyectos.add(0);
+
         }
 
         Map<Integer, List<ValidacionIAsHorasDTO>> mapIdEmpleadoImputaciones;
@@ -420,6 +459,17 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             result.put(idProyecto, mapIdEmpleadoImputaciones);
         }
         return result;
+    }
+
+    /**
+     *Método para saber que día de la semana es pasandole una fecha terminada
+     * @param date
+     * @return
+     */
+    public static int getDayNumberOld(Date date) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(date);
+        return cal.get(Calendar.DAY_OF_WEEK);
     }
 
     /**

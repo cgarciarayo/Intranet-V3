@@ -1154,6 +1154,7 @@ const messages = {
   e1105: 'Se ha producido un error al guardar la IA',
   e1106: 'El campo "tipo de actividad" es obligatorio',
   e1107: 'Las horas introducidas exceden la cantidad de horas de un día',
+  e1111: 'El periodo de validación ha finalizado.',
 
   // ====== Módulo Vacaciones (1200 - 1299) ======
   // Errores back de vacaciones
