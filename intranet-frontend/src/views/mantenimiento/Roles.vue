@@ -26,61 +26,61 @@
     <!-- Dialog de asignar los roles a uno o varios usuarios -->
     <v-dialog v-model="dialogAssignRoles" @click:outside="closeSave" persistent :max-width="ajusteDialog">
       <v-card tile color="background3" class="pa-8">
-        <v-row>
-          <h3 class="ml-6 mb-4 mt-2">{{$t('tAssignRoles')}}</h3>
+        <v-row class="pb-4">
+          <h3 class="ml-3">{{$t('tAssignRoles')}}</h3>
         </v-row>
-        <div class="py-4">
-          <v-container>
-            <v-row justify="space-between">
-              <v-col cols="12" md="6" sm="6">
-                <v-autocomplete outlined class="text-field-class"
-                                :items="rolesEmpleados" v-model="selectedRole"
-                                item-text="label" item-value="idRol"
-                                :label="$t('lSelectRol')" v-on:change="returnEmpleadosForSelected">
-                </v-autocomplete>
-              </v-col>
-              <v-col cols="12" md="6" v-if="selectedRole">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    v-model="assignSearch"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterEUCode')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row class="mb-4" v-if="selectedRole">
-              <v-col cols="12" md="12">
-                <componente-tabla-selecable
-                  :headers="assignHeaders"
-                  :elements="assignElements"
-                  :search="assignSearch"
-                  :item-key="itemKey"
-                  :selection="singleSelection"
-                  @saveObjects="saveRolesEmployee">
-                </componente-tabla-selecable>
-              </v-col>
-            </v-row>
-          </v-container>
-        </div>
-        <v-row class="pb-3 justify-start">
-            <v-btn class="ml-2 mr-8" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+        <v-row>
+          <v-col cols="12" md="6" sm="6">
+            <v-autocomplete outlined class="text-field-class"
+                            :items="rolesEmpleados" v-model="selectedRole"
+                            item-text="label" item-value="idRol"
+                            :label="$t('lSelectRol')" v-on:change="returnEmpleadosForSelected">
+            </v-autocomplete>
+          </v-col>
+          <v-col cols="12" md="6" v-if="selectedRole">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="assignSearch"
+                append-icon="mdi-magnify"
+                :label="$t('lFilterEUCode')"
+                single-line
+                hide-details
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <v-row v-if="selectedRole">
+          <v-col cols="12" md="12">
+            <componente-tabla-selecable
+              :headers="assignHeaders"
+              :elements="assignElements"
+              :search="assignSearch"
+              :item-key="itemKey"
+              :selection="singleSelection"
+              @saveObjects="saveRolesEmployee">
+            </componente-tabla-selecable>
+          </v-col>
+        </v-row>
+        <v-row class="justify-start">
+          <v-col cols="auto">
+            <v-btn class="mr-7" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
+          </v-col>
+          <v-col cols="auto">
             <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeSave">{{ $t('bCancel') }}</v-btn>
+          </v-col>
         </v-row>
       </v-card>
     </v-dialog>
     <!-- Dialog de editar los roles de un empleado-->
     <v-dialog v-model="dialogEditRoles"
               persistent
-              max-width="40%"
+              max-width="500px"
               @click:outside="closeEdit">
-      <v-card tile color="background3" class="pa-3">
-        <v-row class="mt-5 ml-8">
-          <h3>{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
+      <v-card tile color="background3" class="pa-8">
+        <v-row class="pb-4">
+          <h3 class="ml-3">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
         </v-row>
-        <v-card-text class="pb-0 pt-4">
+        <v-row>
           <v-col cols="12" md="12">
             <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
               <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
@@ -88,19 +88,16 @@
               </v-checkbox>
             </span>
           </v-col>
-        </v-card-text>
-        <v-card-actions>
-          <v-row class="mx-2 mb-3 justify-start">
+        </v-row>
+          <v-row class="justify-start">
             <v-col cols="auto">
-              <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+              <v-btn class="mr-7" color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
             </v-col>
             <v-col cols="auto">
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeEdit">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>
-        </v-card-actions>
       </v-card>
-
     </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :flagRoles="true"></componente-tabla>
@@ -411,7 +408,7 @@ export default {
       return this.$vuetify.theme.dark;
     },
     ajusteDialog(){
-      return this.selectedRole ? '55%' : '500px'
+      return this.selectedRole ? '60%' : '500px'
     },
     setMessageToDialog(){
       switch (this.isResponsible){

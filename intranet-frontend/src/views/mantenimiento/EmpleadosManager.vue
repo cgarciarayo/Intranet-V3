@@ -23,31 +23,35 @@
     >
     </dialog-avisos>
     <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false; $refs.form[0].resetValidation()" persistent width="fit-content">
-        <v-card class="pa-4" color="background3">
-         <v-row class="mx-3 my-3"><h3 class="mb-3">{{ itemDialogTitle }}</h3></v-row>
-              <v-row class="mx-3 my-3">
-                  <v-select
-                      v-model="editedItem.idCiaManager"
-                      :items="allAssignableManagers"
-                      :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                      item-value="idCiaEmpleado"
-                      label="Manager"
-                      type="number"
-                      :placeholder="$t('lRequiredPlaceholder')"
-                      required
-                      outlined class="text-field-class"
-                      :rules="[rules.required]"
-                  >
-                  </v-select>
-              </v-row>
-            <v-row class="mx-3 mb-3 justify-start">
-
-                <v-btn class="mr-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+        <v-card class="pa-8" color="background3">
+          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+          <v-row>
+            <v-col cols="12">
+              <v-select
+                  v-model="editedItem.idCiaManager"
+                  :items="allAssignableManagers"
+                  :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
+                  item-value="idCiaEmpleado"
+                  label="Manager"
+                  type="number"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  required
+                  outlined class="text-field-class"
+                  :rules="[rules.required]"
+              >
+              </v-select>
+            </v-col>
+          </v-row>
+            <v-row class="justify-start">
+              <v-col cols="auto">
+                <v-btn class="mr-7" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+              </v-col>
+              <v-col cols="auto">
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                       @click="dialogEditManager = false; $refs.form[0].resetValidation()"
                 >{{ $t('bCancel') }}</v-btn>
+              </v-col>
             </v-row>
-
         </v-card>
     </v-dialog>
     <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="show">

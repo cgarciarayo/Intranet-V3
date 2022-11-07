@@ -22,91 +22,87 @@
   <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="500px">
     <v-form ref="form">
       <v-card tile color="background3" class="pa-8">
-        <v-row>
-          <h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3>
+        <v-row class="pb-4">
+          <h3 class="ml-3">{{ itemDialogTitle }}</h3>
         </v-row>
-        <div class="py-4">
-          <v-container>
-            <v-row justify="space-between">
-              <v-col cols="12" sm="6">
-                <v-menu v-model="modalDate"
-                        ref="dialogFecha" :close-on-content-click="false"
-                        transition="scale-transition" offset-y max-width="290px">
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-text-field outlined
-                                  class="text-field-class" append-icon="mdi-calendar"
-                                  @click:append="on.click"
-                                  :placeholder="$t('lRequiredPlaceholder')"
-                                  readonly :label="$t('lPublicationDate')"
-                                  v-model="fechaPublicacionFormateada"
-                                  v-bind="attrs" v-on="on" :rules="[rules.required]">
-                    </v-text-field>
-                  </template>
-                  <v-date-picker v-model="editedItem.fechaPublicacion"
-                                 locale="es-ES" :first-day-of-week="1"
-                                 show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
-                  </v-date-picker>
-                </v-menu>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <v-text-field
-                    v-model="editedItem.nombre"
-                    :rules="[rules.required,rules.notEmptyText]"
-                    :label="$t('lName')"
-                    outlined
-                    class="text-field-class"
-                    clearable
-                    :placeholder="$t('lRequiredPlaceholder')"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <v-autocomplete
-                  outlined
-                  class="text-field-class"
-                  v-model="editedItem.idTipoVideo"
-                  :items="tiposVideo"
-                  :item-text="item => item.nombre"
-                  item-value="idTipoVideo"
-                  :placeholder="$t('lRequiredPlaceholder')"
-                  :rules="[rules.required]">
-                </v-autocomplete>
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <v-text-field
-                    outlined
-                    class="text-field-class"
-                    clearable
-                    v-model="editedItem.url"
-                    :rules="[rules.required,rules.notEmptyText]"
-                    :label="$t('lUrl')"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                ></v-text-field>
-              </v-col>
-            </v-row>
-            <v-row>
-              <v-col cols="12">
-                <v-textarea
-                    outlined
-                    class="text-field-class"
-                    v-model="editedItem.descripcion"
-                    :rules="[rules.required]"
-                    :label="$t('lDescription')"
-                    :counter="600"
-                    rows="1"
-                ></v-textarea>
-              </v-col>
-            </v-row>
-          </v-container>
-        </div>
-        <v-row class="justify-start">
-          <v-col cols="12" md="6" sm="6">
-            <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+        <v-row justify="space-between">
+          <v-col cols="12" sm="6">
+            <v-menu v-model="modalDate"
+                    ref="dialogFecha" :close-on-content-click="false"
+                    transition="scale-transition" offset-y max-width="290px">
+              <template v-slot:activator="{ on, attrs }">
+                <v-text-field outlined
+                              class="text-field-class" append-icon="mdi-calendar"
+                              @click:append="on.click"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              readonly :label="$t('lPublicationDate')"
+                              v-model="fechaPublicacionFormateada"
+                              v-bind="attrs" v-on="on" :rules="[rules.required]">
+                </v-text-field>
+              </template>
+              <v-date-picker v-model="editedItem.fechaPublicacion"
+                              locale="es-ES" :first-day-of-week="1"
+                              show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
+              </v-date-picker>
+            </v-menu>
           </v-col>
-          <v-col cols="12" md="6" sm="6">
+          <v-col cols="12" sm="6">
+            <v-text-field
+                v-model="editedItem.nombre"
+                :rules="[rules.required,rules.notEmptyText]"
+                :label="$t('lName')"
+                outlined
+                class="text-field-class"
+                clearable
+                :placeholder="$t('lRequiredPlaceholder')"
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="editedItem.idTipoVideo"
+              :items="tiposVideo"
+              :item-text="item => item.nombre"
+              item-value="idTipoVideo"
+              :placeholder="$t('lRequiredPlaceholder')"
+              :rules="[rules.required]">
+            </v-autocomplete>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                clearable
+                v-model="editedItem.url"
+                :rules="[rules.required,rules.notEmptyText]"
+                :label="$t('lUrl')"
+                :placeholder="$t('lRequiredPlaceholder')"
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-textarea
+                outlined
+                class="text-field-class"
+                v-model="editedItem.descripcion"
+                :rules="[rules.required]"
+                :label="$t('lDescription')"
+                :counter="600"
+                rows="1"
+            ></v-textarea>
+          </v-col>
+        </v-row>
+        <v-row class="justify-start">
+          <v-col cols="auto">
+            <v-btn class="mr-7" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
+          </v-col>
+          <v-col cols="auto">
             <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
           </v-col>
         </v-row>

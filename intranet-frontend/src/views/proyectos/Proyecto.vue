@@ -528,53 +528,54 @@
 
                     <!--Tabla Validadores-->
                       <v-dialog
-                        content-class="rounded-xl"
                         v-model="validatorDialog"
                         persistent
-                        max-width="1000px"
+                        max-width="70%"
                         hide-overlay
                         transition="dialog-bottom-transition"
                         @click:outside="cancelValidators"
                       >
-                        <v-card class=" rounded-xl" color="background1">
-                          <v-container>
-                          <h2 class="ml-5 pt-5 pb-5">{{ $t("tValidators") }}</h2>
-                          <v-card-text>
-                            <v-row>
-                              <v-col cols="12" sm="6">
-                                <v-text-field
-                                  outlined
-                                  class="text-field-class"
-                                  v-model="validatorSearch"
-                                  append-icon="mdi-magnify"
-                                  :label="$t('lFilterCiaCode')"
-                                  single-line
-                                  hide-details
-                                ></v-text-field>
-                              </v-col>
-                            </v-row>
-                            <componente-tabla-selecable
-                              :headers="headers"
-                              :elements="filteredValidators"
-                              :selection="false"
-                              :item-key="itemKey"
-                              :selected-elements="validatorsSelected"
-                              @saveObjects="saveVal"
-                            >
-                            </componente-tabla-selecable>
-                          </v-card-text>
-                          </v-container>
-                          <v-card-actions class="pa-4">
-                            <v-btn color="primary" @click="saveValidators">
-                              {{ $t("bSave") }}
-                            </v-btn>
-                            <v-btn
-                              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                              @click="cancelValidators"
-                            >
-                              {{ $t("bCancel") }}
-                            </v-btn>
-                          </v-card-actions>
+                        <v-card class="pa-10" color="background3">
+                          <v-row class="pb-4">
+                            <h2 class="ml-3">{{ $t("tValidators") }}</h2>
+                          </v-row>
+                          <v-row>
+                            <v-col cols="12">
+                              <v-text-field
+                                outlined
+                                class="text-field-class"
+                                v-model="validatorSearch"
+                                append-icon="mdi-magnify"
+                                :label="$t('lFilterCiaCode')"
+                                single-line
+                                hide-details
+                              ></v-text-field>
+                            </v-col>
+                          </v-row>
+                          <componente-tabla-selecable
+                            :headers="headers"
+                            :elements="filteredValidators"
+                            :selection="false"
+                            :item-key="itemKey"
+                            :selected-elements="validatorsSelected"
+                            @saveObjects="saveVal"
+                          >
+                          </componente-tabla-selecable>
+                          <v-row class="mt-4 justify-start">
+                            <v-col cols="auto">
+                              <v-btn color="primary" @click="saveValidators">
+                                {{ $t("bSave") }}
+                              </v-btn>
+                            </v-col>
+                            <v-col cols="auto">
+                              <v-btn
+                                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                                @click="cancelValidators"
+                              >
+                                {{ $t("bCancel") }}
+                              </v-btn>
+                            </v-col>
+                          </v-row>
                         </v-card>
                       </v-dialog>
                       <v-row class="my-3">
@@ -593,279 +594,278 @@
             <!--          Pestaña de Equipo de Trabajo-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
-                    <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
-                      <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
-                      <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
-                        >{{ $t("bAddWorkTeam") }}
-                      </v-btn>
+                <v-row class="mx-3 mt-5 mb-3 d-flex justify-space-between">
+                  <h3 class="ml-3">{{ $t("tWorkTeam") }}</h3>
+                  <v-btn class="mr-3" right color="primary" @click="workTeamDialog = true"
+                    >{{ $t("bAddWorkTeam") }}
+                  </v-btn>
+                </v-row>
+                <v-dialog
+                  v-model="workTeamDialog"
+                  persistent
+                  hide-overlay
+                  max-width="70%"
+                  @click:outside="cancelWorkTeam"
+                >
+                  <v-card class="pa-10" color="background3">
+                    <v-row class="pb-6">
+                      <h2 class="ml-3">{{ $t("tWorkTeam") }}</h2>
                     </v-row>
-                        <v-dialog
-                          content-class="rounded-xl"
-                          v-model="workTeamDialog"
-                          persistent
-                          max-width="1000px"
-                          @click:outside="cancelWorkTeam"
-                        >
-                          <v-card class="rounded-xl" color="background3">
-                            <v-container>
-                              <h2 class="pt-5 pb-5 ml-5">{{ $t("tWorkTeam") }}</h2>
-                              <v-card-text>
-                                <v-form ref="formWorkTeam">
-                                  <v-row>
-                                    <v-col>
-                                      <v-text-field
-                                          outlined
-                                          class="text-field-class"
-                                          v-model="workTeamSearch"
-                                          append-icon="mdi-magnify"
-                                          :label="$t('lFilterCiaCode')"
-                                          single-line
-                                          hide-details
-                                      ></v-text-field>
-                                    </v-col>
-                                    <!-- Porcentaje de dedicación del empleado al proyecto  -->
-                                    <v-col>
-                                      <v-text-field
-                                        outlined
-                                        class="text-field-class"
-                                        v-model="dedicationPorcentage"
-                                        append-icon="mdi-percent"
-                                        :label="$t('lDedicationPercentage')"
-                                        :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
-                                      ></v-text-field>
-                                    </v-col>
-                                    <!-- fecha inicio empleado -->
-                                    <v-col cols="12" sm = "3" md="3">
-                                      <v-menu
-                                        class="px-4 ma-4"
-                                        ref="fechaInicio"
-                                        v-model="fechaInicioEmDialog"
-                                        :close-on-content-click="false"
-                                        :nude-right="40"
-                                        transition="scale-transition"
-                                        offset-y
-                                        min-width="auto"
-                                      >
-                                        <template v-slot:activator="{ on, attrs }">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class"
-                                            :value="setSeparatorToDatePickerDays(fechaInicioEm)"
-                                            :label="$t('lStartDate')"
-                                            append-icon="mdi-calendar"
-                                            @click:append="on.click"
-                                            readonly
-                                            :rules="[rules.val.required]"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                          ></v-text-field>
-                                        </template>
-                                        <v-date-picker
-                                          v-model="fechaInicioEm"
-                                          :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                          :max ="proyectoDTO.proyecto.fechaFin"
-                                          width="350"
-                                          locale="es-ES"
-                                          @input="fechaInicioEmDialog = false"
-                                        ></v-date-picker>
-                                      </v-menu>
-                                    </v-col>
-                                    <!-- fecha fin empleado -->
-                                    <v-col cols="12" sm = "3" md="3">
-                                      <v-menu
-                                          ref="fechaFin"
-                                          v-model="fechaFinEmDialog"
-                                          :close-on-content-click="false"
-                                          :nude-right="40"
-                                          transition="scale-transition"
-                                          offset-y
-                                          min-width="auto"
-                                        >
-                                        <template v-slot:activator="{ on, attrs }">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class"
-                                            :value="setSeparatorToDatePickerDays(fechaFinEm)"
-                                            :label="$t('lEndDate')"
-                                            append-icon="mdi-calendar"
-                                            @click:append="on.click"
-                                            readonly
-                                            v-bind="attrs"
-                                            v-on="on"
-                                          ></v-text-field>
-                                        </template>
-                                        <v-date-picker
-                                          v-model="fechaFinEm"
-                                          locale="es-ES"
-                                          :min="fechaInicioEm === null ? now : fechaInicioEm"
-                                          :max ="proyectoDTO.proyecto.fechaFin"
-                                          width="350"
-                                          @input="fechaFinEmDialog = false"
-                                        ></v-date-picker>
-                                      </v-menu>
-                                    </v-col>
-                                  </v-row>
-                                </v-form>
-
-                                <componente-tabla-selecable
-                                  ref="componenteTablaSelecableWorkTeam"
-                                  :headers="headers"
-                                  :elements="filteredWorkTeam"
-                                  :item-key="itemKey"
-                                  :selection="false"
-                                  :selected-elements="workTeamSelected"
-                                  @saveObjects="saveEquipo"
-                                >
-                                </componente-tabla-selecable>
-                              </v-card-text>
-                              <v-card-actions class="pa-3 pb-5">
-                                <v-btn color="primary" @click="saveWorkTeam">
-                                  {{ $t("bSave") }}
-                                </v-btn>
-                                <v-btn
-                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                  @click="cancelWorkTeam"
-                                >
-                                  {{ $t("bCancel") }}
-                                </v-btn>
-                              </v-card-actions>
-                            </v-container>
-                          </v-card>
-                        </v-dialog>
-                        <v-row class="my-3">
-                          <v-col cols="12">
-                            <componente-tabla
-                                :headers="workTeamHeaders"
-                                :elements="proyectoDTO.empleadosEquipo"
-                                :call-edit="editEmployeeWorkTeam"
-                                :call-delete="deleteWorkTeam"
-                                :flag-validadores-y-equipo="true"
-                            >
-                            </componente-tabla>
-                          </v-col>
-                        </v-row>
-
-                        <v-dialog
-                          content-class="rounded-xl"
-                          v-model="dialogEditEmployeeWorkTeam"
-                          persistent
-                          max-width="1000px"
-                          @click:outside="cancelEditEmpleadoEquipo"
+                    <v-form ref="formWorkTeam">
+                      <v-row>
+                        <v-col>
+                          <v-text-field
+                              outlined
+                              class="text-field-class"
+                              v-model="workTeamSearch"
+                              append-icon="mdi-magnify"
+                              :label="$t('lFilterCiaCode')"
+                              single-line
+                              hide-details
+                          ></v-text-field>
+                        </v-col>
+                        <!-- Porcentaje de dedicación del empleado al proyecto  -->
+                        <v-col>
+                          <v-text-field
+                            outlined
+                            class="text-field-class"
+                            v-model="dedicationPorcentage"
+                            append-icon="mdi-percent"
+                            :label="$t('lDedicationPercentage')"
+                            :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                          ></v-text-field>
+                        </v-col>
+                        <!-- fecha inicio empleado -->
+                        <v-col cols="12" sm = "3" md="3">
+                          <v-menu
+                            class="px-4 ma-4"
+                            ref="fechaInicio"
+                            v-model="fechaInicioEmDialog"
+                            :close-on-content-click="false"
+                            :nude-right="40"
+                            transition="scale-transition"
+                            offset-y
+                            min-width="auto"
                           >
-                          <v-card class=" rounded-xl" color="background3">
-                            <v-container>
-                              <h2 class="ml-5 pt-5 pb-5">{{ $t("tEditParticipation") }}</h2>
-                              <v-row class="ml-5 pt-5 pb-5">
-                                <h3 class="text_light">{{editedItem.idCiaEmpleado + ' '}}</h3><h3 class="ml-3">{{editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido }}</h3>
-                              </v-row>
-                              <v-card-text>
-                                <v-form ref="formEmpleadoEquipo">
-                                  <v-row>
-                                    <v-col cols="12" sm = "4" md="4">
-                                      <v-text-field
-                                          outlined
-                                          class="text-field-class"
-                                          v-model="dedicationPorcentageEdit"
-                                          :label="$t('lDedicationPercentage')"
-                                          :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
-                                      ></v-text-field>
-                                    </v-col>
-                                    <!-- fecha inicio empleado -->
-                                    <v-col cols="12" sm = "4" md="4">
-                                      <v-menu
-                                        class="px-4 ma-4"
-                                        v-model="fechaInicioEmDialogEdit"
-                                        :close-on-content-click="false"
-                                        :nude-right="40"
-                                        transition="scale-transition"
-                                        offset-y
-                                        min-width="auto"
-                                      >
-                                        <template v-slot:activator="{ on, attrs }">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class"
-                                            :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)"
-                                            :label="$t('lStartDate')"
-                                            append-icon="mdi-calendar"
-                                            @click:append="on.click"
-                                            readonly
-                                            :rules="[rules.val.required]"
-                                            v-bind="attrs"
-                                            v-on="on"
-                                          ></v-text-field>
-                                        </template>
-                                        <v-date-picker
-                                          v-model="fechaInicioEmEdit"
-                                          :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
-                                          :max ="proyectoDTO.proyecto.fechaFin"
-                                          width="350"
-                                          locale="es-ES"
-                                          @input="fechaInicioEmDialogEdit = false"
-                                        ></v-date-picker>
-                                      </v-menu>
-                                    </v-col>
-                                    <!-- fecha fin empleado -->
-                                    <v-col cols="12" sm = "4" md="4">
-                                      <v-menu
-                                          v-model="fechaFinEmDialogEdit"
-                                          :close-on-content-click="false"
-                                          :nude-right="40"
-                                          transition="scale-transition"
-                                          offset-y
-                                          min-width="auto"
-                                        >
-                                        <template v-slot:activator="{ on, attrs }">
-                                          <v-text-field
-                                            outlined
-                                            class="text-field-class"
-                                            :value="setSeparatorToDatePickerDays(fechaFinEmEdit)"
-                                            :label="$t('lEndDate')"
-                                            append-icon="mdi-calendar"
-                                            @click:append="on.click"
-                                            readonly
-                                            v-bind="attrs"
-                                            v-on="on"
-                                          ></v-text-field>
-                                        </template>
-                                        <v-date-picker
-                                          v-model="fechaFinEmEdit"
-                                          locale="es-ES"
-                                          :min="fechaInicioEmEdit === null ? now : fechaInicioEmEdit"
-                                          :max ="proyectoDTO.proyecto.fechaFin"
-                                          width="350"
-                                          @input="fechaFinEmDialogEdit = false"
-                                        ></v-date-picker>
-                                      </v-menu>
-                                    </v-col>
-                                  </v-row>
-                                    <!-- tabla de empleados que comento porque no tiene sentido que aparezca de nuevo en el dialog al editar un empleado
-                                  <componente-tabla
-                                    :headers="workTeamHeaders"
-                                    :elements="proyectoDTO.empleadosEquipo"
-                                    :call-edit="editEmployeeWorkTeam"
-                                    :call-delete="deleteWorkTeam"
-                                    :flag-validadores-y-equipo="true"
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                outlined
+                                class="text-field-class"
+                                :value="setSeparatorToDatePickerDays(fechaInicioEm)"
+                                :label="$t('lStartDate')"
+                                append-icon="mdi-calendar"
+                                @click:append="on.click"
+                                readonly
+                                :rules="[rules.val.required]"
+                                v-bind="attrs"
+                                v-on="on"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="fechaInicioEm"
+                              :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                              :max ="proyectoDTO.proyecto.fechaFin"
+                              width="350"
+                              locale="es-ES"
+                              @input="fechaInicioEmDialog = false"
+                            ></v-date-picker>
+                          </v-menu>
+                        </v-col>
+                        <!-- fecha fin empleado -->
+                        <v-col cols="12" sm = "3" md="3">
+                          <v-menu
+                              ref="fechaFin"
+                              v-model="fechaFinEmDialog"
+                              :close-on-content-click="false"
+                              :nude-right="40"
+                              transition="scale-transition"
+                              offset-y
+                              min-width="auto"
+                            >
+                            <template v-slot:activator="{ on, attrs }">
+                              <v-text-field
+                                outlined
+                                class="text-field-class"
+                                :value="setSeparatorToDatePickerDays(fechaFinEm)"
+                                :label="$t('lEndDate')"
+                                append-icon="mdi-calendar"
+                                @click:append="on.click"
+                                readonly
+                                v-bind="attrs"
+                                v-on="on"
+                              ></v-text-field>
+                            </template>
+                            <v-date-picker
+                              v-model="fechaFinEm"
+                              locale="es-ES"
+                              :min="fechaInicioEm === null ? now : fechaInicioEm"
+                              :max ="proyectoDTO.proyecto.fechaFin"
+                              width="350"
+                              @input="fechaFinEmDialog = false"
+                            ></v-date-picker>
+                          </v-menu>
+                        </v-col>
+                      </v-row>
+                    </v-form>
+                    <componente-tabla-selecable
+                      ref="componenteTablaSelecableWorkTeam"
+                      :headers="headers"
+                      :elements="filteredWorkTeam"
+                      :item-key="itemKey"
+                      :selection="false"
+                      :selected-elements="workTeamSelected"
+                      @saveObjects="saveEquipo"
+                    >
+                    </componente-tabla-selecable>
+                    <v-row class="mt-4 justify-start">
+                      <v-col cols="auto">
+                        <v-btn color="primary" @click="saveWorkTeam">
+                          {{ $t("bSave") }}
+                        </v-btn>
+                      </v-col>
+                      <v-col cols="auto">
+                        <v-btn
+                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                          @click="cancelWorkTeam"
+                        >
+                          {{ $t("bCancel") }}
+                        </v-btn>
+                      </v-col>
+                    </v-row>
+                  </v-card>
+                </v-dialog>
+                <v-row class="my-3">
+                  <v-col cols="12">
+                    <componente-tabla
+                        :headers="workTeamHeaders"
+                        :elements="proyectoDTO.empleadosEquipo"
+                        :call-edit="editEmployeeWorkTeam"
+                        :call-delete="deleteWorkTeam"
+                        :flag-validadores-y-equipo="true"
+                    >
+                    </componente-tabla>
+                  </v-col>
+                </v-row>
+                <v-dialog
+                  content-class="rounded-xl"
+                  v-model="dialogEditEmployeeWorkTeam"
+                  persistent
+                  max-width="1000px"
+                  @click:outside="cancelEditEmpleadoEquipo"
+                  >
+                  <v-card class=" rounded-xl" color="background3">
+                    <v-container>
+                      <h2 class="ml-5 pt-5 pb-5">{{ $t("tEditParticipation") }}</h2>
+                      <v-row class="ml-5 pt-5 pb-5">
+                        <h3 class="text_light">{{editedItem.idCiaEmpleado + ' '}}</h3><h3 class="ml-3">{{editedItem.nombre + ' ' + editedItem.primerApellido + ' ' + editedItem.segundoApellido }}</h3>
+                      </v-row>
+                      <v-card-text>
+                        <v-form ref="formEmpleadoEquipo">
+                          <v-row>
+                            <v-col cols="12" sm = "4" md="4">
+                              <v-text-field
+                                  outlined
+                                  class="text-field-class"
+                                  v-model="dedicationPorcentageEdit"
+                                  :label="$t('lDedicationPercentage')"
+                                  :rules="[rules.val.required, rules.dedicationPorcentage, rules.val.numeric]"
+                              ></v-text-field>
+                            </v-col>
+                            <!-- fecha inicio empleado -->
+                            <v-col cols="12" sm = "4" md="4">
+                              <v-menu
+                                class="px-4 ma-4"
+                                v-model="fechaInicioEmDialogEdit"
+                                :close-on-content-click="false"
+                                :nude-right="40"
+                                transition="scale-transition"
+                                offset-y
+                                min-width="auto"
+                              >
+                                <template v-slot:activator="{ on, attrs }">
+                                  <v-text-field
+                                    outlined
+                                    class="text-field-class"
+                                    :value="setSeparatorToDatePickerDays(fechaInicioEmEdit)"
+                                    :label="$t('lStartDate')"
+                                    append-icon="mdi-calendar"
+                                    @click:append="on.click"
+                                    readonly
+                                    :rules="[rules.val.required]"
+                                    v-bind="attrs"
+                                    v-on="on"
+                                  ></v-text-field>
+                                </template>
+                                <v-date-picker
+                                  v-model="fechaInicioEmEdit"
+                                  :min="proyectoDTO.proyecto.fechaInicio === null ? now : proyectoDTO.proyecto.fechaInicio"
+                                  :max ="proyectoDTO.proyecto.fechaFin"
+                                  width="350"
+                                  locale="es-ES"
+                                  @input="fechaInicioEmDialogEdit = false"
+                                ></v-date-picker>
+                              </v-menu>
+                            </v-col>
+                            <!-- fecha fin empleado -->
+                            <v-col cols="12" sm = "4" md="4">
+                              <v-menu
+                                  v-model="fechaFinEmDialogEdit"
+                                  :close-on-content-click="false"
+                                  :nude-right="40"
+                                  transition="scale-transition"
+                                  offset-y
+                                  min-width="auto"
                                 >
-                                </componente-tabla>
-                                -->
-                                </v-form>
-                              </v-card-text>
-                              <v-card-actions class="pa-4">
-                                <v-btn color="primary" @click="saveEditEmpleadoEquipo">
-                                  {{ $t("bSave") }}
-                                </v-btn>
-                                <v-btn
-                                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                  @click="cancelEditEmpleadoEquipo"
-                                >
-                                  {{ $t("bCancel") }}
-                                </v-btn>
-                              </v-card-actions>
-                            </v-container>
-                          </v-card>
-                        </v-dialog>
-
+                                <template v-slot:activator="{ on, attrs }">
+                                  <v-text-field
+                                    outlined
+                                    class="text-field-class"
+                                    :value="setSeparatorToDatePickerDays(fechaFinEmEdit)"
+                                    :label="$t('lEndDate')"
+                                    append-icon="mdi-calendar"
+                                    @click:append="on.click"
+                                    readonly
+                                    v-bind="attrs"
+                                    v-on="on"
+                                  ></v-text-field>
+                                </template>
+                                <v-date-picker
+                                  v-model="fechaFinEmEdit"
+                                  locale="es-ES"
+                                  :min="fechaInicioEmEdit === null ? now : fechaInicioEmEdit"
+                                  :max ="proyectoDTO.proyecto.fechaFin"
+                                  width="350"
+                                  @input="fechaFinEmDialogEdit = false"
+                                ></v-date-picker>
+                              </v-menu>
+                            </v-col>
+                          </v-row>
+                            <!-- tabla de empleados que comento porque no tiene sentido que aparezca de nuevo en el dialog al editar un empleado
+                          <componente-tabla
+                            :headers="workTeamHeaders"
+                            :elements="proyectoDTO.empleadosEquipo"
+                            :call-edit="editEmployeeWorkTeam"
+                            :call-delete="deleteWorkTeam"
+                            :flag-validadores-y-equipo="true"
+                        >
+                        </componente-tabla>
+                        -->
+                        </v-form>
+                      </v-card-text>
+                      <v-card-actions class="pa-4">
+                        <v-btn color="primary" @click="saveEditEmpleadoEquipo">
+                          {{ $t("bSave") }}
+                        </v-btn>
+                        <v-btn
+                          :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+                          @click="cancelEditEmpleadoEquipo"
+                        >
+                          {{ $t("bCancel") }}
+                        </v-btn>
+                      </v-card-actions>
+                    </v-container>
+                  </v-card>
+                </v-dialog>
               </v-card>
             </v-tab-item>
             <!--          Pestaña de Rentabilidad-->
@@ -1170,7 +1170,6 @@ import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import LoadSpinner from "@/components/LoadSpinner";
 import {companiaService} from '@/services/mantenimiento/compania.service.js';
 import dateFormatting from "../../mixins/dateFormatting";
-//import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteTablaSelecable from '../../components/ComponenteTablaSelecable.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
@@ -1185,7 +1184,6 @@ export default {
     ClientesSelectorWithFrontPagination,
     proyectoSelector,
     LoadSpinner,
-    //componenteTabla,
     ComponenteTablaSelecable,
     dialogAvisos,
     ComponenteTabla,

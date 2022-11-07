@@ -13,69 +13,62 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-  <v-dialog
+    <v-dialog
       v-model="dialogListaClientes"
       persistent
       max-width="70%"
       overlay-opacity="0"
       transition="dialog-bottom-transition"
       @click:outside="cancel">
-      <v-card color="background3" class="pa-5">
-        <v-row class="pt-5 ml-5 pb-5" v-if="pageTitle">
-          <h2>{{this.pageTitle}}</h2>
+      <v-card color="background3" class="pa-10">
+        <v-row class="pb-4" v-if="pageTitle">
+          <h2 class="ml-3">{{this.pageTitle}}</h2>
         </v-row>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
-        <v-card-text>
-          <v-row class="mb-6">
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  outlined
-                  class="text-field-class mr-6"
-                  v-model="userTextFilter"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilterClients')"
-                  single-line
-                  hide-details
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-layout style="max-height: 53vh"> <!--vh is equivalent to %-->
-            <v-flex style="overflow: auto">
-              <!-- Componente tabla del selector -->
-              <componente-tabla-selecable
-                      :headers="headers"
-                      :elements="clientes"
-                      :search="userTextFilter"
-                      :item-key="itemKey"
-                      :selection="singleSelect"
-                      :loading-data="loadingData"
-                      @saveObjects="saveClientes">
-              </componente-tabla-selecable>
-            </v-flex>
-          </v-layout>
-        </v-card-text>
-        <v-card-actions class="pb-5 px-6">
-          <v-row> 
-            <v-col cols="auto">
-              <v-btn
-                  color="primary"
-                  @click="save"
-              >
-                {{ $t('bSave') }}
-              </v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn
-                  :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                  @click="cancel"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-            </v-col> 
-          </v-row>
-        </v-card-actions>
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+                outlined
+                class="text-field-class"
+                v-model="userTextFilter"
+                append-icon="mdi-magnify"
+                :label="$t('lFilterClients')"
+                single-line
+                hide-details
+            ></v-text-field>
+          </v-col>
+        </v-row>
+        <!-- Componente tabla del selector -->
+        <componente-tabla-selecable
+                :headers="headers"
+                :elements="clientes"
+                :search="userTextFilter"
+                :item-key="itemKey"
+                :selection="singleSelect"
+                :loading-data="loadingData"
+                @saveObjects="saveClientes">
+        </componente-tabla-selecable>
+        <v-row class="mt-4 justify-start"> 
+          <v-col cols="auto">
+            <v-btn
+                class="ml-3 mr-4"
+                color="primary"
+                @click="save"
+            >
+              {{ $t('bSave') }}
+            </v-btn>
+          </v-col>
+          <v-col cols="auto">
+            <v-btn
+                :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
+                @click="cancel"
+            >
+              {{ $t('bCancel') }}
+            </v-btn>
+          </v-col> 
+        </v-row>
       </v-card>
-  </v-dialog>
+    </v-dialog>
   </div>
 </template>
 <script>

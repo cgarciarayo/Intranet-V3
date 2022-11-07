@@ -25,28 +25,24 @@
    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
      <v-form ref="form">
        <v-card tile color="background3" class="pa-8">
-         <v-row><h3 class="ml-6 mb-4 mt-2">{{ itemDialogTitle }}</h3></v-row>
-         <div class="py-4">
-           <v-container>
-             <v-row justify="space-between">
-               <v-col cols="12" md="12">
-                 <v-text-field
-                     outlined
-                     class="text-field-class"
-                     v-model.trim="editedItem.nombre"
-                     :rules="[rules.validations.required,rules.maxLengthName,rules.validations.alphabetic]"
-                     :placeholder="$t('lRequiredPlaceholder')"
-                     :label="$t('lName')"
-                 ></v-text-field>
-               </v-col>
-             </v-row>
-           </v-container>
-         </div>
-          <v-row class="justify-start">
-            <v-col cols="12" md="6" sm="6">
-              <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+          <v-row>
+            <v-col cols="12" md="12">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="editedItem.nombre"
+                  :rules="[rules.validations.required,rules.maxLengthName,rules.validations.alphabetic]"
+                  :placeholder="$t('lRequiredPlaceholder')"
+                  :label="$t('lName')"
+              ></v-text-field>
             </v-col>
-            <v-col cols="12" md="6" sm="6">
+          </v-row>
+          <v-row class="justify-start">
+            <v-col cols="auto">
+              <v-btn class="mr-7" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+            </v-col>
+            <v-col cols="auto">
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
             </v-col>
           </v-row>

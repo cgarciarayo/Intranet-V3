@@ -17,39 +17,39 @@
           <!-- Form para mostrar Cuenta Bancaria Anterior -->
           <v-form ref="formCuentaActual" :disabled="true" v-if="encryptedActualBankAccount.length>0">
                   <v-row justify="space-between">
-                    <v-col cols="12" lg="1" >
+                    <v-col cols="12" lg="1" md="1" sm="6">
                       <v-text-field v-model.trim="actualBankAccount.countryCode" type="text" outlined
                                     class="text-field-class"></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field outlined
                           class="text-field-class"
                           v-model.number="actualBankAccount.controlDigit"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankCode"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankOfficeCode"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankControlDigit"
                           type="text"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="3">
+                    <v-col cols="12" lg="3" md="3" sm="6">
                       <v-text-field outlined
                                     class="text-field-class"
                           v-model.number="actualBankAccount.bankAccountNumber"
@@ -62,7 +62,7 @@
           <!-- Form  para introducir la nueva Cuenta Bancaria-->
           <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
                   <v-row>
-                    <v-col cols="12"  lg="1" >
+                    <v-col cols="12" lg="1" md="1" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -75,7 +75,7 @@
                           :disabled="true"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12"  lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -88,7 +88,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -101,7 +101,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -114,7 +114,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="2">
+                    <v-col cols="12" lg="2" md="2" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
@@ -127,7 +127,7 @@
                           :placeholder="$t('lRequiredPlaceholder')"
                       ></v-text-field>
                     </v-col>
-                    <v-col cols="12" lg="3">
+                    <v-col cols="12" lg="3" md="3" sm="6">
                       <v-text-field
                           outlined
                           class="text-field-class"
