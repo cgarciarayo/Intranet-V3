@@ -24,7 +24,7 @@
     </componente-cabecera>
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-8">
+        <v-card tile color="background3" class="pa-10">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
           <v-row>
             <v-col cols="12" md="6" sm="6">
@@ -43,17 +43,13 @@
             </v-col>
           </v-row>
           <v-row class="ml-1">
-            <v-checkbox v-model="editedItem.conRentabilidad"
+            <v-checkbox class="pt-n2" v-model="editedItem.conRentabilidad"
                         :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
             </v-checkbox>
           </v-row>
-          <v-row class="justify-start">
-            <v-col cols="auto">
-              <v-btn class="mr-7" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
+          <v-row class="justify-start pt-2">
+              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-            </v-col>
           </v-row>
         </v-card>
       </v-form>
