@@ -79,7 +79,7 @@
                     <v-text-field
                         class="text-field-class" outlined
                         v-model="proyectoDTO.proyecto.nombre"
-                        :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLength125]"
+                        :rules="[rules.val.required, rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLengthDefault]"
                         :label="$t('lName')"
                         :placeholder="$t('lRequiredPlaceholder')"
                         append-icon="mdi-account-outline"
@@ -91,7 +91,7 @@
                       outlined
                       class="text-field-class"
                       v-model="proyectoDTO.proyecto.nombre"
-                      :rules="[rules.val.required,rules.val.notEmptyText, rules.maxLength125]"
+                      :rules="[rules.val.required,rules.val.notEmptyText, rules.noSpecialCharacters, rules.reservedNames, rules.maxLengthDefault]"
                       :label="$t('lName')"
                       :placeholder="$t('lRequiredPlaceholder')"
                       append-icon="mdi-account-outline"
@@ -950,21 +950,13 @@
                                 </v-row>
                                 <v-row>
                                   <v-col cols="12" md="6">
-                                    <!-- <v-file-input                                
-                                        @change="getOfferFileName($event)"
-                                        outlined
-                                        class="text-field-class adjuntar"
-                                        multiple
-                                        :label="$t('lFile')"
-                                        :disabled="!setChanges"
-                                    ></v-file-input> -->
                                     <v-file-input                                
                                         @change="getOfferFileName"
                                         outlined
                                         class="text-field-class adjuntar"
                                         accept=".xlsx, .docx, .pdf"
                                         :value="currentOfferFile"
-                                        :rules="[rules.noSpecialCharacters, rules.maxLength100]"
+                                        :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                   </v-col>
@@ -1003,7 +995,7 @@
                                       @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
                                       :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
-                                                  !this.urlOffer || !this.validName || !this.maxLength100 || 
+                                                  !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 || 
                                                   this.numeroRevision > 100 || this.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
@@ -1064,21 +1056,13 @@
                                     }}</h3>
                                   </v-row>
                                     <v-container>
-                                      <!-- <v-file-input
-                                          outlined
-                                          class="text-field-class mx-2"
-                                          @change="getOrderFileName($event)"
-                                          multiple
-                                          :label="$t('lFile')"
-                                          :disabled="!setChanges"
-                                      ></v-file-input> -->
                                       <v-file-input
                                         @change="getOrderFileName"
                                         outlined
                                         class="text-field-class"
                                         accept=".xlsx, .docx, .pdf"
                                         :value="currentOrderFile"
-                                        :rules="[rules.noSpecialCharacters, rules.maxLength100]"
+                                        :rules="[rules.noSpecialCharactersFilename, rules.reservedFilenames, rules.maxLength100]"
                                         :label="$t('lFile')"
                                     ></v-file-input>
                                     </v-container>
@@ -1091,7 +1075,7 @@
                                               ? saveOrder()
                                               : createOrder()
                                           "
-                                          :disabled="!this.uriOrder || !this.validName || !this.maxLength100"
+                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
                                         >
                                           {{ $t("bSave") }}
                                         </v-btn>
@@ -1230,10 +1214,10 @@ export default {
       ],
       rules: {
         val: validations,
-        maxLength125: (value) => {
+        maxLengthDefault: (value) => {
           return (
             !value ||
-            (value && value.trim().length <= 125) ||
+            (value && value.trim().length <= 100) ||
             this.$t("lMaxLengthDefault")
           );
         },
@@ -1253,9 +1237,30 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(value.name);
+          value == null? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
-            this.validName || this.$t("lNotEmptyNeitherSpecialCharacters")
+            this.validName || this.$t("lNoSpecialCharacters")
+          )
+        },
+
+        noSpecialCharactersFilename: (value) => {
+          value == null? this.validFilename = false : this.validFilename = !(/[^\w.()-]/).test(value.name);
+          return (
+            this.validFilename || this.$t("lNotEmptyNeitherSpecialCharacters")
+          )
+        },
+
+        reservedNames: (value) => {
+          value == null? this.reservedName = false : this.reservedName = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value);
+          return (
+            this.reservedName || this.$t("lNoReservedNames")
+          )
+        },
+
+        reservedFilenames: (value) => {
+          value == null? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value.name);
+          return (
+            this.reservedFilename || this.$t("lNoReservedNames")
           )
         },
 
@@ -2255,13 +2260,15 @@ export default {
     getOfferFileName(event) {
       this.offerFile = event ? event : null
       this.urlOffer = this.offerFile ? this.offerFile.name : null
-      this.offerFile == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(this.offerFile.name);
+      this.offerFile == null? this.validFilename = false : this.validFilename = !(/[^\w.()-]/).test(this.offerFile.name);
+      this.offerFile == null? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(this.offerFile.name);
       this.offerFile == null? this.maxLength100 = false : this.maxLength100 = (this.offerFile.name.length <= 100);
     },
     getOrderFileName(event) {
       this.orderFile = event ? event : null
       this.uriOrder = this.orderFile ? this.orderFile.name : null
-      this.orderFile == null? this.validName = false : this.validName = !(/[^-\w.()]/).test(this.orderFile.name);
+      this.orderFile == null? this.validFilename = false : this.validFilename = !(/[^\w.()-]/).test(this.orderFile.name);
+      this.orderFile == null? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(this.orderFile.name);
       this.orderFile == null? this.maxLength100 = false : this.maxLength100 = (this.orderFile.name.length <= 100);
     },
     confirmDeleteOrder(item){
