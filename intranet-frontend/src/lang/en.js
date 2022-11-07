@@ -1078,6 +1078,7 @@ const messages = {
   e1105: 'An error occurred while saving AI',
   e1106: 'Activity field is required',
   e1107: 'The hours entered exceed the number of hours in a day',
+  e1111: 'The validation period has finished.',
 
   // ====== Módulo Vacaciones (1200 - 1299) ======
   // Errores back de vacaciones
