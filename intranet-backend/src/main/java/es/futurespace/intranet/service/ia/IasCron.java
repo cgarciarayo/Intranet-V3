@@ -24,15 +24,9 @@ import java.util.List;
 public class IasCron {
 
     private static final Logger log = FsLogManager.getLogger(ProyectosCron.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-
-    private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
 
     private static final String USER_LOGGED = "FUTURE SPACE";
-    private static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación a los Mánagers";
-    private static final Integer USER_UIDCIA = 0;
+    private static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
 
     private final EmpleadosRepository empleadosRepository;
 
@@ -102,6 +96,72 @@ public class IasCron {
         managers.forEach(item -> {
             try {
                 emailService.emailFinalPeriodoValidacionManager(CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+    }
+
+    /**
+     * Manda correo de aviso a los RT de que ya ha empezado el periodo de validación.
+     */
+    @Scheduled(cron = "${ias.inicio.periodoValidacion}")
+    private void setMessageRTsOfFirstDayValidation() {
+        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
+
+        //Obtengo los rt's de los proyectos activos
+        List<EmEmpleados> responsablesTecnicos = empleadosRepository.getAllRcsFromActiveProjects();
+
+        Date date = new Date(System.currentTimeMillis());
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        int i = c.get(Calendar.DAY_OF_WEEK) - c.getFirstDayOfWeek();
+        c.add(Calendar.DATE, -i - 7);
+        java.util.Date start = c.getTime();
+        c.add(Calendar.DATE, 6);
+        java.util.Date end = c.getTime();
+
+        //Formateo de fechas
+        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        String startDate = sm.format(start);
+        String endDate = sm.format(end);
+
+        responsablesTecnicos.forEach(item -> {
+            try {
+                emailService.emailInicioPeriodoValidacionRT(CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
+            } catch (MessagingException e) {
+                throw new RuntimeException(e);
+            }
+        });
+    }
+
+    /**
+     * Manda correo de aviso a los RT de que ya ha terminado el periodo de validación.
+     */
+    @Scheduled(cron = "${ias.final.periodoValidacion}")
+    private void setMessageToRTOfLastDayValidation() {
+        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", USER_LOGGED);
+
+        List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
+
+        Date date = new Date(System.currentTimeMillis());
+        Calendar c = Calendar.getInstance();
+        c.setTime(date);
+        int i = c.get(Calendar.DAY_OF_WEEK) - c.getFirstDayOfWeek();
+        c.add(Calendar.DATE, -i - 7);
+        java.util.Date start = c.getTime();
+        c.add(Calendar.DATE, 6);
+        java.util.Date end = c.getTime();
+
+        //Formateo de fechas
+        SimpleDateFormat sm = new SimpleDateFormat("dd-MM-yyyy");
+        String startDate = sm.format(start);
+        String endDate = sm.format(end);
+
+        managers.forEach(item -> {
+            try {
+                emailService.emailFinalPeriodoValidacionRT(CRON_INICIO_PERIODO_VALIDACION, item, startDate, endDate);
             } catch (MessagingException e) {
                 throw new RuntimeException(e);
             }
