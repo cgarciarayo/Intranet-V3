@@ -12,6 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
+
     </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle"
                           :search="search"
