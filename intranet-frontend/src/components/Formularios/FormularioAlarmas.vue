@@ -14,7 +14,7 @@
     >
     </dialog-avisos>
   <v-dialog v-model="dialog" @click:outside="cancelSave" persistent max-width="900px">
-    <v-card class="pa-8" color="background3">
+    <v-card class="pa-10" color="background3">
       <v-tabs v-model="tab"
               class="rounded-lg"
               grow
@@ -151,8 +151,8 @@
                 </v-row>
               </v-form>
               <v-row class="py-4 justify-start">
-                <v-btn class="ml-3 mr-8" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                  <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
+                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
               </v-row>
           </v-card>
         </v-tab-item>
@@ -212,7 +212,7 @@
               </v-row>
             </v-form>
             <v-row class="py-4 justify-start">
-              <v-btn class="ml-3 mr-8" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
+              <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
             </v-row>
           </v-card>

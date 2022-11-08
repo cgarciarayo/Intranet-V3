@@ -258,7 +258,7 @@ const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
-  name: "componenteTablaExpandible.vue",
+  name: "ComponenteTablaExpandible.vue",
   mixins:[dateFormatting],
   props:{
     headers:{type:Array, required:true},

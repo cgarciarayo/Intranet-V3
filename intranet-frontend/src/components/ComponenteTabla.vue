@@ -38,7 +38,7 @@
       </v-row>
       <!-- Cabeceras para Proyectos con Rentabilidad -->
       <v-card-title v-if="flagTitleWithRent" style="font-size:3ex" class="pt-5">
-          <span class="font-weight-bold"> {{ cardTitle }} </span>
+          <h3 class="font-weight-bold"> {{ cardTitle }} </h3>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueRentabilidad"
@@ -48,7 +48,7 @@
         </v-card-title>
         <!-- Cabeceras para Proyectos con Sin Rentabilidad -->
         <v-card-title v-if="flagTitleWithoutRent" style="font-size:3ex" class="pt-5">
-          <span class="font-weight-bold"> {{ cardTitle }} </span>
+          <h3 class="font-weight-bold"> {{ cardTitle }} </h3>
           <v-spacer></v-spacer>
           <v-checkbox
               v-model="$parent.projectsFilterValueSinRentabilidad"
@@ -172,7 +172,6 @@
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudRechazada'">
           </badge>
-
         </template>
 
         <!-- Validacion sobreesfuerzo -->
@@ -1219,6 +1218,23 @@
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('lNotificationTypeEmailSent') }}</v-list-item-title>
                   </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </template>
+
+        <template v-else-if="flagClientRent" v-slot:[`item.actions`]="{item}">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn :disabled="item.estado === 'FINALIZADO'" icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="editItem(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('bEdit') }}</v-list-item-title>
+                </v-list-item-content>
               </v-list-item>
             </v-list>
           </v-menu>

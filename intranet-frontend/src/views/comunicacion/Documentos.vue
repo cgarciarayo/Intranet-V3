@@ -12,6 +12,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
+
     </dialog-avisos>
     <componente-cabecera  :page-title="pageTitle"
                           :search="search"
@@ -21,7 +22,7 @@
     </componente-cabecera>
     <v-dialog v-model="dialogEdit" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
-        <v-card tile color="background3" class="pa-8">
+        <v-card tile color="background3" class="pa-10">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
           <v-row justify="space-between">
             <v-col cols="12" md="6" sm="6">
@@ -86,12 +87,10 @@
             </v-col>
           </v-row>
           <v-row class="justify-start">
-            <v-col cols="auto">
-              <v-btn class="mr-7" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
+
+              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-            </v-col>
+
           </v-row>
         </v-card>
       </v-form>
