@@ -894,7 +894,7 @@
                           max-width="1000px"
                           @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.form.reset(); closeOffer()"
                           >
-                          <v-form ref="form">
+                          <v-form ref="form" lazy-validation>
                             <v-card tile color="background3">
                                 <h2 class="pl-5 pt-3">{{ $t("tOffers") }}</h2>
                               <v-card-text>
@@ -1995,12 +1995,14 @@ export default {
     altaOferta(){
       this.setChanges=true
       this.offerDialog=true
+      console.log(this.$refs.form.validate())
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
         this.offerSelected.idOferta=-1
 
         this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.proyecto=this.proyectoDTO.proyecto
+        console.log(this.$refs.form.validate())
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2035,6 +2037,7 @@ export default {
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                       this.getProjectInfo()
+                      this.clearValidations()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2114,6 +2117,7 @@ export default {
                     // Subida del fichero adjunto a la oferta
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
+                      this.clearValidations()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
