@@ -22,10 +22,10 @@
                   active-class="active-tab"
                   class="rounded-lg"
                   >
-            <v-tab @click="showDomHabitual" class="tab-all ml-4">
+            <v-tab  class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
             </v-tab>
-            <v-tab @click="showDomProvisional" class="tab-all">
+            <v-tab  class="tab-all">
               {{ $t("tProvisionalAddress") }}
             </v-tab>
           </v-tabs>
@@ -409,6 +409,7 @@ export default {
           })
     },
 
+    /*
     showDomHabitual(){
       this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -436,6 +437,8 @@ export default {
         })
       Object.assign(this.editedProvisonal,this.domProvisional)
     },
+
+     */
 
     getDomicilios() {
       solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado)
