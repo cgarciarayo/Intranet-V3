@@ -148,15 +148,18 @@ export default {
         vacacionesService.getVacationRequestQueryAdmin(this.selectedIdsEmployees.toString(), this.managerSelectedIds.toString(),
           this.fechaInicio +'-01', this.fechaFin +'-31', this.selectEstado)
             .then((response) => {
+
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
-              
+              console.log(response.data)
+
               if(this.empleadosVacaciones.length === 0){
                 this.dialogLoadSpinner = false
                 this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
               } else {
                 this.employeesSelected = true
               }
+
               this.dialogLoadSpinner = false
             })
     },
@@ -282,11 +285,11 @@ export default {
       let fInicio = new Date(this.fechaInicio + '-01')
       let fFin = new Date(this.fechaFin + '-31')
       this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+        if(emp.second.length !== 0){
           let ob = {
-            codigo: emp.key.idCiaEmpleado,
-            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
-            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+            codigo: emp.first.idCiaEmpleado,
+            nombreCompleto: emp.first.nombre + ' ' + emp.first.primerApellido + ' ' + emp.first.segundoApellido,
+            manager: emp.first.manager.nombre + ' ' + emp.first.manager.primerApellido + ' ' + emp.first.manager.segundoApellido
           };
 
           let fechaPuntero = new Date(fInicio)
@@ -301,7 +304,7 @@ export default {
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
-          emp.value.forEach(function (validacionVacacionesDTO) {
+          emp.second.forEach(function (validacionVacacionesDTO) {
             validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)

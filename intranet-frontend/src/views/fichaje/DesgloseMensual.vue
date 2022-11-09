@@ -236,6 +236,7 @@ export default {
         value: 'idCiaEmpleado',
         width: 100,
         align: 'left',
+        class: 'headerTableColor'
       }
       header.push(p)
       let n = {
@@ -243,7 +244,8 @@ export default {
         value: 'nombreCompleto',
         cellClass: 'text-truncate truncate-config',
         width: 100,
-        align: 'left'
+        align: 'left',
+        class: 'headerTableColor'
       }
       header.push(n)
       this.empleadosFichajesMap[0].tiempoMes.forEach(function (x) {
@@ -252,6 +254,7 @@ export default {
           value: x.first,
           width: 100,
           align: 'left',
+          class: 'headerTableColor'
         }
         header.push(o)
       })

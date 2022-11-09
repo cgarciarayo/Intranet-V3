@@ -304,11 +304,11 @@ export default {
       let fFin = new Date(this.fechaFin.substr(0,4), mesFinal, 0);
 
       this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+        if(emp.second.length !== 0){
           let ob = {
-            codigo: emp.key.idCiaEmpleado, // Se ha puesto codigo en lugar de idCiaEmpleado para reutilizar la key de la tabla consultaResponsiva
-            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
-            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+            codigo: emp.first.idCiaEmpleado, // Se ha puesto codigo en lugar de idCiaEmpleado para reutilizar la key de la tabla consultaResponsiva
+            nombreCompleto: emp.first.nombre + ' ' + emp.first.primerApellido + ' ' + emp.first.segundoApellido,
+            manager: emp.first.manager.nombre + ' ' + emp.first.manager.primerApellido + ' ' + emp.first.manager.segundoApellido
           };
 
           let fechaPuntero = new Date(fInicio)

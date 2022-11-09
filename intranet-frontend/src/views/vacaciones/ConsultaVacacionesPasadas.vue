@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -37,11 +41,14 @@ import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import componenteTabla from "@/components/ComponenteTabla";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import loadSpinner from "@/components/LoadSpinner";
+import LoadSpinner from "@/components/LoadSpinner";
 
 export default {
   name: "ConsultaVacacionesPasadas",
 
   components: {
+    LoadSpinner,
     ComponenteCabecera,
     componenteTabla,
     dialogAvisos
@@ -90,7 +97,10 @@ export default {
           sortable: false, class: 'headerTableColor'},
         {text: this.$t('lHolidayDaysCurrentYear'), value: 'diasVacacionesPresente', width: '20%', align: 'left',
           sortable: false, class: 'headerTableColor'},
-      ]
+      ],
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
 
@@ -123,7 +133,8 @@ export default {
     },
 
     searchVacations(){
-      // activamos el LoadSpinner. TODO: Implementar LoadSpinner
+
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       /**Para acceder a variables del hijo */
 
@@ -131,11 +142,14 @@ export default {
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
+
             if(this.empleadosVacaciones.length === 0){
+              this.dialogLoadSpinner= false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
             } else {
               this.employeesSelected = true
             }
+            this.dialogLoadSpinner = false
             this.loading = false
           })
     },
