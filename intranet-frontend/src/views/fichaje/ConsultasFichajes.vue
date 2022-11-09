@@ -164,10 +164,10 @@ export default {
 
       //Headers of the data table
       headers: [
-        {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'left'},
-        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, align: 'left'},
-        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre', align: 'left'},
-        {text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', width: 100, align: 'left'}
+        {text: this.$t('lType'), value: 'acTipoFichaje.nombre', align: 'left', class: 'headerTableColor'},
+        {text: this.$t('lSigningDate'), value: 'horaFichaje', sortable: true, align: 'left', class: 'headerTableColor'},
+        {text: this.$t('lProcedence'), value: 'acTipoProcedencia.nombre', align: 'left', class: 'headerTableColor'},
+        {text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', width: 100, align: 'left', class: 'headerTableColor'}
       ],
 
       // String for searching
