@@ -1995,14 +1995,14 @@ export default {
     altaOferta(){
       this.setChanges=true
       this.offerDialog=true
-      console.log(this.$refs.form.validate())
+
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
         this.offerSelected.idOferta=-1
 
         this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.proyecto=this.proyectoDTO.proyecto
-        console.log(this.$refs.form.validate())
+
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)

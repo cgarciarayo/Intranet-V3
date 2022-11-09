@@ -119,7 +119,6 @@ const actions = {
   // Set login error
 
   [SET_ERROR] ({ commit },data) {
-    console.log(data);
       commit(AUTH_ERROR, data)
   },
   [REFRESH_TOKEN] ({ commit }, token){

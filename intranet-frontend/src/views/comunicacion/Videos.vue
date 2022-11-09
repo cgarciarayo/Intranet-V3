@@ -283,7 +283,6 @@ export default {
       comunicacionService.getTiposVideo()
         .then((response) => {
           this.tiposVideo = response.data
-          console.log(this.tiposVideo)
         })
         .catch((error) => {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),

@@ -18,7 +18,7 @@ function  getAllOffices (originView) {
     })
 }
 function  getOfficeById (idOficina) {
-    console.log(idOficina)
+
     return AXIOS({
         method: 'get',
         url: '/api/oficinas/getOficina',

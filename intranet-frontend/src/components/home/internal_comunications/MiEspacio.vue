@@ -316,7 +316,7 @@ export default {
       },
       linkToComunication(){
         this.tipoDocumento = 'Comunicación'
-        console.log(this.user.oficina.idOficina)
+
         comunicacionService.getUrlByNameAndIdOficina(this.user.oficina.idOficina,this.tipoDocumento)
           .then((response) => {
             this.url = response.data
@@ -336,7 +336,7 @@ export default {
       empleadosService.getUserLoggedIn()
           .then((response) => {
             this.user = response.data
-            console.log(this.user)
+
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),

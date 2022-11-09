@@ -480,7 +480,6 @@ export default {
       })
     },
     loadVacationCalendar(){
-      console.log('ha entrado')
       this.showButton = false
       this.isCalendarLoaded = false
       this.selectedDatesList = []
@@ -504,7 +503,6 @@ export default {
           name: calendarItem.second
         }})
       )
-      console.log(this.dataSourceCalendar)
       this.isCalendarLoaded = true
       let options = {duration:2000}
       this.$vuetify.goTo(350, options)

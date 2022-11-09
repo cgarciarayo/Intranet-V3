@@ -1526,13 +1526,9 @@ export default {
       this.callEmail(item)
     },
     downloadOffer(nameFileFromUrl){
-      console.log('Se descarga la oferta a partir de la url')
-      console.log(nameFileFromUrl)
       this.$emit('downloadOfferEvent', nameFileFromUrl)
     },
     downloadOrder(nameFileFromUrl){
-      console.log('Se descarga el pedido a partir de la url')
-      console.log(nameFileFromUrl)
       this.$emit('downloadOrderEvent', nameFileFromUrl)
     },
     /**

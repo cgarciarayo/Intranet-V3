@@ -9,7 +9,7 @@ export const compromisosService = {
 
 // executes the request to get all commitments
 function retrieveCommitments (filtroActivo) {
-  console.log(filtroActivo)
+
   return AXIOS({
     method: 'get',
     url: '/api/compromiso',
@@ -23,8 +23,7 @@ function retrieveCommitments (filtroActivo) {
 
 // executes the request to add a new commitment
 function addCommitment (commitment) {
-  console.log(commitment)
-  console.log(commitment.nombre)
+
   return AXIOS({
     method: 'post',
     url: '/api/compromiso',
@@ -38,7 +37,7 @@ function addCommitment (commitment) {
 
 // executes the request to delete an existing commitment
 function deleteCommitment (id) {
-  console.log(id)
+
   return AXIOS({
     method: 'delete',
     url: '/api/compromiso/' + id,

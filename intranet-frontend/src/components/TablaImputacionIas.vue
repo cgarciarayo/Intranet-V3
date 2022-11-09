@@ -330,7 +330,7 @@ export default {
       this.rows.forEach((pr) =>{
         proyectosSeleccionados.push(pr.idProyecto)
       })
-      console.log(proyectosSeleccionados)
+
       const duplicates = proyectosSeleccionados.filter((item, index) => index !== proyectosSeleccionados.indexOf(item));
       if(duplicates.length == 0){
         return true
@@ -483,7 +483,7 @@ export default {
           this.rows[this.indexItemSelected].idProyecto = 0 //Seteo el proy 0 en caso de que ya existiese la imp al proycto
           this.rowsBeginning = this.rows
         }else{
-          console.log(item[0].idProyecto)
+
           this.dialogProyectoSelector=false
           let proyecto = {
             actividad: null,

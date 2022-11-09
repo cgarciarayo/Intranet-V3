@@ -272,7 +272,7 @@ export default {
     },
     sumaColumna(col) {
 
-      console.log(this.$refs)
+
       if (this.elements.length === 0) {
         return;
       }
