@@ -892,9 +892,9 @@
                           v-model="offerDialog"
                           persistent
                           max-width="1000px"
-                          @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.form.reset(); closeOffer()"
+                          @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
                           >
-                          <v-form ref="form" lazy-validation>
+                          <v-form ref="formOffer">
                             <v-card tile color="background3">
                                 <h2 class="pl-5 pt-3">{{ $t("tOffers") }}</h2>
                               <v-card-text>
@@ -1003,7 +1003,7 @@
                                   <v-col cols="auto">
                                     <v-btn
                                       :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
-                                      @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.form.reset(); closeOffer()"
+                                      @click="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
                                     >
                                       {{ $t("bCancel") }}
                                     </v-btn>
@@ -1045,9 +1045,9 @@
                               v-model="ordersDialog"
                               persistent
                               max-width="1130px"
-                              @click:outside="ordersDialog = false; $refs.form.reset();"
+                              @click:outside="ordersDialog = false; $refs.formOrder.reset();"
                             >
-                              <v-form ref="form">
+                              <v-form ref="formOrder">
                                 <v-card tile color="background3" class="pa-4">
                                   <v-row class="mx-3 my-3">
                                     <h3 class="ml-2 mb-3">{{
@@ -1084,7 +1084,7 @@
                                           :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
                                           @click="
                                             ordersDialog = false;
-                                            $refs.form.reset();
+                                            $refs.formOrder.reset();
                                           "
                                         >
                                           {{ $t("bCancel") }}
@@ -1995,14 +1995,12 @@ export default {
     altaOferta(){
       this.setChanges=true
       this.offerDialog=true
-      console.log(this.$refs.form.validate())
       ofertasService.emptyOffer().then((response) =>{
         this.offerSelected=response.data
         this.offerSelected.idOferta=-1
 
         this.offerSelected.idProyecto=this.proyectoDTO.proyecto.idProyecto
         this.offerSelected.proyecto=this.proyectoDTO.proyecto
-        console.log(this.$refs.form.validate())
       }).catch((error) => {
         this.gestionAvisos('error',this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2016,14 +2014,15 @@ export default {
       this.autorOferta = null
     },
     createOffer(){
-      this.offerDialog = false
-      this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
-      this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
-      this.offerSelected.url = this.urlOffer
-      this.offerSelected.autor = this.autorOferta
-      this.offerSelected.numeroOferta = 1
-      this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
-      estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
+      if (this.$refs.formOffer.validate()) {
+        this.offerDialog = false
+        this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
+        this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
+        this.offerSelected.url = this.urlOffer
+        this.offerSelected.autor = this.autorOferta
+        this.offerSelected.numeroOferta = 1
+        this.offerSelected.idResponsableComercial=this.proyectoDTO.proyecto.idCiaRC
+        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
@@ -2037,7 +2036,6 @@ export default {
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                       this.getProjectInfo()
-                      this.clearValidations()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2053,11 +2051,12 @@ export default {
                   this.gestionAvisos('error',this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                 })
-          })
+        })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
+        })
+      }
     },
     editOffer(item) {
       this.offerSelected = Object.assign({}, item)
@@ -2094,12 +2093,13 @@ export default {
                   })
     },
     saveOffer() {
-      this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
-      this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
-      this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
-      this.offerSelected.url = this.urlOffer
-      this.offerSelected.autor = this.autorOferta
-      estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
+      if (this.$refs.formOffer.validate()) {
+        this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
+        this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
+        this.offerSelected.idResponsableComercial = this.proyectoDTO.proyecto.idCiaRC
+        this.offerSelected.url = this.urlOffer
+        this.offerSelected.autor = this.autorOferta
+        estadosOfertaService.getEstadoOfertaByName(this.idEstadoOferta.toString())
           .then((response) => {
             this.offerSelected.estadoOferta = response.data
             empleadosService.getEmployeesByIdCia(this.offerSelected.idResponsableComercial)
@@ -2117,7 +2117,6 @@ export default {
                     // Subida del fichero adjunto a la oferta
                     ofertasService.uploadOffer(this.offerFile).then((response) =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                      this.clearValidations()
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
                           this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2132,11 +2131,12 @@ export default {
                   this.gestionAvisos('error',this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
                 })
-          })
+        })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
+        })
+      }
     },
     confirmDeleteOffer(item){
       this.deleteOffer(item)
@@ -2190,8 +2190,9 @@ export default {
       this.uriOrder = null
     },
     createOrder(){
-      this.orderSelected.uri = this.uriOrder
-      pedidosService.createOrder(this.orderSelected).then((response) =>{
+      if (this.$refs.formOrder.validate()) {
+        this.orderSelected.uri = this.uriOrder
+        pedidosService.createOrder(this.orderSelected).then((response) =>{
         // Se llama al endpoint y guarda el archivo con el nombre del pedido
         pedidosService.uploadOrder(this.orderFile).then((response) =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
@@ -2205,10 +2206,11 @@ export default {
         this.closeOrder()
         this.ordersDialog=false
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
-      }).catch((error) => {
-        this.gestionAvisos('error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-      })
+        }).catch((error) => {
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
+      }
     },
     editOrder(item) {
       this.orderSelected = Object.assign({}, item)
@@ -2241,22 +2243,24 @@ export default {
                   })
     },
     saveOrder(){
-      this.orderSelected.uri = this.uriOrder
-      pedidosService.updateOrder(this.orderSelected).then(() =>{
+      if (this.$refs.formOrder.validate()) {
+        this.orderSelected.uri = this.uriOrder
+        pedidosService.updateOrder(this.orderSelected).then(() =>{
         this.ordersDialog = false;
         this.getProjectInfo()
         this.closeOrder()
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         pedidosService.uploadOrder(this.orderFile).then((response) =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+          }).catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
         }).catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
-      }).catch((error) => {
-        this.gestionAvisos('error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-      })
+      }
     },
     getOfferFileName(event) {
       this.offerFile = event ? event : null
