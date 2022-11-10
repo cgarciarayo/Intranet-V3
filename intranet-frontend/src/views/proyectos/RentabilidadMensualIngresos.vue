@@ -140,16 +140,14 @@ export default {
         .then((response) => {
           this.itemsProjects = [];
           this.itemsProjects = response.data;
-          if (this.itemsProjects.length !== 0) {
-            
-          } else {
+          if (this.itemsProjects.length == 0) {
             this.gestionAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"), false, false);
-            this.dialogLoadSpinner = false
           }
           this.dialogLoadSpinner = false
         })
         .catch((error) => {
           this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false);
+          this.dialogLoadSpinner = false
         });
     },
 
