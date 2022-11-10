@@ -26,6 +26,7 @@ public class EmpleadosDTO {
     private CtPuestos puesto;
 
     private List<Integer> idRoles;
+    private String nombreCompletoManager;
 
     public List<Integer> getIdRoles() {
         return idRoles;
@@ -42,7 +43,6 @@ public class EmpleadosDTO {
         this.idCiaEmpleado = idCiaEmpleado;
         this.idRoles = idRoles;
     }
-
     public EmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, List<CtRoles> roles, CtOficinas oficina, CtPuestos puesto) {
         this.idCiaEmpleado = idCiaEmpleado;
         this.nombre = nombre;
@@ -52,6 +52,17 @@ public class EmpleadosDTO {
         this.roles = roles;
         this.oficina = oficina;
         this.puesto = puesto;
+    }
+    public EmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, List<CtRoles> roles, CtOficinas oficina, CtPuestos puesto, String nombreCompletoManager) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+        this.roles = roles;
+        this.oficina = oficina;
+        this.puesto = puesto;
+        this.nombreCompletoManager = nombreCompletoManager;
     }
 
     public Integer getIdCiaEmpleado() {
@@ -106,22 +117,30 @@ public class EmpleadosDTO {
 
     public void setPuesto(CtPuestos puesto) { this.puesto = puesto; }
 
+    public String getNombreCompletoManager() {
+        return nombreCompletoManager;
+    }
+
+    public void setNombreCompletoManager(String nombreCompletoManager) {
+        this.nombreCompletoManager = nombreCompletoManager;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         EmpleadosDTO that = (EmpleadosDTO) o;
-        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email) && Objects.equals(roles, that.roles) && Objects.equals(oficina, that.oficina) && Objects.equals(puesto, that.puesto);
+        return Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(nombre, that.nombre) && Objects.equals(primerApellido, that.primerApellido) && Objects.equals(segundoApellido, that.segundoApellido) && Objects.equals(email, that.email) && Objects.equals(roles, that.roles) && Objects.equals(oficina, that.oficina) && Objects.equals(puesto, that.puesto) && Objects.equals(idRoles, that.idRoles) && Objects.equals(nombreCompletoManager, that.nombreCompletoManager);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email, roles, oficina, puesto);
+        return Objects.hash(idCiaEmpleado, nombre, primerApellido, segundoApellido, email, roles, oficina, puesto, idRoles, nombreCompletoManager);
     }
 
     @Override
     public String toString() {
-        return "SelectorEmpleadosDTO{" +
+        return "EmpleadosDTO{" +
                 "idCiaEmpleado=" + idCiaEmpleado +
                 ", nombre='" + nombre + '\'' +
                 ", primerApellido='" + primerApellido + '\'' +
@@ -130,6 +149,8 @@ public class EmpleadosDTO {
                 ", roles=" + roles +
                 ", oficina=" + oficina +
                 ", puesto=" + puesto +
+                ", idRoles=" + idRoles +
+                ", nombreCompletoManager='" + nombreCompletoManager + '\'' +
                 '}';
     }
 }

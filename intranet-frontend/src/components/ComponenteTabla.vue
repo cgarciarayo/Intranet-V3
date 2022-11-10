@@ -344,12 +344,23 @@
           </v-row>
         </template>
         <!-- Tabla historial solicitud de vacaciones -->
-        <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
-
-          <span>{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
-
-        </template>
-
+        
+          <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
+            <v-tooltip content-class="custom-tooltip" bottom v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11">
+              <template v-slot:activator="{ on, attrs }">
+                <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
+              </template>
+              <span>{{ item.solicitudesVacaciones.empleado.nombreCompletoManager }}</span>
+            </v-tooltip>
+            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10">
+              <template v-slot:activator="{ on, attrs }">
+                <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
+              </template>
+              <span>{{ item.solicitudesVacaciones.rtsPorValidar.toString() }}</span>
+            </v-tooltip>
+            <span v-else>{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
+          </template>
+          
         <template v-slot:[`item.empleado.idCiaEmpleado`]="{item}">
           <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">{{item.empleado.idCiaEmpleado}}</span>
         </template>
