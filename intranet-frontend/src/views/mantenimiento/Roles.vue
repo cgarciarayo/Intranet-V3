@@ -271,7 +271,7 @@ export default {
                * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
                * como responsable
                */
-              console.log(this.proveRoles(response.data.idRoles))
+
               if(this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0){
                 this.gestionAvisos('warning', 'Info', this.setMessageToDialog, false, true)
                 this.$refs.modalDialog.popUpPromise()

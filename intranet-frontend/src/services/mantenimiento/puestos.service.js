@@ -36,7 +36,7 @@ function addPosition (position) {
 
 // executes the request to delete an existing position
 function deletePosition (id) {
-  console.log(id)
+
   return AXIOS({
     method: 'delete',
     url: '/api/puestos/' + id,
@@ -61,7 +61,6 @@ function updatePosition (position) {
   })
 }
 function retrievePositionById (id) {
-  console.log(id)
   return AXIOS({
     method: 'get',
     url: '/api/puestos/' + id,

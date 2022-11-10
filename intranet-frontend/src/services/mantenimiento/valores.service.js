@@ -22,8 +22,6 @@ function getAllValues (filtroActivo) {
 
 // executes the request to add a new position
 function createValues (valores) {
-    console.log(valores)
-    console.log(valores.nombre)
     return AXIOS({
         method: 'post',
         url: '/api/valores',

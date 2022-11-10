@@ -35,55 +35,33 @@
                   />
     </v-form>
 
-    <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3" class="rounded-xl pa-5 ma-2">
-      <v-row>
-        <v-col cols="12" class="text-body-2 justify-end">
-          <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Pendiente mr-1">
-              {{ $t("lPending") }}:
-            </div>
-            <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
-               {{ $t("lPendingCeroDaysIAs") }}
-            </div>
-          </v-row>
-          <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Rechazada mr-1">
-              {{ $t("lRejected") }}:
-            </div>
-            <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
-              {{ $t("lRejectedIAPL") }}
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="12" class="text-body-2">
-          <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Completada mr-1">
-              {{ $t('lCompletada')}}:
-            </div>
-            <div cols="12" sm="12" md="10" lg="11" class="text-left">
-              {{ $t('lPendingValidated') }}
-            </div>
-          </v-row>
-          <v-row class="d-flex flex-row justify-start ml-3 mt-3">
-            <div cols="12" sm="12" md="2" lg="1"  class="Modificada mr-1">
-              {{ $t('lModificada')}}:
-            </div>
-            <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
-              {{ $t('lModifiedIAPending') }}
-            </div>
-          </v-row>
-        </v-col>
-        <v-col cols="12" class="text-body-2">
-          <v-row class="d-flex flex-row justify-start ml-3 mt-3 mb-3">
-            <div cols="12" sm="12" md="2" lg="1" class="Validada mr-1">
-              {{ $t('lValidated') }}:
-            </div>
-            <div cols="12" sm="12" md="10" lg="11" class="text-wrap">
-              {{$t('lValidatedIAbyValidatorManagerPL')}}
-            </div>
-          </v-row>
-        </v-col>
+    <v-card v-if="empleadosImputaciones && empleadosImputaciones.length > 0" elevation="0" color="background3" class="rounded-xl mx-2">
+
+      <!-- Leyendas de tipos de estado de imputaciones -->
+      <v-row class="mx-7 py-6 justify-start" no-gutters>
+        <div class="mr-15">
+          <span class="Pendiente rounded pl-5 mr-2"></span>
+          {{ $t("lPending") }}
+        </div>
+        <div class="mr-15">
+          <span class="Completada rounded pl-5 mr-2"></span>
+          {{ $t("lCompletada") }}
+        </div>
+        <div class="mr-15">
+          <span class="Validada rounded pl-5 mr-2"></span>
+          {{ $t("lValidated") }}
+        </div>
+        <div class="mr-15">
+          <span class="Rechazada rounded pl-5 mr-2" ></span>
+          {{ $t("lRejected") }}
+        </div>
+        <div class="mr-15" >
+          <span class="Cancelada rounded pl-5 mr-2" ></span>
+          {{ $t("lModificada") }}
+        </div>
+
       </v-row>
+
     </v-card>
     
     <componente-tabla 
@@ -514,24 +492,3 @@ export default {
   },
 };
 </script>
-<style scoped>
-.Pendiente {
-  background-color: #cfd8dc;
-}
-
-.Completada {
- background-color: #51B44E;
-}
-
-.Validada {
-  background-color: rgba(2,111,193,0.5)
-}
-
-.Rechazada {
-  background-color: #F5B7B1;
-}
-
-.Modificada {
-  background-color: #fff176;
-}
-</style>

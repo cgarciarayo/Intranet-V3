@@ -396,7 +396,6 @@ export default {
           }
         },
         (reason) => {
-          console.log(reason);
           this.gestionAvisos("error",
               this.$t("tErrorAlert"),
               this.$t(
@@ -482,7 +481,7 @@ export default {
             this.restaColumnaTotal(item)
             this.deleteEnabled = false;
           } else if (result.isDismissed) {
-            console.log("Dismissed");
+
           }
         });
     },

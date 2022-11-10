@@ -543,6 +543,7 @@
               <v-text-field
                   class="text-field-class"
                   outlined
+                  readonly
                   :value="managersNames.join(', ')"
                   type="text"
                   :append-icon="managerIconAux !== '' ? managerIconAux : managerIcon"
@@ -1005,7 +1006,7 @@ export default {
        //Estado de vacaciones:
       selectEstadoVacaciones:'',
       // Checkbox empleados vacaciones pasadas
-      filterEmpleadosVacacionesPasadas: false,
+      filterEmpleadosVacacionesPasadas: true,
       //Filtra por actividad
       activitiesFilterDialog: false,
       activities: [],

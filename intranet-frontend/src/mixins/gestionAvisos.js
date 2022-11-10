@@ -11,7 +11,7 @@ export const gestionarAvisos = (icono,titulo,texto) => {
 };
 
 export const gestionarErrores = (error,icono,titulo,texto) => {
-  console.log('error', error.status);
+
   if (error.status === 401) {
       this.$router.push('/').then();
   } else {

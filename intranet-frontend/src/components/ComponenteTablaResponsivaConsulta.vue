@@ -287,7 +287,7 @@ export default {
       if(item.actividad !== 'Total horas imputadas'){
           return this.estadoImputaciones[this.getIndexColor(item[header.value])]
       }else if(item[header.value].value !== 0){
-        console.log(item[header.value].value)
+
           return this.diferencia(header.value)
       }
     },

@@ -160,21 +160,21 @@ export default {
       search: '',
 
       headersEmployees: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100 },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100 },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', width: 100,  class: 'headerTableColor'},
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lName'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100, class: 'headerTableColor' },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: 'headerTableColor' }
       ],
 
       headersGuestCards: [
-        { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: 100 },
-        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 },
-        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100 },
-        { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idUsuario', align: 'left', width: 100, class: 'headerTableColor' },
+        { text: this.$t('lProcedence'), value: 'procedencia', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lCard'), value: 'tarjeta', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100, class: 'headerTableColor' },
+        { text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', sortable: true, filterable: true, width: 100 , class: 'headerTableColor'},
+        { text: this.$t('lCardType'), value: 'tipoTarjeta', align: 'left', sortable: true, filterable: false, width: 100, class: 'headerTableColor' },
+        { text: this.$t(''), value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: 'headerTableColor' }
       ],
     }
   },

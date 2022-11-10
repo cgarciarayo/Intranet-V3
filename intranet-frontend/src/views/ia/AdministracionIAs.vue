@@ -144,6 +144,7 @@ export default {
       return date.split('-').reverse().join('/')
     },
     searchIAs() {
+
       this.message = this.$t('lPerformingSearch')
       this.dialogLoadSpinner = true
       this.buscar = true;
@@ -156,6 +157,7 @@ export default {
         fechaFin: this.fechas[6],
         estadosIAs: this.calculateId(this.$refs.componenteCabecera.estadoSelected),
       };
+
 
       imputacionesActividadService.allIAsEmployeesStateAdmin(params)
         .then((response) => {
@@ -238,11 +240,18 @@ export default {
     },
     calculateHoras(horas) {
       let suma = 0;
-      horas.forEach((item) => (suma += item.key))
+      horas.forEach((item) => (suma += item.first))
       return suma;
     },
     getPeriodoByDate(date) {
-      let fecha = new Date(date)
+      let fecha = null
+
+      if(date != ""){
+        fecha = new Date(date)
+      }else{
+        fecha = new Date()
+      }
+
       let fechas = []
       fechas[0] = new Date(
         fecha.setDate(

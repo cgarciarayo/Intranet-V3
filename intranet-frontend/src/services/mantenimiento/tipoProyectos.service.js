@@ -22,7 +22,6 @@ function retrieveTiposProyectos (filterActive) {
 
 // executes the request to add a new projectType
 function addTipoProyecto (projectType) {
-  console.log(projectType)
   return AXIOS({
     method: 'post',
     url: '/api/tiposProyecto',
@@ -48,7 +47,7 @@ function deleteTipoProyecto (id) {
 
 // executes the request to update a projectType
 function updateTipoProyecto (projectType) {
-  console.log(projectType)
+
   return AXIOS({
     method: 'put',
     url: '/api/tiposProyecto',

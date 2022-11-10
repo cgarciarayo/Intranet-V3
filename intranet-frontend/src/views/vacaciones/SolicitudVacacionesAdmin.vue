@@ -498,9 +498,9 @@ export default {
 
       this.dataSourceCalendar = this.dataSourceCalendar.concat( this.globalCalendarItemsList.map(calendarItem => {
         return {
-          startDate: new Date(calendarItem.key),
-          endDate: new Date(calendarItem.key),
-          name: calendarItem.value
+          startDate: new Date(calendarItem.first),
+          endDate: new Date(calendarItem.first),
+          name: calendarItem.second
         }})
       )
       this.isCalendarLoaded = true
@@ -558,7 +558,7 @@ export default {
       vacacionesService.getVacationCalendar(new Date().getFullYear(), idCiaEmpleado)
           .then((response) => {
             this.calendarItemsList = response.data
-            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+            this.fechaCaducidad = new Date(this.calendarItemsList.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
             this.fechaCaducidad.setHours(0)
 
             this.calendarItemsList.forEach(element => this.globalCalendarItemsList.push(element))
@@ -566,7 +566,7 @@ export default {
             if(this.fechaCaducidad.getTime() < new Date().getTime()){
               vacacionesService.getVacationCalendar(new Date().getFullYear() + 1 , idCiaEmpleado)
                   .then((response) => {
-                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.value === DIA_CADUCIDAD).key)
+                    this.fechaCaducidad = new Date( response.data.find(calendarItem => calendarItem.second === DIA_CADUCIDAD).first)
                     this.fechaCaducidad.setHours(0)
                   })
             }

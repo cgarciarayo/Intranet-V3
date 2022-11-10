@@ -523,7 +523,6 @@ export default {
                 this.deleteEnabled = false;
               } else if (result.isDismissed) {
                 //TODO Revisar caso
-                console.log("Dismissed");
               }
           });
     },
