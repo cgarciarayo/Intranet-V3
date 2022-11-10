@@ -151,7 +151,6 @@ export default {
 
               this.empleadosVacaciones = [];
               this.empleadosVacaciones = response.data
-              console.log(response.data)
 
               if(this.empleadosVacaciones.length === 0){
                 this.dialogLoadSpinner = false

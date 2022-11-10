@@ -463,12 +463,7 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    mensaje(){
-      console.log('in')
-    },
-    mensaje2(){
-      console.log('out')
-    },
+
 
   },
 

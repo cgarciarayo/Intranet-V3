@@ -35,8 +35,7 @@ function getEstadosProyectoForActiveOrAllProjects ( filterActive ) {
 
 // executes the request to add a new Proyect state
 function addEstadosProyecto (estadosProyecto) {
-  console.log(estadosProyecto)
-  console.log(estadosProyecto.nombre)
+
   return AXIOS({
     method: 'post',
     url: '/api/estadosProyecto',

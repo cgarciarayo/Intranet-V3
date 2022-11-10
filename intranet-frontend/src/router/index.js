@@ -216,12 +216,6 @@ const routes = [
         meta: {requiresAuth: true, title: i18n.t('tConsultAdminVacations')}
       },
       {
-        path: '/intranet/vacaciones/consultaVacacionesAdmin',
-        name: 'consultaVacacionesAdmin',
-        component: ConsultaVacacionesAdmin,
-        meta: {requiresAuth: true, title: i18n.t('tConsultAdminVacations')}
-      },
-      {
         path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
         name: 'consultaVacacionesDirector',
         component: ConsultaVacacionesDirector,
