@@ -396,7 +396,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 if(newFechaInicio != null){
                     idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
                 }else{
-                    if(validDay >= 5 || validDay <= 2) {
+                    if(validDay > 5 || validDay < 2) {
                         log.error("El periodo de validación de IAs se ha acabado.");
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     }else{
