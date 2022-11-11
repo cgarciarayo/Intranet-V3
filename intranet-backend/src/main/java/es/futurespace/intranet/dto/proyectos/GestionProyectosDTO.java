@@ -1,7 +1,6 @@
 package es.futurespace.intranet.dto.proyectos;
+
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 import java.util.Objects;
 
@@ -18,13 +17,20 @@ public class GestionProyectosDTO {
 
     boolean tienePedido;
 
-    public GestionProyectosDTO(){}
+    String urlUltimaOferta;
 
-    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido) {
+    String uriUltimoPedido;
+
+    public GestionProyectosDTO() {
+    }
+
+    public GestionProyectosDTO(PrProyectos proyecto, boolean equipoTrabajo, boolean tieneOferta, boolean tienePedido, String urlUltimaOferta, String uriUltimoPedido) {
         this.proyecto = proyecto;
         this.tieneEquipoTrabajo = equipoTrabajo;
         this.tieneOferta = tieneOferta;
         this.tienePedido = tienePedido;
+        this.urlUltimaOferta = urlUltimaOferta;
+        this.uriUltimoPedido = uriUltimoPedido;
     }
 
     public PrProyectos getProyecto() {
@@ -59,6 +65,14 @@ public class GestionProyectosDTO {
         this.tienePedido = tienePedido;
     }
 
+    public String getUrlUltimaOferta() {
+        return urlUltimaOferta;
+    }
+
+    public String getUriUltimoPedido() {
+        return uriUltimoPedido;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -67,12 +81,14 @@ public class GestionProyectosDTO {
         return isTieneEquipoTrabajo() == that.isTieneEquipoTrabajo() &&
                 isTieneOferta() == that.isTieneOferta() &&
                 isTienePedido() == that.isTienePedido() &&
-                getProyecto().equals(that.getProyecto());
+                getProyecto().equals(that.getProyecto()) &&
+                getUrlUltimaOferta().equals(that.getUrlUltimaOferta()) &&
+                getUriUltimoPedido().equals(that.getUriUltimoPedido());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getProyecto(), isTieneEquipoTrabajo(), isTieneOferta(), isTienePedido());
+        return Objects.hash(getProyecto(), isTieneEquipoTrabajo(), isTieneOferta(), isTienePedido(), getUrlUltimaOferta(), getUriUltimoPedido());
     }
 
     @Override
@@ -82,6 +98,8 @@ public class GestionProyectosDTO {
                 ", equipoTrabajo=" + tieneEquipoTrabajo +
                 ", tieneOferta=" + tieneOferta +
                 ", tienePedido=" + tienePedido +
+                ", urlUltimaOferta=" + urlUltimaOferta +
+                ", uriUltimoPedido=" + uriUltimoPedido +
                 '}';
     }
 }

@@ -125,13 +125,13 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span>
+              <a @click="downloadOffer(item.urlUltimaOferta)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span></a>
             </template>
             <span>{{ $t("ttOffer") }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+              <a @click="downloadOrder(item.uriUltimoPedido)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span></a>
             </template>
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
@@ -230,6 +230,12 @@ export default {
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
+    },
+    downloadOffer(nameFileFromUrl){
+      this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
+    downloadOrder(nameFileFromUrl){
+      this.$emit('downloadOrderEvent', nameFileFromUrl)
     },
   },
 }

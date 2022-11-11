@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
+import io.swagger.models.auth.In;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -113,4 +114,7 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
             "vsp2.idSolicitudVacaciones = :idSolicitudVacaciones2))")
     List<Integer> findIdProyectosComunEntre2Solicitudes(@Param("idSolicitudVacaciones1") Integer idSolicitudVacaciones1,
                                                         @Param("idSolicitudVacaciones2") Integer idSolicitudVacaciones2);
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN (SELECT vcp.idProyecto FROM VcSolicitudesVacacionesProyecto vcp WHERE (vcp.idSolicitudVacaciones = :idSolicitudVacaciones AND vcp.idEstadoVacaciones = :idEstadoVacaciones))")
+    List<PrProyectos> getProyectosByIdSolicitudAndIdEstado(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones, @Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 }
