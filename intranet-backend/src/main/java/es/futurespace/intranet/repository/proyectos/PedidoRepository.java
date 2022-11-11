@@ -1,10 +1,8 @@
 package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.GenericRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +22,9 @@ public interface PedidoRepository extends GenericRepository<PrPedidos>, JpaRepos
     @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta) " +
             "FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
+
+    @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja is null order by p.fechaModi DESC, p.fechaAlta DESC")
+    List<String> findLastOrders(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying

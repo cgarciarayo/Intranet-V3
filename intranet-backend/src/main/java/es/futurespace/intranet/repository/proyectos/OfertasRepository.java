@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
-import java.net.URL;
 import java.util.Date;
 import java.util.List;
 
@@ -24,6 +23,8 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
             "WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
     List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
 
+    @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto AND o.fechaBaja is null order by o.fechaModi DESC, o.fechaAlta DESC")
+    List<String> findLastOffers(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying
