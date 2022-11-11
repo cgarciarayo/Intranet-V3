@@ -45,6 +45,7 @@
         :call-edit="editItem"
         @updateData="updatePage"
         @downloadOfferEvent="getLastOffer"
+        @downloadOrderEvent="getLastOrder"
     ></componente-tabla-paginacion-back>
   </div>
 </template>
@@ -53,6 +54,7 @@
 import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
 import {estadosProyectoService} from "@/services/mantenimiento/estadosProyecto.service"
 import {ofertasService} from "@/services/mantenimiento/ofertas.service";
+import {pedidosService} from "@/services/mantenimiento/pedidos.service";
 import componenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
@@ -247,6 +249,25 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
+    },
+    getLastOrder(uriUltimoPedido){
+      pedidosService.downloadOrder(uriUltimoPedido.toString())
+                .then(async (response) =>{
+                   let blob = new Blob([response.data], {type: 'application/*'})
+                   let name = response.headers.downloadfilename
+                   // Se procesa la respuesta
+                   const uriUltimoPedido = window.URL.createObjectURL(blob)
+                   const link = document.createElement('a')
+                   link.href = uriUltimoPedido
+                   link.setAttribute('download', name)
+                   document.body.appendChild(link)
+                   link.click()
+                   document.parentNode.removeChild(link)
+
+                  }).catch((error) => {
+                    this.gestionAvisos('error',this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
     },
     confirmExport(){
       this.getDataChild()
