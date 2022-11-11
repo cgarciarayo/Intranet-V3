@@ -131,7 +131,7 @@
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span>
+              <a @click="downloadOrder(item.uriUltimoPedido)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span></a>
             </template>
             <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
@@ -233,6 +233,9 @@ export default {
     },
     downloadOffer(nameFileFromUrl){
       this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
+    downloadOrder(nameFileFromUrl){
+      this.$emit('downloadOrderEvent', nameFileFromUrl)
     },
   },
 }
