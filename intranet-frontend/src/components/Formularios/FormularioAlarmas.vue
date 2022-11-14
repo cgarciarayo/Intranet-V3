@@ -356,16 +356,18 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     savePeriodicAlarm(){
-      console.log(this.$refs.periodicForm.validate())
-      this.editedAlarm.plantilla = this.plantillaPeriodic
-      this.editedAlarm.tipoAlarma = true
-      this.saveItemConfirm()
+      if(this.$refs.periodicForm.validate()){
+        this.editedAlarm.plantilla = this.plantillaPeriodic
+        this.editedAlarm.tipoAlarma = true
+        this.saveItemConfirm()
+      }
     },
     saveEventAlarm(){
-      this.$refs.eventForm.validate()
-      this.editedAlarm.plantilla = this.plantillaEvent
-      this.editedAlarm.tipoAlarma = false
-      this.editItemConfirm()
+     if(this.$refs.eventForm.validate()){
+       this.editedAlarm.plantilla = this.plantillaEvent
+       this.editedAlarm.tipoAlarma = false
+       this.editItemConfirm()
+     }
     },
     cancelSave(){
       this.openCloseDialog()
