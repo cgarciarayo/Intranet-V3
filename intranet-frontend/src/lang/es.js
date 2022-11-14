@@ -1234,13 +1234,14 @@ const messages = {
   e1508: 'null office id',
   // ====== Módulo mantenimiento (1600 - 1799) ======
   // ====== Alarmas (1600 - 1609) ======
-  e1600: 'Invalid alarm parameters',
-  e1601: 'Invalid alarm Id',
-  e1602: 'Alarm is not found',
-  e1603: 'Alarm is not found to update',
-  e1604: 'Alarm is not found to update',
-  e1605: 'Alarm already exists',
-  e1606: 'Thread of alarm is not found',
+  e1600: 'Parámetros de la alarma no válidos',
+  e1601: 'Id de alarma no válido',
+  e1602: 'Alarma no encontrada',
+  e1603: 'Alarma a actualizar no encontrada',
+  e1604: 'Alarma a borrar no encontrada',
+  e1605: 'Alarma ya existente',
+  e1606: 'Hilo de alarma no encontrado',
+  e1607: 'La fecha de la alarma no puede ser inferior a la fecha actual',
   // ====== Calendario (1610 - 1619) ======
   e1610: 'La oficina seleccionada no es valida',
   e1611: 'El año seleccionado no es valido',

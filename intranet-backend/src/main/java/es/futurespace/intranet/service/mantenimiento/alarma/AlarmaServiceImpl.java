@@ -139,7 +139,7 @@ public class AlarmaServiceImpl implements AlarmaService{
                     && isFechaNotPosteriorALaActual(alarma.getFechaInicio())){
                 log.error("[{}] Alarma tiene la fechaInicio (modificada) {} que es anterior a la actual, lanzando {}", userLoggedIn, alarma.getFechaInicio(),
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
+                throw new IntranetException(ErroresEnum.INVALID_ALARM_DATE);
             }
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
@@ -224,7 +224,8 @@ public class AlarmaServiceImpl implements AlarmaService{
 
     private boolean camposNoNulos(AlAlarmas alarma) {
         if (alarma.getTipoAlarma()) {
-            return (alarma.getNombre() == null
+            return (
+                    alarma.getNombre() == null
                     || alarma.getDescripcion() == null
                     || alarma.getPeriodicidad() == null
                     || alarma.getTipoNotificacion() == null
@@ -232,7 +233,18 @@ public class AlarmaServiceImpl implements AlarmaService{
                     || alarma.getAsunto() == null
                     || alarma.getPlantilla() == null
                     || alarma.getEstado() == null
-                    || alarma.getTipoAlarma() == null);
+                    || alarma.getTipoAlarma() == null
+
+                    //Campos vacíos
+                    || alarma.getNombre().isEmpty()
+                    || alarma.getDescripcion().isEmpty()
+                    || alarma.getTipoNotificacion().isEmpty()
+                    || alarma.getPeriodicidad().toString().isEmpty()
+                    || alarma.getFechaInicio().toString().isEmpty()
+                    || alarma.getConsulta().isEmpty()
+                    || alarma.getColumnasEmail().toString().isEmpty()
+                    || alarma.getAsunto().isEmpty()
+            );
         }
         else {
             return (alarma.getNombre() == null
