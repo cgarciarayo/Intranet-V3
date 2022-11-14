@@ -1,7 +1,7 @@
 <template>
 
     <!-- TODO: Componentizar este v-dialog -->
-    <v-card id="info-proyectos-imputacion-actividad" class="py-6" :color="!isDark ? '#F3F7FB' : ''">
+    <v-card id="info-proyectos-imputacion-actividad" class="py-6" color="background3">
       <h2 class="ml-10 mt-1 mb-6">{{ $t('lActivityDescription') }}</h2>
       <hr>
       <v-spacer />
@@ -34,8 +34,8 @@ export default {
   data(){
     return{
       headersProyecto0:[
-        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left'},
-        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left'},
+        {text: this.$t('lActivityIA')  , value: 'actividad',sortable: false, align: 'left', class: 'headerTableColor'},
+        {text: this.$t('lDescription')  , value: 'descripcion',sortable: false, align: 'left', class: 'headerTableColor'},
       ],
       itemsProyecto0:[
         {actividad: this.$t('tHolidays'), descripcion: this.$t('lHolidaysDescription')},

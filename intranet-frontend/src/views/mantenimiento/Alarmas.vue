@@ -24,7 +24,8 @@
                         @openCloseDialog="openCloseDialog"
                         :dialog="dialog" 
                         :plantilla-event="plantillaEvent" 
-                        :plantilla-periodic="plantillaPeriodic">
+                        :plantilla-periodic="plantillaPeriodic"
+                        :edit-alarm="editAlarm">
     </formulario-alarmas>
 
     <componente-tabla :elements="filteredElements" 
@@ -109,6 +110,7 @@ export default {
         { value: "actions", align: 'left', sortable: false, filterable: false,class: "headerTableColor"},
       ],
       // alarmSend:{}
+      editAlarm: false,
     }
   },
   methods: {
@@ -133,6 +135,7 @@ export default {
         // this.alarmSend = {}
         this.$refs.formularioAlarmas.editedAlarm = {}
         this.$refs.formularioAlarmas.editedIndex = -1
+        this.editAlarm = false
         }
       this.dialog =!this.dialog
       this.getAlarms(this.filterActive)
@@ -153,6 +156,7 @@ export default {
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
+      this.editAlarm = true
       this.$refs.formularioAlarmas.editedAlarm = this.editedAlarm
       this.$refs.formularioAlarmas.editedIndex = this.editedIndex
       this.$refs.formularioAlarmas.fechaInicio = this.editedAlarm.fechaInicio

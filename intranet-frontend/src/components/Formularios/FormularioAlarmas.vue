@@ -28,8 +28,11 @@
         <!-- Tabulacion de alarma Periodica -->
         <v-tab-item>
           <v-card color="background3">
-            <v-row class="pb-4 pt-6"><h3 class="ml-3">{{$t("tNewPeriodicAlarm") }}</h3></v-row>
-              <v-form ref="periodicForm">
+            <v-row class="pb-4 pt-6">
+              <h3 class="ml-3" v-if="!editAlarm">{{$t("tNewPeriodicAlarm") }}</h3>
+              <h3 class="ml-3" v-else>{{$t("tEditPeriodicAlarm") }}</h3>
+            </v-row>
+              <v-form ref="periodicForm" @submit="savePeriodicAlarm">
                 <v-row>
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" outlined
@@ -47,7 +50,7 @@
                                     :disabled="tiposNotificacion.length === 0">
                     </v-autocomplete>
                   </v-col>
-                  <!-- Campo de peiodicidad-->
+                  <!-- Campo de periodicidad-->
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined v-model.trim="editedAlarm.periodicidad"
                                   :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
@@ -163,9 +166,10 @@
         <v-tab-item>
           <v-card tile color="background3">
             <v-row class="pb-4 pt-6">
-              <h3 class="ml-3">{{$t("tNewEventAlarm") }}</h3>
+              <h3 class="ml-3" v-if="!editAlarm">{{$t("tNewEventAlarm") }}</h3>
+              <h3 class="ml-3" v-else>{{$t("tEditEventAlarm") }}</h3>
             </v-row>
-            <v-form ref="eventForm">
+            <v-form ref="eventForm" @submit="saveEventAlarm">
               <v-row justify="space-between">
                 <!-- Cuadro de texto de nombre-->
                 <v-col cols="12" md="6">
@@ -241,6 +245,7 @@ export default {
     dialog:{type:Boolean},
     plantillaEvent:{type:String},
     plantillaPeriodic:{type:String},
+    editAlarm:{type:Boolean},
   },
   components: {
     quillEditor,
@@ -355,14 +360,18 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     savePeriodicAlarm(){
-      this.editedAlarm.plantilla = this.plantillaPeriodic
-      this.editedAlarm.tipoAlarma = true
-      this.saveItemConfirm()
+      if(this.$refs.periodicForm.validate()){
+        this.editedAlarm.plantilla = this.plantillaPeriodic
+        this.editedAlarm.tipoAlarma = true
+        this.saveItemConfirm()
+      }
     },
     saveEventAlarm(){
-      this.editedAlarm.plantilla = this.plantillaEvent
-      this.editedAlarm.tipoAlarma = false
-      this.editItemConfirm()
+     if(this.$refs.eventForm.validate()){
+       this.editedAlarm.plantilla = this.plantillaEvent
+       this.editedAlarm.tipoAlarma = false
+       this.editItemConfirm()
+     }
     },
     cancelSave(){
       this.openCloseDialog()
@@ -435,6 +444,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
+              console.log('1')
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
@@ -445,11 +455,13 @@ export default {
       } else {
         alarmaService
             .updateAlarma(this.editedAlarm)
-            .then(() => {
+            .then((response) => {
+              console.log(response.data)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
+              console.log(error.response)
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false,false)
           })
