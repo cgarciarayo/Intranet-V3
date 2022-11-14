@@ -33,13 +33,15 @@
                 <v-row>
                   <v-col cols="12" md="4">
                     <v-text-field class="text-field-class" outlined
+                                  append-icon="mdi-alarm"
                                   v-model.trim="editedAlarm.nombre"
                                   :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthNombre]"
                                   :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')">
                     </v-text-field>
                   </v-col>
+                  <!-- Cuadro de texto de tipo de notificacion-->
                   <v-col cols="12" md="4">
-                    <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.tipoNotificacion"
+                    <v-autocomplete class="text-field-class" append-icon="mdi-notification-clear-all" outlined v-model="editedAlarm.tipoNotificacion"
                                     :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo" item-value="valor"
                                     :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
                                     :disabled="tiposNotificacion.length === 0">
@@ -47,18 +49,18 @@
                   </v-col>
                   <!-- Campo de peiodicidad-->
                   <v-col cols="12" md="4">
-                    <v-text-field class="text-field-class" outlined v-model.trim="editedAlarm.periodicidad"
+                    <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined v-model.trim="editedAlarm.periodicidad"
                                   :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
                                   :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
                     ></v-text-field>
                   </v-col>
-                  <!-- Cuadro de texto de tipo de notificacion-->
+                  <!-- Cuadro de texto de columna email-->
                 </v-row>
                 <v-row>
                   <v-col cols="12" md="4">
                     <v-tooltip content-class="custom-tooltip" max-width="600px" bottom>
                       <template v-slot:activator="{ on, attrs }">
-                        <v-text-field class="text-field-class" outlined
+                        <v-text-field class="text-field-class" outlined append-icon="mdi-email-outline"
                                       v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
                                       v-model="editedAlarm.columnasEmail" type="number"
                                       :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
@@ -97,7 +99,7 @@
                             class="text-field-class" outlined
                             :value="tiempoInicio"
                             :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
-                                            fechaInicio,true)]"
+                            fechaInicio,true)]"
                             append-icon="access_time" :label="$t('lInitialHour')"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
@@ -132,9 +134,10 @@
                 <v-row>
                   <v-col>
                     <v-text-field class="text-field-class" outlined
-                                    :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
-                                    v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
-                                        rules.maxLengthAsunto]">
+                                  append-icon="mdi-mail"
+                                  :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
+                                  v-model="editedAlarm.asunto" :rules="[rules.val.required,rules.val.notEmptyText,
+                                  rules.maxLengthAsunto]">
                     </v-text-field>
                   </v-col>
                 </v-row>
@@ -167,7 +170,7 @@
                 <!-- Cuadro de texto de nombre-->
                 <v-col cols="12" md="6">
                   <v-autocomplete class="text-field-class" outlined v-model="editedAlarm.nombre"
-                                  :rules="[rules.val.required]" :items="nombresEventos"
+                                  :rules="[rules.val.required]" :items="nombresEventos" append-icon="mdi-alarm"
                                   :placeholder="$t('lRequiredPlaceholder')" :label="$t('lName')"
                                   @change="changeDescriptionEvent" :disabled="nombresEventos.length ===0"
                   ></v-autocomplete>
@@ -194,6 +197,7 @@
               <v-row>
                 <v-col>
                   <v-text-field class="text-field-class" outlined
+                                append-icon="mdi-mail"
                                 :label="$t('lSubject')" :placeholder="$t('lRequiredPlaceholder')"
                                 v-model="editedAlarm.asunto"
                                 :rules="[

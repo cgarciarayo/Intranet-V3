@@ -33,6 +33,7 @@
                   <v-text-field
                     outlined
                     class="text-field-class"
+                    append-icon="mdi-text"
                     v-model.trim="editedItem.nombre"
                     :rules="[rules.validations.required, rules.validations.notEmptyText, 
                     rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
@@ -53,6 +54,7 @@
                     :items="directores"
                     :rules="[rules.validations.required]"
                     item-value="idCiaEmpleado"
+                    append-icon="mdi-account-tie-outline"
                     v-model.number="editedItem.idCiaDirector"
                     :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                     :label="$t('lDirector')"
@@ -70,6 +72,7 @@
                       class="text-field-class"
                     :items="productManagers"
                     item-value="idCiaEmpleado"
+                    append-icon="mdi-account-tie-outline"
                     v-model.number="editedItem.idCiaPM"
                     :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
                     :label="$t('lProductManager')"

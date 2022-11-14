@@ -40,7 +40,7 @@
                   :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
                   :placeholder="$t('lRequiredPlaceholder')"
                   :label="$t('lName')"
-                  append-icon="mdi-account-outline"
+                  append-icon="mdi-text"
               ></v-text-field>
             </v-col>
           </v-row>

@@ -49,6 +49,7 @@
           <v-col cols="12" sm="6">
             <v-text-field
                 v-model="editedItem.nombre"
+                append-icon="mdi-video-outline"
                 :rules="[rules.required,rules.notEmptyText]"
                 :label="$t('lName')"
                 outlined
@@ -63,6 +64,7 @@
             <v-autocomplete
               outlined
               class="text-field-class"
+              append-icon="mdi-menu"
               v-model="editedItem.idTipoVideo"
               :items="tiposVideo"
               :item-text="item => item.nombre"
@@ -78,6 +80,7 @@
                 outlined
                 class="text-field-class"
                 clearable
+                append-icon="mdi-web"
                 v-model="editedItem.url"
                 :rules="[rules.required,rules.notEmptyText]"
                 :label="$t('lUrl')"

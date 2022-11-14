@@ -31,6 +31,7 @@
             <v-col cols="12" md="12">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-percent"
                             v-model.trim="editedProbVentas.probabilidad"
                             :rules="[rules.required,rules.notEmptyText,rules.probability]"
                             :placeholder="$t('lRequiredPlaceholder')"
