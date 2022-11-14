@@ -27,6 +27,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-account-outline"
                             v-model.trim="editedItem.nombre"
                             :label="$t('lName')"
                             type="text"
@@ -36,6 +37,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-account-outline"
                             v-model.trim="editedItem.primerApellido"
                             :label="$t('lSurname')"
                             type="text"
@@ -45,6 +47,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-account-outline"
                             v-model.trim="editedItem.segundoApellido"
                             :label="$t('lSecondSurname')"
                             type="text"
@@ -54,6 +57,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-email-outline"
                             v-model.trim="editedItem.email"
                             :label="$t('lEmail')"
                             type="text"
@@ -65,6 +69,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-phone-outline"
                             v-model.trim="editedItem.telefono1"
                             :rules="[rules.validations.phoneNumber]"
                             :label="$t('lPhoneNumber1')"
@@ -74,6 +79,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-phone-outline"
                             v-model.trim="editedItem.telefono2"
                             :rules="[rules.validations.phoneNumber]"
                             :label="$t('lPhoneNumber2')"
@@ -83,6 +89,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-office-building-outline"
                             v-model.trim="editedItem.departamento"
                             :label="$t('lDepartment')"
                             type="text"
@@ -92,6 +99,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-graph-outline"
                             v-model.trim="editedItem.cargo"
                             :label="$t('lPosition')"
                             type="text"
@@ -104,6 +112,7 @@
               <v-autocomplete outlined
                               class="text-field-class"
                               item-text="nombre"
+                              append-icon="mdi-map-marker-outline"
                               v-model="editedItem.pais"
                               :items="paises"
                               :label="$t('lCountry')"
@@ -115,6 +124,7 @@
               <v-autocomplete outlined
                               class="text-field-class"
                               item-text="nombre"
+                              append-icon="mdi-map-marker-outline"
                               v-model="editedItem.provincia"
                               :items="provincias"
                               :label="$t('lProvince')"
@@ -125,6 +135,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-map-marker-outline"
                             v-model.trim="editedItem.localidad"
                             :label="$t('lCity')"
                             type="text"
@@ -134,6 +145,7 @@
             <v-col cols="3">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-mailbox-up-outline"
                             v-model.trim="editedItem.codigoPostal"
                             :label="$t('lPostalCode')"
                             type="text"
@@ -145,6 +157,7 @@
             <v-col cols="6">
               <v-text-field outlined
                             class="text-field-class"
+                            append-icon="mdi-map-marker-outline"
                             v-model.trim="editedItem.direccion"
                             :label="$t('lAddress')"
                             type="text"

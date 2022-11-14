@@ -164,6 +164,7 @@
                   class="text-field-class"
                   outlined
                   item-text="nombre"
+                  append-icon="mdi-text"
                   v-model="editedItem.sector"
                   :items="sectores"
                   :label="$t('lSector')"

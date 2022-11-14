@@ -32,6 +32,7 @@
         <v-row>
           <v-col cols="12" md="6" sm="6">
             <v-autocomplete outlined class="text-field-class"
+                            append-icon="mdi-account-tie-outline"
                             :items="rolesEmpleados" v-model="selectedRole"
                             item-text="label" item-value="idRol"
                             :label="$t('lSelectRol')" v-on:change="returnEmpleadosForSelected">
