@@ -71,7 +71,7 @@
               item-value="idTipoVideo"
               :label="$t('lVideoType')"
               :placeholder="$t('lRequiredPlaceholder')"
-              :rules="rulesRequiered">
+              :rules="rulesRequieredNotNull">
             </v-autocomplete>
           </v-col>
         </v-row>
