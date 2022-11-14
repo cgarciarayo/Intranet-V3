@@ -438,27 +438,32 @@ export default {
         if(dataSourceItem.name === ESTADO_PENDIENTE){
           element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
           element.style.color = '#FAE743'
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
             || dataSourceItem.name === ESTADO_DISFRUTADA_PENDIENTE){
           element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.1)'
           element.style.color = '#05944F';
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FESTIVO){
           element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.1)';
           element.style.color = '#F5207C';
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
           element.parentElement.style.backgroundColor = 'rgb(2, 111, 193,0.12)';
           element.style.color = '#026fc1';
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
           element.parentElement.style.backgroundColor = '#909090'
           element.parentElement.style.color = '#000000'
+          element.className='bold'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
           element.style.backgroundColor = '#9E9E9E';
@@ -511,6 +516,7 @@ export default {
         if(dataSourceItem.name === ESTADO_PENDIENTE){
           element.parentElement.style.backgroundColor = 'rgb(255, 241, 118, 0.1)'
           element.style.color = '#FAE743'
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === ESTADO_DISFRUTADA || dataSourceItem.name === ESTADO_VALIDADA
@@ -518,21 +524,25 @@ export default {
 
           element.parentElement.style.backgroundColor = 'rgb(5, 148, 79, 0.4)'
           element.style.color = '#97C04C';
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FESTIVO){
           element.parentElement.style.backgroundColor = 'rgb(245, 32, 124, 0.4)';
           element.style.color = 'rgb(245, 32, 124)'
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_FUTURE) {
           element.parentElement.style.backgroundColor = 'rgb(2, 140, 245, 0.4)';
           element.style.color = '#C2E5FF';
+          element.className='bold'
           element.parentElement.className = "day disabled"
         }
         if(dataSourceItem.name === DIA_CADUCIDAD){
           element.parentElement.style.backgroundColor = '#909090'
           element.parentElement.style.color = '#000000'
+          element.className='bold'
         }
         if(dataSourceItem.name === DIA_SELECCIONADO){
           element.parentElement.style.backgroundColor = '#9E9E9E';
