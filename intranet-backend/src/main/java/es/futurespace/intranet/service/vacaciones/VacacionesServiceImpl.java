@@ -2057,8 +2057,10 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         for (PrProyectos pr : proyectos) {
                 EmEmpleados rt = empleadosRepository.getEmployeeNameByidCia(pr.getIdCiaRT());
-                if(!rtsPorValidar.contains(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido())){
-                    rtsPorValidar.add(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido());
+                if (solVac.getIdCiaEmpleado() != pr.getIdCiaRT()) {
+                    if (!rtsPorValidar.contains(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido())) {
+                        rtsPorValidar.add(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido());
+                    }
                 }
         }
         EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
