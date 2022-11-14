@@ -66,6 +66,7 @@
                   outlined
                   class="text-field-class"
                   clearable
+                  append-icon="mdi-file-document-outline"
                   v-model="editedItem.nombre"
                   :rules="[rules.required,rules.notEmptyText,rules.alphanumericPlus]"
                   :label="$t('lName')"
@@ -79,6 +80,7 @@
                   outlined
                   class="text-field-class"
                   clearable
+                  append-icon="mdi-web"
                   v-model="editedItem.url"
                   :rules="[rules.required,rules.notEmptyText,rules.web]"
                   :label="$t('lUrl')"

@@ -356,7 +356,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
               </template>
-              <span>{{ item.solicitudesVacaciones.rtsPorValidar.toString() }}</span>
+              <span>{{ item.solicitudesVacaciones.rtsPorValidar.toString().split(',').join(', ') }}</span>
             </v-tooltip>
             <span v-else>{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
           </template>

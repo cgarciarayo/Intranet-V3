@@ -29,6 +29,7 @@
           <v-row>
             <v-col cols="12" md="6" sm="6">
               <v-text-field outlined class="text-field-class"
+                            append-icon="mdi-account-tie-outline"
                             v-model.trim="editedItem.nombre"
                             :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                             :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
@@ -36,6 +37,7 @@
             </v-col>
             <v-col cols="12" md="6" sm="6">
               <v-text-field outlined
+              append-icon="mdi-currency-eur"
                             class="text-field-class" v-model.number="editedItem.costeHora"
                             :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
                             :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"

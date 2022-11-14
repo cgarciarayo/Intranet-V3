@@ -33,6 +33,7 @@
               <v-text-field
                 outlined
                 class="text-field-class"
+                append-icon="mdi-text"
                 v-model.trim="editedItem.nombre"
                 :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthName, rules.validations.alphanumericPlus]"
                 :placeholder="$t('lRequiredPlaceholder')"

@@ -120,9 +120,15 @@ public class AlarmaController {
                     .headers(HeaderUtil.createEntityCreationAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         }catch(IntranetException e){
-            ResponseEntity<AlAlarmas> response = handleException(e);
+            /*ResponseEntity<AlAlarmas> response = handleException(e);
             httpStatus = response.getStatusCode();
             return response;
+             */
+
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
+                    .body(null);
         }catch (Exception e) {
             // Something unexpectd happened
             log.error("Exception - {} Throw returning 500", e.getMessage());
