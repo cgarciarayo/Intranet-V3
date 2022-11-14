@@ -69,8 +69,9 @@
               :items="tiposVideo"
               :item-text="item => item.nombre"
               item-value="idTipoVideo"
+              :label="$t('lVideoType')"
               :placeholder="$t('lRequiredPlaceholder')"
-              :rules="[rules.required]">
+              :rules="rulesRequieredNotNull">
             </v-autocomplete>
           </v-col>
         </v-row>
@@ -141,6 +142,8 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
+
+      rulesRequieredNotNull: [value => value != null || this.$t('lRequired')],
 
       dialogEdit: false,
       modalInit: false,
@@ -286,6 +289,7 @@ export default {
       comunicacionService.getTiposVideo()
         .then((response) => {
           this.tiposVideo = response.data
+          console.log(this.tiposVideo)
         })
         .catch((error) => {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
