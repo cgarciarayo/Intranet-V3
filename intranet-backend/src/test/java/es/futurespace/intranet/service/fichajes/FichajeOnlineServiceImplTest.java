@@ -13,7 +13,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
-
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
@@ -23,7 +22,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
-
 import java.util.List;
 
 import static es.futurespace.intranet.utils.Constants.*;
@@ -67,7 +65,9 @@ public class FichajeOnlineServiceImplTest {
 
         AcFichajes acFichajes = new AcFichajes();
 
-        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+        AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+        acTipoFichaje.setTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje());
+        acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
 
@@ -90,9 +90,11 @@ public class FichajeOnlineServiceImplTest {
         EmEmpleados empleado = new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
 
-        AcFichajes acFichajes = new AcFichajes();
+        AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+        acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
 
-        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+        AcFichajes acFichajes = new AcFichajes();
+        acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
 
@@ -115,9 +117,11 @@ public class FichajeOnlineServiceImplTest {
         EmEmpleados empleado = new EmEmpleados();
         empleado.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
 
-        AcFichajes acFichajes = new AcFichajes();
+        AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+        acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
 
-        acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
+        AcFichajes acFichajes = new AcFichajes();
+        acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         when(acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(any(),any())).thenReturn(acFichajes);
 
@@ -213,8 +217,14 @@ public class FichajeOnlineServiceImplTest {
         List<AcFichajes> acFichajesList1 = new ArrayList<>();
         AcFichajes fichaje1 = new AcFichajes();
 
-        fichaje1.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
-        fichaje1.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
+        AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+        acTipoFichaje.setTipoFichaje(TIPO_CONEXION);
+
+        AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
+        acTipoProcedencia.setIdProcedencia(ORIGEN);
+
+        fichaje1.setAcTipoFichaje(acTipoFichaje);
+        fichaje1.setAcTipoProcedencia(acTipoProcedencia);
         fichaje1.setHoraFichaje(FECHA_FICHAJE);
         fichaje1.setTarjeta(TARJETA);
         fichaje1.setIdCiaEmpleado(ID_CIA_EMPLEADO1);
@@ -222,8 +232,8 @@ public class FichajeOnlineServiceImplTest {
         List<AcFichajes> acFichajesList2 = new ArrayList<>();
         AcFichajes fichaje2 = new AcFichajes();
 
-        fichaje2.setAcTipoFichaje(new AcTipoFichaje(TIPO_CONEXION));
-        fichaje2.setAcTipoProcedencia(new AcTipoProcedencia(ORIGEN));
+        fichaje2.setAcTipoFichaje(acTipoFichaje);
+        fichaje2.setAcTipoProcedencia(acTipoProcedencia);
         fichaje2.setHoraFichaje(FECHA_FICHAJE);
         fichaje2.setTarjeta(TARJETA);
         fichaje2.setIdCiaEmpleado(ID_CIA_EMPLEADO2);

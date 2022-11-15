@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;

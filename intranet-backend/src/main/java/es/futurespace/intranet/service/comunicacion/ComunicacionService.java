@@ -1,8 +1,8 @@
 package es.futurespace.intranet.service.comunicacion;
 
 
-import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.exception.IntranetException;
 

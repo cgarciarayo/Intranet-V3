@@ -10,7 +10,6 @@ import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.context.annotation.Role;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;

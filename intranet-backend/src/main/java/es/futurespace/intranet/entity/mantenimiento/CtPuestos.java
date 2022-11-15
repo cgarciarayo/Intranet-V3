@@ -1,8 +1,5 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-import com.sun.istack.NotNull;
-import org.hibernate.annotations.Type;
-
 import javax.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;

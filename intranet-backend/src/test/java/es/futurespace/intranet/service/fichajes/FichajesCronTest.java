@@ -1,6 +1,9 @@
 package es.futurespace.intranet.service.fichajes;
 
-import es.futurespace.intranet.entity.fichajes.*;
+import es.futurespace.intranet.entity.fichajes.AcFichajes;
+import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
+import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
+import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
@@ -29,7 +32,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Date;
-import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -103,7 +105,7 @@ public class FichajesCronTest {
         fichaje.setAcTipoFichaje(new AcTipoFichaje());
         fichaje.getAcTipoFichaje().setTipoFichaje(1);
         fichaje.setAcTipoProcedencia(new AcTipoProcedencia());
-        fichaje.getAcTipoProcedencia().setIdOficina(1);
+        fichaje.getAcTipoProcedencia().setIdProcedencia(1);
         fichaje.getAcTipoProcedencia().setNombre("Madrid");
         fichaje.setHoraFichaje(new Date());
         AcMantenimientoFichajes mantenimientoFichaje = new AcMantenimientoFichajes();

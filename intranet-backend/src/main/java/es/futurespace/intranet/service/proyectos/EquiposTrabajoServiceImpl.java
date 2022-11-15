@@ -8,8 +8,8 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -28,8 +28,10 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.exception.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.exception.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 
 /** Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto) */

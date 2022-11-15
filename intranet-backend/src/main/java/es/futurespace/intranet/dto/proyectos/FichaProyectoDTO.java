@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.proyectos;
 
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 
 import java.sql.Date;

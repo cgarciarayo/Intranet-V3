@@ -1,6 +1,5 @@
 package es.futurespace.intranet.specification;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 

@@ -1,10 +1,8 @@
 package es.futurespace.intranet.repository.ia;
 
-import es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO;
 import es.futurespace.intranet.dto.ia.ValidacionIAsPeriodosDTO;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

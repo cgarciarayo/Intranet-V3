@@ -1,10 +1,6 @@
 package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
-import es.futurespace.intranet.entity.fichajes.AcTipoFichaje;
-import es.futurespace.intranet.entity.fichajes.AcTipoProcedencia;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.ConsultaFichajesExcelView;
@@ -17,22 +13,22 @@ import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.ValidationService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
-import es.futurespace.intranet.utils.ValidationService;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
-
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 /**
  * Esta clase contiene los métodos para la gestión de las operaciones relacionadas con los fichajes
@@ -91,18 +87,23 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        acFichajes.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia()));
 
+        AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
+        acTipoProcedencia.setIdProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+        acFichajes.setAcTipoProcedencia(acTipoProcedencia);
+
+        AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
         if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes())) {
-            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje()));
+            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.CONEXION.getIdTipoFichaje());
         } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes())) {
-            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()));
+            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
         } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
-            acFichajes.setAcTipoFichaje(new AcTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje()));
-        }else {
+            acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
+        } else {
             log.error("Unrecognized check out type");
             throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
+        acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         try{
             AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(

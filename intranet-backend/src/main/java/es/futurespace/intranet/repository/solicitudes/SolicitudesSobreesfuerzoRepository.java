@@ -1,6 +1,5 @@
 package es.futurespace.intranet.repository.solicitudes;
 
-import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

@@ -1,41 +1,6 @@
 package es.futurespace.intranet.controller.vacaciones;
 
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
-
-import java.net.URI;
-import java.sql.Date;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import javax.servlet.http.HttpServletResponse;
-import javax.validation.constraints.NotNull;
-
-import org.apache.logging.log4j.Logger;
-import org.springframework.data.repository.query.Param;
-import org.springframework.data.util.Pair;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.ModelAndView;
-
-import es.futurespace.intranet.dto.vacaciones.RespuestaValidacionSolicitudesDTO;
-import es.futurespace.intranet.dto.vacaciones.VacacionesEmpleadoDTO;
-import es.futurespace.intranet.dto.vacaciones.VacacionesPasadasDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesConflictoDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesDTO;
-import es.futurespace.intranet.dto.vacaciones.ValidacionesVacacionesGroupByEmpleadoDTO;
+import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -50,6 +15,25 @@ import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.util.Pair;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.servlet.http.HttpServletResponse;
+import javax.validation.constraints.NotNull;
+import java.net.URI;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
@@ -249,10 +233,10 @@ public class VacacionesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede solicitar vacaiones el mismo empleado o un ADMIN, Lanzando {}",
+            log.error("Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}",
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
-                    "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
+                    "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         } else {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
             userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();

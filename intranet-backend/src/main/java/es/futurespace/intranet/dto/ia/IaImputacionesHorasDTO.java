@@ -1,13 +1,5 @@
 package es.futurespace.intranet.dto.ia;
 
-import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
-import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-
-import java.sql.Date;
-import java.util.List;
 import java.util.Objects;
 
 public class IaImputacionesHorasDTO {

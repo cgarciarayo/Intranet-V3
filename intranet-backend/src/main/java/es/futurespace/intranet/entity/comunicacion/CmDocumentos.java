@@ -1,14 +1,17 @@
 package es.futurespace.intranet.entity.comunicacion;
 
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
+import lombok.Data;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
+/**
+ * The type Cm documentos.
+ */
 @Entity
 @Table(name="CM_DOCUMENTOS")
-
+@Data
 public class CmDocumentos {
 
     @Id
@@ -45,114 +48,4 @@ public class CmDocumentos {
             referencedColumnName = "idOficina", insertable = false, updatable = false)
     private CtOficinas oficinas;
 
-    public Integer getIdDocumento() {
-        return idDocumento;
-    }
-
-    public void setIdDocumento(Integer idDocumento) {
-        this.idDocumento = idDocumento;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public Integer getIdOficina() {
-        return idOficina;
-    }
-
-    public void setIdOficina(Integer idOficina) {
-        this.idOficina = idOficina;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public java.sql.Date getFechaPublicacion() {
-        return fechaPublicacion;
-    }
-
-    public void setFechaPublicacion(java.sql.Date fechaPublicacion) {
-        this.fechaPublicacion = fechaPublicacion;
-    }
-
-    public Date getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public Integer getIdCiaUsuarioAlta() {
-        return idCiaUsuarioAlta;
-    }
-
-    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
-
-    public Date getFechaModi() {
-        return fechaModi;
-    }
-
-    public Integer getIdCiaUsuarioModi() {
-        return idCiaUsuarioModi;
-    }
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public CtOficinas getOficinas() {
-        return oficinas;
-    }
-
-    public void setOficinas(CtOficinas oficinas) {
-        this.oficinas = oficinas;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        CmDocumentos that = (CmDocumentos) o;
-        return Objects.equals(idDocumento, that.idDocumento) &&
-                Objects.equals(nombre, that.nombre) &&
-                Objects.equals(idOficina, that.idOficina) &&
-                Objects.equals(url, that.url) &&
-                Objects.equals(fechaPublicacion, that.fechaPublicacion) &&
-                Objects.equals(fechaAlta, that.fechaAlta) &&
-                Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) &&
-                Objects.equals(fechaModi, that.fechaModi) &&
-                Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi) &&
-                Objects.equals(oficinas, that.oficinas);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idDocumento, nombre, idOficina, url, fechaPublicacion, fechaAlta, idCiaUsuarioAlta,
-                fechaModi, idCiaUsuarioModi, oficinas);
-    }
-
-    @Override
-    public String toString() {
-        return "CmDocumentos{" +
-                "idDocumento=" + idDocumento +
-                ", nombre='" + nombre + '\'' +
-                ", idOficina=" + idOficina +
-                ", url='" + url + '\'' +
-                ", fechaPublicacion=" + fechaPublicacion +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", oficinas=" + oficinas +
-                '}';
-    }
 }

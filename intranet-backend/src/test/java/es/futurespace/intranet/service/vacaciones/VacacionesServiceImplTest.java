@@ -24,7 +24,9 @@ import org.junit.Before;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.mockito.*;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
 import org.powermock.api.mockito.PowerMockito;
 import org.powermock.core.classloader.annotations.PowerMockIgnore;
 import org.powermock.core.classloader.annotations.PrepareForTest;
@@ -34,16 +36,16 @@ import org.springframework.core.env.Environment;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import javax.mail.MessagingException;
+import java.sql.Date;
 import java.time.LocalDate;
 import java.util.*;
-import java.sql.Date;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.when;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @RunWith(PowerMockRunner.class)
 @PowerMockIgnore({"javax.management.*"})

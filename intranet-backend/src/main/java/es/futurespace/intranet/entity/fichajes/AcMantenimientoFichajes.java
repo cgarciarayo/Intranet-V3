@@ -1,16 +1,20 @@
 package es.futurespace.intranet.entity.fichajes;
 
-import javax.persistence.*;
+import lombok.Data;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Table;
 import java.util.Date;
-import java.util.Objects;
 
 /**
  * Entidad de la tabla AC_MANTENIMIENTO_FICHAJES con sus campos correspondientes fechaRegistro y descripción
  * Contiene los registros de volcado de fichajes o de cálculo de horas totales
  */
-
 @Entity
 @Table(name = "AC_MANTENIMIENTO_FICHAJES")
+@Data
 public class AcMantenimientoFichajes {
 
     @Id
@@ -23,44 +27,4 @@ public class AcMantenimientoFichajes {
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
 
-    public AcMantenimientoFichajes() {
-    }
-
-    public AcMantenimientoFichajes(Integer idMantenimientoFichajes, Date fechaRegistro, String descripcion) {
-        this.idMantenimientoFichajes = idMantenimientoFichajes;
-        this.fechaRegistro = fechaRegistro;
-        this.descripcion = descripcion;
-    }
-
-    public Integer getIdMantenimientoFichajes() { return idMantenimientoFichajes; }
-
-    public void setIdMantenimientoFichajes(Integer idMantenimientoFichajes) { this.idMantenimientoFichajes = idMantenimientoFichajes; }
-
-    public Date getFechaRegistro() { return fechaRegistro; }
-
-    public void setFechaRegistro(Date fechaRegistro) { this.fechaRegistro = fechaRegistro; }
-
-    public String getDescripcion() { return descripcion; }
-
-    public void setDescripcion(String descripción) { this.descripcion = descripción; }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        AcMantenimientoFichajes that = (AcMantenimientoFichajes) o;
-        return Objects.equals(idMantenimientoFichajes, that.idMantenimientoFichajes) && Objects.equals(fechaRegistro, that.fechaRegistro) && Objects.equals(descripcion, that.descripcion);
-    }
-
-    @Override
-    public int hashCode() { return Objects.hash(idMantenimientoFichajes, fechaRegistro, descripcion); }
-
-    @Override
-    public String toString() {
-        return "AcMantenimientoFichajes{" +
-                "idMantenimientoFichajes=" + idMantenimientoFichajes +
-                ", fechaRegistro=" + fechaRegistro +
-                ", descripción='" + descripcion + '\'' +
-                '}';
-    }
 }

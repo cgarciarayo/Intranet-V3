@@ -1,9 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
-
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
-
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -15,10 +13,10 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import static es.futurespace.intranet.utils.Constants.*;
-
 import java.util.List;
 import java.util.Optional;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class TipoClienteServiceImpl implements TipoClienteService{

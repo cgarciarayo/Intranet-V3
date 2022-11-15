@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.*;
-import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -10,9 +9,9 @@ import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +25,6 @@ import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 @RestController

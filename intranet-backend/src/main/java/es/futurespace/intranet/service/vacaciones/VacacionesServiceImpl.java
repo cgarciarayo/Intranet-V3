@@ -34,11 +34,10 @@ import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import io.swagger.models.auth.In;
-import org.springframework.data.util.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -56,10 +55,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
-import static es.futurespace.intranet.utils.Constants.*;
 
 @Service
 public class VacacionesServiceImpl implements VacacionesService {
@@ -2043,27 +2043,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac){
-        List<String> rtsPorValidar = new ArrayList<>();
-        List<PrProyectos> proyectos;
-        String nombreCompletoManager;
-        EmEmpleados manager;
-
-        //Añadir mánager
-        manager = empleadosRepository.getEmployeeNameByidCia(solVac.getEmpleado().getIdCiaManager());
-        nombreCompletoManager = manager.getNombre() + " " + manager.getPrimerApellido() + " " + manager.getSegundoApellido();
-
-        //Añadir responsables técnicos que falten por validar la solicitud
-        proyectos = solicitudesVacacionesProyectoRepository.getProyectosByIdSolicitudAndIdEstado(solVac.getIdSolicitudVacaciones(),PENDIENTE_PL.getIdEstadoVacaciones());
-
-        for (PrProyectos pr : proyectos) {
-                EmEmpleados rt = empleadosRepository.getEmployeeNameByidCia(pr.getIdCiaRT());
-                if (solVac.getIdCiaEmpleado() != pr.getIdCiaRT()) {
-                    if (!rtsPorValidar.contains(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido())) {
-                        rtsPorValidar.add(rt.getNombre() + " " + rt.getPrimerApellido() + " " + rt.getSegundoApellido());
-                    }
-                }
-        }
-        EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto(), nombreCompletoManager);
-        return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), empleado, rtsPorValidar,solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+        EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto());
+        return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), empleado, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
     }
 }

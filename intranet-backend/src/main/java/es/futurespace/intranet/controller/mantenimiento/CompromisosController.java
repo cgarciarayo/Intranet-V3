@@ -14,10 +14,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import static es.futurespace.intranet.utils.Constants.*;
-
 import java.net.URI;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
  * Controller para gestionar los Compromisos

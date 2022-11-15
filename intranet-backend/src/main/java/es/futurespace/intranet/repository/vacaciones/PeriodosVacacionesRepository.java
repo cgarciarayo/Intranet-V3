@@ -1,6 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
-import es.futurespace.intranet.entity.vacaciones.*;
+import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

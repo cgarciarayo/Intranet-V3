@@ -1,8 +1,5 @@
 package es.futurespace.intranet.dto.fichajes;
 
-import es.futurespace.intranet.dto.ia.ImputacionesSemanalesDTO;
-
-import java.util.List;
 import java.util.Objects;
 
 public class TarjetasControlAccesoDTO {

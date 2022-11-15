@@ -14,11 +14,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import static es.futurespace.intranet.utils.Constants.*;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 @RestController
 @RequestMapping("/api")

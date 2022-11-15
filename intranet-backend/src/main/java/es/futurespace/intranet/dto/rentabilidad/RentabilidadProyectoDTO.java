@@ -1,7 +1,5 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
-import java.math.BigDecimal;
-import java.sql.Date;
 import java.util.Objects;
 
 public class RentabilidadProyectoDTO {

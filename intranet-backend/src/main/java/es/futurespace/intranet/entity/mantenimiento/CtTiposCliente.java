@@ -1,11 +1,9 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 
-import javax.persistence.*;
-
-
 import org.hibernate.annotations.Type;
 
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity

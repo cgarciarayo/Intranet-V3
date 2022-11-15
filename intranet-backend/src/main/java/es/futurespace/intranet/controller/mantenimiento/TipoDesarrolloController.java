@@ -17,7 +17,8 @@ import java.net.URI;
 import java.util.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 
 @RestController
