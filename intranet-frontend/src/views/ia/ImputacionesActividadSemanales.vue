@@ -837,6 +837,7 @@ export default {
                 .then((result) =>
                 {
                   let deletedRows = 0
+                  this.isPersistent = false
                   this.rowsToDeleteRechazada.forEach(i =>{
                     if (result.isConfirmed && this.rowsRechazada.length > 1) {
                       this.titleAviso = ''
@@ -870,11 +871,11 @@ export default {
                       this.icon = 'error'
                       this.$refs.modalDialog.popUp()
                     }
-          })
-          // Empty rowsToDelete
-          this.rowsToDeleteRechazada = []
-          this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
-        })
+                  })
+                  // Empty rowsToDelete
+                  this.rowsToDeleteRechazada = []
+                  this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
+                })
       }
     },
     addTextColor(item) {

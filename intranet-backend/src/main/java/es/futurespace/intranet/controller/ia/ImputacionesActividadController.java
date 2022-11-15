@@ -1395,8 +1395,13 @@ public class ImputacionesActividadController {
             EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
             for (Integer idProyecto : idsProyectos){
                 PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, proyecto.getResponsableTecnico(), proyecto, fechaInicio, fechaFin);
-                emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, empleadoManager, proyecto, fechaInicio, fechaFin);
+                if(idProyecto == 0){
+                    emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, empleadoManager, proyecto, fechaInicio, fechaFin);
+                }else{
+                    emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, proyecto.getResponsableTecnico(), proyecto, fechaInicio, fechaFin);
+                    emailService.emailAvisoManagerRtIARechazadaEditada(userLoggedIn, empleadoManager, proyecto, fechaInicio, fechaFin);
+                }
+
             }
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
