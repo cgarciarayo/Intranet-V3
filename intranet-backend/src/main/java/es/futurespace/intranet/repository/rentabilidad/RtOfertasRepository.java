@@ -1,17 +1,10 @@
 package es.futurespace.intranet.repository.rentabilidad;
+
 import es.futurespace.intranet.entity.proyectos.RtOfertas;
 import es.futurespace.intranet.entity.proyectos.RtOfertasPk;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
-import java.sql.Date;
-import java.util.List;
 
 @Repository
 @Transactional

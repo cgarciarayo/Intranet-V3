@@ -14,10 +14,10 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
+import org.springframework.data.util.Pair;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Controller;
 
@@ -355,7 +355,7 @@ public class FichajesCron {
             if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
                 inicioJornada = fichaje.getHoraFichaje().getTime();
                 tipoFichaje = ESTADO_CONECTADO;
-                procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
+                procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
             } else {
                 if (inicioJornada == 0) {
                     inicioJornada = java.util.Date.from(fichaje.getHoraFichaje().toInstant().atZone(ZoneId.systemDefault()).
@@ -363,9 +363,9 @@ public class FichajesCron {
                     finJornada = fichaje.getHoraFichaje().getTime();
                     tiempoTrabajado += (finJornada - inicioJornada);
                     tipoFichaje = ESTADO_DESCONECTADO;
-                    procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdOficina();
+                    procedenciaFichaje = fichaje.getAcTipoProcedencia().getIdProcedencia();
                 } else {
-                    if (fichaje.getAcTipoProcedencia().getIdOficina().equals(procedenciaFichaje)) {
+                    if (fichaje.getAcTipoProcedencia().getIdProcedencia().equals(procedenciaFichaje)) {
                         if (fichaje.getAcTipoFichaje().getTipoFichaje().equals(tipoFichaje)) {
                             tiempoTrabajado += fichaje.getHoraFichaje().getTime() - finJornada;
                             finJornada = fichaje.getHoraFichaje().getTime();
@@ -411,7 +411,13 @@ public class FichajesCron {
         } while (fichajesList.isEmpty() && contadorDias < 3);
 
         if (contadorDias >= 3) {
-            result = new AcFichajes(-1, idCiaEmpleado, null, null, null, new AcTipoFichaje(ESTADO_DESCONECTADO, null));
+            AcTipoFichaje acTipoFichaje = new AcTipoFichaje();
+            acTipoFichaje.setTipoFichaje(ESTADO_DESCONECTADO);
+
+            result = new AcFichajes();
+            result.setIdFichaje(-1);
+            result.setIdCiaEmpleado(idCiaEmpleado);
+            result.setAcTipoFichaje(acTipoFichaje);
         } else {
             result = fichajesList.get(fichajesList.size() - 1);
         }
@@ -572,7 +578,7 @@ public class FichajesCron {
             cutOfSign.setAcTipoProcedencia(fichaje.getAcTipoProcedencia());
             cutOfSign.setAcTipoFichaje(tipoFichajeForcedDisconnect);
 
-            if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+            if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(CUT_OF_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                 emailService.cronFichajesCutOff(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
@@ -587,7 +593,7 @@ public class FichajesCron {
                 (differenceBetweenCheckAndCurrentTimestamp < notificationThreshold +
                         ((float) differenceOfCronChecksInSeconds / 3600))) {
 
-            if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+            if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                 log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                 emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
             } else {
@@ -606,7 +612,7 @@ public class FichajesCron {
                 if ((notificationThreshold + (n * notificationPeriod) <= differenceBetweenCheckAndCurrentTimestamp) &&
                         (differenceBetweenCheckAndCurrentTimestamp <
                                 notificationThreshold + (n * notificationPeriod) + ((float) differenceOfCronChecksInSeconds / 3600))) {
-                    if (fichaje.getAcTipoProcedencia().getIdOficina() == 0) {
+                    if (fichaje.getAcTipoProcedencia().getIdProcedencia() == 0) {
                         log.info(OVERTIME_NOTIFICATION_ONLINE_SIGN_RESEND, USER_LOGGED, empleado.getIdCiaEmpleado(), fichaje.getHoraFichaje());
                         emailService.cronFichajesOvertime(USER_LOGGED, empleado, cutOfConnectionThreshold, calculoAproximadoHoraCorteFichaje.format(DateTimeFormatter.ofPattern(DATE_TIME_FORMAT_EMAIL_FICHAJES)));
                     } else {

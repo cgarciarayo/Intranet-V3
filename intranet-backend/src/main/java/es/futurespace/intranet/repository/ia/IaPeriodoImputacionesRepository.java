@@ -1,7 +1,5 @@
 package es.futurespace.intranet.repository.ia;
 
-import es.futurespace.intranet.entity.ia.IaImputacionesActividad;
-import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

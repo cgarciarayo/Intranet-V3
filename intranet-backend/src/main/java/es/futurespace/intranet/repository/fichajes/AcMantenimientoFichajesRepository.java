@@ -1,6 +1,5 @@
 package es.futurespace.intranet.repository.fichajes;
 
-import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcMantenimientoFichajes;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;

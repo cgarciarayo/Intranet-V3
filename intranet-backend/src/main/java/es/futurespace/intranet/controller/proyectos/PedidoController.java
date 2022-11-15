@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
@@ -17,10 +16,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
 import javax.servlet.ServletContext;
 import javax.validation.constraints.NotNull;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**

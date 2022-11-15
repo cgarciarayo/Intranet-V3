@@ -1,6 +1,5 @@
 package es.futurespace.intranet.entity.vacaciones;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;

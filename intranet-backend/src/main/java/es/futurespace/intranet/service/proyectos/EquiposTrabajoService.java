@@ -1,6 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
+
 import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

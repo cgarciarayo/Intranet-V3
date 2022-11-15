@@ -1,4 +1,5 @@
 package es.futurespace.intranet.utils.mail;
+
 import es.futurespace.intranet.config.IntranetProperties;
 import org.apache.commons.lang3.CharEncoding;
 import org.apache.logging.log4j.LogManager;
@@ -10,6 +11,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.spring4.SpringTemplateEngine;
+
 import javax.mail.internet.MimeMessage;
 
 /**

@@ -21,14 +21,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
-
 import java.util.List;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_DIRECTOR;
 
 
 @Service

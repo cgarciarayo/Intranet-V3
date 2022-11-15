@@ -2,12 +2,13 @@ package es.futurespace.intranet.service;
 
 
 import es.futurespace.intranet.repository.GenericRepository;
-import es.futurespace.intranet.specification.SpecificationBuilder;
 import es.futurespace.intranet.specification.SearchOperation;
+import es.futurespace.intranet.specification.SpecificationBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+
 import javax.persistence.Column;
 import javax.persistence.EntityManager;
 import javax.persistence.Id;

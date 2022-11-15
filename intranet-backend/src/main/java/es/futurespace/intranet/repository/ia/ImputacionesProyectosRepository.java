@@ -4,7 +4,6 @@ import es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

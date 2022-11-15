@@ -1,11 +1,8 @@
 package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
-import org.springframework.data.util.Pair;
 
 import java.util.List;
 import java.util.Objects;

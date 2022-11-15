@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.config.IntranetProperties;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
-import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
@@ -11,7 +9,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

@@ -8,7 +8,6 @@ import es.futurespace.intranet.repository.proyectos.TiposCalculoRentabilidadRepo
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
-import org.springframework.data.domain.Sort;
 
 import java.util.HashMap;
 import java.util.List;

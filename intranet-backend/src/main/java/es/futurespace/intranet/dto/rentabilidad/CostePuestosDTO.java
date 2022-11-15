@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
-import java.util.Map;
 import java.util.Objects;
 
 public class CostePuestosDTO {

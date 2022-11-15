@@ -3,9 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.ApplicationContextHolder;
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
-import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;

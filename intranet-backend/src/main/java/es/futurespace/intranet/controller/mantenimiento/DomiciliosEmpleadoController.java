@@ -1,14 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +14,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,7 +21,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
 
 /**
  * Rest Controller for Domicilios

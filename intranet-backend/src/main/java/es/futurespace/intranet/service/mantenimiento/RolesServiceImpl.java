@@ -18,14 +18,14 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.Constants.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados

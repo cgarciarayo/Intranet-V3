@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 import java.util.Date;
 
 @Entity

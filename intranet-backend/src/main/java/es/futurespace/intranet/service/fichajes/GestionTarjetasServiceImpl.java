@@ -37,7 +37,6 @@ import javax.mail.MessagingException;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -1361,7 +1360,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     tipoFichajeAux.setTipoFichaje(TipoFichajesEnum.DESCONEXION.getIdTipoFichaje());
                 }
                 tipoProcedenciaAux = new AcTipoProcedencia();
-                tipoProcedenciaAux.setIdOficina(ProcedenciaEnum.values()[idProcedencia].getIdProcedencia());
+                tipoProcedenciaAux.setIdProcedencia(ProcedenciaEnum.values()[idProcedencia].getIdProcedencia());
                 tipoProcedenciaAux.setNombre(ProcedenciaEnum.values()[idProcedencia].getNombreOficina());
 
                 try {

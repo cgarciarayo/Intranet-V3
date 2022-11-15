@@ -1,8 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.proyectos.PrValidadores;
-import es.futurespace.intranet.entity.vacaciones.*;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

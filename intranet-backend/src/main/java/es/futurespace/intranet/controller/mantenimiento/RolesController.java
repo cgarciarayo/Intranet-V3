@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
@@ -15,9 +13,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import static es.futurespace.intranet.utils.Constants.*;
-
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 /**
  * Clase Controller para gestionar los roles de los empleados

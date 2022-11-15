@@ -17,10 +17,10 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import static es.futurespace.intranet.utils.Constants.*;
-
 import java.net.URI;
 import java.util.List;
+
+import static es.futurespace.intranet.utils.Constants.*;
 
 @RestController
 @RequestMapping("/api")

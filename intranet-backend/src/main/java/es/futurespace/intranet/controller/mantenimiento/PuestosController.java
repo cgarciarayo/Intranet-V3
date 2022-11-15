@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
-import es.futurespace.intranet.service.mantenimiento.PuestosServiceImpl;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,7 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_INFO;
 
 
 /**

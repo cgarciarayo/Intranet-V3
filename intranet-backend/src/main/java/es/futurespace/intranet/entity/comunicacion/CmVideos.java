@@ -1,12 +1,13 @@
 package es.futurespace.intranet.entity.comunicacion;
 
+import lombok.Data;
+
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
 @Table(name="CM_VIDEOS")
-
+@Data
 public class CmVideos {
 
     @Id
@@ -41,112 +42,4 @@ public class CmVideos {
     @Column(name = "idTipoVideo")
     private Integer idTipoVideo;
 
-    public Integer getIdVideo() {
-        return idVideo;
-    }
-
-    public void setIdVideo(Integer idVideo) {
-        this.idVideo = idVideo;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public java.sql.Date getFechaPublicacion() {
-        return fechaPublicacion;
-    }
-
-    public void setFechaPublicacion(java.sql.Date fechaPublicacion) {
-        this.fechaPublicacion = fechaPublicacion;
-    }
-
-    public Date getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public void setFechaAlta(Date fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public Integer getIdCiaUsuarioAlta() {
-        return idCiaUsuarioAlta;
-    }
-
-    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
-
-    public Date getFechaModi() {
-        return fechaModi;
-    }
-
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
-
-    public Integer getIdCiaUsuarioModi() {
-        return idCiaUsuarioModi;
-    }
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public Integer getIdTipoVideo() {
-        return idTipoVideo;
-    }
-
-    public void setIdTipoVideo(Integer idTipoVideo) {
-        this.idTipoVideo = idTipoVideo;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        CmVideos cmVideos = (CmVideos) o;
-        return Objects.equals(idVideo, cmVideos.idVideo) && Objects.equals(nombre, cmVideos.nombre) && Objects.equals(descripcion, cmVideos.descripcion) && Objects.equals(url, cmVideos.url) && Objects.equals(fechaPublicacion, cmVideos.fechaPublicacion) && Objects.equals(fechaAlta, cmVideos.fechaAlta) && Objects.equals(idCiaUsuarioAlta, cmVideos.idCiaUsuarioAlta) && Objects.equals(fechaModi, cmVideos.fechaModi) && Objects.equals(idCiaUsuarioModi, cmVideos.idCiaUsuarioModi) && Objects.equals(idTipoVideo, cmVideos.idTipoVideo);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idVideo, nombre, descripcion, url, fechaPublicacion, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, idTipoVideo);
-    }
-
-    @Override
-    public String toString() {
-        return "CmVideos{" +
-                "idVideo=" + idVideo +
-                ", nombre='" + nombre + '\'' +
-                ", descripcion='" + descripcion + '\'' +
-                ", url='" + url + '\'' +
-                ", fechaPublicacion=" + fechaPublicacion +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                ", idTipoVideo=" + idTipoVideo +
-                '}';
-    }
 }

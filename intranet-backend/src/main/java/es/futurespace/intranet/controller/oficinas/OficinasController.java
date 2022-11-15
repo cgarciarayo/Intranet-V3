@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.oficinas;
 
-import es.futurespace.intranet.controller.mantenimiento.EmpleadosController;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;

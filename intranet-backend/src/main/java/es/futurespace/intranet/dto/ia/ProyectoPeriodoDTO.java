@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.ia;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 

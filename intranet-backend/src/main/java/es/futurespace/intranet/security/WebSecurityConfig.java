@@ -2,9 +2,8 @@ package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;

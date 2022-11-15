@@ -1,17 +1,12 @@
 package es.futurespace.intranet.service.ia;
 
-import es.futurespace.intranet.controller.ia.ImputacionesActividadController;
 import es.futurespace.intranet.dto.ia.*;
-import es.futurespace.intranet.dto.ia.EmpleadosIaDTO;
-import es.futurespace.intranet.dto.ia.ImputacionesProyectoDTO;
-import es.futurespace.intranet.dto.ia.IAsPasadasDTO;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import static es.futurespace.intranet.exception.ErroresEnum.*;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
@@ -25,19 +20,19 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import org.springframework.data.util.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.exception.ErroresEnum.OUT_OF_TIME_VALIDATION;
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
 import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
@@ -55,9 +50,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     private static final Integer VALIDADA = 3;
     private static final Integer RECHAZADA = 4;
 
-    private static final Integer SOLICITUD_VACACIONES_VALIDADA = 16;
-
-    private static final Integer SOLICITUD_VACACIONES_DISFRUTADA = 18;
+    private static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
     private static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
 
 
@@ -391,12 +384,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
             newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
 
+
+
             try{
                 //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
                 if(newFechaInicio != null){
                     idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
                 }else{
-                    if(validDay > 5 || validDay < 2) {
+                    if(validDay >= 5 && validDay <= 2) {
                         log.error("El periodo de validación de IAs se ha acabado.");
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     }else{
@@ -533,7 +528,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         //Consulta a los periodos de vacaciones del último mes
         List<VcPeriodosVacaciones> periodosVacaciones =
-                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, SOLICITUD_VACACIONES_DISFRUTADA);
+                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, SOLICITUD_VACACIONES_VALIDADA);
 
         if(periodosVacaciones.size() != 0){
             periodosVacaciones.forEach(item -> {

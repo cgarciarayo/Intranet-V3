@@ -1,6 +1,5 @@
 package es.futurespace.intranet.dto.ia;
 
-import java.sql.Date;
 import java.util.Objects;
 
 public class PeriodoDTO {

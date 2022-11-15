@@ -16,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
-import static es.futurespace.intranet.utils.Constants.*;
+
+import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con los contactos.

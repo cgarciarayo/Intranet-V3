@@ -1,6 +1,7 @@
 package es.futurespace.intranet.entity.mantenimiento.clientes;
 
 import org.hibernate.annotations.Type;
+
 import javax.persistence.*;
 import java.util.Objects;
 

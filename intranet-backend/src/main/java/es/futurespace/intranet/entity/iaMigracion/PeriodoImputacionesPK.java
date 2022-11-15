@@ -1,8 +1,6 @@
 package es.futurespace.intranet.entity.iaMigracion;
 
 import javax.persistence.Column;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
 import java.io.Serializable;
 import java.sql.Date;
 import java.util.Objects;
