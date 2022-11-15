@@ -70,6 +70,7 @@
                   item-text="nombre"
                   v-model="editedItem.pais"
                   :items="paises"
+                  :rules="[rules.validations.required]"
                   :label="$t('lCountry')"
                   append-icon="mdi-map-marker-outline"
                   @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
@@ -96,7 +97,7 @@
                   class="text-field-class"
                   outlined
                   v-model.trim="editedItem.codigoPostal"
-                  :rules="[rules.validations.numeric, rules.maxLength5]"
+                  :rules="[rules.maxLength5]"
                   :label="$t('lPostalCode')"
                   append-icon="mdi-mailbox-up-outline"
                   type="text"
