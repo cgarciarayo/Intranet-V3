@@ -175,7 +175,7 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             " AND ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin AND ia.idEstadoImputacion IN :estado" +
             " ORDER BY ia.idCiaEmpleado, ia.fechaInicio, ia.fechaFin DESC")
     List<IaPeriodoImputaciones> getEstadosImputacionesEmpleados(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin")
-            Date fechaFin, @Param("estado") List<Integer> estado, List<Integer> idEmpleados);
+            Date fechaFin, @Param("estado") List<Integer> estado, @Param("idEmpleados") List<Integer> idEmpleados);
 
     /**
      * Query para obtener las imputaciones de un periodo y estado
