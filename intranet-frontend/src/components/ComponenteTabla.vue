@@ -1255,7 +1255,7 @@
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
-              <v-btn icon v-on="on">
+              <v-btn icon v-on="on" :disabled="item.fechaBaja ? true : false">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>
@@ -1265,7 +1265,7 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete" :disabled="item.fechaBaja !== null && item.fechaBaja">
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
