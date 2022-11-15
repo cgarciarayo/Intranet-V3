@@ -346,13 +346,13 @@
         <!-- Tabla historial solicitud de vacaciones -->
         
           <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones`]="{item}">
-            <v-tooltip content-class="custom-tooltip" bottom v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11">
+            <v-tooltip content-class="custom-tooltip" bottom v-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 11 && item.solicitudesVacaciones.empleado.nombreCompletoManager">
               <template v-slot:activator="{ on, attrs }">
                 <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
               </template>
               <span>{{ item.solicitudesVacaciones.empleado.nombreCompletoManager }}</span>
             </v-tooltip>
-            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10">
+            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && item.solicitudesVacaciones.rtsPorValidar.length !== 0">
               <template v-slot:activator="{ on, attrs }">
                 <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
               </template>
@@ -1265,9 +1265,10 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete">
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete" :disabled="item.fechaBaja !== null && item.fechaBaja">
                 <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttDelete') }}</v-list-item-title>
+                  <v-list-item-title v-if="item.fechaBaja || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
+                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>

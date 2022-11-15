@@ -412,7 +412,6 @@
                             readonly
                             v-bind="attrs"
                             v-on="on"
-                            :rules="[rules.val.required]"
                           ></v-text-field>
                         </template>
                         <v-date-picker

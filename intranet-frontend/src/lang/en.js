@@ -15,6 +15,7 @@ const messages = {
   lAdditionalVacationDaysDescription: 'Days that are purchased for additional vacations to those established.',
   lAllocationValidated: 'Allocation validated',
   lValidatorProject: 'Validator Projects',
+  lVideoType: 'Video type',
   lAllocationRejected: 'Allocation rejected',
   lAllocationCompleted: 'Allocation completed',
   lAlarmType: 'Alarm Type',
