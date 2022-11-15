@@ -858,9 +858,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     private String getUrlUltimaOferta(PrProyectos proyecto) {
         String urlUltimaOferta = null;
-/*        if (checkOferta(proyecto)) {
+        if (checkOferta(proyecto)) {
             urlUltimaOferta = ofertasRepository.findLastOffers(proyecto.getIdProyecto()).get(0);
-        }*/
+        }
         return urlUltimaOferta;
     }
 
@@ -872,9 +872,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     private String getUriUltimoPedido(PrProyectos proyecto) {
         String uriUltimoPedido = null;
-/*        if (checkPedido(proyecto)) {
+        if (checkPedido(proyecto)) {
             uriUltimoPedido = pedidoRepository.findLastOrders(proyecto.getIdProyecto()).get(0);
-        }*/
+        }
         return uriUltimoPedido;
     }
 
