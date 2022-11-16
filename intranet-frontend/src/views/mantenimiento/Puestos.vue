@@ -22,36 +22,36 @@
                          :filter-active-function="toggleFilterCheckbox"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
+    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+          <v-row class="pb-4"><h3 class="ml-3 mb-3">{{ itemDialogTitle }}</h3></v-row>
           <v-row>
-            <v-col cols="12" md="6" sm="6">
-              <v-text-field outlined class="text-field-class"
+            <v-col cols="12" sm="6">
+              <v-text-field outlined class="text-field-class pt-1"
                             append-icon="mdi-account-tie-outline"
                             v-model.trim="editedItem.nombre"
                             :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
                             :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
               </v-text-field>
             </v-col>
-            <v-col cols="12" md="6" sm="6">
+            <v-col cols="12" sm="6">
               <v-text-field outlined
               append-icon="mdi-currency-eur"
-                            class="text-field-class" v-model.number="editedItem.costeHora"
+                            class="text-field-class pt-1" v-model.number="editedItem.costeHora"
                             :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
                             :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
               ></v-text-field>
             </v-col>
           </v-row>
-          <v-row class="ml-1">
-            <v-checkbox class="pt-n2" v-model="editedItem.conRentabilidad"
-                        :label="$t('lWithProfitability')" append-icon="mdi-clipboard-text-outline">
-            </v-checkbox>
-          </v-row>
-          <v-row class="justify-start pt-2">
-              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+
+          <v-checkbox class="mb-3 mt-n4" v-model="editedItem.conRentabilidad"
+                        :label="$t('lWithProfitability')">
+          </v-checkbox>
+
+          <v-row class="justify-start mt-3">
+              <v-btn class="mr-2 ml-3 mt-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+              <v-btn class="ml-3 mt-3" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
           </v-row>
         </v-card>
       </v-form>
