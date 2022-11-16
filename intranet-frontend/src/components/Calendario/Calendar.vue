@@ -7,11 +7,15 @@
       </v-col>
       <v-col class="text-center" v-else>
         {{  $t('lWorkingScheduleReduced') }}
-        <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+        <span style="background-color: #8D19C6; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
       </v-col>
-      <v-col class="text-center">
+      <v-col class="text-center" v-if="!isDark">
         {{  $t('lWorkingScheduleIntensive') }}
-        <span style="background-color:#F4D03F;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+        <span style="background-color:#E6FBFE;  border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+      </v-col>
+      <v-col class="text-center" v-else>
+        {{  $t('lWorkingScheduleIntensive') }}
+        <span style="background-color: #123142; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
       </v-col>
       <v-col class="text-center">
         {{ $t('lDayFuture') }}

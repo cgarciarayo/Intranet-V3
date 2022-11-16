@@ -803,10 +803,11 @@ export default {
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
           if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+            element.parentElement.style.backgroundColor = '#F3F7FB'
           }
           if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-            element.parentElement.style.backgroundColor= '#F3F7FB'
+            element.parentElement.style.backgroundColor= '#E6FBFE'
+
           }
         }
         else {
@@ -833,7 +834,7 @@ export default {
         element.parentElement.className = 'day bold disabled'
       }
       if(isDateWeekend){
-        element.parentElement.style.backgroundColor = '#e8f2f9'
+        element.parentElement.style.backgroundColor = '#D6D6D6'
         element.parentElement.className = 'day disabled'
       }
       if(date <= new Date()){
@@ -841,10 +842,10 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+              element.parentElement.style.backgroundColor = '#F3F7FB'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-              element.parentElement.style.backgroundColor= '#F3F7FB'
+              element.parentElement.style.backgroundColor= '#E6FBFE'
             }
           }
           else {
@@ -880,10 +881,10 @@ export default {
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
           if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+            element.parentElement.style.backgroundColor = '#123142'
           }
           if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-            element.parentElement.style.backgroundColor= '#123142'
+            element.parentElement.style.backgroundColor= '#E6FBFE'
           }
         }
         else {
@@ -918,10 +919,10 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = 'rgb(244, 208, 63, 0.2)'
+              element.parentElement.style.backgroundColor = '#8D19C6'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-              element.parentElement.style.backgroundColor= '#123142'
+              element.parentElement.style.backgroundColor = '#123142'
             }
           }
           else {
