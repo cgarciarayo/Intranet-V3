@@ -63,40 +63,33 @@
           </v-col>
         </v-row>
         <v-row class="justify-start">
-
             <v-btn class="mr-5 ml-3" color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-
             <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeSave">{{ $t('bCancel') }}</v-btn>
-
         </v-row>
       </v-card>
     </v-dialog>
     <!-- Dialog de editar los roles de un empleado-->
     <v-dialog v-model="dialogEditRoles"
               persistent
-              max-width="500px"
+              :max-width="ajusteDialog"
               @click:outside="closeEdit">
       <v-card tile color="background3" class="pa-8">
-        <v-row class="pb-4">
+        <v-row class="pb-5">
           <h3 class="ml-3">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</h3>
         </v-row>
         <v-row>
-          <v-col cols="12" md="12">
-            <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
+          <v-col v-for="rol in rolesEmpleados" v-bind:key="rol.idRol" class="my-n7" cols="12" md="12">
+            <span>
               <v-checkbox v-model="selectedCheckRoles" :label="rol.label"
                           :value="rol.idRol" :key="rol.idRol">
               </v-checkbox>
             </span>
           </v-col>
         </v-row>
-          <v-row class="justify-start">
-            <v-col cols="auto">
-              <v-btn class="mr-5" color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
-            </v-col>
-            <v-col cols="auto">
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeEdit">{{ $t('bCancel') }}</v-btn>
-            </v-col>
-          </v-row>
+        <v-row class="justify-start pt-5">
+          <v-btn class="mr-5 ml-3" color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
+          <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="closeEdit">{{ $t('bCancel') }}</v-btn>
+        </v-row>
       </v-card>
     </v-dialog>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
