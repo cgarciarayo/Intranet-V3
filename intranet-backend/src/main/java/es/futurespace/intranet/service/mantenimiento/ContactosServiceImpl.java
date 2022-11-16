@@ -218,7 +218,7 @@ public class ContactosServiceImpl implements ContactosService {
 
         List<CtContactos> contactoSameEmail = contactosRepository.getCtContactosByEmail(ctContactos.getEmail());
         log.info(contactoSameEmail.size());
-        if(!contactoSameEmail.isEmpty()){
+        if(!contactoSameEmail.isEmpty() && esNuevo){
             log.error("[{}] Ya existe un contacto con el mismo email {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CONTACTO_ALREADY_EXISTS);
