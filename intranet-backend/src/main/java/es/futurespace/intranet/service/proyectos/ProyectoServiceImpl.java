@@ -232,7 +232,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             validateProject(proyectosDTO);
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
             PrProyectos proyecto =
-                    new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(),
+                    new PrProyectos(fpro.getIdProyecto(), fpro.getNombre().toUpperCase(), fpro.getFechaInicio(), fpro.getFechaFin(),
                             fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(),
                             fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(),
                             fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental(),
@@ -366,7 +366,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             }
 
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(),
+            PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre().toUpperCase(), fpro.getFechaInicio(), fpro.getFechaFin(),
                     fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(),
                     fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(),
                     fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(),

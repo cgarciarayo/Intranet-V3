@@ -27,7 +27,7 @@
                 :exportFunction="confirmExport"
                 />
 
-    <v-card v-model="employeesSelected" v-if="employeesSelected"  class="rounded-xl mx-3 my-5" color="background3">
+    <v-card v-model="employeesSelected" v-if="employeesSelected" elevation="0" class="rounded-xl mx-3 my-5" color="background3">
       <v-card color="background3" elevation="0" class="pa-3 rounded-xl">
       <v-tabs class="my-3 rounded-lg" v-if="searched"
               v-model="tabDif"

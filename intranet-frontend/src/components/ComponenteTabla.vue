@@ -352,7 +352,7 @@
               </template>
               <span>{{ item.solicitudesVacaciones.empleado.nombreCompletoManager }}</span>
             </v-tooltip>
-            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && item.solicitudesVacaciones.rtsPorValidar.length !== 0">
+            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)">
               <template v-slot:activator="{ on, attrs }">
                 <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
               </template>
@@ -1185,6 +1185,7 @@
                         && (item.solicitudesVacaciones.descripcion != null)">
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
+          <!--
           <v-icon
               :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
               :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
@@ -1192,7 +1193,7 @@
                 item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
           >
             mdi-check-circle-outline
-          </v-icon>
+          </v-icon>-->
         </template>
 
         <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
