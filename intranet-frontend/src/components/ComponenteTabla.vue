@@ -352,7 +352,7 @@
               </template>
               <span>{{ item.solicitudesVacaciones.empleado.nombreCompletoManager }}</span>
             </v-tooltip>
-            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && item.solicitudesVacaciones.rtsPorValidar.length !== 0">
+            <v-tooltip content-class="custom-tooltip" bottom v-else-if="item.solicitudesVacaciones.estadoVacaciones.idEstadoVacaciones === 10 && (item.solicitudesVacaciones.rtsPorValidar ? item.solicitudesVacaciones.rtsPorValidar.length !== 0 : false)">
               <template v-slot:activator="{ on, attrs }">
                 <span v-on="on" v-bind="attrs">{{ item.solicitudesVacaciones.estadoVacaciones.descripcion }}</span>
               </template>

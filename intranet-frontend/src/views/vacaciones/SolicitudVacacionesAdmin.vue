@@ -233,7 +233,7 @@ export default {
       },
       headers: [
         { text: this.$t('lJoiningDateVacationRequest'), width:'15%', value: 'solicitudesVacaciones.fechaAlta',class: "headerTableColor"},
-        { text: this.$t('lNumPeriod'),width:'15%', value: 'periodosVacaciones',align: 'left',class: "headerTableColor"},
+        { text: this.$t('lNumPeriod'),width:'20%', value: 'periodosVacaciones',align: 'left',class: "headerTableColor"},
         { text: this.$t('lState'),width:'20%', value: 'solicitudesVacaciones.estadoVacaciones', sortable: false,class: "headerTableColor" },
         { text: this.$t('lActions'), width:'5%', value: 'actions', filterable: false, class: "headerTableColor" },
       ],
