@@ -919,7 +919,7 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#8D19C6'
+              element.parentElement.style.backgroundColor = '#490C67'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
               element.parentElement.style.backgroundColor = '#123142'
