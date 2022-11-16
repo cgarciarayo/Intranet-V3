@@ -1185,6 +1185,7 @@
                         && (item.solicitudesVacaciones.descripcion != null)">
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
+          <!--
           <v-icon
               :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
               :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
@@ -1192,7 +1193,7 @@
                 item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
           >
             mdi-check-circle-outline
-          </v-icon>
+          </v-icon>-->
         </template>
 
         <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
