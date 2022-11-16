@@ -392,18 +392,19 @@ export default {
           page:1,
           itemsPerPage:10,
           sorting: 'idCliente' + ',' + 'asc',
-          userTextFilter:this.userTextFilter,
+          userTextFilter: this.userTextFilter,
         }
       }
       this.elements = []
       this.loading = true
-      clientesService.getClientsPageable(this.userTextFilter,options)
+      let optionsAux = JSON.parse(JSON.stringify(options))
+      optionsAux.page = optionsAux.page-1
+      clientesService.getClientsPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
               this.totalItems = response.data.totalElements
               this.loading = false
-
             })
             .catch((error) => {
               if(error.response)
