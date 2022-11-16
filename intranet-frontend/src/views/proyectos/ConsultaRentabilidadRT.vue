@@ -13,41 +13,46 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-        <componente-cabecera
-                            ref="componenteCabecera"
-                            :pageTitle="this.pageTitle"
-                            :flagInitialMonth="true"
-                            :flagFinalMonth="true"
-                            :flagSelectorProject="true"
-                            :flagCliente="true"
-                            :searchFunction="getRentabilidadProyectos"
-                            :exportFunction="confirmExport"
-                             />
+    <load-spinner
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
 
-        <componente-leyenda-rentabilidad 
-                  v-if="showProyectosRentabilidad"
-                  />
-      <!-- TABLA PROYECTOS CON RENTABILIDAD-->
-        <componente-tabla
-                  v-if="showProyectosRentabilidad"
-                  :elements="filteredProjectsRentabilidad"
-                  :headers="headersProyectoRentabilidad"
-                  :flagTitleWithRent="true"
-                  :flagClientRent="true"
-                  :cardTitle="$t('tProjectsWithProfitabilityData')"
-                  :call-edit="editItem" 
-                   />
+    <componente-cabecera
+                        ref="componenteCabecera"
+                        :pageTitle="this.pageTitle"
+                        :flagInitialMonth="true"
+                        :flagFinalMonth="true"
+                        :flagSelectorProject="true"
+                        :flagCliente="true"
+                        :searchFunction="getRentabilidadProyectos"
+                        :exportFunction="confirmExport"
+                          />
 
-      <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <componente-tabla
-                  v-if="showProyectosSinRentabilidad"
-                  :elements="filteredProjectsSinRentabilidad"
-                  :headers="headersProyectoSinRentabilidad"
-                  :flagTitleWithoutRent="true"
-                  :flagClientRent="true"
-                  :cardTitle="$t('tProjectsWithoutProfitabilityData')"
-                  :call-edit="editItem"
-                 />
+    <componente-leyenda-rentabilidad 
+              v-if="showProyectosRentabilidad"
+              />
+  <!-- TABLA PROYECTOS CON RENTABILIDAD-->
+    <componente-tabla
+              v-if="showProyectosRentabilidad"
+              :elements="filteredProjectsRentabilidad"
+              :headers="headersProyectoRentabilidad"
+              :flagTitleWithRent="true"
+              :flagClientRent="true"
+              :cardTitle="$t('tProjectsWithProfitabilityData')"
+              :call-edit="editItem" 
+                />
+
+  <!--TABLA PROYECTOS SIN RENTABILIDAD-->
+  <componente-tabla
+              v-if="showProyectosSinRentabilidad"
+              :elements="filteredProjectsSinRentabilidad"
+              :headers="headersProyectoSinRentabilidad"
+              :flagTitleWithoutRent="true"
+              :flagClientRent="true"
+              :cardTitle="$t('tProjectsWithoutProfitabilityData')"
+              :call-edit="editItem"
+              />
   </div>
 
 </template>
@@ -58,6 +63,7 @@ import {consultasRentabilidadService} from "@/services/proyectos/consultasRentab
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteLeyendaRentabilidad from "../../components/Proyectos/ComponenteLeyendaRentabilidad"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
@@ -68,7 +74,8 @@ export default {
     dialogAvisos,
     ComponenteCabecera,
     componenteTabla,
-    ComponenteLeyendaRentabilidad
+    ComponenteLeyendaRentabilidad,
+    LoadSpinner
   },
   data() {
     return {
@@ -89,7 +96,9 @@ export default {
       //fechas
       fechaInicio: '',
       fechaFin: '',
-
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //id employee RC
       idCiaEmpleado: null,
       // Listas de proyectos
@@ -155,7 +164,9 @@ export default {
     },
 
     getRentabilidadProyectos() {
-
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
       //establecemos los valores accediendo a las variables del componente
       this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
       this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
@@ -169,10 +180,14 @@ export default {
             this.itemsProyectoSinRentabilidad = response.data.second
             this.showProyectosSinRentabilidad = response.data.second.length != 0
 
-            if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
+            if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad){
+              this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'), false, false)
+            }
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -200,8 +215,8 @@ export default {
 
     exportConsulta(){
         //activamos el LoadSpinner
-        this.loading = true
-        this.message = this.$t("lSearching");
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel")
         //establecemos el valor de las variables accediendo al valor del componente hijo
         this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
         this.selectedClientsId = this.$refs.componenteCabecera.clientesSelectedFilter
@@ -214,9 +229,11 @@ export default {
             link.setAttribute("download", `RentabilidadResponsableTecnico.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`)
             document.body.appendChild(link)
             link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
             console.log(error)
+            this.dialogLoadSpinner = false
           })
     },
 

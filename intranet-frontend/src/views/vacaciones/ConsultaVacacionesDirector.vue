@@ -286,7 +286,7 @@ export default {
       let fFin = new Date(this.fechaFin + '-31')
 
       this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+        if(emp.second.length !== 0){
           let ob = {
             codigo: emp.first.idCiaEmpleado,
             nombreCompleto: emp.first.nombre + ' ' + emp.first.primerApellido + ' ' + emp.first.segundoApellido,
