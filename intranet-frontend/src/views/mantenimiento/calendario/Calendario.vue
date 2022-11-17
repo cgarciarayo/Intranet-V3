@@ -803,7 +803,7 @@ export default {
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
           if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = '#F3F7FB'
+            element.parentElement.style.backgroundColor = '#CDAFFF'
           }
           if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
             element.parentElement.style.backgroundColor= '#E6FBFE'
@@ -842,7 +842,7 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#F3F7FB'
+              element.parentElement.style.backgroundColor = '#CDAFFF'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
               element.parentElement.style.backgroundColor= '#E6FBFE'
@@ -881,10 +881,10 @@ export default {
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
           if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = '#123142'
+            element.parentElement.style.backgroundColor = '#150038'
           }
           if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
-            element.parentElement.style.backgroundColor= '#E6FBFE'
+            element.parentElement.style.backgroundColor= '#123142'
           }
         }
         else {
@@ -919,7 +919,7 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#490C67'
+              element.parentElement.style.backgroundColor = '#150038'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
               element.parentElement.style.backgroundColor = '#123142'
