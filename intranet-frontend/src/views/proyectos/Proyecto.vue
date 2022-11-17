@@ -993,8 +993,8 @@
                                       @click="selectedEmpleado = null; !setChanges ? saveOffer()
                                           : createOffer()"
                                       :disabled="!this.numeroRevision || !this.numeroVersion || !this.idEstadoOferta ||
-                                                  !this.urlOffer/*|| !this.validFilename || !this.reservedFilename || !this.maxLength100 || 
-                                                  !this.validFileExtension*/ || this.numeroRevision > 100 || this.numeroVersion > 100"
+                                                  !this.urlOffer || !this.validFilename || !this.reservedFilename || !this.maxLength100 || 
+                                                  !this.validFileExtension || this.numeroRevision > 100 || this.numeroVersion > 100"
                                     >
                                       {{ $t("bSave") }}
                                     </v-btn>
@@ -1073,7 +1073,7 @@
                                               ? saveOrder()
                                               : createOrder()
                                           "
-                                          :disabled="!this.uriOrder/*|| !this.validFilename || !this.reservedFilename || !this.maxLength100 || !this.validFileExtension*/"
+                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100 || !this.validFileExtension"
                                         >
                                           {{ $t("bSave") }}
                                         </v-btn>
@@ -1233,42 +1233,42 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null? this.validName = false : this.validName = true/* (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value) */;
+          value == null? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
             this.validName || this.$t("lNoSpecialCharacters")
           )
         },
 
         noSpecialCharactersFilename: (value) => {
-          value == null? this.validFilename = false : this.validFilename = true/* (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value) */;
+          value == null? this.validFilename = false : this.validFilename = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
             this.validFilename || this.$t("lNotEmptyNeitherSpecialCharacters")
           )
         },
 
         reservedNames: (value) => {
-          value == null? this.reservedName = false : this.reservedName = true/* !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value) */;
+          value == null? this.reservedName = false : this.reservedName = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value);
           return (
             this.reservedName || this.$t("lNoReservedNames")
           )
         },
 
         reservedFilenames: (value) => {
-          value == null? this.reservedFilename = false : this.reservedFilename = true/* !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value.name) */;
+          value == null? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(value.name);
           return (
             this.reservedFilename || this.$t("lNoReservedNames")
           )
         },
 
         maxLength100: (value) => {
-          value == null? this.maxLength100 = false : this.maxLength100 = true/* (value.name.length <= 100) */;
+          value == null? this.maxLength100 = false : this.maxLength100 = (value.name.length <= 100);
           return (
             this.maxLength100 || this.$t("lMaxLength100")
           )
         },
 
         fileExtension: (value) => {
-          value == null? this.validFileExtension = false : this.validFileExtension = true/* (/^.*\s*\.+(?:XLSX|DOCX|PDF){1}$/gi).test(value.name) */;
+          value == null? this.validFileExtension = false : this.validFileExtension = (/^.*\s*\.+(?:XLSX|DOCX|PDF){1}$/gi).test(value.name);
           return (
             this.validFileExtension || this.$t("lInvalidFileExtension")
           )
