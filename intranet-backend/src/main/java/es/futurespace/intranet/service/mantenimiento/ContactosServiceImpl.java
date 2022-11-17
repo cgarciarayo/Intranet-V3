@@ -133,14 +133,8 @@ public class ContactosServiceImpl implements ContactosService {
             // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-            contactosRepository.updateContacto(
-                    ctContactos.getIdContacto(),
-                    ctContactos.getNombre(),ctContactos.getPrimerApellido(),
-                    ctContactos.getSegundoApellido(),ctContactos.getEmail(),ctContactos.getDepartamento(),
-                    ctContactos.getTelefono1(),ctContactos.getTelefono2(),ctContactos.getCargo(),
-                    ctContactos.getDireccion(),ctContactos.getLocalidad(),ctContactos.getProvincia(),
-                    ctContactos.getPais(),ctContactos.getCodigoPostal(),ctContactos.getCliente(),
-                    ctContactos.getIdCiaUsuarioAlta(), ctContactos.getIdCiaUsuarioModi());
+            contactosRepository.save(ctContactos);
+
             Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
             return contactoReturn.orElseGet(CtContactos::new);
         } catch (Exception e){
