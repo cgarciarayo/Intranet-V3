@@ -3,11 +3,11 @@
     <v-row class="mx-3 d-flex flex-row justify-space-between">
       <v-col class="text-center" v-if="!isDark">
         {{  $t('lWorkingScheduleReduced') }}
-        <span style="background-color: #F3F7FB; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+        <span style="background-color: #CDAFFF; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
       </v-col>
       <v-col class="text-center" v-else>
         {{  $t('lWorkingScheduleReduced') }}
-        <span style="background-color: #490C67; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
+        <span style="background-color: #150038; border-radius: 3px; padding-left:19px; margin-left:5px"></span>
       </v-col>
       <v-col class="text-center" v-if="!isDark">
         {{  $t('lWorkingScheduleIntensive') }}
