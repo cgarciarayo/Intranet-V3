@@ -103,7 +103,7 @@ public class ContactoController {
 		HttpStatus httpStatus = HttpStatus.OK;
 		log.info(LOG_INFO+" update ctContactos", userLogged, RequestMethod.POST);
 		try {
-			ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
 			CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
 
 			return ResponseEntity.created(new URI(URI + ctContactos.getIdContacto()))
