@@ -158,7 +158,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         for (Map.Entry<String, MultipartFile> fileEntry : files.entrySet()) {
             MultipartFile mFile = fileEntry.getValue();
 
-            log.info("[{}] Intentando de guardado del fichero:\t{}",userLoggedIn, mFile.getName());
+            log.info("[{}] Intentando guardar el fichero:\t{}",userLoggedIn, mFile.getName());
 
             input = mFile.getInputStream();
             String filePath = PathCreator.guardarFichero(fileEntry.getKey(), getBytes(input));

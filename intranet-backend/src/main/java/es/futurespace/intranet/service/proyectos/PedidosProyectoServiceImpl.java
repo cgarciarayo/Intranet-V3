@@ -38,7 +38,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 
 
 @Service
@@ -129,7 +132,10 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 MultipartFile multipartFile = pedido.getFile();
                 String fileName = multipartFile.getOriginalFilename();
                 log.debug("[{}] - savePedido. Intento de guardado del fichero:\t{}", userLoggedIn, fileName);
-
+                validateSpecialCharactersFilename(fileName, userLoggedIn);
+                validateReservedFilenames(fileName, userLoggedIn);
+                validateFilenameLength(fileName, userLoggedIn);
+                validateFileExtension(fileName, userLoggedIn);
 
                 if (empleadoLogado != null) {
                     //if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
@@ -202,6 +208,11 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             PrPedidos nuevoPedido = null;
             log.debug("REST request to create new order by {}", userLoggedIn);
             if(pedido!=null) {
+
+                validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
+                validateReservedFilenames(pedido.getUri(), userLoggedIn);
+                validateFilenameLength(pedido.getUri(), userLoggedIn);
+                validateFileExtension(pedido.getUri(), userLoggedIn);
 
                 if (pedido.getProyecto() != null) {
 
@@ -314,6 +325,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 PrPedidos pedidoNuevo = null;
                 log.debug("REST request to create new order by {}", userLoggedIn);
                 if(pedido!=null) {
+
+                    validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
+                    validateReservedFilenames(pedido.getUri(), userLoggedIn);
+                    validateFilenameLength(pedido.getUri(), userLoggedIn);
+                    validateFileExtension(pedido.getUri(), userLoggedIn);
+
                     if (pedido.getProyecto() != null) {
                         //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
                         Optional<ClClientes> clienteOptional = Optional.ofNullable(clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente()));
@@ -396,6 +413,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             log.debug("Intento de guardado del pedido:\t{}", pedido.getId());
             //Guardado del documento del prPedidos
             if(pedido!=null){
+
+                validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
+                validateReservedFilenames(pedido.getUri(), userLoggedIn);
+                validateFilenameLength(pedido.getUri(), userLoggedIn);
+                validateFileExtension(pedido.getUri(), userLoggedIn);
+
                 Integer idPedido = pedido.getId();
 
                 //Añado el objeto Cliente al pedido
@@ -613,8 +636,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         String projectID = pedido.getProyecto().getIdProyecto().toString();
         String nombreCliente = pedido.getProyecto().getCliente().getNombre();
         String projectDescription = pedido.getProyecto().getNombre();
-        // Si el URI del pedido contiene caracteres especiales, los sustituye por "_"
-        String fileName = pedido.getUri().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
+        String fileName = pedido.getUri();
         Character firstCharRoot = nombreCliente.charAt(0);
         if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
@@ -633,4 +655,52 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
  */
     }
 
+    /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
+
+    private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(SPECIAL_CHARACTERS);
+        }
+    }
+
+    private void validateReservedFilenames(String nombre, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (MATCHER.find()) {
+            log.error("[{}] El nombre del archivo no puede tener un nombre reservado. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(RESERVED_NAMES);
+        }
+    }
+
+    private void validateFilenameLength(String nombre, String userLoggedIn) throws IntranetException {
+        if (nombre != null && nombre.length() > 100) {
+            log.error("[{}] El nombre del archivo no puede exceder 100 caracteres. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
+        }
+    }
+
+    private void validateFileExtension(String nombre, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] Extensión de archivo inválida. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(INVALID_FILE_EXTENSION);
+        }
+    }
 }

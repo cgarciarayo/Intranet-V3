@@ -41,6 +41,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static es.futurespace.intranet.exception.ErroresEnum.*;
 
 /**
  * Clase que implementa los metodos para el control de los ficheros de ofertas del panel de proyecto
@@ -192,6 +196,10 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
+                validateSpecialCharactersFilename(oferta, userLoggedIn);
+                validateReservedFilenames(oferta, userLoggedIn);
+                validateFilenameLength(oferta, userLoggedIn);
+                validateFileExtension(oferta, userLoggedIn);
 
 //                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
                 oferta.setNumeroOferta(oferta.getNumeroOferta());
@@ -240,6 +248,10 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
+                validateSpecialCharactersFilename(oferta, userLoggedIn);
+                validateReservedFilenames(oferta, userLoggedIn);
+                validateFilenameLength(oferta, userLoggedIn);
+                validateFileExtension(oferta, userLoggedIn);
 
                 //Añado el objeto Cliente a la oferta
                 ClClientes cliente = clienteRepository.findByIdCliente(oferta.getProyecto().getIdCliente());
@@ -298,6 +310,10 @@ public class OfertasServiceImpl implements OfertasService {
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
                 oferta = validateidResponsableComercial(oferta, userLoggedIn);
+                validateSpecialCharactersFilename(oferta, userLoggedIn);
+                validateReservedFilenames(oferta, userLoggedIn);
+                validateFilenameLength(oferta, userLoggedIn);
+                validateFileExtension(oferta, userLoggedIn);
 
                 try {
                     //Añado el objeto proyecto a la oferta
@@ -414,6 +430,10 @@ public class OfertasServiceImpl implements OfertasService {
             oferta = validateNVersion(oferta, userLoggedIn);
             oferta = validateNRevision(oferta, userLoggedIn);
             oferta = validateidResponsableComercial(oferta, userLoggedIn);
+            validateSpecialCharactersFilename(oferta, userLoggedIn);
+            validateReservedFilenames(oferta, userLoggedIn);
+            validateFilenameLength(oferta, userLoggedIn);
+            validateFileExtension(oferta, userLoggedIn);
 
             oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             String urlFinal = parseUrl(oferta);
@@ -436,8 +456,7 @@ public class OfertasServiceImpl implements OfertasService {
         String projectID = oferta.getProyecto().getIdProyecto().toString();
         String nombreCliente = oferta.getProyecto().getCliente().getNombre();
         String projectDescription = oferta.getProyecto().getNombre();
-        // Si la URL de la oferta contiene caracteres especiales, los sustituye por "_"
-        String fileName = oferta.getURL().replaceAll("[Ñ|ñ|á|é|í|ó|ú|Á|É|Í|Ó|Ú]", "_");
+        String fileName = oferta.getURL();
         char firstCharRoot = nombreCliente.charAt(0);
         /*if (projectDescription.contains("/")) {
             Integer index = projectDescription.indexOf('/');
@@ -521,12 +540,13 @@ public class OfertasServiceImpl implements OfertasService {
         return null;
     }
 
+    /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
     @Override
     public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroVersion() == null) {
-                log.error("[{}] El campo NVersion no puede ser nulo", userLoggedIn);
+                log.error("[{}] El campo numeroVersion no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
             } else {
                 return oferta;
@@ -542,7 +562,7 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroOferta() == null) {
-                log.error("[{}] El campo NOferta no puede ser nulo", userLoggedIn);
+                log.error("[{}] El campo numeroOferta no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
             } else {
                 return oferta;
@@ -558,7 +578,7 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroRevision() == null) {
-                log.error("[{}] El campo NRevision no puede ser nulo", userLoggedIn);
+                log.error("[{}] El campo numeroRevision no puede ser nulo", userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
             } else {
                 return oferta;
@@ -583,6 +603,56 @@ public class OfertasServiceImpl implements OfertasService {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
+        }
+    }
+
+    private void validateSpecialCharactersFilename(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
+        String nombre = oferta.getURL();
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(SPECIAL_CHARACTERS);
+        }
+    }
+
+    private void validateReservedFilenames(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+        String nombre = oferta.getURL();
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (MATCHER.find()) {
+            log.error("[{}] El nombre del archivo no puede tener un nombre reservado. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(RESERVED_NAMES);
+        }
+    }
+
+    private void validateFilenameLength(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+        if (oferta.getURL() != null && oferta.getURL().length() > 100) {
+            log.error("[{}] El nombre del archivo no puede exceder 100 caracteres. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
+        }
+    }
+
+    private void validateFileExtension(PrOfertas oferta, String userLoggedIn) throws IntranetException {
+        final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+        String nombre = oferta.getURL();
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] Extensión de archivo inválida. Lanzando {}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(INVALID_FILE_EXTENSION);
         }
     }
 
