@@ -13,6 +13,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="messageLoadSpinner"
+    />
     <componente-tabla :elements="validacion" :headers="headers" :card-title="this.pageTitle" :flag-title="true" :flag-validacion-vacaciones-manager="true"
                       :call-accept="confirmarValidacion" :call-reject="confirmarRechazo"></componente-tabla>
   </div>
@@ -22,6 +25,7 @@
 
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import componenteTabla from "@/components/ComponenteTabla";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 /* Constantes comunes */
@@ -33,6 +37,7 @@ const ESTADO_CANCELADA = "Cancelada"
 export default {
   components:{
     componenteTabla,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
@@ -41,6 +46,9 @@ export default {
       vistaSolicitudes: false,
       search: '',
 
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      messageLoadSpinner: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -118,17 +126,25 @@ export default {
     },
 
     fetchSolicitudesSobreesfuerzoValidacion(){
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.messageLoadSpinner = this.$t('lPerformingSearch')
+
       solicitudesService.retrieveSolicitudesSobreesfuerzoValidacion()
           .then((response) => {
             this.validacion = response.data
             if(this.validacion.length === 0) {
+              this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             }
             else
               this.vistaSolicitudes = true
+
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

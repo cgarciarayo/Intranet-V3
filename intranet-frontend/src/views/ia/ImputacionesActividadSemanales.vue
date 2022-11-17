@@ -10,6 +10,9 @@
     >
 
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
@@ -235,6 +238,7 @@ import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.ser
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
@@ -289,6 +293,7 @@ export default {
   components: {
     DialogAvisos,
     tablaImputacionIas,
+    LoadSpinner
   },
   data () {
     return {
@@ -348,6 +353,9 @@ export default {
       rts: [],
 
       idEstadoImputacion : null,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   computed: {
@@ -658,6 +666,7 @@ export default {
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                 this.rows.push({ ...proyecto });
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})));
+
               });
             }
             if (this.rows.length >= 2) {
@@ -954,6 +963,10 @@ export default {
     },
   },
   created() {
+    //activamos el LoadSpinner
+    this.dialogLoadSpinner = true
+    this.message = this.$t('lPerformingSearch')
+
     Date.prototype.GetDaysOfWeek = function(actual) {
       let fechas = []
       if (actual) {
@@ -1034,10 +1047,12 @@ export default {
                                   this.deleteEnabled = true
                                 }
                                 this.$forceUpdate()
+                                this.dialogLoadSpinner = false
                               })
                             }
                           })
                           .catch((error) => {
+                            this.dialogLoadSpinner = false
                             this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
                             this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false, true))
