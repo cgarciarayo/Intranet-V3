@@ -105,7 +105,7 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                     "AND pv.idSolicitudVacaciones IN( " +
                         "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
                         "WHERE pvp.idEstadoVacaciones = 10)")
-    List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(Integer idSolicitudVacaciones);
+    List<VcPeriodosVacaciones> findByIdSolicitudVacacionesAndPendienteValidarPL(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     /**
      * Método para detectar si una solicitud tiene periodos de vacaciones comprendidos entre 2 fechas dadas.

@@ -197,7 +197,7 @@ export default {
   beforeRouteLeave (to, from, next) {
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
       this.gestionAvisos('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),true, true)
+          true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                   if (result.isConfirmed) {
@@ -218,7 +218,7 @@ export default {
     }
     else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
       this.gestionAvisos('question',this.$t('tSaveChanges'),this.$t('lSaveChanges'),
-          this.$t('bCancel'),true, true)
+          true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
@@ -428,7 +428,6 @@ export default {
         })
       }).catch(error => {
         this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'), false, false)
-        console.log(error)
       })
       return true
     },
@@ -466,7 +465,6 @@ export default {
                       resolve(true)
                     }).catch(error => {
                       this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'), false, false)
-                      console.log(error)
                       resolve(false)
                     })
                   } else if (result.isDismissed) {
@@ -851,7 +849,6 @@ export default {
                               }
                             })
                             .catch((error) => {
-                              console.log(error);
                               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
                               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))
@@ -952,7 +949,6 @@ export default {
                               }
                             })
                             .catch((error) => {
-                              console.log(error);
                               this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, false))
                               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true))

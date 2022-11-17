@@ -196,7 +196,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
           idEstadoProyecto: null,
         },
         userLoggedInRoles: [],
-        headers: [],
+        headers: [{value: 'name', sortable: false, align: 'left', class: 'headerTableColor'}],
         fechas:[],
         puestos: [],
         roles: [],
@@ -279,8 +279,6 @@ import dialogAvisos from "@/components/Avisos/Dialog";
             return obj.idEstadoProyecto === this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
           })
           this.estadoProyecto = estadoProyecto[0]
-          this.disableSaveButton()
-
         })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -326,7 +324,6 @@ import dialogAvisos from "@/components/Avisos/Dialog";
             })
       },
       retrieveEjecucionesRentabilidad(){
-        this.headers = [{value: 'name', sortable: false, align: 'left', class: 'headerTableColor'}]
         let meses = 0
         meses = (this.mesFin.getFullYear() - this.mesInicio.getFullYear()) * 12;
         meses -= this.mesInicio.getMonth();

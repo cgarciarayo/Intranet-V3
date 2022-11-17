@@ -18,7 +18,7 @@ public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
 
     // Obtiene los últimos 10 vídeos subidos desde Comunicación/Vídeos para mostrarlos en la pantalla Home
     @Query(value = "SELECT v FROM CmVideos v WHERE v.idTipoVideo = :idTipoVideo ORDER BY v.fechaPublicacion DESC")
-    List<CmVideos> getAllVideosHome(Integer idTipoVideo);
+    List<CmVideos> getAllVideosHome(@Param("idTipoVideo") Integer idTipoVideo);
 
     // Actualiza un vídeo existente
     @Modifying

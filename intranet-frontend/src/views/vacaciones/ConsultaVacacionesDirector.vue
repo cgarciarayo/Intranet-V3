@@ -20,7 +20,7 @@
 
     <componente-cabecera
                   ref="componenteCabecera"
-                  :pageTitle="this.pageTitle"
+                  :pageTitle="pageTitle"
                   :flagInitialMonth="true"
                   :flagFinalMonth="true"
                   :flagSelectorEmployee="true"
@@ -31,7 +31,7 @@
                   :flagExpandDateRange="true"
                   />
 
-    <componente-tabla v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+    <componente-tabla v-if="empleadosVacaciones"
                       :elements="listaFinal"
                       :headers="headersFinal"
                       :flag-search="true"
@@ -43,7 +43,7 @@
                       class="class_tables_consultaIAs"
                       />
 
-    <componente-tabla-responsiva-consulta v-if="this.empleadosVacaciones && this.empleadosVacaciones.length > 0"
+    <componente-tabla-responsiva-consulta v-if="empleadosVacaciones"
                                           :headers-final="headersFinal" 
                                           :data-table="listaFinal"
                                           :flag-vacaciones="true" 
@@ -160,7 +160,6 @@ export default {
                
             })
             .catch((error) => {
-              console.log(error)
               this.dialogLoadSpinner = false
             })
     },
@@ -286,7 +285,7 @@ export default {
       let fFin = new Date(this.fechaFin + '-31')
 
       this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+        if(emp.second.length !== 0){
           let ob = {
             codigo: emp.first.idCiaEmpleado,
             nombreCompleto: emp.first.nombre + ' ' + emp.first.primerApellido + ' ' + emp.first.segundoApellido,

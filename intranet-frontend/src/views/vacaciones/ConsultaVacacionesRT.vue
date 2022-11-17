@@ -324,7 +324,7 @@ export default {
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
-          emp.value.forEach(function (validacionVacacionesDTO) {
+          emp.second.forEach(function (validacionVacacionesDTO) {
 
             validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
               let fechaPuntero2 = new Date(per.fechaInicio)
