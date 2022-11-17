@@ -1,10 +1,13 @@
 package es.futurespace.intranet.entity.oficinas;
 
+import lombok.Data;
+
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name = "CT_OFICINAS")
 public class CtOficinas implements Serializable {
 
@@ -16,33 +19,4 @@ public class CtOficinas implements Serializable {
     @Column(name = "nombre", length = 20, nullable = false)
     private String nombre;
 
-    public Integer getIdOficina() {
-        return idOficina;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        CtOficinas ctOficinas = (CtOficinas) o;
-        return idOficina.equals(ctOficinas.idOficina) &&
-                nombre.equals(ctOficinas.nombre);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idOficina, nombre);
-    }
-
-    @Override
-    public String toString() {
-        return "CtOficinas{" +
-                "idOficina=" + idOficina +
-                ", nombre='" + nombre + '\'' +
-                '}';
-    }
 }

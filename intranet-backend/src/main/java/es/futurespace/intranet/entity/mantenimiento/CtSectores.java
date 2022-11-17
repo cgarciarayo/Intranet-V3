@@ -1,5 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -7,6 +8,7 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name = "CT_SECTORES")
 public class CtSectores {
 
@@ -79,93 +81,4 @@ public class CtSectores {
 		this.idCiaUsuarioBaja = ctSectores.idCiaUsuarioBaja;
 	}
 
-	public Integer getIdSector() {
-		return idSector;
-	}
-	public void setIdSector(Integer idSector) {
-		this.idSector = idSector;
-	}
-
-	public String getNombre() {
-		return nombre;
-	}
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-
-	public Date getFechaAlta() {
-		return fechaAlta;
-	}
-	public void setFechaAlta(Date fechaAlta) {
-		this.fechaAlta = fechaAlta;
-	}
-
-	public Integer getIdCiaUsuarioAlta() {
-		return idCiaUsuarioAlta;
-	}
-	public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-	}
-
-	public Date getFechaModi() {
-		return fechaModi;
-	}
-	public void setFechaModi(Date fechaModi) {
-		this.fechaModi = fechaModi;
-	}
-
-	public Integer getIdCiaUsuarioModi() {
-		return idCiaUsuarioModi;
-	}
-	public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-	}
-
-	public Date getFechaBaja() {
-		return fechaBaja;
-	}
-	public void setFechaBaja(Date fechaBaja) {
-		this.fechaBaja = fechaBaja;
-	}
-
-	public Integer getIdCiaUsuarioBaja() {
-		return idCiaUsuarioBaja;
-	}
-	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof CtSectores)) return false;
-		CtSectores that = (CtSectores) o;
-		return getIdSector().equals(that.getIdSector()) &&
-				getNombre().equals(that.getNombre()) &&
-				Objects.equals(getFechaAlta(), that.getFechaAlta()) &&
-				getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
-				Objects.equals(getFechaModi(), that.getFechaModi()) &&
-				Objects.equals(getIdCiaUsuarioModi(), that.getIdCiaUsuarioModi()) &&
-				Objects.equals(getFechaBaja(), that.getFechaBaja()) &&
-				Objects.equals(getIdCiaUsuarioBaja(), that.getIdCiaUsuarioBaja());
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(getIdSector(), getNombre(), getFechaAlta(), getIdCiaUsuarioAlta(), getFechaModi(), getIdCiaUsuarioModi(), getFechaBaja(), getIdCiaUsuarioBaja());
-	}
-
-	@Override
-	public String toString() {
-		return "CtSectores{" +
-				"idSector=" + idSector +
-				", nombre='" + nombre + '\'' +
-				", fechaAlta=" + fechaAlta +
-				", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-				", fechaModi=" + fechaModi +
-				", idCiaUsuarioModi=" + idCiaUsuarioModi +
-				", fechaBaja=" + fechaBaja +
-				", idCiaUsuarioBaja=" + idCiaUsuarioBaja +
-				'}';
-	}
 }

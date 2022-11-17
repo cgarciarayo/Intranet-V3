@@ -1,5 +1,6 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -7,6 +8,7 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name="CT_TIPOS_DESARROLLO")
 public class CtTiposDesarrollo {
 

@@ -23,7 +23,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     ////////////////Obtener lista de proyectos //////////////////////
     @Query(value = "SELECT * FROM PR_PROYECTOS as pr INNER JOIN CL_CLIENTES as cl on pr.idCliente=cl.idCliente " +
             "INNER JOIN CT_ESTADOS_PROYECTO as ep on pr.idEstadoProyecto=ep.idEstadoProyecto WHERE :query",nativeQuery = true)
-    Page<PrProyectos> findProyectosPageable(Pageable pageable, String query);
+    Page<PrProyectos> findProyectosPageable(Pageable pageable, @Param("query") String query);
 
     ////////////////////////////////////////////////////////////////
 
@@ -324,7 +324,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     @Query(value="SELECT p FROM PrProyectos as p WHERE p.idProyecto IN ( " +
                     "SELECT DISTINCT pvp.idProyecto FROM VcSolicitudesVacacionesProyecto as pvp " +
                     "WHERE pvp.idSolicitudVacaciones = :idSolicitudVacaciones)")
-    List<PrProyectos> findByIdSolicitudVacaciones(Integer idSolicitudVacaciones);
+    List<PrProyectos> findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
                         ///////////////////////////////// Calidad ////////////////////////////////////
     /**Consulta dinámica con los filtros de la vista de consulta calidad
@@ -351,7 +351,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     Boolean pedido(@Param("idProyecto") Integer idProyecto);
 
     @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
-    PrProyectos findByIdNoRecursive(Integer idProyecto);
+    PrProyectos findByIdNoRecursive(@Param("idProyecto") Integer idProyecto);
 
 
 }

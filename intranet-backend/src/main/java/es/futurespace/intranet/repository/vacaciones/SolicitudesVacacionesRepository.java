@@ -51,7 +51,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "vp.idEstadoVacaciones = 10)"+
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
             " :idCiaEmpleado AND pv.fechaFin IS NULL))")
-    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(Integer idCiaEmpleado);
+    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(11, 12, 16) " +
@@ -62,7 +62,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "pv.idSolicitudVacaciones IN(" +
             "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
             "WHERE pvp.idProyecto = :idProyecto))")
-    List<VcSolicitudesVacaciones> findSolape(Integer idProyecto, Date fechaInicio, Date fechaFin);
+    List<VcSolicitudesVacaciones> findSolape(@Param("idProyecto") Integer idProyecto, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +

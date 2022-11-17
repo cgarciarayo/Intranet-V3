@@ -1,11 +1,13 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 
 @Entity
+@Data
 @Table(name= "CT_TIPOS_DOMICILIO")
 public class CtTiposDomicilio {
 
@@ -23,23 +25,4 @@ public class CtTiposDomicilio {
      */
     public CtTiposDomicilio(){}
 
-    /**
-     * Getters y Setters
-     */
-
-    public String getDescripcion() {
-        return descripcion;
-    }
-
-    public void setDescripcion(String descripcion) {
-        this.descripcion = descripcion;
-    }
-
-    public Integer getIdTipoDomicilio() {
-        return idTipoDomicilio;
-    }
-
-    public void setIdTipoDomicilio(Integer idTipoDomicilio) {
-        this.idTipoDomicilio = idTipoDomicilio;
-    }
 }

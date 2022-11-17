@@ -1,11 +1,13 @@
 package es.futurespace.intranet.entity.mantenimiento.clientes;
 
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name="CT_PAISES")
 public class CtPaises {
 
@@ -23,37 +25,4 @@ public class CtPaises {
 	@Column(name = "abreviatura", length = 3)
 	private String abreviatura;
 
-	public Integer getIdPais() {
-		return idPais;
-	}
-
-	public String getNombre() {
-		return nombre;
-	}
-
-	public String getAbreviatura() {
-		return abreviatura;
-	}
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
-		CtPaises ctPaises = (CtPaises) o;
-		return idPais.equals(ctPaises.idPais) && Objects.equals(nombre, ctPaises.nombre) && Objects.equals(abreviatura, ctPaises.abreviatura);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(idPais, nombre, abreviatura);
-	}
-
-	@Override
-	public String toString() {
-		return "CtPaises{" +
-				"idPais=" + idPais +
-				", nombre='" + nombre + '\'' +
-				", abreviatura='" + abreviatura + '\'' +
-				'}';
-	}
 }

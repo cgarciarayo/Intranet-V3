@@ -45,6 +45,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
@@ -943,8 +945,9 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             throw new IntranetException(INVALID_FINAL_DATE);
         }
 
-
         validateParamLength(proyectosDTO);
+        validateSpecialCharacters(proyectosDTO);
+        validateReservedNames(proyectosDTO);
     }
 
     private void validateParamLength(ProyectosDTO proyectosDTO) throws IntranetException{
@@ -958,6 +961,34 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             log.error("[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
+        }
+    }
+
+    private void validateSpecialCharacters(ProyectosDTO proyectosDTO) throws IntranetException {
+        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
+        String nombre = proyectosDTO.getProyecto().getNombre();
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(SPECIAL_CHARACTERS);
+        }
+    }
+
+    private void validateReservedNames(ProyectosDTO proyectosDTO) throws IntranetException {
+        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+        String nombre = proyectosDTO.getProyecto().getNombre();
+
+        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE);
+        final Matcher MATCHER = PATTERN.matcher(nombre);
+
+        if (MATCHER.find()) {
+            log.error("[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
+            throw new IntranetException(RESERVED_NAMES);
         }
     }
 

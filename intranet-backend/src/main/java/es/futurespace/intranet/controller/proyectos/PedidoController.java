@@ -135,8 +135,8 @@ public class PedidoController {
     }
 
     /**
-     * POST /crearPedidos: Pone fechaBaja a un pedido determinado
-     * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
+     * POST /crearPedido: Da de alta un pedido
+     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido creado,
      * o con estado 500 (Internal Server Error)
      */
     @PostMapping(value = "/crearPedido",
@@ -162,7 +162,7 @@ public class PedidoController {
     }
 
     /**
-     * POST /altaOferta: Guarda un pedido cuando se da de alta un pedido desde el bloque
+     * POST /altaPedido: Guarda un pedido cuando se da de alta un pedido desde el bloque
      * de Documentacion/Alta pedido de la aplicación.
      * @return
      */

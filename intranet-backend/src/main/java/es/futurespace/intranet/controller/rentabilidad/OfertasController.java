@@ -111,7 +111,7 @@ public class OfertasController {
 
     /**
      * PUT /bajaOfertas: Pone fechaBaja a unas ofertas determinadas
-     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
+     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta dada de baja,
      * o con estado 500 (Internal Server Error)
      */
     @PutMapping(value = "/bajaOferta",
@@ -131,8 +131,8 @@ public class OfertasController {
     }
 
     /**
-     * POST /crearOfertas: Pone fechaBaja a unas ofertas determinadas
-     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
+     * POST /crearOfertas: Da de alta una oferta
+     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta creada,
      * o con estado 500 (Internal Server Error)
      */
     @PostMapping(value = "/crearOferta",
@@ -209,7 +209,6 @@ public class OfertasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        //  TODO Validar que el nombre del archivo no contenga caracteres especiales y tildes
         try{
             if(!multipartFile.isEmpty())
             {
