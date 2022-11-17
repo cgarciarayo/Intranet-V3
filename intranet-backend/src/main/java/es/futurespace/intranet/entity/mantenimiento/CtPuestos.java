@@ -1,5 +1,7 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
+import lombok.Data;
+
 import javax.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -8,6 +10,7 @@ import java.util.Objects;
 
 
 @Entity
+@Data
 @Table(name = "CT_PUESTOS")
 public class CtPuestos implements Serializable {
 
@@ -43,22 +46,6 @@ public class CtPuestos implements Serializable {
 	@Column(name="idCiaUsuarioBaja")
 	private Integer idCiaUsuarioBaja;
 
-	public void setIdPuesto(Integer idPuesto) {
-		this.idPuesto = idPuesto;
-	}
-
-	public Integer getIdPuesto() {
-		return idPuesto;
-	}
-
-	public String getNombre() {
-		return nombre;
-	}
-
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-
 
 	public boolean getConRentabilidad() {
 		return conRentabilidad;
@@ -68,90 +55,5 @@ public class CtPuestos implements Serializable {
 		this.conRentabilidad = conRentabilidad;
 	}
 
-	public Date getFechaAlta() {
-		return fechaAlta;
-	}
-
-	public Integer getIdCiaUsuarioAlta() {
-		return idCiaUsuarioAlta;
-	}
-
-	public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-	}
-
-	public Date getFechaModi() {
-		return fechaModi;
-	}
-
-	public Integer getIdCiaUsuarioModi() {
-		return idCiaUsuarioModi;
-	}
-
-	public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-	}
-
-	public Date getFechaBaja() {
-		return fechaBaja;
-	}
-
-	public void setFechaBaja(Date fechaBaja) {
-		this.fechaBaja = fechaBaja;
-	}
-
-	public Integer getIdCiaUsuarioBaja() {
-		return idCiaUsuarioBaja;
-	}
-
-	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-
-	public BigDecimal getCosteHora() {
-		return costeHora;
-	}
-
-	public void setCosteHora(BigDecimal costeHora) {
-		this.costeHora = costeHora;
-	}
-
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (o == null || getClass() != o.getClass()) return false;
-		CtPuestos ctPuestos = (CtPuestos) o;
-		return Objects.equals(idPuesto, ctPuestos.idPuesto) &&
-				Objects.equals(nombre, ctPuestos.nombre) &&
-				Objects.equals(conRentabilidad, ctPuestos.conRentabilidad) &&
-				Objects.equals(fechaAlta, ctPuestos.fechaAlta) &&
-				Objects.equals(idCiaUsuarioAlta, ctPuestos.idCiaUsuarioAlta) &&
-				Objects.equals(fechaModi, ctPuestos.fechaModi) &&
-				Objects.equals(idCiaUsuarioModi, ctPuestos.idCiaUsuarioModi) &&
-				Objects.equals(fechaBaja, ctPuestos.fechaBaja) &&
-				Objects.equals(costeHora, ctPuestos.costeHora) &&
-				Objects.equals(idCiaUsuarioBaja, ctPuestos.idCiaUsuarioBaja);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(idPuesto, nombre, conRentabilidad, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi, fechaBaja, costeHora, idCiaUsuarioBaja);
-	}
-
-
-	@Override
-	public String toString() {
-		return "CtPuestos{" +
-				"id=" + idPuesto +
-				", nombre='" + nombre + '\'' +
-				", conRentabilidad='" + conRentabilidad + '\'' +
-				", idCiaUsuarioAlta='" + idCiaUsuarioAlta + '\'' +
-				", idCiaUsuarioModi='" + idCiaUsuarioModi + '\'' +
-				", fechaBaja=" + fechaBaja +
-				", idCiaUsuarioBaja='" + idCiaUsuarioBaja + '\'' +
-				", costeHora=" + costeHora +
-				'}';
-	}
 
 }

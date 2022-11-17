@@ -90,7 +90,7 @@ public class EntitiesTest {
    public void testMantenimientoEntities() throws IntrospectionException{
        JavaBeanTester.test(CaCalendarios.class);
        JavaBeanTester.test(CaCalendariosVacaciones.class);
-       //JavaBeanTester.test(CaTiposJornadas.class);
+       JavaBeanTester.test(CaTiposJornadas.class);
        JavaBeanTester.test(CtTiposDia.class);
        JavaBeanTester.test(CtPaises.class);
        JavaBeanTester.test(CtProvincias.class);
@@ -103,7 +103,7 @@ public class EntitiesTest {
        JavaBeanTester.test(CtEstadosOferta.class);
        JavaBeanTester.test(CtEstadosProyecto.class);
        JavaBeanTester.test(CtProbabilidadesVenta.class);
-       //JavaBeanTester.test(CtPuestos.class);
+       JavaBeanTester.test(CtPuestos.class);
        JavaBeanTester.test(CtRoles.class);
        JavaBeanTester.test(CtSectores.class);
        JavaBeanTester.test(CtTipoCalculoRentabilidad.class);
@@ -116,7 +116,7 @@ public class EntitiesTest {
        JavaBeanTester.test(CtUnidadesEjecucion.class);
        JavaBeanTester.test(CtValores.class);
        JavaBeanTester.test(EmDomiciliosEmpleado.class);
-       //JavaBeanTester.test(EmEmpleados.class);
+       JavaBeanTester.test(EmEmpleados.class);
        JavaBeanTester.test(EmRolesEmpleado.class);
 
    }
@@ -133,11 +133,11 @@ public class EntitiesTest {
         JavaBeanTester.test(EquipoTrabajoId.class);
         JavaBeanTester.test(PrEquiposTrabajo.class);
 
-        //JavaBeanTester.test(PrOfertas.class);
+        JavaBeanTester.test(PrOfertas.class);
         JavaBeanTester.test(PrPedidos.class);
         JavaBeanTester.test(PrProyectos.class);
         JavaBeanTester.test(PrValidadores.class);
-        //JavaBeanTester.test(RtOfertas.class);
+        JavaBeanTester.test(RtOfertas.class);
         JavaBeanTester.test(RtOfertasPk.class);
 
     }
@@ -145,12 +145,12 @@ public class EntitiesTest {
     @Test
     public void testRentabilidadEntities() throws IntrospectionException{
         JavaBeanTester.test(RtEjecuciones.class);
-        //JavaBeanTester.test(RtEstadosRentabilidad.class);
+        JavaBeanTester.test(RtEstadosRentabilidad.class);
     }
     @Test
     public void testSolicitudesEntities() throws IntrospectionException{
         JavaBeanTester.test(CtEstadosSolicitud.class);
-        //JavaBeanTester.test(EmDiasSobreesfuerzo.class);
+        JavaBeanTester.test(EmDiasSobreesfuerzo.class);
     }
 
     @Test

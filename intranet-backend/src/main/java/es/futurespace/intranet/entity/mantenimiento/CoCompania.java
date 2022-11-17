@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -10,6 +11,7 @@ import java.util.Date;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name="CO_COMPANIA")
 public class CoCompania {
 
@@ -101,180 +103,6 @@ public class CoCompania {
         this.web = web;
         this.sector = sector;
     }
-
     public CoCompania() {
     }
-
-
-    public Integer getIdCompania() {
-        return idCompania;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public String getCif() {
-        return cif;
-    }
-
-    public String getDireccion() {
-        return direccion;
-    }
-
-    public String getLocalidad() {
-        return localidad;
-    }
-
-    public String getCodigoPostal() {
-        return codigoPostal;
-    }
-
-    public CtProvincias getProvincia() {
-        return provincia;
-    }
-
-    public CtPaises getPais() {
-        return pais;
-    }
-
-    public String getTelefono1() {
-        return telefono1;
-    }
-
-    public String getTelefono2() {
-        return telefono2;
-    }
-
-    public String getFax() {
-        return fax;
-    }
-
-    public String getWeb() {
-        return web;
-    }
-
-    public CtSectores getSector() {
-        return sector;
-    }
-
-    public Date getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public Integer getIdCiaUsuarioAlta() {
-        return idCiaUsuarioAlta;
-    }
-
-    public Date getFechaModi() {
-        return fechaModi;
-    }
-
-    public Integer getIdCiaUsuarioModi() {
-        return idCiaUsuarioModi;
-    }
-
-    public void setIdCompania(Integer idCompania) {
-        this.idCompania = idCompania;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    public void setCif(String cif) {
-        this.cif = cif;
-    }
-
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
-    }
-
-    public void setLocalidad(String localidad) {
-        this.localidad = localidad;
-    }
-
-    public void setCodigoPostal(String codigoPostal) {
-        this.codigoPostal = codigoPostal;
-    }
-
-    public void setProvincia(CtProvincias provincia) {
-        this.provincia = provincia;
-    }
-
-    public void setPais(CtPaises pais) {
-        this.pais = pais;
-    }
-
-    public void setTelefono1(String telefono1) {
-        this.telefono1 = telefono1;
-    }
-
-    public void setTelefono2(String telefono2) {
-        this.telefono2 = telefono2;
-    }
-
-    public void setFax(String fax) {
-        this.fax = fax;
-    }
-
-    public void setWeb(String web) {
-        this.web = web;
-    }
-
-    public void setSector(CtSectores sector) {
-        this.sector = sector;
-    }
-
-    public void setFechaAlta(Date fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
-
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    @Override
-    public String toString() {
-        return "CoCompania{" +
-                "idCompania=" + idCompania +
-                ", nombre='" + nombre + '\'' +
-                ", cif='" + cif + '\'' +
-                ", direccion='" + direccion + '\'' +
-                ", localidad='" + localidad + '\'' +
-                ", codigoPostal='" + codigoPostal + '\'' +
-                ", provincia=" + provincia +
-                ", pais=" + pais +
-                ", telefono1='" + telefono1 + '\'' +
-                ", telefono2='" + telefono2 + '\'' +
-                ", fax='" + fax + '\'' +
-                ", web='" + web + '\'' +
-                ", sector=" + sector +
-                ", fechaAlta=" + fechaAlta +
-                ", idCiaUsuarioAlta=" + idCiaUsuarioAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                '}';
-    }
-
-    @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            CoCompania that = (CoCompania) o;
-            return Objects.equals(idCompania, that.idCompania) && Objects.equals(nombre, that.nombre) && Objects.equals(cif, that.cif) && Objects.equals(direccion, that.direccion) && Objects.equals(localidad, that.localidad) && Objects.equals(codigoPostal, that.codigoPostal) && Objects.equals(provincia, that.provincia) && Objects.equals(pais, that.pais) && Objects.equals(telefono1, that.telefono1) && Objects.equals(telefono2, that.telefono2) && Objects.equals(fax, that.fax) && Objects.equals(web, that.web) && Objects.equals(sector, that.sector) && Objects.equals(fechaAlta, that.fechaAlta) && Objects.equals(idCiaUsuarioAlta, that.idCiaUsuarioAlta) && Objects.equals(fechaModi, that.fechaModi) && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(idCompania, nombre, cif, direccion, localidad, codigoPostal, provincia, pais, telefono1, telefono2, fax, web, sector, fechaAlta, idCiaUsuarioAlta, fechaModi, idCiaUsuarioModi);
-        }
     }

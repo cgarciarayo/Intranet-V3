@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.solicitudes;
 
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -9,6 +10,7 @@ import java.sql.Timestamp;
 import java.util.Objects;
 
 @Entity
+@Data
 @Table(name = "EM_DIAS_SOBREESFUERZO")
 public class EmDiasSobreesfuerzo implements Serializable {
 
@@ -73,138 +75,5 @@ public class EmDiasSobreesfuerzo implements Serializable {
         this.fechaAlta = fechaAlta;
         this.fechaModi = fechaModi;
         this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public Integer getIdSolicitudSE() {
-        return idSolicitudSE;
-    }
-
-    public void setIdSolicitudSE(Integer idSolicitudSE) {
-        this.idSolicitudSE = idSolicitudSE;
-    }
-
-    public Integer getIdCiaEmpleado() {
-        return idCiaEmpleado;
-    }
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
-    }
-
-    public Integer getIdCiaSolicitor() {
-        return idCiaSolicitor;
-    }
-
-    public void setIdCiaSolicitor(Integer idCiaSolicitor) {
-        this.idCiaSolicitor = idCiaSolicitor;
-    }
-
-    public Integer getNumeroDias() {
-        return numeroDias;
-    }
-
-    public void setNumeroDias(Integer numeroDias) {
-        this.numeroDias = numeroDias;
-    }
-
-    public String getJustificacion() {
-        return justificacion;
-    }
-
-    public void setJustificacion(String justificacion) {
-        this.justificacion = justificacion;
-    }
-
-    public Integer getIdEstado() {
-        return idEstado;
-    }
-
-    public void setIdEstado(Integer idEstado) {
-        this.idEstado = idEstado;
-    }
-
-    public CtEstadosSolicitud getEstadoSolicitud() {
-        return estadoSolicitud;
-    }
-
-    public void setEstadoSolicitud(CtEstadosSolicitud estadoSolicitud) {
-        this.estadoSolicitud = estadoSolicitud;
-    }
-
-    public Timestamp getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public void setFechaAlta(Timestamp fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public Timestamp getFechaModi() {
-        return fechaModi;
-    }
-
-    public void setFechaModi(Timestamp fechaModi) {
-        this.fechaModi = fechaModi;
-    }
-
-    public Integer getIdCiaUsuarioModi() {
-        return idCiaUsuarioModi;
-    }
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        EmDiasSobreesfuerzo that = (EmDiasSobreesfuerzo) o;
-        return Objects.equals(idSolicitudSE, that.idSolicitudSE)
-                && Objects.equals(idCiaEmpleado, that.idCiaEmpleado)
-                && Objects.equals(idCiaSolicitor, that.idCiaSolicitor)
-                && Objects.equals(numeroDias, that.numeroDias)
-                && Objects.equals(justificacion, that.justificacion)
-                && Objects.equals(idEstado, that.idEstado)
-                && Objects.equals(estadoSolicitud, that.estadoSolicitud)
-                && Objects.equals(fechaAlta, that.fechaAlta)
-                && Objects.equals(fechaModi, that.fechaModi)
-                && Objects.equals(idCiaUsuarioModi, that.idCiaUsuarioModi);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(idSolicitudSE, idCiaEmpleado, idCiaSolicitor, numeroDias, justificacion, idEstado,
-                fechaAlta, fechaModi, idCiaUsuarioModi);
-    }
-
-    @Override
-    public String toString() {
-        return "EmDiasSobreesfuerzo{" +
-                "idSolicitudSE=" + idSolicitudSE +
-                ", idCiaEmpleado=" + idCiaEmpleado +
-                ", idCiaSolicitor=" + idCiaSolicitor +
-                ", numeroDias=" + numeroDias +
-                ", justificacion='" + justificacion + '\'' +
-                ", idEstado=" + idEstado +
-                ", fechaAlta=" + fechaAlta +
-                ", fechaModi=" + fechaModi +
-                ", idCiaUsuarioModi=" + idCiaUsuarioModi +
-                '}';
-    }
-
-    public void setEmSolicitor(EmEmpleados emSolitor) {
-        this.emSolicitor = emSolitor;
-    }
-
-    public void setEmpleado(EmEmpleados empleado) {
-        this.empleado = empleado;
-    }
-
-    public EmEmpleados getEmpleado() {
-        return empleado;
-    }
-
-    public EmEmpleados getEmSolicitor() {
-        return emSolicitor;
     }
 }

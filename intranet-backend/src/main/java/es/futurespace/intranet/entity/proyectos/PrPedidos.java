@@ -1,12 +1,14 @@
 package es.futurespace.intranet.entity.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import lombok.Data;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
 
 @Entity
+@Data
 @Table(name = "PR_PEDIDOS")
 public class PrPedidos {
 
@@ -82,91 +84,4 @@ public class PrPedidos {
         this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getUri() {
-        return uri;
-    }
-
-    public void setUri(String uri) {
-        this.uri = uri;
-    }
-
-    public Integer getIdProyecto() {
-        return idProyecto;
-    }
-
-    public void setIdProyecto(Integer idProyecto) {
-        this.idProyecto = idProyecto;
-    }
-
-    public Date getFechaAlta() {
-        return fechaAlta;
-    }
-
-    public void setFechaAlta(Date fechaAlta) {
-        this.fechaAlta = fechaAlta;
-    }
-
-    public Integer getIdCiaUsuarioAlta() {
-        return idCiaUsuarioAlta;
-    }
-
-    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
-
-    public EmEmpleados getEmpleadoAlta() {
-        return empleadoAlta;
-    }
-
-    public void setEmpleadoAlta(EmEmpleados empleadoAlta) {
-        this.empleadoAlta = empleadoAlta;
-    }
-
-    public Date getFechaModi() {
-        return fechaModi;
-    }
-
-    public void setFechaModi(Date fechaModi) {
-        this.fechaModi = fechaModi;
-    }
-
-    public Integer getIdCiaUsuarioModi() {
-        return idCiaUsuarioModi;
-    }
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi) {
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
-
-    public Date getFechaBaja() {
-        return fechaBaja;
-    }
-
-    public void setFechaBaja(Date fechaBaja) {
-        this.fechaBaja = fechaBaja;
-    }
-
-    public Integer getIdCiaUsuarioBaja() {
-        return idCiaUsuarioBaja;
-    }
-
-    public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-    }
-
-    public PrProyectos getProyecto() {
-        return proyecto;
-    }
-
-    public void setProyecto(PrProyectos proyecto) {
-        this.proyecto = proyecto;
-    }
 }

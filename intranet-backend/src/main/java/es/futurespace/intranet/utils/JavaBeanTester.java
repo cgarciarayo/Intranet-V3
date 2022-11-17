@@ -4,7 +4,11 @@ import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.*;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -97,8 +101,15 @@ public class JavaBeanTester {
         }
 
         // Specific rules for common classes
-        if (clazz == String.class){
+        if (clazz == String.class) {
             return "testvalue";
+        } else if (clazz == BigDecimal.class) {
+            return BigDecimal.ZERO;
+        } else if (clazz == List.class){
+            return new ArrayList<>();
+
+        } else if (clazz == Timestamp.class){
+            return new Timestamp(new Date().getTime());
 
         } else if (clazz.isArray()){
             return Array.newInstance(clazz.getComponentType(), 1);
