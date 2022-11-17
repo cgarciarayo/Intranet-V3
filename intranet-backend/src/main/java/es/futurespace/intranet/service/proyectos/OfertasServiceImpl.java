@@ -607,13 +607,13 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void validateSpecialCharactersFilename(PrOfertas oferta, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
+        final String REGEX = "[^\\w.\\[\\]()-]";
         String nombre = oferta.getURL();
 
-        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Pattern PATTERN = Pattern.compile(REGEX);
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
-        if (!MATCHER.find()) {
+        if (MATCHER.find()) {
             log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);
