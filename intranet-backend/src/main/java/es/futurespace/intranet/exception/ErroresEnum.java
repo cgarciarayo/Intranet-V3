@@ -29,6 +29,9 @@ public enum ErroresEnum {
     NULL_ID("1011","Id is null"),
     ERROR_SENDING_NOTIFICATION_EMAIL("1012","Error sending a notification email"),
     CIF_NULL("1013", "null cif"),
+    SPECIAL_CHARACTERS("1014","Cannot contain special characters"),
+    RESERVED_NAMES("1015","Cannot have a reserved name"),
+    INVALID_FILE_EXTENSION("1016","Invalid file extension"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
