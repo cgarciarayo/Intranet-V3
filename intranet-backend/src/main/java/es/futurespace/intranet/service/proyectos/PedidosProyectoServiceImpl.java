@@ -658,12 +658,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
-        final String REGEX = "[^\\w.\\[\\]()-]";
+        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
 
         final Pattern PATTERN = Pattern.compile(REGEX);
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
-        if (MATCHER.find()) {
+        if (!MATCHER.find()) {
             log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);

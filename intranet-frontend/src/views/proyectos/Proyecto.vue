@@ -1240,7 +1240,7 @@ export default {
         },
 
         noSpecialCharactersFilename: (value) => {
-          value == null? this.validFilename = false : this.validFilename = !(/[^\w.\[\]()-]/).test(value.name);
+          value == null? this.validFilename = false : this.validFilename = (/^[\w-]+\.{1}[\w-]+$/).test(value.name);
           return (
             this.validFilename || this.$t("lNotEmptyNeitherSpecialCharacters")
           )
