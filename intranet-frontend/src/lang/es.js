@@ -247,7 +247,7 @@ const messages = {
   lInvalidSigning: 'El empleado realizó dos registros de entrada o salida de distinta procedencia',
   lInvalidUrl: 'URL Inválida',
   lnoOnlySpecialCharacters: 'No puede contener solo caracteres especiales',
-  lNoSpecialCharacters: 'No puede contener caracteres especiales',
+  lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con punto',
   lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
   lNoReservedNames: 'No puede tener un nombre reservado',
   lnoOnlynumber: 'No puede contener solo números',
