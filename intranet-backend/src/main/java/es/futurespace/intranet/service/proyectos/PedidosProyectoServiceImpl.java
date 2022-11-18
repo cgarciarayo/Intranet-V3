@@ -658,9 +658,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     /////////////////////////////////////////////////////VALIDACIONES//////////////////////////////////////////////////
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
-        final String REGEX = "^[^\\s\\/\\\\?%*:|\"<>.,;=\\xe5\\xff\\x00-\\x1f\\x7f][^\\/\\\\?%*:|\"<>\\x00-\\x1f\\x7f]*[^\\s\\/\\\\?%*:|\"<>.,;=\\x00-\\x1f\\x7f]+$";
+        final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
 
-        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Pattern PATTERN = Pattern.compile(REGEX);
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {

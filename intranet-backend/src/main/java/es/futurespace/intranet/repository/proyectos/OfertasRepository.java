@@ -23,7 +23,7 @@ public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
             "WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
     List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
 
-    @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto AND o.fechaBaja is null order by o.fechaModi DESC, o.fechaAlta DESC")
+    @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto order by o.fechaModi DESC, o.fechaAlta DESC")
     List<String> findLastOffers(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
