@@ -13,6 +13,11 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
+
     <componente-cabecera
                   ref="componenteCabecera"
                   :pageTitle="this.pageTitle"
@@ -46,6 +51,7 @@ import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTablaConsultaIAs from "@/components/ComponenteTablaConsultaIAs";
 import ComponenteTablaResponsivaConsultaIAs from "@/components/ComponenteTablaResponsivaConsulta";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
@@ -56,6 +62,7 @@ export default {
     ComponenteCabecera,
     ComponenteTablaConsultaIAs,
     ComponenteTablaResponsivaConsultaIAs,
+    LoadSpinner,
     dialogAvisos
   },
   data() {
@@ -74,6 +81,9 @@ export default {
       // Fechas de inicio y fin
       fechaInicio: "",
       fechaFin: "",
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //id del empleado
       idCiaEmpleado: null,
       // Variables para el selector de proyecto`
@@ -121,6 +131,9 @@ export default {
     },
 
     searchIAs() {
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
         //establecemos el valor de la variables accediendo al componente hijo
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -133,13 +146,15 @@ export default {
             this.empleadoImputaciones = response.data;
             this.getCalendarsByEmployeeAndDates();
             if (this.empleadoImputaciones.length === 0) {
+              this.dialogLoadSpinner = false
               this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             } else {
               this.dateSelected = true;
             }
-
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             console.log(error);
           });
       //metodo contador total
@@ -203,6 +218,9 @@ export default {
     },
 
     exportConsulta() {
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t("lProcessingExcel")
         //establecemos el valor de la variables accediendo al componente hijo
         this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
         this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -217,8 +235,10 @@ export default {
             link.setAttribute("download","IAsConsultaEmpleado"+  this.fechaInicio+" "+this.fechaFin+".xlsx" )
             document.body.appendChild(link)
             link.click()
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
     },

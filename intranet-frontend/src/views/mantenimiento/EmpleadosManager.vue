@@ -22,6 +22,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false; $refs.form[0].resetValidation()" persistent width="fit-content">
         <v-card class="pa-8" color="background3">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
@@ -113,6 +117,7 @@ import validations from "@/mixins/validations"
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import EmpleadoSelector from '../../components/Selectores/EmpleadoSelector.vue'
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
@@ -120,6 +125,7 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos,
     EmpleadoSelector
   },
@@ -138,6 +144,9 @@ export default {
 
       show:false,
       dialogManagerSelector:false,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       // To show the edit manager dialog
       dialogEditManager: false,
       // To show the dialog to assign employees t oa manager
@@ -233,12 +242,16 @@ export default {
      * Funcion para la busqueda de empleados por managers seleccionados
      */
     searchEmployeesAssigned2Manager(){
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.show=true
       let managerSelectedAux = []
       this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
-
+      
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
 
       if(this.idCiaSelectedManagersList.length!==0){
@@ -259,12 +272,14 @@ export default {
         }
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
+              this.dialogLoadSpinner = false
               this.empleadosForEachManager = response.data
 
               this.idCiaSelectedManager = managerSelectedAux[this.tab]
               this.checkIfCanAssignNewEmployee()
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })

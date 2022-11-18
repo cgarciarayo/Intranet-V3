@@ -14,6 +14,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
@@ -42,6 +45,7 @@ import "quill/dist/quill.snow.css";
 import "quill/dist/quill.bubble.css";
 import { alarmaService } from "@/services/mantenimiento/alarma.service.js";
 import formularioAlarmas from "@/components/Formularios/FormularioAlarmas";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -51,11 +55,15 @@ export default {
     formularioAlarmas,
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data() {
 
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -216,13 +224,19 @@ export default {
      * @param filterActive determina si entran todos los tipos de proyecto o no
      */
     getAlarms(filterActive) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       alarmaService
         .retrieveAlarmas(filterActive)
         .then((response) => {
           this.elements = response.data
           this.shortenDateStringAndHours()
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),

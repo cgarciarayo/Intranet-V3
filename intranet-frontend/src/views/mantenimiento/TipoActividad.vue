@@ -22,6 +22,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
@@ -58,16 +61,21 @@ import { tipoActividadService } from '@/services/mantenimiento/tipoActividades.s
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -172,13 +180,19 @@ export default {
       }
     },
     getActivities (filterActive) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.filterActive=filterActive
       this.elements = []
       tipoActividadService.retrieveActivities(this.filterActive)
         .then((response) => {
           this.elements = response.data
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })

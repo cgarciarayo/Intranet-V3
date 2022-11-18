@@ -5,6 +5,9 @@
                           :filter-search-function="filterSearchFunction"
                           :flag-search="true">
     </componente-cabecera>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -84,6 +87,7 @@ import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
 
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import validations from "@/mixins/validations";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
 
@@ -92,11 +96,15 @@ export default {
   name: 'ValidacionVacacionesRRHH',
   components:{
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos,
     componenteTabla
   },
  data () {
   return {
+    //LoadSpinner
+    dialogLoadSpinner: false,
+    message: '',
     //Avisos
     stringAviso: '',
     titleAviso: '',
@@ -174,6 +182,10 @@ methods: {
   },
 
   getValidateByRRHH () {
+    //activamos el LoadSpinner
+    this.dialogLoadSpinner = true
+    this.message = this.$t('lPerformingSearch')
+
     this.validacionRRHH = []
     this.loading =true
     vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()
@@ -203,7 +215,7 @@ methods: {
         })
   },
 
-  getVacacionesValdiadas(){
+  getVacacionesValidadas(){
     this.validadas=[]
     let idEstadoVacaciones = 16
     this.loading =true
@@ -223,10 +235,12 @@ methods: {
     this.loading =true
     vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager()
         .then((response) => {
+          this.dialogLoadSpinner = false
           this.validacionPLandManager = response.data
           this.loading =false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
@@ -240,7 +254,7 @@ methods: {
             this.message = 'Procesando validación de vacaciones'
             vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
               this.getSolicitudesVacacionesPendienteValidarPLManager();
-              this.getVacacionesValdiadas();
+              this.getVacacionesValidadas();
               this.getVacacionesDisfrutadas();
               this.getValidateByRRHH();
               this.gestionAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'), false, false)
@@ -265,7 +279,7 @@ methods: {
           this.message = 'Procesando rechazo de vacaciones'
           vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
             this.getSolicitudesVacacionesPendienteValidarPLManager();
-            this.getVacacionesValdiadas();
+            this.getVacacionesValidadas();
             this.getVacacionesDisfrutadas();
             this.getValidateByRRHH();
             this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
@@ -324,7 +338,7 @@ computed: {
 created () {
   this.getValidateByRRHH()
   this.getVacacionesDisfrutadas()
-  this.getVacacionesValdiadas()
+  this.getVacacionesValidadas()
   this.getSolicitudesVacacionesPendienteValidarPLManager()
 
   }
