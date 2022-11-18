@@ -798,7 +798,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
         for (PrProyectos proyecto : listaProyectos) {
-            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOferta(proyecto), checkPedido(proyecto), getUrlUltimaOferta(proyecto), getUriUltimoPedido(proyecto)));
+            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
@@ -820,62 +820,62 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /**
-     * Metodo que compreba si el proyecto introducido por parametros tiene oferta subida.
+     * Metodo que compreba si el proyecto introducido por parametros tiene oferta subida no dada de baja.
      *
-     * @param proyecto - Proyecto a comprobar si tiene oferta
+     * @param proyecto - Proyecto a comprobar si tiene oferta no dada de baja
      * @return booleano que indica si tiene o no
      */
-    private boolean checkOferta(PrProyectos proyecto) {
-        boolean tieneOferta = false;
+    private boolean checkOfertaActiva(PrProyectos proyecto) {
+        boolean tieneOfertaActiva = false;
         Integer idP = proyecto.getIdProyecto();
-        Integer resultado = proyectoRepository.checkOffers(idP);
+        Integer resultado = proyectoRepository.checkActiveOffers(idP);
         if (resultado > 0) {
-            tieneOferta = true;
+            tieneOfertaActiva = true;
         }
-        return tieneOferta;
+        return tieneOfertaActiva;
     }
 
     /**
-     * Metodo que compreba si el proyecto introducido por parametros tiene pedido subido.
+     * Metodo que compreba si el proyecto introducido por parametros tiene pedido subido no dado de baja.
      *
-     * @param proyecto - Proyecto a comprobar si tiene pedido
+     * @param proyecto - Proyecto a comprobar si tiene pedido no dado de baja
      * @return booleano que indica si tiene o no
      */
-    private boolean checkPedido(PrProyectos proyecto) {
-        boolean tienePedido = false;
-        Integer resultado = proyectoRepository.checkDelivery(proyecto.getIdProyecto());
+    private boolean checkPedidoActivo(PrProyectos proyecto) {
+        boolean tienePedidoActivo = false;
+        Integer resultado = proyectoRepository.checkActiveDelivery(proyecto.getIdProyecto());
         if (resultado > 0) {
-            tienePedido = true;
+            tienePedidoActivo = true;
         }
-        return tienePedido;
+        return tienePedidoActivo;
     }
 
     /**
-     * Metodo que obtiene la URL de la última oferta del proyecto introducido por parametros.
+     * Metodo que obtiene la URL de la última oferta activa del proyecto introducido por parametros.
      *
-     * @param proyecto - Proyecto del que obtener la última oferta
-     * @return url de la última oferta
+     * @param proyecto - Proyecto del que obtener la última oferta activa
+     * @return url de la última oferta activa
      */
-    private String getUrlUltimaOferta(PrProyectos proyecto) {
-        String urlUltimaOferta = null;
-        if (checkOferta(proyecto)) {
-            urlUltimaOferta = ofertasRepository.findLastOffers(proyecto.getIdProyecto()).get(0);
+    private String getUrlUltimaOfertaActiva(PrProyectos proyecto) {
+        String urlUltimaOfertaActiva = null;
+        if (checkOfertaActiva(proyecto)) {
+            urlUltimaOfertaActiva = ofertasRepository.findLastActiveOffers(proyecto.getIdProyecto()).get(0);
         }
-        return urlUltimaOferta;
+        return urlUltimaOfertaActiva;
     }
 
     /**
-     * Metodo que obtiene la URL de la última oferta del proyecto introducido por parametros.
+     * Metodo que obtiene la URI del último pedido activo del proyecto introducido por parametros.
      *
-     * @param proyecto - Proyecto del que obtener la última oferta
-     * @return url de la última oferta
+     * @param proyecto - Proyecto del que obtener el último pedido activo
+     * @return uri del último pedido activo
      */
-    private String getUriUltimoPedido(PrProyectos proyecto) {
-        String uriUltimoPedido = null;
-        if (checkPedido(proyecto)) {
-            uriUltimoPedido = pedidoRepository.findLastOrders(proyecto.getIdProyecto()).get(0);
+    private String getUriUltimoPedidoActivo(PrProyectos proyecto) {
+        String uriUltimoPedidoActivo = null;
+        if (checkPedidoActivo(proyecto)) {
+            uriUltimoPedidoActivo = pedidoRepository.findLastActiveOrders(proyecto.getIdProyecto()).get(0);
         }
-        return uriUltimoPedido;
+        return uriUltimoPedidoActivo;
     }
 
     /**

@@ -307,11 +307,11 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
     Integer checkWorkTeam(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto")
-    Integer checkOffers(@Param("idProyecto") Integer idProyecto);
+    @Query(value="SELECT COUNT(o) FROM PrOfertas o WHERE o.idProyecto =:idProyecto AND o.fechaBaja IS NULL")
+    Integer checkActiveOffers(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto")
-    Integer checkDelivery(@Param("idProyecto") Integer idProyecto);
+    @Query(value="SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto AND p.fechaBaja IS NULL")
+    Integer checkActiveDelivery(@Param("idProyecto") Integer idProyecto);
 
     //@Query(value="SELECT p.idCliente FROM PrProyectos P WHERE p.idCliente IN(:idsCliente)" +
     //        "AND p.idUnidadEjecucion IN(SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
