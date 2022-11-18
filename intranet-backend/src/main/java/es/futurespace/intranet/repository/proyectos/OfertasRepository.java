@@ -15,16 +15,16 @@ import java.util.List;
 @Transactional
 public interface OfertasRepository extends JpaRepository<PrOfertas, Integer> {
 
-    @Query("Select f FROM PrOfertas f WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
+    @Query("Select f FROM PrOfertas f WHERE f.idProyecto = :idProyecto AND f.fechaBaja IS NULL")
     List<PrOfertas> findByProyecto(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select new PrOfertas(f.idOferta, f.idResponsableComercial, f.empleadoResponsableComercial, f.numeroOferta, " +
             "f.numeroVersion, f.numeroRevision, f.url, f.idEstadoOferta, f.estadoOferta, f.importe, f.autor) FROM PrOfertas f " +
-            "WHERE f.idProyecto = :idProyecto AND f.fechaBaja is null")
+            "WHERE f.idProyecto = :idProyecto AND f.fechaBaja IS NULL")
     List<PrOfertas> findByProyectoLimited(@Param("idProyecto") Integer idProyecto);
 
-    @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto order by o.fechaModi DESC, o.fechaAlta DESC")
-    List<String> findLastOffers(@Param("idProyecto") Integer idProyecto);
+    @Query("Select o.url FROM PrOfertas o WHERE o.idProyecto = :idProyecto AND o.fechaBaja IS NULL order by o.fechaModi DESC, o.fechaAlta DESC")
+    List<String> findLastActiveOffers(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying

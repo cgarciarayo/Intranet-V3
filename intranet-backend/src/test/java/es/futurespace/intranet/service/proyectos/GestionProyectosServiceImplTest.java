@@ -169,8 +169,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -204,8 +204,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -239,8 +239,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -275,8 +275,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -311,8 +311,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -347,8 +347,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -383,8 +383,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -419,8 +419,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -455,8 +455,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -499,8 +499,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -538,8 +538,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -577,8 +577,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -616,8 +616,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -655,8 +655,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -694,8 +694,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -733,8 +733,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -772,8 +772,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -811,8 +811,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -850,8 +850,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -889,8 +889,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
@@ -928,8 +928,8 @@ public class GestionProyectosServiceImplTest {
             when(entityManager.createNativeQuery(anyString())).thenReturn(query);
             when(unidadEjecucionRepository.getUnidadesEjecucionValidas(any())).thenReturn(unidadesEjecucionValidas);
             when(proyectoRepository.checkWorkTeam(any())).thenReturn(1);
-            when(proyectoRepository.checkOffers(any())).thenReturn(1);
-            when(proyectoRepository.checkDelivery(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveOffers(any())).thenReturn(1);
+            when(proyectoRepository.checkActiveDelivery(any())).thenReturn(1);
             when(SecurityUtils.getCurrentUser()).thenReturn(empleadoLoggeado);
 
             gestionProyectosService.getGestionProyectosDTO(solicitudListaProyectosDTO, null);
