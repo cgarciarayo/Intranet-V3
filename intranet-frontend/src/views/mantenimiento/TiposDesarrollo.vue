@@ -13,6 +13,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -59,16 +62,21 @@ import { tipoDesarrolloService } from '@/services/mantenimiento/tiposDesarrollo.
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -174,12 +182,18 @@ export default {
       }
     },
     getAllTiposDesarrollo () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.filterActive=this.$refs.componenteCabecera.filterActive
       tipoDesarrolloService.getAllTiposDesarrollo(this.filterActive)
           .then((response) => {
             this.elements = response.data
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

@@ -338,12 +338,18 @@ export default {
           })
     },
     getRoles () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      
       this.elements = []
       rolesService.retrieveRoles(8)
         .then((response) => {
           this.elements = this.transformData(response.data)
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })

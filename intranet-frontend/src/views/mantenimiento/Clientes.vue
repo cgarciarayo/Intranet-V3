@@ -19,6 +19,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="900px">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
@@ -237,6 +240,7 @@ import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 const originView = 'selectorEmpleadosByPuesto'
@@ -248,12 +252,16 @@ export default {
     empleadoByPuestoSelector,
     ComponenteCabecera,
     ComponenteTablaPaginacionBack,
+    LoadSpinner,
     dialogAvisos
   },
 
 
   data() {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -386,6 +394,10 @@ export default {
       }
     },
     retrieveClientes(options) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       if(options === undefined){
         options ={
           page:1,
@@ -434,10 +446,12 @@ export default {
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
+            this.dialogLoadSpinner = false
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

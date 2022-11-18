@@ -21,7 +21,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-      <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
+    <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">
@@ -100,6 +103,7 @@ import validations from '@/mixins/validations'
 import { valoresService } from "@/services/mantenimiento/valores.service";
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 
@@ -107,10 +111,14 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data() {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -235,12 +243,18 @@ export default {
       }
     },
     getAllValues () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.filtroActivo=this.$refs.componenteCabecera.filterActive
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
+            this.dialogLoadSpinner = false
             this.elements = response.data
           })
           .catch(() => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

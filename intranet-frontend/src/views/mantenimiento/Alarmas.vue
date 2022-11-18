@@ -16,7 +16,7 @@
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
-      />
+    />
     <componente-cabecera  :page-title="pageTitle" 
                           :search="search" 
                           :filter-search-function="filterSearchFunction"

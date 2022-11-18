@@ -13,6 +13,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -99,16 +102,21 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -268,10 +276,19 @@ export default {
       }
     },
     getEU (filteredActive) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.elements = []
       unidadesEjecucionService.getEU(filteredActive)
         .then((response) => {
           this.elements = response.data
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     getEmpleadosPM () {
@@ -280,12 +297,23 @@ export default {
         .then((response) => {
           this.productManagers = response.data
         })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
     },
     getDirectores () {
       let idRolDirector = 4
       empleadosService.getEmployeesByIdRol(idRolDirector)
         .then((response) => {
+          this.dialogLoadSpinner = false
           this.directores = response.data
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
     toggleFilterCheckbox () {
