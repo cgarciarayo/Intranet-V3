@@ -384,14 +384,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
             newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
 
-
-
             try{
                 //Revisar si en el periodo de imputación el mánager ha tenido vacaciones o ha habido dias festivos o future
                 if(newFechaInicio != null){
                     idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado (newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
                 }else{
-                    if(validDay >= 5 && validDay <= 2) {
+                    if(validDay > 5 || validDay < 2) {
                         log.error("El periodo de validación de IAs se ha acabado.");
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     }else{
