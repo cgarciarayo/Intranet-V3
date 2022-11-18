@@ -9,6 +9,9 @@
                                    :total-items="totalItems"
                                     @updateData="fetchSolicitudesSobreesfuerzoValidacion"
     ></ComponenteTablaPaginacionBack>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
   </div>
 </template>
 
@@ -16,6 +19,7 @@
 /* Constantes comunes */
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import {gestionarAvisos, gestionarErrores,
 } from "@/mixins/gestionAvisos";
 
@@ -26,7 +30,8 @@ const ESTADO_CANCELADA = "Cancelada"
 
 export default {
   components:{
-    ComponenteTablaPaginacionBack
+    ComponenteTablaPaginacionBack,
+    LoadSpinner
   },
   data() {
     return {
@@ -34,6 +39,10 @@ export default {
       vistaSolicitudes: false,
       totalPages: 0,
       totalItems: 0,
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
         {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
@@ -79,7 +88,10 @@ export default {
           page:1,
           itemsPerPage:10,
          }
-
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsultaAdminPageable(pageOptions)
           .then((response) => {
 
@@ -87,12 +99,16 @@ export default {
             this.totalPages = response.data.totalPages
             this.totalItems = response.data.totalElements
             if (this.validacion.length === 0) {
+              this.dialogLoadSpinner = false
               gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
               this.vistaSolicitudes = false
             } else
               this.vistaSolicitudes = true
+            
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             gestionarErrores('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
           })

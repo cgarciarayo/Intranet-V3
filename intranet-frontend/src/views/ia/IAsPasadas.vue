@@ -26,15 +26,17 @@
                   :elements="itemsIAs"
                   :redirect="true"
                   />
-      
-      </div>
-   
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
+  </div>
 </template>
 <script>
 
 import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import ComponenteTabla from '../../components/ComponenteTabla.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 
 
@@ -43,12 +45,16 @@ export default {
   components: {
     ComponenteCabecera,
     ComponenteTabla,
+    LoadSpinner,
     DialogAvisos
   },
 
   data() {
     return {
       name: "IAsPasadas",
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -141,6 +147,9 @@ export default {
         fechaFin: this.$refs.componenteCabecera.filterFinalMonth+ "-31",
         estadosIAs: this.selectedEstadoIAsId,
       };
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
 
       if (params.fechaInicio != "" && params.fechaFin != "") {
 
@@ -156,9 +165,10 @@ export default {
               if (Object.values(this.itemsIAs).length === 0) {
                 this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
               }
-
+              this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             console.log(error);
           });
       } else {
@@ -175,9 +185,10 @@ export default {
             if (Object.values(this.itemsIAs).length === 0) {
               this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
             }
-
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             console.log(error);
           });
       }

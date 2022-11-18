@@ -13,15 +13,18 @@
        :persistent="isPersistent"
    >
    </dialog-avisos>
-  <componente-cabecera  ref="componenteCabecera"
-                        :page-title="pageTitle"
-                        :search="search"
-                        :flag-search="true"
-                        :filter-search-function="filterSearchFunction"
-                        :flag-filter-active="true"
-                        :filter-active-function="getAllTipoCliente"
-                        :add-function="addItem">
-  </componente-cabecera>
+   <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
+    <componente-cabecera  ref="componenteCabecera"
+                          :page-title="pageTitle"
+                          :search="search"
+                          :flag-search="true"
+                          :filter-search-function="filterSearchFunction"
+                          :flag-filter-active="true"
+                          :filter-active-function="getAllTipoCliente"
+                          :add-function="addItem">
+    </componente-cabecera>
    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
      <v-form ref="form">
        <v-card tile color="background3" class="pa-10">
@@ -59,16 +62,21 @@ import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.servi
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -178,12 +186,18 @@ export default {
       }
     },
     getAllTipoCliente () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.filtroActivo=this.$refs.componenteCabecera.filterActive
       tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
+          this.dialogLoadSpinner = false
         })
         .catch(() => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })

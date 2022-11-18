@@ -14,6 +14,9 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
@@ -56,16 +59,21 @@ import { probVentasService } from '@/services/mantenimiento/probVentas.service'
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    LoadSpinner,
     dialogAvisos
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -198,14 +206,21 @@ export default {
      * @param filterActive determina si entran todos las probabilidades de ventas o no
      */
     getProbVentas (filterActive) {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.elements = []
       probVentasService.retrieveProbVentas(filterActive)
         .then((response) => {
           this.elements = response.data
           for(let elemento of this.elements)
             elemento.probabilidad = String(elemento.probabilidad + '%')
+          
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           console.log(error)
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
