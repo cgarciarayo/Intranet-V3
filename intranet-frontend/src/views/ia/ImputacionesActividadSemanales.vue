@@ -1048,9 +1048,9 @@ export default {
                                   this.deleteEnabled = true
                                 }
                                 this.$forceUpdate()
-                                this.dialogLoadSpinner = false
                               })
                             }
+                            this.dialogLoadSpinner = false
                           })
                           .catch((error) => {
                             this.dialogLoadSpinner = false

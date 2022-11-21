@@ -1,6 +1,6 @@
 <template>
   <div>
-    <componente-cabecera  :page-title="pageTitle" 
+    <componente-cabecera  :page-title="pageTitle"
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
                           :flag-search="true">
@@ -21,8 +21,8 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-
-    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
+    <div class="pt-20">
+    <v-card elevation="0" color="background3" class=" pa-4 mx-3 mb-n10 rounded-xl" tile>
         <v-tabs v-model="tab"
                 show-arrows
                 hide-slider
@@ -79,6 +79,7 @@
             </componente-tabla>
           </v-tab-item>
         </v-tabs-items>
+    </div>
   </div>
 </template>
 <script>
@@ -190,10 +191,12 @@ methods: {
     this.loading =true
     vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()
         .then((response) => {
+          this.dialogLoadSpinner = false
           this.validacionRRHH = response.data
           this.loading=false
         })
         .catch((error) => {
+          this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
