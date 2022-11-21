@@ -5,38 +5,36 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_COMPROMISOS")
 @Data
-@Table(name="CT_COMPROMISOS")
 public class CtCompromisos {
 
-	@Id
-	@Column(name="idCompromiso", nullable = false)
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Integer idCompromiso;
+    @Id
+    @Column(name = "idCompromiso", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idCompromiso;
 
-	@Type(type = "string")
-	@Column(name="nombre", length = 30, nullable = false)
-	private String nombre;
+    @Type(type = "string")
+    @Column(name = "nombre", length = 30, nullable = false)
+    private String nombre;
 
-	@Column(name="fechaAlta")
-	private Date fechaAlta;
+    @Column(name = "fechaAlta")
+    private Date fechaAlta;
 
-	@Column(name="idCiaUsuarioAlta", nullable = false)
-	private Integer idCiaUsuarioAlta;
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
 
-	@Column(name="fechaModi")
-	private Date fechaModi;
+    @Column(name = "fechaModi")
+    private Date fechaModi;
 
-	@Column(name="idCiaUsuarioModi")
-	private Integer idCiaUsuarioModi;
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 
-	@Column(name="fechaBaja")
-	private Date fechaBaja;
+    @Column(name = "fechaBaja")
+    private Date fechaBaja;
 
-    @Column(name="idCiaUsuarioBaja")
+    @Column(name = "idCiaUsuarioBaja")
     private Integer idCiaUsuarioBaja;
-
 }

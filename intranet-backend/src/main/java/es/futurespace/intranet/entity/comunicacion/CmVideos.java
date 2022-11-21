@@ -6,13 +6,13 @@ import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name="CM_VIDEOS")
+@Table(name = "CM_VIDEOS")
 @Data
 public class CmVideos {
 
     @Id
     @Column(name = "idVideo", length = 5, nullable = false)
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idVideo;
 
     @Column(name = "nombre", length = 100, nullable = false)
@@ -41,5 +41,4 @@ public class CmVideos {
 
     @Column(name = "idTipoVideo")
     private Integer idTipoVideo;
-
 }

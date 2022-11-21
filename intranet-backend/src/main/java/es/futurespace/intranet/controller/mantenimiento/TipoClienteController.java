@@ -107,7 +107,7 @@ public class TipoClienteController {
             CtTiposCliente tipoClienteNew = new CtTiposCliente();
             tipoClienteNew.setIdTipoCliente(tipoCliente.getIdTipoCliente());
             tipoClienteNew.setNombre(tipoCliente.getNombre());
-            tipoClienteNew.setidCiaUsuarioModi(idEmpleadoCia);
+            tipoClienteNew.setIdCiaUsuarioModi(idEmpleadoCia);
 
             tipoClienteService.updateTipoCliente(tipoClienteNew);
             CtTiposCliente result = tipoClienteService.getTipoClienteById(tipoCliente.getIdTipoCliente());

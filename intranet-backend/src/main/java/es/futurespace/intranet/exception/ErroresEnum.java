@@ -1,8 +1,6 @@
 package es.futurespace.intranet.exception;
 
 
-import es.futurespace.intranet.utils.enums.EstadoIAEnum;
-
 /**
  * Esta clase es un enumerado de los tipos de errores del back
  * @author: Intranet
@@ -394,25 +392,5 @@ public enum ErroresEnum {
 
     public String getCode() {
         return code;
-    }
-
-    /*Check if the value is of any of the enums*/
-    public static boolean containsValue(String value) {
-        for (EstadoIAEnum status : EstadoIAEnum.values()) {
-            if (status.getValue().equals(value)) {
-                return true;
-            }
-        }
-        throw new IllegalArgumentException("the given parameter doesn't match any value error");
-    }
-
-    /*Check if the code is of any of the enums*/
-    public static boolean containsCode (String code) {
-        for (EstadoIAEnum status : EstadoIAEnum.values()) {
-            if (status.getValue().equals(code)) {
-                return true;
-            }
-        }
-        throw new IllegalArgumentException("the given parameter doesn't match any code error");
     }
 }

@@ -21,5 +21,4 @@ public class AcTipoFichaje {
 
     @Column(name = "nombre", length = 15, nullable = false)
     private String nombre;
-
 }

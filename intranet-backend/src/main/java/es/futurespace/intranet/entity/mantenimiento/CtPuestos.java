@@ -6,15 +6,13 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
-import java.util.Objects;
-
 
 @Entity
-@Data
 @Table(name = "CT_PUESTOS")
+@Data
 public class CtPuestos implements Serializable {
 
-	@Id
+    @Id
     @Column(name = "idPuesto")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idPuesto;
@@ -22,10 +20,10 @@ public class CtPuestos implements Serializable {
     @Column(name = "nombre", length = 60, nullable = false)
     private String nombre;
 
-	@Column(name = "conRentabilidad")
-	private boolean conRentabilidad;
+    @Column(name = "conRentabilidad")
+    private Boolean conRentabilidad;
 
-	@Column(name = "fechaAlta")
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
@@ -40,20 +38,9 @@ public class CtPuestos implements Serializable {
     @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-	@Column(name = "costeHora", precision = 12, scale = 3)
-	private BigDecimal costeHora;
+    @Column(name = "costeHora", precision = 12, scale = 3)
+    private BigDecimal costeHora;
 
-	@Column(name="idCiaUsuarioBaja")
-	private Integer idCiaUsuarioBaja;
-
-
-	public boolean getConRentabilidad() {
-		return conRentabilidad;
-	}
-
-	public void setConRentabilidad(boolean conRentabilidad) {
-		this.conRentabilidad = conRentabilidad;
-	}
-
-
+    @Column(name = "idCiaUsuarioBaja")
+    private Integer idCiaUsuarioBaja;
 }

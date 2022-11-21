@@ -5,11 +5,11 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-import java.util.Objects;
+import java.util.Date;
 
 @Entity
+@Table(name = "CA_TIPOS_JORNADAS")
 @Data
-@Table(name="CA_TIPOS_JORNADAS")
 public class CaTiposJornadas {
 
     @Id
@@ -30,17 +30,17 @@ public class CaTiposJornadas {
     private Integer idOficina;
 
     @ManyToOne
-    @JoinColumn(name= "idOficina", referencedColumnName = "idOficina", insertable = false, updatable = false)
+    @JoinColumn(name = "idOficina", referencedColumnName = "idOficina", insertable = false, updatable = false)
     private CtOficinas oficina;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;

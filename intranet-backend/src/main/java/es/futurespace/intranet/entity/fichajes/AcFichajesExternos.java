@@ -10,20 +10,20 @@ import java.util.Date;
  * idProcedencia, tarjeta, horaFichaje)
  */
 @Entity
-@Table(name ="AC_FICHAJES_EXTERNOS")
+@Table(name = "AC_FICHAJES_EXTERNOS")
 @Data
 public class AcFichajesExternos {
 
     @Id
     @Column(name = "idFichajeExterno", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idFichajeExterno;
 
     @Column(name = "idUsuario", nullable = false, length = 4)
     private Integer idUsuario;
 
     @OneToOne
-    @JoinColumn(name= "tipoFichaje", nullable = false,
+    @JoinColumn(name = "tipoFichaje", nullable = false,
             referencedColumnName = "tipoFichaje")
     private AcTipoFichaje acTipoFichaje;
 
@@ -31,11 +31,10 @@ public class AcFichajesExternos {
     private String tarjeta;
 
     @OneToOne
-    @JoinColumn(name= "idProcedencia", nullable = false,
+    @JoinColumn(name = "idProcedencia", nullable = false,
             referencedColumnName = "idProcedencia")
     private AcTipoProcedencia acTipoProcedencia;
 
     @Column(name = "horaFichaje")
     private Date horaFichaje;
-
 }

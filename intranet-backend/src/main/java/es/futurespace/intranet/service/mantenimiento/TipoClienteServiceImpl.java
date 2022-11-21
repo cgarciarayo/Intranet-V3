@@ -138,7 +138,7 @@ public class TipoClienteServiceImpl implements TipoClienteService{
             validateName(tipoCliente);
             validateNameExists(tipoCliente,tipoClienteCache);
 
-            tipoClienteRepository.updateTiposCliente(tipoCliente.getIdTipoCliente(),tipoCliente.getNombre(),tipoCliente.getidCiaUsuarioModi());
+            tipoClienteRepository.updateTiposCliente(tipoCliente.getIdTipoCliente(),tipoCliente.getNombre(),tipoCliente.getIdCiaUsuarioModi());
             tipoClienteCache.reconfigure();
             Optional<CtTiposCliente> tipoClienteReturn = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente());
 

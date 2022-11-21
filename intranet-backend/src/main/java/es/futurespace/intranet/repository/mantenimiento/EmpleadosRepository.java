@@ -42,12 +42,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta
   (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
-  @Query(value = "SELECT NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+  @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
   List<EmEmpleados> getAllActiveEmployeesLimited();
 
   /* Obtiene la lista de empleados activos (capados*) en el momento de la consulta */
-  @Query(value = "SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
+  @Query(value = "SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
           "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
           "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
           "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones)" +
@@ -55,7 +55,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> getAllActiveEmployeesLimitedViewEmpleados();
 
     /* Obtiene la lista de empleados activos e inactivos (capados) en el momento de la consulta */
-    @Query(value = "SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
+    @Query(value = "SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, " +
             "e.email, e.idPuesto, e.horasSemanales, e.fechaAltaCia, e.fechaBajaCia, e.diasVacacionesPasado, " +
             "e.vacacionesPasadoNoCaducan, e.diasVacacionesPresente, e.diasVacacionesFuturo, e.idOficina, e.tarjeta, " +
             "e.accesoCPD, e.accesoAlmacen, e.excluidoNotificaciones) FROM EmEmpleados e")
@@ -64,7 +64,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   /* Obtiene una lista de empleados activos (capados*) en un rango de fechas
    (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
    */
-  @Query(value = "SELECT NEW EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+  @Query(value = "SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e WHERE e.fechaAltaCia <= :fechaFin AND (e.fechaBajaCia IS NULL" +
           " OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
   List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
@@ -96,7 +96,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   /* Obtiene un empleado (capado*) a través de su id Cia
    (*)Los datos que contiene el empleado son: idCia, nombre, apellidos e email
    */
-  @Query(value = "Select new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+  @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           "FROM EmEmpleados e where e.idCiaEmpleado = :idCiaEmpleado ")
   EmEmpleados findByIdCiaEmpleadoLimited(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
@@ -212,11 +212,11 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
   // Obtiene una lista de empleados en función del id del puesto
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+  @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           " FROM EmEmpleados e WHERE e.idPuesto = :idPuesto ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuesto(@Param("idPuesto") Integer idPuesto);
 
-  @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
+  @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email)" +
           " FROM EmEmpleados e WHERE e.idPuesto =15 or e.idPuesto = 21 ORDER BY e.idCiaEmpleado")
   List<EmEmpleados> findEmpleadoByIdPuestoTamSdm();
 
@@ -319,7 +319,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
   List<EmEmpleados> findEmpleadoByIdCiaManager(@Param("idsCiaManagers") List<Integer> idsCiaManagers);
 
 
-  @Query("SELECT NEW EmEmpleados (e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
+  @Query("SELECT NEW EmEmpleados(e.idEmpleado, e.idCiaEmpleado, e.idCiaManager, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
           "from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
           "ORDER BY e.idCiaManager")
   List<EmEmpleados> findEmpleadoByIdCiaManagerLimited(@Param("idsCiaManagers") List<Integer> idsCiaManagers);

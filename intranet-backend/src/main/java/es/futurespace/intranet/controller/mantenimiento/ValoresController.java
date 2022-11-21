@@ -76,10 +76,10 @@ public class ValoresController {
             /* Getting Valores */
             CtValores valoresCreated = valoresService.findValoresByDescripcion(valores.getDescripcion());
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresCreated.getIdValores()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresCreated.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresCreated.getIdValores().toString()))
+                            valoresCreated.getIdValor().toString()))
                     .body(valoresCreated);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -178,10 +178,10 @@ public class ValoresController {
 
             CtValores valoresDischarged = valoresService.findValoresByIdValores(idValores);
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getIdValores()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresDischarged.getIdValores().toString()))
+                            valoresDischarged.getIdValor().toString()))
                     .body(valoresDischarged);
 
         } catch (IntranetException e) {
@@ -222,7 +222,7 @@ public class ValoresController {
 
             /* Set params for ValoresNew */
             CtValores valoresNew = new CtValores();
-            valoresNew.setIdValores(valores.getIdValores());
+            valoresNew.setIdValor(valores.getIdValor());
             valoresNew.setDescripcion(valores.getDescripcion());
             valoresNew.setValor(valores.getValor());
             valoresNew.setTipo(valores.getTipo());
@@ -235,12 +235,12 @@ public class ValoresController {
             valoresService.updateValores(valoresNew);
 
             /* Getting Valores */
-            CtValores valoresUpdated = valoresService.findValoresByIdValores(valores.getIdValores());
+            CtValores valoresUpdated = valoresService.findValoresByIdValores(valores.getIdValor());
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresUpdated.getIdValores()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresUpdated.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresUpdated.getIdValores().toString()))
+                            valoresUpdated.getIdValor().toString()))
                     .body(valoresUpdated);
 
         }
@@ -286,10 +286,10 @@ public class ValoresController {
             /* Getting Valores */
             CtValores valoresFind = valoresService.findValoresByIdValores(idValores);
 
-            return ResponseEntity.created(new URI(URI_BASE + valoresFind.getIdValores()))
+            return ResponseEntity.created(new URI(URI_BASE + valoresFind.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            valoresFind.getIdValores().toString()))
+                            valoresFind.getIdValor().toString()))
                     .body(valoresFind);
 
         }

@@ -54,7 +54,7 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
 
     /** Insertar un nuevo valor a iaPeriodoImputaciones **/
 
-    @Query( value = "INSERT INTO IaPeriodoImputaciones (idCiaEmpleado,fechaInicio,fechaFin,idEstadoImputacionobservaciones,dCiaUsuarioAlta) " +
+    @Query( value = "INSERT INTO IaPeriodoImputaciones(idCiaEmpleado,fechaInicio,fechaFin,idEstadoImputacionobservaciones,dCiaUsuarioAlta) " +
             "VALUES (:idCiaEmpleado, :fechaInicio, :fechaFin, :idEstadoImputacion, :observaciones, :idCiaUsuarioAlta)",
     nativeQuery = true)
     @Modifying

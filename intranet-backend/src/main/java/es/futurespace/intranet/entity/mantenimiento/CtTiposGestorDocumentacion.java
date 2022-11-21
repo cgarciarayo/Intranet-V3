@@ -3,11 +3,10 @@ package es.futurespace.intranet.entity.mantenimiento;
 import lombok.Data;
 
 import javax.persistence.*;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_TIPOS_GESTOR_DOCUMENTAL")
 @Data
-@Table(name="CT_TIPOS_GESTOR_DOCUMENTAL")
 public class CtTiposGestorDocumentacion {
 
     @Id
@@ -17,12 +16,4 @@ public class CtTiposGestorDocumentacion {
 
     @Column(name = "descripcion", length = 20, nullable = false)
     private String descripcion;
-
-    public CtTiposGestorDocumentacion() {
-    }
-
-    public CtTiposGestorDocumentacion(Integer idTipoGestorDocumental, String descripcion) {
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
-        this.descripcion = descripcion;
-    }
 }

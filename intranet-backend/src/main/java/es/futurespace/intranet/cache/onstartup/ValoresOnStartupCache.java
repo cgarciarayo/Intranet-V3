@@ -95,8 +95,8 @@ public class ValoresOnStartupCache implements ObserverInterface {
     private HashMap<Integer,CtValores> getAllValoresById(List<CtValores> valoresList) {
         HashMap<Integer, CtValores> map = new HashMap<>();
         valoresList.forEach( valores -> {
-            log.trace("inserting <k={},v={}>",  valores.getIdValores(),  valores.toString());
-            map.put( valores.getIdValores(),  valores);
+            log.trace("inserting <k={},v={}>",  valores.getIdValor(),  valores);
+            map.put( valores.getIdValor(),  valores);
         });
         return map;
     }
@@ -104,7 +104,7 @@ public class ValoresOnStartupCache implements ObserverInterface {
     private HashMap<String,CtValores> getAllValoresByDesc(List<CtValores> valoresList) {
         HashMap<String, CtValores> map = new HashMap<>();
         valoresList.forEach(valores -> {
-            log.trace("inserting <k={},v={}>", valores.getIdValores(), valores.toString());
+            log.trace("inserting <k={},v={}>", valores.getIdValor(), valores);
             map.put(valores.getDescripcion(), valores);
         });
         return map;

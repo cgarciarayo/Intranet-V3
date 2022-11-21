@@ -100,7 +100,7 @@ public class ValoresServiceImplTest {
         valores.setValor(VALOR2);
         valores.setTipo(TIPO2);
         valores.setClave(CLAVE2);
-        valores.setIdValores(ID);
+        valores.setIdValor(ID);
 
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
@@ -124,7 +124,7 @@ public class ValoresServiceImplTest {
     public void givenNullNameWhenUpdateValoresThenThrowException(){
         //Given
         CtValores valores = new CtValores();
-        valores.setIdValores(ID);
+        valores.setIdValor(ID);
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
         when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(valores);
@@ -150,7 +150,7 @@ public class ValoresServiceImplTest {
     public void givenNonExistingNameWhenUpdateValoresThenThrowException(){
         //Given
         CtValores valores = new CtValores();
-        valores.setIdValores(ID);
+        valores.setIdValor(ID);
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
         when(valoresOnStartupCache.getValoresByDesc(any())).thenReturn(null);
@@ -176,7 +176,7 @@ public class ValoresServiceImplTest {
     public void givenExistingNameWhenUpdateValoresThenOk() throws Exception {
         //Given
         CtValores valores = new CtValores();
-        valores.setIdValores(ID);
+        valores.setIdValor(ID);
         valores.setDescripcion(DESCRIPCION1);
         valores.setClave(CLAVE1);
         valores.setTipo(TIPO1);
@@ -188,7 +188,7 @@ public class ValoresServiceImplTest {
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 
         when(valoresOnStartupCache.getValoresById(any())).thenReturn(valores);
-        when(valoresRepository.findCtValoresById(valores.getIdValores())).thenReturn(valores);
+        when(valoresRepository.findCtValoresById(valores.getIdValor())).thenReturn(valores);
         when(ValoresOnStartupCache.getInstance()).thenReturn(valoresOnStartupCache);
 
         //When
@@ -208,7 +208,7 @@ public class ValoresServiceImplTest {
     public void givenExistingIdWhenDeleteValoresThenOk() throws Exception {
         //Given
         CtValores valores = new CtValores();
-        valores.setIdValores(ID);
+        valores.setIdValor(ID);
 
         ValoresOnStartupCache valoresOnStartupCache = Mockito.mock(ValoresOnStartupCache.class);
 

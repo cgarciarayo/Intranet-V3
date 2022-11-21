@@ -15,10 +15,9 @@ public class AcTipoProcedencia {
 
     @Id
     @Column(name = "IdProcedencia", length = 1, nullable = false)
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idProcedencia;
 
     @Column(name = "nombre", length = 15, nullable = false)
     private String nombre;
-
 }

@@ -99,7 +99,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
      * @param idProyectos lista de los ids de los proyectos.
      * @return lista de responsables tecnicos
      */
-    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableTecnico.idCiaEmpleado, p.responsableTecnico.nombre, " +
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados(p.responsableTecnico.idCiaEmpleado, p.responsableTecnico.nombre, " +
             "p.responsableTecnico.primerApellido, p.responsableTecnico.segundoApellido, p.responsableTecnico.email)" +
             " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
     List<EmEmpleados> getRTsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);
@@ -109,7 +109,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
      * @param idProyectos lista de los ids de los proyectos.
      * @return lista de responsables comerciales
      */
-    @Query(value = "SELECT DISTINCT NEW EmEmpleados (p.responsableComercial.idCiaEmpleado, p.responsableComercial.nombre, " +
+    @Query(value = "SELECT DISTINCT NEW EmEmpleados(p.responsableComercial.idCiaEmpleado, p.responsableComercial.nombre, " +
             "p.responsableComercial.primerApellido, p.responsableComercial.segundoApellido, p.responsableComercial.email)" +
             " FROM PrProyectos as p WHERE p.idProyecto IN :idProyectos ")
     List<EmEmpleados> getRCsByIdProjectsLimited(@Param("idProyectos") List<Integer> idProyectos);

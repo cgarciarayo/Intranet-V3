@@ -39,5 +39,4 @@ public class EmDatosSesion {
 
     @Column(name = "fechaDesbloqueo")
     private Date fechaDesbloqueo;
-
 }

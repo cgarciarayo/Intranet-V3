@@ -6,13 +6,13 @@ import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name ="AC_USUARIOS_EXTERNOS")
+@Table(name = "AC_USUARIOS_EXTERNOS")
 @Data
 public class AcUsuariosExternos {
 
     @Id
     @Column(name = "idUsuario")
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int idUsuario;
 
     @Column(name = "descripcion", length = 50, nullable = false)
@@ -28,24 +28,23 @@ public class AcUsuariosExternos {
     private String procedencia;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaAlta")
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
-    @Column(name="idCiaUsuarioAlta", length = 11, nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaModi")
+    @Column(name = "fechaModi")
     private Date fechaModi;
 
-    @Column(name="idCiaUsuarioModi", length = 11)
+    @Column(name = "idCiaUsuarioModi", length = 11)
     private Integer idCiaUsuarioModi;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaBaja")
+    @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-    @Column(name="idCiaUsuarioBaja", length = 11)
+    @Column(name = "idCiaUsuarioBaja", length = 11)
     private Integer idCiaUsuarioBaja;
-
 }

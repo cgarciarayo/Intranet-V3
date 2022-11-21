@@ -6,25 +6,16 @@ import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Id;
 import javax.persistence.Table;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_TIPOS_GESTOR_DOCUMENTAL")
 @Data
-@Table(name="CT_TIPOS_GESTOR_DOCUMENTAL")
 public class CtTiposGestorDocumental {
+
     @Id
-    @Column(name="IdTipoGestorDocumental")
+    @Column(name = "IdTipoGestorDocumental")
     private Integer id;
 
-    @Column(name="descripcion", nullable = false)
+    @Column(name = "descripcion", nullable = false)
     private String descripcion;
-
-    public CtTiposGestorDocumental(Integer id, String descripcion) {
-        this.id = id;
-        this.descripcion = descripcion;
-    }
-
-    public CtTiposGestorDocumental() {
-    }
-
 }

@@ -5,46 +5,42 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
-
 
 @Entity
-@Data
 @Table(name = "CT_UNIDADES_EJECUCION")
+@Data
 public class CtUnidadesEjecucion {
 
-	@Id
-	@Column(name="idUnidadEjecucion", length = 5, nullable = false)
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Integer idUnidadEjecucion;
+    @Id
+    @Column(name = "idUnidadEjecucion", length = 5, nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idUnidadEjecucion;
 
-	@Type(type = "string")
-	@Column(name="nombre", length = 60, nullable = false)
-	private String nombre;
+    @Type(type = "string")
+    @Column(name = "nombre", length = 60, nullable = false)
+    private String nombre;
 
-	@Column(name = "idCiaDirector", length = 11, nullable = false)
-	private Integer idCiaDirector;
+    @Column(name = "idCiaDirector", length = 11, nullable = false)
+    private Integer idCiaDirector;
 
-	@Column(name = "idCiaPM", length = 11)
-	private Integer idCiaPM;
+    @Column(name = "idCiaPM", length = 11)
+    private Integer idCiaPM;
 
-	@Column(name="fechaAlta")
-	private Date fechaAlta;
+    @Column(name = "fechaAlta")
+    private Date fechaAlta;
 
-	@Column(name="idCiaUsuarioAlta",length = 11, nullable = false)
-	private Integer idCiaUsuarioAlta;
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
+    private Integer idCiaUsuarioAlta;
 
-	@Column(name="fechaModi")
-	private Date fechaModi;
+    @Column(name = "fechaModi")
+    private Date fechaModi;
 
-	@Column(name="idCiaUsuarioModi", length = 11)
-	private Integer idCiaUsuarioModi;
+    @Column(name = "idCiaUsuarioModi", length = 11)
+    private Integer idCiaUsuarioModi;
 
-	@Column(name="fechaBaja")
-	private Date fechaBaja;
+    @Column(name = "fechaBaja")
+    private Date fechaBaja;
 
-	@Column(name="idCiaUsuarioBaja", length = 11)
-	private Integer idCiaUsuarioBaja;
-
-
+    @Column(name = "idCiaUsuarioBaja", length = 11)
+    private Integer idCiaUsuarioBaja;
 }

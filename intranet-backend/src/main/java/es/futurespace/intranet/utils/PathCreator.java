@@ -83,8 +83,8 @@ public class PathCreator {
         String atomicBarra = BARRA;
 
         for (PrOfertas o : oferta) {
-            if (o.getURL() != null) {
-                String[] aux = o.getURL().split(separador);
+            if (o.getUrl() != null) {
+                String[] aux = o.getUrl().split(separador);
                 String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
                 ofertasRepository.actualizarUrlOfertaPorIdOferta(o.getIdOferta(), auxUrl);
             }

@@ -10,13 +10,13 @@ import java.util.Date;
  * The type Cm documentos.
  */
 @Entity
-@Table(name="CM_DOCUMENTOS")
+@Table(name = "CM_DOCUMENTOS")
 @Data
 public class CmDocumentos {
 
     @Id
     @Column(name = "idDocumento", length = 5, nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idDocumento;
 
     @Column(name = "nombre", length = 100, nullable = false)
@@ -44,8 +44,7 @@ public class CmDocumentos {
     private Integer idCiaUsuarioModi;
 
     @ManyToOne
-    @JoinColumn(name= "idOficina", nullable = false,
+    @JoinColumn(name = "idOficina", nullable = false,
             referencedColumnName = "idOficina", insertable = false, updatable = false)
     private CtOficinas oficinas;
-
 }

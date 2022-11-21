@@ -8,11 +8,10 @@ import lombok.Data;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "IA_IMPUTACIONES_PROYECTO")
+@Data
 public class IaImputacionesProyectos implements Serializable {
 
     @Id
@@ -63,27 +62,15 @@ public class IaImputacionesProyectos implements Serializable {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaAlta", nullable = false)
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
-
-    /**
-     * contructor por defecto
-     **/
     public IaImputacionesProyectos() {
-
-    }
-
-    public IaImputacionesProyectos(Integer idImputacionProyecto, PrProyectos proyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
-        this.idImputacionProyecto = idImputacionProyecto;
-        this.proyecto = proyecto;
-        this.tipoActividad = tipoActividad;
-        this.estadoImputacion = estadoImputacion;
     }
 
     public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, Integer idTipoActividad, CtEstadosImputaciones estadoImputacion) {
@@ -98,43 +85,5 @@ public class IaImputacionesProyectos implements Serializable {
         this.idProyecto = idProyecto;
         this.tipoActividad = tipoActividad;
         this.estadoImputacion = estadoImputacion;
-    }
-
-    /**
-     * contructor con parametros
-     **/
-    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion, Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion, CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador, EmEmpleados validador, Integer idCiaUsuarioAlta, Date fechaAlta, Integer idCiaUsuarioModi, Date fechaModi) {
-        this.idImputacionProyecto = idImputacionProyecto;
-        this.idPeriodoImputacion = idPeriodoImputacion;
-        this.periodoImputacion = periodoImputacion;
-        this.idProyecto = idProyecto;
-        this.proyecto = proyecto;
-        this.idTipoActividad = idTipoActividad;
-        this.tipoActividad = tipoActividad;
-        this.idEstadoImputacion = idEstadoImputacion;
-        this.estadoImputacion = estadoImputacion;
-        this.observaciones = observaciones;
-        this.idCiaValidador = idCiaValidador;
-        this.validador = validador;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.fechaModi = fechaModi;
-    }
-
-    public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idPeriodoImputacion, IaPeriodoImputaciones periodoImputacion,
-       Integer idProyecto, PrProyectos proyecto, Integer idTipoActividad, CtTiposActividad tipoActividad, Integer idEstadoImputacion,
-       CtEstadosImputaciones estadoImputacion, String observaciones, Integer idCiaValidador) {
-        this.idImputacionProyecto = idImputacionProyecto;
-        this.idPeriodoImputacion = idPeriodoImputacion;
-        this.periodoImputacion = periodoImputacion;
-        this.idProyecto = idProyecto;
-        this.proyecto = proyecto;
-        this.idTipoActividad = idTipoActividad;
-        this.tipoActividad = tipoActividad;
-        this.idEstadoImputacion = idEstadoImputacion;
-        this.estadoImputacion = estadoImputacion;
-        this.observaciones = observaciones;
-        this.idCiaValidador = idCiaValidador;
     }
 }

@@ -38,7 +38,7 @@ public interface SolicitudesVacacionesProyectoRepository extends JpaRepository<V
                                                           @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                                           @Param("idCiaUserModi") Integer idCiaUserModi);
 
-    @Query("SELECT new EmEmpleados (e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
+    @Query("SELECT new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) FROM EmEmpleados e " +
             "WHERE e.idCiaEmpleado IN (" +
             "SELECT p.idCiaRT FROM PrProyectos p " +
             "WHERE p.idProyecto IN (" +

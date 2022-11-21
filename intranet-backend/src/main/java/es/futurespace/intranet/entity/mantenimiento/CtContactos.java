@@ -8,87 +8,87 @@ import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_CONTACTOS")
 @Data
-@Table(name="CT_CONTACTOS")
 public class CtContactos {
-	@Id
-	@Column(name="idContacto",length = 6, nullable = false)
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
+
+    @Id
+    @Column(name = "idContacto", length = 6, nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idContacto;
-	
-	@Column(name="nombre",length = 30, nullable = false)
-	@Type(type = "string")
-	private String nombre;
-	
-	@Column(name="primerApellido",length = 40)
-	@Type(type = "string")
-	private String primerApellido;
-	
-	@Column(name="segundoApellido",length = 40)
-	@Type(type = "string")
-	private String segundoApellido;
-	
-	@Column(name="email",length = 40)
-	@Type(type = "string")
-	private String email;
-	
-	@Column(name="departamento",length = 25)
-	@Type(type = "string")
-	private String departamento;
-	
-	@Column(name="telefono1",length = 12)
-	@Type(type = "string")
-	private String telefono1;
-	
-	@Column(name="telefono2",length = 12)
-	@Type(type = "string")
-	private String telefono2;
-	
-	@Column(name="cargo",length = 100)
-	@Type(type = "string")
-	private String cargo;
-	
-	@Column(name="direccion",length = 40)
-	@Type(type = "string")
-	private String direccion;
-	
-	@Column(name="localidad",length = 30)
-	@Type(type = "string")
-	private String localidad;
 
-	@ManyToOne
-	@JoinColumn(name="idProvincia")
-	private CtProvincias provincia;
+    @Column(name = "nombre", length = 30, nullable = false)
+    @Type(type = "string")
+    private String nombre;
 
-	@ManyToOne
-	@JoinColumn(name="idPais")
-	private CtPaises pais;
-	
-	@Column(name="codigoPostal",length = 5)
-	@Type(type = "string")
-	private String codigoPostal;
+    @Column(name = "primerApellido", length = 40)
+    @Type(type = "string")
+    private String primerApellido;
 
-	@ManyToOne
-	@JoinColumn(name="idCliente", nullable = false)
-	private ClClientes cliente;
+    @Column(name = "segundoApellido", length = 40)
+    @Type(type = "string")
+    private String segundoApellido;
 
-	@Column(name="fechaAlta")
-	@Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date fechaAlta;
-	
-	@NotNull
-	@Column(name="idCiaUsuarioAlta",length = 4,nullable = false)
-	@Type(type = "integer")
-	private Integer idCiaUsuarioAlta;
+    @Column(name = "email", length = 40)
+    @Type(type = "string")
+    private String email;
 
-	@Column(name="fechaModi")
-	@Temporal(TemporalType.TIMESTAMP)
-    private java.util.Date fechaModi;
-	
-	@Column(name="idCiaUsuarioModi", length = 4)
-	@Type(type = "integer")
-	private Integer idCiaUsuarioModi;
+    @Column(name = "departamento", length = 25)
+    @Type(type = "string")
+    private String departamento;
+
+    @Column(name = "telefono1", length = 12)
+    @Type(type = "string")
+    private String telefono1;
+
+    @Column(name = "telefono2", length = 12)
+    @Type(type = "string")
+    private String telefono2;
+
+    @Column(name = "cargo", length = 100)
+    @Type(type = "string")
+    private String cargo;
+
+    @Column(name = "direccion", length = 40)
+    @Type(type = "string")
+    private String direccion;
+
+    @Column(name = "localidad", length = 30)
+    @Type(type = "string")
+    private String localidad;
+
+    @ManyToOne
+    @JoinColumn(name = "idProvincia")
+    private CtProvincias provincia;
+
+    @ManyToOne
+    @JoinColumn(name = "idPais")
+    private CtPaises pais;
+
+    @Column(name = "codigoPostal", length = 5)
+    @Type(type = "string")
+    private String codigoPostal;
+
+    @ManyToOne
+    @JoinColumn(name = "idCliente", nullable = false)
+    private ClClientes cliente;
+
+    @Column(name = "fechaAlta")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date fechaAlta;
+
+    @NotNull
+    @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
+    @Type(type = "integer")
+    private Integer idCiaUsuarioAlta;
+
+    @Column(name = "fechaModi")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date fechaModi;
+
+    @Column(name = "idCiaUsuarioModi", length = 4)
+    @Type(type = "integer")
+    private Integer idCiaUsuarioModi;
 }

@@ -77,7 +77,7 @@ public class ValoresServiceImpl implements ValoresService {
 
             /* Chech if valores is valid*/
             validateDescripcion(valores.getDescripcion());
-            validateNameExists(valoresCache, valores.getIdValores(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
+            validateNameExists(valoresCache, valores.getIdValor(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
 
             /* Set params for valores */
             CtValores valoresNew = new CtValores();
@@ -117,15 +117,15 @@ public class ValoresServiceImpl implements ValoresService {
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
             /* Check valores is valid */
-            validateIdValores(valores.getIdValores());
+            validateIdValores(valores.getIdValor());
             validateDescripcion(valores.getDescripcion());
-            validateNameExists(valoresCache,valores.getIdValores(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
+            validateNameExists(valoresCache,valores.getIdValor(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
             validateKey(valores.getClave());
             validateType(valores.getTipo());
             validateValue(valores.getValor());
 
             /* Set params for valores */
-            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValores());
+            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValor());
             valoresAux.setDescripcion(valores.getDescripcion());
             valoresAux.setValor(valores.getValor());
             valoresAux.setTipo(valores.getTipo());
@@ -133,11 +133,11 @@ public class ValoresServiceImpl implements ValoresService {
             valoresAux.setIdCiaUsuarioModi(valores.getIdCiaUsuarioModi());
 
             /* Saving valores */
-            valoresRepository.updateValores(valoresAux.getIdValores(),valoresAux.getDescripcion(),
+            valoresRepository.updateValores(valoresAux.getIdValor(),valoresAux.getDescripcion(),
                     valoresAux.getTipo(),valoresAux.getClave(), valoresAux.getValor(),
                     valoresAux.getIdCiaUsuarioModi());
             valoresCache.reconfigure();
-            CtValores valoresReturn=valoresRepository.findCtValoresById(valoresAux.getIdValores());
+            CtValores valoresReturn=valoresRepository.findCtValoresById(valoresAux.getIdValor());
 
             log.debug("[{}] CtValores = {}",SecurityUtils.getCurrentUserLogin(), valores);
             return valoresReturn;
@@ -164,11 +164,11 @@ public class ValoresServiceImpl implements ValoresService {
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
             /* Check valores is valid */
-            validateIdValores(valores.getIdValores());
-            validateNameExists(valoresCache, valores.getIdValores(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
+            validateIdValores(valores.getIdValor());
+            validateNameExists(valoresCache, valores.getIdValor(),valores.getDescripcion(),SecurityUtils.getCurrentUserUidCia());
 
             /* Set params for valores */
-            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValores());
+            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValor());
 
             /* Saving valores */
             valoresRepository.save(valoresAux);
@@ -176,7 +176,7 @@ public class ValoresServiceImpl implements ValoresService {
             /* Refresh cache */
             valoresCache.reconfigure();
 
-            return valoresCache.getValoresById(valores.getIdValores());
+            return valoresCache.getValoresById(valores.getIdValor());
 
         }
         catch (Exception e){
@@ -260,7 +260,7 @@ public class ValoresServiceImpl implements ValoresService {
 
             /* Chech if tipoDesarrollo is valid*/
             CtValores valores = new CtValores();
-            valores.setIdValores(idValores);
+            valores.setIdValor(idValores);
             validateIdValores(idValores);
 
             CtValores valoresObtenido = valoresCache.getValoresById(idValores);
@@ -398,6 +398,6 @@ public class ValoresServiceImpl implements ValoresService {
 
     private static boolean descripcionExists(CtValores valores, String descripcion, Integer id){
         return valores.getDescripcion().equals(descripcion) &&
-                !valores.getIdValores().equals(id);
+                !valores.getIdValor().equals(id);
     }
 }

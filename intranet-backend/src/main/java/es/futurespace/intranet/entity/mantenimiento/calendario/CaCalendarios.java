@@ -1,16 +1,13 @@
 package es.futurespace.intranet.entity.mantenimiento.calendario;
 
-
 import lombok.Data;
 
 import javax.persistence.*;
-import java.sql.Date;
-import java.util.Objects;
-
+import java.util.Date;
 
 @Entity
+@Table(name = "CA_CALENDARIOS")
 @Data
-@Table(name="CA_CALENDARIOS")
 public class CaCalendarios {
 
     @Id
@@ -25,26 +22,25 @@ public class CaCalendarios {
     private Integer idTipoJornada;
 
     @ManyToOne
-    @JoinColumn(name= "idTipoJornada", referencedColumnName = "idTipoJornada", insertable = false, updatable = false)
+    @JoinColumn(name = "idTipoJornada", referencedColumnName = "idTipoJornada", insertable = false, updatable = false)
     private CaTiposJornadas tipoJornada;
 
     @Column(name = "idTipoDia")
     private Integer idTipoDia;
 
     @ManyToOne
-    @JoinColumn(name= "idTipoDia", referencedColumnName = "idTipoDia", insertable = false, updatable = false)
+    @JoinColumn(name = "idTipoDia", referencedColumnName = "idTipoDia", insertable = false, updatable = false)
     private CtTiposDia tipoDia;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
 }

@@ -9,7 +9,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -61,16 +60,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final PedidoRepository pedidoRepository;
 
-    private final UnidadEjecucionRepository unidadEjecucionRepository;
-
     private final ConsultaProyectosExcelView consultaProyectosExcelView;
 
     @Autowired
-    public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository, UnidadEjecucionRepository unidadEjecucionRepository,
+    public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
                                        OfertasRepository ofertasRepository, PedidoRepository pedidoRepository, ConsultaProyectosExcelView consultaProyectosExcelView) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
-        this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.ofertasRepository = ofertasRepository;
         this.pedidoRepository = pedidoRepository;
         this.consultaProyectosExcelView = consultaProyectosExcelView;
@@ -1099,6 +1095,4 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw e;
         }
     }
-
-
 }

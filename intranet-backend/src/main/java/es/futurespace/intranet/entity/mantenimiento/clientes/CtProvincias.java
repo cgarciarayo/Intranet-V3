@@ -4,21 +4,19 @@ import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_PROVINCIAS")
 @Data
-@Table(name="CT_PROVINCIAS")
 public class CtProvincias {
 
-	@Id
-	@Type(type = "integer")
-	@Column(name = "idProvincia", nullable = false)
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Integer idProvincia;
+    @Id
+    @Type(type = "integer")
+    @Column(name = "idProvincia", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idProvincia;
 
-	@Type(type = "string")
-	@Column(name = "nombre", length = 100)
+    @Type(type = "string")
+    @Column(name = "nombre", length = 100)
     private String nombre;
-
 }

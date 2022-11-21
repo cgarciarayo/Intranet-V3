@@ -5,12 +5,11 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.sql.Date;
-import java.util.Objects;
+import java.util.Date;
 
 @Entity
-@Data
 @Table(name = "IA_PERIODO_IMPUTACIONES")
+@Data
 public class IaPeriodoImputaciones implements Serializable {
 
     @Id
@@ -26,10 +25,10 @@ public class IaPeriodoImputaciones implements Serializable {
     private Integer idCiaEmpleado;
 
     @Column(name = "fechaInicio", nullable = false)
-    private Date fechaInicio;
+    private java.sql.Date fechaInicio;
 
     @Column(name = "fechaFin", nullable = false)
-    private Date fechaFin;
+    private java.sql.Date fechaFin;
 
     @ManyToOne
     @JoinColumn(name = "idEstadoImputacion", referencedColumnName = "idEstadoImputacion", insertable = false, updatable = false)
@@ -52,13 +51,13 @@ public class IaPeriodoImputaciones implements Serializable {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaAlta", nullable = false)
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     public IaPeriodoImputaciones() {
     }
@@ -67,21 +66,4 @@ public class IaPeriodoImputaciones implements Serializable {
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.estadoImputacion = estadoImputacion;
     }
-
-    public IaPeriodoImputaciones(Integer idPeriodoImputacion, EmEmpleados empleado, Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, CtEstadosImputaciones estadoImputacion, Integer idEstadoImputacion, String observaciones, Integer idCiaValidador, Integer idCiaUsuarioAlta, java.util.Date fechaAlta, Integer idCiaUsuarioModi, java.util.Date fechaModi) {
-        this.idPeriodoImputacion = idPeriodoImputacion;
-        this.empleado = empleado;
-        this.idCiaEmpleado = idCiaEmpleado;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.estadoImputacion = estadoImputacion;
-        this.idEstadoImputacion = idEstadoImputacion;
-        this.observaciones = observaciones;
-        this.idCiaValidador = idCiaValidador;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.fechaModi = fechaModi;
-    }
-
 }
