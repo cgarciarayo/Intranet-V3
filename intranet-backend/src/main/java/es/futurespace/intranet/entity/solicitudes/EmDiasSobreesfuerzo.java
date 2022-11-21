@@ -1,17 +1,15 @@
 package es.futurespace.intranet.entity.solicitudes;
 
-
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
 import java.sql.Timestamp;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "EM_DIAS_SOBREESFUERZO")
+@Data
 public class EmDiasSobreesfuerzo implements Serializable {
 
     @Id
@@ -58,22 +56,4 @@ public class EmDiasSobreesfuerzo implements Serializable {
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados usuarioModi;
-
-    public EmDiasSobreesfuerzo() {}
-
-    public EmDiasSobreesfuerzo(Integer idSolicitudSE, Integer idCiaEmpleado, Integer idCiaSolicitor,
-                               Integer numeroDias, String justificacion, Integer idEstado,
-                               Timestamp fechaAlta, Timestamp fechaModi,
-                               Integer idCiaUsuarioModi) {
-
-        this.idSolicitudSE = idSolicitudSE;
-        this.idCiaEmpleado = idCiaEmpleado;
-        this.idCiaSolicitor = idCiaSolicitor;
-        this.numeroDias = numeroDias;
-        this.justificacion = justificacion;
-        this.idEstado = idEstado;
-        this.fechaAlta = fechaAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-    }
 }

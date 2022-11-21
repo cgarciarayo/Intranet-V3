@@ -5,11 +5,10 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "CT_ESTADOS_VACACIONES")
+@Data
 public class CtEstadosVacaciones implements Serializable {
 
     @Id
@@ -17,12 +16,11 @@ public class CtEstadosVacaciones implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoVacaciones;
 
-    @Column(name="estado", length = 20)
+    @Column(name = "estado", length = 20)
     @Type(type = "string")
     private String estado;
 
-    @Column(name="descripcion", length = 60)
+    @Column(name = "descripcion", length = 60)
     @Type(type = "string")
     private String descripcion;
-
 }

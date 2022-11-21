@@ -5,51 +5,48 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.util.Date;
-import java.util.Objects;
-
 
 @Entity
-@Data
 @Table(name = "PR_VALIDADORES")
+@Data
 public class PrValidadores implements Serializable {
 
-	@Id
-	@Column(name = "idValidador", nullable = false)
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Integer idValidador;
+    @Id
+    @Column(name = "idValidador", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idValidador;
 
-	@Column(name= "idCiaEmpleado")
-	private Integer idCiaEmpleado;
+    @Column(name = "idCiaEmpleado")
+    private Integer idCiaEmpleado;
 
-	@ManyToOne
-	@JoinColumn(name = "idCiaEmpleado",
-			referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-	private EmEmpleados empleado;
+    @ManyToOne
+    @JoinColumn(name = "idCiaEmpleado",
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados empleado;
 
-	@Column(name= "idProyecto")
-	private Integer idProyecto;
+    @Column(name = "idProyecto")
+    private Integer idProyecto;
 
-	@ManyToOne
-	@JoinColumn(name = "idProyecto",
-			referencedColumnName = "idProyecto", insertable = false, updatable = false)
-	private PrProyectos proyecto;
+    @ManyToOne
+    @JoinColumn(name = "idProyecto",
+            referencedColumnName = "idProyecto", insertable = false, updatable = false)
+    private PrProyectos proyecto;
 
-	@Column (name="fechaInicio")
-	private java.sql.Date fechaInicio;
+    @Column(name = "fechaInicio")
+    private java.sql.Date fechaInicio;
 
-	@Column (name="fechaFin")
-	private java.sql.Date fechaFin;
+    @Column(name = "fechaFin")
+    private java.sql.Date fechaFin;
 
-	@Column(name="fechaAlta")
-	private java.util.Date fechaAlta;
+    @Column(name = "fechaAlta")
+    private java.util.Date fechaAlta;
 
-	@Column(name = "idCiaUsuarioAlta",nullable = false)
-	private Integer idCiaUsuarioAlta;
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
 
-	@Column(name="fechaModi")
-	private java.util.Date fechaModi;
+    @Column(name = "fechaModi")
+    private java.util.Date fechaModi;
 
-	@Column(name="idCiaUsuarioModi")
-	private Integer idCiaUsuarioModi;
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 }

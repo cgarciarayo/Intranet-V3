@@ -350,7 +350,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
             "THEN 'true' ELSE 'false' END AS tienePedido ",nativeQuery = true)
     Boolean pedido(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value="SELECT new PrProyectos(p.idProyecto,p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
+    @Query(value="SELECT new PrProyectos(p.idProyecto, p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
     PrProyectos findByIdNoRecursive(@Param("idProyecto") Integer idProyecto);
 
 

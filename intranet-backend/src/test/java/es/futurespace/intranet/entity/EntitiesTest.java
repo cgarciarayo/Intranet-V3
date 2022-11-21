@@ -72,7 +72,7 @@ public class EntitiesTest {
     }
 
     @Test
-    public void testIasEntities() throws IntrospectionException {
+    public void testIaEntities() throws IntrospectionException {
         JavaBeanTester.test(CtEstadosImputaciones.class);
         JavaBeanTester.test(IaImputacionesHoras.class);
         JavaBeanTester.test(IaImputacionesProyectos.class);
@@ -80,7 +80,7 @@ public class EntitiesTest {
     }
 
     @Test
-    public void testIasMigracionEntities() throws IntrospectionException {
+    public void testIaMigracionEntities() throws IntrospectionException {
         JavaBeanTester.test(EmImputacionesHoras.class);
         JavaBeanTester.test(EmPeriodoImputaciones.class);
         JavaBeanTester.test(EmProyectosImputados.class);
@@ -120,7 +120,6 @@ public class EntitiesTest {
         JavaBeanTester.test(EmDomiciliosEmpleado.class);
         JavaBeanTester.test(EmEmpleados.class);
         JavaBeanTester.test(EmRolesEmpleado.class);
-
     }
 
     @Test
@@ -140,7 +139,6 @@ public class EntitiesTest {
         JavaBeanTester.test(PrValidadores.class);
         JavaBeanTester.test(RtOfertas.class);
         JavaBeanTester.test(RtOfertasPk.class);
-
     }
 
     @Test

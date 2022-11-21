@@ -5,24 +5,23 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.sql.Date;
-import java.util.Objects;
+import java.util.Date;
 
 @Entity
+@Table(name = "VC_PERIODOS_VACACIONES")
 @Data
-@Table(name="VC_PERIODOS_VACACIONES")
 public class VcPeriodosVacaciones implements Serializable {
 
     @Id
     @Column(name = "idPeriodoVacaciones", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idPeriodoVacaciones;
 
     @Column(name = "idSolicitudVacaciones", nullable = false)
     private Integer idSolicitudVacaciones;
 
 
-    @Column(name= "idCiaEmpleado")
+    @Column(name = "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
 
@@ -33,17 +32,16 @@ public class VcPeriodosVacaciones implements Serializable {
     private java.sql.Date fechaFin;
 
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
 }

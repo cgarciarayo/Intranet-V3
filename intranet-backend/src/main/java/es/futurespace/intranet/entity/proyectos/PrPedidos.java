@@ -8,8 +8,8 @@ import javax.validation.constraints.NotNull;
 import java.util.Date;
 
 @Entity
-@Data
 @Table(name = "PR_PEDIDOS")
+@Data
 public class PrPedidos {
 
     @Id
@@ -30,7 +30,7 @@ public class PrPedidos {
     private Integer idCiaUsuarioAlta;
 
     @ManyToOne
-    @JoinColumn(name="idCiaUsuarioAlta",
+    @JoinColumn(name = "idCiaUsuarioAlta",
             referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleadoAlta;
 
@@ -51,28 +51,7 @@ public class PrPedidos {
     @JoinColumn(name = "idProyecto", referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta,
-                     Date fechaModi, Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja, PrProyectos proyecto) {
-        this.id = id;
-        this.uri = uri;
-        this.idProyecto = idProyecto;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaModi = fechaModi;
-        this.idCiaUsuarioModi = idCiaUsuarioModi;
-        this.fechaBaja = fechaBaja;
-        this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-        this.proyecto = proyecto;
-    }
-
     public PrPedidos() {
-    }
-
-    public PrPedidos(Integer idProyecto, String uri, Integer idCiaUsuarioAlta, Date fechaAlta) {
-        this.idProyecto = idProyecto;
-        this.uri = uri;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaAlta = fechaAlta;
     }
 
     public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta, EmEmpleados empAlta) {
@@ -84,4 +63,10 @@ public class PrPedidos {
         this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
     }
 
+    public PrPedidos(Integer idProyecto, String uri, Integer idCiaUsuarioAlta, Date fechaAlta) {
+        this.idProyecto = idProyecto;
+        this.uri = uri;
+        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
+        this.fechaAlta = fechaAlta;
+    }
 }
