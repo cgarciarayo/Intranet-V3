@@ -34,8 +34,8 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.OUT_OF_TIME_VALIDATION;
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service

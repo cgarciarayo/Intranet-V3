@@ -3,7 +3,7 @@ package es.futurespace.intranet.controller.proyectos;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;

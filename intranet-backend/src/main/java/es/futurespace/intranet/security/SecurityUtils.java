@@ -1,7 +1,7 @@
 package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;

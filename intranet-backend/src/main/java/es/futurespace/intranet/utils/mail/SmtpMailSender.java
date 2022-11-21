@@ -1,6 +1,6 @@
 package es.futurespace.intranet.utils.mail;
 
-import es.futurespace.intranet.utils.Constants;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;

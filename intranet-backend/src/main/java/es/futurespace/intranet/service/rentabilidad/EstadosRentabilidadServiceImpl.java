@@ -37,8 +37,8 @@ import java.util.List;
 import java.util.Map;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PROPUESTA;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.COSTES_TOTAL;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.DISTRIBUCION_INGRESOS;

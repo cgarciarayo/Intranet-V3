@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Service
 public class SectoresServiceImpl implements SectoresService{

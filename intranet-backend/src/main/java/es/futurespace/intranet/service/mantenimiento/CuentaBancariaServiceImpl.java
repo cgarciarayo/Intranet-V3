@@ -22,7 +22,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con la cuenta bancaria del empleado.

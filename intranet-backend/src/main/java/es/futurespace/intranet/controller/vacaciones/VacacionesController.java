@@ -12,7 +12,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 /**
  * REST controller for managing VC_SOLICITUDES_VACACIONES.

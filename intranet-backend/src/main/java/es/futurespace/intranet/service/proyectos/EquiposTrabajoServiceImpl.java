@@ -30,8 +30,8 @@ import java.util.List;
 
 import static es.futurespace.intranet.exception.ErroresEnum.INVALID_ID_PROYECT;
 import static es.futurespace.intranet.exception.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 
 /** Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto) */

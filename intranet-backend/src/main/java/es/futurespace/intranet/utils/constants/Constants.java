@@ -1,10 +1,10 @@
-package es.futurespace.intranet.utils;
+package es.futurespace.intranet.utils.constants;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
- * Application constants.
+ * Constantes de la aplicación.
  */
 public final class Constants {
 

@@ -50,8 +50,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 

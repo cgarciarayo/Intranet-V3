@@ -17,7 +17,7 @@ import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.HeaderUtil;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @RestController
 @RequestMapping("/api")

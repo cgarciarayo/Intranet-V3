@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils.definitions;
+package es.futurespace.intranet.utils.constants;
 
 /**
  * Constants and definitions of whole project

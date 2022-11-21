@@ -33,7 +33,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 //TODO sustituir etiqueta Controller por Service cuando se termine la clase
 @Controller

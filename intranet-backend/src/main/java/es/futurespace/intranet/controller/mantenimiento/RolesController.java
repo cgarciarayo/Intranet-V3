@@ -15,8 +15,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 /**
  * Clase Controller para gestionar los roles de los empleados

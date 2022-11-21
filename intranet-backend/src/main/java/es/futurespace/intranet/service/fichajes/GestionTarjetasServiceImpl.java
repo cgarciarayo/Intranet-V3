@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Service
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {

@@ -3,7 +3,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.OfertasService;
-import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.constants.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;

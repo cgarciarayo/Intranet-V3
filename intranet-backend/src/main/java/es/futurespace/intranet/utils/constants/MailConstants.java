@@ -1,4 +1,4 @@
-package es.futurespace.intranet.utils.definitions;
+package es.futurespace.intranet.utils.constants;
 
 /**
  * Contiene las constantes utilizadas para mandar correos
