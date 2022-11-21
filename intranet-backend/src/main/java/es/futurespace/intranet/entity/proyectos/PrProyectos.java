@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.*;
 import lombok.Data;
 
 import javax.persistence.*;
-import java.sql.Date;
+import java.util.Date;
 
 @Entity
 @Table(name = "PR_PROYECTOS")
@@ -20,16 +20,16 @@ public class PrProyectos {
     private String nombre;
 
     @Column(name = "fechaInicio")
-    private Date fechaInicio;
+    private java.sql.Date fechaInicio;
 
     @Column(name = "fechaFin")
-    private Date fechaFin;
+    private java.sql.Date fechaFin;
 
     @Column(name = "fechaGarantia")
-    private Date fechaGarantia;
+    private java.sql.Date fechaGarantia;
 
     @Column(name = "fechaKickOff")
-    private Date fechaKickOff;
+    private java.sql.Date fechaKickOff;
 
     @Column(name = "lugar", length = 30)
     private String lugar;
@@ -119,13 +119,13 @@ public class PrProyectos {
 
     @Temporal(TemporalType.TIMESTAMP)
     @Column(name = "fechaAlta")
-    private java.util.Date fechaAlta = new java.util.Date(System.currentTimeMillis());
+    private Date fechaAlta = new java.util.Date(System.currentTimeMillis());
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi", length = 30)
     private Integer idCiaUsuarioModi;
@@ -147,9 +147,9 @@ public class PrProyectos {
     public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, String estado) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
-        this.fechaInicio = new Date(fechaInicio.getTime());
+        this.fechaInicio = new java.sql.Date(fechaInicio.getTime());
         if (fechaFin != null) {
-            this.fechaFin = new Date(fechaFin.getTime());
+            this.fechaFin = new java.sql.Date(fechaFin.getTime());
         } else {
             this.fechaFin = null;
         }
@@ -157,7 +157,7 @@ public class PrProyectos {
         this.estadoProyecto.setNombre(estado);
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, Date fechaKickOff) {
+    public PrProyectos(Integer idProyecto, String nombre, java.sql.Date fechaInicio, java.sql.Date fechaFin, java.sql.Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, java.sql.Date fechaKickOff) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.fechaInicio = fechaInicio;

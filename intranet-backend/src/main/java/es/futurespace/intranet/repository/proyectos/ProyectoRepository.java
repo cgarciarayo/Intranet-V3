@@ -147,12 +147,12 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
             "p.idCiaRC=:idCiaRC,"+ "p.idCompania=:idCompania," + "p.fechaKickOff=:fechaKickOff" + " WHERE p.idProyecto = :idProyecto")
     void updateProject(@Param("idProyecto") Integer idProyecto, @Param("nombre") String nombre,
                        @Param("idCliente") Integer idCliente, @Param("idEstadoProyecto") Integer idEstadoProyecto,@Param("lugar") String lugar,
-                       @Param("idTipoProyecto") Integer idTipoProyecto,  @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion,@Param("idProyectoPadre") Integer idProyectoPadre,
-                       @Param("fechaInicio") java.util.Date fechaInicio,@Param("fechaFin") java.util.Date fechaFin,
-                       @Param("fechaGarantia") java.util.Date fechaGarantia,@Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
+                       @Param("idTipoProyecto") Integer idTipoProyecto, @Param("idTipoDesarrollo") Integer idTipoDesarrollo,
+                       @Param("idUnidadEjecucion") Integer idUnidadEjecucion, @Param("idProyectoPadre") Integer idProyectoPadre,
+                       @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin,
+                       @Param("fechaGarantia") Date fechaGarantia, @Param("idTipoGestorDocumental") Integer idTipoGestorDocumental,
                        @Param("observaciones") String observaciones, @Param("idCiaRT") Integer idCiaRT,
-                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaKickOff") java.util.Date fechaKickOff);
+                       @Param("idCiaRC") Integer idCiaRC, @Param("idCompania") Integer idCompania, @Param("fechaKickOff") Date fechaKickOff);
 
 
 
@@ -299,9 +299,9 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     @Query(value = "SELECT p.idProyecto FROM PrProyectos p WHERE p.unidadEjecucion.idUnidadEjecucion in (:idsUnidadesEjecucion)" +
             " AND ((p.fechaGarantia IS NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaFin >= :fechaFin))" +
             " OR (p.fechaGarantia IS NOT NULL AND (p.fechaInicio <= :fechaInicio AND p.fechaGarantia >= :fechaFin)))")
-    List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio")Date fechaInicio,
-                                                                   @Param("fechaFin")Date fechaFin,
-                                                                   @Param("idsUnidadesEjecucion")List<Integer> idsUnidadesEjecucion);
+    List<Integer> getActiveProjectsIdOnDateRangeByExecutionsUnitId(@Param("fechaInicio") Date fechaInicio,
+                                                                   @Param("fechaFin") Date fechaFin,
+                                                                   @Param("idsUnidadesEjecucion") List<Integer> idsUnidadesEjecucion);
 //////////////////////////////////////////////////GESTION DE PROYECTOS\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     @Query(value="SELECT COUNT(ep) FROM PrEquiposTrabajo ep WHERE ep.proyecto.idProyecto =:idProyecto")
