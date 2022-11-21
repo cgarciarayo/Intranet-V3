@@ -2,22 +2,20 @@ package es.futurespace.intranet.dto;
 
 import es.futurespace.intranet.dto.calendario.TiposJornadaDatosVacacionesDTO;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
-import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
-import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.dto.proyectos.*;
+import es.futurespace.intranet.dto.proyectos.FichaProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
+import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.rentabilidad.*;
-import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
-import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
-import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.utils.JavaBeanTester;
-import org.junit.runner.RunWith;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.powermock.modules.junit4.PowerMockRunner;
 
 import java.beans.IntrospectionException;
@@ -108,12 +106,22 @@ public class DtosTest {
 
     @Test
     public void vacacionesDtosTest() throws  IntrospectionException{
+        JavaBeanTester.test(RespuestaValidacionSolicitudesDTO.class);
+        JavaBeanTester.test(SolicitudesVacacionesDTO.class);
+        JavaBeanTester.test(VacacionesEmpleadoDTO.class);
+        //JavaBeanTester.test(VacacionesPasadasDTO.class);
+        JavaBeanTester.test(ValidacionesVacacionesConflictoDTO.class);
+        JavaBeanTester.test(ValidacionesVacacionesDTO.class);
+        JavaBeanTester.test(ValidacionesVacacionesGroupByEmpleadoDTO.class);
+    }
+
+
+    @Test
+    public void otrosDtosTest() throws  IntrospectionException{
         JavaBeanTester.test(EmpleadoEquipoDTO.class);
         JavaBeanTester.test(EmpleadosDTO.class);
         //JavaBeanTester.test(EmpleadosLoginDTO.class);
         //JavaBeanTester.test(SelectorProyectosDTO.class);
         //JavaBeanTester.test(SelectorUnidadEjecucionDTO.class);
     }
-
-
 }
