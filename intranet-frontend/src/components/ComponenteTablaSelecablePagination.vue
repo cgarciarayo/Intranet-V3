@@ -200,12 +200,6 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
-    /*deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-        return true
-    },*/
   },
   watch:{
     selectedElements(newVal, oldVal){
