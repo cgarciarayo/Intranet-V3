@@ -47,13 +47,4 @@ public interface CompaniaService {
      * @return
      */
     CoCompania updateCompania(CoCompania compania) throws IntranetException;
-
-    /**
-     * Método que devuelve una lista de Compañias paginada en forma de DTO
-     * @param pageable
-     * @param userTextFilter
-     * @return
-     * @throws IntranetException
-     */
-    Page<CompaniaDTO> getCompaniaDTOsPageable(Pageable pageable, String userTextFilter) throws IntranetException;
 }
