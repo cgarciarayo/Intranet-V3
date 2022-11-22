@@ -250,6 +250,7 @@ const messages = {
   lNoSpecialCharacters: 'No puede contener caracteres especiales, empezar con espacio, ni finalizar con punto',
   lNotEmptyNeitherSpecialCharacters: 'No puede estar vacío o contener caracteres especiales',
   lNoReservedNames: 'No puede tener un nombre reservado',
+  lNoProjects: 'No existen proyectos para los filtros indicados.',
   lnoOnlynumber: 'No puede contener solo números',
   lKey: 'Clave',
   lKickOffDate: 'Fecha de Kick Off',

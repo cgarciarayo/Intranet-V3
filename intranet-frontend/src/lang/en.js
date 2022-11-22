@@ -232,6 +232,7 @@ const messages = {
   lNotEmptyNeitherSpecialCharacters: 'Cannot be empty neither contain special characters',
   lNoReservedNames: 'Cannot have a reserved name',
   lnoOnlynumber: 'Cannot contain only numbers',
+  lNoProjects: 'There are not projects for the indicated filters',
   lKey: 'Key',
   lKickOffDate: 'Kick Off Date',
   lLeavingDate: 'Leaving Date',
