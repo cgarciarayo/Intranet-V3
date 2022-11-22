@@ -238,7 +238,7 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
      * Método para obtener todos los proyectos activos
      * @return lista con los proyectos activos
      */
-    @Query("SELECT new PrProyectos(p.idProyecto, p.nombre, p.fechaInicio, p.fechaFin, p.estadoProyecto.nombre) FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    @Query(value = "SELECT p FROM PrProyectos as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
     List<PrProyectos> getAllActiveProjects();
 
     /**
@@ -352,6 +352,132 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
 
     @Query(value="SELECT new PrProyectos(p.idProyecto, p.nombre) FROM PrProyectos as p WHERE p.idProyecto = :idProyecto")
     PrProyectos findByIdNoRecursive(@Param("idProyecto") Integer idProyecto);
+
+    /**
+     * Querys selector de proyectos para admin o el usuario en ia imputacion semanal
+     * @param pageable
+     * @param userTextFilter
+     * @return
+     */
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) AND " +
+            " ( CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% )",
+            nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) ",
+            nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelector(Pageable pageable);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% ",
+            nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelectorByText(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS",
+            nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelector(Pageable pageable);
+
+
+    /**
+     * Querys para selctor de proyectos siendo RT
+     * @param pageable
+     * @param idCiaRT
+     * @return
+     */
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaRT", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelectorByRT(Pageable pageable, Integer idCiaRT);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE  " +
+            "CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter% AND " +
+            "p.idCiaRT=:idCiaRT", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelectorByRTByText(Pageable pageable, String userTextFilter, Integer idCiaRT);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaRT AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelectorByRT(Pageable pageable, Integer idCiaRT);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaRT " +
+            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelectorByRTByText(Pageable pageable, String userTextFilter, Integer idCiaRT);
+
+    /**
+     * Querys para selctor de proyectos siendo RC
+     * @param pageable
+     * @param idCiaRT
+     * @return
+     */
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaRC", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelectorByRC(Pageable pageable, Integer idCiaRC);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaRC " +
+            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsSelectorByRCByText(Pageable pageable, String userTextFilter, Integer idCiaRC);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaRC AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelectorByRC(Pageable pageable, Integer idCiaRC);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRC=:idCiaRC " +
+            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)",
+            nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsSelectorByRCByText(Pageable pageable, String userTextFilter, Integer idCiaRC);
+
+    /**
+     * Querys para selctor de proyectos siendo Validador
+     * @param pageable
+     * @param idCiaRT
+     * @return
+     */
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado)" +
+            "AND (CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)", nativeQuery = true)
+    Page<PrProyectos> findAllProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                       String userTextFilter);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)", nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsByValidador(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT * FROM PR_PROYECTOS as p WHERE p.idProyecto IN " +
+            "(SELECT DISTINCT pv.idProyecto FROM PR_VALIDADORES as pv WHERE pv.idCiaEmpleado = :idCiaEmpleado) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) AND " +
+            "(CAST(p.idProyecto as CHAR) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)", nativeQuery = true)
+    Page<PrProyectos> findActiveProjectsByValidadorByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado, String userTextFilter);
+
+    /**
+     * Querys para selctor de proyectos siendo Mánager
+     * @param pageable
+     * @param idCiaRT
+     * @return
+     */
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado)")
+    Page<PrProyectos> findAllProjectsByManager(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado) AND (CAST(p.idProyecto as string) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)")
+    Page<PrProyectos> findAllProjectsByManagerByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                     String userTextFilter);
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)")
+    Page<PrProyectos> findActiveProjectsByManager(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    @Query(value = "SELECT p FROM PrProyectos p WHERE p.idProyecto IN " +
+            "(SELECT et.idProyecto FROM PrEquiposTrabajo et WHERE et.empleado.idCiaManager = :idCiaEmpleado) AND " +
+            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6) AND (CAST(p.idProyecto as string) LIKE %:userTextFilter% OR p.nombre LIKE %:userTextFilter%)"
+    )
+    Page<PrProyectos> findActiveProjectsByManagerByText(Pageable pageable, @Param("idCiaEmpleado") Integer idCiaEmpleado, String userTextFilter);
+
 
 
 }
