@@ -144,19 +144,6 @@ public class PrProyectos {
         this.idCiaRT = idCiaRT;
     }
 
-    public PrProyectos(Integer idProyecto, String nombre, Date fechaInicio, Date fechaFin, String estado) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = new java.sql.Date(fechaInicio.getTime());
-        if (fechaFin != null) {
-            this.fechaFin = new java.sql.Date(fechaFin.getTime());
-        } else {
-            this.fechaFin = null;
-        }
-        this.estadoProyecto = new CtEstadosProyecto();
-        this.estadoProyecto.setNombre(estado);
-    }
-
     public PrProyectos(Integer idProyecto, String nombre, java.sql.Date fechaInicio, java.sql.Date fechaFin, java.sql.Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, java.sql.Date fechaKickOff) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;

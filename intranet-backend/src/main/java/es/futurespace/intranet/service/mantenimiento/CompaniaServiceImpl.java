@@ -25,7 +25,7 @@ import static es.futurespace.intranet.utils.constants.Constants.*;
 @Service
 public class CompaniaServiceImpl implements CompaniaService {
 
-    private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
+    private static final Logger log = FsLogManager.getLogger(CompaniaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final Integer COMPANIA_DEF = 1;
 
@@ -103,7 +103,6 @@ public class CompaniaServiceImpl implements CompaniaService {
     @Override
     public CoCompania createCompania(CoCompania compania) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        // String idCompania = compania.getIdCompania().toString();
         String nombreCompania = compania.getNombre();
 
         // Realiza la operación de guardado
@@ -133,32 +132,11 @@ public class CompaniaServiceImpl implements CompaniaService {
             Optional<CoCompania> companiaDef = companiaRepository.findById(COMPANIA_DEF);
             if (companiaDef.isPresent()) {
                 CoCompania c = companiaDef.get();
-                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getSector().getNombre(),
-                        c.getPais().getNombre());
+                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre(),
+                        c.getSector().getNombre());
 
             }
             return companiaDTO;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    @Override
-    public Page<CompaniaDTO> getCompaniaDTOsPageable(Pageable pageable, String userTextFilter)
-            throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
-                    userTextFilter);
-            return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
-                            co.getSector().getNombre()))
-                    .collect(Collectors.toList()),
-                    pageable, companias.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -211,7 +189,7 @@ public class CompaniaServiceImpl implements CompaniaService {
          */
 
         // Validación nombre
-        if (nombre.equals(null)) {
+        if (null == nombre) {
             log.error("[{}] El campo nombre de la compañia no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());

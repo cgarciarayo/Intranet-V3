@@ -10,11 +10,10 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-
 public class DateTimeAdapter extends TypeAdapter<Date> {
 
     // date format
-    private final static String dateFormat = "yyyy-MM-dd'T'HH:mm:ssZ";
+    private static final String DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ssZ";
     private final Logger logger = LogManager.getLogger(DateTimeAdapter.class);
 
     @Override
@@ -44,13 +43,13 @@ public class DateTimeAdapter extends TypeAdapter<Date> {
                         case NAME:
                             String auxName=in.nextName();
                             logger.debug("Parser Fecha: "+ auxName);
-                            Date date2 = new SimpleDateFormat(dateFormat).parse(auxName);
+                            Date date2 = new SimpleDateFormat(DATE_FORMAT).parse(auxName);
                             logger.debug(date2);
                             return date2;
                         case STRING:
                             String auxString=in.nextString();
                             logger.debug("Parser Fecha: "+ auxString);
-                            Date date1 = new SimpleDateFormat(dateFormat).parse(auxString);
+                            Date date1 = new SimpleDateFormat(DATE_FORMAT).parse(auxString);
                             logger.debug(date1);
                             return date1;
                         case NULL:

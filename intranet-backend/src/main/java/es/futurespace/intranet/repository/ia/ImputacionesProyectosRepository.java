@@ -466,7 +466,7 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     /**
      * Consultar todas las imputaciones de un empleado en un periodo determinado
      **/
-    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO (ia.idProyecto, ia.idPeriodoImputacion, ia.proyecto.nombre" +
+    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsProyectosDTO(ia.idProyecto, ia.idPeriodoImputacion, ia.proyecto.nombre" +
             ", ia.idTipoActividad, ia.tipoActividad, ia.idEstadoImputacion, ia.estadoImputacion, ia.observaciones, ia.idCiaValidador)" +
             " FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto = :idImputacionProyecto ")
     ValidacionIAsProyectosDTO getIaProjectByIdImputacionProyecto(@Param("idImputacionProyecto") Integer idImputacionProyecto);

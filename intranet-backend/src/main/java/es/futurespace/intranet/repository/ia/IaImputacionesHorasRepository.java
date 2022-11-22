@@ -169,7 +169,7 @@ public interface IaImputacionesHorasRepository extends JpaRepository<IaImputacio
     /**
      * Consultar todas las imputaciones de un empleado en unas imputaciones a proyectos determinados
      **/
-    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO (ia.idImputacion, ia.idImputacionProyecto, ia.fechaImputacion, ia.horasImputadas)" +
+    @Query(value = "SELECT new es.futurespace.intranet.dto.ia.ValidacionIAsHorasDTO(ia.idImputacion, ia.idImputacionProyecto, ia.fechaImputacion, ia.horasImputadas)" +
             " FROM IaImputacionesHoras ia WHERE ia.imputacionProyecto.periodoImputacion.empleado.idCiaEmpleado = :idCiaEmpleado " +
             "AND ia.idImputacionProyecto IN (:idImputacionProyecto) AND ia.imputacionProyecto.idProyecto = :idProyecto")
     List<ValidacionIAsHorasDTO> getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,

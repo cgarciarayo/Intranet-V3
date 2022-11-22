@@ -23,5 +23,4 @@ public class CaCalendariosVacaciones {
 
     @Column(name = "fechaCaducidad")
     private Date fechaCaducidad;
-
 }

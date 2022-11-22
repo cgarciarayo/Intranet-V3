@@ -54,7 +54,6 @@ import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPON
 import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
-
 @Service
 public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, ProyectoRepository>
         implements ProyectoService {
@@ -68,8 +67,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private static final Integer PERDIDA=5;
     private static final Integer CIERRE=7;
     private static final Integer FINALIZADA=351;
-
-    private final EntityManager entityManager;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -103,7 +100,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository){
         super(proyectoRepository, entityManager);
         this.proyectoRepository = proyectoRepository;
-        this.entityManager = entityManager;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
         this.empleadosRepository = empleadosRepository;
@@ -473,7 +469,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public List<ProyectosDTO> updateProyectosDTO (List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException {
+    public List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateProyectos", userLoggedIn);
         for(ProyectosDTO proyectosDTO : proyectosDTOList){

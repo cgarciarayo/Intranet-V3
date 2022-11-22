@@ -10,11 +10,10 @@ import java.io.IOException;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
 
-
 public class DateTimeAdapterSQL  extends TypeAdapter<Date> {
 
     // date format
-    private final static String dateFormat = "yyyy-MM-dd";
+    private static final String DATE_FORMAT = "yyyy-MM-dd";
     private final Logger logger = LogManager.getLogger(DateTimeAdapter.class);
 
     public void write(JsonWriter out, Date value) throws IOException {
@@ -24,7 +23,6 @@ public class DateTimeAdapterSQL  extends TypeAdapter<Date> {
             out.value(value.getTime() / 1000);
         }
     }
-
 
     public Date read(JsonReader in) throws IOException {
         logger.debug("DateTimeAdapterSQL - read ");
@@ -46,7 +44,7 @@ public class DateTimeAdapterSQL  extends TypeAdapter<Date> {
                             return date2;
                         case STRING:
                             String auxString=in.nextString();
-                            SimpleDateFormat format = new SimpleDateFormat(dateFormat);
+                            SimpleDateFormat format = new SimpleDateFormat(DATE_FORMAT);
                             java.util.Date parsed = format.parse(auxString);
                             logger.debug("Parser Fecha: "+ auxString);
                             Date date3= new Date(parsed.getTime());
@@ -67,11 +65,4 @@ public class DateTimeAdapterSQL  extends TypeAdapter<Date> {
         }
         return null;
     }
-
-
-
-
-
-
-
 }
