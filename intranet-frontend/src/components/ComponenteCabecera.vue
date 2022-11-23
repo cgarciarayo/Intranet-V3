@@ -640,6 +640,8 @@
         </v-checkbox>
         <v-checkbox v-if="flagPedido" v-model="filterPedido" hide-details :label="$t('lOrder')" class="mt-n1 mb-8 mt-2 ml-2 mr-8">
         </v-checkbox>
+        <v-checkbox v-if="flagFilterOnlyActive" v-model="filterOnlyActive" hide-details :label="$t('lSeeActives2')" @change="toggleFilterCheckbox" class="mt-n1 mb-8 ml-2 mr-8">
+        </v-checkbox>
         <v-checkbox  v-if="flagDesglose" v-model="desglose" hide-details :label="$t('tDailyBreakdown')" class="ml-3 mb-4 mt-n3">
         </v-checkbox>
         <v-col cols="12" sm="12" v-if="flagEmpleadosVacacionesPasadas">
@@ -815,6 +817,7 @@ export default {
     consultFunction:{type:Function},
     flagSearch:{type:Boolean},
     flagFilterActive:{type:Boolean},
+    flagFilterOnlyActive:{type:Boolean},
     flagSelector:{type:Boolean},
     flagWorkTeam:{type:Boolean},
     flagOffer:{type:Boolean},
@@ -881,6 +884,7 @@ export default {
       nowDate: new Date().toISOString().slice(0, 10),
       lastDayOfTheYear: new Date().getFullYear()+"-12-31",
       filterActive:true,
+      filterOnlyActive:true,
       filterEquipoTrabajo:false,
       filterOferta:false,
       filterPedido:false,

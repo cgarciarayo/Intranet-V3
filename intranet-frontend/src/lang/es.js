@@ -413,7 +413,7 @@ const messages = {
   lSee: 'Ver',
   lSeeOverlap:'Ver Coincidencia',
   lSeeActive: 'Ver Activas',
-  lSeeActives2: "Ver sólo activos",
+  lSeeActives2: 'Ver sólo activos',
   lSeeActiveManagers: "Ver solo activos",
   lSeeAll: 'Ver Todas',
   lSelectOffice: 'Seleccionar Oficina',
