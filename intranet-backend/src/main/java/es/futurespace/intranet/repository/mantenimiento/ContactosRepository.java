@@ -6,9 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -55,4 +57,24 @@ public interface ContactosRepository extends JpaRepository<CtContactos, Integer>
     @Query(value = "SELECT c FROM CtContactos c WHERE c.email = :email")
     List<CtContactos> getCtContactosByEmail(@Param("email") String email);
 
+	@Query(value = "SELECT c FROM CtContactos c WHERE c.idContacto = :idContacto")
+	CtContactos getContactoById(@Param("idContacto") Integer idContacto);
+
+	@Modifying
+	@Query(value = "UPDATE CtContactos c SET c.nombre = :nombre, c.primerApellido = :primerApellido, c.segundoApellido = :segundoApellido, c.email = :email, c.departamento = :departamento, c.telefono1 = :telefono1, c.telefono2 = :telefono2, c.cargo = :cargo, c.direccion = :direccion, c.localidad = :localidad, c.idProvincia = :idProvincia, c.idPais = :idPais, c.codigoPostal = :codigoPostal, c.idCliente = :idCliente WHERE c.idContacto = :idContacto")
+	void updateContacto(@Param("idContacto") Integer idContacto,
+					   @Param("nombre") String nombre,
+					   @Param("primerApellido") String primerApellido,
+					   @Param("segundoApellido") String segundoApellido,
+					   @Param("email") String email,
+					   @Param("departamento") String departamento,
+					   @Param("telefono1") String telefono1,
+					   @Param("telefono2") String telefono2,
+					   @Param("cargo") String cargo,
+					   @Param("direccion") String direccion,
+					   @Param("localidad") String localidad,
+					   @Param("idProvincia") Integer idProvincia,
+					   @Param("idPais") Integer idPais,
+					   @Param("codigoPostal") String codigoPostal,
+					   @Param("idCliente") Integer idCliente);
 }
