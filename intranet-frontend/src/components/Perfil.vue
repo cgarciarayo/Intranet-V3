@@ -59,7 +59,7 @@ export default {
   },
   data(){
     return{
-      themeSwitch: false,
+      themeSwitch: this.$vuetify.theme.dark, //false
       notifications:[]
     }
   },
