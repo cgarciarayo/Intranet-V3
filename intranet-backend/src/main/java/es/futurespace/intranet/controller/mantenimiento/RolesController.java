@@ -32,7 +32,7 @@ public class RolesController {
     private final EmpleadosService empleadosService;
 
     @Autowired
-    public RolesController(RolesService rolesService, EmpleadosService empleadosService){
+    public RolesController(RolesService rolesService, EmpleadosService empleadosService) {
         this.rolesService = rolesService;
         this.empleadosService = empleadosService;
     }
@@ -40,10 +40,11 @@ public class RolesController {
     /**
      * GET  api/rolesEmpleadosWithIdRol
      * Metodo que devuelve todos aquellos empleados que tienen el rol pasado por parametro
+     *
      * @param idRol id del rol a partir del que se quieren obtener los empleados que lo poseen
      * @return ResponseEntity con status 200 (OK) y body con los roles deseados
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/rolesEmpleadosWithIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -56,7 +57,7 @@ public class RolesController {
 
             return new ResponseEntity<>(empleados, httpStatus);
 
-        } catch(Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -67,10 +68,11 @@ public class RolesController {
     /**
      * GET  api/compruebaSiResponsable
      * Metodo que devuelve una lista un objeto EmpleadosDTO con el id del empleado y su rol
+     *
      * @param idCiaEmpleado id del rol a partir del que se quieren obtener los empleados que lo poseen
      * @return ResponseEntity con status 200 (OK) y body con los roles deseados
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/compruebaSiResponsable",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -81,7 +83,7 @@ public class RolesController {
             EmpleadosDTO empleadoDTO = rolesService.getEmpleadoWithRoles(idCiaEmpleado);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleadoDTO, httpStatus);
-        } catch(Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -92,10 +94,11 @@ public class RolesController {
     /**
      * GET  api/rolesEmpleadosWithoutIdRol
      * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
+     *
      * @param idRol id del rol a partir del que se quieren obtener los empleados que no lo poseen
      * @return ResponseEntity con status 200 (OK) y body con los roles deseados
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -108,7 +111,7 @@ public class RolesController {
 
             return new ResponseEntity<>(empleados, httpStatus);
 
-        } catch(Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -118,18 +121,19 @@ public class RolesController {
 
     /**
      * POST  /api/roles/assignRoleToEmployees/:idRol
-	 * Metodo que asigna el rol especificado a los empleados pasadods por parametro
-	 * @param idCiasEmpleado ArrayList con los id de los empleados a los que asignar el rol
-     * @param idRol id del rol que se quiere asignar a los empleados
-	 * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
-	 *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
-	 *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
-	 */
+     * Metodo que asigna el rol especificado a los empleados pasadods por parametro
+     *
+     * @param idCiasEmpleado ArrayList con los id de los empleados a los que asignar el rol
+     * @param idRol          id del rol que se quiere asignar a los empleados
+     * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
+     * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+     * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
+     */
     @PostMapping(value = "/roles/assignRoleToEmployees/{idRol}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO+" assign a role to several Empleados", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO + " assign a role to several Empleados", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<EmRolesEmpleado> rolesEmpleados = rolesService.addRoleToEmpleados(idRol, idCiasEmpleado, userLoggedIn);
@@ -149,17 +153,18 @@ public class RolesController {
     /**
      * POST  /api/roles/assignRolesToEmployee/:idCiaEmpleado
      * Metodo que asigna los roles especificados al empleado pasado por parametro
+     *
      * @param idCiaEmpleado id del empleado al que asignar los roles
-     * @param idRoles ArrayList con los id de los roles que se desean asignar al empleado
+     * @param idRoles       ArrayList con los id de los roles que se desean asignar al empleado
      * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
-     *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
-     *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
+     * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+     * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
     @PostMapping(value = "/roles/assignRolesToEmployee/{idCiaEmpleado}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO+" assign roles to an Empleado", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO + " assign roles to an Empleado", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<EmRolesEmpleado> rolesEmpleados = rolesService.addRolesToAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
@@ -179,17 +184,18 @@ public class RolesController {
     /**
      * DELETE  /api/roles/deleteRolesFromEmployee/:idCiaEmpleado
      * Metodo que borra los roles especificados al empleado pasado por parametro
+     *
      * @param idCiaEmpleado id del empleado del que se desaean borrar los roles
-     * @param idRoles ArrayList con los id de los roles que se desean borrar del empleado
+     * @param idRoles       ArrayList con los id de los roles que se desean borrar del empleado
      * @return ResponseEntity con status 201 (Created) y body de los roles de empleados asignados
-     *         ResponseEntity con status 400 (Bad Request) si el puesto ya existe
-     *         ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
+     * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
+     * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
     @DeleteMapping(value = "/roles/deleteRolesFromEmployee/{idCiaEmpleado}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO+" delete roles from an Empleado", userLoggedIn, RequestMethod.POST);
+        log.info(LOG_INFO + " delete roles from an Empleado", userLoggedIn, RequestMethod.POST);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             rolesService.deleteRolesFromAnEmpleado(idCiaEmpleado, idRoles, userLoggedIn);
@@ -208,9 +214,10 @@ public class RolesController {
     /**
      * GET  api/filterOptionsForRoles
      * Metodo que devuelve todos aquellos empleados que no tienen el rol pasado por parametro
+     *
      * @return ResponseEntity con status 200 (OK) y body con los roles deseados
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/filterOptionsForRoles",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -219,12 +226,12 @@ public class RolesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            List<Integer> filterOptionsByIdRol = rolesService.getFilterOptionsByIdCia (currentUserUidCia);
+            List<Integer> filterOptionsByIdRol = rolesService.getFilterOptionsByIdCia(currentUserUidCia);
             httpStatus = HttpStatus.OK;
 
             return new ResponseEntity<>(filterOptionsByIdRol, httpStatus);
 
-        } catch(Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {

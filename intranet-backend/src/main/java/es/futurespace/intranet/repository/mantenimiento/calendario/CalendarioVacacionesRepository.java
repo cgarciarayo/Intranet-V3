@@ -24,9 +24,7 @@ public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendar
             "SET vc.fechaCaducidad = :fechaCaducidad " +
             "WHERE vc.periodoAplicacion = :periodoAplicacion ")
     void updateExpirationDateByYear(@Param("periodoAplicacion") Integer periodoAplicacion,
-                      @Param("fechaCaducidad") Date fechaCaducidad);
-
-
+                                    @Param("fechaCaducidad") Date fechaCaducidad);
 
 
 }

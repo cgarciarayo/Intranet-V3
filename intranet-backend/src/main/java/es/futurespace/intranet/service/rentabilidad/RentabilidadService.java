@@ -23,8 +23,6 @@ public interface RentabilidadService {
     void deleteEjecution(List<Date> meses, Integer idProyecto);
 
 
-
-
     /////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////
 //    BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException;
 //

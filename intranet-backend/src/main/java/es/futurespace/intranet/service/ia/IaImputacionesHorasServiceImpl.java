@@ -115,13 +115,14 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
     /**
      * Método que devuelve los empleados que no han imputado a un proyecto en un período, pero sí en los dos anteriores
-     * @param idProyecto id del proyecto
+     *
+     * @param idProyecto  id del proyecto
      * @param fechaInicio fecha de inicio del período de imputación
-     * @param fechaFin fecha de fin del período de imputación
+     * @param fechaFin    fecha de fin del período de imputación
      * @return devuelve el idCia, nombre y apellidos de los empleados
      */
 
-    public List<EmEmpleados> getEmpleadosSinImputacion(Integer idProyecto, String fechaInicio, String fechaFin){
+    public List<EmEmpleados> getEmpleadosSinImputacion(Integer idProyecto, String fechaInicio, String fechaFin) {
 
         LocalDate dateFechaInicio = LocalDate.parse(fechaInicio);
         LocalDate dateFechaFin = LocalDate.parse(fechaFin);
@@ -138,7 +139,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         Date penultimoPeriodoFechaInicio = Date.valueOf(dateFechaInicio.minusDays(14));
         Date penultimoPeriodoFechaFin = Date.valueOf(dateFechaFin.minusDays(14));
 
-        if(idProyecto != 0){
+        if (idProyecto != 0) {
             //Empleados período actual
             empleadosPeriodoActual = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
             //Empleados último período
@@ -153,7 +154,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
             List<EmEmpleados> empleadosSinIA = new ArrayList<>();
 
-            for (Integer idCia : empleadosPeriodoAnterior){
+            for (Integer idCia : empleadosPeriodoAnterior) {
                 EmEmpleados empleado = empleadosRepository.getEmployeeNameByidCia(idCia);
                 empleado.setIdCiaEmpleado(idCia);
 
@@ -161,7 +162,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
             }
 
             return empleadosSinIA;
-        }else{
+        } else {
             return null;
         }
 

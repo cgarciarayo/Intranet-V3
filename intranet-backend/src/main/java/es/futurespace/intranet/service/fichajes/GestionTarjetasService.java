@@ -16,18 +16,21 @@ import java.util.List;
 
 public interface GestionTarjetasService {
 
-    List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia,String userLogged) throws IntranetException, ParseException;
+    List<TarjetasControlAccesoDTO> getAccessControlCardsBySite(String procedencia, String userLogged) throws IntranetException, ParseException;
 
     AcTarjetas createExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
-    AcTarjetas createTemporaryEmployeeCard (AcTarjetas acTarjetas) throws IntranetException;
+
+    AcTarjetas createTemporaryEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
+
     AcTarjetas updateExternalUserCard(AcTarjetas acTarjetas) throws IntranetException;
+
     AcTarjetas updateEmployeeCard(AcTarjetas acTarjetas) throws IntranetException;
 
-    List<AcTarjetasDTO> getAllActiveExternalUserCards () throws IntranetException, java.text.ParseException;
+    List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException, java.text.ParseException;
 
-    List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys () throws IntranetException, ParseException;
+    List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys() throws IntranetException, ParseException;
 
-    List<AcTarjetas> getAllActiveEmployeeCards () throws IntranetException, ParseException;
+    List<AcTarjetas> getAllActiveEmployeeCards() throws IntranetException, ParseException;
 
     AcTarjetas deleteCardForEmployee(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException;
 

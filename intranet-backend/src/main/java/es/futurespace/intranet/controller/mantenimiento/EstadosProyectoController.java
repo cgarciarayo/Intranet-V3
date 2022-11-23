@@ -39,6 +39,7 @@ public class EstadosProyectoController {
 
     /**
      * GET /estadosProyecto: metodo que devuelve todos los estados Proyecto
+     *
      * @param filterActive parametro booleano que define si se devuelven todos los EstadosProyecto o solo los activos
      * @return la lista de todos los estados proyecro
      * @throws IntranetException si el usuario loggeado es null
@@ -58,6 +59,7 @@ public class EstadosProyectoController {
     /**
      * GET /estadosProyectoForActiveOrAllProjects: Método que devuelve una lista con los estados de proyecto que
      * corresponden a un proyecto activo o a cualquier proyecto
+     *
      * @param filterActive booleano para indicar si se quieren solo los estados para proyectos activos (true) o los
      *                     estados para todos los proyectos (false).
      * @return la lista de estadosProyecto
@@ -71,11 +73,11 @@ public class EstadosProyectoController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         HttpStatus httpStatus = HttpStatus.OK;
-        try{
+        try {
             List<CtEstadosProyecto> resultList;
             resultList = estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(userLoggedIn, filterActive);
-            return new ResponseEntity<>(resultList,httpStatus);
-        }catch (Exception e) {
+            return new ResponseEntity<>(resultList, httpStatus);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -87,6 +89,7 @@ public class EstadosProyectoController {
 
     /**
      * POST  /estadosProyecto :Crear un nuevo estado de proyecto
+     *
      * @param estadosProyecto el estado proyecto a crear
      * @return el ResponseEntity con statuys 201 (Created) y el cuerpo del estado proyecto creado
      * o status 400 (Bad Request) su el estado proyecto no es valido
@@ -107,19 +110,19 @@ public class EstadosProyectoController {
             return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadoProyecto()))
                     .headers(HeaderUtil.createEntityCreationAlert("ctEstadosProyecto",
                             retrievedES.getIdEstadoProyecto().toString())).body(retrievedES);
-        } catch (IntranetException e){
-            httpStatus  = HttpStatus.BAD_REQUEST;
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
     }
 
     /**
-     *
      * PUT  /estadosProyecto : Actualizar un estados proyecto existente
+     *
      * @param estadosProyecto el estado proyecto que se va a actualizar
      * @return el ResponseEntity con status 200 (OK) y el cuerpo del estado proyecto actualizado
      * o status 400 (Bad Request) su el estado proyecto no es valido
@@ -139,7 +142,7 @@ public class EstadosProyectoController {
             CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto",
                     estadosProyecto.getIdEstadoProyecto().toString())).body(retrievedES);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(),
@@ -153,6 +156,7 @@ public class EstadosProyectoController {
 
     /**
      * DELETE  /estadosProyecto/:id : metodo que da de baja el estado proyecto con "id" sin eliminarlo de la bbdd
+     *
      * @param idEstadoProyecto id del Estado Proyecto
      * @return el ResponseEntity con status 200 (OK)
      * o status 400 (Bad Request) si el estado proyecto no es valido

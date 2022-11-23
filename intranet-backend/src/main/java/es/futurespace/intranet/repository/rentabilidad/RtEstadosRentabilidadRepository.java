@@ -17,7 +17,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstadosRentabilidad,Integer> {
+public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstadosRentabilidad, Integer> {
 
     //obtiene el estado de rentabiludad de un proyecto por su id
     @Query(value = "SELECT r from RtEstadosRentabilidad r where r.idProyecto = :idProyecto")
@@ -30,11 +30,11 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
             "er.rentabilidadMinimaObjetivo = :rentMinObjetivo, er.rentabilidadInicial = :rentInicial, " +
             "er.rentabilidadActualFinal = :rentActualFinal, er.idCiaUsuarioModi = :idCiaUsuarioModi WHERE er.idProyecto = :idProyecto")
     void updateEstadosRent(@Param("idProyecto") Integer idProyecto,
-                         @Param("valorOferta") BigDecimal valorOferta,
-                         @Param("rentMinObjetivo") BigDecimal rentMinObjetivo,
-                         @Param("rentInicial") BigDecimal rentInicial,
-                         @Param("rentActualFinal") BigDecimal rentActualFinal,
-                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                           @Param("valorOferta") BigDecimal valorOferta,
+                           @Param("rentMinObjetivo") BigDecimal rentMinObjetivo,
+                           @Param("rentInicial") BigDecimal rentInicial,
+                           @Param("rentActualFinal") BigDecimal rentActualFinal,
+                           @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Query(nativeQuery = true, value = "DELETE FROM RT_ESTADOS_RENTABILIDAD WHERE idProyecto = :idProyecto")
@@ -65,25 +65,29 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
     @Query(value = "SELECT r.rentabilidadInicial FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
     BigDecimal getRentabilidadInicialByIdProyecto(@Param("idProyecto") Integer idProyecto);
 
-                                       /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
+    /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
 
-    /**Consulta dinamica para ADMIN, dependiendo si estan presentes los parámetros los utlizará o no en la consulta al repositorio **/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
+    /**
+     * Consulta dinamica para ADMIN, dependiendo si estan presentes los parámetros los utlizará o no en la consulta al repositorio
+     **/
+    @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
             "AND ( :#{#idProyectos.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idProyectos)) " +
             "AND ( :#{#idUnidades.isEmpty()} = true OR rt.proyecto.idUnidadEjecucion IN (:idUnidades)) " +
             "AND ( :#{#idRTs.isEmpty()} = true OR rt.proyecto.idCiaRT IN (:idRTs)) " +
             "AND ( :#{#idRCs.isEmpty()} = true OR rt.proyecto.idCiaRC IN (:idRCs)) " +
             "AND ( :#{#idClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idClientes)) ")
     List<RtEstadosRentabilidad> getRentByDinamicQuery(@Param("fechaInicio") Date fechaInicio,
-                                                                @Param("fechaFin") Date fechaFin,
-                                                                @Param("idProyectos") List<Integer> idProyecto,
-                                                                @Param("idUnidades") List<Integer> idsUnits,
-                                                                @Param("idRTs") List<Integer> idsRT,
-                                                                @Param("idRCs") List<Integer> idsRC,
-                                                                @Param("idClientes") List<Integer> idsCliente);
+                                                      @Param("fechaFin") Date fechaFin,
+                                                      @Param("idProyectos") List<Integer> idProyecto,
+                                                      @Param("idUnidades") List<Integer> idsUnits,
+                                                      @Param("idRTs") List<Integer> idsRT,
+                                                      @Param("idRCs") List<Integer> idsRC,
+                                                      @Param("idClientes") List<Integer> idsCliente);
 
-    /**Consulta dinámica para Responsable Comercial **/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
+    /**
+     * Consulta dinámica para Responsable Comercial
+     **/
+    @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
             "AND rt.proyecto.idCiaRC = :idCiaEmpleado " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")
@@ -93,8 +97,10 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
                                             @Param("idsProjects") List<Integer> idsProjects,
                                             @Param("idsClientes") List<Integer> idsClientes);
 
-    /**Consulta dinámica para Responsable Técnico **/
-    @Query(value="SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
+    /**
+     * Consulta dinámica para Responsable Técnico
+     **/
+    @Query(value = "SELECT rt FROM RtEstadosRentabilidad rt WHERE rt.proyecto.fechaInicio >= :fechaInicio AND rt.proyecto.fechaFin <= :fechaFin " +
             "AND rt.proyecto.idCiaRT = :idCiaEmpleado " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR rt.proyecto.idProyecto IN (:idsProjects)) " +
             "AND ( :#{#idsClientes.isEmpty()} = true OR rt.proyecto.idCliente IN (:idsClientes)) ")

@@ -7,7 +7,9 @@ public class SpecificationBuilder {
 
     private final List<SearchCriteria> params;
 
-    public SpecificationBuilder() {params = new ArrayList<>();}
+    public SpecificationBuilder() {
+        params = new ArrayList<>();
+    }
 
 
     public final SpecificationBuilder with(final String key, final String operation, final String value, final String prefix, final String suffix) {
@@ -37,9 +39,10 @@ public class SpecificationBuilder {
 
     /**
      * Método para construir la especificación de búsqueda, interpretando las cadenas de texto con los parámetros
+     *
      * @param String
      * @return this
-     * **/
+     **/
     public <T> org.springframework.data.jpa.domain.Specification<T> build() {
         if (params.size() == 0) {
             return null;

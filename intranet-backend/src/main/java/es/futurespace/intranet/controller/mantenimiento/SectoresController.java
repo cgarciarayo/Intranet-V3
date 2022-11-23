@@ -37,6 +37,7 @@ public class SectoresController {
 
     /**
      * GET /sectores : método que devuelve todos los sectores
+     *
      * @param filterActive parametro booleano que define si se devuelven t0dos
      *                     los sectores o solo los activos
      * @return la lista de todos los sectores
@@ -57,6 +58,7 @@ public class SectoresController {
 
     /**
      * GET /sectores/:id : método que devuelve el sector con  "idSector"
+     *
      * @param idSector id del sector a devolver
      * @return el ResponseEntity con status 200 (OK) y con el cuerpo del sector
      * o status 400 (Bad Request) su el sector no es valido
@@ -82,8 +84,7 @@ public class SectoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
@@ -91,6 +92,7 @@ public class SectoresController {
 
     /**
      * POST /ctSectores : metodo que crea un nuevo sector
+     *
      * @param ctSectores el sector a crear
      * @return el ResponseEntity con statuys 201 (Created) y el cuerpo del sector creado
      * o status 400 (Bad Request) su el sector no es valido
@@ -109,17 +111,17 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO+ " create sector: {}", userLoggedIn, RequestMethod.POST, nuevoSector);
+            log.info(LOG_INFO + " create sector: {}", userLoggedIn, RequestMethod.POST, nuevoSector);
 
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
             return ResponseEntity.created(new URI("/api/sectores/" + retrievedSector.getIdSector()))
                     .headers(HeaderUtil.createEntityCreationAlert("sectores",
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -129,6 +131,7 @@ public class SectoresController {
 
     /**
      * PUT /ctSectores : método que actualiza un sector existente
+     *
      * @param ctSectores el sector que va a ser actualizado
      * @return el ResponseEntity con status 200 (OK) y el cuerpo del sector actualizado
      * o status 400 (Bad Request) su el sector no es valido
@@ -147,12 +150,12 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO+ " update sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSectorUpdate);
+            log.info(LOG_INFO + " update sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSectorUpdate);
 
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores",
                     ctSectores.getIdSector().toString())).body(retrievedSector);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(),
@@ -167,6 +170,7 @@ public class SectoresController {
 
     /**
      * DELETE /sectores/:id : metodo que da de baja el sector con "id" sin eliminarlo de la bbdd
+     *
      * @param idSector id del sector que se va a dar de baja
      * @return el ResponseEntity con status 200 (OK)
      * o status 400 (Bad Request) si el sector no es valido
@@ -183,7 +187,7 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO+ " delete sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSector);
+            log.info(LOG_INFO + " delete sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSector);
 
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;

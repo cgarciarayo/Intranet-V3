@@ -33,7 +33,7 @@ public class EmailSender {
         mx = getMX(host[1]);
         log.debug("[{}] MX found for address {}", trId, to);
         int mxIndex = 0;
-        for(String mxx : mx) {
+        for (String mxx : mx) {
             log.debug("[{}] MX: {}", trId, mxx);
 
             Properties props = new Properties();
@@ -71,7 +71,7 @@ public class EmailSender {
             multipart.addBodyPart(imagePart);
             msg.setContent(multipart);
 
-            if(log.isDebugEnabled()) {
+            if (log.isDebugEnabled()) {
                 log.debug("[{}] Sending email. From:[{}], To:[{}], Subject:[{}], Body:[{}]",
                         trId, from, to, subject, htmlBody);
             } else {
@@ -85,8 +85,8 @@ public class EmailSender {
                         e.getMessage());
                 //TODO: lanzar excepcion custom
                 throw e;
-            } catch (MessagingException e){
-                if (mxIndex >= mx.length-1){//se han recorrido todos los mx disponibles, ya. en este momento se estará en el último disponible
+            } catch (MessagingException e) {
+                if (mxIndex >= mx.length - 1) {//se han recorrido todos los mx disponibles, ya. en este momento se estará en el último disponible
                     log.error("[{}] No more MX available for address [{}]", trId, to);
                     throw e;
                 }
@@ -97,7 +97,7 @@ public class EmailSender {
                 continue;
             }
             log.info("[{}] email sent correctly. From:[{}], To:[{}], Subject:[{}]",
-                    trId,from, to, subject);
+                    trId, from, to, subject);
             break;
         }
     }
@@ -108,7 +108,7 @@ public class EmailSender {
         env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.dns.DnsContextFactory");
         env.put(Context.PROVIDER_URL, "dns:");
         DirContext ctx = new InitialDirContext(env);
-        Attributes attribute = ctx.getAttributes(domainName, new String[] {"MX"});
+        Attributes attribute = ctx.getAttributes(domainName, new String[]{"MX"});
         Attribute attributeMX = attribute.get("MX");
         if (attributeMX == null) {
             return (new String[]{domainName});

@@ -3,6 +3,7 @@ package es.futurespace.intranet.exception;
 
 /**
  * Esta clase es un enumerado de los tipos de errores del back
+ *
  * @author: Intranet
  * @version: 23/06/2020
  */
@@ -21,15 +22,15 @@ public enum ErroresEnum {
     SURNAME_NULL("1005", "null surname"),
     MAX_LENGTH_FIELD_EXCEEDED("1006", "Maximum length exceeded"),
     INVALID_EMPLOYEE_CODE("1007", "Employee code not valid"),
-    EMAIL_NULL("1008","null email"),
-    EMAIL_ALREADY_EXISTS("1009","email already exists"),
-    INVALID_NAME("1010","invalid name"),
-    NULL_ID("1011","Id is null"),
-    ERROR_SENDING_NOTIFICATION_EMAIL("1012","Error sending a notification email"),
+    EMAIL_NULL("1008", "null email"),
+    EMAIL_ALREADY_EXISTS("1009", "email already exists"),
+    INVALID_NAME("1010", "invalid name"),
+    NULL_ID("1011", "Id is null"),
+    ERROR_SENDING_NOTIFICATION_EMAIL("1012", "Error sending a notification email"),
     CIF_NULL("1013", "null cif"),
-    SPECIAL_CHARACTERS("1014","Cannot contain special characters"),
-    RESERVED_NAMES("1015","Cannot have a reserved name"),
-    INVALID_FILE_EXTENSION("1016","Invalid file extension"),
+    SPECIAL_CHARACTERS("1014", "Cannot contain special characters"),
+    RESERVED_NAMES("1015", "Cannot have a reserved name"),
+    INVALID_FILE_EXTENSION("1016", "Invalid file extension"),
 
     //Errores específicos por módulo
     //Modulo IA (1100- 1199)
@@ -40,102 +41,102 @@ public enum ErroresEnum {
     NOT_EMPLOYEE_ASSOCIATED("1104", "No tiene empleados asociados como manager"),
     INVALID_EXECUTION_UNIT("1105", "Código de unidad de ejecución no válido"),
     INVALID_ASSOCIATED_PROJECT_CODE("1106", "Código de proyecto asociado no válido"),
-    INVALID_ASSOCIATED_EMPLOYEE_CODE("1107","Código de empleado asociado no válido"),
-    INVALID_RT_ID("1108","Código de responsable técnico no válido"),
-    INVALID_ID_MANAGER("1110","Codigo del manager no valido"),
-    OUT_OF_TIME_VALIDATION("1111","Está fuera del periodo de validación"),
+    INVALID_ASSOCIATED_EMPLOYEE_CODE("1107", "Código de empleado asociado no válido"),
+    INVALID_RT_ID("1108", "Código de responsable técnico no válido"),
+    INVALID_ID_MANAGER("1110", "Codigo del manager no valido"),
+    OUT_OF_TIME_VALIDATION("1111", "Está fuera del periodo de validación"),
 
     //Modulo Vacaciones (1200 - 1299)
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),
     VACATION_DAYS_DATES_MISMATCH("1203", "The difference between requested vacation dates and used vacation days does not match"),
     NULL_FIELD_VACATION_REQUEST("1204", "There is a null field in the vacation request that cannot be null"),
-    INVALID_VACATION_STATE("1205","The vacation state is invalid or do not exist"),
+    INVALID_VACATION_STATE("1205", "The vacation state is invalid or do not exist"),
     NOT_A_WORKDAY("1206", "All the vacation days requested must be workdays"),
     ALREADY_REQUESTED_DATE("1206", "Date requested is already in a vacation request"),
     VACATION_CALENDAR_NOT_FOUND("1206", "Vacation calendar associated not found"),
-    SOLICITUD_NOT_FOUND("1207","Holiday request not found in database"),
-    USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE("1208","Manager logged is not equals to manager of the employee that does the holiday request"),
-    REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER("1209","Holiday request is not pending of validation by manager"),
-    DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST("1210","Description can not be null when reject request"),
-    CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211","You can't request past and future days at once"),
-    REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212","Holiday request is not pending of validation by PL"),
+    SOLICITUD_NOT_FOUND("1207", "Holiday request not found in database"),
+    USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE("1208", "Manager logged is not equals to manager of the employee that does the holiday request"),
+    REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_MANAGER("1209", "Holiday request is not pending of validation by manager"),
+    DESCRIPTION_CAN_NOT_BE_NULL_WHEN_REJECT_REQUEST("1210", "Description can not be null when reject request"),
+    CAN_NOT_REQUEST_PAST_AND_PRESENT_DAYS_AT_ONCE("1211", "You can't request past and future days at once"),
+    REQUEST_IS_NOT_PENDING_OF_VALIDATION_BY_PL("1212", "Holiday request is not pending of validation by PL"),
 
 
     //Modulo Proyectos (1300 - 1399)
-    INVALID_EXECUTION_UNIT_PROYECTO("1300","Código de unidad de ejecución no válido"),
-    INVALID_CLIENT_ID("1301","Invalid Client"),
-    INVALID_CLIENT_PM_TAM("1302","Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
-    NOT_PROJECTS_FOUNDS("1303","No se han encontrado proyectos que cumplan los filtros de busqueda"),
-    NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304","Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
-    PROJECT_OFERTA_GENERAL_ERROR("1305","Se ha encontrado un error durante el guardado de las ofertas"),
-    PROJECT_OFERTA_LOGGED_USER_ERROR("1306","Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
+    INVALID_EXECUTION_UNIT_PROYECTO("1300", "Código de unidad de ejecución no válido"),
+    INVALID_CLIENT_ID("1301", "Invalid Client"),
+    INVALID_CLIENT_PM_TAM("1302", "Código de Cliente existente pero el usuario no es PM ni TAM de dicho Cliente"),
+    NOT_PROJECTS_FOUNDS("1303", "No se han encontrado proyectos que cumplan los filtros de busqueda"),
+    NOT_OFFER_ASSOCIATED_IN_LOST_STATUD("1304", "Un proyecto en estado PERDIDA debe llevar asociada una Oferta."),
+    PROJECT_OFERTA_GENERAL_ERROR("1305", "Se ha encontrado un error durante el guardado de las ofertas"),
+    PROJECT_OFERTA_LOGGED_USER_ERROR("1306", "Error durante el guardado de la oferta. No ha sido posible guardar la oferta" +
             " perteneciente al proyecto. Error EmEmpleados logeado"),
-    N_OFERTA_NOT_NULL("1308","NOferta no puede ser nulo"),
-    N_VERSION_NOT_NULL("1309","NVersion no puede ser nulo"),
-    N_REVISION_NOT_NULL("1310","NRevision no puede ser nulo"),
-    ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311","ID del responsable comercial no puede ser nulo"),
+    N_OFERTA_NOT_NULL("1308", "NOferta no puede ser nulo"),
+    N_VERSION_NOT_NULL("1309", "NVersion no puede ser nulo"),
+    N_REVISION_NOT_NULL("1310", "NRevision no puede ser nulo"),
+    ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311", "ID del responsable comercial no puede ser nulo"),
     OFERTA_NOT_FOUND("1312", "Oferta no encontrada"),
-    INVALID_ID_PROYECT("1313","invalid id proyect"),
-    ID_PROYECT_NULL("1314","id proyect null"),
-    FECHA_INICIO_NULL("1315","null start date"),
-    FECHA_FIN_NULL("1316","null end date"),
-    DEDICACION_NULL("1317","null percentage of dedication"),
-    CNFLICT_ERROR("1318","There are conflicts between proyects"),
+    INVALID_ID_PROYECT("1313", "invalid id proyect"),
+    ID_PROYECT_NULL("1314", "id proyect null"),
+    FECHA_INICIO_NULL("1315", "null start date"),
+    FECHA_FIN_NULL("1316", "null end date"),
+    DEDICACION_NULL("1317", "null percentage of dedication"),
+    CNFLICT_ERROR("1318", "There are conflicts between proyects"),
     CLIENT_NULL("1319", "Cliente must not be null"),
     PLACE_NULL("1320", "Place must not be null"),
-    DOCUMENTAL_GESTOR_TYPE_NULL("1321","Documental gestor type null"),
-    TAM_EMPLOYEE_NOT_VALID("1322","TAM Employee not valid"),
-    PM_EMPLOYEE_NOT_VALID("1323","PM Employee not valid"),
-    DTO_PROJECT_NULL("1324","Project Data null"),
-    PROJECT_WORK_TEAM_NULL("1325","There are not employees asociated with the project"),
+    DOCUMENTAL_GESTOR_TYPE_NULL("1321", "Documental gestor type null"),
+    TAM_EMPLOYEE_NOT_VALID("1322", "TAM Employee not valid"),
+    PM_EMPLOYEE_NOT_VALID("1323", "PM Employee not valid"),
+    DTO_PROJECT_NULL("1324", "Project Data null"),
+    PROJECT_WORK_TEAM_NULL("1325", "There are not employees asociated with the project"),
     PROJECT_RESPONSABLE_CM_NULL("1326", "Null Marketing responsable"),
     PROJECT_RESPONSABLE_PR_NULL("1327", "Null Technical responsable"),
-    FINAL_DATE_NULL("1328","Final date null"),
-    INVALID_INITIAL_DATE("1329","Initial date after final date"),
-    INVALID_FINAL_DATE("1330","Garantee date after final date"),
-    ACTUAL_STATE_NULL("1331","Actual project state null"),
-    PROJECT_DELIVERY("1332","Proyect with 'acuerdo' state can not have delivery"),
-    PROJECT_DELIVERY_NULL("1333","Proyect with 'pedido' state  have delivery"),
-    PROJECT_WITH_NO_OFFER("1334","Proyect with 'acuerdo' state must have offer"),
-    PROJECT_WITH_OFFER("1335","Proyect with 'pedido' state  can not have delivery"),
-    PROJECT_FATHER_SON_VALIDATION("1336","A project with idProyectoPadre is not 0, can not be father and if a sonproject is child of a project different of 0 can not be father of other project."),
-    PROJECT_FATHER_INITIAL_DATE_BEFORE("1337","Initial date of the child project can not be before fathers project initial date"),
-    PROJECT_FATHER_GARANTEE_DATE_SMALLER("1338","Project father garantee date must be before to the project sons garantee dates"),
-    PROJECT_FATHER_FINAL_DATE_SMALLER("1339","Project father final date must be before to the project sons garantee dates"),
-    PROJECT_FATHER_INITIAL_DATE_SMALLER("1340","Project father initial date must be before to the project sons garantee dates"),
-    PROJECT_ID_IS_NULL("1341","The project cannot be found if an id is not specified"),
-    PROJECT_DTO_IS_NULL("1342","The project DTO is null"),
-    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1343","Project not found and can not get its validators"),
-    PROJECT_VALIDATOR_IS_DISCHARGED("1344","One validator assigned to this project has been discharged an can not be assigned as validator"),
-    PROJECT_RT_IS_DISCHARGED("1345","Employee assigned as RT to this project has been discharged an can not be assigned as RT"),
-    PROJECT_RC_IS_DISCHARGED("1346","Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
-    PROJECT_VALIDATOR_HAS_NO_ROLE("1347","One validator assigned to this project has no validator role"),
-    PROJECT_RT_HAS_NO_ROLE("1348","Employee assigned as RT to this project has no project leader role"),
-    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349","Error durante el guardado, No ha sido posible guardar el pedido" +
+    FINAL_DATE_NULL("1328", "Final date null"),
+    INVALID_INITIAL_DATE("1329", "Initial date after final date"),
+    INVALID_FINAL_DATE("1330", "Garantee date after final date"),
+    ACTUAL_STATE_NULL("1331", "Actual project state null"),
+    PROJECT_DELIVERY("1332", "Proyect with 'acuerdo' state can not have delivery"),
+    PROJECT_DELIVERY_NULL("1333", "Proyect with 'pedido' state  have delivery"),
+    PROJECT_WITH_NO_OFFER("1334", "Proyect with 'acuerdo' state must have offer"),
+    PROJECT_WITH_OFFER("1335", "Proyect with 'pedido' state  can not have delivery"),
+    PROJECT_FATHER_SON_VALIDATION("1336", "A project with idProyectoPadre is not 0, can not be father and if a sonproject is child of a project different of 0 can not be father of other project."),
+    PROJECT_FATHER_INITIAL_DATE_BEFORE("1337", "Initial date of the child project can not be before fathers project initial date"),
+    PROJECT_FATHER_GARANTEE_DATE_SMALLER("1338", "Project father garantee date must be before to the project sons garantee dates"),
+    PROJECT_FATHER_FINAL_DATE_SMALLER("1339", "Project father final date must be before to the project sons garantee dates"),
+    PROJECT_FATHER_INITIAL_DATE_SMALLER("1340", "Project father initial date must be before to the project sons garantee dates"),
+    PROJECT_ID_IS_NULL("1341", "The project cannot be found if an id is not specified"),
+    PROJECT_DTO_IS_NULL("1342", "The project DTO is null"),
+    PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS("1343", "Project not found and can not get its validators"),
+    PROJECT_VALIDATOR_IS_DISCHARGED("1344", "One validator assigned to this project has been discharged an can not be assigned as validator"),
+    PROJECT_RT_IS_DISCHARGED("1345", "Employee assigned as RT to this project has been discharged an can not be assigned as RT"),
+    PROJECT_RC_IS_DISCHARGED("1346", "Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
+    PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
+    PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
+    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", "Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", "Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
-    PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351","Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
-    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
+    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", "Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
-    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353","Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", "Error durante el guardado, No ha sido posible guardar el pedido" +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354","Se ha encontrado un error durante el guardado del pedido"),
-    PROJECT_WORKTEAM_IS_DISCHARGED("1358","One workteam assigned to this project has been discharged an can not be assigned as workteam"),
-    PROJECT_ALREADY_EXISTS("1359","Project already exists"),
-    INVALID_INITIAL_DATENOW("1360","Initial date cannot be earlier than the current date"),
-    INVALID_END_DATE("1361","End date cannot be earlier than the start date"),
-    INVALID_END_DATENOW("1362","End date cannot be earlier than the current date"),
-    PROJECT_RC_HAS_NO_ROLE("1363","Employee assigned as RC to this project has no RC role"),
-    PROJECT_VALIDATOR_LIST_IS_NULL("1364","Validators list is null, and can not be null"),
-    PROJECT_RT_IS_NULL("1365","Project RT can not be null"),
-    PROJECT_RC_IS_NULL("1366","RC of project is null"),
-    PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367","Unexpected error when getting list"),
-    ERROR_PARSING_DATES_OF_FILTERS("1368","Error parsing dates of filters from string to java.sql.Date"),
-    ERROR_GETTING_PAGINATION_DATA("1369","Error getting pagination data from frontend"),
-    OFFER_VALUE_IS_NULL("1370","El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
+    PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),
+    PROJECT_WORKTEAM_IS_DISCHARGED("1358", "One workteam assigned to this project has been discharged an can not be assigned as workteam"),
+    PROJECT_ALREADY_EXISTS("1359", "Project already exists"),
+    INVALID_INITIAL_DATENOW("1360", "Initial date cannot be earlier than the current date"),
+    INVALID_END_DATE("1361", "End date cannot be earlier than the start date"),
+    INVALID_END_DATENOW("1362", "End date cannot be earlier than the current date"),
+    PROJECT_RC_HAS_NO_ROLE("1363", "Employee assigned as RC to this project has no RC role"),
+    PROJECT_VALIDATOR_LIST_IS_NULL("1364", "Validators list is null, and can not be null"),
+    PROJECT_RT_IS_NULL("1365", "Project RT can not be null"),
+    PROJECT_RC_IS_NULL("1366", "RC of project is null"),
+    PROJECT_UNEXPECTED_ERROR_GETTING_LIST("1367", "Unexpected error when getting list"),
+    ERROR_PARSING_DATES_OF_FILTERS("1368", "Error parsing dates of filters from string to java.sql.Date"),
+    ERROR_GETTING_PAGINATION_DATA("1369", "Error getting pagination data from frontend"),
+    OFFER_VALUE_IS_NULL("1370", "El estado del proyecto no puede ser acuerdo si el valor de oferta es nulo"),
     FATHER_PROJECT_NULL("1371", "El proyecto padre no puede ser el mismo proyecto hijo."),
 
     USER_HAVE_NOT_PERMISSION("1372", "No tienes permiso para realizar esta acción. Solicita esta acción a Administración."),
@@ -159,16 +160,16 @@ public enum ErroresEnum {
 
 
     //Modulo Solicitudes (1400 - 1499)
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401","Error al actualizar la cuenta del empleado"),
-    ERROR_EMPLOY_SHOW_BANK_ACCOUNT("1402","Error al mostrar la cuenta del empleado"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_MAIL("1403","Error al enviar el correo de actualizacion de cuenta bancaria"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT("1404","Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT("1405","Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
-    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY("1406","Error al crear la clave de encriptado y desencriptado"),
-    ERROR_BANK_ACCOUNT_VALIDATION_NULL("1407","La cuenta bancaria introducida es nula"),
-    ERROR_BANK_ACCOUNT_VALIDATION_EMPTY("1408","La cuenta bancaria introducida esta vacia"),
-    ERROR_BANK_ACCOUNT_VALIDATION_GENERAL("1409","La cuenta bancaria no es valida"),
-    ERROR_BANK_ACCOUNT_CIPHER("1410","Error al cifrar/descifrar la cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT("1401", "Error al actualizar la cuenta del empleado"),
+    ERROR_EMPLOY_SHOW_BANK_ACCOUNT("1402", "Error al mostrar la cuenta del empleado"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_MAIL("1403", "Error al enviar el correo de actualizacion de cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT("1404", "Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT("1405", "Error al encriptarCuentaBancariaBBDD la cuenta bancaria"),
+    ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY("1406", "Error al crear la clave de encriptado y desencriptado"),
+    ERROR_BANK_ACCOUNT_VALIDATION_NULL("1407", "La cuenta bancaria introducida es nula"),
+    ERROR_BANK_ACCOUNT_VALIDATION_EMPTY("1408", "La cuenta bancaria introducida esta vacia"),
+    ERROR_BANK_ACCOUNT_VALIDATION_GENERAL("1409", "La cuenta bancaria no es valida"),
+    ERROR_BANK_ACCOUNT_CIPHER("1410", "Error al cifrar/descifrar la cuenta bancaria"),
     ERROR_SOLICITUD_NOT_FOUND("1411", "La solicitud no existe en BBDD"),
     ERROR_SOLICITUD_UPDATE_ESTADO("1412", "Error al actualizar el estado de la solicitud"),
 
@@ -176,14 +177,12 @@ public enum ErroresEnum {
     //Modulo comunicacion (1500 - 1599)
     DESCRIPTION_NULL("1501", "null description"),
     DOCUMENT_NOT_FOUND("1502", "document not found"),
-    VIDEO_ID_NULL("1503","null video id"),
-    DOCUMENT_ID_NULL("1504","null document id"),
+    VIDEO_ID_NULL("1503", "null video id"),
+    DOCUMENT_ID_NULL("1504", "null document id"),
     PUBLICATION_DATE_NULL("1505", "null publication date"),
     URL_NULL("1506", "null url"),
-    VIDEO_NOT_FOUND("1507","video not found"),
-    OFFICE_ID_NULL("1508","null office id"),
-
-
+    VIDEO_NOT_FOUND("1507", "video not found"),
+    OFFICE_ID_NULL("1508", "null office id"),
 
 
     //Modulo mantenimiento (1600 - 1799)
@@ -224,23 +223,23 @@ public enum ErroresEnum {
     INVALID_ID_COMMITMENT("1633", "Invalid commitment id"),
 
     //Empleados (1640-1649)
-    ID_CIA_ALREADY_EXISTS("1640","company id already exists"),
-    HOURS_PER_WEEK_NULL("1641","null hours per week"),
-    EMPLOYEE_JOINING_DATE_NULL("1642","null employee joining date"),
-    ID_CIA_MANAGER_NULL("1643","null company id of employee's manager"),
+    ID_CIA_ALREADY_EXISTS("1640", "company id already exists"),
+    HOURS_PER_WEEK_NULL("1641", "null hours per week"),
+    EMPLOYEE_JOINING_DATE_NULL("1642", "null employee joining date"),
+    ID_CIA_MANAGER_NULL("1643", "null company id of employee's manager"),
     EMPLOYEE_NOT_FOUND("1644", "employee not found"),
-    INVALID_COMPANY_LEAVING_DATE("1645","invalid company leaving date"),
-    MANAGER_WITHOUT_ASSOCIATED_EMPLOYEES("1646","manager without associated employees"),
-    ID_CIA_MANAGER_LIST_NULL("1647","List with managers idCiaEmpleado list is null"),
-    MANAGER_NOT_EXIST("1648","This idCiaEmpleado does not correspond to any manager"),
-    MANAGER_STACK_OVERFLOW("1649","The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
-    EMPLOYEE_EQUALS_MANAGER("1650","Employee can't be his own manager"),
-    EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651","Employee can't be the manager of his manager"),
+    INVALID_COMPANY_LEAVING_DATE("1645", "invalid company leaving date"),
+    MANAGER_WITHOUT_ASSOCIATED_EMPLOYEES("1646", "manager without associated employees"),
+    ID_CIA_MANAGER_LIST_NULL("1647", "List with managers idCiaEmpleado list is null"),
+    MANAGER_NOT_EXIST("1648", "This idCiaEmpleado does not correspond to any manager"),
+    MANAGER_STACK_OVERFLOW("1649", "The managers above this employee are assigned in such a way that searching for the manager of each one enters an infinite loop."),
+    EMPLOYEE_EQUALS_MANAGER("1650", "Employee can't be his own manager"),
+    EMPLOYEE_IS_MANAGER_OF_HIS_MANAGER("1651", "Employee can't be the manager of his manager"),
 
     //Estados Oferta (1670 - 1679)
     ESTADO_OFERTA_NOT_FOUND("1670", "Offer status not found"),
     ESTADO_OFERTA_ALREADY_EXIST("1671", "Offer status already exist"),
-    ID_ESTADO_OFERTA_NULL("1672","Id of offer status cannot be null"),
+    ID_ESTADO_OFERTA_NULL("1672", "Id of offer status cannot be null"),
 
     //Modulo CtEstadosProyecto (1680-1689)
     ESTADOS_PROYECTO_NOT_FOUND("1680", "Proyect state not found"),
@@ -263,8 +262,8 @@ public enum ErroresEnum {
     PUESTO_ALREADY_EXISTS("1711", "Position already exists"),
     PUESTO_NOT_FOUND_TO_UPDATE("1712", "Modifying non-existing position"),
     INVALID_ID_PUESTOS("1713", "Invalid position id"),
-    POSITION_ID_NULL("1714","null position id"),
-    POSITION_ID_FOUND("1715","Position found"),
+    POSITION_ID_NULL("1714", "null position id"),
+    POSITION_ID_FOUND("1715", "Position found"),
 
     //Modulo EmRolesEmpleado (1720 - 1729)
     INVALID_ROLE_ID("1720", "Invalid role id"),
@@ -272,9 +271,9 @@ public enum ErroresEnum {
     INVALID_EMPLOYEE_CODE_LIST("1722", "Invalid employee code list"),
     EM_ROLES_EMPLEADO_ALREADY_EXISTS("1723", "Rol-Empleado relation already exits"),
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
-    ID_CIA_EMPLOYEE_NULL("1725","Id Cia employee null"),
-    INVALID_ID_EMPLOYEE("1726","invalid idCia employee"),
-    EMPLOYEE_IS_RESPONSIBLE("1727","Employee asigned as a Responsabile"),
+    ID_CIA_EMPLOYEE_NULL("1725", "Id Cia employee null"),
+    INVALID_ID_EMPLOYEE("1726", "invalid idCia employee"),
+    EMPLOYEE_IS_RESPONSIBLE("1727", "Employee asigned as a Responsabile"),
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
@@ -284,7 +283,7 @@ public enum ErroresEnum {
     INVALID_ID_SECTOR("1734", "Invalid sector id"),
 
     //CtTiposActividad (1740 - 1749)
-    TIPO_ACTIVIDAD_ALREADY_EXISTS("1740","Activity already exists" ),
+    TIPO_ACTIVIDAD_ALREADY_EXISTS("1740", "Activity already exists"),
     TIPO_ACTIVIDAD_NOT_FOUND_TO_UPDATE("1741", "Activity not found to update"),
     TIPO_ACTIVIDAD_NOT_FOUND("1742", "Activity not found"),
     INVALID_ID_TIPO_ACTIVIDAD("1743", "Invalid Activity id"),
@@ -299,7 +298,7 @@ public enum ErroresEnum {
     //Mantenimiento tipo desarrollo (1760- 1769)
     TIPO_DESARROLLO_NOT_FOUND("1760", "Development type not found"),
     TIPO_DESARROLLO_ALREADY_EXIST("1761", "Development type already exist"),
-    ID_TIPO_DESARROLLO_NULL("1762","Id of development type cannot be null"),
+    ID_TIPO_DESARROLLO_NULL("1762", "Id of development type cannot be null"),
 
     //Tipos de Proyecto (1770 - 1779)
     PROJECT_TYPE_ALREADY_EXISTS("1770", "The Project Type already exists"),
@@ -325,51 +324,51 @@ public enum ErroresEnum {
     INVALID_ID_CLIENTE_ONCONTACTO("1794", "Invalid id Cliente on CtContactos"),
 
     //Valores(1800-1809)
-    VALORES_NOT_FOUND("1800","CtValores not found"),
-    VALORES_ALREADY_EXSISTS("1801","CtValores already exists"),
-    ID_VALORES_NULL("1802","CtValores id is null"),
-    VALORES_TYPE_NULL("1803","CTValores type is null"),
-    VALORES_VALUE_NULL("1804","CtValores value is null"),
+    VALORES_NOT_FOUND("1800", "CtValores not found"),
+    VALORES_ALREADY_EXSISTS("1801", "CtValores already exists"),
+    ID_VALORES_NULL("1802", "CtValores id is null"),
+    VALORES_TYPE_NULL("1803", "CTValores type is null"),
+    VALORES_VALUE_NULL("1804", "CtValores value is null"),
 
 
     //Modulo fichajes (1810 - 1899)
-    CARD_NULL("1810","null card"),
+    CARD_NULL("1810", "null card"),
     REPEATED_EMPLOYEES_IDS("1811", "Repeated ids in the given list"),
     INIT_DATE_AFTER_ACTUAL("1812", "Intial date is after actual date"),
     INVALID_SERCH_PARAMETERS("1813", "Some of the search parameters are null"),
     INIT_DATE_AFTER_FINAL("1814", "Intial date is after final date"),
-    ALREADY_CONNECTED_ERROR("1815","The user is trying to clock in to change his status to connected, but he is already connected"),
-    ALREADY_DISCONNECTED_ERROR("1816","The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
-    ALREADY_PAUSED_ERROR("1817","The user is trying to clock in to change his status to paused, but he is already paused"),
+    ALREADY_CONNECTED_ERROR("1815", "The user is trying to clock in to change his status to connected, but he is already connected"),
+    ALREADY_DISCONNECTED_ERROR("1816", "The user is trying to clock in to change his status to disconnected, but he is already disconnected"),
+    ALREADY_PAUSED_ERROR("1817", "The user is trying to clock in to change his status to paused, but he is already paused"),
     CHECK_OUT_UNRECOGNIZED("1818", "Unrecognized check out type"),
-    NO_CHECK_OUT_REGISTER_FOUND("1819","No entries have been found in the databases that meet the search parameters"),
+    NO_CHECK_OUT_REGISTER_FOUND("1819", "No entries have been found in the databases that meet the search parameters"),
     ACCESS_CONTROL_CONNECTION_ERROR("1820", "Connection failure with Access Control"),
     USER_NOT_FOUND("1821", "User not found"),
-    ACCESS_CONTROL_FAILED_REQUEST("1822","The access control module has not completed the operation correctly"),
-    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823","This employee has a card assigned, delete its before give him another one"),
-    EXTERNAL_USER_CARD_NOT_FOUND("1824","External user card not found"),
+    ACCESS_CONTROL_FAILED_REQUEST("1822", "The access control module has not completed the operation correctly"),
+    CARD_ALREADY_REGISTER_FOR_EMPLOYEE("1823", "This employee has a card assigned, delete its before give him another one"),
+    EXTERNAL_USER_CARD_NOT_FOUND("1824", "External user card not found"),
     INVALID_ID_EXTERNAL_USER_CARD("1825", "Invalid external user card id"),
     EXTERNAL_USER_CARD_ALREADY_EXISTS("1826", "External user card already exists"),
-    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827","Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
+    LAST_SIGNS_DUMP_DATE_NOT_FOUND("1827", "Last signs dump date not found on AC_MANTENIMIENTO_FICHAJES"),
     CARD_NOT_FOUND("1828", "Employee card not found"),
     TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS("1829", "Temporary employee card already exists"),
 
     //Modulo rentabilidad (1900- 1999)
-    EXECUTION_DATA_SAVE_ERROR("1900","Error when try to save or update an execution data register"),
-    EMPLOYEE_NOT_ALLOWED_TO_SEE_EXECUTION_DATA("1901","Employee has no permission to see execution data for the project"),
-    EXECUTION_PAST_DATA_MODIFICATION_DENIED("1902","Execution data modification denied because register is blocked"),
-    STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION("1903","RTs only can modify execution when state is 'agreement' or 'order'"),
-    EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA("1904","Employee has no permission to edit execution data for the project"),
-    TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100("1905","The total sum of the percentage of progress is not equal to 100"),
-    EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE("1906","Execution value for a hour field can not be negative"),
-    EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907","Execution value for a cost field can not be negative"),
-    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE("1908","Employee has no permission to edit offer state for the project"),
-    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA("1909","Employee has no permission to edit offer state for the project"),
-    OFFER_VALUE_NOT_FOUND("1910","Offer value not found, can not calculate rentability"),
-    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911","Employee has no permission to see rentability state for the project"),
-    DUPLICATED_TOTAL_COST_REGISTERS("1912","The project has duplicated total cost registers in database"),
+    EXECUTION_DATA_SAVE_ERROR("1900", "Error when try to save or update an execution data register"),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_EXECUTION_DATA("1901", "Employee has no permission to see execution data for the project"),
+    EXECUTION_PAST_DATA_MODIFICATION_DENIED("1902", "Execution data modification denied because register is blocked"),
+    STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION("1903", "RTs only can modify execution when state is 'agreement' or 'order'"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA("1904", "Employee has no permission to edit execution data for the project"),
+    TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100("1905", "The total sum of the percentage of progress is not equal to 100"),
+    EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE("1906", "Execution value for a hour field can not be negative"),
+    EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE("1907", "Execution value for a cost field can not be negative"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE("1908", "Employee has no permission to edit offer state for the project"),
+    EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA("1909", "Employee has no permission to edit offer state for the project"),
+    OFFER_VALUE_NOT_FOUND("1910", "Offer value not found, can not calculate rentability"),
+    EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE("1911", "Employee has no permission to see rentability state for the project"),
+    DUPLICATED_TOTAL_COST_REGISTERS("1912", "The project has duplicated total cost registers in database"),
     RENTABILITY_TOO_LOW("1913", "The current-final rentability is too low"),
-    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914","Inicial Rentability value cannot be null"),
+    INICIAL_RENTABILITY_CANNOT_BE_NULL("1914", "Inicial Rentability value cannot be null"),
 
     //Compañia (1915 - 1919)
     COMPANY_NOT_FOUND("1620", "Company not found"),
@@ -381,9 +380,9 @@ public enum ErroresEnum {
     private final String code;
     private final String value;
 
-    ErroresEnum(String code, String value){
+    ErroresEnum(String code, String value) {
         this.code = code;
-        this.value=value;
+        this.value = value;
     }
 
     public String getValue() {

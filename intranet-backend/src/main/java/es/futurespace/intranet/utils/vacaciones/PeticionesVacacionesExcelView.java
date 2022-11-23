@@ -50,14 +50,14 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         char estado = (char) mapa.get("estado");
 
         Sheet sheet = workbook.createSheet("Peticiones " + getEstado(estado));
-        Date fechaInicio =  (Date)mapa.get("fechaInicio");
+        Date fechaInicio = (Date) mapa.get("fechaInicio");
         Date fechaFin = (Date) mapa.get("fechaFin");
 
         List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get("valores");
 
-        List<EmEmpleados> empleados= new ArrayList<>();
-        if(mapa.containsKey("empleados")){
-            empleados = (List<EmEmpleados>)mapa.get("empleados");
+        List<EmEmpleados> empleados = new ArrayList<>();
+        if (mapa.containsKey("empleados")) {
+            empleados = (List<EmEmpleados>) mapa.get("empleados");
         }
 
         if (listaPeticiones.isEmpty()) {
@@ -70,19 +70,25 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         log.debug("Finalizada generación de la hoja excel.");
     }
 
-    private String getEstado(char estado){
-        switch (estado){
-            case 'V': return "Validadas";
-            case 'D': return "Disfrutadas";
-            case 'P': return "Pendientes";
-            case 'R': return "Rechazadas";
-            case 'C': return "Canceladas";
-            default: return "Todas";
+    private String getEstado(char estado) {
+        switch (estado) {
+            case 'V':
+                return "Validadas";
+            case 'D':
+                return "Disfrutadas";
+            case 'P':
+                return "Pendientes";
+            case 'R':
+                return "Rechazadas";
+            case 'C':
+                return "Canceladas";
+            default:
+                return "Todas";
         }
     }
 
-    private void setExcelHeader(Sheet excelSheet,Date fechaInicio, Date fechaFin) {
-        int totalDias=0;
+    private void setExcelHeader(Sheet excelSheet, Date fechaInicio, Date fechaFin) {
+        int totalDias = 0;
         Row excelHeader = excelSheet.createRow(0);
         excelHeader.createCell(0).setCellValue("Codigo Empleado");
         excelHeader.createCell(1).setCellValue("Nombre");
@@ -123,9 +129,9 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             for (VcPeriodosVacaciones peti : peticiones) {
                 int idCiaEmpleado = peti.getIdCiaEmpleado();
                 EmEmpleados idEmpleadoAux = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                if(mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)){
+                if (mapaEmpleadoPeticiones.containsKey(idEmpleadoAux)) {
                     mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
-                }else{
+                } else {
                     mapaEmpleadoPeticiones.put(idEmpleadoAux, new LinkedList<>());
                     mapaEmpleadoPeticiones.get(idEmpleadoAux).add(peti);
                 }
@@ -150,7 +156,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                 excelRow.createCell(2).setCellValue(empleado.getKey().getPrimerApellido() + " " + empleado.getKey().getSegundoApellido()); /* Apellidos */
 
                 /* Unidad de Ejecucion: si no tiene unidad y descripcion imprime "-", si tiene imprime descripcion */
-               //Pendiente de desarrollo
+                //Pendiente de desarrollo
                 // excelRow.createCell(3).setCellValue(empleado.getKey().getEmpleadoResponsable().getNombre() + " " + empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
 
                 excelRow.createCell(4).setCellValue(proyecto0.getIdProyecto()); /* Codigo Proyecto */
@@ -175,17 +181,17 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                             if (diaVacac.equals(dia)) {
 
                                 boolean check = false;
-                                if(!arrayAux.get(cont).equals("")){
-                                    if (!idsRechazadoOCancelado.contains(vcSolicitudesVacaciones.getIdEstadoVacaciones())){
+                                if (!arrayAux.get(cont).equals("")) {
+                                    if (!idsRechazadoOCancelado.contains(vcSolicitudesVacaciones.getIdEstadoVacaciones())) {
                                         arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                         check = true;
                                     }
-                                } else{
+                                } else {
                                     arrayAux.add(cont, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado());
                                     check = true;
                                 }
 
-                                if (check){
+                                if (check) {
                                     /* Estilo para las filas de IH */
                                     CellStyle styleCeldas = workbook.createCellStyle();
                                     String estado = vcSolicitudesVacaciones.getEstadoVacaciones().getEstado();
@@ -223,16 +229,16 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                 excelRow.createCell(columna).setCellValue(sumaTotalFila); //fila fin
                 columna = 7;
             }
-            if(!empleados.isEmpty()){
-                fila ++;
+            if (!empleados.isEmpty()) {
+                fila++;
                 setDiasEmpleados(excelSheet, empleados, fila);
             }
         }
     }
 
-    private void setDiasEmpleados(Sheet hojaExcel, List<EmEmpleados> empleados, int fila){
+    private void setDiasEmpleados(Sheet hojaExcel, List<EmEmpleados> empleados, int fila) {
         hojaExcel.createRow(fila);
-        fila ++;
+        fila++;
         Row header = hojaExcel.createRow(fila);
         header.createCell(0).setCellValue("Codigo Empleado");
         header.createCell(1).setCellValue("Nombre");
@@ -241,8 +247,8 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         header.createCell(4).setCellValue("Dias de vacaciones pendientes del año pasado");
         header.createCell(5).setCellValue("Dias de vacaciones pendientes del año en curso");
         header.createCell(6).setCellValue("Dias de vacaciones pendientes del proximo año");
-        fila ++;
-        for(EmEmpleados empleado : empleados){
+        fila++;
+        for (EmEmpleados empleado : empleados) {
             Row excelRow = hojaExcel.createRow(fila);
             //get manager pendiente de desarrollo
             // EmEmpleados empResponsable = empleado.getEmpleadoResponsable();

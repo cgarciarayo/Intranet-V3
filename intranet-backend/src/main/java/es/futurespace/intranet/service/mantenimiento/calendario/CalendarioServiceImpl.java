@@ -45,8 +45,8 @@ public class CalendarioServiceImpl implements CalendarioService {
     private static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
     private static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
 
-    private static final String NOMBRE_DIA_FUTURE ="Dia Future";
-    private static final String NOMBRE_DIA_FESTIVO ="Dia Festivo";
+    private static final String NOMBRE_DIA_FUTURE = "Dia Future";
+    private static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
 
 
     private final CalendarioRepository calendarioRepository;
@@ -615,11 +615,11 @@ public class CalendarioServiceImpl implements CalendarioService {
             Integer workingDays = calendarioRepository.findWorkingDaysBetweenDates(fechaInicio, fechaFin);
 
             //Busco si el empleado tiene días de vacaciones solicitados para extender la fecha límite
-            List <VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findPeticionesByDateAndByEmployees(userUidCia, fechaInicio, fechaFin);
+            List<VcPeriodosVacaciones> periodosVacaciones = periodosVacacionesRepository.findPeticionesByDateAndByEmployees(userUidCia, fechaInicio, fechaFin);
 
-            for (VcPeriodosVacaciones periodo : periodosVacaciones){
+            for (VcPeriodosVacaciones periodo : periodosVacaciones) {
                 long diff = periodo.getFechaFin().getTime() - periodo.getFechaInicio().getTime();
-                int diasPeriodo = (int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) +1;
+                int diasPeriodo = (int) TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS) + 1;
 
                 diasVacaciones += diasPeriodo;
 
@@ -664,12 +664,12 @@ public class CalendarioServiceImpl implements CalendarioService {
                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                 calendarioItem.getTipoJornada().getNombre());
 
-        if(jornadaAux == null){
+        if (jornadaAux == null) {
             CtTiposDia ctTipoDia = new CtTiposDia();
-            if(calendarioItem.getIdTipoDia().intValue() == 1){
+            if (calendarioItem.getIdTipoDia().intValue() == 1) {
                 ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
                 calendarioItem.setTipoDia(ctTipoDia);
-            }else if(calendarioItem.getIdTipoDia().intValue() == 2) {
+            } else if (calendarioItem.getIdTipoDia().intValue() == 2) {
                 ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO);
                 calendarioItem.setTipoDia(ctTipoDia);
             }

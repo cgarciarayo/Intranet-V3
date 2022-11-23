@@ -26,7 +26,7 @@ public class OficinasController {
     private OficinasService oficinasService;
 
     @GetMapping(value = "/oficinas", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtOficinas>> getAllOffices (String vistaOrigen)
+    public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -37,20 +37,21 @@ public class OficinasController {
         }
         log.info("[{}] {} -  get all offices from {}", userLoggedIn, RequestMethod.GET, vistaOrigen);
 
-        try{
+        try {
             List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
             return new ResponseEntity<>(oficinas, httpStatus);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
+
     @GetMapping(value = "/oficinas/getOficina", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtOficinas> getOfficeById (@RequestParam Integer idOficina)
+    public ResponseEntity<CtOficinas> getOfficeById(@RequestParam Integer idOficina)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -61,14 +62,14 @@ public class OficinasController {
         }
         log.info("[{}] {} -  get office by id {}", userLoggedIn, RequestMethod.GET, idOficina);
 
-        try{
+        try {
             CtOficinas oficina = oficinasService.getOfficeById(idOficina);
             return new ResponseEntity<>(oficina, httpStatus);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 

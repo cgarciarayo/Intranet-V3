@@ -39,13 +39,13 @@ public class CompaniaServiceImpl implements CompaniaService {
     /**
      * Método que devuelve una lista de los cientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda
-     * 
+     *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la
      *                       cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre,
      *                       CIF, o Sector. Input de busqueda.
      * @return Devuelve la lista de clientes con paginación dependiendo del filtro
-     *         de busqueda
+     * de busqueda
      * @throws IntranetException IntranetException
      */
     @Override
@@ -56,9 +56,9 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
-                            co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
-                            co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
+                            co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
+                                    co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
+                                    co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -72,13 +72,13 @@ public class CompaniaServiceImpl implements CompaniaService {
     /**
      * Método que devuelve una lista de los cientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda
-     * 
+     *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la
      *                       cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre,
      *                       CIF, Nombre pais. Input de busqueda.
      * @return Devuelve la lista de clientes con paginación dependiendo del filtro
-     *         de busqueda
+     * de busqueda
      */
     @Override
     public Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) {
@@ -88,8 +88,8 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
-                            co.getSector().getNombre()))
+                            co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
+                                    co.getSector().getNombre()))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 

@@ -24,13 +24,13 @@ public interface ValoresService {
     CtValores bajaValores(CtValores valores) throws Exception;
 
 
-    List<CtValores> getValoresFiltereActive() ;
+    List<CtValores> getValoresFiltereActive();
 
 
-    CtValores findValoresByDescripcion (String descripcion) throws IntranetException;
+    CtValores findValoresByDescripcion(String descripcion) throws IntranetException;
 
 
-    CtValores findValoresByIdValores (Integer idValores) throws IntranetException;
+    CtValores findValoresByIdValores(Integer idValores) throws IntranetException;
 
 
     CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException;

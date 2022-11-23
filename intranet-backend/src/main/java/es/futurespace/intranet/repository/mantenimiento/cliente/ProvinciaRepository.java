@@ -12,7 +12,9 @@ import java.util.List;
 @Transactional
 public interface ProvinciaRepository extends JpaRepository<CtProvincias, Integer> {
 
-    /** Devuelve una lista con todos los países ordenados alfabéticamente */
-    @Query(value = "SELECT pv FROM CtProvincias pv ORDER BY pv.nombre" )
+    /**
+     * Devuelve una lista con todos los países ordenados alfabéticamente
+     */
+    @Query(value = "SELECT pv FROM CtProvincias pv ORDER BY pv.nombre")
     List<CtProvincias> getAllProvinciasOrderByName();
 }

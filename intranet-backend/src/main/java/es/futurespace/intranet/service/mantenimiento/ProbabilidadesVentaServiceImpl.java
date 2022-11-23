@@ -30,6 +30,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipos de proyectos
      */
@@ -40,7 +41,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             List<CtProbabilidadesVenta> ctProbabilidadesVentaList = probabilidadesVentaOnStartupCache.getAllProbabilidadesVenta(soloActivos);
 
             return ctProbabilidadesVentaList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -49,27 +50,28 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método que obtiene un tipos de proyecto en función del id pasado por parámetro
+     *
      * @param idProbabilidadesVenta id del tipos de proyecto que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipos de proyecto que coincide con el id pasado por parámetro
      * @throws IntranetException si no encuentra el tipos de proyecto
      */
     @Override
-    public CtProbabilidadesVenta getProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException{
+    public CtProbabilidadesVenta getProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
         try {
             ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartupCache = ProbabilidadesVentaOnStartupCache.getInstance();
             //validacion
             validateId(userLoggedIn, idProbabilidadesVenta);
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
 
-            if(ctProbabilidadesVenta == null){
+            if (ctProbabilidadesVenta == null) {
                 log.error("[{}] probabilidades venta con id[{}] = null. Lanzando {}", userLoggedIn, idProbabilidadesVenta,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND);
             }
 
             return ctProbabilidadesVenta;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -80,10 +82,10 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      * Método para dar de alta un nuevo tipos de proyecto
      *
      * @param ctProbabilidadesVenta
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipos de proyecto que se da de alta
      * @throws IntranetException en el caso de que no se pueda dar de alta (nombre nulo, o ya
-     * exista el tipos de proyecto)
+     *                           exista el tipos de proyecto)
      */
     @Override
     public CtProbabilidadesVenta createProbabilidadesVenta(String userLoggedIn, CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
@@ -96,7 +98,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             validateProbabilidad(userLoggedIn, probabilidad);
             // We cant add another probability with the same number
             CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaOnStartUpCache.getProbabilidadesVentaByProbabilidad(probabilidad);
-            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null){
+            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
                 log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
@@ -115,8 +117,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
                     RequestMethod.POST);
 
             return ctProbabilidadesVenta;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -125,21 +126,21 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método para actualizar un tipos de proyecto
+     *
      * @param ctProbabilidadesVenta tipos de proyecto modificado para actualizar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipos de proyecto modificado
      * @throws IntranetException en el caso de que no se pueda modificar (nombre  o ya
-     * existe el nombre)
+     *                           existe el nombre)
      */
     @Override
-    public CtProbabilidadesVenta updateProbabilidadesVenta(String userLoggedIn, CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException
-    {
+    public CtProbabilidadesVenta updateProbabilidadesVenta(String userLoggedIn, CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
         ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartupCache = ProbabilidadesVentaOnStartupCache.getInstance();
         Integer idProbabilidadesVenta = ctProbabilidadesVenta.getIdProbabilidadesVenta();
         Integer probabilidad = ctProbabilidadesVenta.getProbabilidad();
         CtProbabilidadesVenta result = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
 
-        try{
+        try {
 
             // If the project doesnt exists we throw an exception
             if (result == null) {
@@ -147,7 +148,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             }
             //If there is another register with the same probability throw an exception
             CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaOnStartupCache.getProbabilidadesVentaByProbabilidad(probabilidad);
-            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null){
+            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
                 log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
@@ -174,8 +175,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
                     RequestMethod.POST);
 
             return probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(ctProbabilidadesVenta.getIdProbabilidadesVenta());
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -184,8 +184,9 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método para dar de baja un tipo de proyecto
+     *
      * @param idProbabilidadesVenta id del tipo de proyecto al que se quiere dar de baja
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipo de proyecto dado de baja
      * @throws IntranetException en el caso de que no se pueda dar de baja un tipo de proyecto porque no exista
      */
@@ -194,7 +195,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
         ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartupCache = ProbabilidadesVentaOnStartupCache.getInstance();
         CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
-        try{
+        try {
             if (ctProbabilidadesVenta == null) {
                 log.error("[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}",
                         userLoggedIn, idProbabilidadesVenta, IntranetException.class.getSimpleName());
@@ -217,8 +218,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
                     RequestMethod.POST);
 
             return ctProbabilidadesVenta;
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -228,18 +228,18 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método para validar que la probabilidad de un tipo de proyecto no sea nulo
+     *
      * @param probabilidad nombre de un tipo de proyecto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-    private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException{
+    private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException {
 
-        if(probabilidad == null){
+        if (probabilidad == null) {
             log.error("[{}] El campo probabilidad no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL);
-        }
-        else if(probabilidad > 100){
+        } else if (probabilidad > 100) {
             log.error("[{}] El campo probabilidad esta por encima de 100. Lanzando {}", userLoggedIn,
                     IntranetException.class.getSimpleName());
             throw new IntranetException((ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED));
@@ -248,13 +248,14 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
     /**
      * Método para validar que el id de un tipo de proyecto no sea nulo
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     *
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @param idProbabilidadesVenta id del tipo de proyecto
      * @throws IntranetException si el id no existe
      */
-    private void validateId(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException{
+    private void validateId(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
 
-        if(idProbabilidadesVenta == null || idProbabilidadesVenta < 0){
+        if (idProbabilidadesVenta == null || idProbabilidadesVenta < 0) {
             log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PROBABILIDAD_VENTAS);

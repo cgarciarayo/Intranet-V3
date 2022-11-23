@@ -22,19 +22,18 @@ public class OficinasServiceImpl implements OficinasService {
     @Autowired
     private OficinasRepository oficinasRepository;
 
-    public List<CtOficinas> getAllOffices (String vistaOrigen) {
+    public List<CtOficinas> getAllOffices(String vistaOrigen) {
 
-        List <CtOficinas> listOficinas = new ArrayList<>();
+        List<CtOficinas> listOficinas = new ArrayList<>();
 
-        try{
+        try {
             if (vistaOrigen.equals("cmDocumentos")) {
                 listOficinas = oficinasRepository.findAll();
-            }
-            else if (vistaOrigen.equals("empleados")) {
+            } else if (vistaOrigen.equals("empleados")) {
                 listOficinas = oficinasRepository.getEmployeesOffices();
             }
         } catch (Exception e) {
-            log.error ("Error getting list of offices", e);
+            log.error("Error getting list of offices", e);
             throw e;
         }
         return listOficinas;
@@ -43,10 +42,10 @@ public class OficinasServiceImpl implements OficinasService {
     @Override
     public CtOficinas getOfficeById(Integer idOficina) {
         CtOficinas office;
-        try{
+        try {
             office = oficinasRepository.findOfficeById(idOficina);
         } catch (Exception e) {
-            log.error ("Error getting list of offices", e);
+            log.error("Error getting list of offices", e);
             throw e;
         }
         return office;

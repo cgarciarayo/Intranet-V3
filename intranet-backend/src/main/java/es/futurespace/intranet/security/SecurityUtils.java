@@ -73,9 +73,10 @@ public final class SecurityUtils {
 
     /**
      * Guarda las credenciales del Cliente cuando se autentica correctamente
+     *
      * @param req
      */
-    public static void addClientCredentials(HttpServletRequest req){
+    public static void addClientCredentials(HttpServletRequest req) {
         // Se añade la dirección ip del cliente autenticado
         clientCredentials.put("ipClient", SecurityUtils.getClientIp(req));
         clientCredentials.put("userAgent", SecurityUtils.getUserAgent(req));
@@ -83,6 +84,7 @@ public final class SecurityUtils {
 
     /**
      * Método que obtiene la dirección IP del cliente que envía la petición HTTP
+     *
      * @param request
      * @return remoteAddr
      */
@@ -99,6 +101,7 @@ public final class SecurityUtils {
 
     /**
      * Método que obtiene el User-Agent a partir de la HTTP request
+     *
      * @param request
      * @return
      */
@@ -113,6 +116,7 @@ public final class SecurityUtils {
     /**
      * Comprueba si el token es válido o no, si ha expirado, o si la ip del cliente es distinta de la
      * dirección ip que le llega en el token de la petición HTTP.
+     *
      * @param request
      * @return
      */
@@ -121,9 +125,7 @@ public final class SecurityUtils {
         final String userAgent = SecurityUtils.getUserAgent(request);
         // Cuando la dir.Ip del cliente authenticado es distinta de la del cliente que hace la peticion con el token
         // Si se quieren hacer pruebas en POSTMAN se descomentan las siguientes 2 lineas
-        if(!ipAddress.equals(clientCredentials.get("ipClient")) || !userAgent.equals(clientCredentials.get("userAgent")))
-            return false;
-        return true;
+        return ipAddress.equals(clientCredentials.get("ipClient")) && userAgent.equals(clientCredentials.get("userAgent"));
     }
 
     /**
@@ -164,7 +166,7 @@ public final class SecurityUtils {
     public static Integer getCurrentUserUidCia() {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        Integer uidCia =  null;
+        Integer uidCia = null;
         if (authentication != null) {
             if (authentication.getPrincipal() instanceof CurrentUser) {
                 CurrentUser springSecurityUser = (CurrentUser) authentication.getPrincipal();
@@ -175,7 +177,6 @@ public final class SecurityUtils {
         }
         return uidCia;
     }
-
 
 
     /**
@@ -230,10 +231,7 @@ public final class SecurityUtils {
                 .getBody()
                 .getExpiration();
         Date newDate = new Date();
-        if(expirationTime.before(newDate)) {
-            return false;
-        }
-        return true;
+        return !expirationTime.before(newDate);
     }
 
     /**
@@ -304,7 +302,6 @@ public final class SecurityUtils {
         // return the login
         return parts[0];
     }
-
 
 
     /**

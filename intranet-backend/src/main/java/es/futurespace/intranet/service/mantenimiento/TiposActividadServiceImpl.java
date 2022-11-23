@@ -41,8 +41,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método para dar de alta un nuevo ctTiposActividad
+     *
      * @param ctTiposActividad ctTiposActividad que se va a insertar en Base de Datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn     usuario persistido en sesión (usuario logeado)
      * @return el ctTiposActividad que se da de alta
      * @throws Exception en el caso de que no se pueda dar de alta (nombre nulo o repetido)
      */
@@ -79,8 +80,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método para actualizar un ctTiposActividad
+     *
      * @param ctTiposActividad ctTiposActividad modificado para actualizar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn     usuario persistido en sesión (usuario logeado)
      * @return el ctTiposActividad modificado
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o repetido)
      */
@@ -111,14 +113,14 @@ public class TiposActividadServiceImpl implements TiposActividadService {
                     ctTiposActividad.getNombre(),
                     usuarioModificacion
             );
-            log.debug("[{}] ctTiposActividad = {}",userLoggedIn, ctTiposActividad);
+            log.debug("[{}] ctTiposActividad = {}", userLoggedIn, ctTiposActividad);
 
             tipoActividadCache.reconfigure();
 
             Optional<CtTiposActividad> tiposActividadReturn = tiposActividadRepository.findById(result.getIdTipoActividad());
 
             return tiposActividadReturn.orElseGet(CtTiposActividad::new);
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -127,8 +129,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método para dar de baja un tipoActividad
+     *
      * @param idTipoActividad id del tipoActividad al que se quiere dar de baja
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn    usuario persistido en sesión (usuario logeado)
      * @return el tipoActividad dado de baja
      * @throws Exception en el caso de que no se pueda dar de baja un tipoActividad porque no exista
      */
@@ -153,7 +156,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             tipoActividadOnStartupCache.reconfigure();
 
             return ctTiposActividad;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -162,6 +165,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene una lista con todos los tipoActividad de la Base de Datos
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @param filterActive booleano que indica si tiene que filtrar por activos
      * @return la lista de tipoActividad
@@ -172,11 +176,11 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             List<CtTiposActividad> ctTiposActividadList = tipoActividadCache.getAllTipoActividad();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
-            if(log.isTraceEnabled()){
+            if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -185,6 +189,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene una lista con todos los tipoActividad de la Base de Datos
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad
      */
@@ -193,11 +198,11 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadIA();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
-            if(log.isTraceEnabled()){
+            if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -206,6 +211,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene una lista con tipoActividad de la Base de Datos que no tengan fechaBaja
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @param filterActive booleano que indica si tiene que filtrar por activos
      * @return la lista de tipoActividad
@@ -215,11 +221,11 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
-            if(log.isTraceEnabled()){
+            if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -228,26 +234,27 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene un tipoActividad en función del idTipoActividad pasado por parámetro
+     *
      * @param idTipoActividad id del tipoActividad que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn    usuario persistido en sesión (usuario logeado)
      * @return el tipoActividad que coincide con el idTipoActividad pasado por parámetro
      * @throws IntranetException si no encuentra el tipoActividad
      */
     @Override
-    public CtTiposActividad getTipoActividad(Integer idTipoActividad, String userLoggedIn) throws IntranetException{
+    public CtTiposActividad getTipoActividad(Integer idTipoActividad, String userLoggedIn) throws IntranetException {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             //validacion
             validateId(idTipoActividad, userLoggedIn);
             CtTiposActividad ctTiposActividad = tipoActividadCache.getTipoActividadById(idTipoActividad);
             log.debug("[{}] ctTiposActividad = ", ctTiposActividad);
-            if(ctTiposActividad == null){
+            if (ctTiposActividad == null) {
                 log.error("[{}] ctTiposActividad con id[{}] = null. Lanzando {}", userLoggedIn, idTipoActividad,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND);
             }
             return ctTiposActividad;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -256,6 +263,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene una lista con los tipoActividad 20 y 21
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 20 y 21
      */
@@ -267,7 +275,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -276,6 +284,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene una lista con los tipoActividad 1 y 21
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 1 y 21
      */
@@ -287,7 +296,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -296,6 +305,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene todos los tipoActividad para el proyecto 0 incluyendo Vacaciones
+     *
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 21
      */
@@ -306,7 +316,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -315,19 +325,20 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que obtiene la lista de actividades activas en un rango de fechas
-     * @param fechaInicio Date fecha de incio  que selecciona el usuario
-     * @param fechaFin Date fecha de fin que selecciona el usuario
-     * @param userUidCia id del empleado de la empresa
+     *
+     * @param fechaInicio  Date fecha de incio  que selecciona el usuario
+     * @param fechaFin     Date fecha de fin que selecciona el usuario
+     * @param userUidCia   id del empleado de la empresa
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return listado de objetos CtTiposActividad con las actividades activas en un rango de fechas
      */
-    public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(java.sql.Date fechaInicio,java.sql.Date fechaFin,
-                                                                       Integer userUidCia,String userLoggedIn){
+    public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(java.sql.Date fechaInicio, java.sql.Date fechaFin,
+                                                                       Integer userUidCia, String userLoggedIn) {
         List<CtTiposActividad> tiposActividad;
-        try{
+        try {
             tiposActividad = tiposActividadRepository.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
             return tiposActividad;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -337,12 +348,13 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método para validar que el nombre de un tipoActividad no sea nulo
-     * @param nombre nombre de un tipoActividad
+     *
+     * @param nombre       nombre de un tipoActividad
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-    public void validateName(String nombre, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
+    public void validateName(String nombre, String userLoggedIn) throws IntranetException {
+        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
         if (nombre == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
@@ -352,16 +364,17 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método para validar si el nombre de un tipoActividad que se va a modificar ya existe en un tipoActividad no dado de baja
+     *
      * @param tipoActividadCache lista con todos los tipoActividad en caché
-     * @param idTipoActividad id del tipoActividad
-     * @param nombre nombre del tipoActividad
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param idTipoActividad    id del tipoActividad
+     * @param nombre             nombre del tipoActividad
+     * @param userLoggedIn       usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el tipoActividad ya existe
      */
     public void validateNameExists(TipoActividadOnStartupCache tipoActividadCache, Integer idTipoActividad, String nombre,
-                                          String userLoggedIn) throws IntranetException {
+                                   String userLoggedIn) throws IntranetException {
         CtTiposActividad ctTiposActividad = tipoActividadCache.getTipoActividadByName(nombre);
-        if(ctTiposActividad != null && nameExists(ctTiposActividad, nombre, idTipoActividad)){
+        if (ctTiposActividad != null && nameExists(ctTiposActividad, nombre, idTipoActividad)) {
             log.error("[{}] ctTiposActividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, nombre, idTipoActividad, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
@@ -370,24 +383,26 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     /**
      * Método que define si un nombre es válido
+     *
      * @param ctTiposActividad el tipo de actividad que se quiere comprobar
-     * @param nombre el nuevo nombre del ctTiposActividad
-     * @param idTipoActividad id del ctTiposActividad
+     * @param nombre           el nuevo nombre del ctTiposActividad
+     * @param idTipoActividad  id del ctTiposActividad
      * @return true si el nombre existe para un ctTiposActividad no dado de baja
      */
-    private static boolean nameExists(CtTiposActividad ctTiposActividad, String nombre, Integer idTipoActividad){
+    private static boolean nameExists(CtTiposActividad ctTiposActividad, String nombre, Integer idTipoActividad) {
         return ctTiposActividad.getNombre().equals(nombre) && !ctTiposActividad.getIdTipoActividad().equals(idTipoActividad);
     }
 
     /**
      * Método para validar que el id de un tipoActividad no sea nulo
+     *
      * @param idtipoActividad id del tipoActividad
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn    usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el idTipoActividad no existe
      */
-    public void validateId(Integer idtipoActividad, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando id [{}]",userLoggedIn, idtipoActividad);
-        if(idtipoActividad == null){
+    public void validateId(Integer idtipoActividad, String userLoggedIn) throws IntranetException {
+        log.debug("[{}] Validando id [{}]", userLoggedIn, idtipoActividad);
+        if (idtipoActividad == null) {
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPO_ACTIVIDAD);

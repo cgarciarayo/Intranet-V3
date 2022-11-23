@@ -43,14 +43,13 @@ public class FeedReaderController {
             Page<RssPosts> posts;
             if (pageable.getPageNumber() == 0) {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category);
-            }
-            else {
+            } else {
                 posts = feedReaderService.readWithCategory(env.getProperty(FEED_INTERNAL_CATEGORY), category, pageable);
             }
             return new ResponseEntity<>(posts,
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
                     HttpStatus.OK);
-        } catch(Exception e){
+        } catch (Exception e) {
             log.error("Error retrieving internal feeds", e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
@@ -61,7 +60,7 @@ public class FeedReaderController {
     public ResponseEntity<List<RssPosts>> getPublicBlogPosts() {
         try {
             return new ResponseEntity<>(feedReaderService.readEventosYNoticias(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
-        } catch(Exception e){
+        } catch (Exception e) {
             log.error("Error retrieving public feeds", e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }

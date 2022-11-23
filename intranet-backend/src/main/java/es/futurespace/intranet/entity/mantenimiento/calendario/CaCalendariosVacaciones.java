@@ -12,7 +12,7 @@ public class CaCalendariosVacaciones {
 
     @Id
     @Column(name = "idCalendarioVacaciones", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCalendarioVacaciones;
 
     @Column(name = "periodoAplicacion", nullable = false)

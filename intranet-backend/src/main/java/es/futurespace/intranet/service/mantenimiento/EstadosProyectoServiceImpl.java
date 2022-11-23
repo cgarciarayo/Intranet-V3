@@ -37,17 +37,18 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     /**
      * método que devuelve una lista con todos los estadosProyecto. El parametro booleano que define
      * si se devuelven todos los estadosProyecto o solo los activos
+     *
      * @param userLoggedIn usuario persistido en sesion (usuario logeado)
      * @param filterActive parametro booleano que define si se devuelven todos los estadosProyecto o solo los activos
      * @return la lista de estadosProyecto con status 200 (OK)
      */
     @Override
-    public List<CtEstadosProyecto> getAllEstadosProyecto(String userLoggedIn, boolean filterActive){
-        try{
+    public List<CtEstadosProyecto> getAllEstadosProyecto(String userLoggedIn, boolean filterActive) {
+        try {
             EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
             List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoCache.getAllEstadosProyecto(filterActive);
             return ctEstadosProyectoList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -57,25 +58,26 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     /**
      * Método que devuelve una lista con los estados de proyecto que corresponden a un proyecto activo o a cualquier
      * proyecto
+     *
      * @param userLoggedIn usuario que está realizando la operación
      * @param filterActive booleano para indicar si se quieren solo los estados para proyectos activos (true) o los
      *                     estados para todos los proyectos (false).
      * @return la lista de estadosProyecto
      */
     @Override
-    public List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive){
+    public List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive) {
         List<CtEstadosProyecto> estadosProyectoList = new ArrayList<>();
-        try{
+        try {
             estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PROPUESTA.getIdEstadoProyecto()));
             estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PEDIDO.getIdEstadoProyecto()));
             estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(ACUERDO.getIdEstadoProyecto()));
-            if (!filterActive){
+            if (!filterActive) {
                 estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(FINALIZADO.getIdEstadoProyecto()));
                 estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(CIERRE.getIdEstadoProyecto()));
                 estadosProyectoList.add(estadosProyectoRepository.getEstadoProyectoById(PERDIDA.getIdEstadoProyecto()));
             }
             return estadosProyectoList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -84,8 +86,9 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Metodo que crea un nuevo estadosProyecto dado de alta en la base de datos
+     *
      * @param ctEstadosProyecto estadosProyecto que se va a insertar en la base de datos
-     * @param userLoggedIn usuario persistido en sesion (usuario logeado)
+     * @param userLoggedIn      usuario persistido en sesion (usuario logeado)
      * @return el estadosProyecto insertadi con status 200 (OK)
      * @throws Exception si no se puede crear el estadosProyecto (nombre nulo o ya existe)
      */
@@ -102,7 +105,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             ctEstadosProyecto = estadosProyectoRepository.save(ctEstadosProyecto);
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -111,8 +114,9 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para actualizar los datos de un estadosProyecto
+     *
      * @param ctEstadosProyecto estadosProyecto modificado para actualizar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn      usuario persistido en sesión (usuario logeado)
      * @return el estadosProyecto modificado
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o ya existe)
      */
@@ -138,7 +142,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                     ctEstadosProyecto.getIdCiaUsuarioModi());
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -147,8 +151,9 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para dar de baja un estadosProyecto  sin borrarlo de la base de datos
+     *
      * @param idEstadoProyecto id del estadosProyecto al que se quiere dar de baja
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn     usuario persistido en sesión (usuario logeado)
      * @return el estadosProyecto dado de baja
      * @throws Exception en el caso de que no se pueda dar de baja un estadosProyecto porque no exista
      */
@@ -170,7 +175,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                     ctEstadosProyecto.getIdCiaUsuarioBaja());
             estadosProyectoCache.reconfigure();
             return ctEstadosProyecto;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -179,17 +184,18 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para validar que el nombre de un estadosProyecto no sea nulo
-     * @param nombre nombre de un estadosProyecto
+     *
+     * @param nombre       nombre de un estadosProyecto
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el nombre es nulo
      */
-   private void validateNameEstadosProyecto(String nombre, String userLoggedIn) throws IntranetException{
-        if(nombre == null){
+    private void validateNameEstadosProyecto(String nombre, String userLoggedIn) throws IntranetException {
+        if (nombre == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NAME_NULL);
         }
-        if(nombre.length() >= 50){
+        if (nombre.length() >= 50) {
             log.error("[{}] EstadosProyecto con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
@@ -198,12 +204,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para validar que el id de un estadosProyecto no sea nulo
+     *
      * @param idEstadoProyecto id del estadosProyecto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param userLoggedIn     usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el id no existe
      */
-    private void validateidEstadoProyecto(Integer idEstadoProyecto, String userLoggedIn) throws IntranetException{
-        if(idEstadoProyecto == null){
+    private void validateidEstadoProyecto(Integer idEstadoProyecto, String userLoggedIn) throws IntranetException {
+        if (idEstadoProyecto == null) {
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_ESTADOS_PROYECTO);
@@ -212,15 +219,16 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
     /**
      * Método para validar si el nombre de un estadosProyecto que se va a modificar ya existe en un estadosProyecto no dado de baja
+     *
      * @param estadosProyectoCache lista con todos los estadosProyecto en caché
-     * @param nombre nombre del estadosProyecto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param nombre               nombre del estadosProyecto
+     * @param userLoggedIn         usuario persistido en sesión (usuario logeado)
      * @throws IntranetException si el estadoProyecto ya existe
      */
     private void validateNameEstadosProyectoNotExists(EstadosProyectoOnStartupCache estadosProyectoCache, String nombre,
-                                   String userLoggedIn) throws IntranetException {
+                                                      String userLoggedIn) throws IntranetException {
         CtEstadosProyecto ctEstadosProyecto = estadosProyectoCache.getEstadosProyectoByName(nombre);
-        if(ctEstadosProyecto != null && ctEstadosProyecto.getFechaBaja() == null){
+        if (ctEstadosProyecto != null && ctEstadosProyecto.getFechaBaja() == null) {
             log.error("[{}] estadosProyecto con nombre[{}] ya existe. Lanzando {}",
                     userLoggedIn, nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);

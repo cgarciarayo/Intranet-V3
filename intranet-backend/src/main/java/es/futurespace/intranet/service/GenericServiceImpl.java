@@ -31,12 +31,13 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     J genericRepository;
     EntityManager entityManager;
+
     protected GenericServiceImpl(J genericRepository) {
-        this.genericRepository= genericRepository;
+        this.genericRepository = genericRepository;
     }
 
     protected GenericServiceImpl(J genericRepository, EntityManager entityManager) {
-        this.genericRepository= genericRepository;
+        this.genericRepository = genericRepository;
         this.entityManager = entityManager;
     }
 
@@ -56,6 +57,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Actualiza la fecha de Baja del Objeto a partir de su id
+     *
      * @param id
      * @throws InvocationTargetException
      * @throws IllegalAccessException
@@ -63,7 +65,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
     @Override
     public void deleteById(Integer id) throws InvocationTargetException, IllegalAccessException {
         Optional<T> optional = genericRepository.findById(id);
-        if(optional.isPresent()){
+        if (optional.isPresent()) {
             T entity = optional.get();
             CriteriaBuilder cb = entityManager.getCriteriaBuilder();
             CriteriaUpdate<T> deletePedidos = cb.createCriteriaUpdate((Class<T>) entity.getClass());
@@ -71,19 +73,19 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             // Se ejecutan los set en BBDD de los campos no nulos
             HashMap<String, Object> objectToMap = getNombreMetodoMapDelete(entity);
             Iterator<String> it = objectToMap.keySet().iterator();
-            while (it.hasNext()){
+            while (it.hasNext()) {
                 String clave = it.next();
-                if(clave.equals("fechaBaja")){
-                    deletePedidos.set(root.get(clave),new Date(System.currentTimeMillis()));
+                if (clave.equals("fechaBaja")) {
+                    deletePedidos.set(root.get(clave), new Date(System.currentTimeMillis()));
                 }
             }
 
             // Se obtiene el Id del objeto
             Field[] field = entity.getClass().getDeclaredFields();
             Object idClassValue = null;
-            for(Field f : field){
-                idClassValue = runOneGetById(f,entity);
-                if(idClassValue != null){
+            for (Field f : field) {
+                idClassValue = runOneGetById(f, entity);
+                if (idClassValue != null) {
                     deletePedidos.where(cb.equal(root.get(f.getName()), idClassValue));
                     break;
                 }
@@ -94,6 +96,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que actualiza las variables modificadas del objeto existente en el repositorio
+     *
      * @param T updateObject
      */
     @Override
@@ -102,10 +105,10 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         Field[] field = updateObject.getClass().getDeclaredFields();
         String fieldIdName = null;
         Object idClassValue = null;
-        for(Field f : field){
+        for (Field f : field) {
             f.setAccessible(true);
-            idClassValue = runOneGetById(f,updateObject);
-            if(idClassValue != null){
+            idClassValue = runOneGetById(f, updateObject);
+            if (idClassValue != null) {
                 fieldIdName = f.getName();
                 break;
             }
@@ -118,12 +121,12 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             // Se ejecutan los set en BBDD de los campos no nulos
             HashMap<String, Object> objectToMap = getNombreMetodoMapUpdate(updateObject);
             Iterator<String> it = objectToMap.keySet().iterator();
-            while (it.hasNext()){
+            while (it.hasNext()) {
                 String clave = it.next();
                 updateObjects.set(root.get(clave), objectToMap.get(clave));
             }
 
-            if(!fieldIdName.equals(null)){
+            if (!fieldIdName.equals(null)) {
                 updateObjects.where(cb.equal(root.get(fieldIdName), idClassValue));
             }
             entityManager.createQuery(updateObjects).executeUpdate();
@@ -132,8 +135,9 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que asocia el nombre del atributo con el valor de su metodo get asociado para el Update
+     *
      * @param object
-     * @return HashMap<String,Object>
+     * @return HashMap<String, Object>
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
@@ -141,23 +145,24 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         HashMap<String, Object> objectToMap = new HashMap<String, Object>();
         Field[] field = object.getClass().getDeclaredFields();
         Object result;
-        for(Field f : field){
+        for (Field f : field) {
             f.setAccessible(true);
             Column col = f.getAnnotation(Column.class);
-                result = runGetter(f,object);
-                if(result != null){
-                    if((!col.nullable()) || (col.updatable())) {
-                        objectToMap.put(f.getName(), result);
-                    }
+            result = runGetter(f, object);
+            if (result != null) {
+                if ((!col.nullable()) || (col.updatable())) {
+                    objectToMap.put(f.getName(), result);
                 }
+            }
         }
         return objectToMap;
     }
 
     /**
      * Método que asocia el nombre del atributo con el valor de su metodo get asociado para del Delete
+     *
      * @param object
-     * @return HashMap<String,Object>
+     * @return HashMap<String, Object>
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
@@ -165,11 +170,11 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         HashMap<String, Object> objectToMap = new HashMap<String, Object>();
         Field[] field = object.getClass().getDeclaredFields();
         Object result;
-        for(Field f : field){
+        for (Field f : field) {
             f.setAccessible(true);
             Column col = f.getAnnotation(Column.class);
-            if((col!=null)){
-                result = runGetter(f,object);
+            if ((col != null)) {
+                result = runGetter(f, object);
                 objectToMap.put(f.getName(), result);
             }
         }
@@ -178,6 +183,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que obtiene el Id de un Objeto a partir de las anotaciones de su atributos
+     *
      * @param field
      * @param o
      * @return Object
@@ -187,18 +193,17 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
     public Object runOneGetById(Field field, Object o) throws InvocationTargetException, IllegalAccessException {
         String idFind = null;
         Annotation[] as = field.getAnnotations();
-        for(Annotation anot : as){
-            if(anot.annotationType() == Id.class){
+        for (Annotation anot : as) {
+            if (anot.annotationType() == Id.class) {
                 idFind = field.getName();
             }
         }
 
-        for(Method method : o.getClass().getMethods()){
+        for (Method method : o.getClass().getMethods()) {
             if (((method.getName().startsWith("get")) && (method.getName().length() == (idFind.length() + 3)))
                     && method.getName().toLowerCase().endsWith(idFind.toLowerCase())
-                    && method.getName().toLowerCase().contains(idFind.toLowerCase()))
-            {
-                        return method.invoke(o);
+                    && method.getName().toLowerCase().contains(idFind.toLowerCase())) {
+                return method.invoke(o);
             }
         }
         return null;
@@ -206,18 +211,19 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que ejecuta los métodos get de un Objeto
+     *
      * @param field Método que esta siendo evaluado
-     * @param o  Objeto del que se van a obtener los metodos get
+     * @param o     Objeto del que se van a obtener los metodos get
      * @return Object - Valor del objeto devuelto ejecutando los getters correspondientes
      * @throws InvocationTargetException
      * @throws IllegalAccessException
      */
-    public Object runGetter(Field field, Object  o) throws InvocationTargetException, IllegalAccessException {
-        for(Method method : o.getClass().getMethods()){
+    public Object runGetter(Field field, Object o) throws InvocationTargetException, IllegalAccessException {
+        for (Method method : o.getClass().getMethods()) {
             if (((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
                     && method.getName().toLowerCase().endsWith(field.getName().toLowerCase())
                     && method.getName().toLowerCase().contains(field.getName().toLowerCase())) {
-                        return method.invoke(o);
+                return method.invoke(o);
             }
         }
         return null;
@@ -225,6 +231,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que comprueba que un objeto tiene campos requeridos para crear otro objeto no nulos
+     *
      * @param objRepo, Object objNew
      * @return PrPedidos
      */
@@ -239,7 +246,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             Column col = field.getAnnotation(Column.class);
             if ((col != null)) {
                 result = runGetter(field, objNew);
-                if((!col.nullable()) || (col.insertable())){
+                if ((!col.nullable()) || (col.insertable())) {
                     objectToMap.put(field, result);
                 }
             }
@@ -253,21 +260,22 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
 
     /**
      * Método que modifica los campos que se pueden modificar del objeto
+     *
      * @param objectRepo
      * @param objectHashMap
      * @return El objeto modificado.
      */
     public Object runSetter(Object objectRepo, HashMap<Field, Object> objectHashMap) throws InvocationTargetException, IllegalAccessException {
-        for(Field field : objectHashMap.keySet()){
+        for (Field field : objectHashMap.keySet()) {
             field.setAccessible(true);
-            for(Method method : objectRepo.getClass().getMethods()){
+            for (Method method : objectRepo.getClass().getMethods()) {
                 if ((method.getName().startsWith("set")) && (method.getName().length() == (field.getName().length() + 3))
-                    && method.getName().toLowerCase().endsWith(field.getName().toLowerCase())
-                    && method.getName().toLowerCase().contains(field.getName().toLowerCase())) {
-                            method.invoke(objectRepo, objectHashMap.get(field));
-                        }
-                    }
+                        && method.getName().toLowerCase().endsWith(field.getName().toLowerCase())
+                        && method.getName().toLowerCase().contains(field.getName().toLowerCase())) {
+                    method.invoke(objectRepo, objectHashMap.get(field));
                 }
+            }
+        }
         return objectRepo;
     }
 

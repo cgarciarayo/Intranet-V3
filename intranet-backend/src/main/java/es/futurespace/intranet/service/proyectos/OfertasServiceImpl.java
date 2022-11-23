@@ -48,8 +48,7 @@ import static es.futurespace.intranet.exception.ErroresEnum.*;
 
 /**
  * Clase que implementa los metodos para el control de los ficheros de ofertas del panel de proyecto
- *
- * */
+ */
 @Service
 public class OfertasServiceImpl implements OfertasService {
 
@@ -61,7 +60,7 @@ public class OfertasServiceImpl implements OfertasService {
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     //private static final String ROOTDIRECTORY ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
-    private static final String ROOTDIRECTORY =(BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
+    private static final String ROOTDIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
     //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
     private static String urlOfertaNew;
 
@@ -86,6 +85,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     /**
      * Metodo para el control de ofertas al guardar o editar un proyecto desde el panel de proyecto
+     *
      * @param proyectoDTO - Bean con los datos de proyecto
      * @param fileMap     - Mapa de ficheros
      * @throws Exception
@@ -224,6 +224,7 @@ public class OfertasServiceImpl implements OfertasService {
             throw e;
         }
     }
+
     /**
      * Crea la oferta en base de datos
      *
@@ -241,7 +242,7 @@ public class OfertasServiceImpl implements OfertasService {
 
             log.debug("REST request to create Oferta: {} by {}", oferta.getIdOferta(), userLoggedIn);
 
-            if(oferta!=null) {
+            if (oferta != null) {
                 log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
 
                 oferta = validateNOferta(oferta, userLoggedIn);
@@ -261,7 +262,7 @@ public class OfertasServiceImpl implements OfertasService {
 
 
                 String urlOferta = parseUrl(oferta);
-                if(!urlOferta.equals("")){
+                if (!urlOferta.equals("")) {
                     oferta.setUrl(urlOferta);
                 }
                 //oferta.setUrl(ROOTDIRECTORY + urlOferta);
@@ -305,7 +306,7 @@ public class OfertasServiceImpl implements OfertasService {
 
             log.debug("REST request to edit Offer: {} by {}", oferta.getIdOferta(), userLoggedIn);
 
-            if(oferta!=null) {
+            if (oferta != null) {
                 oferta = validateNOferta(oferta, userLoggedIn);
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
@@ -325,11 +326,11 @@ public class OfertasServiceImpl implements OfertasService {
                     proyecto.setCliente(cliente);
 
                     String urlOferta = parseUrl(oferta);
-                    if(!urlOferta.equals("")){
+                    if (!urlOferta.equals("")) {
                         oferta.setUrl(urlOferta);
                     }
                     urlOfertaNew = oferta.getUrl();
-                    Integer idEstadoOferta=oferta.getIdEstadoOferta();
+                    Integer idEstadoOferta = oferta.getIdEstadoOferta();
                     Integer idResponsableComercial = oferta.getIdResponsableComercial();
 
                     ofertasRepository.editarOferta(oferta.getIdOferta(), oferta.getNumeroVersion(), oferta.getNumeroRevision(), oferta.getUrl(),
@@ -351,6 +352,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     /**
      * Da de baja la oferta de bbdd
+     *
      * @param idOferta - lista con los ids de oferta
      * @return devuelve el id de la oferta
      * @throws Exception
@@ -366,7 +368,7 @@ public class OfertasServiceImpl implements OfertasService {
 
         log.debug("REST request to ususcribe Oferta with id: {}", idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
-        if(idOferta != null) {
+        if (idOferta != null) {
             // Recuperamos una oferta
             PrOfertas oferta = ofertasRepository.getOne(idOferta);
             if (oferta == null) {
@@ -465,7 +467,7 @@ public class OfertasServiceImpl implements OfertasService {
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }*/
         // Se obtiene el nombre del documento
-        if(!oferta.getUrl().contains(OFERTAS)){
+        if (!oferta.getUrl().contains(OFERTAS)) {
             return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
         }
@@ -476,6 +478,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     /**
      * Método que guarda en un directorio una oferta y que devuelve el nombre del fichero guardado
+     *
      * @param multipartFile
      * @return
      * @throws IOException
@@ -486,8 +489,8 @@ public class OfertasServiceImpl implements OfertasService {
         /*File path = new File("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\Archivos\\"+
                 multipartFile.getOriginalFilename());*/ // Pruebas en localhost
         File path = new File(ROOTDIRECTORY + urlOfertaNew);   // Pruebas en DEV/PRE
-        if(!path.exists()){
-            log.info("\nSe crea un nuevo directorio" );
+        if (!path.exists()) {
+            log.info("\nSe crea un nuevo directorio");
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
             path2.mkdirs();
@@ -504,6 +507,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     /**
      * Se descarga la oferta desde el directorio correspondiente.
+     *
      * @param urlFichero
      * @param urlFichero
      * @return
@@ -514,26 +518,26 @@ public class OfertasServiceImpl implements OfertasService {
         //Path uploadDirectory = Paths.get("C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles\\PrOfertas\\C\\CISCO\\15824-prueba eq4\\20 Confeccion de la Oferta\\21 Propuesta Tecnica-Oferta"); -- Pruebas en Local
         String fileName = null;
 
-        if(urlFichero.contains("\\")){
-             fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
-        }else if(urlFichero.contains("/")){
-             fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
+        if (urlFichero.contains("\\")) {
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\') + 1);
+        } else if (urlFichero.contains("/")) {
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
         }
-       //fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
+        //fileName = urlFichero.substring(urlFichero.lastIndexOf(BARRA)+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(ROOTDIRECTORY+urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(ROOTDIRECTORY + urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;
         Files.list(uploadDirectory).forEach(file -> {
-            if(finalFileName.contains(file.getFileName().toString())){
+            if (finalFileName.contains(file.getFileName().toString())) {
                 ficheroEncontrado = file;
                 return;
             }
         });
 
-        if(ficheroEncontrado != null){
+        if (ficheroEncontrado != null) {
             UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
             return prueba;
         }

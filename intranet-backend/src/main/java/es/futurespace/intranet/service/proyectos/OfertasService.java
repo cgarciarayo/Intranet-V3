@@ -14,7 +14,7 @@ import java.util.Map;
 
 /**
  * Interfaz que contiene los metodos para el control de los ficheros de ofertas del panel de proyecto
- * */
+ */
 public interface OfertasService {
 
     // Método para el control de ofertas al guardar un proyecto
@@ -32,7 +32,7 @@ public interface OfertasService {
     Integer bajaOferta(Integer idOfertas, Date fechaBaja, String userLoggedIn) throws Exception;
 
     //Método para dar de alta ofertas
-    public List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn)  throws Exception;
+    List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception;
 
     // Método que actualiza ofertas
     PrOfertas editarOferta(PrOfertas oferta, String userLoggedIn) throws Exception;

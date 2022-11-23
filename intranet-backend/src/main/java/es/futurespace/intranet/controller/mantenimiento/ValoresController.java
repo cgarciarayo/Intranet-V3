@@ -45,13 +45,14 @@ public class ValoresController {
     /**
      * POST /valores
      * Método que crea un nuevo valor
+     *
      * @param valores Parametro con toda la informacion necesaria para crear el valor
      * @return guarda un valor en base de datos
      */
     @PostMapping(value = "/valores",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LOG_INFO + "create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
@@ -92,8 +93,7 @@ public class ValoresController {
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -103,56 +103,54 @@ public class ValoresController {
     /**
      * GET  /compromiso : Devuelve todos los estados
      * Metodo que devuelve los valores activos o totales en funcion del parametro de entrada
+     *
      * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
      * @return una lista con todas los valores de la tabla CM_VALORES
      */
-        @GetMapping(value = "/valores",
-                produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/valores",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-        public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
-            try{
-                log.info(LOG_INFO +"getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+    public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
+        try {
+            log.info(LOG_INFO + "getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
-                /* Check current user */
-                String userLogin = SecurityUtils.getCurrentUserLogin();
-                if (userLogin == null) {
-                    return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-                }
-
-                List<CtValores> valoresList = (filtroActivo)?
-                        valoresService.getValoresFiltereActive():
-                        valoresService.getAllValores();
-
-
-
-                return ResponseEntity.ok()
-                        .headers(HeaderUtil.createAlert(
-                                ENTITY_NAME))
-                        .body(valoresList);
-
+            /* Check current user */
+            String userLogin = SecurityUtils.getCurrentUserLogin();
+            if (userLogin == null) {
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
-            catch (IntranetException e){
-                return ResponseEntity.badRequest()
-                        .headers(HeaderUtil.createFailureAlert(
-                                e.getEntityName(),
-                                e.getErrorKey(),
-                                e.getDefaultMessage()))
-                        .body(null);
-            }
-            catch (Exception e){
-                return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-            finally{
-                log.info(FINALLY_RESPONSE,
-                        SecurityUtils.getCurrentUserLogin(),
-                        HttpStatus.OK);
-            }
+
+            List<CtValores> valoresList = (filtroActivo) ?
+                    valoresService.getValoresFiltereActive() :
+                    valoresService.getAllValores();
+
+
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(
+                            ENTITY_NAME))
+                    .body(valoresList);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info(FINALLY_RESPONSE,
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
     }
 
 
     /**
      * DELETE  /valores/:id
      * Metodo que borra de manera logica el valor a partir de su id
+     *
      * @param idValores id del valor a borrar de manera logica
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
@@ -203,15 +201,16 @@ public class ValoresController {
     /**
      * PUT  /valores
      * Metodo que actualiza el valor pasado por parametro
+     *
      * @param valores el valor a actualizar
      * @return ResponseEntity con status 200 (OK) y body del valor actualizado
-     *         ResponseEntity con status 400 (Bad Request) si el valor no es valido
-     *         ResponseEntity con status 500 (Internal Server Error) si el valor no se pudo actualizar
+     * ResponseEntity con status 400 (Bad Request) si el valor no es valido
+     * ResponseEntity con status 500 (Internal Server Error) si el valor no se pudo actualizar
      */
     @PutMapping(value = "/valores",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores){
-        try{
+    public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) {
+        try {
             log.info(LOG_INFO + "update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
@@ -243,19 +242,16 @@ public class ValoresController {
                             valoresUpdated.getIdValor().toString()))
                     .body(valoresUpdated);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
@@ -265,16 +261,17 @@ public class ValoresController {
     /**
      * GET  /valores/:id
      * Metodo que devuelve un valor a partir del id
+     *
      * @param idValores id  del valor
      * @return ResponseEntity con status 200 (OK) y body con el valor
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
 
     @GetMapping(value = "/valores/{idValores}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
-        try{
+        try {
             log.info(LOG_INFO + " get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -292,19 +289,16 @@ public class ValoresController {
                             valoresFind.getIdValor().toString()))
                     .body(valoresFind);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);

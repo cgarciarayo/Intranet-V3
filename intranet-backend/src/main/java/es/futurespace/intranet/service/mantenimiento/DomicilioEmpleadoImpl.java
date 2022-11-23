@@ -16,7 +16,7 @@ import java.sql.Date;
 import java.util.List;
 
 @Service
-public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
+public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
 
     private final DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
 
@@ -26,34 +26,38 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
     private final EmpleadosRepository empleadosRepository;
 
 
-
-
     @Autowired
-    public DomicilioEmpleadoImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository){
+    public DomicilioEmpleadoImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository) {
         this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;
     }
 
-    /** implementación del metodo del repository para obtener domicilio habitual **/
+    /**
+     * implementación del metodo del repository para obtener domicilio habitual
+     **/
     @Override
-    public DomicilioDTO getHabitual(Integer idCiaEmpleado){
+    public DomicilioDTO getHabitual(Integer idCiaEmpleado) {
         EmDomiciliosEmpleado dom = domiciliosEmpleadoRepository.getHabitualAdress(idCiaEmpleado);
         return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(), dom.getDireccion(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
     }
 
-    /** implementación del metodo del repository para obtener domicilio provisional **/
+    /**
+     * implementación del metodo del repository para obtener domicilio provisional
+     **/
     @Override
     public DomicilioDTO getProvisional(Integer idCiaEmpleado) {
         EmDomiciliosEmpleado dom = domiciliosEmpleadoRepository.getProvisionalAdress(idCiaEmpleado);
         return dom != null ? new DomicilioDTO(dom.getIdDomicilio(), dom.getIdCiaEmpleado(), dom.getDireccion(), dom.getCodigoPostal(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdPais(), dom.getIdProvincia(), dom.getIdTipoDomicilio(), dom.getLocalidad()) : null;
     }
 
-    /** Método para actualizar un domicilio **/
+    /**
+     * Método para actualizar un domicilio
+     **/
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public void update(DomicilioDTO domicilio, Integer userUidCia){
+    public void update(DomicilioDTO domicilio, Integer userUidCia) {
 
         EmDomiciliosEmpleado updatedAdress = domiciliosEmpleadoRepository.getOne(domicilio.getIdDomicilio());
         updatedAdress.setIdPais(domicilio.getIdPais());
@@ -67,22 +71,22 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
         updatedAdress.setIdCiaUsuarioModi(userUidCia);
 
         domiciliosEmpleadoRepository.updateAdress(updatedAdress.getIdDomicilio(),
-                                                    updatedAdress.getIdCiaEmpleado(),
-                                                    updatedAdress.getIdPais(),
-                                                    updatedAdress.getIdProvincia(),
-                                                    updatedAdress.getLocalidad(),
-                                                    updatedAdress.getCodigoPostal(),
-                                                    updatedAdress.getDireccion(),
-                                                    updatedAdress.getFechaInicio(),
-                                                    updatedAdress.getFechaFin(),
-                                                    updatedAdress.getIdTipoDomicilio(),
-                                                    updatedAdress.getFechaAlta(),
-                                                    updatedAdress.getIdCiaUsuarioAlta(),
-                                                    updatedAdress.getFechaModi(),
-                                                    updatedAdress.getIdCiaUsuarioModi());
+                updatedAdress.getIdCiaEmpleado(),
+                updatedAdress.getIdPais(),
+                updatedAdress.getIdProvincia(),
+                updatedAdress.getLocalidad(),
+                updatedAdress.getCodigoPostal(),
+                updatedAdress.getDireccion(),
+                updatedAdress.getFechaInicio(),
+                updatedAdress.getFechaFin(),
+                updatedAdress.getIdTipoDomicilio(),
+                updatedAdress.getFechaAlta(),
+                updatedAdress.getIdCiaUsuarioAlta(),
+                updatedAdress.getFechaModi(),
+                updatedAdress.getIdCiaUsuarioModi());
 
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia);
-        if(emp != null){
+        if (emp != null) {
             try {
                 emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
             } catch (MessagingException e) {
@@ -100,13 +104,17 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService{
     }
 
 
-    /** Implementación del método del repository para obtener todos los domicilios de un empleado **/
+    /**
+     * Implementación del método del repository para obtener todos los domicilios de un empleado
+     **/
     @Override
     public List<EmDomiciliosEmpleado> getAllAdress(Integer idCiaEmpleado) {
         return domiciliosEmpleadoRepository.getAllAdress(idCiaEmpleado);
     }
 
-    /** Obtiene todos los domicilios **/
+    /**
+     * Obtiene todos los domicilios
+     **/
     @Override
     public List<EmDomiciliosEmpleado> getAll() {
         return domiciliosEmpleadoRepository.findAll();

@@ -542,7 +542,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos, Integer>) proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
 
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
@@ -717,9 +717,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
-                    log.info("Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}",imputacionesProyectos.getIdProyecto(),
+                    log.info("Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}", imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
-                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA,imputacionesProyectos.getIdImputacionProyecto());
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -755,7 +755,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
             return true;
         } catch (Exception e) {
-            log.error(e.toString() + " - " + e.getStackTrace()[0].getLineNumber());
+            log.error(e + " - " + e.getStackTrace()[0].getLineNumber());
             throw e;
         }
     }
@@ -770,7 +770,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
             // Comprueba que el proyecto existe en la base de datos
-            if (!((JpaRepository<PrProyectos,Integer>)proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+            if (!((JpaRepository<PrProyectos, Integer>) proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
                 throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
             }
 
@@ -1064,7 +1064,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         Date fechaFin = imputacionLargoPlazo.getFechaFin();
         if (fechaInicio.after(fechaFin)) {
             throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "- Error al validar fechas " +
-                    " fechaInicio: " + fechaInicio.toString() +
+                    " fechaInicio: " + fechaInicio +
                     " fechaFin: " + fechaFin.toString());
         }
     }
@@ -1566,7 +1566,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         }
 
-        periodoSemana = fechaInicioSemanaLaborable.toString() + "/" + fechaFinSemanaLaborable;
+        periodoSemana = fechaInicioSemanaLaborable + "/" + fechaFinSemanaLaborable;
         semanasConsultar = new ArrayList<>();
         semanasConsultar.add(periodoSemana);
 
@@ -1587,7 +1587,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 fechaFinSiguienteSemana = fechaFinMesLaborable;
             }
 
-            periodoSemana = fechaInicioSiguienteSemana.toString() + "/" + fechaFinSiguienteSemana.toString();
+            periodoSemana = fechaInicioSiguienteSemana + "/" + fechaFinSiguienteSemana;
             semanasConsultar.add(periodoSemana);
 
             fechaFinSemanaLaborable = fechaFinSiguienteSemana;

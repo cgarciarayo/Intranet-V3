@@ -14,6 +14,7 @@ public interface PedidosProyectoService {
     // Método que realiza el control de pedidos de un proyecto para guardar, modificar y/o eliminar
     void controlPedidos(List<PedidoDTO> pedidosNuevos, List<PedidoDTO> pedidosModificados,
                         List<Integer> pedidosEliminados, Integer idProyecto) throws Exception;
+
     // Método para guardar los pedidos correspondientes a un proyecto
     void savePedido(List<PedidoDTO> savePedidosDTO, Integer idProyecto, String userLoggedin) throws Exception;
 
@@ -54,7 +55,7 @@ public interface PedidosProyectoService {
     String parseUrl(PrPedidos pedido);
 
     // Sube un fichero a un determinado directorio
-    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException ;
+    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException;
 
     // Descarga un fichero de un determinado directorio
     Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException;

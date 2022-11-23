@@ -7,8 +7,9 @@ public enum ProcedenciaEnum {
     CPD(3, "CPD"),
     ALMACEN(4, "Almacen");
 
-    private int idProcedencia;
-    private String nombreOficina;
+    private final int idProcedencia;
+    private final String nombreOficina;
+
     ProcedenciaEnum(int idProcedencia, String nombreOficina) {
         this.idProcedencia = idProcedencia;
         this.nombreOficina = nombreOficina;

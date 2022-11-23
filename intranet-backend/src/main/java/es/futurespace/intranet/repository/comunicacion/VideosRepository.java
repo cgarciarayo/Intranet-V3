@@ -34,5 +34,5 @@ public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
                      @Param("userUidCia") Integer userUidCia);
 
     @Query(value = "SELECT v FROM CtTiposVideo v")
-    List<CtTiposVideo> getTiposVideo ();
+    List<CtTiposVideo> getTiposVideo();
 }

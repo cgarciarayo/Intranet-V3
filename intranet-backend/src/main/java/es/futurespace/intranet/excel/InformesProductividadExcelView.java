@@ -41,7 +41,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
         DataFormat format = workbook.createDataFormat();
         CellStyle cellStyleNumber = workbook.createCellStyle();
-        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
+        cellStyleNumber.setDataFormat(format.getFormat("###,##0.0#"));
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tProductivityReport")); // hoja de Excel
         Row row; // fila
@@ -133,7 +133,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 int longitud = informe.getImputacionesSemanales().get(0).getImputacionesMes().size() *
                         informe.getImputacionesSemanales().get(0).getImputacionesMes().get(0).getImputaciones().size() +
                         informe.getImputacionesSemanales().get(0).getImputacionesMes().size();
-                List<Float> totalFila = new ArrayList<>(Collections.nCopies(longitud, (float)0));
+                List<Float> totalFila = new ArrayList<>(Collections.nCopies(longitud, (float) 0));
 
 
                 iRow = iRow + 2;
@@ -163,10 +163,9 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 cellApellido2Empleado.setCellValue(LANGUAGE_FILE.getString("lSecondSurname"));
                 cellApellido2Empleado.setCellStyle(headerCellStyle);
 
-                if ((boolean)mapAuxiliar.get("conActividad")) {
+                if ((boolean) mapAuxiliar.get("conActividad")) {
                     iColumn += 4;
-                }
-                else {
+                } else {
                     iColumn += 3;
                 }
                 //Meses
@@ -194,7 +193,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 cellIdEmpleado.setCellValue(informe.getEmpleado().getIdCiaEmpleado());
 
                 iColumn += 1;
-                Cell cellNombre= row.createCell(iColumn);
+                Cell cellNombre = row.createCell(iColumn);
                 cellNombre.setCellValue(informe.getEmpleado().getNombre());
 
                 iColumn += 1;
@@ -205,10 +204,9 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 Cell cellApellido2 = row.createCell(iColumn);
                 cellApellido2.setCellValue(informe.getEmpleado().getSegundoApellido());
 
-                if ((boolean)mapAuxiliar.get("conActividad")) {
+                if ((boolean) mapAuxiliar.get("conActividad")) {
                     iColumn = 6;
-                }
-                else {
+                } else {
                     iColumn = 5;
                 }
 
@@ -267,7 +265,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                 cellCliente.setCellStyle(headerCellStyle);
 
                 // Actividad
-                if ((boolean)mapAuxiliar.get("conActividad")) {
+                if ((boolean) mapAuxiliar.get("conActividad")) {
                     iColumn++;
                     Cell cellCActividad = row.createCell(iColumn);
                     cellCActividad.setCellValue(LANGUAGE_FILE.getString("lActivity"));
@@ -297,8 +295,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     Cell cell = row.createCell(iColumn);
                     if (imputacion.getUnidadEjecucion() != null) {
                         cell.setCellValue(imputacion.getUnidadEjecucion());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
@@ -306,8 +303,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     cell = row.createCell(iColumn);
                     if (imputacion.getIdProyectoPadre() != null) {
                         cell.setCellValue(imputacion.getIdProyectoPadre());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
@@ -315,8 +311,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     cell = row.createCell(iColumn);
                     if (imputacion.getIdProyecto() != null) {
                         cell.setCellValue(imputacion.getIdProyecto());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
@@ -324,8 +319,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     cell = row.createCell(iColumn);
                     if (imputacion.getProyecto() != null) {
                         cell.setCellValue(imputacion.getProyecto());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
@@ -333,8 +327,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     cell = row.createCell(iColumn);
                     if (imputacion.getTipoProyecto() != null) {
                         cell.setCellValue(imputacion.getTipoProyecto());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
@@ -342,12 +335,11 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                     cell = row.createCell(iColumn);
                     if (imputacion.getCliente() != null) {
                         cell.setCellValue(imputacion.getCliente());
-                    }
-                    else {
+                    } else {
                         cell.setCellValue("");
                     }
 
-                    if ((boolean)mapAuxiliar.get("conActividad")) {
+                    if ((boolean) mapAuxiliar.get("conActividad")) {
                         iColumn += 1;
                         cell = row.createCell(iColumn);
                         if (imputacion.getActividad() != null) {
@@ -369,8 +361,7 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
                                 totalColumna += imputacionesEstadoYTotal.getTotalHoras();
                                 totalFila.set(i, totalFila.get(i) + imputacionesEstadoYTotal.getTotalHoras());
                                 i++;
-                            }
-                            else {
+                            } else {
                                 cell.setCellValue("");
                             }
                         }
@@ -386,17 +377,16 @@ public class InformesProductividadExcelView extends AbstractXlsxView {
 
                 iRow += 1;
                 row = sheet.createRow(iRow);
-                if ((boolean)mapAuxiliar.get("conActividad")) {
+                if ((boolean) mapAuxiliar.get("conActividad")) {
                     iColumn = 5;
-                }
-                else {
+                } else {
                     iColumn = 4;
                 }
                 iColumn += 1;
                 Cell cell = row.createCell(iColumn);
                 cell.setCellValue(LANGUAGE_FILE.getString("hTotal"));
 
-                for (int i=0;i<longitud;i++) {
+                for (int i = 0; i < longitud; i++) {
                     iColumn += 1;
                     cell = row.createCell(iColumn);
                     cell.setCellValue(totalFila.get(i));

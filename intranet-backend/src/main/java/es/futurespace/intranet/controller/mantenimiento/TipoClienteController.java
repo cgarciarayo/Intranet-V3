@@ -28,34 +28,33 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 public class TipoClienteController {
     private static final Logger log = LogManager.getLogger(TipoClienteController.class);
     private static final String ENTITY_NAME = "CtTiposCliente";
-    private static final String URI_BASE="/api/tiposCliente/";
+    private static final String URI_BASE = "/api/tiposCliente/";
 
     private final TipoClienteService tipoClienteService;
 
     @Autowired
-    public TipoClienteController(TipoClienteService tipoClienteService){
+    public TipoClienteController(TipoClienteService tipoClienteService) {
         this.tipoClienteService = tipoClienteService;
     }
 
     /**
      * POST /TipoCliente : Create a new TipoCliente.
      *
-     * @param tipoCliente
-     *            the tipoCliente to create
+     * @param tipoCliente the tipoCliente to create
      * @return the ResponseEntity with status 201 (Created) and with body the
-     *         new tipoCliente, or with status 400 (Bad Request) if the
-     *         tipoCliente has already an ID
+     * new tipoCliente, or with status 400 (Bad Request) if the
+     * tipoCliente has already an ID
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping(value = "/tiposCliente",
-                produces = MediaType.APPLICATION_JSON_VALUE)
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
         HttpStatus httpStatus = HttpStatus.OK;
-        try{
+        try {
             log.info(LOG_INFO + " create tiposCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
-            CtTiposCliente tipoClienteNew= new CtTiposCliente();
-            Integer idCiaUsuarioAlta=SecurityUtils.getCurrentUserUidCia();
-            if(idCiaUsuarioAlta== null){
+            CtTiposCliente tipoClienteNew = new CtTiposCliente();
+            Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
+            if (idCiaUsuarioAlta == null) {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
             tipoClienteNew.setNombre(tipoCliente.getNombre());
@@ -69,7 +68,7 @@ public class TipoClienteController {
                             ENTITY_NAME,
                             tipoClienteCreated.getIdTipoCliente().toString()))
                     .body(tipoClienteCreated);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -77,10 +76,10 @@ public class TipoClienteController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
@@ -88,12 +87,11 @@ public class TipoClienteController {
     /**
      * PUT /tipoCliente : Updates an existing tipoCliente.
      *
-     * @param tipoCliente
-     *            the tipoCliente to update
+     * @param tipoCliente the tipoCliente to update
      * @return the ResponseEntity with status 200 (OK) and with body the updated
-     *         tipoCliente, or with status 400 (Bad Request) if the tipoCliente
-     *         is not valid, or with status 500 (Internal Server Error) if the
-     *         tipoCliente couldnt be updated
+     * tipoCliente, or with status 400 (Bad Request) if the tipoCliente
+     * is not valid, or with status 500 (Internal Server Error) if the
+     * tipoCliente couldnt be updated
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping(value = "/tiposCliente",
@@ -116,35 +114,33 @@ public class TipoClienteController {
                             ENTITY_NAME,
                             result.getIdTipoCliente().toString()))
                     .body(result);
-        }catch (IntranetException e){
-                return ResponseEntity.badRequest()
-                        .headers(HeaderUtil.createFailureAlert(
-                                e.getEntityName(),
-                                e.getErrorKey(),
-                                e.getDefaultMessage()))
-                        .body(null);
-            }
-        catch (Exception e){
-                return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-        finally{
-                log.info(FINALLY_RESPONSE,
-                        SecurityUtils.getCurrentUserLogin(),
-                        HttpStatus.OK);
-            }
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        } finally {
+            log.info(FINALLY_RESPONSE,
+                    SecurityUtils.getCurrentUserLogin(),
+                    HttpStatus.OK);
+        }
     }
 
     /**
      * GET /tipoCliente : get all the tipoCliente.
      *
      * @return the ResponseEntity with status 200 (OK) and the list of
-     *         tipoCliente in body
+     * tipoCliente in body
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = "/tiposCliente",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente( @RequestParam boolean filtroActivo) {
-        try{
+    public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente(@RequestParam boolean filtroActivo) {
+        try {
             log.info(LOG_INFO + " getAll tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -152,27 +148,24 @@ public class TipoClienteController {
             if (userLogin == null) {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
-            List<CtTiposCliente> tipoClienteList = (filtroActivo)?
-                    tipoClienteService.getTipoClienteFiltereActive():
+            List<CtTiposCliente> tipoClienteList = (filtroActivo) ?
+                    tipoClienteService.getTipoClienteFiltereActive() :
                     tipoClienteService.getAllTipoCliente();
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
                             ENTITY_NAME))
                     .body(tipoClienteList);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
@@ -181,12 +174,12 @@ public class TipoClienteController {
 
     /**
      * GET  /tipoCliente/id : Devuelve el tipo de desarrollo con el id asociado.
+     *
      * @param idTipoCliente Id del tipo desarrollo a obtener
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo obtenido,
-     * 	- ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
+     * @return - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo obtenido,
+     * - ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = "/tiposCliente/{idTipoCliente}",
@@ -227,18 +220,17 @@ public class TipoClienteController {
     }
 
 
-        /**
-         * DELETE /tipoCliente/:id : delete the "id" tipoCliente.
-         *
-         * @param idTipoCliente
-         *            the id of the tipoCliente to delete
-         * @return the ResponseEntity with status 200 (OK)
-         */
-        @PreAuthorize("hasRole('ROLE_ADMIN')")
+    /**
+     * DELETE /tipoCliente/:id : delete the "id" tipoCliente.
+     *
+     * @param idTipoCliente the id of the tipoCliente to delete
+     * @return the ResponseEntity with status 200 (OK)
+     */
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping(value = "/tiposCliente/{idTipoCliente}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente){
-        try{
+    public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) {
+        try {
             log.info(LOG_INFO + " discharge tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
@@ -262,19 +254,16 @@ public class TipoClienteController {
                             tipoClienteDischarged.getIdTipoCliente().toString()))
                     .body(tipoClienteDischarged);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);

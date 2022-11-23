@@ -52,6 +52,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
     /**
      * Método de acceso a la caché, si la instancia no existe, se crea
      * devuelve la referencia única al objeto
+     *
      * @return instance el objeto cache instanciado
      */
     public static TipoActividadOnStartupCache getInstance() {
@@ -66,7 +67,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
     /**
      * Método synchronized que inicializa las listas/mapas donde almacenamos las caches
      */
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -75,7 +76,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
         HashMap<Integer, CtTiposActividad> tipoActividadHashMapByIdAux = getAllTipoActividadById(ctTiposActividadListAuxes);
         HashMap<String, CtTiposActividad> tipoActividadHashMapByDescAux = getAllTipoActividadByName(ctTiposActividadListAuxes);
         List<CtTiposActividad> ctTiposActividadActividadesGraciaListAuxes = getAllTipoActividadActividadesGraciaList();
-        List<Integer> tipoActividadAllByIdListAux  = getAllTipoActividadAllByIdList();
+        List<Integer> tipoActividadAllByIdListAux = getAllTipoActividadAllByIdList();
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
@@ -83,7 +84,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
             tipoActividadHashMapById = tipoActividadHashMapByIdAux;
             tipoActividadHashMapByName = tipoActividadHashMapByDescAux;
             ctTiposActividadActividadesGraciaList = ctTiposActividadActividadesGraciaListAuxes;
-            tipoActividadAllByIdList= tipoActividadAllByIdListAux;
+            tipoActividadAllByIdList = tipoActividadAllByIdListAux;
 
         }
         long endTime = System.currentTimeMillis();
@@ -92,9 +93,10 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Método que llama a la BDD para obtener la lista de tiposActividad
+     *
      * @return ctTiposActividadList la lista de tiposActividad
      */
-    private List<CtTiposActividad> getTipoActividadList(){
+    private List<CtTiposActividad> getTipoActividadList() {
         TiposActividadRepository tiposActividadRepository = ApplicationContextHolder.getContext().getBean(TiposActividadRepository.class);
         ctTiposActividadList = tiposActividadRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("TipoActividadList size = {}", ctTiposActividadList.size());
@@ -103,6 +105,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve la lista de las Actividades por Id
+     *
      * @param ctTiposActividadList el objeto tipoActividad
      * @return map el mapa de las Actividades por Id
      */
@@ -117,7 +120,8 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve la lista de las Actividades por nombre
-     * @param ctTiposActividadList  el objeto tipoActividad
+     *
+     * @param ctTiposActividadList el objeto tipoActividad
      * @return map el mapa de las Actividades por Id
      */
     private HashMap<String, CtTiposActividad> getAllTipoActividadByName(List<CtTiposActividad> ctTiposActividadList) {
@@ -131,6 +135,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve la lista de las Actividades que se consideran de gracia
+     *
      * @return ctTiposActividadActividadesGraciaList la lista de las Actividades de gracia
      */
     private List<CtTiposActividad> getAllTipoActividadActividadesGraciaList() {
@@ -142,6 +147,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de todos los tipoActividad por Id
+     *
      * @return tipoActividadAllByIdList la lista de todos los tipoActividad por Id
      */
     private List<Integer> getAllTipoActividadAllByIdList() {
@@ -153,10 +159,11 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve el tipoActividad por Id
+     *
      * @param id el id del tipoActividad
      * @return tipoActividadHashMapById el tipoActividad
      */
-    public CtTiposActividad getTipoActividadById(Integer id){
+    public CtTiposActividad getTipoActividadById(Integer id) {
         synchronized (lock) {
             return tipoActividadHashMapById.get(id);
         }
@@ -164,10 +171,11 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve el tipoActividad por nombre
+     *
      * @param nombre nombre del tipoActividad
      * @return tipoActividadHashMapByName el tipoActividad
      */
-    public CtTiposActividad getTipoActividadByName(String nombre){
+    public CtTiposActividad getTipoActividadByName(String nombre) {
         synchronized (lock) {
             return tipoActividadHashMapByName.get(nombre);
         }
@@ -175,9 +183,10 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de todos los tipoActividad
+     *
      * @return ctTiposActividadList la lista de todos los tipoActividad
      */
-    public List<CtTiposActividad> getAllTipoActividad(){
+    public List<CtTiposActividad> getAllTipoActividad() {
         synchronized (lock) {
             return ctTiposActividadList;
         }
@@ -185,9 +194,10 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de actividades de gracia
+     *
      * @return ctTiposActividadActividadesGraciaList la lista de actividades de gracia
      */
-    public List<CtTiposActividad> getTipoActividadActividadesGraciaList(){
+    public List<CtTiposActividad> getTipoActividadActividadesGraciaList() {
         synchronized (lock) {
             return ctTiposActividadActividadesGraciaList;
         }
@@ -195,17 +205,18 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de los tipoActividad que no cumplen estar en la lista de activos
+     *
      * @param ids ids de los tipos actividad no activos
      * @return tipoActividadByIdCtTiposActIsNotInList lista de los tipoActividad que no cumplen estar en la lista de activos
      */
-    public List<CtTiposActividad> getTipoActividadByIdTipoActIsNotInList(List<Integer> ids){
+    public List<CtTiposActividad> getTipoActividadByIdTipoActIsNotInList(List<Integer> ids) {
         synchronized (lock) {
             ctTiposActividadList = getTipoActividadList();
             List<CtTiposActividad> tipoActividadByIdCtTiposActIsNotInList = new ArrayList<>();
-            for (Integer id: ids) {
+            for (Integer id : ids) {
                 for (CtTiposActividad ctTiposActividad : ctTiposActividadList) {
-                    if(!id.equals(ctTiposActividad.getIdTipoActividad()) &&
-                            !tipoActividadByIdCtTiposActIsNotInList.contains(ctTiposActividad)){
+                    if (!id.equals(ctTiposActividad.getIdTipoActividad()) &&
+                            !tipoActividadByIdCtTiposActIsNotInList.contains(ctTiposActividad)) {
                         tipoActividadByIdCtTiposActIsNotInList.add(ctTiposActividad);
                     }
                 }
@@ -216,16 +227,17 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de los tipoActividad que cumplen estar en la lista de activos
+     *
      * @param id1 id de la primera actividad que cumple el requisito
      * @param id2 id de la segunda actividad que cumple el requisito
      * @return tipoActividadFindByIdTipoActOrIdTipoActOrderByIdCtTiposActAscList lista de los tipoActividad que cumplen estar en la lista de activos
      */
-    public List<CtTiposActividad> findByIdTipoActOrIdTipoActOrderByIdTipoActAscList(Integer id1, Integer id2){
+    public List<CtTiposActividad> findByIdTipoActOrIdTipoActOrderByIdTipoActAscList(Integer id1, Integer id2) {
         synchronized (lock) {
             ctTiposActividadList = getTipoActividadList();
             List<CtTiposActividad> tipoActividadFindByIdTipoActOrIdTipoActOrderByIdCtTiposActAscList = new ArrayList<>();
             for (CtTiposActividad ctTiposActividad : ctTiposActividadList) {
-                if(ctTiposActividad.getIdTipoActividad().equals(id1) || ctTiposActividad.getIdTipoActividad().equals(id2)){
+                if (ctTiposActividad.getIdTipoActividad().equals(id1) || ctTiposActividad.getIdTipoActividad().equals(id2)) {
                     tipoActividadFindByIdTipoActOrIdTipoActOrderByIdCtTiposActAscList.add(ctTiposActividad);
                 }
             }
@@ -236,9 +248,10 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve una lista de ids de los tipoActividad activos
+     *
      * @return tipoActividadAllByIdList lista de ids de los tipoActividad activos
      */
-    public List<Integer> getTipoActividadAllById(){
+    public List<Integer> getTipoActividadAllById() {
         synchronized (lock) {
             return tipoActividadAllByIdList;
         }
@@ -255,6 +268,7 @@ public class TipoActividadOnStartupCache implements ObserverInterface {
 
     /**
      * Devuelve el nombre
+     *
      * @return name
      */
     @Override

@@ -13,10 +13,10 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarrollo, Integer>{
+public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarrollo, Integer> {
 
     /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
-    @Query(value="SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
+    @Query(value = "SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
     List<CtTiposDesarrollo> findAllFilterActives();
 
     @Modifying
@@ -25,8 +25,8 @@ public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarroll
             "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE ct.idTipoDesarrollo = :idTipoDesarrollo")
     void updateTipoDesarrollo(@Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                            @Param("nombre") String nombre,
-                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                              @Param("nombre") String nombre,
+                              @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Transactional
@@ -34,7 +34,7 @@ public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarroll
             "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
             "WHERE ct.idTipoDesarrollo = :idTipoDesarrollo")
     void dischargeTipoDesarrollo(@Param("idTipoDesarrollo") Integer idTipoDesarrollo,
-                               @Param("fechaBaja") Date fechaBaja,
-                               @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+                                 @Param("fechaBaja") Date fechaBaja,
+                                 @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
 }

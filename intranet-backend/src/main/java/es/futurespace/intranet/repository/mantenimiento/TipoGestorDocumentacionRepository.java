@@ -8,6 +8,6 @@ import javax.transaction.Transactional;
 
 @Repository
 @Transactional
-public interface TipoGestorDocumentacionRepository extends JpaRepository<CtTiposGestorDocumentacion, Integer>{
+public interface TipoGestorDocumentacionRepository extends JpaRepository<CtTiposGestorDocumentacion, Integer> {
 
 }

@@ -56,19 +56,18 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     /**
      * Método que guarda las datos de ejecución de un proyecto y recalcula su rentabilidad actual final
+     *
      * @param ejecucionesProyectoDTO datos de de ejecución del proyecto a actualizar
-     * @param valorOferta calor de oferta del proyecto a actualizar
+     * @param valorOferta            calor de oferta del proyecto a actualizar
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException{
+    public void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException {
         double costeTotalProyecto = ejecucionesProyectoDTO.getCosteTotal().values().stream().mapToDouble(f -> f).sum();
 
-        if ((((valorOferta - costeTotalProyecto) / valorOferta) * 100) < -200){
+        if ((((valorOferta - costeTotalProyecto) / valorOferta) * 100) < -200) {
             throw new IntranetException(ErroresEnum.RENTABILITY_TOO_LOW);
-        }
-
-        else{
+        } else {
             this.ejecucionesService.saveEjecuciones(ejecucionesProyectoDTO);
             this.estadosRentabilidadService.updateRentabilidadActualFinal(ejecucionesProyectoDTO.getIdProyecto());
         }
@@ -79,28 +78,30 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
     /**
      * Método que guarda los estados de rentabilidad de un proyecto y actualiza su distribución de ingresos y costes
-     * @param idProyecto id del proyecto a actualizar
-     * @param valorOferta valor de la oferta del proyecto
-     * @param rentabilidadInicial porcentaje de rentabilidad incial del proyecto
+     *
+     * @param idProyecto                 id del proyecto a actualizar
+     * @param valorOferta                valor de la oferta del proyecto
+     * @param rentabilidadInicial        porcentaje de rentabilidad incial del proyecto
      * @param rentabilidadMinimaObjetivo porcentaje de rentabilidad mínima objetivo del proyecto
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
                                                                         Double rentabilidadInicial,
-                                                                        Double rentabilidadMinimaObjetivo) throws IntranetException{
+                                                                        Double rentabilidadMinimaObjetivo) throws IntranetException {
 
-        this.estadosRentabilidadService.saveEstadosOferta(idProyecto,valorOferta,rentabilidadInicial,rentabilidadMinimaObjetivo);
+        this.estadosRentabilidadService.saveEstadosOferta(idProyecto, valorOferta, rentabilidadInicial, rentabilidadMinimaObjetivo);
         this.ejecucionesService.updateDistribucionIngresos(idProyecto);
         this.estadosRentabilidadService.updateRentabilidadActualFinal(idProyecto);
     }
 
     /**
      * Método para calcular (ingresos - gastos) del proyecto pasado por parámetro
+     *
      * @param idProyecto id del proyecto hijo
      * @return BigDecimal de (ingresos - gastos) del hijo pasado por parámetro
      */
-    public BigDecimal ingresosMenosGastos(Integer idProyecto){
+    public BigDecimal ingresosMenosGastos(Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         //Variable para el gasto total del proyecto
         BigDecimal gastos = new BigDecimal(0);
@@ -110,7 +111,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             List<BigDecimal> costesPuesto = ejecucionesService.getCostePuestosMedio(idProyecto);
             //Obtenemos los ingresos que corresponen al valor Oferta
             ingresos = rtEstadosRentabilidadRepository.getValorOfertaNotNull(idProyecto);
-            if(ingresos == null){
+            if (ingresos == null) {
                 ingresos = new BigDecimal(0);
             }
             log.info("[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]", idProyecto, ingresos);
@@ -150,37 +151,38 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
                 log.info("[ingresosMenosGastos]" + "Gastos parciales del hijo: [{}] son: [{}]", idProyecto, gastos);
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
-        log.info("[ingresosMenosGastos]"+"Gastos finales del hijo: [{}] son: [{}]", idProyecto, gastos);
+        log.info("[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]", idProyecto, gastos);
         return ingresos.subtract(gastos);
     }
 
     /**
-     //     * Metodo para calcular la rentabilidad de los proyectos padre en funcion del los hijos
-     //     */
+     * //     * Metodo para calcular la rentabilidad de los proyectos padre en funcion del los hijos
+     * //
+     */
     @Transactional(rollbackFor = Exception.class)
     //@Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void getProyectosHijosToUpdateProyectoPadre(){
+    public void getProyectosHijosToUpdateProyectoPadre() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] - getProyectosHijosToUpdateProyectoPadre", userLoggedIn);
         List<PrProyectos> proyectosActualizarPadre;
         List<Integer> proyectosActualizarRent;
         BigDecimal cero = new BigDecimal(0);
         Integer userUidCia = 0;
-        try{
+        try {
             proyectosActualizarRent = ejecucionesRepository.getProyectosUpdateRent();
-            for(int idProyecto : proyectosActualizarRent){
+            for (int idProyecto : proyectosActualizarRent) {
                 RtEstadosRentabilidad estadosRentabilidad;
                 estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
                 BigDecimal ingresosMenosGastos = this.ingresosMenosGastos(idProyecto);
-                if(estadosRentabilidad != null && ingresosMenosGastos!=null) {
+                if (estadosRentabilidad != null && ingresosMenosGastos != null) {
                     BigDecimal valorOferta = estadosRentabilidad.getValorOferta();
-                    if (valorOferta != null){
+                    if (valorOferta != null) {
                         if (!valorOferta.equals(cero) && !ingresosMenosGastos.equals(cero)) {
                             BigDecimal rentFinal = ingresosMenosGastos.divide(valorOferta, 4, RoundingMode.HALF_DOWN);
                             rentFinal = rentFinal.multiply(new BigDecimal(100));
@@ -193,12 +195,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 }
             }
             proyectosActualizarPadre = rtEstadosRentabilidadRepository.getProyectosRent();
-            for(PrProyectos p : proyectosActualizarPadre){
-                if(p.getIdProyectoPadre() != 0){
+            for (PrProyectos p : proyectosActualizarPadre) {
+                if (p.getIdProyectoPadre() != 0) {
                     this.rentabilidadPadre(p, userUidCia);
                 }
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -218,11 +220,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
 
     /**
-     //     * Metodo que calcula la rentabilidad del proyecto padre
-     //     * @param p - proyecto
-     //     * @param userUidCia - idCia del usuario
-     //     */
-    public void rentabilidadPadre(PrProyectos p, Integer userUidCia){
+     * //     * Metodo que calcula la rentabilidad del proyecto padre
+     * //     * @param p - proyecto
+     * //     * @param userUidCia - idCia del usuario
+     * //
+     */
+    public void rentabilidadPadre(PrProyectos p, Integer userUidCia) {
         log.info("[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]", p.getIdProyecto());
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - rentabilidadPadre", userLoggedIn, RequestMethod.GET);
@@ -261,14 +264,14 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     //Recorro la lista de hijos para obtener (ingresos - gastos) y sumarlo a la rentabilidad del padre
                     for (RtEstadosRentabilidad hijo : hijos) {
                         BigDecimal rentabilidadHijo = this.ingresosMenosGastos(hijo.getIdProyecto());
-                        log.info("[rentabilidadPadre]"+"Ingresos-gastos del hijo: [{}] es: [{}]", hijo.getProyecto(), rentabilidadHijo);
+                        log.info("[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]", hijo.getProyecto(), rentabilidadHijo);
                         rentFinalPadre = rentFinalPadre.add(rentabilidadHijo);
                     }
                     rentFinalPadre = rentFinalPadre.divide(ofertaPadre, 4, RoundingMode.HALF_UP);
                     rentFinalPadre = rentFinalPadre.multiply(new BigDecimal(100));
                     log.info("[rentabilidadPadre] Rentabilidad del padre: [{}]", padre.getIdProyecto());
                     //Guardo la rentabilidad Actual-Final del padre en BDD
-                    if(rentFinalPadre.compareTo(new BigDecimal(1000)) < 0 && rentFinalPadre.compareTo(new BigDecimal(-1000)) > 0){
+                    if (rentFinalPadre.compareTo(new BigDecimal(1000)) < 0 && rentFinalPadre.compareTo(new BigDecimal(-1000)) > 0) {
                         padre.setRentabilidadActualFinal(rentFinalPadre);
                         rtEstadosRentabilidadRepository.updateEstadosRent(padre.getIdProyecto(), padre.getValorOferta(),
                                 padre.getRentabilidadMinimaObjetivo(), padre.getRentabilidadInicial(), padre.getRentabilidadActualFinal(),
@@ -276,8 +279,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                     }
                 }
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             log.error(e);
             errorLog.error("[rentabilidadPadre] {}", Utilities.printStackTrace(e));
             throw e;

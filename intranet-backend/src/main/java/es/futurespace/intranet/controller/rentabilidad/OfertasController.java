@@ -41,6 +41,7 @@ public class OfertasController {
 
     /**
      * GET  /ofertaProyecto/:id : obtiene todas las ofertas del proyecto con id "id" .
+     *
      * @param idProyecto el identificador del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas, o con estado 500 (Internal Server Error)
      */
@@ -54,16 +55,17 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET /getIdsProyectosWithOfertas:  obtiene una lista con los ids de proyectos que tienen ofertas
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ids de proyectos con ofertas,
      * o con estado 500 (Internal Server Error)
      */
@@ -72,45 +74,47 @@ public class OfertasController {
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             log.info("[{}] {} - proyectos con ofertas", userLoggedIn, RequestMethod.GET);
             List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(idsProyectos, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET /getOfertasByIdProyecto/{idProyecto}: Devuelve la lista de oferta de un proyecto
+     *
      * @param idProyecto id del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas del proyecto con id "idProyecto",
      * o con estado 500 (Internal Server Error)
      */
     @GetMapping(value = "/getOfertasByIdProyecto/{idProyecto}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto){
+    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             log.info("[{}] {} - getOfertasByIdProyecto del proyecto: [{}]", userLoggedIn, RequestMethod.GET, idProyecto);
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * PUT /bajaOfertas: Pone fechaBaja a unas ofertas determinadas
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta dada de baja,
      * o con estado 500 (Internal Server Error)
      */
@@ -118,20 +122,21 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try{
+        try {
             log.info("[{}] {} - Dar de baja ofertas con id: [{}]", userLoggedIn, RequestMethod.PUT, idOferta);
             Date fechaActual = new Date(System.currentTimeMillis());
             Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, fechaActual, userLoggedIn);
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
-        } catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
      * POST /crearOfertas: Da de alta una oferta
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta creada,
      * o con estado 500 (Internal Server Error)
      */
@@ -145,18 +150,19 @@ public class OfertasController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        try{
+        try {
             log.info("[{}] {} - Dar de alta ofertas: [{}]", userLoggedIn, RequestMethod.PUT, oferta);
             return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), HttpStatus.OK);
-        } catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         }
     }
 
     /**
      * PUT /editarOferta: Actualiza la información de una oferta concreta
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
      * o con estado 500 (Internal Server Error)
      */
@@ -164,19 +170,20 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try{
+        try {
             log.info("[{}] {} - Editar oferta con id: [{}]", userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
             PrOfertas ofertaUpdate = ofertasService.editarOferta(oferta, userLoggedIn);
             return new ResponseEntity<>(ofertaUpdate, HttpStatus.OK);
-        } catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
         }
     }
 
     /**
      * GET /getOfertaVacia:  obtiene una lista con los ids de proyectos que tienen ofertas
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta vacía,
      * o con estado 500 (Internal Server Error)
      */
@@ -185,15 +192,15 @@ public class OfertasController {
     public ResponseEntity<PrOfertas> getOfertaVacia() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             log.info("[{}] {} - Devolver Oferta vacía", userLoggedIn, RequestMethod.GET);
             PrOfertas newOffer = new PrOfertas();
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOffer, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
@@ -201,6 +208,7 @@ public class OfertasController {
     /**
      * POST /altaOferta: Guarda una oferta adjunta cuando se da de alta una oferta desde el bloque
      * de Documentacion/Alta oferta de la aplicación.
+     *
      * @return
      */
     @PostMapping(value = "/altaOferta",
@@ -209,12 +217,11 @@ public class OfertasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            if(!multipartFile.isEmpty())
-            {
+        try {
+            if (!multipartFile.isEmpty()) {
                 // Se obtiene la extensión del archivo adjunto a la oferta
-                String extension  =  multipartFile.getOriginalFilename().split("\\.")[1];
-                if(!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
+                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
                     return ResponseEntity.status(500).body(null);
             }
             log.info("[{}] {} - Se da de alta una nueva oferta: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
@@ -222,16 +229,17 @@ public class OfertasController {
             String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
             return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
                     nombreFichero), httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     *
      * @param urlFichero
      * @return
      * @throws IOException
@@ -242,28 +250,28 @@ public class OfertasController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
-        try{
+        try {
             resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
             httpStatus = HttpStatus.OK;
 
-        }catch(IOException e){
+        } catch (IOException e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
 
-        if(resource == null){
+        if (resource == null) {
             httpStatus = HttpStatus.NOT_FOUND;
             return new ResponseEntity<>(httpStatus);
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
-        if(urlFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+        if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
             mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        }else if(urlFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
+        } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
             mineType = "application/msword";
-        }else if(urlFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
+        } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
             mineType = this.servletContext.getMimeType(urlFichero);
-        }else{
+        } else {
             // Formato de archivo incorrecto incorrecto
             return ResponseEntity.status(500).body(null);
         }
@@ -272,7 +280,7 @@ public class OfertasController {
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+resource.getFilename());
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
         headers.add("DownloadFileName", resource.getFilename());
 
         return ResponseEntity.ok()

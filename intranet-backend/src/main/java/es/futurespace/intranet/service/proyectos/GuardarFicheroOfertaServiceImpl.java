@@ -26,8 +26,7 @@ import java.util.Map;
 
 /**
  * Servicio para la gestion de los ficheros de oferta
- *
- * */
+ */
 @Service
 public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaService {
 
@@ -81,7 +80,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
             while (itr.hasNext()) {
                 MultipartFile mFile = mRequest.getFile(itr.next());
 
-                log.info("[{}] Intentando guardar el fichero:\t{}",userLoggedIn, mFile.getName());
+                log.info("[{}] Intentando guardar el fichero:\t{}", userLoggedIn, mFile.getName());
 
                 input = mFile.getInputStream();
                 String filePath = PathCreator.guardarFichero(mFile.getName(), getBytes(input));
@@ -96,14 +95,14 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
                 resultado = new ResponseEntity<>(respuesta.toString(), responseHeaders, HttpStatus.OK);
             }
         } catch (IOException ioe) {
-            log.error("[{}] Error al guardar un fichero. \t{}",userLoggedIn, ioe.getMessage());
+            log.error("[{}] Error al guardar un fichero. \t{}", userLoggedIn, ioe.getMessage());
             response.sendError(HttpServletResponse.SC_EXPECTATION_FAILED, ioe.getMessage());//417
             responseHeaders.set(ESTADO_SUBIDA, errorString);
             respuesta.put(filePathString, "");
             respuesta.put(estadoString, ioe);
             resultado = new ResponseEntity<>(respuesta.toString(), responseHeaders, HttpStatus.NOT_MODIFIED);//304
         } catch (SecurityException se) {
-            log.error("[{}] Error al guardar un fichero. \t{}",userLoggedIn, se.getMessage());
+            log.error("[{}] Error al guardar un fichero. \t{}", userLoggedIn, se.getMessage());
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, se.getMessage());//401
             responseHeaders.set(ESTADO_SUBIDA, errorString);
             respuesta.put(filePathString, "");
@@ -116,7 +115,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
 
     /**
      * Metodo para extraer el contenido de los ficheros
-     * */
+     */
     public static byte[] getBytes(InputStream is) throws IOException, OutOfMemoryError {
         int len;
         int size = 2 * 1024 * 1024;
@@ -158,7 +157,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         for (Map.Entry<String, MultipartFile> fileEntry : files.entrySet()) {
             MultipartFile mFile = fileEntry.getValue();
 
-            log.info("[{}] Intentando guardar el fichero:\t{}",userLoggedIn, mFile.getName());
+            log.info("[{}] Intentando guardar el fichero:\t{}", userLoggedIn, mFile.getName());
 
             input = mFile.getInputStream();
             String filePath = PathCreator.guardarFichero(fileEntry.getKey(), getBytes(input));
@@ -169,6 +168,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
 
     /**
      * REST_Api que obtiene el fichero de la oferta
+     *
      * @param response 200 -> si se ha encontrado el fichero y los bytes del fichero
      *                 304 -> si la ruta es null o no se puede acceder al fichero
      *                 GET /conexionSFTP
@@ -191,10 +191,10 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         ruta = request.getParameter("ruta");//Si la ruta es null, saltará el error NullPointerException
         try (InputStream is = new FileInputStream(ruta)) {
             datos = getBytes(is);
-            log.debug("[{}]  fichero recuperado tiene {}KB",userLoggedIn, datos.length / (1024));
+            log.debug("[{}]  fichero recuperado tiene {}KB", userLoggedIn, datos.length / (1024));
             response.setStatus(HttpServletResponse.SC_OK);
             resultado = new ResponseEntity<>(datos, HttpStatus.OK);
-            log.info("[{}] La descarga del fichero {} ha sido correcta",userLoggedIn, ruta);
+            log.info("[{}] La descarga del fichero {} ha sido correcta", userLoggedIn, ruta);
 
         } catch (NullPointerException npe) {
             String msg = "No se puede descargar el fichero.\tNo se ha guardado nada aún.";

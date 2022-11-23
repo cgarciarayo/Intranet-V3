@@ -8,18 +8,24 @@ import java.util.List;
 
 public interface TipoDesarrolloService {
 
-     /* Devuelve una lista con todos los tipos de desarrollo */
-     List<CtTiposDesarrollo> getAllTipoDesarrollo();
-     /* Devuelve una lista con los tipos de desarrollo activos */
-     List<CtTiposDesarrollo> getAllTipoDesarrolloFiltereActive() throws IntranetException;
-     /* Devuelve el tipo de desarrollo con el idTipoDesarrollo asociado */
-     CtTiposDesarrollo getTipoDesarrolloById(Integer idTipoDesarrollo) throws IntranetException;
-     /* Devuelve el tipo de desarrollo con el nombre asociado */
-     CtTiposDesarrollo getTipoDesarrolloByName(String nombre) throws IntranetException;
-     /* Crea un tipo de desarrollo con los datos del objeto tipoDesarrolo */
-     CtTiposDesarrollo createTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
-     /* Actualiza el tipo de desarrollo asociado al objeto tipoDesarrollo  */
-     CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
-     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
-     CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+    /* Devuelve una lista con todos los tipos de desarrollo */
+    List<CtTiposDesarrollo> getAllTipoDesarrollo();
+
+    /* Devuelve una lista con los tipos de desarrollo activos */
+    List<CtTiposDesarrollo> getAllTipoDesarrolloFiltereActive() throws IntranetException;
+
+    /* Devuelve el tipo de desarrollo con el idTipoDesarrollo asociado */
+    CtTiposDesarrollo getTipoDesarrolloById(Integer idTipoDesarrollo) throws IntranetException;
+
+    /* Devuelve el tipo de desarrollo con el nombre asociado */
+    CtTiposDesarrollo getTipoDesarrolloByName(String nombre) throws IntranetException;
+
+    /* Crea un tipo de desarrollo con los datos del objeto tipoDesarrolo */
+    CtTiposDesarrollo createTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+
+    /* Actualiza el tipo de desarrollo asociado al objeto tipoDesarrollo  */
+    CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+
+    /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
+    CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 }

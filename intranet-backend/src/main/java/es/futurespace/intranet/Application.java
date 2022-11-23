@@ -21,10 +21,10 @@ import java.util.TimeZone;
 @EnableConfigurationProperties
 @EnableScheduling
 @EnableSwagger2
-@SpringBootApplication(exclude = { org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class })
-@PropertySources({ @PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true) }) // Properties
-                                                                                                       // para desplegar
-                                                                                                       // en tomcat
+@SpringBootApplication(exclude = {org.springframework.boot.autoconfigure.gson.GsonAutoConfiguration.class})
+@PropertySources({@PropertySource(value = "file:${IntranetV3File}", ignoreResourceNotFound = true)}) // Properties
+// para desplegar
+// en tomcat
 public class Application {
 
     /**
@@ -47,19 +47,19 @@ public class Application {
         }
         // start trace
         log.info("\n----------------------------------------------------------\n\t" +
-            "Application '{}' is running! Access URLs:\n\t" +
-            "Local: \t\t{}://localhost:{}\n\t" +
-            "External: \t{}://{}:{}\n\t" +
-            "Profile(s): \t{}\n----------------------------------------------------------",
-        env.getProperty("spring.application.name"),
-        // REST PORT
-        protocol,
-        env.getProperty("server.port"),
-        protocol,
-        InetAddress.getLocalHost().getHostAddress(),
-        env.getProperty("server.port"),
-        // ACTIVE PROFILES
-        env.getActiveProfiles());
+                        "Application '{}' is running! Access URLs:\n\t" +
+                        "Local: \t\t{}://localhost:{}\n\t" +
+                        "External: \t{}://{}:{}\n\t" +
+                        "Profile(s): \t{}\n----------------------------------------------------------",
+                env.getProperty("spring.application.name"),
+                // REST PORT
+                protocol,
+                env.getProperty("server.port"),
+                protocol,
+                InetAddress.getLocalHost().getHostAddress(),
+                env.getProperty("server.port"),
+                // ACTIVE PROFILES
+                env.getActiveProfiles());
     }
 
     @PostConstruct

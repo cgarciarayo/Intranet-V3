@@ -379,11 +379,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      **/
     private Boolean compareDates(Date fechaGarantia) {
         Date today = new Date(System.currentTimeMillis());
-        if (fechaGarantia == null || fechaGarantia.equals(today) || fechaGarantia.after(today)) {
-            return true;
-        } else {
-            return false;
-        }
+        return fechaGarantia == null || fechaGarantia.equals(today) || fechaGarantia.after(today);
     }
 
     /**

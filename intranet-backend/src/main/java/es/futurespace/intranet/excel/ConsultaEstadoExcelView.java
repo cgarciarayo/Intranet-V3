@@ -37,7 +37,7 @@ public class ConsultaEstadoExcelView extends AbstractXlsxView {
 
         DataFormat format = workbook.createDataFormat();
         CellStyle cellStyleDate = workbook.createCellStyle();
-        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
         cellStyleDate.setFont(headerFont);
 
         List<ConsultaEstadoDTO> imputaciones = (List<ConsultaEstadoDTO>) mapAuxiliar.get("contenido");

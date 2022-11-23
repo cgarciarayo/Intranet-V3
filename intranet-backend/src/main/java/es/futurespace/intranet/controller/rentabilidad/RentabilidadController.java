@@ -338,14 +338,14 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE+ " - delete execution date:{}",
+            log.info(LOG_ERROR_RESPONSE + " - delete execution date:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idProyecto);
 
             rentabilidadService.deleteEjecution(meses, idProyecto);
 
             return ResponseEntity.ok().build();
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {

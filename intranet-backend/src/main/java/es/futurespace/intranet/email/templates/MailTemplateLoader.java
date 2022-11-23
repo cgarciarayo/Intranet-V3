@@ -26,7 +26,7 @@ public class MailTemplateLoader {
     private static final String TXT_EXTENSION = "_SUBJECT.txt";
 
 
-    public static MailBean generateBody(String trId, MailTagBuilder mailTagBuilder){
+    public static MailBean generateBody(String trId, MailTagBuilder mailTagBuilder) {
         String preSubject = loadSubject(trId, mailTagBuilder.getHTML_FILE_ENUM());
         log.debug("[{}] preSubject = [{}]", trId, preSubject);
         String transformedSubject = mailTagBuilder.replaceTags(preSubject);

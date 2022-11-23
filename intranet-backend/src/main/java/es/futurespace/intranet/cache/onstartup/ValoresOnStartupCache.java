@@ -28,11 +28,11 @@ public class ValoresOnStartupCache implements ObserverInterface {
     //NOTA: varía según los requisitos de cada caché
     private List<CtValores> valoresList;
     private List<CtValores> valoresListFilterActive;
-    private HashMap<Integer,CtValores> valoresHashMapById;
+    private HashMap<Integer, CtValores> valoresHashMapById;
     private HashMap<String, CtValores> valoresHashMapByDesc;
 
 
-    private ValoresRepository valoresRepository=ApplicationContextHolder.getContext().getBean(ValoresRepository.class);
+    private final ValoresRepository valoresRepository = ApplicationContextHolder.getContext().getBean(ValoresRepository.class);
 
     //constructor oculto
     private ValoresOnStartupCache() {
@@ -57,20 +57,20 @@ public class ValoresOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
         List<CtValores> valoresListAux = getValoresList();
-        List<CtValores> valoresListFilterActiveAux=getValoresListFiltered();
+        List<CtValores> valoresListFilterActiveAux = getValoresListFiltered();
         HashMap<Integer, CtValores> valoresHashMapByIdAux = getAllValoresById(valoresListAux);
         HashMap<String, CtValores> valoresHashMapByDescAux = getAllValoresByDesc(valoresListAux);
 
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
             valoresList = valoresListAux;
-            valoresListFilterActive=valoresListFilterActiveAux;
+            valoresListFilterActive = valoresListFilterActiveAux;
             valoresHashMapById = valoresHashMapByIdAux;
             valoresHashMapByDesc = valoresHashMapByDescAux;
         }
@@ -80,28 +80,28 @@ public class ValoresOnStartupCache implements ObserverInterface {
     }
 
 
-    private List<CtValores> getValoresList(){
+    private List<CtValores> getValoresList() {
         List<CtValores> valoresList = valoresRepository.findAll(Sort.by(Sort.Direction.DESC, "descripcion"));
         log.debug("ValoresList size = {}", valoresList.size());
         return valoresList;
     }
 
-    private List<CtValores> getValoresListFiltered(){
-        List<CtValores> list=valoresRepository.findAllFilterActives();
+    private List<CtValores> getValoresListFiltered() {
+        List<CtValores> list = valoresRepository.findAllFilterActives();
         log.debug("ValoresList size = {}", list.size());
         return list;
     }
 
-    private HashMap<Integer,CtValores> getAllValoresById(List<CtValores> valoresList) {
+    private HashMap<Integer, CtValores> getAllValoresById(List<CtValores> valoresList) {
         HashMap<Integer, CtValores> map = new HashMap<>();
-        valoresList.forEach( valores -> {
-            log.trace("inserting <k={},v={}>",  valores.getIdValor(),  valores);
-            map.put( valores.getIdValor(),  valores);
+        valoresList.forEach(valores -> {
+            log.trace("inserting <k={},v={}>", valores.getIdValor(), valores);
+            map.put(valores.getIdValor(), valores);
         });
         return map;
     }
 
-    private HashMap<String,CtValores> getAllValoresByDesc(List<CtValores> valoresList) {
+    private HashMap<String, CtValores> getAllValoresByDesc(List<CtValores> valoresList) {
         HashMap<String, CtValores> map = new HashMap<>();
         valoresList.forEach(valores -> {
             log.trace("inserting <k={},v={}>", valores.getIdValor(), valores);
@@ -110,24 +110,26 @@ public class ValoresOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtValores getValoresById(Integer id){
+    public CtValores getValoresById(Integer id) {
         synchronized (lock) {
             return valoresHashMapById.get(id);
         }
     }
-    public CtValores getValoresByDesc(String desc){
+
+    public CtValores getValoresByDesc(String desc) {
         synchronized (lock) {
             return valoresHashMapByDesc.get(desc);
         }
     }
-    public List<CtValores> getAllValores(){
+
+    public List<CtValores> getAllValores() {
         synchronized (lock) {
             return valoresList;
         }
     }
 
 
-    public List<CtValores> getAllValoresFilterActive(){
+    public List<CtValores> getAllValoresFilterActive() {
         synchronized (lock) {
             return valoresListFilterActive;
         }

@@ -1,4 +1,3 @@
-
 package es.futurespace.intranet.controller.security;
 
 
@@ -33,11 +32,11 @@ public class JwtTokenController {
 
     private final EmpleadosService empleadosService;
     private MessageUtil log;
-    private HashMap<String, String> tokenCredentials = new HashMap<>();
+    private final HashMap<String, String> tokenCredentials = new HashMap<>();
     private Boolean res = false;
 
     @Autowired
-    public JwtTokenController (EmpleadosService empleadosService){
+    public JwtTokenController(EmpleadosService empleadosService) {
         this.empleadosService = empleadosService;
     }
 
@@ -48,71 +47,71 @@ public class JwtTokenController {
         if (token != null && token.startsWith("Bearer ")) {
             // Si no contiene el token, se añade para comprobar si le llega el access_token o el refresh_token
 
-                if (!tokenCredentials.containsKey("access_token")){
-                    tokenCredentials.put("access_token", token);
-                }else if(!tokenCredentials.containsKey("refresh_token") && !tokenCredentials.containsValue(token)){
-                    tokenCredentials.put("refresh_token", token);
-                }
+            if (!tokenCredentials.containsKey("access_token")) {
+                tokenCredentials.put("access_token", token);
+            } else if (!tokenCredentials.containsKey("refresh_token") && !tokenCredentials.containsValue(token)) {
+                tokenCredentials.put("refresh_token", token);
+            }
 
-                if (token.equals(tokenCredentials.get("access_token"))) {
-                    if (!SecurityUtils.tokenExpired(token)) {
-                        log.error("Token has expired " + HttpStatus.UNAUTHORIZED);
-                        return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-                    }
-                }else if (token.equals(tokenCredentials.get("refresh_token"))){
-                    try{
-                        if (!SecurityUtils.tokenExpired(token)) {
-                            return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-                        }
-                    }catch (ExpiredJwtException expiredJwtException) {
-                        log.error("Refresh token has expired " + HttpStatus.FORBIDDEN);
-                        request.setAttribute("expired", expiredJwtException.getMessage());
-                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
-                    }
-                }else if (tokenCredentials.size() == 2 && !res){
-                        tokenCredentials.replace("access_token", tokenCredentials.get("access_token"), token);
-                        res = true;
-                }else if (tokenCredentials.size() == 2 && res){
-                        tokenCredentials.replace("refresh_token", tokenCredentials.get("refresh_token"), token);
-                        res = false;
-                }
-
-                // Check if token is valid
-                if (!SecurityUtils.validateToken(request)) {
-                    log.error("Invalid token structure " + HttpStatus.UNAUTHORIZED);
+            if (token.equals(tokenCredentials.get("access_token"))) {
+                if (!SecurityUtils.tokenExpired(token)) {
+                    MessageUtil.error("Token has expired " + HttpStatus.UNAUTHORIZED);
                     return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
                 }
+            } else if (token.equals(tokenCredentials.get("refresh_token"))) {
+                try {
+                    if (!SecurityUtils.tokenExpired(token)) {
+                        return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                    }
+                } catch (ExpiredJwtException expiredJwtException) {
+                    MessageUtil.error("Refresh token has expired " + HttpStatus.FORBIDDEN);
+                    request.setAttribute("expired", expiredJwtException.getMessage());
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    return new ResponseEntity<>(HttpStatus.FORBIDDEN);
+                }
+            } else if (tokenCredentials.size() == 2 && !res) {
+                tokenCredentials.replace("access_token", tokenCredentials.get("access_token"), token);
+                res = true;
+            } else if (tokenCredentials.size() == 2 && res) {
+                tokenCredentials.replace("refresh_token", tokenCredentials.get("refresh_token"), token);
+                res = false;
+            }
 
-                // Obtain authentication from JWT
-                String userAndUidCia = Jwts.parser()
-                        .setSigningKey(SECRET)
-                        .parseClaimsJws(token.replace(TOKEN_PREFIX, ""))
-                        .getBody()
-                        .getSubject();
-                String user = userAndUidCia.split("/")[0];
-                String uidCia = userAndUidCia.split("/")[1];
-                EmEmpleados e = empleadosService.findEmpleadoByIdCia(Integer.parseInt(uidCia));
-                try{
-                if((e.getIdCiaEmpleado() == Integer.parseInt(uidCia))
-                        && (e.getEmail().startsWith(user) )){
-                    log.info("User access allowed" + SecurityUtils.getCurrentUserLogin());
+            // Check if token is valid
+            if (!SecurityUtils.validateToken(request)) {
+                MessageUtil.error("Invalid token structure " + HttpStatus.UNAUTHORIZED);
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+            }
+
+            // Obtain authentication from JWT
+            String userAndUidCia = Jwts.parser()
+                    .setSigningKey(SECRET)
+                    .parseClaimsJws(token.replace(TOKEN_PREFIX, ""))
+                    .getBody()
+                    .getSubject();
+            String user = userAndUidCia.split("/")[0];
+            String uidCia = userAndUidCia.split("/")[1];
+            EmEmpleados e = empleadosService.findEmpleadoByIdCia(Integer.parseInt(uidCia));
+            try {
+                if ((e.getIdCiaEmpleado() == Integer.parseInt(uidCia))
+                        && (e.getEmail().startsWith(user))) {
+                    MessageUtil.info("User access allowed" + SecurityUtils.getCurrentUserLogin());
                     return new ResponseEntity<>(HttpStatus.OK);
-                }else{
-                    log.error("Access not allowed " + HttpStatus.UNAUTHORIZED);
+                } else {
+                    MessageUtil.error("Access not allowed " + HttpStatus.UNAUTHORIZED);
                     /*return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);*/
-                   throw new IntranetException(ErroresEnum.FORBIDDEN);
+                    throw new IntranetException(ErroresEnum.FORBIDDEN);
                 }
 
-                }catch(IntranetException eA){
-                    return ResponseEntity.badRequest()
-                            .headers(HeaderUtil.createFailureAlert(
-                                    eA.getEntityName(),
-                                    eA.getErrorKey(),
-                                    eA.getDefaultMessage()))
-                            .body(null);
-                }
-        }else{
+            } catch (IntranetException eA) {
+                return ResponseEntity.badRequest()
+                        .headers(HeaderUtil.createFailureAlert(
+                                eA.getEntityName(),
+                                eA.getErrorKey(),
+                                eA.getDefaultMessage()))
+                        .body(null);
+            }
+        } else {
             return new ResponseEntity<>(HttpStatus.FORBIDDEN);
         }
     }

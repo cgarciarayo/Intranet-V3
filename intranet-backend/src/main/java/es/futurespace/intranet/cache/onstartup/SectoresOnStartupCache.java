@@ -18,8 +18,8 @@ public class SectoresOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(SectoresOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(SectoresOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static SectoresOnStartupCache instance = null;
@@ -52,7 +52,7 @@ public class SectoresOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
@@ -70,7 +70,7 @@ public class SectoresOnStartupCache implements ObserverInterface {
         long endTime = System.currentTimeMillis();
     }
 
-    private List<CtSectores> getSectoresList(){
+    private List<CtSectores> getSectoresList() {
         SectoresRepository sectoresRepository = ApplicationContextHolder.getContext().getBean(SectoresRepository.class);
         List<CtSectores> ctSectoresList = sectoresRepository.findByOrderByNombreAsc();
         return ctSectoresList;
@@ -93,19 +93,21 @@ public class SectoresOnStartupCache implements ObserverInterface {
     }
 
 
-    public CtSectores getSectoresById(Integer id){
+    public CtSectores getSectoresById(Integer id) {
         synchronized (lock) {
             return sectoresHashMapById.get(id);
         }
     }
-    public CtSectores getSectoresByName(String nombre){
+
+    public CtSectores getSectoresByName(String nombre) {
         synchronized (lock) {
             return sectoresHashMapByName.get(nombre);
         }
     }
-    public List<CtSectores> getAllSectores(boolean filterActive){
+
+    public List<CtSectores> getAllSectores(boolean filterActive) {
         synchronized (lock) {
-            if (filterActive){
+            if (filterActive) {
                 List<CtSectores> listaResultado = new ArrayList<>();
                 for (CtSectores ctSectores : ctSectoresList) {
                     if (ctSectores.getFechaBaja() == null)

@@ -11,6 +11,7 @@ public interface UbicacionesService {
 
     /**
      * Metodo que devuelve un DTO que contiene listas de paises y provincias
+     *
      * @return UbicacionesDTO DTO con listas las listas
      * @throws IntranetException IntranetException
      */
@@ -18,6 +19,7 @@ public interface UbicacionesService {
 
     /**
      * Metodo que devuelve una lista con paises
+     *
      * @return List<CtPaises> lista con todos los paises
      * @throws IntranetException IntranetException
      */
@@ -25,6 +27,7 @@ public interface UbicacionesService {
 
     /**
      * Metodo que devuelve una lista con las provincias de España
+     *
      * @return List<CtProvincias> Lista con todas las provincias de España
      * @throws IntranetException IntranetException
      */

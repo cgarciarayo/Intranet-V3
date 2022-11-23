@@ -18,8 +18,8 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(ProbabilidadesVentaOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(ProbabilidadesVentaOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static ProbabilidadesVentaOnStartupCache instance = null;
@@ -51,6 +51,7 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo publico que llama al constructor oculto para que inicialize las instanacias de la cache
+     *
      * @return La cache incializada
      */
     public static ProbabilidadesVentaOnStartupCache getInstance() {
@@ -65,7 +66,7 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
     /**
      * Metodo que inicializa los mapas, y la lista de los datos en la cache
      */
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -88,30 +89,34 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que iniciliza la lista de la cache con todos los datos en BBDD ordenados alfabeticamente
+     *
      * @return La lista de todos los datos en la BBDD ordenados
      */
-    private List<CtProbabilidadesVenta> getCtProbabilidadesVentaList(){
+    private List<CtProbabilidadesVenta> getCtProbabilidadesVentaList() {
         ProbabilidadesVentaRepository probabilidadesVentaRepository = ApplicationContextHolder.getContext().getBean(ProbabilidadesVentaRepository.class);
-        List<CtProbabilidadesVenta> ctProbabilidadesVentaListOrdenado = probabilidadesVentaRepository.findAll(Sort.by(Sort.Direction.DESC,"probabilidad"));
+        List<CtProbabilidadesVenta> ctProbabilidadesVentaListOrdenado = probabilidadesVentaRepository.findAll(Sort.by(Sort.Direction.DESC, "probabilidad"));
         log.debug("ctProbabilidadesVentaList size = {}", ctProbabilidadesVentaListOrdenado.size());
         return ctProbabilidadesVentaListOrdenado;
     }
 
     /**
      * Metodo que una vez que la lista de todos los datos se encuentre en memoria inicializada, inicializa un hashmap con estos datos para poder buscarlos por id
+     *
      * @param ctProbabilidadesVentaList la lista de todos los datos en la BBDD
      * @return el hashmap con los datos organizados por id
      */
     private HashMap<Integer, CtProbabilidadesVenta> getAllProbabilidadesVentaById(List<CtProbabilidadesVenta> ctProbabilidadesVentaList) {
         HashMap<Integer, CtProbabilidadesVenta> map = new HashMap<>();
         ctProbabilidadesVentaList.forEach(probabilidadesVenta -> {
-            log.trace("inserting <k={},v={}>",  probabilidadesVenta.getIdProbabilidadesVenta(),  probabilidadesVenta);
-            map.put( probabilidadesVenta.getIdProbabilidadesVenta(), probabilidadesVenta);
+            log.trace("inserting <k={},v={}>", probabilidadesVenta.getIdProbabilidadesVenta(), probabilidadesVenta);
+            map.put(probabilidadesVenta.getIdProbabilidadesVenta(), probabilidadesVenta);
         });
         return map;
     }
+
     /**
      * Metodo que una vez que la lista de todos los datos se encuentre en memoria, inicializa un hashmap con estos datos para poder buscarlos por nombre
+     *
      * @param ctProbabilidadesVentaList la lista de todos los datos en la BBDD
      * @return el hashmap con los datos organizados por nombre
      */
@@ -126,20 +131,23 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que busca en el hashmap de los datos organizados por id, un tipo de proyecto
+     *
      * @param idProbabilidadesVenta id del tipo de proyecto a buscar
      * @return el tipo de proyecto en cuestion
      */
-    public CtProbabilidadesVenta getProbabilidadesVentaById(Integer idProbabilidadesVenta){
+    public CtProbabilidadesVenta getProbabilidadesVentaById(Integer idProbabilidadesVenta) {
         synchronized (lock) {
             return probabilidadesVentaHashMapById.get(idProbabilidadesVenta);
         }
     }
+
     /**
      * Metodo que busca en el hashmap de los datos organizados por nombre, un tipo de proyecto
+     *
      * @param probabilidad nombre del tipo de proyecto a buscar
      * @return el tipo de proyecto en cuestion
      */
-    public CtProbabilidadesVenta getProbabilidadesVentaByProbabilidad(Integer probabilidad){
+    public CtProbabilidadesVenta getProbabilidadesVentaByProbabilidad(Integer probabilidad) {
         synchronized (lock) {
             return probabilidadVentaHashMapByProbabilidad.get(probabilidad);
         }
@@ -147,27 +155,26 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
 
     /**
      * Metodos que devuelve la lista en cache de todos los datos en la BBDD ordenados, y en funcion del booleano, devolvera solo aquellos con fechaBaja igual a null o todos
+     *
      * @param soloActivos determina si se devuelven todos, o solo aquellos con fechaBaja igual a null
      * @return La lista de todos los datos en la BBDD ordenados filtrados
      */
-    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(boolean soloActivos){
+    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(boolean soloActivos) {
         synchronized (lock) {
-            if(soloActivos) {
+            if (soloActivos) {
                 List<CtProbabilidadesVenta> listaResultado = new ArrayList<>();
                 for (CtProbabilidadesVenta ctProbabilidadesVenta : ctProbabilidadesVentaList) {
                     if (ctProbabilidadesVenta.getFechaBaja() == null)
                         listaResultado.add(ctProbabilidadesVenta);
                 }
                 return listaResultado;
-            }
-            else
+            } else
                 return ctProbabilidadesVentaList;
         }
     }
 
     /**
      * Metodo que llama de nuevo a initmaps para recibir nuevos datos
-     *
      */
     @Override
     public void reconfigure() {
@@ -177,6 +184,7 @@ public class ProbabilidadesVentaOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que devuelve el observer name
+     *
      * @return observer name
      */
     @Override

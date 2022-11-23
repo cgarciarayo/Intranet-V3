@@ -32,24 +32,24 @@ public class TipoDesarrolloController {
     private final TipoDesarrolloService tipoDesarrolloService;
 
     @Autowired
-    TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService){
+    TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService) {
         this.tipoDesarrolloService = tipoDesarrolloService;
     }
 
     /**
      * POST  /tipoDesarrollo : Crea un nuevo tiepo de desarrollo.
+     *
      * @param tipoDesarrollo Objeto tipo de desarrollo a crear
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con tipoDesarrollo creado,
-     * 	- ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
+     * @return - ResponseEntity con status 201 (Created) y body con tipoDesarrollo creado,
+     * - ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
     @PostMapping(value = "/tipoDesarrollo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
             log.info(LOG_INFO + " create tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtTiposDesarrollo tipoDesarrolloNew = new CtTiposDesarrollo();
@@ -76,8 +76,7 @@ public class TipoDesarrolloController {
                             tipoDesarrolloCreated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloCreated);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -85,12 +84,10 @@ public class TipoDesarrolloController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -100,17 +97,17 @@ public class TipoDesarrolloController {
 
     /**
      * GET  /tipoDesarrollo : Devuelve todos los tipos de desarrollo segun el filtro de entrada.
+     *
      * @param filtroActivos Valor booleano que indicia si debemos devolver la lista filtrada por activos o no
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con una lista de tipos de desarrollo,
-     * 	- ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
+     * @return - ResponseEntity con status 200 (OK) y body con una lista de tipos de desarrollo,
+     * - ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
     @GetMapping(value = "/tipoDesarrollo",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
-        try{
+        try {
             log.info(LOG_INFO + " getAll tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -119,8 +116,8 @@ public class TipoDesarrolloController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            List<CtTiposDesarrollo> tipoDesarrolloList = (filtroActivos)?
-                    tipoDesarrolloService.getAllTipoDesarrolloFiltereActive():
+            List<CtTiposDesarrollo> tipoDesarrolloList = (filtroActivos) ?
+                    tipoDesarrolloService.getAllTipoDesarrolloFiltereActive() :
                     tipoDesarrolloService.getAllTipoDesarrollo();
 
             return ResponseEntity.ok()
@@ -128,19 +125,16 @@ public class TipoDesarrolloController {
                             ENTITY_NAME))
                     .body(tipoDesarrolloList);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
@@ -149,17 +143,17 @@ public class TipoDesarrolloController {
 
     /**
      * PUT  /tipoDesarrollo : Actuliza un tipo de desarrollo.
+     *
      * @param tipoDesarrollo Objeto tipo de desarrollo a actualizar
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo actualizado,
-     * 	- ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
+     * @return - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo actualizado,
+     * - ResponseEntity con status 400 (Bad Request) si tipoDesarrollo no es valido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
      */
     @PutMapping(value = "/tipoDesarrollo",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo){
-        try{
+    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
+        try {
             log.info("[{}] {} - update tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
@@ -180,19 +174,16 @@ public class TipoDesarrolloController {
                             tipoDesarrolloUpdated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloUpdated);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
@@ -201,17 +192,17 @@ public class TipoDesarrolloController {
 
     /**
      * GET  /tipoDesarrollo/id : Devuelve el tipo de desarrollo con el id asociado.
+     *
      * @param idTipoDesarrollo Id del tipo desarrollo a obtener
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo obtenido,
-     * 	- ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
+     * @return - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo obtenido,
+     * - ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
     @GetMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
-        try{
+        try {
             log.info("[{}] {} - get tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -229,19 +220,16 @@ public class TipoDesarrolloController {
                             tipoDesarrolloFind.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloFind);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
@@ -251,17 +239,17 @@ public class TipoDesarrolloController {
 
     /**
      * DELETE  /tiposDesarrollo/:id : Actualiza la fecha de baja de un tipo de desarrollo
+     *
      * @param idTipoDesarrollo Id del tipo desarrollo a borrar
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo dado de baja,
-     * 	- ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el tipo de desarrollo
+     * @return - ResponseEntity con status 200 (OK) y body con el tipo de desarrollo dado de baja,
+     * - ResponseEntity con status 400 (Bad Request) si idTipoDesarrollo no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el tipo de desarrollo
      */
     @DeleteMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
-        try{
+        try {
             log.info(LOG_INFO + " discharge tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
@@ -284,19 +272,16 @@ public class TipoDesarrolloController {
                             tipoDesarrolloDischarged.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloDischarged);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);

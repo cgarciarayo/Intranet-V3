@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface TipoGestorDocumentacionService {
 
-     /* Devuelve una lista con todos los tipos de gestores de documentacion */
-     List<CtTiposGestorDocumentacion> getAllTipoGestorDocumentacion() throws IntranetException;
+    /* Devuelve una lista con todos los tipos de gestores de documentacion */
+    List<CtTiposGestorDocumentacion> getAllTipoGestorDocumentacion() throws IntranetException;
 
 }

@@ -59,4 +59,4 @@ public enum MailTags {
     public String getValue() {
         return value;
     }
-    }
+}

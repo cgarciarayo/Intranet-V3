@@ -39,26 +39,30 @@ public class PedidoController {
     private final PedidosProyectoService pedidosProyectoService;
 
     @Autowired
-    public PedidoController(PedidosProyectoService pedidosProyectoService){ this.pedidosProyectoService = pedidosProyectoService; }
+    public PedidoController(PedidosProyectoService pedidosProyectoService) {
+        this.pedidosProyectoService = pedidosProyectoService;
+    }
+
     /**
      * Método que obtiene el pedido cuyo identificador se pasa por parámetro
+     *
      * @param idPedido identificador del pedido que se quiere obtener
      * @return ResponseEntity con status 200 (OK) y body con pedido
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/get/{idPedido}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] {} - getPedido", userLoggedIn, RequestMethod.GET);
         PrPedidos prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             prPedidos = pedidosProyectoService.getPedido(idPedido, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(prPedidos,HttpStatus.OK);
-        } catch(Exception e){
+            return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -68,11 +72,12 @@ public class PedidoController {
 
     /**
      * Método para obtener los pedidos asociados a un Proyecto dado
+     *
      * @param idProyecto identificador del proyecto del cual se quieren obtener los pedidos asociados
      * @return ResponseEntity con status 200 (OK) y body con la lista de pedidos
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = "/getAll",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
@@ -80,11 +85,11 @@ public class PedidoController {
         log.info("[{}] {} - getAllPedidos", userLoggedIn, RequestMethod.GET);
         List<PrPedidos> prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             prPedidos = pedidosProyectoService.getAllPedidos(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(prPedidos,HttpStatus.OK);
-        } catch(Exception e){
+            return new ResponseEntity<>(prPedidos, HttpStatus.OK);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -94,24 +99,25 @@ public class PedidoController {
 
     /**
      * PUT /bajaPedido: Pone fechaBaja a un pedido determinado
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body el pedido actualizado,
      * o con estado 500 (Internal Server Error)
      */
     @PutMapping(value = "/bajaPedido",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido){
-    //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
+    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido) {
+        //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        try{
+        try {
             log.info("[{}] {} - Dar de baja pedidos con id: [{}]", userLoggedIn, RequestMethod.PUT, idPedido);
             httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
@@ -121,21 +127,22 @@ public class PedidoController {
     public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        try{
+        try {
             log.info("[{}] {} - Dar de baja pedidos de la lista: [{}]", userLoggedIn, RequestMethod.PUT, idPedidosList);
             httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedidos(idPedidosList, userLoggedIn);
             return new ResponseEntity<>(idPedidosList, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * POST /crearPedido: Da de alta un pedido
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body el pedido creado,
      * o con estado 500 (Internal Server Error)
      */
@@ -149,14 +156,14 @@ public class PedidoController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        try{
+        try {
             log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.POST);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
@@ -164,6 +171,7 @@ public class PedidoController {
     /**
      * POST /altaPedido: Guarda un pedido cuando se da de alta un pedido desde el bloque
      * de Documentacion/Alta pedido de la aplicación.
+     *
      * @return
      */
     @PostMapping(value = "/altaPedido",
@@ -172,12 +180,11 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            if(!multipartFile.isEmpty())
-            {
+        try {
+            if (!multipartFile.isEmpty()) {
                 // Se obtiene la extensión del archivo adjunto al pedido
-                String extension  =  multipartFile.getOriginalFilename().split("\\.")[1];
-                if(!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
+                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
                     return ResponseEntity.status(500).body(null);
             }
             log.info("[{}] {} - Se da de alta un nuevo pedido: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
@@ -185,16 +192,17 @@ public class PedidoController {
             String nombreFichero = pedidosProyectoService.subidaNombreFicheroGuardado(multipartFile);
             return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
                     nombreFichero), httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     *
      * @param urlFichero
      * @return
      * @throws IOException
@@ -203,28 +211,28 @@ public class PedidoController {
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
-        try{
+        try {
             resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
             httpStatus = HttpStatus.OK;
 
-        }catch(IOException e){
+        } catch (IOException e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
 
-        if(resource == null){
+        if (resource == null) {
             httpStatus = HttpStatus.NOT_FOUND;
             return new ResponseEntity<>(httpStatus);
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
-        if(urlFichero.endsWith(".xlsx")){                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+        if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
             mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-        }else if(urlFichero.endsWith(".docx")){                      // Si el fichero es de tipo .docx, .ppt,...
+        } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
             mineType = "application/msword";
-        }else if(urlFichero.endsWith(".pdf")){                       // Para los ficheros con .pdf
+        } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
             mineType = this.servletContext.getMimeType(urlFichero);
-        }else{
+        } else {
             // Formato de archivo incorrecto incorrecto
             return ResponseEntity.status(500).body(null);
         }
@@ -233,7 +241,7 @@ public class PedidoController {
 
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="+resource.getFilename());
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
         headers.add("DownloadFileName", resource.getFilename());
 
         return ResponseEntity.ok()
@@ -253,20 +261,21 @@ public class PedidoController {
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
-        try{
+        try {
             log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedidos(pedidosList, userLoggedIn), httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * PUT /editarPedido: Actualiza la información de una pedido concreta
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
      * o con estado 500 (Internal Server Error)
      */
@@ -275,21 +284,22 @@ public class PedidoController {
     public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        try{
+        try {
             log.info("[{}] {} - Editar pedido con id: [{}]", userLoggedIn, RequestMethod.PUT, pedido.getId());
             httpStatus = HttpStatus.OK;
             PrPedidos pedidoUpdate = pedidosProyectoService.updatePedido(pedido, userLoggedIn);
             return new ResponseEntity<>(pedidoUpdate, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET /getPedidovacio:  devuelve un pedido vacio
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body el Pedido vacío,
      * o con estado 500 (Internal Server Error)
      */
@@ -298,15 +308,15 @@ public class PedidoController {
     public ResponseEntity<PrPedidos> getPedidoVacio() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
+        try {
             log.info("[{}] {} - Devolver Pedido vacío", userLoggedIn, RequestMethod.GET);
             PrPedidos newOrder = new PrPedidos();
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOrder, httpStatus);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info("[{}] Response {}", userLoggedIn, httpStatus);
         }
     }

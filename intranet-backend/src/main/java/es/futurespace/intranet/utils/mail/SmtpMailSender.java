@@ -28,8 +28,6 @@ public class SmtpMailSender implements MailSender {
     private static final String ENV_MAIL_RRHH = "mail.rrhh";
 
 
-
-
     @Value("${spring.profiles.active}")
     private String activeProfile;
 
@@ -52,7 +50,7 @@ public class SmtpMailSender implements MailSender {
         } catch (MessagingException me) {
             log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
             throw me;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
             throw e;
         }
@@ -69,16 +67,16 @@ public class SmtpMailSender implements MailSender {
         if (to != null && !to.isEmpty()) {
             if (cc != null && !cc.isEmpty())
                 helper.setCc(cc.toArray(new String[0]));
-            if(bcc != null && !bcc.isEmpty())
+            if (bcc != null && !bcc.isEmpty())
                 helper.setBcc(bcc.toArray(new String[0]));
             // multipart message
             helper.setSubject(subject);
             helper.setTo(to.toArray(new String[0]));
             helper.setText(body, true); // true indicates html
             helper.addInline(CID_LOGO_FUTURE, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Future_Space_logo.png")));
-            if(to.contains(env.getProperty(ENV_MAIL_ASESORIA))){//En el caso de que el destino sea la asesoria el remitente será rrhh
+            if (to.contains(env.getProperty(ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(ENV_MAIL_ASESORIA));
-            }else{
+            } else {
                 helper.setFrom(env.getProperty("spring.mail.username"));//Mail de la intranet
             }
 
@@ -98,7 +96,7 @@ public class SmtpMailSender implements MailSender {
         } catch (MessagingException me) {
             log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
             throw me;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
             throw e;
         }
@@ -113,26 +111,26 @@ public class SmtpMailSender implements MailSender {
         } catch (MessagingException me) {
             log.error("Ha ocurrido un error al mandar el mensaje.\t".concat(me.getMessage() + "\n"), me);
             throw me;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
             throw e;
         }
     }
 
     @Override
-    public void sendMassEmail(List<String> listTo, String cc, String subject, String body) throws MessagingException{
+    public void sendMassEmail(List<String> listTo, String cc, String subject, String body) throws MessagingException {
         InternetAddress[] bccArrayList = new InternetAddress[listTo.size()];
         MimeMessage mMsgMontado;
         for (int i = 0; i < listTo.size(); i++) {
             bccArrayList[i] = new InternetAddress(listTo.get(i));
         }
-        try{
+        try {
             subject = getSubjectPrefix(subject);
             body = getBodyConcatUrl(body);
             mMsgMontado = montarEmailLote(cc, subject, body, bccArrayList);
             javaMailSender.send(mMsgMontado);
             log.info("email enviado en masa a " + listTo.size() + " direcciones");
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error("Error  al mandar el mensaje en masa.\t".concat(e.getMessage() + "\n"), e);
             throw e;
         }
@@ -205,7 +203,7 @@ public class SmtpMailSender implements MailSender {
         helper = new MimeMessageHelper(message, true);
 
         if (!to.equals("")) {
-            if (cc.length!=0) {
+            if (cc.length != 0) {
                 helper.setCc(cc);
             }
             // multipart message
@@ -221,20 +219,20 @@ public class SmtpMailSender implements MailSender {
     }
 
 
-
     /**
      * Sets a prefix to the subject if active profile is "PRE"
+     *
      * @param subject Current subject text
      * @return Final subject text
      */
     private String getSubjectPrefix(String subject) {
-        String subjectPrefix="";
+        String subjectPrefix = "";
 
-        if(Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)){
+        if (Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)) {
             subjectPrefix = SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
-        }else if(Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)){
+        } else if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)) {
             subjectPrefix = SPRING_PROFILE_DES + " " + subject;
-        }else if(Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
+        } else if (Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
             subjectPrefix = subject;
         }
 
@@ -243,11 +241,12 @@ public class SmtpMailSender implements MailSender {
 
     /**
      * Sets a URL to the body if active profile is "PRE", "PRO" or "DES"
+     *
      * @param body Current body text
      * @return Final bodyURL text
      */
     private String getBodyConcatUrl(String body) {
-        String bodyURL =  body + "\n\n" + urlBody;
+        String bodyURL = body + "\n\n" + urlBody;
 
         return bodyURL;
     }

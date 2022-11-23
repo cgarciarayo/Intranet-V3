@@ -443,8 +443,8 @@ public class CalendarioController {
     /**
      * Devuelve el número de días festivos entre dos dechas
      *
-     * @param fechaInicio   fecha del inicio del rango de fechas
-     * @param fechaFin      fecha del fin del rango de fechas
+     * @param fechaInicio fecha del inicio del rango de fechas
+     * @param fechaFin    fecha del fin del rango de fechas
      * @return - ResponseEntity con status 200 (OK) y body con Integer,
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
@@ -452,7 +452,7 @@ public class CalendarioController {
     @GetMapping(value = "/calendario/laborablesEntreFechas", produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam("fechaInicio") Date fechaInicio,
                                                         @RequestParam("fechaFin") Date fechaFin,
-                                                        @RequestParam ("idOficina") Integer idOficina) throws IntranetException {
+                                                        @RequestParam("idOficina") Integer idOficina) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 

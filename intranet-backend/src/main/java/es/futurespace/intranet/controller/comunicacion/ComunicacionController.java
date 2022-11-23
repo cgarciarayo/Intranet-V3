@@ -33,7 +33,7 @@ public class ComunicacionController {
     private final ComunicacionService comunicacionService;
 
     @Autowired
-    public ComunicacionController (ComunicacionService comunicacionService){
+    public ComunicacionController(ComunicacionService comunicacionService) {
         this.comunicacionService = comunicacionService;
     }
 
@@ -41,10 +41,11 @@ public class ComunicacionController {
 
     /**
      * Método para obtener la lista de documentos según la vista desde la que se realiza la petición
+     *
      * @param vistaOrigen vista desde la que se realiza la petición
      * @return vista "home": devuelve todos los documentos comunes entre oficinas
-     *                      y los que son solo de la oficina del empleado logado.
-     *         vista "cmDocumenos": devuelve todos los documentos subidos a Comunicación/Documentos
+     * y los que son solo de la oficina del empleado logado.
+     * vista "cmDocumenos": devuelve todos los documentos subidos a Comunicación/Documentos
      * @throws IntranetException salta una excepción cuando el usuario no está logado
      *                           o su sesión ha caducado.
      */
@@ -63,21 +64,22 @@ public class ComunicacionController {
 
             return new ResponseEntity<>(cmDocumentosList, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity <> (HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
 
     }
 
     /**
      * Método para dar de alta un documento en Comunicación/Documentos
+     *
      * @param documento objeto con los datos para dar de alta un documento
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado.
+     *                           o su sesión ha caducado.
      */
     @PostMapping(value = "/communication/documents/new",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity <CmDocumentos> newDocument (@RequestBody CmDocumentos documento) throws IntranetException {
+    public ResponseEntity<CmDocumentos> newDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -96,24 +98,25 @@ public class ComunicacionController {
                     .headers(HeaderUtil.createEntityCreationAlert(DOCUMENTS, result.getIdDocumento().toString()))
                     .body(result);
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 
             return new ResponseEntity<>(httpStatus);
 
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * Meétodo para actualizar los datos de un documento
+     *
      * @param documento objeto que contiene los datos para actualizar un documento
      * @return devuelve el resultado de la opereación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
@@ -121,7 +124,7 @@ public class ComunicacionController {
      */
     @PostMapping(value = "/communication/documents/update",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity <CmDocumentos> updateDocument(@RequestBody CmDocumentos documento) throws IntranetException {
+    public ResponseEntity<CmDocumentos> updateDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -134,35 +137,36 @@ public class ComunicacionController {
         try {
             log.info(LOG_INFO + " update document with id:{}", userLoggedIn, RequestMethod.POST, idDocument);
 
-            CmDocumentos result = comunicacionService.updateDocument(documento,userUidCia,userLoggedIn);
+            CmDocumentos result = comunicacionService.updateDocument(documento, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/api/communication/documents/update" + result.getIdDocumento()))
                     .headers(HeaderUtil.createEntityUpdateAlert
                             (DOCUMENTS, result.getIdDocumento().toString()))
                     .body(result);
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 
             return new ResponseEntity<>(httpStatus);
 
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * Método para borrar un documento
+     *
      * @param idDocumento id del documento que se va a borrar
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado.
+     *                           o su sesión ha caducado.
      */
     @DeleteMapping(value = "/communication/documents/delete")
     public ResponseEntity<Void> deleteDocument(@RequestParam Integer idDocumento) throws IntranetException {
@@ -174,21 +178,21 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE+ " - delete document id:{}",
+            log.info(LOG_ERROR_RESPONSE + " - delete document id:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idDocumento);
 
-             CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
+            CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
                     (DOCUMENTS, result.toString())).build();
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -197,7 +201,7 @@ public class ComunicacionController {
     }
 
     @GetMapping(value = "/communication/documents/getUrl")
-    public ResponseEntity <String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException{
+    public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException {
         String url;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -205,11 +209,11 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            url = comunicacionService.getUrlByNameAndIdOficina(idOficina,tipoDocumento);
+            url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
             return new ResponseEntity<>(url, HttpStatus.OK);
 
         } catch (Exception e) {
-            return new ResponseEntity <> (HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 
@@ -217,17 +221,18 @@ public class ComunicacionController {
 
     /**
      * Método para obtener la lista de vídeos según la vista desde la petición
+     *
      * @param vistaOrigen vista desde la que se hace la petición
      * @return vista "home": devuelve una lista con los últimos 3 vídeos publicados.
-     *         vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
+     * vista "cmVideos": devuelve una lista con todos los vídeos subiddos a Comunicación/Vídeos
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado.
+     *                           o su sesión ha caducado.
      */
     @GetMapping(value = "/communication/videos")
-    public ResponseEntity <List<CmVideos>> getAllVideos (String vistaOrigen, Integer idTipoVideo) throws IntranetException {
+    public ResponseEntity<List<CmVideos>> getAllVideos(String vistaOrigen, Integer idTipoVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List <CmVideos> cmVideosList;
+        List<CmVideos> cmVideosList;
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -237,21 +242,22 @@ public class ComunicacionController {
 
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity <> (HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
     }
 
 
     /**
      * Método para dar de alta un video en Comunicación/Vídeos
+     *
      * @param video objeto con los datos para dar de alta un video
      * @return devuelve el resultado de la operqación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado
+     *                           o su sesión ha caducado
      */
     @PostMapping(value = "/communication/videos/new",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity <CmVideos> newVideo (@RequestBody CmVideos video) throws IntranetException {
+    public ResponseEntity<CmVideos> newVideo(@RequestBody CmVideos video) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -265,38 +271,39 @@ public class ComunicacionController {
             log.info(LOG_ERROR_RESPONSE + " - new video: {}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
 
-            CmVideos result = comunicacionService.newVideo(video, userUidCia , userLoggedIn);
+            CmVideos result = comunicacionService.newVideo(video, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/communication/videos/new" + result.getIdVideo()))
                     .headers(HeaderUtil.createEntityCreationAlert(VIDEOS, result.getIdVideo().toString()))
                     .body(result);
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 
             return new ResponseEntity<>(httpStatus);
 
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * Metodo para actualizar los datos de un vídeo
+     *
      * @param video id del vídeo que se va actualizar
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión a caducado
+     *                           o su sesión a caducado
      */
     @PostMapping(value = "/communication/videos/update",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity <CmVideos> updateVideo(@RequestBody CmVideos video) throws IntranetException {
+    public ResponseEntity<CmVideos> updateVideo(@RequestBody CmVideos video) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -317,31 +324,32 @@ public class ComunicacionController {
                             (VIDEOS, result.getIdVideo().toString()))
                     .body(result);
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
 
             return new ResponseEntity<>(httpStatus);
 
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * Metódo para borrar un vídeo
+     *
      * @param idVideo id del vídeo que se va a borrar
      * @return devuelve el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                          o su sesión ha caducado.
+     *                           o su sesión ha caducado.
      */
     @DeleteMapping(value = "/communication/videos/delete")
-    public ResponseEntity <Void> deleteVideo(@RequestParam Integer idVideo) throws IntranetException {
+    public ResponseEntity<Void> deleteVideo(@RequestParam Integer idVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -358,13 +366,13 @@ public class ComunicacionController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
                     (VIDEOS, result.toString())).build();
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -373,7 +381,7 @@ public class ComunicacionController {
     }
 
     @GetMapping(value = "/communication/videos/tiposVideo")
-    public ResponseEntity<List<CtTiposVideo>> getTiposVideo () throws IntranetException{
+    public ResponseEntity<List<CtTiposVideo>> getTiposVideo() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -386,11 +394,11 @@ public class ComunicacionController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(tiposVideo, httpStatus);
 
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return new ResponseEntity<>(httpStatus);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {

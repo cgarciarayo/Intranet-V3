@@ -21,15 +21,16 @@ public class JavaBeanTester {
     /**
      * Tests the get/set methods of the specified class.
      *
-     * @param <T> the type parameter associated with the class under test
-     * @param clazz the Class under test
+     * @param <T>       the type parameter associated with the class under test
+     * @param clazz     the Class under test
      * @param skipThese the names of any properties that should not be tested
-     * @throws IntrospectionException thrown if the Introspector.getBeanInfo() method throws this exception 
-     * for the class under test
+     * @throws IntrospectionException thrown if the Introspector.getBeanInfo() method throws this exception
+     *                                for the class under test
      */
     public static <T> void test(final Class<T> clazz, final String... skipThese) throws IntrospectionException {
         final PropertyDescriptor[] props = Introspector.getBeanInfo(clazz).getPropertyDescriptors();
-        nextProp: for (PropertyDescriptor prop : props) {
+        nextProp:
+        for (PropertyDescriptor prop : props) {
             // Check the list of properties that we don't want to test
             for (String skipThis : skipThese) {
                 if (skipThis.equals(prop.getName())) {
@@ -45,14 +46,14 @@ public class JavaBeanTester {
             final Method getter = prop.getReadMethod();
             final Method setter = prop.getWriteMethod();
 
-            if (getter != null && setter != null){
+            if (getter != null && setter != null) {
                 // We have both a get and set method for this property
                 final Class<?> returnType = getter.getReturnType();
                 final Class<?>[] params = setter.getParameterTypes();
 
-                if (params.length == 1 && params[0] == returnType){
+                if (params.length == 1 && params[0] == returnType) {
                     // The set method has 1 argument, which is of the same type as the return type of the get method, so we can test this property
-                    try{
+                    try {
                         // Build a value of the correct type to be passed to the set method
                         Object value = buildValue(returnType);
 
@@ -65,18 +66,18 @@ public class JavaBeanTester {
                         final Object expectedValue = value;
                         final Object actualValue = getter.invoke(bean);
 
-                        assertEquals(String.format("Failed while testing property %s", prop.getName()), expectedValue, actualValue );
+                        assertEquals(String.format("Failed while testing property %s", prop.getName()), expectedValue, actualValue);
 
-                    } catch (Exception ex){
-                        fail(String.format("An exception was thrown while testing the property %s: %s", prop.getName(), ex.toString()));
+                    } catch (Exception ex) {
+                        fail(String.format("An exception was thrown while testing the property %s: %s", prop.getName(), ex));
                     }
                 }
             }
         }
     }
 
-    private static Object buildMockValue(Class<?> clazz){
-        if (!Modifier.isFinal(clazz.getModifiers())){
+    private static Object buildMockValue(Class<?> clazz) {
+        if (!Modifier.isFinal(clazz.getModifiers())) {
             // Insert a call to your favourite mocking framework here
             return null;
         } else {
@@ -84,10 +85,10 @@ public class JavaBeanTester {
         }
     }
 
-    private static Object buildValue(Class<?> clazz) throws InstantiationException, IllegalAccessException, IllegalArgumentException, SecurityException, InvocationTargetException{
+    private static Object buildValue(Class<?> clazz) throws InstantiationException, IllegalAccessException, IllegalArgumentException, SecurityException, InvocationTargetException {
         // If we are using a Mocking framework try that first...
         final Object mockedObject = buildMockValue(clazz);
-        if (mockedObject != null){
+        if (mockedObject != null) {
             return mockedObject;
         }
 
@@ -105,16 +106,16 @@ public class JavaBeanTester {
             return "testvalue";
         } else if (clazz == BigDecimal.class) {
             return BigDecimal.ZERO;
-        } else if (clazz == List.class){
+        } else if (clazz == List.class) {
             return new ArrayList<>();
 
-        } else if (clazz == Timestamp.class){
+        } else if (clazz == Timestamp.class) {
             return new Timestamp(new Date().getTime());
 
-        } else if (clazz.isArray()){
+        } else if (clazz.isArray()) {
             return Array.newInstance(clazz.getComponentType(), 1);
 
-        } else if (clazz == boolean.class || clazz == Boolean.class){
+        } else if (clazz == boolean.class || clazz == Boolean.class) {
             return true;
 
         } else if (clazz == int.class || clazz == Integer.class) {

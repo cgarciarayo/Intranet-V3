@@ -259,7 +259,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 /* Sending mails to validators */
 
                 VcSolicitudesVacaciones solVac = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(generatedRequest.get(0).getIdSolicitudVacaciones());
-                SolicitudesVacacionesDTO solVacDto= new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+                SolicitudesVacacionesDTO solVacDto = new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), null, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
                 vacationPeriodMailSender(solVacDto, MAIL_OPTION_SAVE, userUidCia);
             }
             return generatedRequest;
@@ -514,7 +514,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         for (List<Date> fechasList : fechasSolicitudes) {
             log.debug("[{}] Dates corresponding to the vacation request {}",
                     userLoggedIn, fechasList.stream().map(Date::toLocalDate).collect(Collectors.toList()));
-
 
 
             // Establecemos parámetros y guardamos en la lista
@@ -1133,7 +1132,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                         );
 
 
-
 //                         A continuacion, habría que hacer un último post múltiple a la tabla de Imputación horas
 //                         Pero antes, hay que revisar que jornada tiene el empleado a la hora de seleccionar
 //                         las horas
@@ -1461,9 +1459,9 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
-                                                                                                    Date fechaInicio,
-                                                                                                    Date fechaFin,
-                                                                                                    String estado) throws IntranetException {
+                                                                                                              Date fechaInicio,
+                                                                                                              Date fechaFin,
+                                                                                                              String estado) throws IntranetException {
         //Se comprueba que se tienen los roles necesarios
         this.checkDirectorPermissions();
 
@@ -1493,9 +1491,9 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
-                                                                                                   Date fechaInicio,
-                                                                                                   Date fechaFin,
-                                                                                                   String estado) throws IntranetException {
+                                                                                                             Date fechaInicio,
+                                                                                                             Date fechaFin,
+                                                                                                             String estado) throws IntranetException {
         //Se comprueba que se tienen los roles necesarios
         this.checkManagerPermissions();
 
@@ -1538,10 +1536,10 @@ public class VacacionesServiceImpl implements VacacionesService {
      */
     @Override
     public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
-                                                                                              List<Integer> idProyectos,
-                                                                                              Date fechaInicio,
-                                                                                              Date fechaFin,
-                                                                                              String estado) throws IntranetException {
+                                                                                                        List<Integer> idProyectos,
+                                                                                                        Date fechaInicio,
+                                                                                                        Date fechaFin,
+                                                                                                        String estado) throws IntranetException {
         //Se comprueba que se tienen los roles necesarios
         this.checkRTPermissions();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
@@ -1737,9 +1735,9 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     private Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>> createPairEmpleadoListValidaciones(Date fechaInicio,
-                                                                                                  Date fechaFin,
-                                                                                                  Integer idCiaEmpleado,
-                                                                                                  List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList) {
+                                                                                                            Date fechaFin,
+                                                                                                            Integer idCiaEmpleado,
+                                                                                                            List<VcSolicitudesVacaciones> vcSolicitudesVacacionesList) {
         List<ValidacionesVacacionesDTO> validacionesVacacionesDTOList = new ArrayList<>();
         for (VcSolicitudesVacaciones solVac : vcSolicitudesVacacionesList) {
             validacionesVacacionesDTOList.add(new ValidacionesVacacionesDTO(
@@ -1799,9 +1797,9 @@ public class VacacionesServiceImpl implements VacacionesService {
                 result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
             } else {
                 List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-                if(rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())){
+                if (rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
                     result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
-                }else{
+                } else {
                     result = EstadoVacacionesEnum.PENDIENTE_PL;
                 }
             }
@@ -2042,8 +2040,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
-    private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac){
-        EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(),  solVac.getEmpleado().getPrimerApellido(),  solVac.getEmpleado().getSegundoApellido(),  solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto());
-        return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(),solVac.getIdCiaEmpleado(), empleado, solVac.getDescripcion(),solVac.getDiasPasadoConsumidos(),solVac.getDiasPresenteConsumidos(),solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
+    private SolicitudesVacacionesDTO createSolicitudVacacionesDTO(VcSolicitudesVacaciones solVac) {
+        EmpleadosDTO empleado = new EmpleadosDTO(solVac.getIdCiaEmpleado(), solVac.getEmpleado().getNombre(), solVac.getEmpleado().getPrimerApellido(), solVac.getEmpleado().getSegundoApellido(), solVac.getEmpleado().getEmail(), solVac.getEmpleado().getRoles(), solVac.getEmpleado().getOficina(), solVac.getEmpleado().getPuesto());
+        return new SolicitudesVacacionesDTO(solVac.getIdSolicitudVacaciones(), solVac.getIdEstadoVacaciones(), solVac.getEstadoVacaciones(), solVac.getIdCiaEmpleado(), empleado, solVac.getDescripcion(), solVac.getDiasPasadoConsumidos(), solVac.getDiasPresenteConsumidos(), solVac.getDiasSobreEsfuerzoConsumidos(), solVac.getFechaAlta());
     }
 }

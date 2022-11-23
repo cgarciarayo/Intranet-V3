@@ -32,18 +32,18 @@ public class EstadosOfertaController {
 
     /**
      * POST  /estadoOferta: Crea un nuevo estado de oferta.
+     *
      * @param estadoOferta Objeto estado de oferta a crear
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con estadoOferta creado,
-     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
+     * @return - ResponseEntity con status 201 (Created) y body con estadoOferta creado,
+     * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
     @PostMapping(value = "/estadoOferta",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
             log.info(LOG_INFO + " create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             /* Check current user */
@@ -66,8 +66,7 @@ public class EstadosOfertaController {
                             estadoOfertaCreated.getIdEstadoOferta().toString()))
                     .body(estadoOfertaCreated);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -75,12 +74,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -90,18 +87,18 @@ public class EstadosOfertaController {
 
     /**
      * GET  /estadoOferta : Devuelve todos los estados de oferta según el filtro de entrada.
+     *
      * @param filtroActivos Valor booleano que indica si debemos devolver la lista filtrada por activos o no
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con una lista de estados de oferta,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo devolver la lista
+     * @return - ResponseEntity con status 200 (OK) y body con una lista de estados de oferta,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) no se pudo devolver la lista
      */
     @GetMapping(value = "/estadoOferta",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOferta(@RequestParam boolean filtroActivos) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
             log.info(LOG_INFO + " getAll estadosOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -110,8 +107,8 @@ public class EstadosOfertaController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            List<CtEstadosOferta> estadosOfertaList = (filtroActivos)?
-                    estadosOfertaService.getAllEstadosOfertaFilterActive():
+            List<CtEstadosOferta> estadosOfertaList = (filtroActivos) ?
+                    estadosOfertaService.getAllEstadosOfertaFilterActive() :
                     estadosOfertaService.getAllEstadosOferta();
 
             return ResponseEntity.ok()
@@ -119,8 +116,7 @@ public class EstadosOfertaController {
                             ENTITY_NAME))
                     .body(estadosOfertaList);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -128,12 +124,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -142,19 +136,19 @@ public class EstadosOfertaController {
 
     /**
      * PUT  /estadoOferta : Actuliza un estado de oferta.
+     *
      * @param estadoOferta Objeto estado de oferta a actualizar
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
-     * 	- ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta actualizado,
+     * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
      */
     @PutMapping(value = "/estadoOferta",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta){
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
-            log.info(LOG_INFO +" update estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+    public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            log.info(LOG_INFO + " update estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -174,8 +168,7 @@ public class EstadosOfertaController {
                             estadoOfertaUpdated.getIdEstadoOferta().toString()))
                     .body(estadoOfertaUpdated);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -183,12 +176,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -197,18 +188,18 @@ public class EstadosOfertaController {
 
     /**
      * GET  /estadoOferta/id : Devuelve el estado de oferta con el id asociado.
+     *
      * @param idEstadoOferta Id del estado de oferta a obtener
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el estado de oferta obtenido,
-     * 	- ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta obtenido,
+     * - ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
      */
     @GetMapping(value = "/estadoOferta/{idEstadoOferta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> getEstadoOferta(@PathVariable Integer idEstadoOferta) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
             log.info(LOG_INFO + " get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -226,8 +217,7 @@ public class EstadosOfertaController {
                             estadoOfertaFind.getIdEstadoOferta().toString()))
                     .body(estadoOfertaFind);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -235,12 +225,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -250,18 +238,18 @@ public class EstadosOfertaController {
 
     /**
      * GET  /estadoOferta/nombre : Devuelve el estado de oferta con el nombre asociado.
+     *
      * @param nombreOferta Nombre con el que se define un estado de oferta a obtener
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el estado de oferta obtenido,
-     * 	- ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta obtenido,
+     * - ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
      */
     @GetMapping(value = "/estadoOferta/nombre",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> getEstadoOfertaByName(@RequestParam String nombreOferta) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
             log.info(LOG_INFO + " get estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
@@ -279,8 +267,7 @@ public class EstadosOfertaController {
                             estadoOfertaFind.getIdEstadoOferta().toString()))
                     .body(estadoOfertaFind);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -288,12 +275,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);
@@ -303,19 +288,19 @@ public class EstadosOfertaController {
 
     /**
      * DELETE  /estadoOferta/:id : Actualiza la fecha de baja de un estado de oferta
+     *
      * @param idEstadoOferta Id del estado de oferta a dar de baja
-     * @return
-     *  - ResponseEntity con status 200 (OK) y body con el estado de oferta dado de baja,
-     * 	- ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta dado de baja,
+     * - ResponseEntity con status 400 (Bad Request) si idEstadoOferta no existe,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
     @DeleteMapping(value = "/estadoOferta/{idEstadoOferta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
-        HttpStatus httpStatus= HttpStatus.OK;
-        try{
-            log.info(LOG_INFO +" discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+        HttpStatus httpStatus = HttpStatus.OK;
+        try {
+            log.info(LOG_INFO + " discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -337,8 +322,7 @@ public class EstadosOfertaController {
                             estadoOfertaDischarged.getIdEstadoOferta().toString()))
                     .body(estadoOfertaDischarged);
 
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -346,12 +330,10 @@ public class EstadosOfertaController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     httpStatus);

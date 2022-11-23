@@ -5,9 +5,10 @@ import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagSolicitudVacacionesRechazadaByPL extends MailTagBuilder {
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_VACACIONES_RECHAZADA_BY_PL;
-    public TagSolicitudVacacionesRechazadaByPL(String periodos, String rechazo){
+
+    public TagSolicitudVacacionesRechazadaByPL(String periodos, String rechazo) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.VACACIONES_PERIODOS.getValue(), periodos);
-        tags.put(MailTags.RECHAZO_ARGUMENTO.getValue(),rechazo);
+        tags.put(MailTags.RECHAZO_ARGUMENTO.getValue(), rechazo);
     }
 }
