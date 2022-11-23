@@ -181,11 +181,8 @@
             </v-col>
           </v-row>
           <v-row class="justify-start">
-
               <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-
               <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-
           </v-row>
         </v-card>
       </v-form>
@@ -236,7 +233,7 @@ export default {
       buttonAccpetOrReject: false,
 
       loadingData: false,
-      elements: [],
+      contacts: [],
       paises: [],
       provincias: [],
       dialogSave: false,
@@ -276,23 +273,26 @@ export default {
       editedIndex: -1,
       editedItem: {
         idContacto: null,
-        nombre:'',
-        primerApellido: '',
-        segundoApellido: '',
-        telefono1: '',
-        telefono2: '',
-        email: '',
-        cargo: '',
-        departamento: '',
+        nombre: null,
+        primerApellido: null,
+        segundoApellido: null,
+        telefono1: null,
+        telefono2: null,
+        email: null,
+        cargo: null,
+        departamento: null,
         cliente: {
           idCliente: null,
-          nombre:''
+          nombre: null,
         },
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
         provincia: null,
-        pais: null
+        pais: null,
+        idCliente: null,
+        idProvincia: null,
+        idPais: null,
       },
       headers: [
         { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
@@ -301,24 +301,27 @@ export default {
       ],
       defaultContact: {
         idContacto: null,
-        nombre:'',
-        primerApellido: '',
-        segundoApellido: '',
-        telefono1: '',
-        telefono2: '',
-        email: '',
-        cargo: '',
-        departamento: '',
+        nombre: null,
+        primerApellido: null,
+        segundoApellido: null,
+        telefono1: null,
+        telefono2: null,
+        email: null,
+        cargo: null,
+        departamento: null,
         cliente: {
           idCliente: null,
-          nombre:''
+          nombre: null,
         },
-        direccion: '',
-        codigoPostal: '',
-        localidad:'',
+        direccion: null,
+        codigoPostal: null,
+        localidad: null,
         provincia: null,
-        pais: null
-      }
+        pais: null,
+        idCliente: null,
+        idProvincia: null,
+        idPais: null,
+      },
     }
   },
   methods: {
@@ -339,12 +342,13 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
+      this.editedIndex = this.contacts.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      //console.log(this.editedItem)
       this.dialogSave = true
     },
     deleteItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
+      this.editedIndex = this.contacts.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.gestionAvisos(
         "question",
@@ -382,16 +386,15 @@ export default {
       }
     },
     getContacts () {
-      this.elements = []
+      this.contacts = []
       contactosService.retrieveContacts()
         .then((response) => {
-          this.elements = response.data
-          if (this.elements != 0){
+          this.contacts = response.data
+          if (this.contacts != 0){
             this.loadingData = false
           }
         })
         .catch((error) => {
-          console.log(error)
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
@@ -403,7 +406,6 @@ export default {
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
@@ -415,13 +417,13 @@ export default {
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          console.log(error)
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
     sendContact () {
       if (this.editedItem.idContacto === null) {
+        console.log(this.editedItem)
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
@@ -438,7 +440,6 @@ export default {
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
@@ -464,11 +465,12 @@ export default {
       this.dialogListaClientes = false
       if (cliente != null){
         this.editedItem.cliente = cliente
+        this.editedItem.idCliente = cliente.idCliente
       }
         else{
         this.editedItem.cliente = null
       }
-    },
+    }
   },
   computed: {
     itemDialogTitle () {
@@ -478,7 +480,7 @@ export default {
       return this.$route.meta.title
     },
     filteredElements(){
-      return this.elements.filter((element) => {
+      return this.contacts.filter((element) => {
           let toSearch = element.nombre + element.primerApellido + element.segundoApellido
 
           return (this.search ? !this.search.toLowerCase().split(' ').some(
