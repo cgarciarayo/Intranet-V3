@@ -50,8 +50,9 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
                         @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    @Query(value="SELECT co.idCompania FROM CoCompania co  WHERE nombre=:nombre")
+    @Query(value = "SELECT co.idCompania FROM CoCompania co  WHERE nombre=:nombre")
     Integer findIdByNombre(String nombre);
+
     //Obtiene un Compañia por su nombre
     CoCompania findByNombreLike(String nombre);
 

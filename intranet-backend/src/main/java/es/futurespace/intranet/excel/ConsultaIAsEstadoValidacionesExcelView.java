@@ -10,7 +10,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
@@ -139,8 +139,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
                     for (PeriodoDTO periodo : periodos) {
                         iColumn++;
-                        String fIni = periodo.getPeriodo().substring(0,10);
-                        String fFin = periodo.getPeriodo().substring(13,23);
+                        String fIni = periodo.getPeriodo().substring(0, 10);
+                        String fFin = periodo.getPeriodo().substring(13, 23);
                         Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
                         Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
                         java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());
@@ -218,8 +218,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                         iColumn++;
                         Cell cellFechasPro = row.createCell(iColumn);
 
-                        String fIni = periodo.getPeriodo().substring(0,10);
-                        String fFin = periodo.getPeriodo().substring(13,23);
+                        String fIni = periodo.getPeriodo().substring(0, 10);
+                        String fFin = periodo.getPeriodo().substring(13, 23);
                         Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
                         Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
                         java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());

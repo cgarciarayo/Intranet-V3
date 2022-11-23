@@ -5,29 +5,29 @@ package es.futurespace.intranet.utils.enums;
  */
 public enum RentabilidadEnum {
 
-    GRADO_AVANCE (1, "Grado de avance"),
-    DISTRIBUCION_INGRESOS (2, "Distribución de ingresos"),
-    HORAS_TOTAL (3, "Horas total"),
-    HORAS_OTROS (4, "Horas otros"),
-    HORAS_PL (5, "Horas PL"),
-    HORAS_DESIGNER (6, "Horas Designer"),
-    HORAS_DEVELOPER (7, "Horas Developer"),
-    OTROS_COSTES (8, "Otros costes"),
-    COSTES_TOTAL (9, "Coste total"),
-    MARGEN_BRUTO (10, "Margen bruto"),
-    PORC_RENTABILIDAD (11, "% Rentabilidad"),
-    DISTRIBUCION_INICIAL (12, "Distribucion de ingresos inicial"),
-    HORAS_BECARIO (13, "Horas Becario"),
-    HORAS_ANALISTA_INTELIGENCIA (14, "Horas Analista de Inteligencia"),
-    HORAS_ANALISTA_JR_INTELIGENCIA (15, "Horas Analista Junior de Inteligencia"),
-    HORAS_ANALISTA_DATOS (16, "Horas Analista de Datos"),
-    HORAS_ANALISTA_JR_DATOS (17, "Horas Analista Junior de Datos"),
-    NO_ENCONTRADO(-1,"No encontrado");
+    GRADO_AVANCE(1, "Grado de avance"),
+    DISTRIBUCION_INGRESOS(2, "Distribución de ingresos"),
+    HORAS_TOTAL(3, "Horas total"),
+    HORAS_OTROS(4, "Horas otros"),
+    HORAS_PL(5, "Horas PL"),
+    HORAS_DESIGNER(6, "Horas Designer"),
+    HORAS_DEVELOPER(7, "Horas Developer"),
+    OTROS_COSTES(8, "Otros costes"),
+    COSTES_TOTAL(9, "Coste total"),
+    MARGEN_BRUTO(10, "Margen bruto"),
+    PORC_RENTABILIDAD(11, "% Rentabilidad"),
+    DISTRIBUCION_INICIAL(12, "Distribucion de ingresos inicial"),
+    HORAS_BECARIO(13, "Horas Becario"),
+    HORAS_ANALISTA_INTELIGENCIA(14, "Horas Analista de Inteligencia"),
+    HORAS_ANALISTA_JR_INTELIGENCIA(15, "Horas Analista Junior de Inteligencia"),
+    HORAS_ANALISTA_DATOS(16, "Horas Analista de Datos"),
+    HORAS_ANALISTA_JR_DATOS(17, "Horas Analista Junior de Datos"),
+    NO_ENCONTRADO(-1, "No encontrado");
 
     private final int idTipoCal;
     private final String descripcion;
 
-    RentabilidadEnum(int idTipoCal, String descripcion){
+    RentabilidadEnum(int idTipoCal, String descripcion) {
         this.idTipoCal = idTipoCal;
         this.descripcion = descripcion;
     }

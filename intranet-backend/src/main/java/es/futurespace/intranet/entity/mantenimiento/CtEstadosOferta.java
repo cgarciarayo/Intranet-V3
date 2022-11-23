@@ -5,46 +5,44 @@ import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_ESTADOS_OFERTA")
 @Data
-@Table(name="CT_ESTADOS_OFERTA")
 public class CtEstadosOferta {
 
     @Id
-    @Column(name="idEstadoOferta")
+    @Column(name = "idEstadoOferta")
     @Type(type = "integer")
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEstadoOferta;
 
-    @Column(name="nombre", length = 50, nullable = false)
+    @Column(name = "nombre", length = 50, nullable = false)
     @Type(type = "string")
     private String nombre;
 
-    @Column(name="fechaAlta")
+    @Column(name = "fechaAlta")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaAlta;
 
-    @Column(name="idCiaUsuarioAlta", length = 11, nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     @Type(type = "integer")
     private Integer idCiaUsuarioAlta;
 
-    @Column(name="fechaModi")
+    @Column(name = "fechaModi")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaModi;
 
-    @Column(name="idCiaUsuarioModi", length = 11)
+    @Column(name = "idCiaUsuarioModi", length = 11)
     @Type(type = "integer")
     private Integer idCiaUsuarioModi;
 
-    @Column(name="fechaBaja")
+    @Column(name = "fechaBaja")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaBaja;
 
-    @Column(name="idCiaUsuarioBaja", length = 11)
+    @Column(name = "idCiaUsuarioBaja", length = 11)
     @Type(type = "integer")
     private Integer idCiaUsuarioBaja;
-
 }
 

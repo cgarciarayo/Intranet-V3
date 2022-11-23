@@ -1,11 +1,11 @@
-package es.futurespace.intranet.utils.definitions;
+package es.futurespace.intranet.utils.constants;
 
 /**
  * Constants and definitions of whole project
  */
 public class IntranetGlobalDefinitions {
     public static final String CONTACTORESOURCE_ENTITY_NAME = "contacto";
-    public static final String  EMPLEADORESOURCE_ERROR_ERROR_MAIL = "Error al enviar el mail";
+    public static final String EMPLEADORESOURCE_ERROR_ERROR_MAIL = "Error al enviar el mail";
 
     /* OfertasResource */
 
@@ -33,7 +33,7 @@ public class IntranetGlobalDefinitions {
 
     /* Error Messages */
     public static final String VALIDADORESRESOURCE_ERROR_KEY_RELACION_EXISTS = "relacion exist";
-    public static final String  VALIDADORESRESOURCE_ERROR_MESSAGE_ALREADY_EXISTS = "A new validator employ already asigned in a proyect";
+    public static final String VALIDADORESRESOURCE_ERROR_MESSAGE_ALREADY_EXISTS = "A new validator employ already asigned in a proyect";
 
     /*Confirmation Messages*/
     public static final String VALIDADORESRESOURCE_CONFIRMATION_BAJA = "baja validadores";

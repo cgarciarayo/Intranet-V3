@@ -1,8 +1,8 @@
 package es.futurespace.intranet.utils.enums;
 
 /**
- *  Corresponde con las actividaes de la tabla EM_TIPOS_ACTIVIDAD (Se usan al imputar)
- * */
+ * Corresponde con las actividaes de la tabla EM_TIPOS_ACTIVIDAD (Se usan al imputar)
+ */
 public enum TipoActividadEnum {
 
     VACACIONES(1, "Vacaciones"),
@@ -31,8 +31,8 @@ public enum TipoActividadEnum {
     private final Integer idActividad;
 
     TipoActividadEnum(Integer idActividad, String descripcion) {
-        this.idActividad=idActividad;
-        this.descripcion=descripcion;
+        this.idActividad = idActividad;
+        this.descripcion = descripcion;
     }
 
     public String getDescripcion() {

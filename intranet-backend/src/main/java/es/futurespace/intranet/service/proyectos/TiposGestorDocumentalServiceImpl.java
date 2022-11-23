@@ -12,7 +12,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class TiposGestorDocumentalServiceImpl implements TiposGestorDocumentalService{
+public class TiposGestorDocumentalServiceImpl implements TiposGestorDocumentalService {
 
     private static final Logger log = FsLogManager.getLogger(TiposGestorDocumentalServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
@@ -26,11 +26,11 @@ public class TiposGestorDocumentalServiceImpl implements TiposGestorDocumentalSe
             TiposGestorDocumentalOnStartupCache tiposGestorDocumentalCache = TiposGestorDocumentalOnStartupCache.getInstance();
             List<CtTiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalCache.getAllTiposGestorDocumental();
             log.debug("[{}] tiposGestorDocumentalList.size = {}", trid, tiposGestorDocumentalList.size());
-            if(log.isTraceEnabled()){
+            if (log.isTraceEnabled()) {
                 tiposGestorDocumentalList.forEach(e -> log.trace("[{}] {}", trid, e.toString()));
             }
-            return  tiposGestorDocumentalList;
-        } catch (Exception e){
+            return tiposGestorDocumentalList;
+        } catch (Exception e) {
             log.error("[{}] {} : {}", trid, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", trid, Utilities.printStackTrace(e));
             throw e;

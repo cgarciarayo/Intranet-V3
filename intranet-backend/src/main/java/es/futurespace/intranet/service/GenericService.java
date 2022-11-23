@@ -14,7 +14,7 @@ public interface GenericService<T, ID extends Serializable> {
 
     void deleteById(Integer id) throws InvocationTargetException, IllegalAccessException;
 
-    Object runOneGetById(Field field, Object  o) throws InvocationTargetException, IllegalAccessException;
+    Object runOneGetById(Field field, Object o) throws InvocationTargetException, IllegalAccessException;
 
     Object runGetter(Field field, Object o) throws InvocationTargetException, IllegalAccessException;
 

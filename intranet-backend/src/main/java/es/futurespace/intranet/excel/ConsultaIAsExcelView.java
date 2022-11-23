@@ -14,7 +14,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaIAsExcelView extends AbstractXlsxView {
@@ -31,11 +31,11 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
 
         DataFormat format = workbook.createDataFormat();
         CellStyle cellStyleDate = workbook.createCellStyle();
-        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
         cellStyleDate.setFont(headerFont);
 
         CellStyle cellStyleNumber = workbook.createCellStyle();
-        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
+        cellStyleNumber.setDataFormat(format.getFormat("###,##0.0#"));
 
         Map<String, List<ImputacionesProyectoDTO>> contenido = (Map<String, List<ImputacionesProyectoDTO>>) mapAuxiliar.get("contenido");
 
@@ -246,8 +246,8 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     List<String> fechaImputacion = empleado.getFechaImputacion();
 
                     // Formateo de fechas para la comparación con fechaPuntero (formato dd.MM.yyyy)
-                    for(int f = 0; f < fechaImputacion.size(); f++){
-                        fechaImputacion.set(f,fechaImputacion.get(f).replace("/","."));
+                    for (int f = 0; f < fechaImputacion.size(); f++) {
+                        fechaImputacion.set(f, fechaImputacion.get(f).replace("/", "."));
                     }
                     List<Pair<Float, Integer>> horasImputadas = empleado.getHorasImputadas();
                     int j = 0;

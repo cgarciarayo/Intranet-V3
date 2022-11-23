@@ -16,6 +16,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
     /**
      * Obtiene la fecha en la que se inicio sesion correctamente por última vez, cuando el empleado tenia la cuenta
      * habilitada
+     *
      * @param idCiaEmpleado
      * @return Date
      */
@@ -25,15 +26,17 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Introduce los valores de sesión de un empleado que no se encontraba en la tabla de datos de sesion de BBDD
+     *
      * @param idCiaEmpleado
      */
-    @Query (value = "INSERT INTO EM_DATOS_SESION (idCiaEmpleado) VALUE (:idCiaEmpleado)", nativeQuery = true)
+    @Query(value = "INSERT INTO EM_DATOS_SESION (idCiaEmpleado) VALUE (:idCiaEmpleado)", nativeQuery = true)
     @Modifying
     void primeraIncorporacion(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
      * Actualiza la última fecha en la que el empleado se autentico correctamente en la aplicación y su cuenta estaba
      * habilitada
+     *
      * @param idCiaEmpleado
      */
     @Query(value = "UPDATE EmDatosSesion set anteriorInicioSesion = ultimoInicioSesion , ultimoInicioSesion= current_timestamp where idCiaEmpleado = :idCiaEmpleado ")
@@ -42,6 +45,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Actualiza el numero de inicios de sesion fallidos
+     *
      * @param iniciosSesionFallidos
      * @param idCiaEmpleado
      */
@@ -52,6 +56,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
     /**
      * Actualiza la fecha de desbloqueo de la cuenta del empleado, hasta que no pase esa fecha, el empleado no podrá
      * entrar a la aplicación
+     *
      * @param fechaDesbloqueo
      * @param idCiaEmpleado
      */
@@ -61,6 +66,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Obtiene el numero de inicios de sesion fallidos
+     *
      * @param idCiaEmpleado
      * @return Integer
      */
@@ -69,6 +75,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Obtiene la fecha de desbloqueo de la sesion del empleado
+     *
      * @param idCiaEmpleado
      * @return
      */
@@ -77,6 +84,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Obtiene el valor de habilitacion para saber si un empleado tiene la cuenta bloqueada o no
+     *
      * @param idCiaEmpleado
      * @return
      */
@@ -85,6 +93,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Actualiza si un empleado tiene la cuenta bloqueada o no
+     *
      * @param habilitada
      * @param idCiaEmpleado
      */
@@ -94,6 +103,7 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
 
     /**
      * Si el empleado ya inicio sesión, devuelve true, en caso contrario, devuelve false
+     *
      * @param idCiaEmpleado
      * @return boolean
      */

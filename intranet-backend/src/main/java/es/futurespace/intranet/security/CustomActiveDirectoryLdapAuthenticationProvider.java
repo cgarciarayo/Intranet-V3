@@ -2,13 +2,13 @@ package es.futurespace.intranet.security;
 
 /**
  * Copyright 2002-2016 the original author or authors.
- *
+ * <p>
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- *
- *      http://www.apache.org/licenses/LICENSE-2.0
- *
+ * <p>
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * <p>
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -142,13 +142,11 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
 
         try {
             return searchForUser(ctx, username);
-        }
-        catch (NamingException e) {
+        } catch (NamingException e) {
             logger.error("Failed to locate directory entry for authenticated user: "
                     + username, e);
             throw badCredentials(e);
-        }
-        finally {
+        } finally {
             LdapUtils.closeContext(ctx);
         }
     }
@@ -178,7 +176,7 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
         for (String group : groups) {
             try {
                 authorities.add(new SimpleGrantedAuthority(new LdapName(group)
-                        .remove(groups.length-1).getClass().getName()));
+                        .remove(groups.length - 1).getClass().getName()));
             } catch (InvalidNameException e) {
                 e.printStackTrace();
             }
@@ -201,14 +199,12 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
 
         try {
             return contextFactory.createContext(env);
-        }
-        catch (NamingException e) {
+        } catch (NamingException e) {
             if ((e instanceof AuthenticationException)
                     || (e instanceof OperationNotSupportedException)) {
                 handleBindException(bindPrincipal, e);
                 throw badCredentials(e);
-            }
-            else {
+            } else {
                 throw LdapUtils.convertLdapException(e);
             }
         }
@@ -312,9 +308,8 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
         try {
             return SpringSecurityLdapTemplate.searchForSingleEntryInternal(context,
                     searchControls, searchRoot, searchFilter,
-                    new Object[] { bindPrincipal, username});
-        }
-        catch (IncorrectResultSizeDataAccessException incorrectResults) {
+                    new Object[]{bindPrincipal, username});
+        } catch (IncorrectResultSizeDataAccessException incorrectResults) {
             // Search should never return multiple results if properly configured - just
             // rethrow
             if (incorrectResults.getActualSize() != 0) {
@@ -336,8 +331,8 @@ public final class CustomActiveDirectoryLdapAuthenticationProvider extends
             throw badCredentials();
         }
 
-        return rootDnFromDomain(bindPrincipal.substring(atChar + 1,
-                bindPrincipal.length()));
+        return rootDnFromDomain(bindPrincipal.substring(atChar + 1
+        ));
     }
 
     private String rootDnFromDomain(String domain) {

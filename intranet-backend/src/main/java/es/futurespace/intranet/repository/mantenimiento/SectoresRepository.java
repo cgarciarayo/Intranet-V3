@@ -13,32 +13,32 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface SectoresRepository extends JpaRepository<CtSectores, Integer>{
+public interface SectoresRepository extends JpaRepository<CtSectores, Integer> {
 
-	// Método que devuelve los sectores ordenados por nombre ascendente
-	List<CtSectores> findByOrderByNombreAsc();
+    // Método que devuelve los sectores ordenados por nombre ascendente
+    List<CtSectores> findByOrderByNombreAsc();
 
-	// Método que devuelve los sectores cuya fecha de baja sea null
-	@Query(value = "SELECT sub FROM CtSectores sub where sub.fechaBaja IS NULL ")
-	List<CtSectores> getAllNotFbaja();
+    // Método que devuelve los sectores cuya fecha de baja sea null
+    @Query(value = "SELECT sub FROM CtSectores sub where sub.fechaBaja IS NULL ")
+    List<CtSectores> getAllNotFbaja();
 
-	// Método que actualiza el nombre de un sector y el idCiaUsuarioModi
-	@Modifying
-	@Transactional
-	@Query(value = "UPDATE CtSectores ct SET ct.nombre = :nombre, " +
-			"ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
-			"WHERE ct.idSector = :idSector")
-	void updateSector(@Param("idSector") Integer idSector,
-							@Param("nombre") String nombre,
-							@Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+    // Método que actualiza el nombre de un sector y el idCiaUsuarioModi
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtSectores ct SET ct.nombre = :nombre, " +
+            "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
+            "WHERE ct.idSector = :idSector")
+    void updateSector(@Param("idSector") Integer idSector,
+                      @Param("nombre") String nombre,
+                      @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-	// Método que actualiza la fecha de baja de un sector y el idCiaUsuarioBaja
-	@Modifying
-	@Transactional
-	@Query(value = "UPDATE CtSectores ct SET ct.fechaBaja = :fechaBaja, " +
-			"ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
-			"WHERE ct.idSector = :idSector")
-	void dischargeSector(@Param("idSector") Integer idSector,
-							   @Param("fechaBaja") Date fechaBaja,
-							   @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+    // Método que actualiza la fecha de baja de un sector y el idCiaUsuarioBaja
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtSectores ct SET ct.fechaBaja = :fechaBaja, " +
+            "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
+            "WHERE ct.idSector = :idSector")
+    void dischargeSector(@Param("idSector") Integer idSector,
+                         @Param("fechaBaja") Date fechaBaja,
+                         @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 }

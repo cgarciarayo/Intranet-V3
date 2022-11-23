@@ -8,17 +8,16 @@ import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CO_COMPANIA")
 @Data
-@Table(name="CO_COMPANIA")
 public class CoCompania {
 
     @Id
     @Type(type = "integer")
     @Column(name = "IdCompania", nullable = false)
-    @GeneratedValue(strategy= GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCompania;
 
     @NotNull
@@ -43,11 +42,11 @@ public class CoCompania {
     private String codigoPostal;
 
     @ManyToOne
-    @JoinColumn(name= "provincia")
+    @JoinColumn(name = "provincia")
     private CtProvincias provincia;
 
     @ManyToOne
-    @JoinColumn(name= "pais")
+    @JoinColumn(name = "pais")
     private CtPaises pais;
 
     @Type(type = "string")
@@ -67,26 +66,28 @@ public class CoCompania {
     private String web;
 
     @ManyToOne
-    @JoinColumn(name= "idSector")
+    @JoinColumn(name = "idSector")
     private CtSectores sector;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaAlta")
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
     @NotNull
-    @Type(type="integer")
-    @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaModi")
+    @Column(name = "fechaModi")
     private Date fechaModi;
 
-    @Type(type="integer")
-    @Column(name="idCiaUsuarioModi", length = 4)
+    @Type(type = "integer")
+    @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
 
+    public CoCompania() {
+    }
 
     public CoCompania(Integer idCompania, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtSectores sector) {
         this.idCompania = idCompania;
@@ -103,6 +104,4 @@ public class CoCompania {
         this.web = web;
         this.sector = sector;
     }
-    public CoCompania() {
-    }
-    }
+}

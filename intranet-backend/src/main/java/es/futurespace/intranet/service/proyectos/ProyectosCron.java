@@ -36,8 +36,7 @@ public class ProyectosCron {
 
     private final ProyectoRepository proyectoRepository;
 
-    private static final Integer FINALIZADA=351;
-
+    private static final Integer FINALIZADA = 351;
 
 
     public ProyectosCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
@@ -57,13 +56,12 @@ public class ProyectosCron {
             LocalDate today = LocalDate.now();
             Date SQLToday = Date.valueOf(today);
 
-            List <PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
+            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
 
-            for(PrProyectos proyecto : listaProyectos)
-            {
-                if(proyecto.getFechaFin() != null) {
+            for (PrProyectos proyecto : listaProyectos) {
+                if (proyecto.getFechaFin() != null) {
                     if (proyecto.getFechaFin().before(SQLToday)) {
-                        proyectoRepository.projectFinished(proyecto.getIdProyecto(),FINALIZADA);
+                        proyectoRepository.projectFinished(proyecto.getIdProyecto(), FINALIZADA);
                         log.info("[{}] CRON - FechaFin updated", USER_LOGGED);
                     }
                 }

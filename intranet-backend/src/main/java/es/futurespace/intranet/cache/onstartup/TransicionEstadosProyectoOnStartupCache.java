@@ -9,7 +9,6 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -27,7 +26,7 @@ public class TransicionEstadosProyectoOnStartupCache implements ObserverInterfac
     //estructuras donde se almacenarán los datos cacheados
     //NOTA: varía según los requisitos de cada caché
     private List<CtTransicionEstadosProyecto> ctTransicionEstadosProyectoList;
-    private HashMap<Integer,CtTransicionEstadosProyecto> ctTransicionEstadosHashMapById;
+    private HashMap<Integer, CtTransicionEstadosProyecto> ctTransicionEstadosHashMapById;
 
     //constructor oculto
     private TransicionEstadosProyectoOnStartupCache() {
@@ -52,7 +51,7 @@ public class TransicionEstadosProyectoOnStartupCache implements ObserverInterfac
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -70,51 +69,20 @@ public class TransicionEstadosProyectoOnStartupCache implements ObserverInterfac
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<CtTransicionEstadosProyecto> getCtTransicionEstadosProyectoList(){
+    private List<CtTransicionEstadosProyecto> getCtTransicionEstadosProyectoList() {
         CtTransicionEstadosProyectoRepository ctTransicionEstadosProyectoRepository = ApplicationContextHolder.getContext().getBean(CtTransicionEstadosProyectoRepository.class);
         List<CtTransicionEstadosProyecto> ctTransicionEstadosProyectoList = ctTransicionEstadosProyectoRepository.findAll();
         log.debug("CtTransicionEstadosProyectoList size = {}", ctTransicionEstadosProyectoList.size());
         return ctTransicionEstadosProyectoList;
     }
 
-    private HashMap<Integer,CtTransicionEstadosProyecto> getCtTransicionEstadosProyectoById(List<CtTransicionEstadosProyecto> ctTransicionEstadosProyectoList) {
+    private HashMap<Integer, CtTransicionEstadosProyecto> getCtTransicionEstadosProyectoById(List<CtTransicionEstadosProyecto> ctTransicionEstadosProyectoList) {
         HashMap<Integer, CtTransicionEstadosProyecto> map = new HashMap<>();
         ctTransicionEstadosProyectoList.forEach(ctTransicionEstados -> {
-            log.trace("inserting <k={},v={}>", ctTransicionEstados.getCtTransicionEstadosProyectoPK().getIdEstadoProyecto(), ctTransicionEstados.toString());
+            log.trace("inserting <k={},v={}>", ctTransicionEstados.getCtTransicionEstadosProyectoPK().getIdEstadoProyecto(), ctTransicionEstados);
             map.put(ctTransicionEstados.getCtTransicionEstadosProyectoPK().getIdEstadoProyecto(), ctTransicionEstados);
         });
         return map;
-    }
-
-   @Deprecated
-    public CtTransicionEstadosProyecto getCtTransicionEstadosProyectoById(Integer id) {
-        synchronized (lock) {
-            return ctTransicionEstadosHashMapById.get(id);
-        }
-    }
-    @Deprecated
-    public List<CtTransicionEstadosProyecto> getAllCtTransicionEstadosProyecto(){
-        synchronized (lock) {
-            return ctTransicionEstadosProyectoList;
-        }
-    }
-    @Deprecated
-    public List<Integer> getAllCtTransicionEstadosProyectoEstadoSiguienteById(Integer idEstadoActual){
-        synchronized (lock) {
-            List<CtTransicionEstadosProyecto> estadosProyectos = getCtTransicionEstadosProyectoList();
-            List<Integer> estadosSiguiente = new ArrayList<>();
-
-            for (CtTransicionEstadosProyecto ctTransicionEstadosProyectoAux: estadosProyectos){
-
-                if(ctTransicionEstadosProyectoAux.getCtTransicionEstadosProyectoPK().getIdEstadoProyecto()==idEstadoActual){
-                    estadosSiguiente.add(ctTransicionEstadosProyectoAux.getCtTransicionEstadosProyectoPK().getIdSiguienteEstadoProyecto());
-
-            }
-            log.trace("inserting v={}",  estadosSiguiente.toString());
-        }
-
-            return estadosSiguiente;
-        }
     }
 
     @Override

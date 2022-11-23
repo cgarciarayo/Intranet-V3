@@ -7,5 +7,6 @@ import java.util.List;
 public interface OficinasService {
 
     List<CtOficinas> getAllOffices(String vistaOrigen);
-    CtOficinas getOfficeById (Integer idOficina);
+
+    CtOficinas getOfficeById(Integer idOficina);
 }

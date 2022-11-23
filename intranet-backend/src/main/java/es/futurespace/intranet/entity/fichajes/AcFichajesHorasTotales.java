@@ -13,7 +13,7 @@ public class AcFichajesHorasTotales {
 
     @Id
     @Column(name = "idFichajeHorasTotales", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idFichajeHorasTotales;
 
     @Column(name = "idCiaEmpleado", nullable = false)
@@ -27,5 +27,4 @@ public class AcFichajesHorasTotales {
 
     @Column(name = "estado", nullable = false, length = 15)
     private String estado;
-
 }

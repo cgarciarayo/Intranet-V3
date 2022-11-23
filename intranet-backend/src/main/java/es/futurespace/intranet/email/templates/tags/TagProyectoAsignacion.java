@@ -3,10 +3,11 @@ package es.futurespace.intranet.email.templates.tags;
 import es.futurespace.intranet.email.templates.MailTags;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
-public class TagProyectoAsignacion extends MailTagBuilder{
+public class TagProyectoAsignacion extends MailTagBuilder {
 
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.PROYECTO_ASIGNACION;
-    public TagProyectoAsignacion(String idProyecto, String proyecto){
+
+    public TagProyectoAsignacion(String idProyecto, String proyecto) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.ID_PROYECTO.getValue(), idProyecto);
         tags.put(MailTags.PROYECTO.getValue(), proyecto);

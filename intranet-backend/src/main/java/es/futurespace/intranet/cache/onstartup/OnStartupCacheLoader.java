@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 @Configurable
 public class OnStartupCacheLoader {
 
-    private static Logger log = FsLogManager.getLogger(OnStartupCacheLoader.class);
+    private static final Logger log = FsLogManager.getLogger(OnStartupCacheLoader.class);
 
     @EventListener(ApplicationReadyEvent.class)
     public void loadStartupCaches() {

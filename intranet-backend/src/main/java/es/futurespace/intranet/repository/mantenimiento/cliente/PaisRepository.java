@@ -13,7 +13,9 @@ import java.util.List;
 @Transactional
 public interface PaisRepository extends JpaRepository<CtPaises, Integer> {
 
-    /** Devuelve una lista con todos los países ordenados alfabéticamente */
-    @Query(value = "SELECT ps FROM CtPaises ps ORDER BY ps.nombre" )
+    /**
+     * Devuelve una lista con todos los países ordenados alfabéticamente
+     */
+    @Query(value = "SELECT ps FROM CtPaises ps ORDER BY ps.nombre")
     List<CtPaises> getAllPaisesOrderByName();
 }

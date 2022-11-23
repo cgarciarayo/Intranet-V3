@@ -26,8 +26,8 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
             "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE ct.idEstadoProyecto = :idEstadoProyecto")
     void updateEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
-                            @Param("nombre") String nombre,
-                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                               @Param("nombre") String nombre,
+                               @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Transactional
@@ -35,6 +35,6 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
             "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
             "WHERE ct.idEstadoProyecto = :idEstadoProyecto")
     void dischargeEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
-                               @Param("fechaBaja") Date fechaBaja,
-                               @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+                                  @Param("fechaBaja") Date fechaBaja,
+                                  @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 }

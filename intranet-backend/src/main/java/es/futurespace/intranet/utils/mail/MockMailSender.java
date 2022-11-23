@@ -30,7 +30,7 @@ public class MockMailSender implements MailSender {
     public void send(String to, String[] cc, String subject, String body) throws MessagingException {
         log.info("Sending mail to " + to);
         log.info("Subject: " + subject);
-        for(int i=0; i<cc.length; i++){
+        for (int i = 0; i < cc.length; i++) {
             log.info("CC " + cc[i]);
         }
         log.info("Body: " + body);

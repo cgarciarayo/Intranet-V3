@@ -31,13 +31,13 @@ public class EmailSenderWrapper {
         String from = "Intranet@futurespace.com";
 
         /*from es el alias de "from", es decir, el nombre que aparece de la persona que te
-        * ha mandado el correo. En este caso habrá que asignarle bien el nombre del correo
-        * si es un grupo como interno, intranet o RRHH. Mientras que si es un empleado
-        * habrá que asignarle el nombre completo del empleado*/
+         * ha mandado el correo. En este caso habrá que asignarle bien el nombre del correo
+         * si es un grupo como interno, intranet o RRHH. Mientras que si es un empleado
+         * habrá que asignarle el nombre completo del empleado*/
 
         try {
-            EmailSender.send(trId,localHostName, from,personal, to, subject, body);
-        } catch (NamingException | MessagingException | IOException e){
+            EmailSender.send(trId, localHostName, from, personal, to, subject, body);
+        } catch (NamingException | MessagingException | IOException e) {
             log.error("[{}] Failure trying to send email. Exception: {} - Cause: {}", trId, e.getClass().getSimpleName(), e.getMessage());
             throw new IntranetException(ERROR_SENDING_NOTIFICATION_EMAIL);
         }

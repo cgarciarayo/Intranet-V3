@@ -10,16 +10,16 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class EmpleadosPorManagerExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-        String[] columns={LANGUAGE_FILE.getString("hManager"), LANGUAGE_FILE.getString("lCodeEmployee"),
-                LANGUAGE_FILE.getString("lName"),LANGUAGE_FILE.getString("lSurname"),
-                LANGUAGE_FILE.getString("lSecondSurname"), LANGUAGE_FILE.getString("lEmail") };
+        String[] columns = {LANGUAGE_FILE.getString("hManager"), LANGUAGE_FILE.getString("lCodeEmployee"),
+                LANGUAGE_FILE.getString("lName"), LANGUAGE_FILE.getString("lSurname"),
+                LANGUAGE_FILE.getString("lSecondSurname"), LANGUAGE_FILE.getString("lEmail")};
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("lEmployeesManager"));
         List<EmEmpleados> listaEmpleados = (List<EmEmpleados>) map.get("empleados");

@@ -1,24 +1,20 @@
 package es.futurespace.intranet.entity.vacaciones;
 
-
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "VC_SOLICITUDES_VACACIONES")
 @Data
-@Table(name="VC_SOLICITUDES_VACACIONES")
-
 public class VcSolicitudesVacaciones implements Serializable {
 
     @Id
     @Column(name = "idSolicitudVacaciones", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idSolicitudVacaciones;
 
     @Column(name = "idEstadoVacaciones")
@@ -29,7 +25,7 @@ public class VcSolicitudesVacaciones implements Serializable {
             referencedColumnName = "idEstadoVacaciones", insertable = false, updatable = false)
     private CtEstadosVacaciones estadoVacaciones;
 
-    @Column(name= "idCiaEmpleado")
+    @Column(name = "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
     @ManyToOne
@@ -63,8 +59,4 @@ public class VcSolicitudesVacaciones implements Serializable {
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    public VcSolicitudesVacaciones() {
-    }
-
 }

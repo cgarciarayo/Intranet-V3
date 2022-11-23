@@ -29,11 +29,11 @@ public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMante
 //    AcMantenimientoFichajes getLastAcMantenimientoFichajesByDescripcion(@Param("descripcion") String descripcion );
 
     @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac WHERE ac.idMantenimientoFichajes = :id")
-    AcMantenimientoFichajes findMantenimientoById(@Param("id")int id);
+    AcMantenimientoFichajes findMantenimientoById(@Param("id") int id);
 
     @Modifying
     @Query(value = "UPDATE AcMantenimientoFichajes ac SET ac.fechaRegistro = :fechaRegistro WHERE ac.idMantenimientoFichajes = :idMantenimientoFichajes")
-    void update(@Param ("fechaRegistro") Date fechaRegistro, @Param ("idMantenimientoFichajes") Integer idMantenimientoFichajes);
+    void update(@Param("fechaRegistro") Date fechaRegistro, @Param("idMantenimientoFichajes") Integer idMantenimientoFichajes);
 
     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
     Date getCurrentTimestamp();

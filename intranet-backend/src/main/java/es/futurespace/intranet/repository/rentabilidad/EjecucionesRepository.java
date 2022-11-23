@@ -19,6 +19,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para obtener un registro de ejecuciones por su id
+     *
      * @param idEjecucion el id del registro
      * @return un objeto RtEjecuciones
      */
@@ -27,6 +28,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para obtener la lista de ejecuciones de un proyecto
+     *
      * @param idProyecto el id del proyecto
      * @return la lista con las ejecuciones para ese proyecto
      */
@@ -35,7 +37,8 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para obtener las ejecuciones de un proyecto para unos determinados tipos de rentabilidad
-     * @param idProyecto el id del proyecto
+     *
+     * @param idProyecto           el id del proyecto
      * @param idsTiposRentabilidad la lista de ids tipo de rentabilidad
      * @return la lista de ejecuciones
      */
@@ -45,7 +48,8 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para obtener las ejecuciones de un proyecto para un determinado tipo de rentabilidad
-     * @param idProyecto el id del proyecto
+     *
+     * @param idProyecto         el id del proyecto
      * @param idTipoRentabilidad el id del tipo de rentabilidad
      * @return la lista de ejecuciones encontradas
      */
@@ -57,21 +61,23 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para obtener el registro de rentabilidad de un proyecto en funcion del mes y el tipo de rentabilidad
-     * @param idProyecto el id del proyecto
+     *
+     * @param idProyecto         el id del proyecto
      * @param idTipoRentabilidad el id del tipo de rentabilidad
-     * @param mesEjecucion el mes de ejecución como un java.sql.date en formato yyyy-MM-01
+     * @param mesEjecucion       el mes de ejecución como un java.sql.date en formato yyyy-MM-01
      * @return el objeto RtEjecuciones encontrado
      */
     @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idProyecto = :idProyecto AND " +
             "re.idTipoCalculoRentabilidad = :idTipoRentabilidad AND re.mes = :mesEjecucion")
     RtEjecuciones getEjecucionesByIdProyectoAndIdTipoRentabilidadAndMes(@Param("idProyecto") Integer idProyecto,
-                                                                              @Param("idTipoRentabilidad") Integer idTipoRentabilidad,
-                                                                              @Param("mesEjecucion") Date mesEjecucion);
+                                                                        @Param("idTipoRentabilidad") Integer idTipoRentabilidad,
+                                                                        @Param("mesEjecucion") Date mesEjecucion);
 
     /**
      * Método para actualizar el valor de un registro de la tabla ejecuciones
-     * @param idEjecucion el id del registro
-     * @param valor el nuevo valor
+     *
+     * @param idEjecucion      el id del registro
+     * @param valor            el nuevo valor
      * @param idCiaUsuarioModi el código del empleado que hace la modificación
      */
     @Modifying
@@ -81,36 +87,40 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
                                 @Param("valor") double valor,
                                 @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-                        ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
+    ///////////////////CONSULTAS DE DISTRIBUCION MENSUAL///////////////////
 
-    /**Método para obtener una lista con la distrubcuion mensual dentro de un rango de fechas y un id de proyecto
+    /**
+     * Método para obtener una lista con la distrubcuion mensual dentro de un rango de fechas y un id de proyecto
+     *
      * @param fechaInicio la fecha donde comienza la búsqueda
-     * @param  fechaFin la fecha donde termina la búsqueda
-     * @param  idProyecto el id del proyecto a consultar
+     * @param fechaFin    la fecha donde termina la búsqueda
+     * @param idProyecto  el id del proyecto a consultar
      * @return la lista de resultados
-     * **/
-    @Query(value="SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin AND re.idProyecto = :idProyecto ")
+     **/
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.mes >= :fechaInicio AND re.mes <= :fechaFin AND re.idProyecto = :idProyecto ")
     List<RtEjecuciones> getExecutionProject(@Param("fechaInicio") Date fechaInicio,
                                             @Param("fechaFin") Date fechaFin,
                                             @Param("idProyecto") Integer idProyecto);
 
-    /**Consulta dinámica con los filtros de la vista
-     * @param fechaInicio la fecha donde comienza la búsqueda
-     * @param  fechaFin la fecha donde termina la búsqueda
-     * @param idsProjects una lista de ids de proyectos
-     * @param idsUnit una lista de ids de las unidades de ejecución
-     * @param  idsCostumers una lista con los ids de los clientes
+    /**
+     * Consulta dinámica con los filtros de la vista
+     *
+     * @param fechaInicio  la fecha donde comienza la búsqueda
+     * @param fechaFin     la fecha donde termina la búsqueda
+     * @param idsProjects  una lista de ids de proyectos
+     * @param idsUnit      una lista de ids de las unidades de ejecución
+     * @param idsCostumers una lista con los ids de los clientes
      * @return la lista de los proyectos scon su distribución mensual de ingresos
-     * **/
-    @Query(value="SELECT re FROM RtEjecuciones re WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin " +
+     **/
+    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.mes  >= :fechaInicio AND re.mes <= :fechaFin " +
             "AND ( :#{#idsProjects.isEmpty()} = true OR re.idProyecto IN (:idsProjects)) " +
-            "AND ( :#{#idsUnit.isEmpty()} = true OR re.proyecto.idUnidadEjecucion IN (:idsUnit)) "+
+            "AND ( :#{#idsUnit.isEmpty()} = true OR re.proyecto.idUnidadEjecucion IN (:idsUnit)) " +
             "AND ( :#{#idsCostumers.isEmpty()} = true OR re.proyecto.idCliente IN (:idsCostumers))  ")
     List<RtEjecuciones> getAllEjecuciones(@Param("fechaInicio") Date fechaInicio,
-                                       @Param("fechaFin") Date fechaFin,
-                                       @Param("idsProjects") List<Integer> idsProjects,
-                                       @Param("idsUnit") List<Integer> idsUnit,
-                                       @Param("idsCostumers") List<Integer> idsCostumers);
+                                          @Param("fechaFin") Date fechaFin,
+                                          @Param("idsProjects") List<Integer> idsProjects,
+                                          @Param("idsUnit") List<Integer> idsUnit,
+                                          @Param("idsCostumers") List<Integer> idsCostumers);
 
     //Cron Integracion IAs: Obtener los registros de horas que deben eliminarse para actualizar
     @Query(value = "SELECT r FROM RtEjecuciones r WHERE r.idTipoCalculoRentabilidad <> 1 AND r.idTipoCalculoRentabilidad <> 8 " +
@@ -161,8 +171,9 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Para buscar una ejecución por proyecto e idTipoCal
+     *
      * @param idProyecto el id del proyecto
-     * @param idTipoCal el id del tipo de dato
+     * @param idTipoCal  el id del tipo de dato
      * @return una lista de ejecuciones para los distintos meses
      */
     @Query(value = "SELECT r FROM RtEjecuciones r " +
@@ -172,9 +183,10 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
     /**
      * Método para actualizar solo la rentabilidad actualFinal de un estado de rentabilidad
-     * @param idProyecto id del proyecto
+     *
+     * @param idProyecto      id del proyecto
      * @param rentActualFinal la rentabilidad ActualFinal
-     * @param idUsuModi el id del usuario que realiza la modificación
+     * @param idUsuModi       el id del usuario que realiza la modificación
      */
     @Modifying
     @Query(value = "UPDATE RtEstadosRentabilidad r SET " +
@@ -196,7 +208,7 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Transactional
     @Query(value = "DELETE FROM RtEjecuciones rt WHERE rt.idProyecto = :idProyecto and rt.mes IN (:mes)")
     void deleteEjecucionesByIdProyectoAndMonth(@Param("idProyecto") Integer idPRoyecto,
-                                       @Param("mes") List<Date> mes);
+                                               @Param("mes") List<Date> mes);
 
 
     @Modifying
@@ -204,9 +216,6 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query(value = "UPDATE RtEjecuciones rt SET rt.valor = :valorRent  WHERE rt.idProyecto = :idProyecto")
     void updateValuesRtEjecuiones(@Param("idProyecto") int idPRoyecto,
                                   @Param("valorRent") double valorRent);
-
-
-
 
 
 }

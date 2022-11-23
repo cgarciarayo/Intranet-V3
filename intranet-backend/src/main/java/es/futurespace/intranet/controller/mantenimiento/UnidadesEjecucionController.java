@@ -20,8 +20,8 @@ import java.net.URI;
 import java.sql.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 /**
  * Controller para gestionar las unidades de ejecucion
@@ -36,22 +36,23 @@ public class UnidadesEjecucionController {
     private final UnidadesEjecucionService unidadesEjecucionService;
 
     @Autowired
-    public UnidadesEjecucionController (UnidadesEjecucionService unidadesEjecucionService){
+    public UnidadesEjecucionController(UnidadesEjecucionService unidadesEjecucionService) {
         this.unidadesEjecucionService = unidadesEjecucionService;
     }
 
 
-	/**
-	 * POST  /unidadesEjecucion
+    /**
+     * POST  /unidadesEjecucion
      * Método que crea una nueva undiad de ejecucion
-	 * @param unidadEjecucion Unidad de Ejecucion a crear
+     *
+     * @param unidadEjecucion Unidad de Ejecucion a crear
      * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
-     *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
-     *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
-	 */
-	@PostMapping(value = "/unidadesEjecucion",
-			produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
+     * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
+     * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
+     */
+    @PostMapping(value = "/unidadesEjecucion",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -74,9 +75,11 @@ public class UnidadesEjecucionController {
         }
     }
 
-    /** método que devuelve la lista con todas las unidades de ejecucion **/
-    @GetMapping(value = "/lista/unidadesEjecucion",produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws  IntranetException{
+    /**
+     * método que devuelve la lista con todas las unidades de ejecucion
+     **/
+    @GetMapping(value = "/lista/unidadesEjecucion", produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -85,11 +88,11 @@ public class UnidadesEjecucionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        try{
+        try {
             List<CtUnidadesEjecucion> unidades = unidadesEjecucionService.getAllUnits();
-            return new ResponseEntity<>(unidades,httpStatus);
+            return new ResponseEntity<>(unidades, httpStatus);
 
-        }catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
@@ -99,24 +102,25 @@ public class UnidadesEjecucionController {
     /**
      * PUT  /unidadesEjecucion
      * Método que actualiza la unidad de ejecucion que se pasa por parametro
+     *
      * @param unidadEjecucion Unidad de Ejecucion a actualizar
      * @return ResponseEntity con status 200 (OK) y body de la unidad de ejecucion actualizada
-     *         ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
-     *         ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
+     * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
+     * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
     @PutMapping(value = "/unidadesEjecucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion (@RequestBody CtUnidadesEjecucion unidadEjecucion) {
+    public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LOG_INFO + " update unidadEjecucion", trid, RequestMethod.PUT);
-        try{
+        try {
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion()
                             .toString())).body(retrievedUnidadEjecucion);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(),
@@ -133,10 +137,11 @@ public class UnidadesEjecucionController {
     /**
      * GET  api/unidadesEjecucion
      * Método que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
+     *
      * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
      * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/unidadesEjecucion",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -149,21 +154,21 @@ public class UnidadesEjecucionController {
             if (filtroActivo) {
                 List<CtUnidadesEjecucion> unidadesEjecucion =
                         unidadesEjecucionService.getUnidadesEjecucionActivasList(userLoggedIn);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion,userLoggedIn);
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion, userLoggedIn);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(unidadesEjecucionDTOList, httpStatus);
             } else {
                 List<CtUnidadesEjecucion> unidadesEjecucionList =
                         unidadesEjecucionService.getAllUnidadesEjecucionNoPage(userLoggedIn);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList,userLoggedIn);
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList, userLoggedIn);
                 httpStatus = HttpStatus.OK;
-                return new ResponseEntity<>(unidadesEjecucionDTOList,httpStatus);
+                return new ResponseEntity<>(unidadesEjecucionDTOList, httpStatus);
             }
-        }catch(IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return new ResponseEntity<>(httpStatus);
-        } catch(Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -174,26 +179,27 @@ public class UnidadesEjecucionController {
     /**
      * DELETE  /unidadesEjecucion/:id
      * Metodo que borra de manera logica la unidad de ejecucion a partir de su id
+     *
      * @param id de la unidad de ejecucion a borrar
-     * @return  ResponseEntity con status 200 (OK)
-     *          ResponseEntity con status 400 (Bad Request)
-     *          ResponseEntity con status 500 (Internal Server Error)
+     * @return ResponseEntity con status 200 (OK)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
-	@DeleteMapping(value = "/unidadesEjecucion/{id}",
-		produces = MediaType.APPLICATION_JSON_VALUE)
-	public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id){
+    @DeleteMapping(value = "/unidadesEjecucion/{id}",
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LOG_INFO + " baja unidadEjecucion id[{}]", userLoggedIn, RequestMethod.DELETE, id);
-	    try{
+        try {
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.toString())).build();
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -204,11 +210,12 @@ public class UnidadesEjecucionController {
     /**
      * GET  /unidadesEjecucion/activas/rangoFechas
      * Método que devuelve las unidades de ejecución en un rango de fechas
+     *
      * @param fechaInicio fecha de inicio del período seleccionado por el ususario
-     * @param fechaFin fecha de final del período seleccionado por el ususario
-     * @return  ResponseEntity con status 200 (OK) y body con unidades de ejecución del período
-     *          ResponseEntity con status 400 (Bad Request)
-     *          ResponseEntity con status 500 (Internal Server Error)
+     * @param fechaFin    fecha de final del período seleccionado por el ususario
+     * @return ResponseEntity con status 200 (OK) y body con unidades de ejecución del período
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/unidadesEjecucion/activas/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAllActiveExecutionUnitsOnDateRange(@RequestParam Date fechaInicio,
@@ -225,15 +232,15 @@ public class UnidadesEjecucionController {
         log.info(LOG_INFO + " get all active execution units on date range: {} - {}",
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
-        try{
+        try {
             List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionService.getAllActiveExecutionUnitsOnDateRange
                     (fechaInicio, fechaFin, userUidCia, userLoggedIn);
             return new ResponseEntity<>(unidadesEjecucion, httpStatus);
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
@@ -243,9 +250,10 @@ public class UnidadesEjecucionController {
      * GET  api/unidadesEjecucionPorEmpleado
      * Metodo que devuelve el listado de todas las ids de unidades de ejecucion (activas e inactivas)
      * a partir del idCia del empleado
+     *
      * @return ResponseEntity con status 200 (OK) y body con unidadEjecucion activas/todas
-     *         ResponseEntity con status 400 (Bad Request)
-     *         ResponseEntity con status 500 (Internal Server Error)
+     * ResponseEntity con status 400 (Bad Request)
+     * ResponseEntity con status 500 (Internal Server Error)
      */
     @GetMapping(value = "/unidadesEjecucionPorEmpleado",
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -256,10 +264,10 @@ public class UnidadesEjecucionController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<CtUnidadesEjecucion> idsUnidadesEjecucion = unidadesEjecucionService.getUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
-                httpStatus = HttpStatus.OK;
+            httpStatus = HttpStatus.OK;
 
-                return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);
-        } catch(Exception e){
+            return new ResponseEntity<>(idsUnidadesEjecucion, httpStatus);
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
@@ -269,23 +277,23 @@ public class UnidadesEjecucionController {
 
     /**
      * GET : obtiene una lista con las unidades de ejecución de los proyectos a los que tiene acceso el usuario
+     *
      * @return devuelve una lista con las unidades de ejecución
      */
     @GetMapping(value = "/unidadesEjecucionFromProjectsByCurrentUser",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getEUFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects){
-        HttpStatus httpStatus= HttpStatus.OK;
+            @Param("fromActiveProjects") boolean fromActiveProjects) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(unidadesEjecucionService.getEUFromProjectsByCurrentUser(fromActiveProjects));
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -293,12 +301,10 @@ public class UnidadesEjecucionController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }

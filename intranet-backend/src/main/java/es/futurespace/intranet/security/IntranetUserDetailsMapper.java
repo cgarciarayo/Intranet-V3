@@ -30,8 +30,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
     @Autowired
     private EmpleadosRepository empleadosRepository;
 
-    public String getUidFromLdap(DirContextOperations ctx)
-    {
+    public String getUidFromLdap(DirContextOperations ctx) {
         String res = ctx.getStringAttribute("uid");
         return res;
     }
@@ -53,15 +52,15 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         List<GrantedAuthority> grantedAuthoritiesAux = new ArrayList<>();
         grantedAuthoritiesAux.add(aux);
 
-        try{
+        try {
             String uid = ctx.getStringAttribute("uid");
             uidEmpleadoCia = Integer.parseInt(uid);
 
-        }catch(NumberFormatException ex){
+        } catch (NumberFormatException ex) {
 
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
 
-        }catch(Exception exception){
+        } catch (Exception exception) {
             log.info(("Error al intentar hacer login"));
         }
 
@@ -69,12 +68,11 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
         e = empleadosRepository.findByIdCiaEmpleado(uidEmpleadoCia);
         empleadoAuxiliar = empleadosRepository.findByEmailAndActive(correo);
 
-        if(e == null) {
+        if (e == null) {
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
-        } else if (Long.valueOf(e.getIdCiaEmpleado()).compareTo(Long.valueOf(empleadoAuxiliar.getIdCiaEmpleado())) != 0)
-        {
+        } else if (Long.valueOf(e.getIdCiaEmpleado()).compareTo(Long.valueOf(empleadoAuxiliar.getIdCiaEmpleado())) != 0) {
             return new CurrentUser("null", "null", grantedAuthoritiesAux, null, null, "1");
-        } else{
+        } else {
             List<GrantedAuthority> grantedAuthorities = e.getRoles().stream()
                     .map(authority -> {
                         GrantedAuthority auth = new SimpleGrantedAuthority(authority.getNombre());

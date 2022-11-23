@@ -12,7 +12,7 @@ import java.util.List;
 public interface TiposActividadService {
 
 
-    CtTiposActividad createTipoActividad (CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
 
     CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
 

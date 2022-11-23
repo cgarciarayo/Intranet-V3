@@ -1,304 +1,44 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name="CT_TIPOS_CLIENTE")
+@Table(name = "CT_TIPOS_CLIENTE")
+@Data
 public class CtTiposCliente {
-	@Id
-    @Column(name="idTipoCliente", nullable = false)
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	@Type(type="integer")
+
+    @Id
+    @Column(name = "idTipoCliente", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Type(type = "integer")
     private Integer idTipoCliente;
 
-	@Column(name="nombre", nullable = false)
-	@Type(type="string")
-	private String nombre;
+    @Column(name = "nombre", nullable = false)
+    @Type(type = "string")
+    private String nombre;
 
-	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="fechaAlta", nullable = false)
-	private Date fechaAlta = new Date(System.currentTimeMillis());
-	
-	@Column(name="idCiaUsuarioAlta", nullable = false)
-	private Integer idCiaUsuarioAlta;
-	
-	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="fechaModi")
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "fechaAlta", nullable = false)
+    private Date fechaAlta = new Date(System.currentTimeMillis());
+
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "fechaModi")
     private Date fechaModi;
-	
-	@Column(name="idCiaUsuarioModi")
-	private Integer idCiaUsuarioModi;
-	
-	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="fechaBaja")
+
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "fechaBaja")
     private Date fechaBaja;
 
-	@Column(name="idCiaUsuarioBaja")
-	private Integer idCiaUsuarioBaja;
-
-	public CtTiposCliente (){ }
-
-	/**
-	 * Contructor de la clase TipoCliente que incluye el Id de tipo cliente
-	 * @param idTiposCliente idetnificador que se autogenera en la BDD por cada nuevo tipo de cliente
-	 * @param nombre nombre del tipo de cliente
-	 * @param fechaAlta fecha en la que se crea un nuevo tipo de cliente
-	 * @param idCiaUsuarioAlta idCia del usuario que genera el tipo de cliente
-	 * @param fechaModi fecha de modificación del tippo cliente que inicialmente será null.
-	 * @param idCiaUsuarioModi usuario que modficia el tipo cliente
-	 * @param fechaBaja fecha de baja que inicialmente será null y solo varía en caso de dar de baja el tipo cliente
-	 * @param idCiaUsuarioBaja usuario que da de baja el tipo cliente
-	 */
-	public CtTiposCliente(Integer idTiposCliente, String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-			Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
-		super();
-		this.idTipoCliente = idTiposCliente;
-		this.nombre = nombre;
-		this.fechaAlta = fechaAlta;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-		this.fechaBaja = fechaBaja;
-		this.idCiaUsuarioBaja=idCiaUsuarioBaja;
-	}
-
-	/**
-	 * Constructor de tipo cliente
-	 * @param nombre nombre del tipo cliente
-	 * @param fechaAlta fecha en la que se crea un nuevo tipo de cliente
-	 * @param idCiaUsuarioAlta idCia del usuario que genera el tipo de cliente
-	 * @param fechaModi fecha de modificación del tippo cliente que inicialmente será null.
-	 * @param idCiaUsuarioModi usuario que modficia el tipo cliente
-	 * @param fechaBaja fecha de baja que inicialmente será null y solo varía en caso de dar de baja el tipo cliente
-	 * @param idCiaUsuarioBaja usuario que da de baja el tipo cliente
-	 */
-	public CtTiposCliente(String nombre, Date fechaAlta, Integer idCiaUsuarioAlta, Date fechaModi,
-					   Integer idCiaUsuarioModi, Date fechaBaja, Integer idCiaUsuarioBaja) {
-		super();
-		this.nombre = nombre;
-		this.fechaAlta = fechaAlta;
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-		this.fechaModi = fechaModi;
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-		this.fechaBaja = fechaBaja;
-		this.idCiaUsuarioBaja=idCiaUsuarioBaja;
-	}
-
-	/**
-	 * Clase que devuelve el identificador de tipo cliente
-	 * @return Integer con el identificador de tipo cliente
-	 */
-
-	public Integer getIdTipoCliente() {
-		return idTipoCliente;
-	}
-
-	/**
-	 * Modifica el identificador de tipo cliente
-	 * @param idTipoCliente Integer con el nuevo identificador que se quiere modificar
-	 */
-	public void setIdTipoCliente(Integer idTipoCliente) {
-		this.idTipoCliente = idTipoCliente;
-	}
-
-	/**
-	 * Clase que devuevle el nombre de tipo cliente
-	 * @return String con el nombre del tipo cliente
-	 */
-
-	public String getNombre() {
-		return nombre;
-	}
-
-	/**
-	 * modifica el nombre del tipo cliente
-	 * @param nombre String con el nuevo nombre que queremos para el tipo cliente
-	 */
-
-	public void setNombre(String nombre) {
-		this.nombre = nombre;
-	}
-
-	/**
-	 * Devuelve la fecha de alta del tipo cliente
-	 * @return devuelve la fecha de alta de tipo cliente que se genera al dar de alta un tipo cliente en la base de datos
-	 */
-
-	public Date getFechaAltaAlta() {
-		return fechaAlta;
-	}
-
-	/**
-	 * Modificar la fecha de alta
-	 * @param fechaAlta Date con la nueva fecha de alta que queremos generar
-	 */
-
-	public void setFechaAlta(Date fechaAlta) {
-		this.fechaAlta = fechaAlta;
-	}
-
-	/**
-	 * Devuelve el usuario de alta del tipo cleinte
-	 * @return Integer con el dientificador de usuario que da de alta un tipo cliente
-	 */
-
-	public Integer getIdCiaUsuarioAlta() {
-		return idCiaUsuarioAlta;
-	}
-
-	/**
-	 * Modifica el usuario que da de alta un tipo cliente
-	 * @param idCiaUsuarioAlta Integer con el idCia del usuario que queremos modificar
-	 */
-
-	public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta) {
-		this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-	}
-
-	/**
-	 * Devuelve la fecha de moficiación del tipo usuario
-	 * @return Date con la fecha de modificación de un tipo cliente que se genera en la BDD
-	 */
-
-	public Date getFechaModi() {
-		return fechaModi;
-	}
-
-	/**
-	 * Modifica la fecha de modificación de un tipo cliente
-	 * @param fechaModi Date con la nueva fecha de modificación
-	 */
-	public void setFechaModi(Date fechaModi) {
-		this.fechaModi = fechaModi;
-	}
-
-	/**
-	 * Devuelve el usuario que ha realizado al modificación de un tipo cliente
-	 * @return Integer con el identificador del usuario que ha modificado un tipo cliente
-	 */
-	public Integer getidCiaUsuarioModi() {
-		return idCiaUsuarioModi;
-	}
-
-	/**
-	 * Modifica el usuario que ha modificado un tipo cliente
-	 * @param idCiaUsuarioModi Integer con el nuevo usuario que ha modificado un tipo cliente
-	 */
-	public void setidCiaUsuarioModi(Integer idCiaUsuarioModi) {
-		this.idCiaUsuarioModi = idCiaUsuarioModi;
-	}
-
-	/**
-	 * Devuelve la fecha de baja de un tipo cliente
-	 * @return Date generado en el back con la fecha de baja de un tipo cliente
-	 */
-
-	public Date getFechaBaja() {
-		return fechaBaja;
-	}
-
-	/**
-	 * Modifica la fehca de baja de un tipo cliente
-	 * @param fechaBaja Date con la nueva fecha de baja de un tipo cliente
-	 */
-
-	public void setFechaBaja(Date fechaBaja) {
-		this.fechaBaja = fechaBaja;
-	}
-
-	/**
-	 * Devuelve el usuario que da de baja un tipo cliente
-	 * @return integer con el identificador dle ususario que da de baja un tipo cliente.
-	 */
-
-	public Integer getIdCiaUsuarioBaja() {
-		return idCiaUsuarioBaja;
-	}
-
-	/**
-	 * Modifica el usuario que da de baja un tipo cliente
-	 * @param idCiaUsuarioBaja Integer con el usuario que da de baja un tipo cliente
-	 */
-
-	public void setIdCiaUsuarioBaja(Integer idCiaUsuarioBaja) {
-		this.idCiaUsuarioBaja = idCiaUsuarioBaja;
-	}
-	@Override
-	public int hashCode() {
-		final int prime = 31;
-		int result = 1;
-		result = prime * result + ((nombre == null) ? 0 : nombre.hashCode());
-		result = prime * result + ((fechaBaja == null) ? 0 : fechaBaja.hashCode());
-		result = prime * result + ((fechaAlta == null) ? 0 : fechaAlta.hashCode());
-		result = prime * result + ((fechaModi == null) ? 0 : fechaModi.hashCode());
-		result = prime * result + ((idTipoCliente == null) ? 0 : idTipoCliente.hashCode());
-		result = prime * result + ((idCiaUsuarioAlta== null) ? 0 : idCiaUsuarioAlta.hashCode());
-		result = prime * result + ((idCiaUsuarioModi == null) ? 0 : idCiaUsuarioModi.hashCode());
-		result = prime * result + ((idCiaUsuarioBaja == null) ? 0 : idCiaUsuarioBaja.hashCode());
-		return result;
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj)
-			return true;
-		if (obj == null)
-			return false;
-		if (getClass() != obj.getClass())
-			return false;
-		CtTiposCliente other = (CtTiposCliente) obj;
-		if (nombre == null) {
-			if (other.nombre != null)
-				return false;
-		} else if (!nombre.equals(other.nombre))
-			return false;
-		if (fechaBaja == null) {
-			if (other.fechaBaja != null)
-				return false;
-		} else if (!fechaBaja.equals(other.fechaBaja))
-			return false;
-		if (fechaAlta == null) {
-			if (other.fechaAlta != null)
-				return false;
-		} else if (!fechaAlta.equals(other.fechaAlta))
-			return false;
-		if (fechaModi == null) {
-			if (other.fechaModi != null)
-				return false;
-		} else if (!fechaModi.equals(other.fechaModi))
-			return false;
-		if (idTipoCliente == null) {
-			if (other.idTipoCliente != null)
-				return false;
-		} else if (!idTipoCliente.equals(other.idTipoCliente))
-			return false;
-		if (idCiaUsuarioAlta == null) {
-			if (other.idCiaUsuarioAlta != null)
-				return false;
-		} else if (!idCiaUsuarioAlta.equals(other.idCiaUsuarioAlta))
-			return false;
-		if (idCiaUsuarioModi == null) {
-			if (other.idCiaUsuarioModi != null)
-				return false;
-		} else if (!idCiaUsuarioModi.equals(other.idCiaUsuarioModi))
-			return false;
-		if(idCiaUsuarioBaja==null){
-			if(other.idCiaUsuarioBaja !=null )
-				return false;
-		}else if(!idCiaUsuarioBaja.equals(other.idCiaUsuarioBaja))
-			return false;
-		return true;
-	}
-
-	@Override
-	public String toString() {
-		return "TipoCliente [id=" + idTipoCliente + ", nombre=" + nombre +  ", fechaAlta=" + fechaAlta +
-				", idCiaUsuarioAlta=" + idCiaUsuarioAlta + ", fechaModi=" + fechaModi +
-				", idCiaUsuarioModi=" + idCiaUsuarioModi + ", fechaBaja=" + fechaBaja +
-				",idCiaUsuarioBaja=" + idCiaUsuarioBaja+"]";
-	}
+    @Column(name = "idCiaUsuarioBaja")
+    private Integer idCiaUsuarioBaja;
 }

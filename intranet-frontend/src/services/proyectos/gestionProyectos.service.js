@@ -12,6 +12,7 @@ export const gestionProyectosService = {
     getProjectsByIdValidador,
     getProjectsByIdManager,
     getAllEmployeesIdsByProjects,
+    getSelectorProjects
 }
 
 // executes the request to get all contacts
@@ -201,3 +202,24 @@ function getAllEmployeesIdsByProjects (projectsIds) {
         }
     })
 }
+
+// Get all projects
+function getSelectorProjects(params){
+    return AXIOS({
+        method: 'get',
+        url: '/api/proyecto/getSelectorProjects',
+        params:{
+            page:params.pageOptions.page,
+            size:params.pageOptions.itemsPerPage,
+            sort:params.pageOptions.sorting,
+            userTextFilter: params.userTextFilter,
+            activos: params.filterActive,
+            originView: params.originView
+        },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+

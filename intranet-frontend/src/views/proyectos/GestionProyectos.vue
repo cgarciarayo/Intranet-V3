@@ -10,7 +10,7 @@
     </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
-                         :flag-filter-active="true"
+                         :flag-filter-only-active="true"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-offer="true"
                          :flag-pedido="true"

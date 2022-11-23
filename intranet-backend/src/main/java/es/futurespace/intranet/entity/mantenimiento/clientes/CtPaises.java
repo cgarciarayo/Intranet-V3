@@ -1,14 +1,14 @@
 package es.futurespace.intranet.entity.mantenimiento.clientes;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import org.hibernate.annotations.Type;
-
 import javax.persistence.*;
-import java.util.Objects;
 
 @Entity
 @Data
 @Table(name="CT_PAISES")
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class CtPaises {
 
 	@Id
@@ -25,4 +25,10 @@ public class CtPaises {
 	@Column(name = "abreviatura", length = 3)
 	private String abreviatura;
 
+	public CtPaises() {
+	}
+
+	public CtPaises(String nombre) {
+		this.nombre = nombre;
+	}
 }

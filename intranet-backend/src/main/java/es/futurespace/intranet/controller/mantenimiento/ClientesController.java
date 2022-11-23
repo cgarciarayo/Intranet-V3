@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @Controller
 @RequestMapping("/api")
@@ -40,39 +40,37 @@ public class ClientesController {
     private ClientesService clientesService;
 
     /**
-     *  GET  /clientes: Devuelve la lista de clientes con paginación dependiendo del
-     *  parametro que se introduzca en el fintro de busqueda.
-     * @param pageable Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
+     * GET  /clientes: Devuelve la lista de clientes con paginación dependiendo del
+     * parametro que se introduzca en el fintro de busqueda.
+     *
+     * @param pageable       Parámetro que almacena la cantidad de páginas y la cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF, Tipo Cliente o Sector. Input de busqueda.
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
-     *                  de la paginación y del filtro de busqueda,
-     *  - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     *  - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
+     * @return - ResponseEntity con status 201 (Created) y body con lista de clientes dependiendo dependiendo
+     * de la paginación y del filtro de busqueda,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
     @GetMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<ClClientes>>getClientsPageable(Pageable pageable ,
-                                                              @RequestParam ( value="userTextFilter",required = false,
-                                                                      defaultValue = "") String userTextFilter) {
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
+                                                               @RequestParam(value = "userTextFilter", required = false,
+                                                                       defaultValue = "") String userTextFilter) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
-            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable,userTextFilter);
-            HttpHeaders   headers = PaginationUtil.generatePaginationHttpHeaders(clientes, ENTITY_NAME);
+            Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(clientes, ENTITY_NAME);
 
             return ResponseEntity.ok().headers(headers).body(clientes);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -80,12 +78,10 @@ public class ClientesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
@@ -93,23 +89,23 @@ public class ClientesController {
 
     /**
      * GET : obtiene una lista con todos los clientes
+     *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
     @GetMapping(value = "/clientesLimited",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO(){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Getting all clients list",userLogin);
-        try{
+        log.info("[{}] - Getting all clients list", userLogin);
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -117,128 +113,120 @@ public class ClientesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
+     *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
     @GetMapping(value = "/clientesByIdProjects",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Getting all clients list",userLogin);
-        try{
+        log.info("[{}] - Getting all clients list", userLogin);
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(clientesService.getClientesByIdProjectsDTO(idProjects));
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
+     *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
     @GetMapping(value = "/clientesByRT",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO(){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] - Getting all clients list",userLogin);
-        try{
+        log.info("[{}] - Getting all clients list", userLogin);
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
+     *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
     @GetMapping(value = "/clientesByRC",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO(){
-        HttpStatus httpStatus= HttpStatus.OK;
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO() {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRC = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] - Getting all clients list",userLogin);
-        try{
+        log.info("[{}] - Getting all clients list", userLogin);
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(clientesService.getClientesByRC(idCiaRC));
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * GET : obtiene una lista con todos los clientes
+     *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
     @GetMapping(value = "/clientesLimitedFromProjectsByUser",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects){
-        HttpStatus httpStatus= HttpStatus.OK;
+            @Param("fromActiveProjects") boolean fromActiveProjects) {
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             /* Check current user */
             if (userLogin == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
             return ResponseEntity.ok().body(clientesService.getClientesFromProjectsByCurrentUser(fromActiveProjects));
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -246,31 +234,29 @@ public class ClientesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * POST  /clientes: Crea un nuevo cliente
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con cliente creado,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con cliente creado,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
      */
     @PostMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente) {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        try{
-            log.info(LOG_INFO+" create Cliente", userLogin, RequestMethod.POST);
+        try {
+            log.info(LOG_INFO + " create Cliente", userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -285,8 +271,7 @@ public class ClientesController {
                             ENTITY_NAME,
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -294,31 +279,29 @@ public class ClientesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
     /**
      * PUT  /clientes: Actualiza un cliente
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con cliente actualizado,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con cliente actualizado,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
     @PutMapping(value = "/clientes",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente) {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        try{
-            log.info(LOG_INFO+" update Cliente", userLogin, RequestMethod.PUT);
+        try {
+            log.info(LOG_INFO + " update Cliente", userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
@@ -333,8 +316,7 @@ public class ClientesController {
                             ENTITY_NAME,
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
-        }
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -342,12 +324,10 @@ public class ClientesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }

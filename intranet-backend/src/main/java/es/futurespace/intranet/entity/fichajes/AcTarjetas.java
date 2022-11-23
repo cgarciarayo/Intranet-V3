@@ -6,13 +6,13 @@ import javax.persistence.*;
 import java.util.Date;
 
 @Entity
-@Table(name ="AC_TARJETAS")
+@Table(name = "AC_TARJETAS")
 @Data
 public class AcTarjetas {
 
     @Id
     @Column(name = "idTarjeta")
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idTarjeta;
 
     @Column(name = "tarjeta", length = 50, nullable = false)
@@ -48,17 +48,16 @@ public class AcTarjetas {
     private Date fechaBajaTarjeta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaAlta")
+    @Column(name = "fechaAlta")
     private Date fechaAlta;
 
-    @Column(name="idCiaUsuarioAlta", length = 11, nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 11, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaModi")
+    @Column(name = "fechaModi")
     private Date fechaModi;
 
-    @Column(name="idCiaUsuarioModi", length = 11)
+    @Column(name = "idCiaUsuarioModi", length = 11)
     private Integer idCiaUsuarioModi;
-
 }

@@ -15,7 +15,7 @@ import java.util.List;
 public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasTotales, Integer> {
 
 
-    @Query( "SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado")
+    @Query("SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado")
     List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
 }

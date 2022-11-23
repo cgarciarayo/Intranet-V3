@@ -17,7 +17,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
@@ -31,12 +31,12 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
-            HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
+                                      HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) {
         // Cabeceras
-        cFechas = new String[] { LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate") };
-        cEmpleado = new String[] { LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
+        cFechas = new String[]{LANGUAGE_FILE.getString("lStartDate"), LANGUAGE_FILE.getString("lEndDate")};
+        cEmpleado = new String[]{LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lName"),
                 LANGUAGE_FILE.getString("lSurnames"), LANGUAGE_FILE.getString("lManager"),
-                LANGUAGE_FILE.getString("hTotal") };
+                LANGUAGE_FILE.getString("hTotal")};
         String noHolidays = LANGUAGE_FILE.getString("lNoHolidays");
         // Vista de datos
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");

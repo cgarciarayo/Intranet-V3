@@ -24,12 +24,12 @@ public class CustomAuthenticationSuccessListener implements ApplicationListener<
     public void onApplicationEvent(AuthenticationSuccessEvent successEvent) {
         String username = successEvent.getAuthentication().getName();
         log.info("*****  Se ha autenticado correctamente al usuario: {}  *****", username);
-        if(emDatosSesionService.primeraIncorporacion(username)){
+        if (emDatosSesionService.primeraIncorporacion(username)) {
             log.info("*****  Primer inicio de sesion del usuario: {}  *****", username);
         }
-        if(!emDatosSesionService.desbloqueaCuentaByUsername(username)){
+        if (!emDatosSesionService.desbloqueaCuentaByUsername(username)) {
             throw new BadCredentialsException("***** Cuenta bloqueada por superar el numero de inicios de sesion fallidos *****");
-        }else{
+        } else {
             emDatosSesionService.updateUltimaFecha(username);
             log.info("*****  Inicio de sesion actualizado   *****");
         }

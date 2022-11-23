@@ -18,20 +18,20 @@ import java.util.List;
 @Transactional
 public interface RolesEmpleadoRepository extends JpaRepository<EmRolesEmpleado, Integer> {
 
-  @Modifying
-  @Query(value = "DELETE FROM EmRolesEmpleado er WHERE er.idRol = :idRol AND er.idCiaEmpleado = :idCiaEmpleado")
-  void deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(@Param("idRol")Integer idRol, @Param("idCiaEmpleado")Integer idCiaEmpleado);
+    @Modifying
+    @Query(value = "DELETE FROM EmRolesEmpleado er WHERE er.idRol = :idRol AND er.idCiaEmpleado = :idCiaEmpleado")
+    void deleteEmRolesEmpleadoByIdRolAndIdCiaEmpleado(@Param("idRol") Integer idRol, @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-  List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
+    List<EmRolesEmpleado> findByIdRolAndIdCiaEmpleado(Integer idRol, Integer idCiaEmpleado);
 
 
-  @Query(value = "SELECT er.idRol FROM EmRolesEmpleado er " +
-          "WHERE er.idCiaEmpleado = :idCiaEmpleado")
-  List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+    @Query(value = "SELECT er.idRol FROM EmRolesEmpleado er " +
+            "WHERE er.idCiaEmpleado = :idCiaEmpleado")
+    List<Integer> findIdRolesByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-  @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 5")
-  List<Integer> findIdCiaRtsByRol();
+    @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 5")
+    List<Integer> findIdCiaRtsByRol();
 
-  @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 7")
-  List<Integer> findIdCiaRcsByRol();
+    @Query(value = "SELECT er.idCiaEmpleado FROM EmRolesEmpleado er WHERE er.idRol = 7")
+    List<Integer> findIdCiaRcsByRol();
 }

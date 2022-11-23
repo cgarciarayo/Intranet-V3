@@ -11,7 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaProyectosExcelView extends AbstractXlsxView {
@@ -53,8 +53,8 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
             row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : formatter.format(p.getFechaInicio()));
             row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : formatter.format(p.getFechaFin()));
             row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : formatter.format(p.getFechaGarantia()));
-            row.createCell(6).setCellValue(p.getEstadoProyecto().getNombre().toString());
-            row.createCell(7).setCellValue(p.getCliente().getNombre().toString());
+            row.createCell(6).setCellValue(p.getEstadoProyecto().getNombre());
+            row.createCell(7).setCellValue(p.getCliente().getNombre());
         }
     }
 }

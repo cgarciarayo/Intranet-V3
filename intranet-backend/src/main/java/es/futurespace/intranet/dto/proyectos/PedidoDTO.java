@@ -3,8 +3,10 @@ package es.futurespace.intranet.dto.proyectos;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
+@Data
 public class PedidoDTO {
     @JsonProperty("prPedidos")
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -15,28 +17,4 @@ public class PedidoDTO {
 
     @JsonProperty("nombreFichero")
     private String nombreFichero;
-
-    public PrPedidos getPedido() {
-        return prPedidos;
-    }
-
-    public void setPedido(PrPedidos prPedidos) {
-        this.prPedidos = prPedidos;
-    }
-
-    public MultipartFile getFile() {
-        return file;
-    }
-
-    public void setFile(MultipartFile file) {
-        this.file = file;
-    }
-
-    public String getNombreFichero() {
-        return nombreFichero;
-    }
-
-    public void setNombreFichero(String nombreFichero) {
-        this.nombreFichero = nombreFichero;
-    }
 }

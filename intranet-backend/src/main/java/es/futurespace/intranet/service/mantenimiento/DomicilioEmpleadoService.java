@@ -8,10 +8,15 @@ import java.util.List;
 public interface DomicilioEmpleadoService {
 
     List<EmDomiciliosEmpleado> getAllAdress(Integer idCiaEmpleado);
+
     List<EmDomiciliosEmpleado> getAll();
+
     DomicilioDTO getHabitual(Integer idCiaEmpleado);
+
     DomicilioDTO getProvisional(Integer idCiaEmpleado);
+
     void update(DomicilioDTO domicilio, Integer userUidCia);
+
     void newAdress(DomicilioDTO domicilio, Integer userUidCia);
 
 }

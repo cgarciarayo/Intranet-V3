@@ -26,5 +26,4 @@ public class AcMantenimientoFichajes {
 
     @Column(name = "descripcion", nullable = false)
     private String descripcion;
-
 }

@@ -13,7 +13,7 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, Integer> {
+public interface GestionTarjetasRepository extends JpaRepository<AcTarjetas, Integer> {
 
     //Obtiene una tarjtea de visita por su tarjeta
     AcTarjetas findByTarjetaLike(String tarjeta);
@@ -42,7 +42,7 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
 
     @Modifying
     @Query(value = "UPDATE AcTarjetas t SET t.tipoTarjeta = :tipoTarjeta, t.descripcion = :descripcion, " +
-            "t.idCiaUsuarioModi=:idCiaUsuarioModi,"+ "t.fechaBajaTarjeta=:fechaBajaTarjeta"+
+            "t.idCiaUsuarioModi=:idCiaUsuarioModi," + "t.fechaBajaTarjeta=:fechaBajaTarjeta" +
             " WHERE t.idUsuario = :idUsuario")
     void updateExternalUserCard(@Param("idUsuario") Integer idUsuario, @Param("tipoTarjeta") String tipoTarjeta,
                                 @Param("descripcion") String descipcion, @Param("fechaBajaTarjeta") Date fechaBajaTarjeta,
@@ -50,13 +50,13 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
 
     @Modifying
     @Query(value = "UPDATE AcTarjetas t SET t.tarjeta = :tarjeta, t.descripcion = :descripcion, " +
-            "t.fechaAltaTarjeta=:fechaAltaTarjeta," + "t.idCiaUsuarioModi=:idCiaUsuarioModi,"+
+            "t.fechaAltaTarjeta=:fechaAltaTarjeta," + "t.idCiaUsuarioModi=:idCiaUsuarioModi," +
             "t.procedencia=:procedencia," + "t.accesoCPD=:accesoCPD," + "t.accesoAlmacen=:accesoAlmacen" +
             " WHERE t.idCiaEmpleado = :idCiaEmpleado")
     void updateEmployeeCard(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("tarjeta") String tarjeta,
-                                @Param("descripcion") String descipcion, @Param("fechaAltaTarjeta") Date fechaAltaTarjeta,
-                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia,
-                                @Param("accesoCPD") boolean accesoCPD, @Param("accesoAlmacen") boolean accesoAlmacen);
+                            @Param("descripcion") String descipcion, @Param("fechaAltaTarjeta") Date fechaAltaTarjeta,
+                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("procedencia") String procedencia,
+                            @Param("accesoCPD") boolean accesoCPD, @Param("accesoAlmacen") boolean accesoAlmacen);
 
     //Obtiene una lista con los registros de usuarios externos cuya fecha de baja sea inferior a la fecha actual
     //esto se interpreta como que han caducado las tarjetas temporales
@@ -69,6 +69,6 @@ public interface GestionTarjetasRepository  extends JpaRepository<AcTarjetas, In
             "on act.idCiaEmpleado=em.idCiaEmpleado WHERE fechaBajaCia < CURRENT_DATE", nativeQuery = true)
     List<AcTarjetas> findCardsOfDischargedEmployees();
 
-    @Query( "SELECT MAX(ac.idUsuario) FROM AcTarjetas ac ")
+    @Query("SELECT MAX(ac.idUsuario) FROM AcTarjetas ac ")
     Integer getLastGenerateUserId();
 }

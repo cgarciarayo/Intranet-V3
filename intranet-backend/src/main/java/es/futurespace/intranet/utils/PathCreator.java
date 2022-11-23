@@ -44,8 +44,8 @@ public class PathCreator {
      * /@param ofertasRepository
      */
     public static void updatePath(PrProyectos proyectoNuevo, PrProyectos proyectoEnBDD, OfertasRepository ofertasRepository, ClienteRepository clienteRepository) throws Exception {
-        ClClientes clienteNuevo=clienteRepository.findByIdCliente(proyectoNuevo.getIdCliente());
-        ClClientes clienteBDD=clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente());
+        ClClientes clienteNuevo = clienteRepository.findByIdCliente(proyectoNuevo.getIdCliente());
+        ClClientes clienteBDD = clienteRepository.findByIdCliente(proyectoEnBDD.getIdCliente());
 
         String srcUrl = DIRECTORIO_RAIZ + BARRA + clienteBDD.getNombre().toUpperCase().charAt(0) + BARRA + clienteBDD.getNombre() + BARRA + proyectoEnBDD.getIdProyecto() + "-" + proyectoEnBDD.getNombre() + BARRA;
         String desUrl = DIRECTORIO_RAIZ + BARRA + clienteNuevo.getNombre().toUpperCase().charAt(0) + BARRA + clienteNuevo.getNombre() + BARRA + proyectoNuevo.getIdProyecto() + "-" + proyectoNuevo.getNombre() + BARRA;
@@ -69,26 +69,26 @@ public class PathCreator {
                 throw iae;
             }
 
-        if (!carpetaProyectoNuevo.exists()) {
-            carpetaProyectoNuevo.mkdirs();
-        }
-        if (!carpetaProyectoAntiguo.exists()) {
-            carpetaProyectoAntiguo.mkdirs();
-        }
-        FileUtils.copyDirectory(carpetaProyectoAntiguo, carpetaProyectoNuevo);
-
-        List<PrOfertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
-        String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
-        String separador = Pattern.quote(BARRA);
-        String atomicBarra = BARRA;
-
-        for (PrOfertas o : oferta) {
-            if (o.getURL() != null) {
-                String[] aux = o.getURL().split(separador);
-                String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
-                ofertasRepository.actualizarUrlOfertaPorIdOferta(o.getIdOferta(), auxUrl);
+            if (!carpetaProyectoNuevo.exists()) {
+                carpetaProyectoNuevo.mkdirs();
             }
-        }
+            if (!carpetaProyectoAntiguo.exists()) {
+                carpetaProyectoAntiguo.mkdirs();
+            }
+            FileUtils.copyDirectory(carpetaProyectoAntiguo, carpetaProyectoNuevo);
+
+            List<PrOfertas> oferta = ofertasRepository.findByProyecto(proyectoEnBDD.getIdProyecto());
+            String urlNueva = carpetaProyectoNuevo.getAbsolutePath();
+            String separador = Pattern.quote(BARRA);
+            String atomicBarra = BARRA;
+
+            for (PrOfertas o : oferta) {
+                if (o.getUrl() != null) {
+                    String[] aux = o.getUrl().split(separador);
+                    String auxUrl = urlNueva + atomicBarra + aux[aux.length - 3] + atomicBarra + aux[aux.length - 2] + atomicBarra + aux[aux.length - 1];
+                    ofertasRepository.actualizarUrlOfertaPorIdOferta(o.getIdOferta(), auxUrl);
+                }
+            }
         }
     }
 
@@ -102,7 +102,7 @@ public class PathCreator {
     public static String updateFile(String rutaFicheroAntiguo, String nombreFicheroNuevo, byte[] bytes) throws IOException {
         File ficheroAntiguo = new File(rutaFicheroAntiguo);
         File ficheroEditado = new File(rutaFicheroAntiguo.concat(".edit"));
-        File ficheroNuevo = new File(ficheroAntiguo.getParent().concat(BARRA+nombreFicheroNuevo));
+        File ficheroNuevo = new File(ficheroAntiguo.getParent().concat(BARRA + nombreFicheroNuevo));
         if (ficheroAntiguo.exists()) {
             if (ficheroAntiguo.renameTo(ficheroEditado))
                 try (FileOutputStream fos = new FileOutputStream(ficheroNuevo)) {
@@ -116,7 +116,7 @@ public class PathCreator {
      * Método que crea la estructura de directorios para una oferta e inserta el fichero en la ruta corresponsiente
      * <p>
      * desde un fichero externo que pueda ser editable desde fuera del código del proyecto.
-     *://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
+     * ://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
      */
     public static String guardarFichero(String url, byte[] bytes) {
         // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
@@ -141,7 +141,7 @@ public class PathCreator {
      * Método que crea la estructura de directorios para una oferta e inserta el fichero en la ruta corresponsiente
      * <p>
      * desde un fichero externo que pueda ser editable desde fuera del código del proyecto.
-     *://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
+     * ://docs.oracle.com/javase/8/docs/api/java/io/File.html#mkdirs--
      */
     public static String guardarFichero(PrPedidos prPedidos, String nombreCliente, byte[] bytes) {
         // La url lleva esta composicion  idProyecto + "@@@"+ nombreCliente(Compañia) + "@@@" + nombreProyecto + "@@@" + nombreArchivo
@@ -372,11 +372,11 @@ public class PathCreator {
                     creado = creado && subDirectorioNuevo.mkdir();
                 }
                 // Aqui comprobamos que estamos en el subdirectorio /21... que es donde se guarda el documento de las ofertas
-                if (nombre.substring(0, 2).equals("21") && esOferta) { // obtenemos el 1 de la ruta /21... para verificar esa ruta
+                if (nombre.startsWith("21") && esOferta) { // obtenemos el 1 de la ruta /21... para verificar esa ruta
                     grabarFichero(proyectInfo[0] + BARRA + subDirectoriesPrincipal[i] + BARRA + nombre + BARRA + proyectInfo[2], bytes);
                 }
                 // Aqui comprobamos que estamos en el subdirectorio /25... que es donde se guarda el documento de las ofertas
-                if (nombre.substring(0, 2).equals("25") && !esOferta) { // obtenemos el 1 de la ruta /25... para verificar esa ruta
+                if (nombre.startsWith("25") && !esOferta) { // obtenemos el 1 de la ruta /25... para verificar esa ruta
                     grabarFichero(proyectInfo[0] + BARRA + subDirectoriesPrincipal[i] + BARRA + nombre + BARRA + proyectInfo[2], bytes);
                 }
             }

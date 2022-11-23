@@ -13,17 +13,19 @@ import javax.mail.MessagingException;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
-/** Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto*/
-public interface ProyectoService{
+/**
+ * Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto
+ */
+public interface ProyectoService {
 
 
-    ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
+    ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    PrProyectos getProyectoInfoIA (Integer idProyecto, String usserLogged) throws IntranetException;
+    PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
-    ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
 
     List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException, MessagingException;
 

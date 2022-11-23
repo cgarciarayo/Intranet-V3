@@ -18,8 +18,8 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(TipoClienteOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(TipoClienteOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static TipoClienteOnStartupCache instance = null;
@@ -32,7 +32,7 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
     private HashMap<String, CtTiposCliente> tipoClienteHashMapByName;
 
     /* JPA repository interface for tipoDesarrollo */
-    private TipoClienteRepository tipoClienteRepository = ApplicationContextHolder.getContext().getBean(TipoClienteRepository.class);
+    private final TipoClienteRepository tipoClienteRepository = ApplicationContextHolder.getContext().getBean(TipoClienteRepository.class);
 
     //constructor oculto
     private TipoClienteOnStartupCache() {
@@ -57,7 +57,7 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -79,13 +79,13 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<CtTiposCliente> getTipoClienteList(){
+    private List<CtTiposCliente> getTipoClienteList() {
         List<CtTiposCliente> list = tipoClienteRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
         log.debug("TipoClienteList size = {}", list.size());
         return list;
     }
 
-    private List<CtTiposCliente> getTipoClienteListFiltered(){
+    private List<CtTiposCliente> getTipoClienteListFiltered() {
         List<CtTiposCliente> list = tipoClienteRepository.findAllFilterActives();
         log.debug("TipoClienteList size = {}", list.size());
         return list;
@@ -93,9 +93,9 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
 
     private HashMap<Integer, CtTiposCliente> getAllTipoClienteById(List<CtTiposCliente> tipoClienteList) {
         HashMap<Integer, CtTiposCliente> map = new HashMap<>();
-        tipoClienteList.forEach( tipoCliente -> {
-            log.trace("inserting <k={},v={}>",  tipoCliente.getIdTipoCliente(),  tipoCliente);
-            map.put( tipoCliente.getIdTipoCliente(),  tipoCliente);
+        tipoClienteList.forEach(tipoCliente -> {
+            log.trace("inserting <k={},v={}>", tipoCliente.getIdTipoCliente(), tipoCliente);
+            map.put(tipoCliente.getIdTipoCliente(), tipoCliente);
         });
         return map;
     }
@@ -109,25 +109,25 @@ public class TipoClienteOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtTiposCliente getTipoClienteById(Integer id){
+    public CtTiposCliente getTipoClienteById(Integer id) {
         synchronized (lock) {
             return tipoClienteHashMapById.get(id);
         }
     }
 
-    public CtTiposCliente getTipoClienteByName(String name){
+    public CtTiposCliente getTipoClienteByName(String name) {
         synchronized (lock) {
             return tipoClienteHashMapByName.get(name);
         }
     }
 
-    public List<CtTiposCliente> getAllTipoCliente(){
+    public List<CtTiposCliente> getAllTipoCliente() {
         synchronized (lock) {
             return tipoClienteList;
         }
     }
 
-    public List<CtTiposCliente> getAllTipoClienteFilterActive(){
+    public List<CtTiposCliente> getAllTipoClienteFilterActive() {
         synchronized (lock) {
             return tipoClienteListFilterActive;
         }

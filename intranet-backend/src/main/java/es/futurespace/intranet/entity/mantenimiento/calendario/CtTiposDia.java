@@ -3,11 +3,10 @@ package es.futurespace.intranet.entity.mantenimiento.calendario;
 import lombok.Data;
 
 import javax.persistence.*;
-import java.util.Objects;
 
 @Entity
+@Table(name = "CT_TIPOS_DIA")
 @Data
-@Table(name="CT_TIPOS_DIA")
 public class CtTiposDia {
 
     @Id
@@ -17,5 +16,4 @@ public class CtTiposDia {
 
     @Column(name = "nombre", nullable = false)
     private String nombre;
-
 }

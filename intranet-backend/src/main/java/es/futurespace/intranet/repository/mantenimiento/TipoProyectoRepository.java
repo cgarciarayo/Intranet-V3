@@ -13,13 +13,13 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, Integer>{
+public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, Integer> {
 
-    @Query(value="SELECT tp FROM CtTiposProyecto tp WHERE tp.nombre like :Nombre and tp.fechaBaja is null")
+    @Query(value = "SELECT tp FROM CtTiposProyecto tp WHERE tp.nombre like :Nombre and tp.fechaBaja is null")
     CtTiposProyecto findByNombreLike(@Param("Nombre") String descripcion);
 
     @Query("SELECT tp FROM CtTiposProyecto tp WHERE tp.fechaBaja IS NULL")
-     List<CtTiposProyecto> findAllWhereFechaBajaIsNull();
+    List<CtTiposProyecto> findAllWhereFechaBajaIsNull();
 
     // Method that will return the project types in asc order
     List<CtTiposProyecto> findByOrderByNombreAsc();

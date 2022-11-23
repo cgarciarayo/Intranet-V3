@@ -46,6 +46,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     /**
      * Este método devuelve todas las solicitudes de sobreesfuerzo pendientes de validar por RRHH, de tal forma que
      * las solicitudes más antiguas son las que llegan antes que las más nuevas.
+     *
      * @return
      * @throws IntranetException
      */
@@ -55,7 +56,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
-        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+        for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
             empleado.setManager(null);
             EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
@@ -73,16 +74,16 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
         List<EmDiasSobreesfuerzo> sobreesfuerzoManagerList = new ArrayList<>();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
-                empleado.setManager(null);
-                EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
-                emSolitor.setManager(null);
-                if(userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
-                    solicitud.setEmSolicitor(emSolitor);
-                    solicitud.setEmpleado(empleado);
-                    sobreesfuerzoManagerList.add(solicitud);
-                }
+        for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            empleado.setManager(null);
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            emSolitor.setManager(null);
+            if (userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
+                solicitud.setEmSolicitor(emSolitor);
+                solicitud.setEmpleado(empleado);
+                sobreesfuerzoManagerList.add(solicitud);
+            }
         }
         return sobreesfuerzoManagerList;
     }
@@ -90,13 +91,13 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     @Override
     public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
         this.checkAdminPermissions();
-        if(pageable == null){
+        if (pageable == null) {
             log.error("Pageable object is null, can not get List of objects if null");
             throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
                 = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
-        for(EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
+        for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
             empleado.setManager(null);
             EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
@@ -124,7 +125,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
             throw new IntranetException(ERROR_SOLICITUD_UPDATE_ESTADO);
 
         try {
-            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)){
+            if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)) {
                 // Si la solicitud es validada por RRHH, se añaden dias de sobreesfuerzo a las vacaciones del empleado adjunto a la solicitud
                 EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
                 emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
@@ -134,25 +135,22 @@ public class SolicitudesServiceImpl implements SolicitudesService {
                 emailService.solicitudSobreesfuerzoValidada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()));
-            }
-
-            else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)){
+            } else if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_RECHAZADA)) {
                 emailService.solicitudSobreesfuerzoRechazada(SecurityUtils.getCurrentUserLogin(), solicitudSobreesfuerzo,
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaEmpleado()),
                         empleadosRepository.getEmployeeByidCia(sobreesfuerzo.getIdCiaSolicitor()), motivoRechazo);
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     @Override
-    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException{
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
                 emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado());
     }
-
 
 
     /**

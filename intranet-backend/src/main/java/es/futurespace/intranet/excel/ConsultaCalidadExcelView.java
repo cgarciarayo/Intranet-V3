@@ -12,7 +12,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaCalidadExcelView extends AbstractXlsxView {
@@ -39,7 +39,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
 
         DataFormat format = workbook.createDataFormat();
         CellStyle cellStyleDate = workbook.createCellStyle();
-        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
 
         List<CalidadDTO> listaCalidad = (List<CalidadDTO>) map.get("contenido");
 
@@ -228,12 +228,12 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellFechaGa = row.createCell(iColumn);
-                if(project.getFechaGarantia() != null) {
+                if (project.getFechaGarantia() != null) {
                     Date fechaGarantiaUtil = new SimpleDateFormat("dd/MM/yyyy").parse(project.getFechaGarantia());
                     java.sql.Date fechaGarantia = new java.sql.Date(fechaGarantiaUtil.getTime());
                     cellFechaGa.setCellValue(formatter.format(fechaGarantia));
                     cellFechaGa.setCellStyle(cellStyleDate);
-                }else{
+                } else {
                     cellFechaGa.setCellValue("");
                     cellFechaGa.setCellStyle(cellStyleDate);
                 }

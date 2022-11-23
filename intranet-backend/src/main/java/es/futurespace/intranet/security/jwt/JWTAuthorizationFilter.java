@@ -28,20 +28,20 @@ import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
 
 /**
  * JWTAuthenticationFilter
+ *
  * @version 1.0
  * @since 1.0
- *
  */
 public class JWTAuthorizationFilter extends GenericFilterBean {
 
-    private EmpleadosRepository empleadosRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     public JWTAuthorizationFilter(EmpleadosRepository empleadosRepository) {
         this.empleadosRepository = empleadosRepository;
     }
 
     @Override
-    public void doFilter(ServletRequest  request,
+    public void doFilter(ServletRequest request,
                          ServletResponse response,
                          FilterChain filterChain) throws IOException, ServletException {
 
@@ -53,16 +53,16 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
             e.printStackTrace();
         }
         /* Una vez autenticado correctamente, se guardan las credenciales del usuario en el contexto de seguridad de
-        *  Spring Security -> SecurityContextHolder -> SecurityContext = Principal: Username; Credentials: null; Authorities: Roles;
-        * */
+         *  Spring Security -> SecurityContextHolder -> SecurityContext = Principal: Username; Credentials: null; Authorities: Roles;
+         * */
         SecurityContextHolder.getContext().setAuthentication(authentication);
         filterChain.doFilter(request, response);
     }
 
     protected Authentication getJWTAuthentication(HttpServletRequest request, HttpServletResponse response,
                                                   EmpleadosRepository empleadosRepository) throws Exception {
-        if(!request.getServletPath().equals("/api/authentication")
-                && !request.getServletPath().equals("/api/token/refresh")){
+        if (!request.getServletPath().equals("/api/authentication")
+                && !request.getServletPath().equals("/api/token/refresh")) {
 
             String token = request.getHeader(HEADER_STRING);
             if (token != null) {
@@ -97,7 +97,7 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
                     return user != null ?
                             new UsernamePasswordAuthenticationToken(currentUser, null, grantedAuthorities) :
                             null;
-                }catch (ExpiredJwtException expiredJwtException) {
+                } catch (ExpiredJwtException expiredJwtException) {
                     logger.error("Token has expired " + HttpStatus.UNAUTHORIZED);
                     request.setAttribute("expired", expiredJwtException.getMessage());
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -111,7 +111,7 @@ public class JWTAuthorizationFilter extends GenericFilterBean {
             } else {
                 return null;
             }
-            }
+        }
         return null;
     }
 }

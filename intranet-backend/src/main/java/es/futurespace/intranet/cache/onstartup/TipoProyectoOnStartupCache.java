@@ -18,8 +18,8 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(TipoProyectoOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(TipoProyectoOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static TipoProyectoOnStartupCache instance = null;
@@ -51,6 +51,7 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo publico que llama al constructor oculto para que inicialize las instanacias de la cache
+     *
      * @return La cache incializada
      */
     public static TipoProyectoOnStartupCache getInstance() {
@@ -65,7 +66,7 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
     /**
      * Metodo que inicializa los mapas, y la lista de los datos en la cache
      */
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -88,9 +89,10 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que iniciliza la lista de la cache con todos los datos en BBDD ordenados alfabeticamente
+     *
      * @return La lista de todos los datos en la BBDD ordenados
      */
-    private List<CtTiposProyecto> getTipoProyectoList(){
+    private List<CtTiposProyecto> getTipoProyectoList() {
         TipoProyectoRepository tipoProyectoRepository = ApplicationContextHolder.getContext().getBean(TipoProyectoRepository.class);
         List<CtTiposProyecto> ctTiposProyectoListOrdenado = tipoProyectoRepository.findByOrderByNombreAsc();
         log.debug("TipoProyectoList size = {}", ctTiposProyectoListOrdenado.size());
@@ -99,19 +101,22 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que una vez que la lista de todos los datos se encuentre en memoria inicializada, inicializa un hashmap con estos datos para poder buscarlos por id
+     *
      * @param ctTiposProyectoList la lista de todos los datos en la BBDD
      * @return el hashmap con los datos organizados por id
      */
     private HashMap<Integer, CtTiposProyecto> getAllTipoProyectoById(List<CtTiposProyecto> ctTiposProyectoList) {
         HashMap<Integer, CtTiposProyecto> map = new HashMap<>();
         ctTiposProyectoList.forEach(tipoProyecto -> {
-            log.trace("inserting <k={},v={}>",  tipoProyecto.getIdTipoProyecto(),  tipoProyecto);
-            map.put( tipoProyecto.getIdTipoProyecto(),  tipoProyecto);
+            log.trace("inserting <k={},v={}>", tipoProyecto.getIdTipoProyecto(), tipoProyecto);
+            map.put(tipoProyecto.getIdTipoProyecto(), tipoProyecto);
         });
         return map;
     }
+
     /**
      * Metodo que una vez que la lista de todos los datos se encuentre en memoria, inicializa un hashmap con estos datos para poder buscarlos por nombre
+     *
      * @param ctTiposProyectoList la lista de todos los datos en la BBDD
      * @return el hashmap con los datos organizados por nombre
      */
@@ -126,20 +131,23 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que busca en el hashmap de los datos organizados por id, un tipo de proyecto
+     *
      * @param idTipoProyecto id del tipo de proyecto a buscar
      * @return el tipo de proyecto en cuestion
      */
-    public CtTiposProyecto getTipoProyectoById(Integer idTipoProyecto){
+    public CtTiposProyecto getTipoProyectoById(Integer idTipoProyecto) {
         synchronized (lock) {
             return tipoProyectoHashMapById.get(idTipoProyecto);
         }
     }
+
     /**
      * Metodo que busca en el hashmap de los datos organizados por nombre, un tipo de proyecto
+     *
      * @param nombre nombre del tipo de proyecto a buscar
      * @return el tipo de proyecto en cuestion
      */
-    public CtTiposProyecto getTipoProyectoByNombre(String nombre){
+    public CtTiposProyecto getTipoProyectoByNombre(String nombre) {
         synchronized (lock) {
             return tipoProyectoHashMapByNombre.get(nombre);
         }
@@ -147,27 +155,26 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodos que devuelve la lista en cache de todos los datos en la BBDD ordenados, y en funcion del booleano, devolvera solo aquellos con fechaBaja igual a null o todos
+     *
      * @param soloActivos determina si se devuelven todos, o solo aquellos con fechaBaja igual a null
      * @return La lista de todos los datos en la BBDD ordenados filtrados
      */
-    public List<CtTiposProyecto> getAllTipoProyecto(boolean soloActivos){
+    public List<CtTiposProyecto> getAllTipoProyecto(boolean soloActivos) {
         synchronized (lock) {
-            if(soloActivos) {
+            if (soloActivos) {
                 List<CtTiposProyecto> listaResultado = new ArrayList<>();
                 for (CtTiposProyecto ctTiposProyecto : ctTiposProyectoList) {
                     if (ctTiposProyecto.getFechaBaja() == null)
                         listaResultado.add(ctTiposProyecto);
                 }
                 return listaResultado;
-            }
-            else
+            } else
                 return ctTiposProyectoList;
         }
     }
 
     /**
      * Metodo que llama de nuevo a initmaps para recibir nuevos datos
-     *
      */
     @Override
     public void reconfigure() {
@@ -177,6 +184,7 @@ public class TipoProyectoOnStartupCache implements ObserverInterface {
 
     /**
      * Metodo que devuelve el observer name
+     *
      * @return observer name
      */
     @Override

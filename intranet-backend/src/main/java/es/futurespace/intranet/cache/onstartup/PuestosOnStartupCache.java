@@ -57,7 +57,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -80,7 +80,7 @@ public class PuestosOnStartupCache implements ObserverInterface {
         log.info(mensaje);
     }
 
-    private List<CtPuestos> getPuestosList(){
+    private List<CtPuestos> getPuestosList() {
         PuestosRepository puestosRepository = ApplicationContextHolder.getContext().getBean(PuestosRepository.class);
         puestosList = puestosRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.info("PuestosList size = {}", puestosList.size());
@@ -115,23 +115,25 @@ public class PuestosOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtPuestos getPuestosById(Integer id){
+    public CtPuestos getPuestosById(Integer id) {
         synchronized (lock) {
             return puestosHashMapById.get(id);
         }
     }
-    public CtPuestos getPuestosByDesc(String desc){
+
+    public CtPuestos getPuestosByDesc(String desc) {
         synchronized (lock) {
             return puestosHashMapByDesc.get(desc);
         }
     }
-    public List<CtPuestos> getAllPuestos(){
+
+    public List<CtPuestos> getAllPuestos() {
         synchronized (lock) {
             return puestosList;
         }
     }
 
-    public BigDecimal getCosteHoraByIdAux(Integer idPuesto){
+    public BigDecimal getCosteHoraByIdAux(Integer idPuesto) {
         synchronized (lock) {
             return puestosHashMapCosteHoraById.get(idPuesto);
         }

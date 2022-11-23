@@ -5,8 +5,9 @@ public enum TipoEvento {
     MODIF_PROYECTO("Proyecto Modificado"),
     IA_MODIFICADO("IA Modificado");
 
-    private String nombre;
-    TipoEvento(String nombre){
+    private final String nombre;
+
+    TipoEvento(String nombre) {
         this.nombre = nombre;
     }
 

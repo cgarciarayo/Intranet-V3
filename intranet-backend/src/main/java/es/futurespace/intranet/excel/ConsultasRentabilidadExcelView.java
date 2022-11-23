@@ -13,7 +13,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
@@ -56,7 +56,7 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
 
         DataFormat format = workbook.createDataFormat();
         CellStyle cellStyleDate = workbook.createCellStyle();
-        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
 
 
         // hoja de Excel
@@ -215,14 +215,14 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellFechaIni = row.createCell(iColumn);
-                Date fechaInicioUtilProyecto =  new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaInicio());
+                Date fechaInicioUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaInicio());
                 java.sql.Date fechaInicioProyecto = new java.sql.Date(fechaInicioUtilProyecto.getTime());
                 cellFechaIni.setCellValue(formatter.format(fechaInicioProyecto));
                 cellFechaIni.setCellStyle(cellStyleDate);
                 iColumn++;
 
                 Cell cellFechaF = row.createCell(iColumn);
-                Date fechaFinalUtilProyecto =  new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaFin());
+                Date fechaFinalUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaFin());
                 java.sql.Date fechaFinalProyecto = new java.sql.Date(fechaFinalUtilProyecto.getTime());
                 cellFechaF.setCellValue(formatter.format(fechaFinalProyecto));
                 cellFechaF.setCellStyle(cellStyleDate);

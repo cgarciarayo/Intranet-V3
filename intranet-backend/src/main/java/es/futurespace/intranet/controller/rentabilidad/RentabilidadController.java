@@ -25,7 +25,7 @@ import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 @RestController
 @RequestMapping("/api")
@@ -338,14 +338,14 @@ public class RentabilidadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE+ " - delete execution date:{}",
+            log.info(LOG_ERROR_RESPONSE + " - delete execution date:{}",
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idProyecto);
 
             rentabilidadService.deleteEjecution(meses, idProyecto);
 
             return ResponseEntity.ok().build();
 
-        } catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {

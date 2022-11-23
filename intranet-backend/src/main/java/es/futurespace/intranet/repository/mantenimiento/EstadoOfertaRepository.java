@@ -13,10 +13,10 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, Integer>{
+public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, Integer> {
 
     /* Devuelve una lista con los estados de oferta activos (fechaBaja != null)*/
-    @Query(value="SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null ORDER BY nombre ASC")
+    @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null ORDER BY nombre ASC")
     List<CtEstadosOferta> findAllFilterActives();
 
     @Modifying
@@ -25,8 +25,8 @@ public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, I
             "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE ct.idEstadoOferta = :idEstadoOferta")
     void updateEstadoOferta(@Param("idEstadoOferta") Integer idEstadoOferta,
-                        @Param("nombre") String nombre,
-                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                            @Param("nombre") String nombre,
+                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
     @Modifying
     @Transactional
@@ -34,6 +34,6 @@ public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, I
             "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
             "WHERE ct.idEstadoOferta = :idEstadoOferta")
     void dischargeEstadoOferta(@Param("idEstadoOferta") Integer idEstadoOferta,
-                                @Param("fechaBaja") Date fechaBaja,
-                                @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+                               @Param("fechaBaja") Date fechaBaja,
+                               @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 }

@@ -16,7 +16,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
@@ -58,7 +58,7 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
         CellStyle style = workbook.createCellStyle();
         Font fontValido = workbook.createFont();
         fontValido.setFontName(HSSFFont.FONT_ARIAL);
-        fontValido.setFontHeightInPoints((short)10);
+        fontValido.setFontHeightInPoints((short) 10);
         fontValido.setBold(true);
         style.setFont(fontValido);
 
@@ -75,55 +75,44 @@ public class ConsultasRentabilidadIngresosExcelView extends AbstractXlsxView {
         String inicio;
         List<String> arrayMeses = new ArrayList<String>();
 
-        for(Date meses : listaMeses){
-            inicio = ""+meses;
+        for (Date meses : listaMeses) {
+            inicio = "" + meses;
             Calendar inicioCal = new GregorianCalendar();
             inicioCal.setTime(new SimpleDateFormat("yyyy-MM-dd").parse(inicio));
             String mes = null;
             int anio = inicioCal.get(Calendar.YEAR);
-            if(inicioCal.get(Calendar.MONTH) == 0){
+            if (inicioCal.get(Calendar.MONTH) == 0) {
                 mes = LANGUAGE_FILE.getString("lMonthJanuary");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 1){
+            } else if (inicioCal.get(Calendar.MONTH) == 1) {
                 mes = LANGUAGE_FILE.getString("lMonthFebruary");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 2){
+            } else if (inicioCal.get(Calendar.MONTH) == 2) {
                 mes = LANGUAGE_FILE.getString("lMonthMarch");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 3){
+            } else if (inicioCal.get(Calendar.MONTH) == 3) {
                 mes = LANGUAGE_FILE.getString("lMonthApril");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 4){
+            } else if (inicioCal.get(Calendar.MONTH) == 4) {
                 mes = LANGUAGE_FILE.getString("lMonthMay");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 5){
+            } else if (inicioCal.get(Calendar.MONTH) == 5) {
                 mes = LANGUAGE_FILE.getString("lMonthJune");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 6){
+            } else if (inicioCal.get(Calendar.MONTH) == 6) {
                 mes = LANGUAGE_FILE.getString("lMonthJuly");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 7){
+            } else if (inicioCal.get(Calendar.MONTH) == 7) {
                 mes = LANGUAGE_FILE.getString("lMonthAugust");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 8){
+            } else if (inicioCal.get(Calendar.MONTH) == 8) {
                 mes = LANGUAGE_FILE.getString("lMonthSeptember");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 9){
+            } else if (inicioCal.get(Calendar.MONTH) == 9) {
                 mes = LANGUAGE_FILE.getString("lMonthOctober");
-            }
-            else if(inicioCal.get(Calendar.MONTH) == 10){
+            } else if (inicioCal.get(Calendar.MONTH) == 10) {
                 mes = LANGUAGE_FILE.getString("lMonthNovember");
-            }
-            else{
+            } else {
                 mes = LANGUAGE_FILE.getString("lMonthDecember");
             }
-            String fecha = mes+" - "+anio;
+            String fecha = mes + " - " + anio;
             arrayMeses.add(fecha);
         }
-        for(int j = 0; j< arrayMeses.size(); j++)
+        for (int j = 0; j < arrayMeses.size(); j++)
             excelHeader.createCell(6 + j).setCellValue(arrayMeses.get(j));
 
-        for(int j = 0; j< 6 + arrayMeses.size(); j++)
+        for (int j = 0; j < 6 + arrayMeses.size(); j++)
             excelHeader.getCell(j).setCellStyle(style);
 
     }

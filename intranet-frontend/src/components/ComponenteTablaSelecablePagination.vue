@@ -3,13 +3,13 @@
     <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
       <v-row class="d-flex flex-row justify-space-between px-sm-5 mb-2">
         <v-row class="mt-3">
-          <v-subheader class="pr-0">{{this.$t('lRowsPerPage')}}</v-subheader>
-          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
+          <v-subheader class="pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"  @update:items-per-page="updateData"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex">{{ elements.length -1 }} {{$t('lElementsFounded')}}</v-subheader>
-          <p class="mb-0 mt-3 pr-0">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mr-1 mt-2 py-0 " style="max-width: 90px" ></v-select>
+          <v-subheader class="pr-5 d-none d-md-flex hide_element1300px">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1300px">{{$t('lGoToPage')}}</p>
+          <v-select disabled v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"  @update:items-per-page="updateData" ></v-select>
         </v-row>
       </v-row>
       <v-data-table
@@ -104,7 +104,8 @@
           :options="options"
           style="margin: 5px"
           @input="saveObjects"
-          @toggle-select-all="toggleSelectAllItemsInAssignTable">
+          @toggle-select-all="toggleSelectAllItemsInAssignTable"
+          @update:items-per-page="updateData">
 
 
         <template v-slot:[`item.fechaInicio`]="{ item }">
@@ -136,17 +137,17 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto">
           <v-row>
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1300px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
         <v-col cols="auto" class="custom-pagination" >
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2"></v-pagination>
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2" @input="updateData"></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" ></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px" @change="updateData"></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -176,7 +177,7 @@ export default {
       itemsPerPageList:[5,10,15,20],
       pageOptions: {
         page:1,
-        itemsPerPage:10,
+        itemsPerPage:5,
       },
       objectsList: [],
       selectedObject: []
@@ -199,12 +200,6 @@ export default {
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
-    /*deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-        return true
-    },*/
   },
   watch:{
     selectedElements(newVal, oldVal){

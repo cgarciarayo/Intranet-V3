@@ -1,16 +1,13 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
-
 import lombok.Data;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
-
 
 @Entity
-@Data
 @Table(name = "AL_ALARMAS")
+@Data
 public class AlAlarmas {
 
     @Id
@@ -68,5 +65,4 @@ public class AlAlarmas {
 
     @Column(name = "estado", nullable = false)
     private Boolean estado;
-
 }

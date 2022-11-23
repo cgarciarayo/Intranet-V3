@@ -36,19 +36,19 @@ public class UbicacionesController {
 
     /**
      * GET  /clientes/ubicaciones: Devuelve DTO con listas de paises y provincias.
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con DTO de paises y provincias,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el DTO
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con DTO de paises y provincias,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el DTO
      */
     @GetMapping(value = "/ubicaciones",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UbicacionesDTO> getUbicaciones() {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - getAll Ubicaciones", userLogin, RequestMethod.GET);
 
             /* Check current user */
@@ -61,9 +61,7 @@ public class UbicacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_COUNTRY + ", " + ENTITY_NAME_PROVINCE))
                     .body(ubicaciones);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -71,31 +69,29 @@ public class UbicacionesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info("[{}] Response {}", userLogin, httpStatus);
         }
     }
 
     /**
      * GET  /ubicaciones/paises: Devuelve lista de paises.
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con List<CtPaises> ,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con List<CtPaises> ,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = "/ubicaciones/paises",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtPaises>> getPaises() {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - getAll Paises", userLogin, RequestMethod.GET);
 
             /* Check current user */
@@ -108,9 +104,7 @@ public class UbicacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_COUNTRY))
                     .body(paisesList);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -118,31 +112,29 @@ public class UbicacionesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info("[{}] Response {}", userLogin, httpStatus);
         }
     }
 
     /**
      * GET  /ubicaciones/provincias: Devuelve lista de provincias.
-     * @return
-     *  - ResponseEntity con status 201 (Created) y body con List<CtPaises> ,
-     * 	- ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
-     * 	- ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
-     * 	- ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
+     *
+     * @return - ResponseEntity con status 201 (Created) y body con List<CtPaises> ,
+     * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @GetMapping(value = "/ubicaciones/provincias",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtProvincias>> getProvincias() {
-        HttpStatus httpStatus= HttpStatus.OK;
+        HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try{
+        try {
             log.info("[{}] {} - getAll Provincias", userLogin, RequestMethod.GET);
 
             /* Check current user */
@@ -155,9 +147,7 @@ public class UbicacionesController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_PROVINCE))
                     .body(provinciasList);
-        }
-
-        catch (IntranetException e){
+        } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
@@ -165,12 +155,10 @@ public class UbicacionesController {
                             e.getErrorKey(),
                             e.getDefaultMessage()))
                     .body(null);
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        }
-        finally{
+        } finally {
             log.info("[{}] Response {}", userLogin, httpStatus);
         }
     }

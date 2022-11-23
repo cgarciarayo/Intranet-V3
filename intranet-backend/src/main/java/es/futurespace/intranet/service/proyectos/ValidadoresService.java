@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ValidadoresService {
 
-    List<PrValidadores> getValidadoresByIdProyecto (@NotNull Integer idProyecto, String userLogged) throws IntranetException;
+    List<PrValidadores> getValidadoresByIdProyecto(@NotNull Integer idProyecto, String userLogged) throws IntranetException;
 
     void saveValidadoresForNewProject(@NotNull List<EmEmpleados> empleadosList, @NotNull Integer idProyecto) throws IntranetException, MessagingException;
 

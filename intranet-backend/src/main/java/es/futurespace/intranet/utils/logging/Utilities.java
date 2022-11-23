@@ -14,10 +14,9 @@ public class Utilities {
      * Devuelve una cadena con la pila de ejecucion
      * USAR CON CUIDADO: PUEDE CARGAR EL SISTEMA
      */
-    public static String printStackTrace(Throwable t)
-    {
-        StringWriter s=new StringWriter();
-        PrintWriter p=new PrintWriter(s);
+    public static String printStackTrace(Throwable t) {
+        StringWriter s = new StringWriter();
+        PrintWriter p = new PrintWriter(s);
         t.printStackTrace(p);
         return s.toString();
     }

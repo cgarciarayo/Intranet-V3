@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Service
 public class EstadosOfertaServiceImpl implements EstadosOfertaService {
@@ -26,11 +26,13 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     EstadoOfertaRepository estadoOfertaRepository;
 
     @Autowired
-    public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository){
+    public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository) {
         this.estadoOfertaRepository = estadoOfertaRepository;
     }
+
     /**
      * Devuelve una lista con todos los estados de oferta
+     *
      * @return List<CtEstadosOferta> Lista con los estados de oferta
      */
     @Override
@@ -40,8 +42,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
             List<CtEstadosOferta> estadosOfertaList = estadoOfertaCache.getAllEstadosOferta();
 
             return estadosOfertaList;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -50,17 +51,17 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Devuelve una lista con todos los estados de oferta activos
+     *
      * @return List<CtEstadosOferta> Lista con los estados de oferta con el campo fechaBaja!=null
      */
     @Override
-    public List<CtEstadosOferta> getAllEstadosOfertaFilterActive(){
+    public List<CtEstadosOferta> getAllEstadosOfertaFilterActive() {
         try {
             EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
             List<CtEstadosOferta> estadosOfertaList = estadoOfertaCache.getAllEstadosOfertaFilterActive();
 
             return estadosOfertaList;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -81,8 +82,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             return estadoOfertaCache.getEstadoOfertaById(idEstadoOferta);
 
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -91,6 +91,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Devuelve el estado de oferta con el nombre de entrada asociado
+     *
      * @param nombre Nombre asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta devuelto
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, NAME_NULL
@@ -109,8 +110,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             return estadoOfertaCache.getEstadoOfertaByName(nombre);
 
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -119,6 +119,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Crea un estado de oferta con el estadoOferta de entrada
+     *
      * @param estadoOferta Obeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta creado
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST, ID_ESTADO_OFERTA_NULL, NAME_NULL,
@@ -150,8 +151,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             return estadoOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
 
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -160,6 +160,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Actualiza un estado de oferta con el estadoOferta de entrada
+     *
      * @param estadoOferta Obeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta actualizado
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST, ID_ESTADO_OFERTA_NULL, NAME_NULL,
@@ -191,8 +192,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             return estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
 
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -201,6 +201,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Da de baja un estado de oferta con el estadoOferta de entrada
+     *
      * @param estadoOferta Objeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta con fecha de baja actualizada
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ID_ESTADO_OFERTA_NULL
@@ -230,8 +231,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             return estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
 
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
@@ -240,10 +240,11 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Comprueba que el id de estadoOferta es válido
+     *
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException ID_ESTADO_OFERTA_NULL
      */
-    private void validateIdEstadoOferta (CtEstadosOferta estadoOferta) throws IntranetException {
+    private void validateIdEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         if (estadoOferta.getIdEstadoOferta() == null) {
             log.error("[{}] El id del estado de oferta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
@@ -251,12 +252,14 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
             throw new IntranetException(ErroresEnum.ID_ESTADO_OFERTA_NULL);
         }
     }
+
     /**
      * Comprueba que el nombre de estadoOferta es válido
+     *
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException NAME_NULL
      */
-    private void validateNombreEstadoOferta (CtEstadosOferta estadoOferta) throws IntranetException {
+    private void validateNombreEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         if (estadoOferta.getNombre() == null) {
             log.error("[{}] El nombre del estado de oferta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
@@ -274,6 +277,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Comprueba que el id del estadoOferta existe
+     *
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
      */
@@ -288,8 +292,10 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
         }
     }
+
     /**
      * Comprueba que el nombre del estadoOferta existe
+     *
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
      */
@@ -307,6 +313,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
     /**
      * Comprueba que el nombre del estadoOferta no existe
+     *
      * @param estadoOferta Objeto estado de oferta a validar
      * @throws IntranetException ESTADO_OFERTA_ALREADY_EXIST
      */

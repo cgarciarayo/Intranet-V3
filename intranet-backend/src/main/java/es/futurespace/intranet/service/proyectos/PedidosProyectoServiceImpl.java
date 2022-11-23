@@ -13,8 +13,8 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.GenericServiceImpl;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
 import es.futurespace.intranet.utils.PathCreator;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -57,7 +57,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty("file.separator");
     private static final String PEDIDOS = "Ofertas";
-    private static final String rootDirectory =(BARRA.equals("\\")) ? "C:\\" : "/";
+    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "/";
     private static String urlPedidoNew;
 
     private final EntityManager entityManager;
@@ -71,7 +71,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Autowired
     public PedidosProyectoServiceImpl(EntityManager entityManager, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
 
-        super(pedidoRepository,entityManager);
+        super(pedidoRepository, entityManager);
         this.entityManager = entityManager;
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
@@ -80,30 +80,31 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método que realiza el control de pedidos de un proyecto para guardar, modificar y/o eliminar
-     * @param pedidosNuevos lista de nuevos pedidos asociados a un proyecto
+     *
+     * @param pedidosNuevos      lista de nuevos pedidos asociados a un proyecto
      * @param pedidosModificados lista de pedidos modificados asociados a un proyecto
-     * @param pedidosEliminados lista de pedidos a eliminar asociados a un proyecto
-     * @param idProyecto identificador del proyecto cuyos pedidos se van a guardar, modificar y/o eliminar
+     * @param pedidosEliminados  lista de pedidos a eliminar asociados a un proyecto
+     * @param idProyecto         identificador del proyecto cuyos pedidos se van a guardar, modificar y/o eliminar
      * @throws Exception excepción si ha habido algún problema en el proceso
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void controlPedidos(List<PedidoDTO> pedidosNuevos, List<PedidoDTO> pedidosModificados,
-                               List<Integer> pedidosEliminados, Integer idProyecto) throws Exception{
+                               List<Integer> pedidosEliminados, Integer idProyecto) throws Exception {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try{
+        try {
             log.info("[{}] - controlPedidos", userLoggedIn);
-            if (!pedidosNuevos.isEmpty()){
+            if (!pedidosNuevos.isEmpty()) {
                 savePedido(pedidosNuevos, idProyecto, userLoggedIn);
             }
-            if (!pedidosEliminados.isEmpty()){
+            if (!pedidosEliminados.isEmpty()) {
                 deleteAllPedidos(pedidosEliminados, userLoggedIn);
             }
 //            if(!pedidosModificados.isEmpty()){
 //                updatePedido(pedidosModificados, userLoggedIn);
 //            }
             log.info("[{}] - controlPedidos - Fin Control de Pedidos", userLoggedIn);
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -113,9 +114,10 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para guardar los pedidos correspondientes a un proyecto
+     *
      * @param pedidosNuevos lista de nuevos pedidos
-     * @param idProyecto identificador del proyecto al cual pertenecen los pedidos
-     * @param userLoggedIn usuario logeado
+     * @param idProyecto    identificador del proyecto al cual pertenecen los pedidos
+     * @param userLoggedIn  usuario logeado
      * @throws Exception excepción al producirse algún error
      */
     @Override
@@ -127,7 +129,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             log.info("[{}] - savePedido", userLoggedIn);
             InputStream input;
 
-            for (PedidoDTO pedido : pedidosNuevos){
+            for (PedidoDTO pedido : pedidosNuevos) {
 
                 MultipartFile multipartFile = pedido.getFile();
                 String fileName = multipartFile.getOriginalFilename();
@@ -140,61 +142,60 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 if (empleadoLogado != null) {
                     //if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
 
-                        PrPedidos prPedidosAGuardar = new PrPedidos();
+                    PrPedidos prPedidosAGuardar = new PrPedidos();
 
-                        //Obteción de los datos del proyecto
-                        PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
+                    //Obteción de los datos del proyecto
+                    PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
-                        //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
-                        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                        PrProyectos proyectoFinalizadoSinEstadoFinalizado =
-                                ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
+                    //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
+                    EmEmpleados empleado = SecurityUtils.getCurrentUser();
+                    PrProyectos proyectoFinalizadoSinEstadoFinalizado =
+                            ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
 
-                        // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                        if(proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))){
-                            proyecto = ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
-                        }
+                    // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
+                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))) {
+                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
+                    }
 
-                        //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
-                        // si no que sigue en PEDIDO, se permite el guardado
-                        else if (proyectoFinalizadoSinEstadoFinalizado!=null ){
-                          //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
-                            proyecto =
-                                    ((JpaRepository<PrProyectos,Integer>)proyectoRepository).findById(idProyecto).orElse(null);
-                        }
-
-                        else {
-                            //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                            //if ((proyecto == null || proyecto.getEstadoproyecto().getidEstadoProyecto() != 6L)) {
-                            //    throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
-                            //}
-                        }
-
-                        //String nombreCliente = proyecto.getCliente().getNombre();
-                        String nombreCliente=null;
-                        prPedidosAGuardar.setProyecto(proyecto);
-                        prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                        prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
-                        prPedidosAGuardar.setUri(fileName);
-
-                        //Guardado del documento del pedido
-                        input = multipartFile.getInputStream();
-                        String filePath = PathCreator.guardarFichero(prPedidosAGuardar,nombreCliente, getBytes(input));
-                        input.close();
-                        log.info("Fichero creado correctamente.");
-                        prPedidosAGuardar.setUri(Paths.get(filePath).toString());
-                        saveAndFlush(prPedidosAGuardar);
+                    //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
+                    // si no que sigue en PEDIDO, se permite el guardado
+                    else if (proyectoFinalizadoSinEstadoFinalizado != null) {
+                        //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
+                        proyecto =
+                                ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
                     } else {
-                        controlErrores(userLoggedIn, idProyecto);
+                        //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
+                        //if ((proyecto == null || proyecto.getEstadoproyecto().getidEstadoProyecto() != 6L)) {
+                        //    throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
+                        //}
+                    }
+
+                    //String nombreCliente = proyecto.getCliente().getNombre();
+                    String nombreCliente = null;
+                    prPedidosAGuardar.setProyecto(proyecto);
+                    prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
+                    prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
+                    prPedidosAGuardar.setUri(fileName);
+
+                    //Guardado del documento del pedido
+                    input = multipartFile.getInputStream();
+                    String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
+                    input.close();
+                    log.info("Fichero creado correctamente.");
+                    prPedidosAGuardar.setUri(Paths.get(filePath).toString());
+                    saveAndFlush(prPedidosAGuardar);
+                } else {
+                    controlErrores(userLoggedIn, idProyecto);
                     //}
                 }
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
+
     /**
      * Crea el pedido en base de datos
      *
@@ -207,7 +208,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
             PrPedidos nuevoPedido = null;
             log.debug("REST request to create new order by {}", userLoggedIn);
-            if(pedido!=null) {
+            if (pedido != null) {
 
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                 validateReservedFilenames(pedido.getUri(), userLoggedIn);
@@ -221,8 +222,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     PrProyectos proyecto = pedido.getProyecto();
                     proyecto.setCliente(cliente);
                     pedido.setProyecto(proyecto);
-                }
-                else{
+                } else {
                     //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
                     PrProyectos proyecto = proyectoRepository.findProyectoById(pedido.getIdProyecto());
                     pedido.setProyecto(proyecto);
@@ -230,7 +230,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
                 // Se obtiene el directorio donde se almacenara el fichero del pedido
                 String urlPedido = parseUrl(pedido);
-                if(!urlPedido.equals("")){
+                if (!urlPedido.equals("")) {
                     pedido.setUri(urlPedido);
                 }
                 urlPedidoNew = pedido.getUri();
@@ -248,8 +248,10 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             throw e;
         }
     }
+
     /**
      * Método que guarda en un directorio un pedido y que devuelve el nombre del fichero guardado
+     *
      * @param multipartFile
      * @return
      * @throws IOException
@@ -258,8 +260,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
         //El fichero se va a guardar en este directorio
         File path = new File(rootDirectory + urlPedidoNew);   // Pruebas en DEV/PRE
-        if(!path.exists()){
-            log.info("\nSe crea un nuevo directorio" );
+        if (!path.exists()) {
+            log.info("\nSe crea un nuevo directorio");
             String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
             path2.mkdirs();
@@ -276,6 +278,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Se descarga el pedido desde el directorio correspondiente.
+     *
      * @param urlFichero
      * @return Resource
      * @throws IOException
@@ -284,26 +287,26 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public Resource descargaFicheroGuardadPorNombre(String urlFichero) throws IOException {
         String fileName = null;
 
-        if(urlFichero.contains("\\")){
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
-        }else if(urlFichero.contains("/")){
-            fileName = urlFichero.substring(urlFichero.lastIndexOf('/')+1);
+        if (urlFichero.contains("\\")) {
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('\\') + 1);
+        } else if (urlFichero.contains("/")) {
+            fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
         }
         //fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(rootDirectory+urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(rootDirectory + urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;
         Files.list(uploadDirectory).forEach(file -> {
-            if(finalFileName.contains(file.getFileName().toString())){
+            if (finalFileName.contains(file.getFileName().toString())) {
                 ficheroEncontrado = file;
                 return;
             }
         });
 
-        if(ficheroEncontrado != null){
+        if (ficheroEncontrado != null) {
             UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
             return prueba;
         }
@@ -313,6 +316,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Crea múltiples pedidos en base de datos
+     *
      * @param pedidosList
      * @param userLoggedIn
      * @return List<Pedidos>
@@ -321,10 +325,10 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
-            for(PrPedidos pedido: pedidosList){
+            for (PrPedidos pedido : pedidosList) {
                 PrPedidos pedidoNuevo = null;
                 log.debug("REST request to create new order by {}", userLoggedIn);
-                if(pedido!=null) {
+                if (pedido != null) {
 
                     validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                     validateReservedFilenames(pedido.getUri(), userLoggedIn);
@@ -334,25 +338,24 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     if (pedido.getProyecto() != null) {
                         //Añado el objeto Cliente al pedido para cuando se actualiza una oferta
                         Optional<ClClientes> clienteOptional = Optional.ofNullable(clienteRepository.findByIdCliente(pedido.getProyecto().getIdCliente()));
-                        if(clienteOptional.isPresent()){
+                        if (clienteOptional.isPresent()) {
                             ClClientes cliente = clienteOptional.get();
                             PrProyectos proyecto = pedido.getProyecto();
                             proyecto.setCliente(cliente);
                             pedido.setProyecto(proyecto);
                         }
 
-                    }
-                    else{
+                    } else {
                         //Añado el objeto proyecto al pedido para cuando se actualiza un pedido
-                        Optional<PrProyectos> proyectoOptional= Optional.ofNullable(proyectoRepository.findProyectoById(pedido.getIdProyecto()));
-                        if(proyectoOptional.isPresent()){
+                        Optional<PrProyectos> proyectoOptional = Optional.ofNullable(proyectoRepository.findProyectoById(pedido.getIdProyecto()));
+                        if (proyectoOptional.isPresent()) {
                             PrProyectos proyecto = proyectoOptional.get();
                             pedido.setProyecto(proyecto);
                         }
                     }
 
                     String urlPedido = parseUrl(pedido);
-                    if(!urlPedido.equals("")){
+                    if (!urlPedido.equals("")) {
                         pedido.setUri(urlPedido);
                     }
                     try {
@@ -374,25 +377,26 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para controlar los errores producidos en los métodos relativos a Pedidos
+     *
      * @param userLoggedIn usuario logeado
-     * @param idProyecto identificador del proyecto
+     * @param idProyecto   identificador del proyecto
      * @throws Exception Excepción relativa a los errores que puede dar
      */
     @Override
-    public void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception{
+    public void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception {
         try {
-            if(userLoggedIn != null){
+            if (userLoggedIn != null) {
                 log.error("El empleado {}, o no tiene los roles necesarios\n " +
-                  "o está subiendo un pedido fuera de fecha al proyecto {}", userLoggedIn, idProyecto);
+                        "o está subiendo un pedido fuera de fecha al proyecto {}", userLoggedIn, idProyecto);
 
-                if(!proyectoRepository.isProyectActive(idProyecto)) {
+                if (!proyectoRepository.isProyectActive(idProyecto)) {
                     throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
                 }
                 throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_ERROR);
-            } else{
+            } else {
                 throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION);
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -401,18 +405,19 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para actualizar los pedidos relativos a un proyecto
-     * @param pedido lista de pedidos a actualizar
+     *
+     * @param pedido       lista de pedidos a actualizar
      * @param userLoggedIn usuario logeado
      * @throws Exception excepción relativa a los errores que puede dar
      */
     @Override
     public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception {
-        try{
+        try {
             log.info("[{}] - updatePedido", userLoggedIn);
             //Extraemos los datos recibidos
             log.debug("Intento de guardado del pedido:\t{}", pedido.getId());
             //Guardado del documento del prPedidos
-            if(pedido!=null){
+            if (pedido != null) {
 
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                 validateReservedFilenames(pedido.getUri(), userLoggedIn);
@@ -429,13 +434,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 pedido.setProyecto(proyecto);
 
                 String uriPedido = parseUrl(pedido);
-                if(!uriPedido.equals("")){
+                if (!uriPedido.equals("")) {
                     pedido.setUri(uriPedido);
                 }
                 urlPedidoNew = pedido.getUri();
                 pedidoRepository.editOrder(idPedido, pedido.getUri());
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -445,20 +450,21 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para borrar los pedidos a eliminar
-     * @param listaIds lista con los identificadores correspondientes a cada pedido
+     *
+     * @param listaIds     lista con los identificadores correspondientes a cada pedido
      * @param userLoggedIn usuario logeado
      * @throws Exception excepción relativa a errores
      */
     @Override
-    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception{
-        try{
+    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception {
+        try {
             log.info("[{}] - deleteAllPedidos", userLoggedIn);
-            if (!listaIds.isEmpty()){
+            if (!listaIds.isEmpty()) {
                 for (Integer listaId : listaIds) {
                     deletePedido(listaId, userLoggedIn);
                 }
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -467,7 +473,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para eliminar un pedido
-     * @param idPedido identificador del pedido a eliminar
+     *
+     * @param idPedido     identificador del pedido a eliminar
      * @param userLoggedIn usuario logeado
      * @throws Exception excepción relativa a errores
      */
@@ -479,9 +486,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
 
             } catch (NullPointerException npe) {
-                throw  new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -490,6 +497,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para eliminar múltiples pedidos
+     *
      * @param idPedidosList
      * @param userLoggedIn
      * @throws Exception
@@ -516,6 +524,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Generalización de guardar un pedido
+     *
      * @param prPedidosGuardado PrPedidos que se desee guardar
      * @return 200, si se ha guardado correctamente
      * 409, si se ha encontrado algun error durante el guardado
@@ -532,20 +541,19 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método para validar si el usuario está conectado
+     *
      * @return el empleado logeado o null si no está conectado
      */
     public EmEmpleados validarUsuario() {
-       EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if (empleado != null) {
-            return empleado;
-        }
-        return null;
+        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        return empleado;
     }
 
     /**
      * Método para comprobar que el usuario logeado tiene autorización para subir pedidos
+     *
      * @param empleadoPeticion empleado logeado que intenta subir pedidos
-     * @param idProyecto identificador del proyecto del pedido
+     * @param idProyecto       identificador del proyecto del pedido
      * @return devuelve true si tiene autorización y false si no la tiene
      */
     @Override
@@ -565,6 +573,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Método que devuelve el pedido para un proyecto
+     *
      * @param id - id del proyecto
      * @return - Devuelve un bean PedidoDTO
      */
@@ -576,7 +585,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
             prPedidos = pedidoRepository.getOne(id);
             return prPedidos;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -586,7 +595,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Devuelve todos los pedidos de un proyecto
-     * @param idProyecto - id del proyecto
+     *
+     * @param idProyecto   - id del proyecto
      * @param userLoggedIn usuario logeado
      * @return Lista de PedidoDTO
      */
@@ -596,7 +606,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             log.info("[{}] - getAllPedidos", userLoggedIn);
             List<PrPedidos> prPedidosList = pedidoRepository.findActiveByIdPro(idProyecto);
             return prPedidosList;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -605,7 +615,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     /**
      * Metodo para extraer el contenido de los ficheros
-     * */
+     */
     public static byte[] getBytes(InputStream is) throws IOException, OutOfMemoryError {
         int len;
         int size = 2 * 1024 * 1024;
@@ -645,7 +655,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
         }
         // Se obtiene el nombre del documento
-        if(!pedido.getUri().contains(PEDIDOS)){
+        if (!pedido.getUri().contains(PEDIDOS)) {
             return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
         }

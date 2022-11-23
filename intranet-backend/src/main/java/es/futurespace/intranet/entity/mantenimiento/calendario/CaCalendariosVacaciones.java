@@ -4,16 +4,15 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.sql.Date;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "CA_CALENDARIOS_VACACIONES")
+@Data
 public class CaCalendariosVacaciones {
 
     @Id
     @Column(name = "idCalendarioVacaciones", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idCalendarioVacaciones;
 
     @Column(name = "periodoAplicacion", nullable = false)
@@ -23,6 +22,5 @@ public class CaCalendariosVacaciones {
     private Integer diasVacaciones;
 
     @Column(name = "fechaCaducidad")
-    private java.sql.Date fechaCaducidad;
-
+    private Date fechaCaducidad;
 }

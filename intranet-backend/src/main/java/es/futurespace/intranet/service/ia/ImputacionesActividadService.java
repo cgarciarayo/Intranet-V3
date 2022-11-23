@@ -130,6 +130,6 @@ public interface ImputacionesActividadService {
                                          Date fechaFin,
                                          List<Integer> idProyectoList,
                                          List<Integer> idUnidadEjecucionList,
-                                         HttpServletResponse response ) throws IntranetException;
+                                         HttpServletResponse response) throws IntranetException;
 
 }

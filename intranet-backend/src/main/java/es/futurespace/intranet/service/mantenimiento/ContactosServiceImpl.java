@@ -17,8 +17,8 @@ import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con los contactos.
@@ -106,8 +106,11 @@ public class ContactosServiceImpl implements ContactosService {
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
+            ctContactos.setIdCliente(ctContactos.getCliente().getIdCliente());
+
             // Añade fecha de alta del contacto
             ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
+
             return contactosRepository.save(ctContactos);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -126,17 +129,21 @@ public class ContactosServiceImpl implements ContactosService {
     public CtContactos updateContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] updateContacto", userLoggedIn);
+
         try {
             // Validamos el contacto
             this.validateContacto(ctContactos, false);
 
             // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
+            java.util.Date fechaAlta = ctContactos.getFechaAlta();
+            ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
+            //contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
 
             contactosRepository.save(ctContactos);
-
-            Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
-            return contactoReturn.orElseGet(CtContactos::new);
+            CtContactos contactoReturn = contactosRepository.getContactoById(ctContactos.getIdContacto());
+            return contactoReturn;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -212,7 +219,7 @@ public class ContactosServiceImpl implements ContactosService {
 
         List<CtContactos> contactoSameEmail = contactosRepository.getCtContactosByEmail(ctContactos.getEmail());
         log.info(contactoSameEmail.size());
-        if(!contactoSameEmail.isEmpty() && esNuevo){
+        if(contactoSameEmail.size()>0 && esNuevo){
             log.error("[{}] Ya existe un contacto con el mismo email {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CONTACTO_ALREADY_EXISTS);

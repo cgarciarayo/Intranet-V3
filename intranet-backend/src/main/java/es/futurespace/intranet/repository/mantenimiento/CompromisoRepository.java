@@ -15,15 +15,15 @@ import java.util.List;
 public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integer> {
 
 
-	@Query(value = "SELECT p FROM CtCompromisos p where p.fechaBaja is null OR p.fechaBaja > NOW() ORDER BY p.nombre ASC")
-	List<CtCompromisos> searchActives();
+    @Query(value = "SELECT p FROM CtCompromisos p where p.fechaBaja is null OR p.fechaBaja > NOW() ORDER BY p.nombre ASC")
+    List<CtCompromisos> searchActives();
 
-	@Modifying
-	@Transactional
-	@Query(value = "UPDATE CtCompromisos ct SET ct.nombre = :nombre," +
-			" ct.idCiaUsuarioModi = :idCiaUsuarioModi"+
-			" WHERE ct.idCompromiso = :idCompromiso")
-	void updateCompromisos(@Param("idCompromiso") Integer idCompromiso,
-					   @Param("nombre") String nombre,
-					   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtCompromisos ct SET ct.nombre = :nombre," +
+            " ct.idCiaUsuarioModi = :idCiaUsuarioModi" +
+            " WHERE ct.idCompromiso = :idCompromiso")
+    void updateCompromisos(@Param("idCompromiso") Integer idCompromiso,
+                           @Param("nombre") String nombre,
+                           @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 }

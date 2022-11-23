@@ -16,7 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.Constants.LANGUAGE_FILE;
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
@@ -35,7 +35,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
 
         List<DistribucionRentabilidadDTO> distribucionRentabilidadDTOList = (List<DistribucionRentabilidadDTO>) map.get("contenido");
 
-        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaRentabilidad") ); // hoja de Excel
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaRentabilidad")); // hoja de Excel
         Row row; // fila
 
         Date dateFechaInicio = (Date) map.get("fechaInicio");
@@ -45,13 +45,13 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
         DataFormat format = workbook.createDataFormat();
 
         CellStyle cellStyleDate = workbook.createCellStyle();
-        cellStyleDate.setDataFormat( format.getFormat("dd.MM.yyyy"));
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
 
         CellStyle cellStyleNumber = workbook.createCellStyle();
-        cellStyleNumber.setDataFormat( format.getFormat("###,##0.0#"));
+        cellStyleNumber.setDataFormat(format.getFormat("###,##0.0#"));
 
         CellStyle cellStyleMoney = workbook.createCellStyle();
-        cellStyleMoney.setDataFormat( format.getFormat("###,##0.0# €"));
+        cellStyleMoney.setDataFormat(format.getFormat("###,##0.0# €"));
 
 
         if (distribucionRentabilidadDTOList.isEmpty()) {
@@ -61,7 +61,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             // Fecha inicio
             row = sheet.createRow(iRow);
             Cell cellCFIni = row.createCell(iColumn);
-            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery") );
+            cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDateQuery"));
             cellCFIni.setCellStyle(headerCellStyle);
 
             Cell cellFIni = row.createCell(1);
@@ -71,7 +71,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
             iRow++;
             row = sheet.createRow(iRow);
             Cell cellCFFin = row.createCell(iColumn);
-            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery") );
+            cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDateQuery"));
             cellCFFin.setCellStyle(headerCellStyle);
 
             Cell cellFFin = row.createCell(1);
@@ -209,10 +209,10 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                 // Fecha Garantía
                 iColumn++;
                 Cell cellFGarant = row.createCell(iColumn);
-                if(distribucionRentabilidadDTO.getFechaGarantia().isEmpty()){
+                if (distribucionRentabilidadDTO.getFechaGarantia().isEmpty()) {
                     cellFGarant.setCellValue(distribucionRentabilidadDTO.getFechaGarantia());
                     cellFGarant.setCellStyle(cellStyleDate);
-                }else{
+                } else {
                     java.util.Date dateFGarantia = formatter.parse(distribucionRentabilidadDTO.getFechaGarantia());
                     Date fechaGarantia = new Date(dateFGarantia.getTime());
                     cellFGarant.setCellValue(dateFormatter.format(fechaGarantia));
@@ -252,9 +252,9 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
                                 cellIngresos.setCellValue(mes.getEarnings() + " €");
                                 cellIngresos.setCellStyle(cellStyleMoney);
                             } else {
-                                if(meses.get(j + 1).getEarnings() != null){
+                                if (meses.get(j + 1).getEarnings() != null) {
                                     cellIngresos.setCellValue(meses.get(j + 1).getEarnings() + " €");
-                                }else{
+                                } else {
                                     cellIngresos.setCellValue("0,0 €");
                                 }
                                 cellIngresos.setCellStyle(cellStyleMoney);

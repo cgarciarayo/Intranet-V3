@@ -15,26 +15,26 @@
     />
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
-        <div class="my-5" v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
+        <div class="my-5" v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
       <v-card-subtitle>
         <v-card-subtitle class="pa-0 ma-0">
           <v-row>
             <v-col cols="auto" class="ml-4">
               <span style="background-color:#026FC1; padding-right:19px; margin-right:5px"></span>
-              <label>{{this.$t('lDayFuture')}}</label>
+              <label>{{ this.$t('lDayFuture') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
               <span style="background-color:#F5207C; padding-right:19px; margin-right:5px"></span>
-              <label>{{this.$t('lDayFestive')}}</label>
+              <label>{{ this.$t('lDayFestive') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
               <span style="background-color:#F3F7FB; padding-right:19px; margin-right:5px"></span>
-              <label>{{this.$t('lWorkingScheduleReduced')}}</label>
+              <label>{{ this.$t('lWorkingScheduleReduced') }}</label>
             </v-col>
             <v-col cols="auto" class="ml-4">
               <span style="background-color:#132737; padding-right:19px; margin-right:5px"></span>
-              <label>{{this.$t('lWorkingScheduleIntensive')}}</label>
+              <label>{{ this.$t('lWorkingScheduleIntensive') }}</label>
             </v-col>
           </v-row>
         </v-card-subtitle>
@@ -53,35 +53,38 @@
           <span class="green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
         </v-col>
         <v-col cols="12" sm="2">
-          <span  class="red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
+          <span class="red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
         </v-col>
         <v-col cols="12" sm="3">
-          <span  class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
+          <span class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
         <v-col cols="12" sm="3" align="right">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                     v-on="on" :disabled="saveButtonRechazada" @click="saveIARechazada">
                 <v-icon>mdi-content-save-outline</v-icon>
               </v-btn>
             </template>
-            <span>{{this.$t('bSave')}}</span>
+            <span>{{ this.$t('bSave') }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRowRechazada()">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                     v-on="on" @click="addRowRechazada()">
                 <v-icon>mdi-plus</v-icon>
               </v-btn>
             </template>
-            <span>{{this.$t('bAddRow')}}</span>
+            <span>{{ this.$t('bAddRow') }}</span>
           </v-tooltip>
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRowRechazada()">
+              <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                     v-on="on" @click="removeRowRechazada()">
                 <v-icon>mdi-trash-can</v-icon>
               </v-btn>
             </template>
-            <span>{{this.$t('bDeleteRow')}}</span>
+            <span>{{ this.$t('bDeleteRow') }}</span>
           </v-tooltip>
         </v-col>
       </v-row>
@@ -101,25 +104,27 @@
           @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
-        <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{$t('tNote')}}: </span>{{ $t('tMessageIA') }}</v-col>
+        <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('tMessageIA') }}
+        </v-col>
       </v-row>
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 pb-16 mb-10" elevation="0">
       <v-card-title>
-        <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }} {{ this.user.segundoApellido }}</h3>
+        <h3>{{ this.user.idCiaEmpleado }} - {{ this.user.nombre }} {{ this.user.primerApellido }}
+          {{ this.user.segundoApellido }}</h3>
       </v-card-title>
       <v-card-text>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA == 'Pendiente'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 color-completada" v-else-if = "estadoIA == 'Completada'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA == 'Completada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
           <p class="ml-5 mb-0">{{ $t('lPeriod') }}: </p>
-          <p class="ml-5 mb-0">{{getPeriodo()}}
+          <p class="ml-5 mb-0">{{ getPeriodo() }}
           </p>
         </v-row>
         <v-row>
@@ -164,45 +169,50 @@
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" :disabled="saveButtonDisabled" @click="saveIA()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" :disabled="saveButtonDisabled" @click="saveIA()">
                   <v-icon>mdi-content-save-outline</v-icon>
                 </v-btn>
               </template>
-              <span>{{this.$t('bSave')}}</span>
+              <span>{{ this.$t('bSave') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="addRow()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" @click="addRow()">
                   <v-icon>mdi-plus</v-icon>
                 </v-btn>
               </template>
-              <span>{{this.$t('bAddRow')}}</span>
+              <span>{{ this.$t('bAddRow') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" v-show="pastWeekButton"
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" v-show="pastWeekButton"
                        @click="pastWeekIA(false)">
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
               </template>
-              <span>{{this.$t('bPreviousWeek')}}</span>
+              <span>{{ this.$t('bPreviousWeek') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" v-show="currentWeekButton"
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" v-show="currentWeekButton"
                        @click="pastWeekIA(true)">
                   <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
               </template>
-              <span>{{this.$t('bCurrentWeek')}}</span>
+              <span>{{ this.$t('bCurrentWeek') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs" v-on="on" @click="removeRow()">
+                <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
+                       v-on="on" @click="removeRow()">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
-              <span>{{this.$t('bDeleteRow')}}</span>
+              <span>{{ this.$t('bDeleteRow') }}</span>
             </v-tooltip>
           </v-col>
         </v-row>
@@ -244,11 +254,11 @@ import DialogAvisos from "@/components/Avisos/Dialog";
 export default {
   name: 'imputacionActividadSemanal',
 
-  beforeRouteLeave (to, from, next) {
+  beforeRouteLeave(to, from, next) {
 
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
 
-      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), false, true)
+      this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), false, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -267,8 +277,7 @@ export default {
               next(false)
             }
           })
-    }
-    else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
+    } else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
           let p1 = new Promise((resolve, reject) => {
@@ -285,8 +294,7 @@ export default {
           next(false)
         }
       })
-    }
-    else {
+    } else {
       next()
     }
   },
@@ -295,24 +303,53 @@ export default {
     tablaImputacionIas,
     LoadSpinner
   },
-  data () {
+  data() {
     return {
       isPersistent: false,
       titleAviso: '',
       stringAviso: '',
       buttonYesOrNo: false,
-      icon:'',
+      icon: '',
       result: null,
       estadoIA: '',
-      initialDate:'',
-      calendarInitialDate:false,
-      finalDate:'',
-      calendarFinalDate:false,
+      initialDate: '',
+      calendarInitialDate: false,
+      finalDate: '',
+      calendarFinalDate: false,
       headers: [
-        { text: this.$t('lCode'), value: 'idProyecto', sortable: false, align: 'start', width: '8%', class: 'headerTableColor'},
-        { text: this.$t('hProjectName'), value: 'nombre', align: 'start', sortable: false, filterable: false, width: '17%', class: 'headerTableColor'},
-        { text: this.$t('lActivity'), value: 'actividad', align: 'start', sortable: false, width: '25%', class: 'headerTableColor' },
-        { text: this.$t('lDaysOfWeek'), value: 'dias', sortable: false, width: '50%', align: 'start', class: 'headerTableColor' },
+        {
+          text: this.$t('lCode'),
+          value: 'idProyecto',
+          sortable: false,
+          align: 'start',
+          width: '8%',
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('hProjectName'),
+          value: 'nombre',
+          align: 'start',
+          sortable: false,
+          filterable: false,
+          width: '17%',
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('lActivity'),
+          value: 'actividad',
+          align: 'start',
+          sortable: false,
+          width: '25%',
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('lDaysOfWeek'),
+          value: 'dias',
+          sortable: false,
+          width: '50%',
+          align: 'start',
+          class: 'headerTableColor'
+        },
       ],
       rows: [],
       rowsAux: [],
@@ -331,7 +368,7 @@ export default {
       pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
-      imputationData:{},
+      imputationData: {},
       imputacionActividad: {},
       imputaciones: [],
       monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
@@ -340,10 +377,10 @@ export default {
       alertSaveIA: false,
       alertSaveIARechazada: false,
       alertHorasSaveIA: false,
-      rowsToDelete:[],
-      rowsToDeleteRechazada:[],
-      periodoSemanal:[],
-      truerow:false,
+      rowsToDelete: [],
+      rowsToDeleteRechazada: [],
+      periodoSemanal: [],
+      truerow: false,
       proyectoAuxiliar: {},
       saveButton: true,
       saveButtonRechazada: true,
@@ -352,32 +389,32 @@ export default {
       idsProyectos: [],
       rts: [],
 
-      idEstadoImputacion : null,
+      idEstadoImputacion: null,
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
     }
   },
   computed: {
-    saveButtonDisabled(){
-      if(this.saveButton){
+    saveButtonDisabled() {
+      if (this.saveButton) {
         return true
-      }else{
+      } else {
         return false
       }
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    isEnabled () {
+    isEnabled() {
       return this.rows.length > 1
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark
     },
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -385,38 +422,37 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp():''
+          this.$refs.modalDialog.popUp() : ''
 
     },
-    getPeriodo(){
-      if(this.currentWeek && this.fechasActual.length !== 0){
+    getPeriodo() {
+      if (this.currentWeek && this.fechasActual.length !== 0) {
         return this.fechasActual[0].split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1],10)-1] + " - " +
+            this.monthNames[parseInt((this.fechasActual[0]).split('-')[1], 10) - 1] + " - " +
             this.fechasActual[6].split('-')[2] + " " +
-            this.monthNames[parseInt(this.fechasActual[6].split('-')[1],10)-1]
-      }
-      else if (this.fechasAnterior.length !==0){
+            this.monthNames[parseInt(this.fechasActual[6].split('-')[1], 10) - 1]
+      } else if (this.fechasAnterior.length !== 0) {
         return this.fechasAnterior[0].split('-')[2] + " " +
-            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1],10)-1] + " - " +
+            this.monthNames[parseInt((this.fechasAnterior[0]).split('-')[1], 10) - 1] + " - " +
             this.fechasAnterior[6].split('-')[2] + " " +
-            this.monthNames[parseInt(this.fechasAnterior[6].split('-')[1],10)-1]
+            this.monthNames[parseInt(this.fechasAnterior[6].split('-')[1], 10) - 1]
       }
     },
-    deleteRows(rowsDelete){
-      this.rowsToDelete=rowsDelete
+    deleteRows(rowsDelete) {
+      this.rowsToDelete = rowsDelete
     },
-    deleteRowsRechazada(rowsDelete){
-      this.rowsToDeleteRechazada=rowsDelete
+    deleteRowsRechazada(rowsDelete) {
+      this.rowsToDeleteRechazada = rowsDelete
     },
     activitiesDisabled(item) {
       return item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13
     },
-    rowsEquals (rows, rows2) {
+    rowsEquals(rows, rows2) {
       let equals = true
       if (Object.keys(rows).length !== Object.keys(rows2).length) {
         equals = false
       }
-      if(equals){
+      if (equals) {
         let i = 0
         rows.forEach(row => {
           if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
@@ -440,14 +476,12 @@ export default {
         this.filas = this.rowsRechazada
         this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
         this.imputacionActividad.fechaFin = this.fechasAnterior[6]
-      }
-      else {
+      } else {
         this.filas = this.rows
         if (this.currentWeek) {
           this.imputacionActividad.fechaInicio = this.fechas[0]
           this.imputacionActividad.fechaFin = this.fechas[6]
-        }
-        else {
+        } else {
           this.imputacionActividad.fechaInicio = this.fechasAnterior[0]
           this.imputacionActividad.fechaFin = this.fechasAnterior[6]
         }
@@ -478,13 +512,13 @@ export default {
         imputacion.idEstado = row.idEstado
         imputacion.idImputacionProyecto = row.idImputacionProyecto
         horas = []
-        horas.push(parseFloat(row.dias[0].L.toString().replace(",",".")),
-            parseFloat(row.dias[0].M.toString().replace(",",".")),
-            parseFloat(row.dias[0].X.toString().replace(",",".")),
-            parseFloat(row.dias[0].J.toString().replace(",",".")),
-            parseFloat(row.dias[0].V.toString().replace(",",".")),
-            parseFloat(row.dias[0].S.toString().replace(",",".")),
-            parseFloat(row.dias[0].D.toString().replace(",",".")))
+        horas.push(parseFloat(row.dias[0].L.toString().replace(",", ".")),
+            parseFloat(row.dias[0].M.toString().replace(",", ".")),
+            parseFloat(row.dias[0].X.toString().replace(",", ".")),
+            parseFloat(row.dias[0].J.toString().replace(",", ".")),
+            parseFloat(row.dias[0].V.toString().replace(",", ".")),
+            parseFloat(row.dias[0].S.toString().replace(",", ".")),
+            parseFloat(row.dias[0].D.toString().replace(",", ".")))
         imputacion.horas = horas
         this.imputacionActividad.imputaciones.push(imputacion)
       })
@@ -492,7 +526,9 @@ export default {
     saveIA() {
       this.alertSaveIA = false
       this.rows.forEach(row => {
-        if (row.actividad === null) {this.alertSaveIA = this.truerow = true}
+        if (row.actividad === null) {
+          this.alertSaveIA = this.truerow = true
+        }
       })
       if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
@@ -503,16 +539,16 @@ export default {
         return false
       }
       this.setRowsList(false)
-      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-
-        this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-
+      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then((result) => {
+        this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
         this.rowsBeginning = []
         this.rows.forEach(row => {
           this.rowsBeginning.push(row)
         })
-      }).catch(error => {
-        this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
+      }).catch((error) => {
+        this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        //this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
       })
       return true
     },
@@ -535,37 +571,35 @@ export default {
         return false
       }
       new Promise((resolve, reject) => {
-        this.gestionAvisos('warning',this.$t('tSendIA'),this.$t('lSendIA'),
+        this.gestionAvisos('warning', this.$t('tSendIA'), this.$t('lSendIA'),
             true, true)
-            this.$refs.modalDialog.popUpPromise()
-                .then((result) =>
-                {
-                  if (result.isConfirmed) {
-                    this.setRowsList(true)
-                    imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-                      this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-                      this.iaRechazada = false
-                      imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
-                        .then(() => {
-                          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
-                          this.idsProyectos = []
-                        }).catch((error) => {
-                          this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-                        })
-                      resolve(true)
-                    }).catch(error => {
-                      this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
-                      resolve(false)
-                    })
-                  } else if (result.isDismissed) {
-
-                    resolve(false)
-                  }
-                  else {
-                    resolve(false)
-                  }
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.setRowsList(true)
+                imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+                  this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+                  this.iaRechazada = false
+                  imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
+                      .then(() => {
+                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
+                        this.idsProyectos = []
+                      }).catch((error) => {
+                    this.gestionAvisos('error', this.$t('tErrorAlert'),
+                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  })
+                  resolve(true)
+                }).catch(error => {
+                  this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+                  resolve(false)
                 })
+              } else if (result.isDismissed) {
+
+                resolve(false)
+              } else {
+                resolve(false)
+              }
+            })
       }).then(value => {
         //return value[0] 
         // ?? -> ¿por que value [0]? Value no es un array, ya que no es la respuesta de un promise.all. Debería ser un booleano.
@@ -589,24 +623,24 @@ export default {
       if (this.alertSaveIARechazada) {
         return false
       }
-        this.setRowsList(true)
-        imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
-          this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'),false, false)
-          this.iaRechazada = false
-          imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
+      this.setRowsList(true)
+      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+        this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+        this.iaRechazada = false
+        imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
             .then(() => {
-              this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
               this.idsProyectos = []
               return true
             }).catch((error) => {
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-            })
-        }).catch(error => {
-          this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
-          return false
         })
-      
+      }).catch(error => {
+        this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+        return false
+      })
+
       return true
     },
     pastWeekIA(actual) {
@@ -619,8 +653,7 @@ export default {
         this.pastWeekButton = true
         this.currentWeekButton = false
         this.currentWeek = true
-      }
-      else {
+      } else {
         var fechaInicio = this.fechasAnterior[0]
         var fechaFin = this.fechasAnterior[6]
         this.fechasActual = this.fechasAnterior
@@ -633,12 +666,12 @@ export default {
           .then((resultIA) => {
             if (resultIA.data.length === 0) {
               this.rows.push(
-                  this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+                  this.addDefaultDayTime({...this.proyecto0}, true, true, false)
               );
               this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
             } else {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
-                let proyecto = { ...ia.proyecto };
+                let proyecto = {...ia.proyecto};
                 proyecto.actividad = ia.actividad;
                 if (proyecto.idProyecto === 0) {
                   proyecto.activities = this.proyecto0.activities;
@@ -664,7 +697,7 @@ export default {
                 proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",");
                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
-                this.rows.push({ ...proyecto });
+                this.rows.push({...proyecto});
                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})));
 
               });
@@ -682,37 +715,32 @@ export default {
           })
           .catch((error) => {
             this.rows.push(
-                this.addDefaultDayTime({ ...this.proyecto0 }, true, true, false)
+                this.addDefaultDayTime({...this.proyecto0}, true, true, false)
             );
             this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})));
           });
     },
     sumaFila(item, rechazada) {
-      item.sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
-      item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".",",")
+      item.sumaFila = (parseFloat((item.L + "").replace(",", ".")) || 0) + (parseFloat((item.M + "").replace(",", ".")) || 0) + (parseFloat((item.X + "").replace(",", ".")) || 0) + (parseFloat((item.J + "").replace(",", ".")) || 0) + (parseFloat((item.V + "").replace(",", ".")) || 0) + (parseFloat((item.S + "").replace(",", ".")) || 0) + (parseFloat((item.D + "").replace(",", ".")) || 0)
+      item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".", ",")
       this.$forceUpdate();
       if (parseInt(item.sumaFila) === 0) {
         if (rechazada) {
           this.saveButtonRechazada = true
-        }
-        else {
+        } else {
           this.saveButton = true
         }
-      }
-      else if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+      } else if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
           this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull()) {
         if (rechazada) {
           this.saveButtonRechazada = true
-        }
-        else {
+        } else {
           this.saveButton = true
         }
-      }
-      else {
+      } else {
         if (rechazada) {
           this.saveButtonRechazada = false
-        }
-        else {
+        } else {
           this.saveButton = false
         }
       }
@@ -733,9 +761,12 @@ export default {
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       let horas = []
       let fechas = []
-      let dias= {}
-      if (actual) {fechas = this.fechasActual}
-      else {fechas = this.fechasAnterior}
+      let dias = {}
+      if (actual) {
+        fechas = this.fechasActual
+      } else {
+        fechas = this.fechasAnterior
+      }
       this.calendario.data.forEach(element => {
         let index = fechas.indexOf(element.fechaCalendario)
         if (index != -1) {
@@ -747,15 +778,14 @@ export default {
         }
       })
       if (!horasDefault) {
-        dias.L = Number(horas[0]).toString().replace(".",",")
-        dias.M = Number(horas[1]).toString().replace(".",",")
-        dias.X = Number(horas[2]).toString().replace(".",",")
-        dias.J = Number(horas[3]).toString().replace(".",",")
-        dias.V = Number(horas[4]).toString().replace(".",",")
-        dias.S = Number(horas[5]).toString().replace(".",",")
-        dias.D = Number(horas[6]).toString().replace(".",",")
-      }
-      else {
+        dias.L = Number(horas[0]).toString().replace(".", ",")
+        dias.M = Number(horas[1]).toString().replace(".", ",")
+        dias.X = Number(horas[2]).toString().replace(".", ",")
+        dias.J = Number(horas[3]).toString().replace(".", ",")
+        dias.V = Number(horas[4]).toString().replace(".", ",")
+        dias.S = Number(horas[5]).toString().replace(".", ",")
+        dias.D = Number(horas[6]).toString().replace(".", ",")
+      } else {
         dias.L = 0
         dias.M = 0
         dias.X = 0
@@ -765,16 +795,16 @@ export default {
         dias.D = 0
       }
       item.dias = dias
-      dias.sumaFila=this.sumaFila(item.dias, rechazada)
+      dias.sumaFila = this.sumaFila(item.dias, rechazada)
       item.dias = dias
-      item.dias=[item.dias]
+      item.dias = [item.dias]
       return item
     },
-    addRow () {
+    addRow() {
       this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
       this.deleteEnabled = true
     },
-    addRowRechazada () {
+    addRowRechazada() {
       this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
       this.deleteEnabledRechazada = true
     },
@@ -782,32 +812,32 @@ export default {
       let aux = true
       let sumaFila = 0
       this.rowsAux.forEach(item => {
-        sumaFila = (parseFloat((item.L + "").replace(",",".")) || 0) + (parseFloat((item.M + "").replace(",",".")) || 0) + (parseFloat((item.X + "").replace(",",".")) || 0) + (parseFloat((item.J + "").replace(",",".")) || 0) + (parseFloat((item.V + "").replace(",",".")) || 0) + (parseFloat((item.S + "").replace(",",".")) || 0) + (parseFloat((item.D + "").replace(",",".")) || 0)
+        sumaFila = (parseFloat((item.L + "").replace(",", ".")) || 0) + (parseFloat((item.M + "").replace(",", ".")) || 0) + (parseFloat((item.X + "").replace(",", ".")) || 0) + (parseFloat((item.J + "").replace(",", ".")) || 0) + (parseFloat((item.V + "").replace(",", ".")) || 0) + (parseFloat((item.S + "").replace(",", ".")) || 0) + (parseFloat((item.D + "").replace(",", ".")) || 0)
         if (sumaFila === 0) {
           aux = false
         }
       })
       return aux
     },
-    proveIsValidated(){
-      if(this.idEstadoImputacion == 3){
+    proveIsValidated() {
+      if (this.idEstadoImputacion == 3) {
         this.saveButton = true
-      }else{
+      } else {
         this.saveButton = false
       }
     },
-    removeRow () {
-      if(this.rowsToDelete.length !==0) {
+    removeRow() {
+      if (this.rowsToDelete.length !== 0) {
         // TODO
         // Revisar este barrido (¿?)
-        this.gestionAvisos('error',this.$t('tDeleteImputation'), this.$t('lDeleteImputation'), true, true )
+        this.gestionAvisos('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'), true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
 
               let deletedRows = 0
-              this.rowsToDelete.forEach(i =>{
+              this.rowsToDelete.forEach(i => {
                 if (result.isConfirmed && this.rows.length > 1) {
-                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+                  this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
                   deletedRows++
@@ -817,7 +847,7 @@ export default {
                   this.proveIsValidated()
 
                 } else if (result.isConfirmed && this.rows.length === 1) {
-                  this.gestionAvisos('success','',this.$t('lInformDeleteActivity'),false, false)
+                  this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
                   deletedRows++
@@ -825,7 +855,7 @@ export default {
                   this.saveButton = true
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
-                  this.gestionAvisos('error','',this.$t('lInformCancelDeleteActivity'),false, false)
+                  this.gestionAvisos('error', '', this.$t('lInformCancelDeleteActivity'), false, false)
                 }
               })
               // Empty rowsToDelete
@@ -836,126 +866,124 @@ export default {
             })
       }
     },
-    removeRowRechazada () {
-      if(this.rowsToDeleteRechazada.length !==0) {
+    removeRowRechazada() {
+      if (this.rowsToDeleteRechazada.length !== 0) {
         // TODO
         // Revisar este barrido (¿?)
         this.gestionAvisos('error', this.$t('tDeleteImputation'), this.$t('lDeleteImputation'),
             true, true)
-            this.$refs.modalDialog.popUpPromise()
-                .then((result) =>
-                {
-                  let deletedRows = 0
-                  this.isPersistent = false
-                  this.rowsToDeleteRechazada.forEach(i =>{
-                    if (result.isConfirmed && this.rowsRechazada.length > 1) {
-                      this.titleAviso = ''
-                      this.stringAviso = this.$t('lInformDeleteActivity')
-                      this.buttonYesOrNo = false
-                      this.icon = 'success'
-                      this.$refs.modalDialog.popUp()
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              let deletedRows = 0
+              this.isPersistent = false
+              this.rowsToDeleteRechazada.forEach(i => {
+                if (result.isConfirmed && this.rowsRechazada.length > 1) {
+                  this.titleAviso = ''
+                  this.stringAviso = this.$t('lInformDeleteActivity')
+                  this.buttonYesOrNo = false
+                  this.icon = 'success'
+                  this.$refs.modalDialog.popUp()
 
-                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-                      deletedRows++
-                      this.saveButtonRechazada = false
-                    } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
+                  this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.saveButtonRechazada = false
+                } else if (result.isConfirmed && this.rowsRechazada.length === 1) {
 
-                      this.titleAviso = ''
-                      this.stringAviso = this.$t('lInformDeleteActivity')
-                      this.buttonYesOrNo = false
-                      this.icon = 'success'
-                      this.$refs.modalDialog.popUp()
+                  this.titleAviso = ''
+                  this.stringAviso = this.$t('lInformDeleteActivity')
+                  this.buttonYesOrNo = false
+                  this.icon = 'success'
+                  this.$refs.modalDialog.popUp()
 
-                      this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
-                      deletedRows++
-                      this.deleteEnabledRechazada = false
-                      this.saveButtonRechazada = true
-                      this.rowsRechazada.push(this.proyecto0)
-                    } else if (result.isDismissed) {
+                  this.rowsRechazada.splice(parseInt(i) - deletedRows, 1)
+                  deletedRows++
+                  this.deleteEnabledRechazada = false
+                  this.saveButtonRechazada = true
+                  this.rowsRechazada.push(this.proyecto0)
+                } else if (result.isDismissed) {
 
 
-                      this.titleAviso = ''
-                      this.stringAviso = this.$t('lInformCancelDeleteActivity')
-                      this.buttonYesOrNo = false
-                      this.icon = 'error'
-                      this.$refs.modalDialog.popUp()
-                    }
-                  })
-                  // Empty rowsToDelete
-                  this.rowsToDeleteRechazada = []
-                  this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
-                })
+                  this.titleAviso = ''
+                  this.stringAviso = this.$t('lInformCancelDeleteActivity')
+                  this.buttonYesOrNo = false
+                  this.icon = 'error'
+                  this.$refs.modalDialog.popUp()
+                }
+              })
+              // Empty rowsToDelete
+              this.rowsToDeleteRechazada = []
+              this.$refs.tablaImputaciones.rowsToDeleteRechazada = []
+            })
       }
     },
     addTextColor(item) {
       if (item.idEstado === 4) {
         item.textClass = "inputActivity red--text"
-      }
-      else if (item.idEstado === 3) {
+      } else if (item.idEstado === 3) {
         item.textClass = "inputActivity green--text"
       }
       return item
     },
-    sumaColumnaL (items) {
+    sumaColumnaL(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].L.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaM (items) {
+    sumaColumnaM(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].M.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaX (items) {
+    sumaColumnaX(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].X.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaJ (items) {
+    sumaColumnaJ(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].J.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaV (items) {
+    sumaColumnaV(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].V.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaS (items) {
+    sumaColumnaS(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].S.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaD (items) {
+    sumaColumnaD(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].D.toString().replace(",", ".")) || 0
       })
       return (+suma.toFixed(2))
     },
-    sumaColumnaT (items) {
+    sumaColumnaT(items) {
       let suma = 0
       items.forEach(item => {
-        suma += parseFloat(item.dias[0].sumaFila.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].sumaFila.toString().replace(",", ".")) || 0
       })
-      return (+suma.toFixed(2)).toString().replace(".",",")
+      return (+suma.toFixed(2)).toString().replace(".", ",")
     },
-    getManagerUser(){
+    getManagerUser() {
       empleadosService.getManagerUser().then((response) => {
-       
-        this.idEmpleadoManager = response.data.idCiaManager 
+
+        this.idEmpleadoManager = response.data.idCiaManager
       })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
@@ -968,18 +996,17 @@ export default {
     this.dialogLoadSpinner = true
     this.message = this.$t('lPerformingSearch')
 
-    Date.prototype.GetDaysOfWeek = function(actual) {
+    Date.prototype.GetDaysOfWeek = function (actual) {
       let fechas = []
       if (actual) {
-        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay()+ (this.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
-      }
-      else {
+        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1))).toISOString().substring(0, 10)
+        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+      } else {
         fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
         fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
         fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
@@ -1027,20 +1054,20 @@ export default {
                                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                                 proyecto.actividad = ia.actividad
-                                proyecto.dias.L = ia.horas[6].toString().replace(".",",")
-                                proyecto.dias.M = ia.horas[5].toString().replace(".",",")
-                                proyecto.dias.X = ia.horas[4].toString().replace(".",",")
-                                proyecto.dias.J = ia.horas[3].toString().replace(".",",")
-                                proyecto.dias.V = ia.horas[2].toString().replace(".",",")
-                                proyecto.dias.S = ia.horas[1].toString().replace(".",",")
-                                proyecto.dias.D = ia.horas[0].toString().replace(".",",")
-                                proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
-                                proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
-                                proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
-                                proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
-                                proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
-                                proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
-                                proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
+                                proyecto.dias.L = ia.horas[6].toString().replace(".", ",")
+                                proyecto.dias.M = ia.horas[5].toString().replace(".", ",")
+                                proyecto.dias.X = ia.horas[4].toString().replace(".", ",")
+                                proyecto.dias.J = ia.horas[3].toString().replace(".", ",")
+                                proyecto.dias.V = ia.horas[2].toString().replace(".", ",")
+                                proyecto.dias.S = ia.horas[1].toString().replace(".", ",")
+                                proyecto.dias.D = ia.horas[0].toString().replace(".", ",")
+                                proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",")
+                                proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",")
+                                proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",")
+                                proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",")
+                                proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",")
+                                proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",")
+                                proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",")
                                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                                 this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
                                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
@@ -1057,7 +1084,7 @@ export default {
                             this.rows.push(this.addDefaultDayTime({...this.proyecto0}, true, true, false))
                             this.rowsBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, false, true))
-                            this.rowsRechazadaBeginning=(JSON.parse(JSON.stringify({...this.proyecto0})))
+                            this.rowsRechazadaBeginning = (JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.saveButton = true
                           })
                       imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
@@ -1080,20 +1107,20 @@ export default {
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
-                                    proyecto.dias.L = ia.horas[6].toString().replace(".",",")
-                                    proyecto.dias.M = ia.horas[5].toString().replace(".",",")
-                                    proyecto.dias.X = ia.horas[4].toString().replace(".",",")
-                                    proyecto.dias.J = ia.horas[3].toString().replace(".",",")
-                                    proyecto.dias.V = ia.horas[2].toString().replace(".",",")
-                                    proyecto.dias.S = ia.horas[1].toString().replace(".",",")
-                                    proyecto.dias.D = ia.horas[0].toString().replace(".",",")
-                                    proyecto.dias[0].L = ia.horas[6].toString().replace(".",",")
-                                    proyecto.dias[0].M = ia.horas[5].toString().replace(".",",")
-                                    proyecto.dias[0].X = ia.horas[4].toString().replace(".",",")
-                                    proyecto.dias[0].J = ia.horas[3].toString().replace(".",",")
-                                    proyecto.dias[0].V = ia.horas[2].toString().replace(".",",")
-                                    proyecto.dias[0].S = ia.horas[1].toString().replace(".",",")
-                                    proyecto.dias[0].D = ia.horas[0].toString().replace(".",",")
+                                    proyecto.dias.L = ia.horas[6].toString().replace(".", ",")
+                                    proyecto.dias.M = ia.horas[5].toString().replace(".", ",")
+                                    proyecto.dias.X = ia.horas[4].toString().replace(".", ",")
+                                    proyecto.dias.J = ia.horas[3].toString().replace(".", ",")
+                                    proyecto.dias.V = ia.horas[2].toString().replace(".", ",")
+                                    proyecto.dias.S = ia.horas[1].toString().replace(".", ",")
+                                    proyecto.dias.D = ia.horas[0].toString().replace(".", ",")
+                                    proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",")
+                                    proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",")
+                                    proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",")
+                                    proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",")
+                                    proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",")
+                                    proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",")
+                                    proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",")
                                     proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, true);
                                     proyecto.dias.sumaFila = this.sumaFila(proyecto, true);
                                     this.rowsRechazada.push(JSON.parse(JSON.stringify({...proyecto})))
@@ -1119,11 +1146,12 @@ export default {
   text-align: center;
 }
 
-.text-red{
+.text-red {
   color: #dd5555 !important;
   font-weight: bold;
 }
-.text-green{
+
+.text-green {
   color: #54bd54 !important;
   font-weight: bold;
 }

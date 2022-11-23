@@ -20,12 +20,12 @@ import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Service
 public class CompaniaServiceImpl implements CompaniaService {
 
-    private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
+    private static final Logger log = FsLogManager.getLogger(CompaniaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final Integer COMPANIA_DEF = 1;
 
@@ -39,13 +39,13 @@ public class CompaniaServiceImpl implements CompaniaService {
     /**
      * Método que devuelve una lista de los cientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda
-     * 
+     *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la
      *                       cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre,
      *                       CIF, o Sector. Input de busqueda.
      * @return Devuelve la lista de clientes con paginación dependiendo del filtro
-     *         de busqueda
+     * de busqueda
      * @throws IntranetException IntranetException
      */
     @Override
@@ -56,9 +56,9 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
-                            co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
-                            co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
+                            co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
+                                    co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
+                                    co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -72,13 +72,13 @@ public class CompaniaServiceImpl implements CompaniaService {
     /**
      * Método que devuelve una lista de los cientes con paginación y
      * filtra la lista según la palabra introducida en el filtro de busqueda
-     * 
+     *
      * @param pageable       Parámetro que almacena la cantidad de páginas y la
      *                       cantidad de registros por página
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre,
      *                       CIF, Nombre pais. Input de busqueda.
      * @return Devuelve la lista de clientes con paginación dependiendo del filtro
-     *         de busqueda
+     * de busqueda
      */
     @Override
     public Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) {
@@ -88,8 +88,8 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
-                            co.getSector().getNombre()))
+                            co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
+                                    co.getSector().getNombre()))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -103,7 +103,6 @@ public class CompaniaServiceImpl implements CompaniaService {
     @Override
     public CoCompania createCompania(CoCompania compania) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        // String idCompania = compania.getIdCompania().toString();
         String nombreCompania = compania.getNombre();
 
         // Realiza la operación de guardado
@@ -133,32 +132,11 @@ public class CompaniaServiceImpl implements CompaniaService {
             Optional<CoCompania> companiaDef = companiaRepository.findById(COMPANIA_DEF);
             if (companiaDef.isPresent()) {
                 CoCompania c = companiaDef.get();
-                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getSector().getNombre(),
-                        c.getPais().getNombre());
+                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre(),
+                        c.getSector().getNombre());
 
             }
             return companiaDTO;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    @Override
-    public Page<CompaniaDTO> getCompaniaDTOsPageable(Pageable pageable, String userTextFilter)
-            throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
-                    userTextFilter);
-            return new PageImpl<>(companias.getContent().stream().map(
-                    co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
-                            co.getSector().getNombre()))
-                    .collect(Collectors.toList()),
-                    pageable, companias.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -211,7 +189,7 @@ public class CompaniaServiceImpl implements CompaniaService {
          */
 
         // Validación nombre
-        if (nombre.equals(null)) {
+        if (null == nombre) {
             log.error("[{}] El campo nombre de la compañia no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());

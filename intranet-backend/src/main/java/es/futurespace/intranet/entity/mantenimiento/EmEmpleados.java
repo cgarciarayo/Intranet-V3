@@ -9,147 +9,153 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "EM_EMPLEADOS")
+@Data
 public class EmEmpleados implements Serializable {
 
-	@Id
-	@Column(name = "idEmpleado", nullable = false)
-	@GeneratedValue(strategy=GenerationType.IDENTITY)
-	private Integer idEmpleado;
+    @Id
+    @Column(name = "idEmpleado", nullable = false)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Integer idEmpleado;
 
-	@Column(name = "idCiaEmpleado", nullable = false)
-	private Integer idCiaEmpleado;
+    @Column(name = "idCiaEmpleado", nullable = false)
+    private Integer idCiaEmpleado;
 
-	@Column(name = "idCiaManager")
-	private Integer idCiaManager;
+    @Column(name = "idCiaManager")
+    private Integer idCiaManager;
 
-	@Column(name = "nombre", nullable = false)
-	private String nombre;
+    @Column(name = "nombre", nullable = false)
+    private String nombre;
 
-	@Column(name = "primerApellido", nullable = false)
-	private String primerApellido;
+    @Column(name = "primerApellido", nullable = false)
+    private String primerApellido;
 
-	@Column(name = "segundoApellido")
-	private String segundoApellido;
+    @Column(name = "segundoApellido")
+    private String segundoApellido;
 
-	@Column(name = "email")
-	private String email;
+    @Column(name = "email")
+    private String email;
 
-	@Column(name = "idPuesto")
-	private Integer idPuesto;
+    @Column(name = "idPuesto")
+    private Integer idPuesto;
 
-	@Column(name = "horasSemanales")
-	private BigDecimal horasSemanales;
+    @Column(name = "horasSemanales")
+    private BigDecimal horasSemanales;
 
-	@Column(name = "fechaAltaCia")
-	private Date fechaAltaCia;
+    @Column(name = "fechaAltaCia")
+    private Date fechaAltaCia;
 
-	@Column(name = "fechaBajaCia")
-	private Date fechaBajaCia;
+    @Column(name = "fechaBajaCia")
+    private Date fechaBajaCia;
 
-	@Column(name = "diasVacacionesPasado")
-	private Integer diasVacacionesPasado;
+    @Column(name = "diasVacacionesPasado")
+    private Integer diasVacacionesPasado;
 
-	@Column(name = "vacacionesPasadoNoCaducan")
-	private boolean vacacionesPasadoNoCaducan;
+    @Column(name = "vacacionesPasadoNoCaducan")
+    private boolean vacacionesPasadoNoCaducan;
 
-	@Column(name = "diasVacacionesPresente")
-	private Integer diasVacacionesPresente;
+    @Column(name = "diasVacacionesPresente")
+    private Integer diasVacacionesPresente;
 
-	@Column(name = "diasVacacionesFuturo")
-	private Integer diasVacacionesFuturo;
+    @Column(name = "diasVacacionesFuturo")
+    private Integer diasVacacionesFuturo;
 
-	@Column(name = "diasSobreesfuerzo")
-	private Integer diasSobreesfuerzo;
+    @Column(name = "diasSobreesfuerzo")
+    private Integer diasSobreesfuerzo;
 
-	@Column(name = "diasVacacionesTotales")
-	private Integer diasVacacionesTotal;
+    @Column(name = "diasVacacionesTotales")
+    private Integer diasVacacionesTotal;
 
-	@Column(name = "cuentaBancaria")
-	private String cuentaBancaria;
+    @Column(name = "cuentaBancaria")
+    private String cuentaBancaria;
 
-	@Column(name = "idOficina")
-	private Integer idOficina;
+    @Column(name = "idOficina")
+    private Integer idOficina;
 
-	@Column(name = "tarjeta")
-	private String tarjeta;
+    @Column(name = "tarjeta")
+    private String tarjeta;
 
-	@Column(name = "accesoCPD")
-	private boolean accesoCPD;
+    @Column(name = "accesoCPD")
+    private boolean accesoCPD;
 
-	@Column(name = "accesoAlmacen")
-	private boolean accesoAlmacen;
+    @Column(name = "accesoAlmacen")
+    private boolean accesoAlmacen;
 
-	@Column(name = "excluidoNotificaciones")
-	private boolean excluidoNotificaciones;
+    @Column(name = "excluidoNotificaciones")
+    private boolean excluidoNotificaciones;
 
-	@Column(name = "fechaAlta")
-	private java.util.Date fechaAlta;
+    @Column(name = "fechaAlta")
+    private java.util.Date fechaAlta;
 
-	@Column(name = "idCiaUsuarioAlta", nullable = false)
-	private Integer idCiaUsuarioAlta;
+    @Column(name = "idCiaUsuarioAlta", nullable = false)
+    private Integer idCiaUsuarioAlta;
 
-	@Column(name = "fechaModi")
-	private java.util.Date fechaModi;
+    @Column(name = "fechaModi")
+    private java.util.Date fechaModi;
 
-	@Column(name = "idCiaUsuarioModi")
-	private Integer idCiaUsuarioModi;
+    @Column(name = "idCiaUsuarioModi")
+    private Integer idCiaUsuarioModi;
 
-	@ManyToOne
-	@JoinColumn(name= "idCiaManager", nullable = false,
-			referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
-	private EmEmpleados manager;
+    @ManyToOne
+    @JoinColumn(name = "idCiaManager", nullable = false,
+            referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    private EmEmpleados manager;
 
-	@ManyToOne
-	@JoinColumn(name= "idOficina", nullable = false,
-			referencedColumnName = "idOficina", insertable = false, updatable = false)
-	private CtOficinas oficina;
+    @ManyToOne
+    @JoinColumn(name = "idOficina", nullable = false,
+            referencedColumnName = "idOficina", insertable = false, updatable = false)
+    private CtOficinas oficina;
 
-	@ManyToOne
-	@JoinColumn(name= "idPuesto", nullable = false,
-			referencedColumnName = "idPuesto", insertable = false, updatable = false)
-	private CtPuestos puesto;
+    @ManyToOne
+    @JoinColumn(name = "idPuesto", nullable = false,
+            referencedColumnName = "idPuesto", insertable = false, updatable = false)
+    private CtPuestos puesto;
 
-	@ManyToMany(fetch = FetchType.EAGER)
-	@JoinTable(
-			name = "EM_ROLES_EMPLEADO",
-			joinColumns = {@JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado")},
-			inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
-	private List<CtRoles> roles = new ArrayList<>();
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JoinTable(
+            name = "EM_ROLES_EMPLEADO",
+            joinColumns = {@JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado")},
+            inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
+    private List<CtRoles> roles = new ArrayList<>();
 
-	public EmEmpleados(){}
+    public EmEmpleados() {
+    }
 
-	public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email) {
-		this.idCiaEmpleado = idCiaEmpleado;
-		this.nombre = nombre;
-		this.primerApellido = primerApellido;
-		this.segundoApellido = segundoApellido;
-		this.email = email;
-	}
+    public EmEmpleados(String nombre, String primerApellido, String segundoApellido) {
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+    }
 
-  public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado,Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email) {
-      this.idEmpleado = idEmpleado;
-      this.idCiaEmpleado = idCiaEmpleado;
-      this.idCiaManager = idCiaManager;
-      this.nombre = nombre;
-      this.primerApellido = primerApellido;
-      this.segundoApellido = segundoApellido;
-      this.email = email;
-  }
+    public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+    }
 
-	public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, CtOficinas oficina, CtPuestos puesto) {
-		this.idCiaEmpleado = idCiaEmpleado;
-		this.nombre = nombre;
-		this.primerApellido = primerApellido;
-		this.segundoApellido = segundoApellido;
-		this.email = email;
-		this.oficina = oficina;
-		this.puesto = puesto;
-	}
+    public EmEmpleados(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, CtOficinas oficina, CtPuestos puesto) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+        this.oficina = oficina;
+        this.puesto = puesto;
+    }
+
+    public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email) {
+        this.idEmpleado = idEmpleado;
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.idCiaManager = idCiaManager;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+    }
 
     public EmEmpleados(Integer idEmpleado, Integer idCiaEmpleado, Integer idCiaManager, String nombre, String primerApellido, String segundoApellido, String email, Integer idPuesto, BigDecimal horasSemanales, java.util.Date fechaAltaCia, java.util.Date fechaBajaCia, Integer diasVacacionesPasado, boolean vacacionesPasadoNoCaducan, Integer diasVacacionesPresente, Integer diasVacacionesFuturo, Integer idOficina, String tarjeta, boolean accesoCPD, boolean accesoAlmacen, boolean excluidoNotificaciones) {
         this.idEmpleado = idEmpleado;
@@ -174,20 +180,4 @@ public class EmEmpleados implements Serializable {
         this.excluidoNotificaciones = excluidoNotificaciones;
 
     }
-
-	public EmEmpleados(String nombre, String primerApellido, String segundoApellido) {
-		this.nombre = nombre;
-		this.primerApellido = primerApellido;
-		this.segundoApellido = segundoApellido;
-	}
-
-	// TODO: cambiar nombre a método
-	public static EmEmpleados getEmpleadoLimited(EmEmpleados empleado) {
-		Integer idCiaEmpleadoAux = empleado.getIdCiaEmpleado();
-		String nombreAux = empleado.getNombre();
-		String primerApellidoAux = empleado.getPrimerApellido();
-		String segundoApellidoAux = empleado.getSegundoApellido();
-		String emailAux = empleado.getEmail();
-		return new EmEmpleados(idCiaEmpleadoAux, nombreAux, primerApellidoAux, segundoApellidoAux,emailAux);
-	}
 }

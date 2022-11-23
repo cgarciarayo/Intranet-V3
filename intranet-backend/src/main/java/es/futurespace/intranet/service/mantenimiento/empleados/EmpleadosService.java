@@ -12,24 +12,24 @@ import java.util.List;
 
 public interface EmpleadosService {
 
-    List<EmEmpleados> getAllEmployees (boolean active, String originView);
+    List<EmEmpleados> getAllEmployees(boolean active, String originView);
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                        String userLoggedIn);
 
-    EmEmpleados findEmpleadoByIdCia (Integer idCiaEmpleado);
+    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado);
 
-    List<EmEmpleados> findEmpleadosByIdsCia (List<Integer> empleadosIds);
+    List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
 
-    List<EmEmpleados> findEmpleadoByIdPuesto (Integer idPuesto);
+    List<EmEmpleados> findEmpleadoByIdPuesto(Integer idPuesto);
 
-    List<EmEmpleados> findEmpleadoByIdPuestoTamSdm ();
+    List<EmEmpleados> findEmpleadoByIdPuestoTamSdm();
 
-    EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn ) throws IntranetException;
+    EmEmpleados newEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
-    EmEmpleados updateEmployee(EmEmpleados empleado,Integer userUidCia, String userLoggedIn) throws IntranetException;
+    EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
 
@@ -39,22 +39,22 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
 
-    List<EmEmpleados> getEmployeeByIdCiaManager (Integer idCiaManager);
+    List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager);
 
     List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
 
-    List<EmEmpleados> getEmployeesByManagers (List<Integer> idManagersList );
+    List<EmEmpleados> getEmployeesByManagers(List<Integer> idManagersList);
 
-    List<EmEmpleados> getEmployeesByRTList (List<Integer> idRTList );
+    List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList);
 
-    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager (Date fechaInicio, Date fechaFin,
-                                                                 List<Integer> idsCiaManagers);
+    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager(Date fechaInicio, Date fechaFin,
+                                                                List<Integer> idsCiaManagers);
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response) throws IntranetException;
 
     List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
 
-    List<EmEmpleados> findEmpleadosWithIdRol (Integer idRol);
+    List<EmEmpleados> findEmpleadosWithIdRol(Integer idRol);
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin);
 
@@ -69,7 +69,7 @@ public interface EmpleadosService {
     List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays,Integer idCiaUsuarioModi) throws IntranetException;
+    EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException;
 
     List<EmEmpleados> getRts() throws IntranetException;
 

@@ -29,6 +29,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
 
     /**
      * Metodo que devuelve una DTO las listas de paises y provincias
+     *
      * @return UbicacionesDTO objeto con ambas listas
      */
     @Override
@@ -53,8 +54,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
             }
 
             return ubicaciones;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -63,6 +63,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
 
     /**
      * Metodo que devuelve una lista con paises
+     *
      * @return List<CtPaises> lista con todos los paises
      */
     @Override
@@ -78,8 +79,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
                     paisesList);
 
             return paisesList;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -88,10 +88,11 @@ public class UbicacionesServiceImpl implements UbicacionesService {
 
     /**
      * Metodo que devuelve una lista con las provincias de España
+     *
      * @return List<CtProvincias> Lista con todas las provincias de España
      */
     @Override
-    public List<CtProvincias> getProvincias()  {
+    public List<CtProvincias> getProvincias() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] getAll Provincias", userLoggedIn);
 
@@ -103,8 +104,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
                     provinciasList);
 
             return provinciasList;
-        }
-        catch (Exception e){
+        } catch (Exception e) {
             log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
             throw e;

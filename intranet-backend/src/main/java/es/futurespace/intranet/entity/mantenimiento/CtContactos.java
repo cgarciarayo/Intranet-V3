@@ -8,7 +8,6 @@ import org.hibernate.annotations.Type;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
 @Data
@@ -59,20 +58,29 @@ public class CtContactos {
 	@Type(type = "string")
 	private String localidad;
 
-	@ManyToOne
-	@JoinColumn(name="idProvincia")
-	private CtProvincias provincia;
+	@Column(name = "idProvincia")
+	private Integer idProvincia;
 
 	@ManyToOne
-	@JoinColumn(name="idPais")
+	@JoinColumn(name="idProvincia", referencedColumnName = "idProvincia", insertable = false, updatable = false)
+	private CtProvincias provincia;
+
+	@Column(name = "idPais")
+	private Integer idPais;
+
+	@ManyToOne
+	@JoinColumn(name="idPais", referencedColumnName = "idPais", insertable = false, updatable = false)
 	private CtPaises pais;
 	
 	@Column(name="codigoPostal",length = 5)
 	@Type(type = "string")
 	private String codigoPostal;
 
+	@Column(name = "idCliente")
+	private Integer idCliente;
+
 	@ManyToOne
-	@JoinColumn(name="idCliente", nullable = false)
+	@JoinColumn(name="idCliente", referencedColumnName = "idCliente", insertable = false, updatable = false)
 	private ClClientes cliente;
 
 	@Column(name="fechaAlta")

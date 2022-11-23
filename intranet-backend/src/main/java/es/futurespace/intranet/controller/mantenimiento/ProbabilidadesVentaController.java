@@ -18,8 +18,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @RestController
 @RequestMapping("/api")
@@ -31,7 +31,7 @@ public class ProbabilidadesVentaController {
     private final ProbabilidadesVentaService probabilidadesVentaService;
 
     @Autowired
-    public ProbabilidadesVentaController(ProbabilidadesVentaService probabilidadesVentaService){
+    public ProbabilidadesVentaController(ProbabilidadesVentaService probabilidadesVentaService) {
         this.probabilidadesVentaService = probabilidadesVentaService;
     }
 
@@ -39,6 +39,7 @@ public class ProbabilidadesVentaController {
      * POST  /probabilidadesVenta :Crear una nueva probabilidad de ventas
      * Devuelve UNAUTHORIZED si no hay un usuario logeado <br>
      * Devuelve BAD_REQUEST si la probabilidad de ventas que intenta crear tiene la probabilidad null
+     *
      * @param ctProbabilidadesVenta probabilidad de ventas a crear
      * @return ResponseEntity con la probabilidad de ventas creado
      */
@@ -51,9 +52,9 @@ public class ProbabilidadesVentaController {
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
         log.info(LOG_INFO + " - create probabilidadesVenta", userLoggedIn, RequestMethod.POST);
-        try{
+        try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
-            if(idCiaUserLogged == null){
+            if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             // In other case, we create the new type, calling the service class
@@ -63,11 +64,11 @@ public class ProbabilidadesVentaController {
                     .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
                     .body(result);
 
-        }catch(IntranetException e){
+        } catch (IntranetException e) {
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
             httpStatus = response.getStatusCode();
             return response;
-        }catch (Exception e) {
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
@@ -78,6 +79,7 @@ public class ProbabilidadesVentaController {
 
     /**
      * GET  /probabilidadesVenta : Devuelve todas las probabilidades de ventas de la caché <br>
+     *
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas los probabilidades
      */
@@ -85,7 +87,7 @@ public class ProbabilidadesVentaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
-    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive){
+    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) {
         // We measure the execution time of this petition
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -104,21 +106,22 @@ public class ProbabilidadesVentaController {
      * Devuelve OK si la actualizacion ha sido exitosa <br>
      * Devuelve UNATHORIZED si el usuario que la realiza no existe <br>
      * Devuelve BAD_REQUEST si el id de la probabilidad no existe en la BBDD
+     *
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
     @PutMapping(value = "/probabilidadesVenta",
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta){
+    public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LOG_INFO + " update probabilidadesVenta", userLoggedIn, RequestMethod.PUT);
-        try{
+        try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if(idCiaUserLogged == null){
+            if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             // The service will check the object
@@ -127,11 +130,11 @@ public class ProbabilidadesVentaController {
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
                     .body(result);
-        }catch(IntranetException e){
+        } catch (IntranetException e) {
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
             httpStatus = response.getStatusCode();
             return response;
-        }catch (Exception e) {
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
@@ -143,32 +146,33 @@ public class ProbabilidadesVentaController {
      * GET  /probabilidadesVenta/:id :Devuelve un probabilidad de ventas <br>
      * Devuelve un OK con el proyecto si este existe <br>
      * Devuelve un NOT_FOUND en caso de no encontrar un proyecto con ese id <br>
+     *
      * @param idProbabilidadesVenta id del probabilidad de ventas a encontrar
      * @return ResponseEntity con el probabilidad de ventas y/o la respuesta pertinente
      */
     @GetMapping(value = "/probabilidadesVenta/{idProbabilidadesVenta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta){
+    public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LOG_INFO + " get probabilidadesVenta", userLoggedIn, RequestMethod.GET);
-        try{
+        try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if(idCiaUserLogged == null){
+            if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             // We call the service to give us the project type
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaService.getProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ctProbabilidadesVenta, httpStatus);
-        }catch(IntranetException e){
+        } catch (IntranetException e) {
             // The service didnt found the project type and threw an exception
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
             httpStatus = response.getStatusCode();
             return response;
-        }catch (Exception e) {
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
@@ -179,60 +183,60 @@ public class ProbabilidadesVentaController {
     /**
      * DELETE  /probabilidadesVenta/:id : actualizar la fecha de baja <br>
      * Devuelve NOT_FOUND si el proyecto que se intento dar de baja no existe <br>
+     *
      * @param idProbabilidadesVenta id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pretinente
-     *
      */
     @DeleteMapping(value = "/probabilidadesVenta/{idProbabilidadesVenta}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta){
+    public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LOG_INFO + " delete probabilidadesVenta", userLoggedIn, RequestMethod.DELETE);
-        try{
+        try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if(idCiaUserLogged == null){
+            if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
             // The service will do the comprobations of the object
             CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.toString())).build();
-        }catch(IntranetException e){
+        } catch (IntranetException e) {
             // Necesario refactorizar tambien el status
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
             httpStatus = response.getStatusCode();
             return response;
-        }catch (Exception e) {
+        } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }finally {
+        } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * Método que maneja la excepción de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
+     *
      * @param e La IntranetExcepcion encontrada
      * @return ResponseEntity con el error que marcaba la intranetException
      */
-    private ResponseEntity<CtProbabilidadesVenta> handleException(IntranetException e){
+    private ResponseEntity<CtProbabilidadesVenta> handleException(IntranetException e) {
         HttpStatus httpStatus;
-        if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL.getCode()) ||
+        if (e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL.getCode()) ||
                 e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS.getCode())) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
             // We catch the exception
-        }
-        else if(e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND.getCode()) ||
+        } else if (e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND.getCode()) ||
                 e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE.getCode())) {
             httpStatus = HttpStatus.NOT_FOUND;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
-        }else {
+        } else {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);

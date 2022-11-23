@@ -16,14 +16,14 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 /**
  * Clase que implementa interfaz CompromisosService para la gestion de operaciones relativas a Compromisos
  */
 @Service
-public class CompromisosServiceImpl implements CompromisosService{
+public class CompromisosServiceImpl implements CompromisosService {
 
     private static final Logger log = FsLogManager.getLogger(CompromisosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
@@ -37,6 +37,7 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo que obtiene todos los compromisos existentes
+     *
      * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos existentes
      * @throws IntranetException excepcion si no se encuentra ningun compromiso
@@ -47,41 +48,43 @@ public class CompromisosServiceImpl implements CompromisosService{
             CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
 
             List<CtCompromisos> allCompromisos = compromisosCache.getAllCompromiso();
-            log.debug("[{}] allCompromisos.size = {}", userLoggedIn, allCompromisos != null? allCompromisos.size() : 0);
-            if (allCompromisos == null){
+            log.debug("[{}] allCompromisos.size = {}", userLoggedIn, allCompromisos != null ? allCompromisos.size() : 0);
+            if (allCompromisos == null) {
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             return allCompromisos;
-        } catch(Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw  e;
+            throw e;
         }
     }
 
     /**
      * Metodo que obtiene todos los compromisos activos
+     *
      * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos activos
      */
     @Override
     public List<CtCompromisos> getCompromisosActiveList(String userLoggedIn) {
-        try{
+        try {
             List<CtCompromisos> compromisosActivosList = compromisoRepository.searchActives();
             log.debug("[{}] compromisosActivosList.size = {}", userLoggedIn, compromisosActivosList.size());
 
             return compromisosActivosList;
 
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw  e;
+            throw e;
         }
     }
 
     /**
      * Metodo que da de alta un compromiso
-     * @param compromiso objeto CtCompromisos con la informacion del compromiso a dar de alta
+     *
+     * @param compromiso   objeto CtCompromisos con la informacion del compromiso a dar de alta
      * @param userLoggedIn String con el usuario logado
      * @return objeto CtCompromiso creado
      * @throws IntranetException si ya existe un compromiso con el mismo nombre al dar el alta el compromiso
@@ -89,7 +92,7 @@ public class CompromisosServiceImpl implements CompromisosService{
     @Override
     public CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
         try {
-           CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
+            CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
 
             log.debug("[{}] {}", userLoggedIn, compromiso);
             // validacion
@@ -115,7 +118,8 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo que actualiza un compromiso
-     * @param compromiso objeto CtCompromisos con la información del compromiso a actualizar
+     *
+     * @param compromiso   objeto CtCompromisos con la información del compromiso a actualizar
      * @param userLoggedIn String con el usuario logado
      * @return objeto CtCompromiso actualizado
      * @throws IntranetException si no se encuentra el compromiso a actualizar
@@ -135,7 +139,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             }
             log.debug("[{}] Actualizando compromiso con id[{}]", userLoggedIn, compromiso.getIdCompromiso());
 
-            if(!compromiso.getNombre().equals(result.getNombre())){
+            if (!compromiso.getNombre().equals(result.getNombre())) {
                 result.setNombre(compromiso.getNombre());
             }
 
@@ -160,6 +164,7 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo que da de baja de manera logica un compromiso
+     *
      * @param idCompromiso id del compromiso a dar de baja
      * @param userLoggedIn String con el usuario logado
      * @return objeto CtCompromiso dado de baja
@@ -167,7 +172,7 @@ public class CompromisosServiceImpl implements CompromisosService{
      */
     @Override
     public CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException {
-        try{
+        try {
             //validación
             CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
             CtCompromisos deleteCompromiso = compromisosCache.getCompromisoById(idCompromiso);
@@ -184,7 +189,7 @@ public class CompromisosServiceImpl implements CompromisosService{
             log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn,
                     idCompromiso, deleteCompromiso.getIdCiaUsuarioBaja(), deleteCompromiso.getFechaBaja());
             return deleteCompromiso;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -194,26 +199,27 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo que obtiene un compromiso a partir de su id
+     *
      * @param idCompromiso id del compromiso a buscar
      * @param userLoggedIn String con el usuario logado
      * @return objeto CtCompromiso con la informacion del compromiso encontrado
      * @throws IntranetException si no se encuentra el compromiso a partir del id
      */
     @Override
-    public CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException{
+    public CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException {
         try {
             CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
             //validacion
             validateId(idCompromiso, userLoggedIn);
             CtCompromisos compromisos = compromisosCache.getCompromisoById(idCompromiso);
             log.debug("[{}] compromiso = ", compromisos);
-            if(compromisos == null){
+            if (compromisos == null) {
                 log.error("[{}] compromiso con id[{}] = null. Lanzando {}", userLoggedIn, idCompromiso,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             return compromisos;
-        } catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -223,18 +229,19 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo auxiliar que valida que el nombre a asignar no este vacio y no supere la longitud maxima
-     * @param nombre nombre del compromiso deseado
+     *
+     * @param nombre       nombre del compromiso deseado
      * @param userLoggedIn usuario logado
      * @throws IntranetException excepcion si el nombre es nulo o supera la longitud maxima establecida
      */
-    public void validateNombre(String nombre, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando nombre [{}]",userLoggedIn, nombre);
+    public void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
+        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
         if (nombre == null) {
             log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
-        if (nombre.length() > 30){
+        if (nombre.length() > 30) {
             log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
@@ -243,13 +250,14 @@ public class CompromisosServiceImpl implements CompromisosService{
 
     /**
      * Metodo auxiliar que valida el campo id del compromiso
+     *
      * @param idCompromiso id del compromiso a validar
      * @param userLoggedIn usuario logado
      * @throws IntranetException excepcion si
      */
-    public void validateId(Integer idCompromiso, String userLoggedIn) throws IntranetException{
-        log.debug("[{}] Validando id [{}]",userLoggedIn, idCompromiso);
-        if(idCompromiso == null || idCompromiso < 0){
+    public void validateId(Integer idCompromiso, String userLoggedIn) throws IntranetException {
+        log.debug("[{}] Validando id [{}]", userLoggedIn, idCompromiso);
+        if (idCompromiso == null || idCompromiso < 0) {
             log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_COMMITMENT);

@@ -17,8 +17,8 @@ import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
+import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 @Service
 public class VacacionesAuxServiceImpl implements VacacionesAuxService {
@@ -42,7 +42,7 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return vacacionesService.cancelVacationRequest(idSolicitudVacaciones,userUidCia);
+            return vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -53,11 +53,11 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
     }
 
     @Override
-    public List<Date> getWorkdaysBetweenDates(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idOficina) throws IntranetException  {
+    public List<Date> getWorkdaysBetweenDates(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getWorkdaysBetweenDates(fechaInicio,fechaFin,idOficina);
+            return calendarioService.getWorkdaysBetweenDates(fechaInicio, fechaFin, idOficina);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -68,11 +68,11 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
     }
 
     @Override
-    public CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOficina, Integer periodo) throws IntranetException  {
+    public CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOficina, Integer periodo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getVacationDataByIdOfficeAndYear(idOficina,periodo);
+            return calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -83,11 +83,11 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
     }
 
     @Override
-    public  CaCalendarios getCalendarByDate(Date fecha, Integer idOficina)  {
+    public CaCalendarios getCalendarByDate(Date fecha, Integer idOficina) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getCalendarByDate(fecha,idOficina);
+            return calendarioService.getCalendarByDate(fecha, idOficina);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

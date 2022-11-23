@@ -2,9 +2,10 @@ package es.futurespace.intranet.email.templates.tags;
 
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
-public class TagCronVacacionesNextYearSuccess extends MailTagBuilder{
+public class TagCronVacacionesNextYearSuccess extends MailTagBuilder {
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.CRON_VACACIONES_NEXT_YEAR_SUCCESS;
-    public TagCronVacacionesNextYearSuccess(){
+
+    public TagCronVacacionesNextYearSuccess() {
         super(HTML_FILE_ENUM);
     }
 }

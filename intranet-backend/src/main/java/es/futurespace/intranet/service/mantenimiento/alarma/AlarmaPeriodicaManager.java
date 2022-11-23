@@ -66,8 +66,8 @@ public class AlarmaPeriodicaManager {
     private static final String DIAS = "&lt;DIAS&gt;";
     private static final String PERIODO = "&lt;PERIODO&gt;";
     private static final String DATE_FORMAT = "dd-MM-yyyy";
-    
-    private String userLoggedin = SecurityUtils.getCurrentUserLogin();
+
+    private final String userLoggedin = SecurityUtils.getCurrentUserLogin();
 
     public AlarmaPeriodicaManager(EmailService emailService) {
         this.emailService = emailService;
@@ -191,7 +191,7 @@ public class AlarmaPeriodicaManager {
      * @param resultList La lista de rows que ha devuelto la consulta de la alarma
      * @throws IntranetException En caso de algunas de la alarmas no puedan recoger datos la BBDD
      */
-    private void enviarMails(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException{
+    private void enviarMails(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException {
 
         // Begin the clasifying of the diferent alarms
         switch (alarma.getIdAlarma()) {
@@ -534,7 +534,7 @@ public class AlarmaPeriodicaManager {
                 } else {
                     mensaje = map.get(row[0]);
                 }
-                mensaje = mensaje.replace(PROYECTOS,nombreProyecto + PROYECTOS);
+                mensaje = mensaje.replace(PROYECTOS, nombreProyecto + PROYECTOS);
                 map.put(row[0].toString(), mensaje);
                 sendEmailsWithProyectos(map, alarma);
             } else

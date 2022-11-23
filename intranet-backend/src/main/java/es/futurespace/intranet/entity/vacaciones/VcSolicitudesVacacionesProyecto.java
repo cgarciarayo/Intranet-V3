@@ -5,20 +5,18 @@ import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.util.Date;
-import java.util.Objects;
 
 @Entity
+@Table(name = "VC_SOLICITUDES_VACACIONES_PROYECTO")
 @Data
-@Table(name="VC_SOLICITUDES_VACACIONES_PROYECTO")
-public class VcSolicitudesVacacionesProyecto{
+public class VcSolicitudesVacacionesProyecto {
 
     @Id
     @Column(name = "idSolicitudVacacionesProyecto", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idSolicitudVacacionesProyecto;
 
-    @Column(name= "idSolicitudVacaciones")
+    @Column(name = "idSolicitudVacaciones")
     private Integer idSolicitudVacaciones;
 
     @ManyToOne
@@ -34,7 +32,7 @@ public class VcSolicitudesVacacionesProyecto{
             referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    @Column(name= "idEstadoVacaciones")
+    @Column(name = "idEstadoVacaciones")
     private Integer idEstadoVacaciones;
 
     @ManyToOne
@@ -55,7 +53,4 @@ public class VcSolicitudesVacacionesProyecto{
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    public VcSolicitudesVacacionesProyecto() {
-    }
 }

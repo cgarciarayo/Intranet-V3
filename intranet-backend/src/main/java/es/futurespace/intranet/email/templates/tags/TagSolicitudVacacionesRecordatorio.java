@@ -5,7 +5,8 @@ import es.futurespace.intranet.utils.enums.HtmlFileEnum;
 
 public class TagSolicitudVacacionesRecordatorio extends MailTagBuilder {
     private static final HtmlFileEnum HTML_FILE_ENUM = HtmlFileEnum.SOLICITUD_VACACIONES_RECORDATORIO;
-    public TagSolicitudVacacionesRecordatorio(String empleado,String periodos){
+
+    public TagSolicitudVacacionesRecordatorio(String empleado, String periodos) {
         super(HTML_FILE_ENUM);
         tags.put(MailTags.EMPLEADO.getValue(), empleado);
         tags.put(MailTags.VACACIONES_PERIODOS.getValue(), periodos);

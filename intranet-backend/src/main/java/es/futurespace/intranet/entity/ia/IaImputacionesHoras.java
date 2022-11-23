@@ -5,11 +5,10 @@ import lombok.Data;
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
-@Data
 @Table(name = "IA_IMPUTACIONES_HORAS")
+@Data
 public class IaImputacionesHoras implements Serializable {
 
     @Id
@@ -31,24 +30,18 @@ public class IaImputacionesHoras implements Serializable {
     private Float horasImputadas;
 
     @Column(name = "fechaAlta", nullable = false)
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     @Column(name = "idCiaUsuarioAlta", nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.util.Date fechaModi;
+    private Date fechaModi;
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
 
-
     public IaImputacionesHoras() {
-    }
-
-    public IaImputacionesHoras(Integer idImputacion, Float horasImputadas) {
-        this.idImputacion = idImputacion;
-        this.horasImputadas = horasImputadas;
     }
 
     public IaImputacionesHoras(Integer idImputacion, Integer idImputacionProyecto, Float horasImputadas) {
@@ -56,15 +49,4 @@ public class IaImputacionesHoras implements Serializable {
         this.idImputacionProyecto = idImputacionProyecto;
         this.horasImputadas = horasImputadas;
     }
-
-    public IaImputacionesHoras(Integer idImputacion, IaImputacionesProyectos imputacionProyecto, Integer idImputacionProyecto,
-                   java.sql.Date fechaImputacion, Float horasImputadas, Integer idPeriodoImputacion) {
-        this.idImputacion = idImputacion;
-        this.imputacionProyecto = imputacionProyecto;
-        this.idImputacionProyecto = idImputacionProyecto;
-        this.fechaImputacion = fechaImputacion;
-        this.horasImputadas = horasImputadas;
-    }
-
-
 }

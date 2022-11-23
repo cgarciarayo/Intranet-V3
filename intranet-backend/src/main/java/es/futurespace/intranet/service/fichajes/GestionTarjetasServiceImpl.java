@@ -48,7 +48,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Service
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {
@@ -306,7 +306,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      *
      * @return devuelve la lista de tarjetas de usuarios externos
      */
-    public List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException{
+    public List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException {
 
         List<AcTarjetas> tarjetasInvitados;
         List<AcTarjetasDTO> listaDTO;
@@ -314,7 +314,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             // Obtiene los usuarios externos activos
             tarjetasInvitados = gestionTarjetasRepository.getAllActiveExternalUserCards();
             SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-            listaDTO = tarjetasInvitados.stream().map(t -> new AcTarjetasDTO(t.getTarjeta(),t.getIdCiaEmpleado(),t.getIdUsuario(),
+            listaDTO = tarjetasInvitados.stream().map(t -> new AcTarjetasDTO(t.getTarjeta(), t.getIdCiaEmpleado(), t.getIdUsuario(),
                     t.getTipoTarjeta().equals(PERMANENT_NUMBER) ? PERMANENT : TEMPORAL, t.getDescripcion(), t.getAccesoCPD(),
                     t.getAccesoAlmacen(), t.getProcedencia(), df.format(t.getFechaAltaTarjeta()),
                     t.getFechaBajaTarjeta() != null ? df.format(t.getFechaBajaTarjeta()) : null)).collect(Collectors.toList());

@@ -14,22 +14,30 @@ import java.util.List;
 @Transactional
 public interface DomiciliosEmpleadoRepository extends JpaRepository<EmDomiciliosEmpleado, Integer> {
 
-    /** OBTIENE EL DOMICIMILIO HABITUAL DE IUN EMPLEADO **/
+    /**
+     * OBTIENE EL DOMICIMILIO HABITUAL DE IUN EMPLEADO
+     **/
     @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 1 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
     EmDomiciliosEmpleado getHabitualAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /** OBTIENE EL DOMICILIO PROVISIONAL DE UN EMPLEADO **/
+    /**
+     * OBTIENE EL DOMICILIO PROVISIONAL DE UN EMPLEADO
+     **/
     @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e WHERE e.idTipoDomicilio = 2 AND e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
     EmDomiciliosEmpleado getProvisionalAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /** OBTIENE TODOS LOS DOMICILIOS DE UN EMPLEADO **/
-    @Query(value ="SELECT * FROM EM_DOMICILIOS_EMPLEADO e where e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
+    /**
+     * OBTIENE TODOS LOS DOMICILIOS DE UN EMPLEADO
+     **/
+    @Query(value = "SELECT * FROM EM_DOMICILIOS_EMPLEADO e where e.idCiaEmpleado = :idCiaEmpleado", nativeQuery = true)
     List<EmDomiciliosEmpleado> getAllAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    /** ACTUALIZA EL DOMICILIO DE UN EMPLEADO **/
+    /**
+     * ACTUALIZA EL DOMICILIO DE UN EMPLEADO
+     **/
 
     @Modifying
-    @Query(value ="UPDATE EmDomiciliosEmpleado  e SET e.idCiaEmpleado = :idCiaEmpleado, e.idPais = :idPais, e.idProvincia = :idProvincia, " +
+    @Query(value = "UPDATE EmDomiciliosEmpleado  e SET e.idCiaEmpleado = :idCiaEmpleado, e.idPais = :idPais, e.idProvincia = :idProvincia, " +
             "e.localidad = :localidad, e.codigoPostal = :codigoPostal," +
             "e.direccion = :direccion, e.fechaInicio = :fechaInicio, e.fechaFin = :fechaFin, e.idTipoDomicilio = :idTipoDomicilio, " +
             "e.fechaAlta = :fechaAlta," +

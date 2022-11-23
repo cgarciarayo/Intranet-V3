@@ -17,7 +17,7 @@ public class CorsFilter extends OncePerRequestFilter {
         response.setHeader("Access-Control-Max-Age", "3600");
         response.setHeader("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
 // if the request is a preflight
-        if (("OPTIONS".equals(request.getMethod())) || ("HEAD".equals(request.getMethod()) || ("TRACE".equals(request.getMethod()))))  {
+        if (("OPTIONS".equals(request.getMethod())) || ("HEAD".equals(request.getMethod()) || ("TRACE".equals(request.getMethod())))) {
             response.setStatus(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
         } else {
             filterChain.doFilter(request, response);
