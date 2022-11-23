@@ -106,9 +106,11 @@ public class ContactosServiceImpl implements ContactosService {
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
+            ctContactos.setIdCliente(ctContactos.getCliente().getIdCliente());
+
             // Añade fecha de alta del contacto
-            //ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
-            System.out.println(ctContactos);
+            ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
+
             return contactosRepository.save(ctContactos);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -134,8 +136,11 @@ public class ContactosServiceImpl implements ContactosService {
 
             // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            //ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
+            ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
+            java.util.Date fechaAlta = ctContactos.getFechaAlta();
+            ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
             //contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
+
             contactosRepository.save(ctContactos);
             CtContactos contactoReturn = contactosRepository.getContactoById(ctContactos.getIdContacto());
             return contactoReturn;
