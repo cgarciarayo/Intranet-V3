@@ -45,6 +45,7 @@ public enum ErroresEnum {
     INVALID_RT_ID("1108", "Código de responsable técnico no válido"),
     INVALID_ID_MANAGER("1110", "Codigo del manager no valido"),
     OUT_OF_TIME_VALIDATION("1111", "Está fuera del periodo de validación"),
+    PROJECT_FINISHED_IMPUTATION("1112", "No se puede imputar a un proyecto fuera de su fecha de finalización o de garantía."),
 
     //Modulo Vacaciones (1200 - 1299)
     EXCEEDED_NUMBER_VACATION_DAYS_REQUESTED("1201", "The number of vacation days requested exceed the available vacation days"),

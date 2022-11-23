@@ -14,6 +14,7 @@ import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsEstadoValidacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
 import es.futurespace.intranet.excel.InformesProductividadExcelView;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
@@ -54,6 +55,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
@@ -458,6 +460,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
 
+        AtomicReference<Boolean> imputationDisabled = new AtomicReference<>(false);
+
         if (controlVista == 1) {
             // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
             if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
@@ -481,6 +485,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
                         " fechaFin: " + imputacionActividadDTO.getFechaFin());
             }
+
         } else if (controlVista == 2) {
             // Comprueba que el usuario sea administrador
             this.checkAdminPermissions();
@@ -531,6 +536,26 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         " fechaInicio: " + imputacionActividadDTO.getFechaInicio() +
                         " fechaFin: " + imputacionActividadDTO.getFechaFin());
             }
+
+            //Comprobación de que no se ha imputado a un proyecto fuera de fecha de garantía o fuera de fecha fin en su defecto
+            List<ImputacionDTO> listImputaciones = imputacionActividadDTO.getImputaciones();
+
+
+            if (listImputaciones != null && listImputaciones.size() != 0) {
+                listImputaciones.forEach(imputacion -> {
+                    PrProyectos proyecto = proyectoRepository.findProyectoById(imputacion.getIdProyecto());
+                    java.util.Date today = Calendar.getInstance().getTime();
+                    if (proyecto.getFechaGarantia() != null && today.after(proyecto.getFechaGarantia())) {
+                        imputationDisabled.set(true);
+                    } else if (today.after(proyecto.getFechaFin())) {
+                        imputationDisabled.set(true);
+                    }
+                });
+            }
+        }
+
+        if (imputationDisabled.get()) {
+            throw new IntranetException(ErroresEnum.PROJECT_FINISHED_IMPUTATION);
         }
 
         // Comprueba que el estado existe en la base de datos

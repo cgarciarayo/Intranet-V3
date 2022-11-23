@@ -163,11 +163,13 @@ public class ImputacionesActividadController {
     @PostMapping(value = "/ia/save-ia", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
         log.info(controlVista);
         log.info("[{}] {} - Save IA", userLogin, RequestMethod.POST);
+
 
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -176,11 +178,19 @@ public class ImputacionesActividadController {
         try {
             boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
             return new ResponseEntity<>(saveIA, httpStatus);
+
+        } catch (IntranetException e) {
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -356,14 +366,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<InformesProductividadDTO>> getInformeProductividad(@RequestParam Date fechaInicio,
                                                                                   @RequestParam Date fechaFin,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsCiaEmpleados,
+                                                                                  List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsProyectos,
+                                                                                  List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsUnidadesEjecucion,
+                                                                                  List<Integer> idsUnidadesEjecucion,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsTiposActividad)
+                                                                                  List<Integer> idsTiposActividad)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -393,14 +403,14 @@ public class ImputacionesActividadController {
     public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsCiaEmpleados,
+                                                    List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsProyectos,
+                                                    List<Integer> idsProyectos,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsUnidadesEjecucion,
+                                                    List<Integer> idsUnidadesEjecucion,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsTiposActividad,
+                                                    List<Integer> idsTiposActividad,
                                                     HttpServletResponse response)
             throws IntranetException {
 
