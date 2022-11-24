@@ -208,7 +208,7 @@ export default {
 }
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 .v-list-item__title {
   font-size: 15px !important;
 }
