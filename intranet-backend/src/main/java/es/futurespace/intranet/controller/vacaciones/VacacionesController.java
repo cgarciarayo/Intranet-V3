@@ -13,6 +13,7 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -39,7 +40,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * REST controller for managing VC_SOLICITUDES_VACACIONES.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.VACACIONESCONTROLLER_PATH)
 public class VacacionesController {
     private static final Logger log = FsLogManager.getLogger(VacacionesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
@@ -76,7 +77,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el CalendarioDTO
      */
-    @GetMapping(value = "/vacaciones/calendario", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Date, String>>> getVacationCalendar(@Param("year") Integer year,
                                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -149,7 +150,7 @@ public class VacacionesController {
      * devolver la lista
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @GetMapping(value = "/vacaciones/solicitud", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -211,7 +212,7 @@ public class VacacionesController {
      * pudieron crear las solicitudes
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @PostMapping(value = "/vacaciones/solicitud", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_CREARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -273,7 +274,7 @@ public class VacacionesController {
      * Exception,
      * - ResponseEntity con status 500 (Internal Server Error)
      */
-    @PutMapping(value = "/vacaciones/solicitud/{idSolicitudVacaciones}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones,
                                                                       @Param("idCiaEmpleado") Integer idCiaEmpleado) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -336,7 +337,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/validacionVacaciones", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -375,7 +376,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/solicitudesTeamWork", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDESTEAMWORK_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -412,7 +413,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/findOverlaps", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLAPES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesConflictoDTO>> getOverlaps(
             @NotNull @Param("idSolicitud") Integer idSolicitud) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -453,7 +454,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')")
-    @GetMapping(value = "/vacaciones/validacionVacacionesPLManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -496,7 +497,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/validacionVacacionesRRHH", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -538,7 +539,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/validacionVacacionesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -582,7 +583,7 @@ public class VacacionesController {
      * error no identificado
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO')")
-    @PutMapping(value = "/vacaciones/validacionVacacionesPL", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -626,7 +627,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @PutMapping(value = "/vacaciones/validacionVacacionesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
             @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -671,7 +672,7 @@ public class VacacionesController {
      * * - ResponseEntity con status 500 (Internal Server Error) si no se
      * pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/vacaciones/idEstadoVacaciones", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(
             @RequestParam Integer idEstadoVacaciones) {
@@ -705,7 +706,7 @@ public class VacacionesController {
      * @return devuelve la solicitud de vacaciones actualizada
      * @throws IntranetException si hay un error en el proceso
      */
-    @PutMapping(value = "/vacaciones/{idSolicitudVacaciones}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ValidacionesVacacionesDTO> updateValidationDTOByRRHH(
             @PathVariable Integer idSolicitudVacaciones,
             @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
@@ -761,7 +762,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "')")
-    @GetMapping(value = "/vacaciones/consultaVacacionesAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value =ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryAdmin(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam List<Integer> idRTsList,
@@ -798,7 +799,7 @@ public class VacacionesController {
         }
     }
 
-    @GetMapping(value = "/vacaciones/consultaDiasVacacionesPasadas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado,
                                                                           @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) {
 
@@ -850,7 +851,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
-    @GetMapping(value = "/vacaciones/consultaVacacionesDirector", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryDirector(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
@@ -899,7 +900,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = "/vacaciones/consultaVacacionesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryManager(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
@@ -950,7 +951,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "')")
-    @GetMapping(value = "/vacaciones/consultaVacacionesRT", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTART_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQueryRT(
             @RequestParam List<Integer> idEmpleadosList,
             @RequestParam java.sql.Date fechaInicio,
@@ -996,7 +997,7 @@ public class VacacionesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "')")
-    @PostMapping(value = "/vacaciones/consultaVacacionesAdmin/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam List<Integer> idEmpleadosList,
                                                      @RequestParam List<Integer> idRTsList,
                                                      @RequestParam java.sql.Date fechaInicio,
@@ -1030,7 +1031,7 @@ public class VacacionesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
-    @PostMapping(value = "/vacaciones/consultaVacacionesDirector/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesDirectorExcel(@RequestParam List<Integer> idEmpleadosList,
                                                            @RequestParam java.sql.Date fechaInicio,
                                                            @RequestParam java.sql.Date fechaFin,
@@ -1063,7 +1064,7 @@ public class VacacionesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @PostMapping(value = "/vacaciones/consultaVacacionesManager/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesManagerExcel(@RequestParam List<Integer> idEmpleadosList,
                                                           @RequestParam java.sql.Date fechaInicio,
                                                           @RequestParam java.sql.Date fechaFin,
@@ -1098,7 +1099,7 @@ public class VacacionesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "')")
-    @PostMapping(value = "/vacaciones/consultaVacacionesRT/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaVacacionesRTExcel(@RequestParam List<Integer> idEmpleadosList,
                                                      @RequestParam List<Integer> idProyectos,
                                                      @RequestParam java.sql.Date fechaInicio,
@@ -1120,7 +1121,7 @@ public class VacacionesController {
         }
     }
 
-    @PostMapping(value = "/vacaciones/consultaDiasVacacionesPasadas/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam List<Integer> idEmpleadosList,
                                                               @RequestParam List<Integer> idRTsList,

@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import org.apache.logging.log4j.LogManager;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.LinkedHashSet;
 
 @Controller
-@RequestMapping("/navBar")
+@RequestMapping(ApiConstants.NAVEGACIONCONTROLLER_PATH)
 @CrossOrigin
 public class NavBarController {
 

@@ -24,7 +24,27 @@ function addContact (contact) {
   return AXIOS({
     method: 'post',
     url: '/api/contactos',
-    data: JSON.stringify(contact),
+    data: JSON.stringify({
+      idContacto: contact.idContacto,
+      nombre: contact.nombre,
+      primerApellido: contact.primerApellido,
+      segundoApellido: contact.segundoApellido,
+      email: contact.email,
+      cargo: contact.cargo,
+      departamento: contact.departamento,
+      cliente: contact.cliente,
+      direccion: contact.direccion,
+      codigoPostal: contact.codigoPostal,
+      localidad: contact.localidad,
+      provincia: contact.provincia,
+      pais: contact.pais,
+      telefono1: contact.telefono1,
+      telefono2: contact.telefono2,
+      fechaAlta: contact.fechaAlta,
+      idCiaUsuarioAlta: contact.idCiaUsuarioAlta,
+      fechaModi: contact.fechaModi,
+      idCiaUsuarioModi: contact.idCiaUsuarioModi
+    }),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
@@ -50,8 +70,7 @@ function updateContact (contact) {
   return AXIOS({
     method: 'put',
     url: '/api/contactos',
-    // data: JSON.stringify({ id: position.idPuesto, descripcion: position.descripcion, costeHora: position.costeHora }),
-    data: contact,
+    data: JSON.stringify(contact),
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

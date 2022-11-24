@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import org.aspectj.bridge.MessageUtil;
@@ -40,7 +41,7 @@ public class JwtTokenController {
         this.empleadosService = empleadosService;
     }
 
-    @GetMapping("/token/refresh")
+    @GetMapping(ApiConstants.JWTTOKENCONTROLLER_OBTENERREFRESH_PATH)
     public ResponseEntity<Object> refreshToken(HttpServletRequest request, HttpServletResponse response) {
         String token = request.getHeader(HEADER_STRING);
 
