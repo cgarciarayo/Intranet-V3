@@ -413,7 +413,7 @@ const messages = {
     lSee: 'Ver',
     lSeeOverlap: 'Ver Coincidencia',
     lSeeActive: 'Ver Activas',
-    lSeeActives2: "Ver sólo activos",
+    lSeeActives2: "Ver solo activos",
     lSeeActiveManagers: "Ver solo activos",
     lSeeAll: 'Ver Todas',
     lSelectOffice: 'Seleccionar Oficina',
@@ -746,7 +746,7 @@ const messages = {
     ttSearchByState: 'Buscar por estado',
     ttTeam: 'Equipo',
     tMessageIA: 'Las imputaciones validadas, completadas o rechazadas en las cuales se realicen cambios pasarán a estado modificado y tendrán que volver a ser validadas. Se le enviará un correo al responsable para notificarle que tiene imputaciones pendientes de validar',
-    tMessageCard: '*Esta tarjeta sólo dará acceso a la oficina durante el día de hoy',
+    tMessageCard: '*Esta tarjeta solo dará acceso a la oficina durante el día de hoy',
     tNote: '*NOTA',
     // ====== TABLE HEADERS ======
     hFullName: 'Nombre completo',

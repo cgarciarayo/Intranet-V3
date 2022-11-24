@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import java.util.List;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.COMUNICACIONCONTROLLER_PATH)
 public class ComunicacionController {
 
     private static final Logger log = LogManager.getLogger(ComunicacionController.class);
@@ -49,7 +50,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está logado
      *                           o su sesión ha caducado.
      */
-    @GetMapping(value = "/communication/documents")
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERDOCUMENTOS_PATH)
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
 
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
@@ -77,7 +78,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @PostMapping(value = "/communication/documents/new",
+    @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_INCORPORARDOCUMENTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmDocumentos> newDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
@@ -115,14 +116,14 @@ public class ComunicacionController {
     }
 
     /**
-     * Meétodo para actualizar los datos de un documento
+     * Método para actualizar los datos de un documento
      *
      * @param documento objeto que contiene los datos para actualizar un documento
      * @return devuelve el resultado de la opereación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @PostMapping(value = "/communication/documents/update",
+    @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARDOCUMENTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmDocumentos> updateDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
@@ -168,7 +169,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @DeleteMapping(value = "/communication/documents/delete")
+    @DeleteMapping(value = ApiConstants.COMUNICACIONCONTROLLER_BORRARDOCUMENTOS_PATH)
     public ResponseEntity<Void> deleteDocument(@RequestParam Integer idDocumento) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -200,7 +201,7 @@ public class ComunicacionController {
         }
     }
 
-    @GetMapping(value = "/communication/documents/getUrl")
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERURLDOCUMENTOS_PATH)
     public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException {
         String url;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -228,7 +229,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @GetMapping(value = "/communication/videos")
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERVIDEOS_PATH)
     public ResponseEntity<List<CmVideos>> getAllVideos(String vistaOrigen, Integer idTipoVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -255,7 +256,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PostMapping(value = "/communication/videos/new",
+    @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_INCORPORARVIDEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmVideos> newVideo(@RequestBody CmVideos video) throws IntranetException {
 
@@ -301,7 +302,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión a caducado
      */
-    @PostMapping(value = "/communication/videos/update",
+    @PostMapping(value = ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARVIDEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmVideos> updateVideo(@RequestBody CmVideos video) throws IntranetException {
 
@@ -348,7 +349,7 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @DeleteMapping(value = "/communication/videos/delete")
+    @DeleteMapping(value = ApiConstants.COMUNICACIONCONTROLLER_BORRARVIDEOS_PATH)
     public ResponseEntity<Void> deleteVideo(@RequestParam Integer idVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -380,7 +381,7 @@ public class ComunicacionController {
         }
     }
 
-    @GetMapping(value = "/communication/videos/tiposVideo")
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH)
     public ResponseEntity<List<CtTiposVideo>> getTiposVideo() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -391,7 +392,6 @@ public class ComunicacionController {
         }
         try {
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
-            httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(tiposVideo, httpStatus);
 
         } catch (IntranetException e) {
