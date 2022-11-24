@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.rentabilidad;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.OfertasService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.IntranetGlobalDefinitions;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,7 +24,7 @@ import java.util.Date;
 import java.util.List;
 
 @Controller
-@RequestMapping("/api/ofertas")
+@RequestMapping(ApiConstants.OFERTASCONTROLLER_PATH)
 @CrossOrigin
 public class OfertasController {
 
@@ -45,7 +46,7 @@ public class OfertasController {
      * @param idProyecto el identificador del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas, o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/ofertaProyecto/{idProyecto}",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -69,7 +70,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ids de proyectos con ofertas,
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getIdsProyectosWithOfertas",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -94,7 +95,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas del proyecto con id "idProyecto",
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getOfertasByIdProyecto/{idProyecto}",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -118,7 +119,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta dada de baja,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/bajaOferta",
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -140,7 +141,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta creada,
      * o con estado 500 (Internal Server Error)
      */
-    @PostMapping(value = "/crearOferta",
+    @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -166,7 +167,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/editarOferta",
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -187,7 +188,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta vacía,
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getOfertaVacia",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERVACIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> getOfertaVacia() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -211,7 +212,7 @@ public class OfertasController {
      *
      * @return
      */
-    @PostMapping(value = "/altaOferta",
+    @PostMapping(value = ApiConstants.OFERTASCONTROLLER_GUARDAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -244,7 +245,7 @@ public class OfertasController {
      * @return
      * @throws IOException
      */
-    @GetMapping(value = "/descargarOferta")
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
     public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();

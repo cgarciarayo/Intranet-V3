@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Page;
@@ -23,7 +24,7 @@ import java.util.List;
 
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.SOLICITUDESCONTROLLER_PATH)
 public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
@@ -35,7 +36,7 @@ public class SolicitudesController {
         this.solicitudesService = solicitudesService;
     }
 
-    @GetMapping(value = "/solicitudes/sobreesfuerzo/validacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -60,7 +61,7 @@ public class SolicitudesController {
     }
 
     @PreAuthorize("hasRole('ROLE_MANAGER')")
-    @GetMapping(value = "/solicitudes/sobreesfuerzo/consultaManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -85,7 +86,7 @@ public class SolicitudesController {
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/solicitudes/sobreesfuerzo/consultaAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -114,7 +115,7 @@ public class SolicitudesController {
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
-    @PutMapping(value = "/solicitudes/sobreesfuerzo/validacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
 
@@ -148,7 +149,7 @@ public class SolicitudesController {
      * @throws IntranetException
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
-    @PostMapping(value = "/solicitudes/sobreesfuerzo/save", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
             throws IntranetException {
