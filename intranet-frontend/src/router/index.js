@@ -14,6 +14,7 @@ import ConsultaIAsManager from "@/views/ia/ConsultaIAsManager";
 import ConsultaIAsPL from "@/views/ia/ConsultaIAsPL";
 import ConsultaIAsRC from "@/views/ia/ConsultaIAsRC";
 import ConsultaIAsValidador from "@/views/ia/ConsultaIAsValidador";
+import ConsultaIAs from "@/views/ia/ConsultaIAs"
 import ImputacionActividadSemanal from "@/views/ia/ImputacionesActividadSemanales";
 import InformesProductividad from "@/views/ia/InformesProductividad";
 import IAsLargoPlazo from "@/views/ia/IAsLargoPlazo";
@@ -104,41 +105,47 @@ const routes = [
         component: ConsultaIAsEmpleado,
         meta: {requiresAuth: true, title: i18n.t('tConsultaEmpleado')}
       },
+      // {
+      //   path: '/intranet/ia/consulta/manager',
+      //   name: 'consultaManager',
+      //   component: ConsultaIAsManager,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaManager')}
+      // },
+      // {
+      //   path: '/intranet/ia/consulta/responsable_comercial',
+      //   name: 'consultaRC',
+      //   component: ConsultaIAsRC,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaRC')}
+      // },
+      // {
+      //   path: '/intranet/ia/consulta/responsable_tecnico',
+      //   name: 'consultaPL',
+      //   component: ConsultaIAsPL,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaPL')}
+      // },
+      // {
+      //   path: '/intranet/ia/consulta/validador',
+      //   name: 'consultaValidador',
+      //   component: ConsultaIAsValidador,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaValidador')}
+      // },
+      // {
+      //   path: '/intranet/ia/consulta/director',
+      //   name: 'consultaDirector',
+      //   component: ConsultaIAsDirector,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaDirector')}
+      // },
+      // {
+      //   path: '/intranet/ia/consulta/administracion',
+      //   name: 'consultaAdmin',
+      //   component: ConsultaIAsAdmin,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultaAdmin')}
+      // },
       {
-        path: '/intranet/ia/consulta/manager',
-        name: 'consultaManager',
-        component: ConsultaIAsManager,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaManager')}
-      },
-      {
-        path: '/intranet/ia/consulta/responsable_comercial',
-        name: 'consultaRC',
-        component: ConsultaIAsRC,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaRC')}
-      },
-      {
-        path: '/intranet/ia/consulta/responsable_tecnico',
-        name: 'consultaPL',
-        component: ConsultaIAsPL,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaPL')}
-      },
-      {
-        path: '/intranet/ia/consulta/validador',
-        name: 'consultaValidador',
-        component: ConsultaIAsValidador,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaValidador')}
-      },
-      {
-        path: '/intranet/ia/consulta/director',
-        name: 'consultaDirector',
-        component: ConsultaIAsDirector,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaDirector')}
-      },
-      {
-        path: '/intranet/ia/consulta/administracion',
-        name: 'consultaAdmin',
-        component: ConsultaIAsAdmin,
-        meta: {requiresAuth: true, title: i18n.t('tConsultaAdmin')}
+        path: '/intranet/ia/consulta/:originView',
+        name: 'consultaIAs',
+        component: ConsultaIAs,
+        meta: {requiresAuth: true}
       },
       {
         path: '/intranet/ia/validacion/:originView',

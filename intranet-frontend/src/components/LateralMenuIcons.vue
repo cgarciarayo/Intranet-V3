@@ -441,7 +441,7 @@
             )
           }}</v-list-item-title>
         </v-list-item> 
-        <v-list-item link :to="{ name: 'consultaPL' }">
+        <v-list-item link to="/intranet/ia/consulta/ResponsableTécnico">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.IAs")
           }}</v-list-item-title>
@@ -470,7 +470,7 @@
           $t("menu.others.validatorsSpace.title")
         }}</v-list-item-title>
       </template>
-      <v-list-item link :to="{ name: 'consultaValidador' }">
+      <v-list-item link to="/intranet/ia/consulta/Validador">
         <v-list-item-title style="color:white">{{
           $t("menu.others.validatorsSpace.IAs")
         }}</v-list-item-title>
@@ -509,7 +509,7 @@
             $t("menu.others.comercialResponsable.consults.title")
           }}</v-list-item-title>
         </template>        
-        <v-list-item link :to="{ name: 'consultaRC' }">
+        <v-list-item link to="/intranet/ia/consulta/ResponsableComercial">
           <v-list-item-title style="color:white">{{
             $t("menu.personalSpace.consults.comercialResponsable")
           }}</v-list-item-title>
@@ -571,7 +571,7 @@
               $t("menu.others.managers.consults.title")
             }}</v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaManager' }">
+        <v-list-item link to="/intranet/ia/consulta/Mánager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.consults.IAs")
             }}</v-list-item-title>
@@ -613,7 +613,7 @@
             )
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaDirector' }">
+        <v-list-item link to="/intranet/ia/consulta/Director">
           <v-list-item-title style="color:white">{{
             $t("menu.personalSpace.consults.director")
           }}</v-list-item-title>
@@ -754,7 +754,7 @@
             $t("menu.others.administrationRrhh.consults.IAsState")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaAdmin' }">
+        <v-list-item link to="/intranet/ia/consulta/AdministraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.IAs")
           }}</v-list-item-title>
