@@ -4,7 +4,7 @@
       <v-app-bar-nav-icon class="ml-n2 ms-n2" @click.stop="miniSwitch" >
         <v-icon color="iconColor">{{ !mini ? "mdi-backburger" : "mdi-forwardburger" }}</v-icon>
       </v-app-bar-nav-icon>
-      <v-toolbar-title class="pt-0 px-3 mx-2" style="cursor: pointer">
+      <v-toolbar-title class="pt-0 px-3 mx-2 logo-future" style="cursor: pointer">
         <v-img  v-if="!this.$vuetify.theme.dark" :src="require('../assets/logo_fs_sinfondo.png')"
                 alt="Left image" min-width="150px" max-width="180px"  @click="toHome()" class="logoFull">
         </v-img>
@@ -208,7 +208,29 @@ export default {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
+  .logo-future{
+    @media (min-width: 945px) {
+    .v-image.v-responsive.logoMini {
+      display : none
+    }
+    .v-responsive__sizer{
+    padding-bottom: 31.6% !important;
+  }
+  }
+    @media (max-width: 945px) {
+    .v-image.v-responsive.logoFull {
+      display : none
+    }
+    .v-list-item__content.userData{
+      display : none
+    }
+    .v-responsive__sizer{
+    padding-bottom: 144.29% !important;
+  }
+  }
+}
+
 .v-list-item__title {
   font-size: 15px !important;
 }
@@ -218,25 +240,7 @@ export default {
 .v-list-item__icon i {
   color: white !important;
 }
-@media (min-width: 945px) {
-  .v-image.v-responsive.logoMini {
-    display : none
-  }
-  .v-responsive__sizer{
-  padding-bottom: 31.6% !important;
-}
-}
-@media (max-width: 945px) {
-  .v-image.v-responsive.logoFull {
-    display : none
-  }
-  .v-list-item__content.userData{
-    display : none
-  }
-  .v-responsive__sizer{
-  padding-bottom: 144.29% !important;
-}
-}
+
 .v-list--dense .v-list-item .v-list-item__title{
   padding-left: 16px;
 }
