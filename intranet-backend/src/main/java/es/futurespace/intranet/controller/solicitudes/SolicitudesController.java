@@ -36,7 +36,7 @@ public class SolicitudesController {
         this.solicitudesService = solicitudesService;
     }
 
-    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -61,7 +61,7 @@ public class SolicitudesController {
     }
 
     @PreAuthorize("hasRole('ROLE_MANAGER')")
-    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -86,7 +86,7 @@ public class SolicitudesController {
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTNERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
