@@ -748,7 +748,7 @@ public class VacacionesController {
      *
      * @param idEmpleadosList lista con los empleados de los que se desea obtener
      *                        información
-     * @param idRTsList       lista con los managers (RTs) de los que se desea
+     * @param idManagersList       lista con los managers (RTs) de los que se desea
      *                        obtener información
      * @param fechaInicio     fecha de inicio de la consulta
      * @param fechaFin        fecha de fin de la consulta
@@ -1043,7 +1043,7 @@ public class VacacionesController {
      *
      * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la
      *                        consulta
-     * @param idRTsList       listado de ids Manager
+     * @param idManagersList       listado de ids Manager
      * @param fechaInicio     fecha de inicio de la consulta
      * @param fechaFin        fecha de fin de la consulta
      * @param estado          estado de la solicitud de vacaciones
