@@ -70,13 +70,25 @@
               <span style="font-weight: bold;">{{ item.idCiaEmpleado }}</span>
             </div>
             <div v-else-if="header.value === 'empleados'" class="px-4">
-              {{item.empleados}}
+              <tooltip-tabla
+                :tooltipText= "item.empleados"
+                textMaxLength= 25
+              ></tooltip-tabla>
+
             </div>
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
-              {{ item.unidadEjecucion }}
+              <tooltip-tabla
+                :tooltipText= "item.unidadEjecucion"
+                textMaxLength= 25
+              ></tooltip-tabla>
+
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad !== $t('lTotalHoursCalculated')" class="px-4">
-              {{ item.actividad }}
+              <tooltip-tabla
+                :tooltipText= "item.actividad"
+                textMaxLength= 25
+              ></tooltip-tabla>
+
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad === $t('lTotalHoursCalculated')" class="px-4" style="font-weight: bold">
               {{ item.actividad }}
@@ -118,13 +130,22 @@
               {{ item.codigo }}
             </div>
             <div v-else-if="header.value === 'nombre'" class="px-4">
-              {{ item.nombre }}
+              <tooltip-tabla
+                :tooltipText= "item.nombre"
+                textMaxLength= 25
+              ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
-              {{ item.unidadEjecucion }}
+              <tooltip-tabla
+                :tooltipText= "item.unidadEjecucion"
+                textMaxLength= 25
+              ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad !== 'Total horas imputadas' && item.actividad !== 'Total horas esperadas'" class="px-4">
-              {{ item.actividad }}
+              <tooltip-tabla
+                :tooltipText= "item.actividad"
+                textMaxLength= 25
+              ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold">
               {{ item.actividad }}
@@ -176,9 +197,12 @@
 </template>
 
 <script>
-
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 export default {
+  components: {
+    TooltipTabla
+  },
   props:{
     headersFinal:{type:Array, required:true},
     injectedItems:{type: Array, required:true},
