@@ -775,7 +775,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get vacation request query admin", userLogin, RequestMethod.GET);
+            log.info("[{}] {} - Get vacation request query", userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado);
