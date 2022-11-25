@@ -149,7 +149,7 @@
                             v-model.trim="editedItem.codigoPostal"
                             :label="$t('lPostalCode')"
                             type="text"
-                            :rules="[rules.validations.alphanumeric, rules.length5ValidationMax]"
+                            :rules="[rules.validations.numeric, rules.length5ValidationMax]"
               ></v-text-field>
             </v-col>
           </v-row>
