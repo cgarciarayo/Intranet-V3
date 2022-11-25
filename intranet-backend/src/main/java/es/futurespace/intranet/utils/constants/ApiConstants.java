@@ -662,4 +662,78 @@ public class ApiConstants {
      */
     public static final String PROYECTOCONTROLLER_OBTENERASOCIADOSPARAMETROS_PATH = "proyectos/getRCsByIdProjects";
 
+    /////////////////////////////OFICINAS CONTROLLER///////////////////////////////
+    /**
+     * The constant OFICINASCONTROLLER_OBTENERTODAS_PATH.
+     */
+    public static final String OFICINASCONTROLLER_OBTENERTODAS_PATH = "/oficinas";
+    /**
+     * The constant OFICINASCONTROLLER_OBTENERTODAS_PATH.
+     */
+    public static final String OFICINASCONTROLLER_OBTENERID_PATH = "/oficinas/getOficina";
+
+    /////////////////////////////VALORES CONTROLLER///////////////////////////////
+    /**
+     * The constant VALORESCONTROLLER_CREARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_CREARVALORES_PATH = "/valores";
+    /**
+     * The constant VALORESCONTROLLER_CREARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_OBTENERVALORES_PATH = "/valores";
+
+    /**
+     * The constant VALORESCONTROLLER_BORRARVALORESID_PATH.
+     */
+    public static final String VALORESCONTROLLER_BORRARVALORESID_PATH = "/valores/{idValores}";
+
+    /**
+     * The constant VALORESCONTROLLER_ACTUALIZARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_ACTUALIZARVALORES_PATH = "/valores";
+
+    /**
+     * The constant VALORESCONTROLLER_OBTENERVALORESID_PATH.
+     */
+    public static final String VALORESCONTROLLER_OBTENERVALORESID_PATH = "/valores/{idValores}";
+    /////////////////////////////UNIDADES EJECUCION CONTROLLER///////////////////////////////
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH = "/unidadesEjecucion";
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH = "/lista/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH = "/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADES_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADES_PATH = "/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH = "/unidadesEjecucion/{id}";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDAESRANGOFECHA_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESRANGOFECHA_PATH = "/unidadesEjecucion/activas/rangoFechas";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESEMPLEADO_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESEMPLEADO_PATH = "/unidadesEjecucionPorEmpleado";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH = "/unidadesEjecucionFromProjectsByCurrentUser";
+
 }

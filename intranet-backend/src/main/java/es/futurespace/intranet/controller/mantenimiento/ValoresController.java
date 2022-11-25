@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Controller para gestionar los Valores
  */
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class ValoresController {
 
     Integer valoresTipo = 001;
@@ -49,7 +50,7 @@ public class ValoresController {
      * @param valores Parametro con toda la informacion necesaria para crear el valor
      * @return guarda un valor en base de datos
      */
-    @PostMapping(value = "/valores",
+    @PostMapping(value = ApiConstants.VALORESCONTROLLER_CREARVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -107,7 +108,7 @@ public class ValoresController {
      * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
      * @return una lista con todas los valores de la tabla CM_VALORES
      */
-    @GetMapping(value = "/valores",
+    @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
@@ -154,7 +155,7 @@ public class ValoresController {
      * @param idValores id del valor a borrar de manera logica
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
-    @DeleteMapping(value = "/valores/{idValores}",
+    @DeleteMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALORESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
@@ -207,7 +208,7 @@ public class ValoresController {
      * ResponseEntity con status 400 (Bad Request) si el valor no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el valor no se pudo actualizar
      */
-    @PutMapping(value = "/valores",
+    @PutMapping(value = ApiConstants.VALORESCONTROLLER_ACTUALIZARVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) {
         try {
@@ -268,7 +269,7 @@ public class ValoresController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
 
-    @GetMapping(value = "/valores/{idValores}",
+    @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
         try {
