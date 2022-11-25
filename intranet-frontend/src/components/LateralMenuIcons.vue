@@ -451,7 +451,7 @@
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
         </v-list-item>        
-        <v-list-item link :to="{ name: 'consultaVacacionesRT' }">
+        <v-list-item link to="/intranet/vacaciones/consulta/ResponsableTécnico">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.holidays")
           }}</v-list-item-title>
@@ -576,7 +576,7 @@
               $t("menu.others.managers.consults.IAs")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasVacacionesManager' }">
+        <v-list-item link to="/intranet/vacaciones/consulta/Mánager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.consults.holidays")
             }}</v-list-item-title>
@@ -623,7 +623,7 @@
             $t("menu.others.directors.consults.costEffectiveness")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaVacacionesDirector' }">
+        <v-list-item link to="/intranet/vacaciones/consulta/Director">
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.holidays")
           }}</v-list-item-title>
@@ -769,7 +769,7 @@
             $t("menu.others.administrationRrhh.consults.projects")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaVacacionesAdmin' }">
+        <v-list-item link to="/intranet/vacaciones/consulta/AdministraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.holidays")
           }}</v-list-item-title>

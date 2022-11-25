@@ -27,7 +27,7 @@
                         :exportFunction="confirmExport"/>
     <componente-leyenda-rentabilidad v-if="showProyectosRentabilidad"/>
     <!-- TABLA PROYECTOS CON RENTABILIDAD-->
-    <componente-tabla v-if="showProyectosRentabilidad"
+    <componente-tabla v-if="showProyectosRentabilidad && (filteredProjectsRentabilidad ? filteredProjectsRentabilidad.length > 0 : false)"
                       :elements="filteredProjectsRentabilidad"
                       :headers="headersProyectoRentabilidad"
                       :flagTitleWithRent="true"
@@ -35,7 +35,7 @@
                       :cardTitle="$t('tProjectsWithProfitabilityData')"
                       :call-edit="editItem"/>
     <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-    <componente-tabla v-if="showProyectosSinRentabilidad"
+    <componente-tabla v-if="showProyectosSinRentabilidad (filteredProjectsSinRentabilidad ? filteredProjectsSinRentabilidad.length > 0 : false)"
                       :elements="filteredProjectsSinRentabilidad"
                       :headers="headersProyectoSinRentabilidad"
                       :flagTitleWithoutRent="true"

@@ -70,6 +70,13 @@ public class VacacionesServiceImpl implements VacacionesService {
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = "contenido";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
+    private static final String ADMINISTRACION = "AdministraciónRRHH";
+    private static final String DIRECTOR = "Director";
+    private static final String MANAGER = "Mánager";
+    private static final String RT = "ResponsableTécnico";
+    private static final String FORMATO_EXCEL = ".xlsx\"";
+    private static final String ESTADO = "estado";
+    private static final String PROYECTOS = "proyectos";
     // Opciones del gestor de envio de correos de vacaciones
     private static final String MAIL_OPTION_SAVE = "save";
     private static final String MAIL_OPTION_CANCEL = "cancel";
@@ -1415,163 +1422,265 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     //////////////////////////////////////////////// Consultas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
     @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList,
-                                                                                                           List<Integer> idRTsList,
-                                                                                                           Date fechaInicio,
-                                                                                                           Date fechaFin,
-                                                                                                           String estado) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios
-        this.checkAdminPermissions();
+    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQuery(String originView,
+                                                                                                      List<Integer> idEmpleadosList,
+                                                                                                      List<Integer> idProyectos,
+                                                                                                      List<Integer> idManagersList,
+                                                                                                      Date fechaInicio,
+                                                                                                      Date fechaFin,
+                                                                                                      String estado) throws IntranetException {
+        switch (originView){
+            case ADMINISTRACION:
+                //Se comprueba que se tienen los roles necesarios
+                this.checkAdminPermissions();
+                if (estado.isEmpty()) {
+                    if (!idManagersList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagersList);
+                        return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                    }
+                    if (idEmpleadosList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    }
+                    return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                } else {
+                    if (!idManagersList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagersList);
+                        return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+                    }
+                    if (idEmpleadosList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    }
+                    return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+                }
+            case DIRECTOR:
+                //Se comprueba que se tienen los roles necesarios
+                this.checkDirectorPermissions();
 
-        if (estado.isEmpty()) {
-            if (!idRTsList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
-                return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
-            }
-            if (idEmpleadosList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            }
-            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
-        } else {
-            if (!idRTsList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
-                return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
-            }
-            if (idEmpleadosList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            }
-            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
-        }
-    }
-
-    /**
-     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
-     * para la consulta del director
-     *
-     * @param idEmpleadosList lista de id de empleados
-     * @param fechaInicio     fecha inicio del rango de fechas
-     * @param fechaFin        fecha fin del rango de fechas
-     * @param estado          Estado de la solicitud de vacaciones
-     * @return devuelve los registros
-     * @throws IntranetException si falla la consulta
-     */
-    @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
-                                                                                                              Date fechaInicio,
-                                                                                                              Date fechaFin,
-                                                                                                              String estado) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios
-        this.checkDirectorPermissions();
-
-        if (estado.isEmpty()) {
-            if (idEmpleadosList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            }
-            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
-        } else {
-            if (idEmpleadosList.isEmpty()) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            }
-            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
-        }
-    }
-
-    /**
-     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
-     * para la consulta del manager
-     *
-     * @param idEmpleadosList lista de id de empleados
-     * @param fechaInicio     fecha inicio del rango de fechas
-     * @param fechaFin        fecha fin del rango de fechas
-     * @param estado          Estado de la solicitud de vacaciones
-     * @return devuelve los registros
-     * @throws IntranetException si falla la consulta
-     */
-    @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
-                                                                                                             Date fechaInicio,
-                                                                                                             Date fechaFin,
-                                                                                                             String estado) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios
-        this.checkManagerPermissions();
-
-        if (estado.isEmpty()) {
-            if (idEmpleadosList.isEmpty()) {
-
+                if (estado.isEmpty()) {
+                    if (idEmpleadosList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    }
+                    return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                } else {
+                    if (idEmpleadosList.isEmpty()) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    }
+                    return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+                }
+            case MANAGER:
+                //Se comprueba que se tienen los roles necesarios
+                this.checkManagerPermissions();
+                if (estado.isEmpty()) {
+                    if (idEmpleadosList.isEmpty()) {
+                        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+                        List<Integer> listIdCiaManager = new ArrayList<>();
+                        Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+                        listIdCiaManager.add(idCiaManager);
+                        idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+                    }
+                    return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                } else {
+                    if (idEmpleadosList.isEmpty()) {
+                        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+                        List<Integer> listIdCiaManager = new ArrayList<>();
+                        Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+                        listIdCiaManager.add(idCiaManager);
+                        idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+                    }
+                    return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+                }
+            case RT:
+                //        //Se comprueba que se tienen los roles necesarios
+                this.checkRTPermissions();
                 EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-
-                List<Integer> listIdCiaManager = new ArrayList<>();
-                Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
-                listIdCiaManager.add(idCiaManager);
-
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
-            }
-            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
-        } else {
-            if (idEmpleadosList.isEmpty()) {
-                EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-
-                List<Integer> listIdCiaManager = new ArrayList<>();
-                Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
-                listIdCiaManager.add(idCiaManager);
-
-                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
-            }
-            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
-        }
-    }
-
-    /**
-     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
-     * para la consulta del Project Leader
-     *
-     * @param idProyectos lista de id de proyectos
-     * @param fechaInicio fecha inicio del rango de fechas
-     * @param fechaFin    fecha fin del rango de fechas
-     * @param estado      Estado de la solicitud de vacaciones
-     * @return devuelve los registros
-     * @throws IntranetException si falla la consulta
-     */
-    @Override
-    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
-                                                                                                        List<Integer> idProyectos,
-                                                                                                        Date fechaInicio,
-                                                                                                        Date fechaFin,
-                                                                                                        String estado) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios
-        this.checkRTPermissions();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        List<Integer> idsEmpleadosPorProyectos;
-        if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
-            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            } else {
-                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
-                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                for (Integer id : idsEmpleadosPorProyectos) {
-                    if (!idEmpleadosList.contains(id)) {
-                        idEmpleadosList.add(id);
+                List<Integer> idsEmpleadosPorProyectos;
+                if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
+                    if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    } else {
+                        idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+                        idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                        for (Integer id : idsEmpleadosPorProyectos) {
+                            if (!idEmpleadosList.contains(id)) {
+                                idEmpleadosList.add(id);
+                            }
+                        }
+                    }
+                } else {
+                    if (!idProyectos.isEmpty()) {
+                        idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                        for (Integer id : idsEmpleadosPorProyectos) {
+                            if (!idEmpleadosList.contains(id)) {
+                                idEmpleadosList.add(id);
+                            }
+                        }
                     }
                 }
-            }
-        } else {
-            if (!idProyectos.isEmpty()) {
-                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
-                for (Integer id : idsEmpleadosPorProyectos) {
-                    if (!idEmpleadosList.contains(id)) {
-                        idEmpleadosList.add(id);
-                    }
+                if (estado.isEmpty()) {
+                    return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                } else {
+                    return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
-            }
-        }
-        if (estado.isEmpty()) {
-            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
-        } else {
-            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+            default: return null;
         }
     }
+//    @Override
+//    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryAdmin(List<Integer> idEmpleadosList,
+//                                                                                                           List<Integer> idRTsList,
+//                                                                                                           Date fechaInicio,
+//                                                                                                           Date fechaFin,
+//                                                                                                           String estado) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkAdminPermissions();
+//
+//        if (estado.isEmpty()) {
+//            if (!idRTsList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+//                return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+//            }
+//            if (idEmpleadosList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            }
+//            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+//        } else {
+//            if (!idRTsList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idRTsList);
+//                return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+//            }
+//            if (idEmpleadosList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            }
+//            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+//        }
+//    }
+
+//    /**
+//     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+//     * para la consulta del director
+//     *
+//     * @param idEmpleadosList lista de id de empleados
+//     * @param fechaInicio     fecha inicio del rango de fechas
+//     * @param fechaFin        fecha fin del rango de fechas
+//     * @param estado          Estado de la solicitud de vacaciones
+//     * @return devuelve los registros
+//     * @throws IntranetException si falla la consulta
+//     */
+//    @Override
+//    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryDirector(List<Integer> idEmpleadosList,
+//                                                                                                              Date fechaInicio,
+//                                                                                                              Date fechaFin,
+//                                                                                                              String estado) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkDirectorPermissions();
+//
+//        if (estado.isEmpty()) {
+//            if (idEmpleadosList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            }
+//            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+//        } else {
+//            if (idEmpleadosList.isEmpty()) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            }
+//            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+//        }
+//    }
+//
+//    /**
+//     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+//     * para la consulta del manager
+//     *
+//     * @param idEmpleadosList lista de id de empleados
+//     * @param fechaInicio     fecha inicio del rango de fechas
+//     * @param fechaFin        fecha fin del rango de fechas
+//     * @param estado          Estado de la solicitud de vacaciones
+//     * @return devuelve los registros
+//     * @throws IntranetException si falla la consulta
+//     */
+//    @Override
+//    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryManager(List<Integer> idEmpleadosList,
+//                                                                                                             Date fechaInicio,
+//                                                                                                             Date fechaFin,
+//                                                                                                             String estado) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkManagerPermissions();
+//
+//        if (estado.isEmpty()) {
+//            if (idEmpleadosList.isEmpty()) {
+//
+//                EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//
+//                List<Integer> listIdCiaManager = new ArrayList<>();
+//                Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+//                listIdCiaManager.add(idCiaManager);
+//
+//                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+//            }
+//            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+//        } else {
+//            if (idEmpleadosList.isEmpty()) {
+//                EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//
+//                List<Integer> listIdCiaManager = new ArrayList<>();
+//                Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+//                listIdCiaManager.add(idCiaManager);
+//
+//                idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+//            }
+//            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+//        }
+//    }
+//
+//    /**
+//     * Método que recoge los registros de solicitudes de vacaciones de los empleados en un rango de fechas
+//     * para la consulta del Project Leader
+//     *
+//     * @param idProyectos lista de id de proyectos
+//     * @param fechaInicio fecha inicio del rango de fechas
+//     * @param fechaFin    fecha fin del rango de fechas
+//     * @param estado      Estado de la solicitud de vacaciones
+//     * @return devuelve los registros
+//     * @throws IntranetException si falla la consulta
+//     */
+//    @Override
+//    public List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> getVacationRequestQueryRT(List<Integer> idEmpleadosList,
+//                                                                                                        List<Integer> idProyectos,
+//                                                                                                        Date fechaInicio,
+//                                                                                                        Date fechaFin,
+//                                                                                                        String estado) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkRTPermissions();
+//        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//        List<Integer> idsEmpleadosPorProyectos;
+//        if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
+//            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            } else {
+//                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+//                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+//                for (Integer id : idsEmpleadosPorProyectos) {
+//                    if (!idEmpleadosList.contains(id)) {
+//                        idEmpleadosList.add(id);
+//                    }
+//                }
+//            }
+//        } else {
+//            if (!idProyectos.isEmpty()) {
+//                idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+//                for (Integer id : idsEmpleadosPorProyectos) {
+//                    if (!idEmpleadosList.contains(id)) {
+//                        idEmpleadosList.add(id);
+//                    }
+//                }
+//            }
+//        }
+//        if (estado.isEmpty()) {
+//            return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+//        } else {
+//            return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+//        }
+//    }
 
     @Override
     public List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idManagerList) throws IntranetException {
@@ -1592,114 +1701,139 @@ public class VacacionesServiceImpl implements VacacionesService {
         return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
 
     }
-
     @Override
-    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
-                                              Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+    public ModelAndView getConsultaExcel(String originView, List<Integer> idEmpleadosList, List<Integer> idProyectos, List<Integer> idManagersList, Date fechaInicio,
+                                              Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged)
             throws IntranetException {
-        this.checkAdminPermissions();
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("estado", estado);
 
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaAdmin.xlsx\"");
-        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
-
-    }
-
-    /**
-     * Método para crear el excel de la consulta de vacaciones de director
-     *
-     * @param idEmpleadosList lista de id de empleados
-     * @param fechaInicio     fecha inicio del rango de fechas
-     * @param fechaFin        fecha fin del rango de fechas
-     * @param estado          Estado de la solicitud de vacaciones
-     * @param response        El response entity
-     * @return The modelAndView of the Excel
-     */
-    @Override
-    public ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio,
-                                                 Date fechaFin, String estado, HttpServletResponse response, String userLogged)
-            throws IntranetException {
-        this.checkDirectorPermissions();
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
-                fechaInicio,
-                fechaFin,
-                estado);
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("estado", estado);
-
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaDirector.xlsx\"");
-        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
-
-    }
-
-    /**
-     * Método para crear el excel de la consulta de vacaciones de manager
-     *
-     * @param idEmpleadosList lista de id de empleados
-     * @param fechaInicio     fecha inicio del rango de fechas
-     * @param fechaFin        fecha fin del rango de fechas
-     * @param estado          Estado de la solicitud de vacaciones
-     * @param response        El response entity
-     * @return The modelAndView of the Excel
-     */
-    @Override
-    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio,
-                                                Date fechaFin, String estado, HttpServletResponse response, String userLogged)
-            throws IntranetException {
-        this.checkManagerPermissions();
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryManager(idEmpleadosList,
-                fechaInicio,
-                fechaFin,
-                estado);
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("estado", estado);
-
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaManager.xlsx\"");
-        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
-
-    }
-
-    /**
-     * Método para crear el excel de la consulta de vacaciones de manager
-     *
-     * @param idEmpleadosList lista de id de empleados
-     *                        * @param idProyectos listado con los identificadores de los proyectos de los que se quiere hacer la consulta
-     * @param fechaInicio     fecha inicio del rango de fechas
-     * @param fechaFin        fecha fin del rango de fechas
-     * @param estado          Estado de la solicitud de vacaciones
-     * @param proyectos       Lista de proyectos de la consutla
-     * @param response        El response entity
-     * @return The modelAndView of the Excel
-     */
-    @Override
-    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio,
-                                           Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged) throws IntranetException {
-        this.checkRTPermissions();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
-            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
-                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            } else {
-                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+        if(originView.equals(RT)){
+            if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
+                if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
+                    idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                } else {
+                    idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+                }
             }
         }
-        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryRT(idEmpleadosList,
-                idProyectos,
-                fechaInicio,
-                fechaFin,
-                estado);
+        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("proyectos", proyectos);
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaRT.xlsx\"");
+        mapaAuxiliar.put(ESTADO, estado);
+        if(proyectos != null){
+            mapaAuxiliar.put(PROYECTOS, proyectos);
+        }
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsulta" + originView + FORMATO_EXCEL);
         return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
 
     }
+//    @Override
+//    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, Date fechaInicio,
+//                                              Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+//            throws IntranetException {
+//        this.checkAdminPermissions();
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado);
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("estado", estado);
+//
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaAdmin.xlsx\"");
+//        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+//
+//    }
+//
+//    /**
+//     * Método para crear el excel de la consulta de vacaciones de director
+//     *
+//     * @param idEmpleadosList lista de id de empleados
+//     * @param fechaInicio     fecha inicio del rango de fechas
+//     * @param fechaFin        fecha fin del rango de fechas
+//     * @param estado          Estado de la solicitud de vacaciones
+//     * @param response        El response entity
+//     * @return The modelAndView of the Excel
+//     */
+//    @Override
+//    public ModelAndView getConsultaDirectorExcel(List<Integer> idEmpleadosList, Date fechaInicio,
+//                                                 Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+//            throws IntranetException {
+//        this.checkDirectorPermissions();
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryDirector(idEmpleadosList,
+//                fechaInicio,
+//                fechaFin,
+//                estado);
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("estado", estado);
+//
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaDirector.xlsx\"");
+//        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+//
+//    }
+//
+//    /**
+//     * Método para crear el excel de la consulta de vacaciones de manager
+//     *
+//     * @param idEmpleadosList lista de id de empleados
+//     * @param fechaInicio     fecha inicio del rango de fechas
+//     * @param fechaFin        fecha fin del rango de fechas
+//     * @param estado          Estado de la solicitud de vacaciones
+//     * @param response        El response entity
+//     * @return The modelAndView of the Excel
+//     */
+//    @Override
+//    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadosList, Date fechaInicio,
+//                                                Date fechaFin, String estado, HttpServletResponse response, String userLogged)
+//            throws IntranetException {
+//        this.checkManagerPermissions();
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryManager(idEmpleadosList,
+//                fechaInicio,
+//                fechaFin,
+//                estado);
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("estado", estado);
+//
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaManager.xlsx\"");
+//        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+//
+//    }
+//
+//    /**
+//     * Método para crear el excel de la consulta de vacaciones de manager
+//     *
+//     * @param idEmpleadosList lista de id de empleados
+//     *                        * @param idProyectos listado con los identificadores de los proyectos de los que se quiere hacer la consulta
+//     * @param fechaInicio     fecha inicio del rango de fechas
+//     * @param fechaFin        fecha fin del rango de fechas
+//     * @param estado          Estado de la solicitud de vacaciones
+//     * @param proyectos       Lista de proyectos de la consutla
+//     * @param response        El response entity
+//     * @return The modelAndView of the Excel
+//     */
+//    @Override
+//    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadosList, List<Integer> idProyectos, Date fechaInicio,
+//                                           Date fechaFin, String estado, List<String> proyectos, HttpServletResponse response, String userLogged) throws IntranetException {
+//        this.checkRTPermissions();
+//        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
+//            if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
+//                idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            } else {
+//                idProyectos = proyectoRepository.findIdsProyectoByRT(empleadoLogged.getIdCiaEmpleado());
+//            }
+//        }
+//        List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = getVacationRequestQueryRT(idEmpleadosList,
+//                idProyectos,
+//                fechaInicio,
+//                fechaFin,
+//                estado);
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("proyectos", proyectos);
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"VacacionesConsultaRT.xlsx\"");
+//        return new ModelAndView(consultaAdminVacaciones, mapaAuxiliar);
+//
+//    }
 
     @Override
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged)
@@ -1709,7 +1843,7 @@ public class VacacionesServiceImpl implements VacacionesService {
         List<VacacionesPasadasDTO> result = getPastVacationDays(idEmpleadosList, idRTsList);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
 
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaDiasVacacionesPasadas.xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaDiasVacacionesPasadas" + FORMATO_EXCEL);
         return new ModelAndView(consultaDiasVacacionesPasadas, mapaAuxiliar);
 
     }

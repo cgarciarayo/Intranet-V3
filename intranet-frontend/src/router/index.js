@@ -68,6 +68,7 @@ import ConsultaVacacionesDirector from "@/views/vacaciones/ConsultaVacacionesDir
 import ConsultaVacacionesManager from "@/views/vacaciones/ConsultaVacacionesManager";
 import ConsultaVacacionesPasadas from "@/views/vacaciones/ConsultaVacacionesPasadas";
 import ConsultaVacacionesRT from "@/views/vacaciones/ConsultaVacacionesRT";
+import ConsultaVacaciones from "@/views/vacaciones/ConsultaVacaciones"
 import SolicitudDiasSobreesfuerzo from "@/views/solicitudes/SolicitudDiasSobreesfuerzo";
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 import ConsultaRentabilidadDirector from "@/views/proyectos/ConsultaRentabilidadDirector";
@@ -217,24 +218,24 @@ const routes = [
         component: SolicitudVacacionesAdmin,
         meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
       },
-      {
-        path: '/intranet/vacaciones/consultaVacacionesAdmin',
-        name: 'consultaVacacionesAdmin',
-        component: ConsultaVacacionesAdmin,
-        meta: {requiresAuth: true, title: i18n.t('tConsultAdminVacations')}
-      },
-      {
-        path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
-        name: 'consultaVacacionesDirector',
-        component: ConsultaVacacionesDirector,
-        meta: {requiresAuth: true, title: i18n.t('tConsultDirectorVacations')}
-      },
-      {
-        path: '/intranet/vacaciones/consulta/consultasVacacionesManager',
-        name: 'consultasVacacionesManager',
-        component: ConsultaVacacionesManager,
-        meta: {requiresAuth: true, title: i18n.t('tConsultManagerVacations')}
-      },
+      // {
+      //   path: '/intranet/vacaciones/consultaVacacionesAdmin',
+      //   name: 'consultaVacacionesAdmin',
+      //   component: ConsultaVacacionesAdmin,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultAdminVacations')}
+      // },
+      // {
+      //   path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
+      //   name: 'consultaVacacionesDirector',
+      //   component: ConsultaVacacionesDirector,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultDirectorVacations')}
+      // },
+      // {
+      //   path: '/intranet/vacaciones/consulta/consultasVacacionesManager',
+      //   name: 'consultasVacacionesManager',
+      //   component: ConsultaVacacionesManager,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultManagerVacations')}
+      // },
       {
         path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
         name: 'consultasVacacionesPL_Val',
@@ -247,11 +248,17 @@ const routes = [
         component: ConsultaVacacionesPasadas,
         meta: {requiresAuth: true, title: i18n.t('tConsultPastVacationDays')},
       },
+      // {
+      //   path: '/intranet/vacaciones/consulta/consultaVacacionesRT',
+      //   name: 'consultaVacacionesRT',
+      //   component: ConsultaVacacionesRT,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultRtVacations')}
+      // },
       {
-        path: '/intranet/vacaciones/consulta/consultaVacacionesRT',
-        name: 'consultaVacacionesRT',
-        component: ConsultaVacacionesRT,
-        meta: {requiresAuth: true, title: i18n.t('tConsultRtVacations')}
+        path: '/intranet/vacaciones/consulta/:originView',
+        name: 'consultaVacaciones',
+        component: ConsultaVacaciones,
+        meta: {requiresAuth: true}
       },
       {
         path: '/intranet/vacaciones/validacionVacaciones',

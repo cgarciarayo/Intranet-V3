@@ -156,6 +156,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH="/consultaVacacionesAdmin";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH="/consulta/{originView}";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
@@ -181,6 +185,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH.
      */
     public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH="/consultaVacacionesAdmin/exportarInforme";
+    /**
+     * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH="/consulta/{originView}/exportarInforme";
 
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH.
