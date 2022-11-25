@@ -88,6 +88,72 @@ public class ApiConstants {
 
     /////////////////////////////FEED READER///////////////////////////////
 
+    /**
+     * The constant FEEDREADERCONTROLLER_PATH.
+     */
+    public static final String FEEDREADERCONTROLLER_PATH = "/api/feedreader";
+
+    /**
+     * The constant FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOSPATH.
+     */
+    public static final String FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH = "/getInternalBlogPosts2";
+
+    /**
+     * The constant FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH.
+     */
+    public static final String FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH = "/getPublicBlogPosts";
+
+    /////////////////////////////FICHAJES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH = "/fichajeOnline/fichaje{tipoFichaje}";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH = "/fichajesOnline/estadoConexion";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH = "/fichajesOnline/horaActualBBDD";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH = "/fichajesOnline/ultimoFichajePorTipo";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH = "/fichajesOnline/tiemposPausa";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH = "/fichajes/ids/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERERRONEOS_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERERRONEOS_PATH = "/fichajesErroneos/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_EXPORTAR_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_EXPORTAR_PATH = "/fichajes/exportarInforme/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH = "/fichajes/horasTotales";
+
+    /**
+     * The constant FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH = "/fichajes/horasTotales/exportarInforme";
 
     /////////////////////////////CONSULTA RENTABILIDAD RESOURCE CONTROLLER///////////////////////////////
 
