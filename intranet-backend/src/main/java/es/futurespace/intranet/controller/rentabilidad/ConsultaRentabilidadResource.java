@@ -1,11 +1,12 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/consultasRentabilidad")
+@RequestMapping(ApiConstants.CONSULTARENTABILIDADRESOURCECONTROLLER_PATH)
 public class ConsultaRentabilidadResource {
 //
 //    @Inject

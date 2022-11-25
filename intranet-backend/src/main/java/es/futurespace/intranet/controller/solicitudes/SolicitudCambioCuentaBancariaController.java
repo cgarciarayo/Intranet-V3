@@ -7,6 +7,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Controller que recibe las peticiones de solicitud de cambio de cuenta bancaria
  */
 @RestController
-@RequestMapping("/api/Solicitudes/SolicitudCambioCuentaBancaria")
+@RequestMapping(ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH)
 public class SolicitudCambioCuentaBancariaController {
 
     private static final Logger log = FsLogManager.getLogger(SolicitudCambioCuentaBancariaController.class);
@@ -45,7 +46,7 @@ public class SolicitudCambioCuentaBancariaController {
      * Metodo para mostrar la cuenta bancaria almacenada en base de datos de un empleado en el panel
      * de solicitud de cambio de cuenta bancaria
      */
-    @RequestMapping(value = "/mostrarCuentaBancariaEmpleado",
+    @RequestMapping(value =ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH,
             method = RequestMethod.GET)
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -92,7 +93,7 @@ public class SolicitudCambioCuentaBancariaController {
      *                y que corresponde con el algoritmo de la clase java CryptographyUtils
      * @return
      */
-    @RequestMapping(value = "/actualizarCuentaBancariaEmpleado",
+    @RequestMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH,
             method = RequestMethod.POST)
     @Transactional
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller;
 
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
@@ -11,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Clase que devuelve información relacionada con la app o el sistema
  */
 @RestController
-@RequestMapping("/app")
+@RequestMapping(ApiConstants.APPCONTROLLER_PATH)
 public class AppController {
     private static final Logger log = LogManager.getLogger(AppController.class);
 
@@ -24,7 +25,7 @@ public class AppController {
      * @method GET
      * @see "app/home/home.service.js:68"
      */
-    @RequestMapping(value = "/getVersion", method = RequestMethod.GET)
+    @RequestMapping(value = ApiConstants.APPCONTROLLER_OBTENERVERSION_PATH, method = RequestMethod.GET)
     public String getVersion() {
         String version = "";
 

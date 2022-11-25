@@ -154,6 +154,7 @@
                           append-icon="mdi-calendar-month-outline"
                           @click:append="on.click"
                           :value="setSeparatorToDatePickerDays(editedItem.fechaAltaCia)" readonly
+                          :rules="[rules.required]"
                           :label="$t('lEmployeeJoiningDate') "
                           v-bind="attrs" v-on="on" @click:clear="editedItem.fechaAltaCia=''">
                       </v-text-field>

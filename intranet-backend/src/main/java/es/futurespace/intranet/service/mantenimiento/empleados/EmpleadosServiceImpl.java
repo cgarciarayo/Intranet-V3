@@ -1006,6 +1006,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer idOficina = empleado.getIdOficina();
         Integer idCiaManager = empleado.getIdCiaManager();
 
+        if (idCiaEmpleado == null) {
+            log.error("[{}] employe id is null. Throwing {}",
+                    userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
+        }
+
         if (idCiaEmpleado.equals(idCiaManager)) {
             log.error("[{}] Employe can't be his own manager. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
@@ -1019,7 +1025,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         if (fechaAltaCia == null) {
-            log.error("[{}] card is null. Throwing {}",
+            log.error("[{}] joining date is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMPLOYEE_JOINING_DATE_NULL);
         }
@@ -1091,7 +1097,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         if (idCiaManager == null) {
-            log.error("[{}] office id is null. Throwing {}",
+            log.error("[{}] manager id is null. Throwing {}",
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_MANAGER_NULL);
         }
