@@ -70,7 +70,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = "contenido";
+    private static final String FECHA_INICIO = "fechaInicio";
+    private static final String FECHA_FIN = "fechaFin";
+    private static final String FORMATO_EXCEL = ".xlsx\"";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
+    private static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
+    private static final String NOMBRE_EMPLEADO = "nombreEmpleado";
+    private static final String ESTADO = "estado";
+    private static final String ACTIVIDAD = "conActividad";
+    private static final String MANAGER_NAMES = "managerNames";
+    private static final String RT_NAMES = "rTNames";
+    private static final String LISTA_RTS = "listaRts";
+    private static final String LISTA_MANAGERS = "listaManagers";
+    private static final String PENDIENTE = "Pendiente";
+    private static final String VALIDADA = "Validada";
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
     private static final String MIERCOLES = "WEDNESDAY";
@@ -99,17 +112,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private int mesesDiferencia = 0;
     private List<LocalDate> mesesConsultar = new ArrayList<>();
     private List<String> semanasConsultar = new ArrayList<>();
-    List<ImputacionesSemanalesDTO> imputacionesSemanales = new ArrayList<>();
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
-    List<EmEmpleados> empleadosConImputacion;
-    List<Integer> idsCiaEmpleadosConImputacion;
-    int idSemana = 0;
-    int idMes = 0;
-    int idSemanaMes = 0;
-    String nombreMes;
-
     private final EntityManager entityManager;
-
     private final CalendarioService calendarioService;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
@@ -170,14 +174,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     ) {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-        mapaAuxiliar.put("idsCiaEmpleado", idsCiaEmpleados);
-        mapaAuxiliar.put("nombreEmpleado", nombreEmpleados);
-        mapaAuxiliar.put("estado", estado);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
+        mapaAuxiliar.put(IDS_CIA_EMPLEADO, idsCiaEmpleados);
+        mapaAuxiliar.put(NOMBRE_EMPLEADO, nombreEmpleados);
+        mapaAuxiliar.put(ESTADO, estado);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstado" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstado" + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(this.consultaEstadoExcelView, mapaAuxiliar);
 
@@ -187,12 +191,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     ) {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-        mapaAuxiliar.put("conActividad", conActividad);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
+        mapaAuxiliar.put(ACTIVIDAD, conActividad);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad" + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(this.informesProductividadExcelView, mapaAuxiliar);
 
@@ -263,7 +267,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
                         Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                        String estadoAux = "Pendiente";
+                        String estadoAux = PENDIENTE;
                         for (IaPeriodoImputaciones periodo : periodoImputaciones) {
                             if (mes.getMonth().getValue() == periodo.getFechaInicio().getMonth() + 1 &&
                                     (fechaInicioSemana.equals(periodo.getFechaInicio()))) {
@@ -1634,6 +1638,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     /**
      * Devuelve las imputaciones de los empleados para que sean consultadas
      *
+     * @param originView            vista origen
      * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
@@ -1871,14 +1876,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacion : imputacionList) {
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio()) + " - " + this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals("Validada") ? "Validada" : "Pendiente");
-                    //periodos.add(periodo);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA) ? VALIDADA : PENDIENTE);
                     //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
                     if (!periodos.isEmpty()) {
                         for (int i = 0; i < periodos.size(); i++) {
                             if (periodos.get(i).getPeriodo().equals(periodo.getPeriodo())) {
-                                if (!periodos.get(i).getEstado().equals("Validada")) {
-                                    periodo.setEstado("Pendiente");
+                                if (!periodos.get(i).getEstado().equals(VALIDADA)) {
+                                    periodo.setEstado(PENDIENTE);
                                     if (!periodos.contains(periodo)) periodos.add(periodo);
                                 }
                             } else if (!periodos.contains(periodo)) {
@@ -1888,19 +1892,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     } else {
                         periodos.add(periodo);
                     }
-
                 }
                 //seteamos la lista de periodos al proyecto
                 LinkedHashSet<PeriodoDTO> listaFinalPeriodos = new LinkedHashSet<>(periodos);
                 proyecto.setPeriodos(listaFinalPeriodos);
-
                 proyectos.add(proyecto);
                 //seteamos la lista de proyectos al RT
                 responsableT.setProyectos(proyectos);
             }
             //agregamos el RT a la lista de RT
             listaRT.add(responsableT);
-
         }
         return listaRT;
     }
@@ -2185,6 +2186,21 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 //
 //        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
 //    }
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones
+     *
+     * @param originView            vista origen
+     * @param idEmpleadosList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idRTList              lista con los ids de los Responsables Técnicos de la consulta
+     * @param idProyectoList        lista con los ids de los Proyectos de la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param managerAndRTNames     lista de los nombres de manager y rt
+     * @return modelandview, excel con la consulta
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
+     */
     @Override
     public ModelAndView getConsultaExcel(String originView,
                                          List<Integer> idEmpleadosList,
@@ -2211,18 +2227,18 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
         if(originView.equals(DIRECTOR) || originView.equals(ADMINISTRACION)){
             String managerNames = managerAndRTNames.get(0).replace(",", ", ");
             String rTNames = managerAndRTNames.get(1).replace(",", ", ");
-            mapaAuxiliar.put("managerNames", managerNames);
-            mapaAuxiliar.put("rTNames", rTNames);
+            mapaAuxiliar.put(MANAGER_NAMES, managerNames);
+            mapaAuxiliar.put(RT_NAMES, rTNames);
         }
         mapaAuxiliar.put(originView, true);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsulta" + originView + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsulta" + originView + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
@@ -2242,25 +2258,25 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         String fechaF = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
-        mapaAuxiliar.put("fechaInicio", fechaIni);
-        mapaAuxiliar.put("fechaFin", fechaF);
+        mapaAuxiliar.put(FECHA_INICIO, fechaIni);
+        mapaAuxiliar.put(FECHA_FIN, fechaF);
 
         if (idManager.isEmpty() && !idRT.isEmpty()) {
             List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
-            mapaAuxiliar.put("listaRTs", rtList);
+            mapaAuxiliar.put(LISTA_RTS, rtList);
 
         } else if (idRT.isEmpty() && !idManager.isEmpty()) {
             List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin, idManager);
-            mapaAuxiliar.put("listaManagers", managerList);
+            mapaAuxiliar.put(LISTA_MANAGERS, managerList);
 
         } else if (idManager.isEmpty() && idRT.isEmpty()) {
             List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
             List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin, idManager);
-            mapaAuxiliar.put("listaRTs", rtList);
-            mapaAuxiliar.put("listaManagers", managerList);
+            mapaAuxiliar.put(LISTA_RTS, rtList);
+            mapaAuxiliar.put(LISTA_MANAGERS, managerList);
         }
 
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + FORMATO_EXCEL);
 
         return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
 

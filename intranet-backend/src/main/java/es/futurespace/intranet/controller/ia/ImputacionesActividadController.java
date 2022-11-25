@@ -472,6 +472,7 @@ public class ImputacionesActividadController {
      * GET  /ia/consultas/{originView}
      * Devuelve las imputaciones de los empleados para que sean consultadas
      *
+     * @param originView            vista origen
      * @param idEmpleadoList        listado de ids de los empleados de los que se quiere hacer la consulta
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
@@ -555,6 +556,7 @@ public class ImputacionesActividadController {
     /**
      * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones
      *
+     * @param originView            vista origen
      * @param idEmpleadosList       listado de ids de los empleados de los que se quiere hacer la consulta
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
@@ -562,6 +564,7 @@ public class ImputacionesActividadController {
      * @param idRTList              listado de ids de Responsables Técnicos
      * @param idProyectoList        listado de ids de Proyectos
      * @param idUnidadEjecucionList listado de ids de Unidades de Ejecución
+     * @param managerAndRTNames     listado del nombre de manager y rts
      * @param response              El response entity
      * @return The modelAndView of the Excel
      */

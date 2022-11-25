@@ -54,6 +54,7 @@ import PaginaEnDesarrollo from "@/components/PaginaEnDesarrollo";
 import Proyecto from "@/views/proyectos/Proyecto";
 import ConsultasFichajes from "@/views/fichaje/ConsultasFichajes";
 import ConsultaHorasTotales from "@/views/fichaje/ConsultaHorasTotales";
+import ConsultaRentabilidad from "@/views/proyectos/ConsultaRentabilidad"
 import ConsultaRentabilidadAdmin from "@/views/proyectos/ConsultaRentabilidadAdmin";
 import ConsultaRentabilidadRC from "../views/proyectos/ConsultaRentabilidadRC";
 import ConsultaRentabilidadRT from "../views/proyectos/ConsultaRentabilidadRT";
@@ -324,29 +325,35 @@ const routes = [
         component: Proyecto,
         meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
       },
+      // {
+      //   path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
+      //   name: 'consultasProyectosAdminRentabilidad',
+      //   component: ConsultaRentabilidadAdmin,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness')}
+      // },
+      // {
+      //   path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
+      //   name: 'consultasProyectosDirectorRentabilidad',
+      //   component: ConsultaRentabilidadDirector,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultDirectorCostEffectiveness')}
+      // },
+      // {
+      //   path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
+      //   name: 'consultasProyectosResponsableComercialRentabilidad',
+      //   component: ConsultaRentabilidadRC,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultRcCostEffectiveness')}
+      // },
+      // {
+      //   path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
+      //   name: 'consultasProyectosResponsableTecnicoRentabilidad',
+      //   component: ConsultaRentabilidadRT,
+      //   meta: {requiresAuth: true, title: i18n.t('tConsultRtCostEffectiveness')}
+      // },
       {
-        path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
-        name: 'consultasProyectosAdminRentabilidad',
-        component: ConsultaRentabilidadAdmin,
-        meta: {requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness')}
-      },
-      {
-        path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
-        name: 'consultasProyectosDirectorRentabilidad',
-        component: ConsultaRentabilidadDirector,
-        meta: {requiresAuth: true, title: i18n.t('tConsultDirectorCostEffectiveness')}
-      },
-      {
-        path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
-        name: 'consultasProyectosResponsableComercialRentabilidad',
-        component: ConsultaRentabilidadRC,
-        meta: {requiresAuth: true, title: i18n.t('tConsultRcCostEffectiveness')}
-      },
-      {
-        path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
-        name: 'consultasProyectosResponsableTecnicoRentabilidad',
-        component: ConsultaRentabilidadRT,
-        meta: {requiresAuth: true, title: i18n.t('tConsultRtCostEffectiveness')}
+        path: '/intranet/gestionProyectos/:originView',
+        name: 'consultaRentabilidad',
+        component: ConsultaRentabilidad,
+        meta: {requiresAuth: true}
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultasProyectosPmTamRentabilidad',
@@ -356,7 +363,7 @@ const routes = [
       },
       {
         path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
-        name: 'consultaRentabilidad',
+        name: 'consultaRentabilidadMensualIngresos',
         component: RentabilidadMensualIngresos,
         meta: {requiresAuth: true, title: i18n.t('tMonthlyIncomeDistribution')}
       },

@@ -207,7 +207,7 @@ export default {
 
   mounted () {
     this.selectedClient = !this.singleSelect ? this.clientSelected : this.clientSelectedObject
-    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidad" || this.$route.name === "contactos" || this.$route.name === "proyecto" || this.$route.name === "contactos" || this.$route.name === "proyectoNew"){
+    if (this.$route.name  === "consultasProyectosAdminRentabilidad" || this.$route.name  === "proyectos" || this.$route.name  === "consultaRentabilidadMensualIngresos" || this.$route.name === "contactos" || this.$route.name === "proyecto" || this.$route.name === "contactos" || this.$route.name === "proyectoNew"){
       this.getClientes()
     }else {
       this.clientes = this.clientesList

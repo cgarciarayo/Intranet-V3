@@ -23,8 +23,8 @@
                           :flagFinalDate="true"
                           :flagSelectorEmployee="true"
                           :flagSelectorProject="true"
-                          :flagRT="this.$route.params.originView === 'AdministraciónRRHH'"
-                          :flagManagers="this.$route.params.originView === 'AdministraciónRRHH'"
+                          :flagRT="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
+                          :flagManagers="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
                           :flagUE="true"
                           :searchFunction="searchIAs"
                           :exportFunction="confirmExport"/>

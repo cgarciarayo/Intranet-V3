@@ -434,7 +434,7 @@
             $t("menu.others.projectLeader.consults.title")
           }}</v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color:white">{{
             $t(
               "menu.others.projectLeader.consults.monthlyIncomeDistribution"
@@ -446,7 +446,7 @@
             $t("menu.others.projectLeader.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>               
-        <v-list-item link :to="{ name: 'consultasProyectosResponsableTecnicoRentabilidad' }">
+        <v-list-item link to="/intranet/gestionProyectos/ResponsableTécnico">
           <v-list-item-title style="color:white">{{
             $t("menu.others.projectLeader.consults.projects")
           }}</v-list-item-title>
@@ -514,12 +514,12 @@
             $t("menu.personalSpace.consults.comercialResponsable")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
             <v-list-item-title style="color:white">{{
               $t( "menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultasProyectosResponsableComercialRentabilidad' }">
+        <v-list-item link to="/intranet/gestionProyectos/ResponsableComercial">
           <v-list-item-title style="color:white">{{
             $t("menu.others.comercialResponsable.consults.costEffectiveness")
           }}</v-list-item-title>
@@ -606,7 +606,7 @@
             $t("menu.others.directors.consults.title")
           }}</v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color:white">{{
             $t(
               "menu.others.directors.consults.monthlyIncomeDistribution"
@@ -618,7 +618,7 @@
             $t("menu.personalSpace.consults.director")
           }}</v-list-item-title>
         </v-list-item>        
-        <v-list-item link :to="{ name: 'consultasProyectosDirectorRentabilidad' }">
+        <v-list-item link to="/intranet/gestionProyectos/Director">
           <v-list-item-title style="color:white">{{
             $t("menu.others.directors.consults.costEffectiveness")
           }}</v-list-item-title>
@@ -732,7 +732,7 @@
               $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaRentabilidad' }">
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color:white">{{
             $t(
               "menu.others.administrationRrhh.consults.monthlyIncomeDistribution"
@@ -764,7 +764,7 @@
             $t("menu.others.administrationRrhh.consults.yieldDocument")
           }}</v-list-item-title>
         </v-list-item>         
-        <v-list-item link :to="{ name: 'consultasProyectosAdminRentabilidad' }">
+        <v-list-item link to="/intranet/gestionProyectos/AdministraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.projects")
           }}</v-list-item-title>
