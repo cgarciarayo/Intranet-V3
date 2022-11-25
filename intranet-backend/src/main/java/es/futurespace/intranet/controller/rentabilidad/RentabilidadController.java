@@ -8,6 +8,7 @@ import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -30,7 +31,7 @@ import java.util.List;
 import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class RentabilidadController {
 
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
@@ -97,7 +98,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta Rentabilidad Administracion
 //     **/
-//    @GetMapping(value = "/rentabilidad/proyectos/admin", produces = MediaType.APPLICATION_JSON_VALUE)
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
 //                                                                                                                @RequestParam Date fechaFin,
 //                                                                                                                @RequestParam(required = false) List<Integer> idsProjects,
@@ -171,7 +172,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta para exportar a excel la consulta de rentabilidad admin y director
 //     **/
-//    @PostMapping(value = "/rentabilidad/proyectos/adminYDirector/exportarInforme",
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH,
 //            produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ModelAndView getExcelRentabilidadAdminYDirector(@RequestParam Date fechaInicio,
 //                                                           @RequestParam Date fechaFin,
@@ -206,7 +207,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta para exportar a excel la consulta de rentabilidad por RT
 //     **/
-//    @PostMapping(value = "/rentabilidad/proyectos/Rt/exportarInforme",
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH,
 //            produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ModelAndView getExcelRentabilidadRt(@RequestParam Date fechaInicio,
 //                                               @RequestParam Date fechaFin,
@@ -238,7 +239,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta para exportar a excel la consulta de rentabilidad por RT
 //     **/
-//    @PostMapping(value = "/rentabilidad/proyectos/Rc/exportarInforme",
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH,
 //            produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ModelAndView getExcelRentabilidadRc(@RequestParam Date fechaInicio,
 //                                               @RequestParam Date fechaFin,
@@ -269,7 +270,7 @@ public class RentabilidadController {
     /**
      * Consulta para exportar a excel la consulta de calidad proyecto
      **/
-    @PostMapping(value = "/rentabilidad/proyectos/calidad/exportarInforme",
+    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSCALIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelCalidadProyecto(@RequestParam Date fechaInicio,
                                                 @RequestParam Date fechaFin,
@@ -296,7 +297,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta Rentabilidad Director
 //     **/
-//    @GetMapping(value = "/rentabilidad/proyectos/director", produces = MediaType.APPLICATION_JSON_VALUE)
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
 //                                                                                                             @RequestParam Date fechaFin,
 //                                                                                                             @RequestParam(required = false) List<Integer> idsProjects,
@@ -328,7 +329,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta Rentabilidad Responsable Comercial
 //     **/
-//    @GetMapping(value = "/rentabilidad/proyectos/rc", produces = MediaType.APPLICATION_JSON_VALUE)
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRC_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
 //                                                                                                       @RequestParam Date fechaFin,
 //                                                                                                       @RequestParam Integer idCiaEmpleado,
@@ -355,7 +356,7 @@ public class RentabilidadController {
 //    /**
 //     * Consulta Rentabilidad Responsable Técnico
 //     **/
-//    @GetMapping(value = "/rentabilidad/proyectos/rt", produces = MediaType.APPLICATION_JSON_VALUE)
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
 //                                                                                                       @RequestParam Date fechaFin,
 //                                                                                                       @RequestParam Integer idCiaEmpleado,
@@ -381,12 +382,12 @@ public class RentabilidadController {
     ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
 
     /**
-     * Método que devuelve los datos de jecución de un proyecto
+     * Método que devuelve los datos de ejecución de un proyecto
      *
      * @param idProyecto id del proyecto
      */
     @Transactional(rollbackFor = Exception.class)
-    @GetMapping(value = "/rentabilidad/ejecucionesProyecto",
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -415,7 +416,7 @@ public class RentabilidadController {
      * Método para eliminar ejecuciones de un proyecto
      */
 
-    @DeleteMapping(value = "/rentabilidad/deleteEjecucion",
+    @DeleteMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteEjecution(@RequestParam List<Date> meses, Integer idProyecto) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -447,7 +448,7 @@ public class RentabilidadController {
      * @param ejecucionesProyectoDTO datos de ejecución a guardar
      * @param valorOferta            valor de oferta del proyecto
      */
-    @PostMapping(value = "/rentabilidad/saveEjecucionesProyecto",
+    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -475,7 +476,7 @@ public class RentabilidadController {
     /**
      * Método que devuelve el coste por hora de cada puesto
      */
-    @GetMapping(value = "/rentabilidad/costePuestos",
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CostePuestosDTO> getCostePuestos() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -507,7 +508,7 @@ public class RentabilidadController {
      *
      * @param idProyecto id del proyecto
      */
-    @GetMapping(value = "/rentabilidad/estadosRentabilidad",
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -537,7 +538,7 @@ public class RentabilidadController {
      *
      * @param estadoRentabilidadDTO estados de rentabilidad a guardar
      */
-    @PostMapping(value = "/rentabilidad/saveEstadosRentabilidad",
+    @PostMapping(value =ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -581,7 +582,7 @@ public class RentabilidadController {
     /**
      * Método para la consulta de Rentabilidad - distribución de mensual de ingresos
      **/
-    @GetMapping(value = "/rentabilidad/distribucion",
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<DistribucionRentabilidadDTO>> getAllDistribution(@RequestParam Date fechaInicio,
                                                                                 @RequestParam Date fechaFin,
@@ -617,7 +618,7 @@ public class RentabilidadController {
      * @param response     El response entity
      * @return The modelAndView of the Excel
      */
-    @PostMapping(value = "/rentabilidad/distribucion/exportarInforme",
+    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getAllDistributionExcel(@RequestParam Date fechaInicio,
                                                 @RequestParam Date fechaFin,
@@ -646,7 +647,7 @@ public class RentabilidadController {
     /**
      * Método para la consulta calidad
      **/
-    @GetMapping(value = "/rentabilidad/calidad",
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CalidadDTO>> getCalidad(@RequestParam Date fechaInicio,
                                                        @RequestParam Date fechaFin,
@@ -676,7 +677,7 @@ public class RentabilidadController {
      * Ejemplo de petición sin idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01">...</a>
      * Ejemplo de petición con idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=21,34,56">...</a>
      */
-    @GetMapping(value = "/batchIntegracionIAsRentabilidad")
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
                                         @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {

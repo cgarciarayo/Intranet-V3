@@ -10,10 +10,29 @@ public class ApiConstants {
      */
     public static final String API_PATH = "/api";
 
-    /////////////////////////////COMUNICACION CONTROLLER///////////////////////////////
+    /////////////////////////////APP CONTROLLER///////////////////////////////
 
     /**
-     * The constant API_COMUNICACION_PATH.
+     * The constant APPCONTROLLER_PATH.
+     */
+    public static final String APPCONTROLLER_PATH = "/app";
+
+    /**
+     * The constant APPCONTROLLER_OBTERNERVERSION_PATH.
+     */
+    public static final String APPCONTROLLER_OBTENERVERSION_PATH = "/getVersion";
+
+    ////////////////////////////////////////////////////////////
+
+    /**
+     * The constant NAVEGACIONCONTROLLER_PATH.
+     */
+    public static final String NAVEGACIONCONTROLLER_PATH = "/navBar";
+
+3    /////////////////////////////COMUNICACION CONTROLLER///////////////////////////////
+
+    /**
+     * The constant COMUNICACIONCONTROLLER_PATH.
      */
     public static final String COMUNICACIONCONTROLLER_PATH = "/api/communication";
 
@@ -66,96 +85,271 @@ public class ApiConstants {
      * The constant COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH.
      */
     public static final String COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH = "/videos/tiposVideo";
-    /**
-     * The constant NAVEGACIONCONTROLLER_PATH.
-     */
-    public static final String NAVEGACIONCONTROLLER_PATH="/navBar";
+
+    /////////////////////////////FEED READER///////////////////////////////
 
     /**
-     * The constant APP_PATH.
+     * The constant FEEDREADERCONTROLLER_PATH.
      */
-    public static final String APPCONTROLLER_PATH="/app";
+    public static final String FEEDREADERCONTROLLER_PATH = "/api/feedreader";
 
     /**
-     * The constant APPCONTROLLER_OBTERNERVERSION_PATH.
+     * The constant FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOSPATH.
      */
-    public static final String APPCONTROLLER_OBTENERVERSION_PATH="/getVersion";
+    public static final String FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH = "/getInternalBlogPosts2";
 
-   /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
+    /**
+     * The constant FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH.
+     */
+    public static final String FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH = "/getPublicBlogPosts";
+
+    /////////////////////////////FICHAJES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH = "/fichajeOnline/fichaje{tipoFichaje}";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH = "/fichajesOnline/estadoConexion";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH = "/fichajesOnline/horaActualBBDD";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH = "/fichajesOnline/ultimoFichajePorTipo";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH = "/fichajesOnline/tiemposPausa";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH = "/fichajes/ids/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERERRONEOS_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERERRONEOS_PATH = "/fichajesErroneos/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_EXPORTAR_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_EXPORTAR_PATH = "/fichajes/exportarInforme/";
+
+    /**
+     * The constant FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH = "/fichajes/horasTotales";
+
+    /**
+     * The constant FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH.
+     */
+    public static final String FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH = "/fichajes/horasTotales/exportarInforme";
+
+    /////////////////////////////CONSULTA RENTABILIDAD RESOURCE CONTROLLER///////////////////////////////
+
+    /**
+     * The constant CONSULTARENTABILIDADRESOURCECONTROLLER_PATH.
+     */
+    public static final String CONSULTARENTABILIDADRESOURCECONTROLLER_PATH = "/api/consultasRentabilidad";
+
+    /////////////////////////////OFERTAS CONTROLLER///////////////////////////////
+
+    /**
+     * The constant OFERTASCONTROLLER_PATH.
+     */
+    public static final String OFERTASCONTROLLER_PATH = "/api/ofertas";
+
+    /**
+     * The constant OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH.
+     */
+    public static final String OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH = "/ofertaProyecto/{idProyecto}";
+
+    /**
+     * The constant OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH.
+     */
+    public static final String OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH = "/getIdsProyectosWithOfertas";
+
+    /**
+     * The constant OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH.
+     */
+    public static final String OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH = "/getOfertasByIdProyecto/{idProyecto}";
+
+    /**
+     * The constant OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH.
+     */
+    public static final String OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH = "/bajaOferta";
+
+    /**
+     * The constant OFERTASCONTROLLER_CREAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_CREAR_PATH = "/crearOferta";
+
+    /**
+     * The constant OFERTASCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_ACTUALIZAR_PATH = "/editarOferta";
+
+    /**
+     * The constant OFERTASCONTROLLER_OBTENERVACIAS_PATH.
+     */
+    public static final String OFERTASCONTROLLER_OBTENERVACIAS_PATH = "/getOfertaVacia";
+
+    /**
+     * The constant OFERTASCONTROLLER_GUARDAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_GUARDAR_PATH = "/altaOferta";
+
+    /**
+     * The constant OFERTASCONTROLLER_DESCARGAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_DESCARGAR_PATH = "/descargarOferta";
+
+    /////////////////////////////JTW TOKEN CONTROLLER///////////////////////////////
+
+    /**
+     * The constant JWTTOKENCONTROLLER_PATH.
+     */
+    public static final String JWTTOKENCONTROLLER_PATH = "/api/token";
+
+    /**
+     * The constant JWTTOKENCONTROLLER_OBTENERREFRESH_PATH.
+     */
+    public static final String JWTTOKENCONTROLLER_OBTENERREFRESH_PATH = "/refresh";
+
+    /////////////////////////////SOLICITUD CAMBIO  CUENTA BANCARIA CONTROLLER///////////////////////////////
+
+    /**
+     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH.
+     */
+    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH = "/api/Solicitudes/SolicitudCambioCuentaBancaria";
+
+    /**
+     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH.
+     */
+    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH = "/mostrarCuentaBancariaEmpleado";
+
+    /**
+     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH.
+     */
+    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH = "/actualizarCuentaBancariaEmpleado";
+
+    /////////////////////////////SOLICITUDES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_PATH = "/api/solicitudes/sobreesfuerzo";
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH = "/validacion";
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH = "/consultaManager";
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH = "/consultaAdmin";
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH = "/validacion";
+
+    /**
+     * The constant SOLICITUDESCONTROLLER_CREAR_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_CREAR_PATH = "/save";
+
+    /////////////////////////////VACACIONES CONTROLLER///////////////////////////////
 
     /**
      * The constant VACACIONESCONTROLLER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_PATH="/api/vacaciones";
+    public static final String VACACIONESCONTROLLER_PATH = "/api/vacaciones";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTERNERCALENDARIO_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH="/calendario";
+    public static final String VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH = "/calendario";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH="/solicitud";
+    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH = "/solicitud";
 
     /**
      * The constant VACACIONESCONTROLLER_CREARSOLICITUD_PATH.
      */
-    public static final String VACACIONESCONTROLLER_CREARSOLICITUD_PATH= "/solicitud";
+    public static final String VACACIONESCONTROLLER_CREARSOLICITUD_PATH = "/solicitud";
     /**
      * The constant VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH.
      */
-    public static final String VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH="/solicitud/{idSolicitudVacaciones}";
+    public static final String VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH = "/solicitud/{idSolicitudVacaciones}";
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONES_PATH.
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACION_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERVALIDACION_PATH="/validacionVacaciones";
+    public static final String VACACIONESCONTROLLER_OBTENERVALIDACION_PATH = "/validacionVacaciones";
     /**
      * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONESTEAMWORK_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDESTEAMWORK_PATH="/solicitudesTeamWork";
+    public static final String VACACIONESCONTROLLER_OBTENERSOLICITUDESTEAMWORK_PATH = "/solicitudesTeamWork";
     /**
      * The constant VACACIONESCONTROLLER_OBTENERSOLAPES_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERSOLAPES_PATH="/findOverlaps";
+    public static final String VACACIONESCONTROLLER_OBTENERSOLAPES_PATH = "/findOverlaps";
 
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERAVALIDAR_PATH.
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH="/validacionVacacionesPLManager";
+    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH = "/validacionVacacionesPLManager";
 
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERAVALIDARPORRRHH_PATH.
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH="/validacionVacacionesRRHH";
+    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH = "/validacionVacacionesRRHH";
 
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERAVALIDARPORMANAGER_PATH.
+     * The constant VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH="/validacionVacacionesManager";
+    public static final String VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH = "/validacionVacacionesManager";
     /**
      * The constant VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PAT.
      */
-    public static final String VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH="/validacionVacacionesPL";
+    public static final String VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH = "/validacionVacacionesPL";
 
     /**
      * The constant VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH="/validacionVacacionesManager";
+    public static final String VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH = "/validacionVacacionesManager";
     /**
      * The constant VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH="/idEstadoVacaciones";
+    public static final String VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH = "/idEstadoVacaciones";
 
     /**
      * The constant VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH.
      */
-    public static final String VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH="/{idSolicitudVacaciones}";
+    public static final String VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH = "/{idSolicitudVacaciones}";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH="/consultaVacacionesAdmin";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH = "/consultaVacacionesAdmin";
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
@@ -164,27 +358,27 @@ public class ApiConstants {
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH="/consultaDiasVacacionesPasadas";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH = "/consultaDiasVacacionesPasadas";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH="/consultaVacacionesDirector";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH = "/consultaVacacionesDirector";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH="/consultaVacacionesManager";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH = "/consultaVacacionesManager";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTART_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTART_PATH="/consultaVacacionesRT";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTART_PATH = "/consultaVacacionesRT";
 
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH="/consultaVacacionesAdmin/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH = "/consultaVacacionesAdmin/exportarInforme";
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
@@ -193,139 +387,361 @@ public class ApiConstants {
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH="/consultaVacacionesDirector/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH = "/consultaVacacionesDirector/exportarInforme";
 
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH="/consultaVacacionesManager/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH = "/consultaVacacionesManager/exportarInforme";
 
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH="/consultaVacacionesRT/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH = "/consultaVacacionesRT/exportarInforme";
 
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH="/consultaDiasVacacionesPasadas/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH = "/consultaDiasVacacionesPasadas/exportarInforme";
 
-
-    /////////////////////////////SOLICITUD CAMBIO  CUENTA BANCARIA CONTROLLER///////////////////////////////
+    /////////////////////////////RENTABILIDAD CONTROLLER///////////////////////////////
     /**
-     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH.
+     * The constant RENTABILIDADCONTROLLER_EERPROYECTOSADMIN_PATH.
      */
-    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH="/api/Solicitudes/SolicitudCambioCuentaBancaria";
-
-    /**
-     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH.
-     */
-    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH="/mostrarCuentaBancariaEmpleado";
+    public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSADMIN_PATH = "/rentabilidad/proyectos/admin";
 
     /**
-     * The constant SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH.
      */
-    public static final String SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH="/actualizarCuentaBancariaEmpleado";
-
-    /////////////////////////////SOLICITUDES CONTROLLER///////////////////////////////
+    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH = "/rentabilidad/proyectos/adminYDirector/exportarInforme";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_PATH="/api/solicitudes/sobreesfuerzo";
+    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH = "/rentabilidad/proyectos/Rt/exportarInforme";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_OBTNERVALIDACION_PATH="/validacion";
+    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH = "/rentabilidad/proyectos/Rc/exportarInforme";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSCALIDAD_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_OBTNERCONSULTAMANAGER_PATH="/consultaManager";
+    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSCALIDAD_PATH = "/rentabilidad/proyectos/calidad/exportarInforme";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_OBTNERCONSULTAADMIN_PATH="/consultaAdmin";
+    public static final String RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH = "/rentabilidad/proyectos/director";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERRC_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH="/validacion";
+    public static final String RENTABILIDADCONTROLLER_OBTENERRC_PATH = "/rentabilidad/proyectos/rc";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_CREAR_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERRT_PATH.
      */
-    public static final String SOLICITUDESCONTROLLER_CREAR_PATH="/save";
-
-    /////////////////////////////JTW TOKEN CONTROLLER///////////////////////////////
+    public static final String RENTABILIDADCONTROLLER_OBTENERRT_PATH = "/rentabilidad/proyectos/rt";
 
     /**
-     * The constant JWTTOKENCONTROLLER_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH.
      */
-    public static final String JWTTOKENCONTROLLER_PATH="/api/token";
+    public static final String RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH = "/rentabilidad/ejecucionesProyecto";
 
     /**
-     * The constant JWTTOKENCONTROLLER_OBTENERREFRESH_PATH.
+     * The constant RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH.
      */
-    public static final String JWTTOKENCONTROLLER_OBTENERREFRESH_PATH="/refresh";
-    /////////////////////////////CONSULTA RENTABILIDAD RESOURCE CONTROLLER///////////////////////////////
-    /**
-     * The constant CONSULTARENTABILIDADRESOURCECONTROLLER_PATH.
-     */
-    public static final String CONSULTARENTABILIDADRESOURCECONTROLLER_PATH="/api/consultasRentabilidad";
-
-    /////////////////////////////OFERTAS CONTROLLER///////////////////////////////
-    /**
-     * The constant OFERTASCONTROLLER_PATH.
-     */
-    public static final String OFERTASCONTROLLER_PATH="/api/ofertas";
+    public static final String RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH = "/rentabilidad/deleteEjecucion";
 
     /**
-     * The constant OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH.
+     * The constant RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH.
      */
-    public static final String OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH="/ofertaProyecto/{idProyecto}";
+    public static final String RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH = "/rentabilidad/saveEjecucionesProyecto";
 
     /**
-     * The constant OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH.
      */
-    public static final String OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH="/getIdsProyectosWithOfertas";
+    public static final String RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH = "/rentabilidad/costePuestos";
 
     /**
-     * The constant OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH.
      */
-    public static final String OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH="/getOfertasByIdProyecto/{idProyecto}";
+    public static final String RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH = "/rentabilidad/estadosRentabilidad";
 
     /**
-     * The constant OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH.
+     * The constant RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH.
      */
-    public static final String OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH="/bajaOferta";
+    public static final String RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH = "/rentabilidad/saveEstadosRentabilidad";
 
     /**
-     * The constant OFERTASCONTROLLER_CREAR_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH.
      */
-    public static final String OFERTASCONTROLLER_CREAR_PATH="/crearOferta";
+    public static final String RENTABILIDADCONTROLLER_OBTENERDISTRIBUCION_PATH = "/rentabilidad/distribucion";
 
     /**
-     * The constant OFERTASCONTROLLER_ACTUALIZAR_PATH.
+     * The constant RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH.
      */
-    public static final String OFERTASCONTROLLER_ACTUALIZAR_PATH="/editarOferta";
+    public static final String RENTABILIDADCONTROLLER_EXPORTARDISTRIBUCION_PATH = "/rentabilidad/distribucion/exportarInforme";
 
     /**
-     * The constant OFERTASCONTROLLER_OBTENERVACIAS_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH.
      */
-    public static final String OFERTASCONTROLLER_OBTENERVACIAS_PATH="/getOfertaVacia";
+    public static final String RENTABILIDADCONTROLLER_OBTENERCALIDAD_PATH = "/rentabilidad/calidad";
 
     /**
-     * The constant OFERTASCONTROLLER_GUARDAR_PATH.
+     * The constant RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH.
      */
-    public static final String OFERTASCONTROLLER_GUARDAR_PATH="/altaOferta";
+    public static final String RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH = "/batchIntegracionIAsRentabilidad";
+
+    /////////////////////////////PEDIDO CONTROLLER///////////////////////////////
+    /**
+     * The constant PEDIDOCONTROLLER_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_PATH = "/api/pedido";
+    /**
+     * The constant PEDIDOCONTROLLER_OBTENERID_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_OBTENERID_PATH = "/get/{idPedido}";
 
     /**
-     * The constant OFERTASCONTROLLER_DESCARGAR_PATH.
+     * The constant PEDIDOCONTROLLER_OBTENERTODOS_PATH.
      */
-    public static final String OFERTASCONTROLLER_DESCARGAR_PATH="/descargarOferta";
+    public static final String PEDIDOCONTROLLER_OBTENERTODOS_PATH = "/getAll";
 
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZARFECHABAJA_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTUALIZARFECHABAJA_PATH = "/bajaPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZARFECHABAJALIST_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTUALIZARFECHABAJALIST_PATH = "/bajaPedidos";
+
+    /**
+     * The constant PEDIDOCONTROLLER_CREAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_CREAR_PATH = "/crearPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_GUARDAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_GUARDAR_PATH = "/altaPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_EXPORTAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_EXPORTAR_PATH = "/descargarPedido";
+    /**
+     * The constant PEDIDOCONTROLLER_CREARLIST_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_CREARLIST_PATH = "/crearPedidos";
+
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTUALIZAR_PATH = "/editarPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_OBTENERVACIO_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_OBTENERVACIO_PATH = "/getPedidoVacio";
+    /////////////////////////////PROYECTOS CONTROLLER///////////////////////////////
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENER_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENER_PATH = "/proyecto/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERDATOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERDATOS_PATH = "/proyecto/infoIA/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_ACTUALIZAR_PATH = "/proyecto/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_ACTUALIZARVARIOS_PATH = "/proyecto/updateproyectos";
+    /**
+     * The constant PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH = "/proyecto";
+
+    /**
+     * The constant PROYECTOCONTROLLER_CREARPROYECTOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_CREARPROYECTOS_PATH = "/proyecto/creaproyectos";
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH = "/gestionProyectos/getProyectosPageable";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERPROYECTOSPADRE_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERPROYECTOSPADRE_PATH = "/proyecto/parentProjectsLimitedFromProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH = "/proyecto/getAllActiveProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERSELECTORPROYECTOS_PATH = "/proyecto/getSelectorProjects";
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH = "/proyecto/validadores";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH = "/proyecto/adminUser";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH = "/proyecto/hijos/{idProyecto}";
+
+    /**
+     * The constant PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH = "/gestionProyectos/exportProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSBRT_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSBRT_PATH = "/proyecto/getProjectsIdsByRT";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSUE_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSUE_PATH = "/proyecto/getAllProjectsByIdsUE";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH = "/proyecto/getAllProjectsByIdRT";
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRC_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRC_PATH = "/proyecto/getAllProjectsByIdRC";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSVALIDADOR_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSVALIDADOR_PATH = "/proyecto/getAllProjectsByIdValidador";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSMANAGER_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSMANAGER_PATH = "/proyecto/getAllProjectsByIdManager";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERTODOSEMPLEADOSPROYECTO_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH = "proyectos/getAllEmployeesIdsByProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERTODOSEMPLEADOSIDPROYECTO_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSIDPROYECTO_PATH = "proyectos/getAllEmployeesByProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERRTIDPROYECTOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERRTIDPROYECTOS_PATH = "proyectos/getRTsByIdProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERRCIDPROYECTOS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERRCIDPROYECTOS_PATH = "proyectos/getRCsByIdProjects";
+
+    /**
+     * The constant PROYECTOCONTROLLER_OBTENERASOCIADOSPARAMETROS_PATH.
+     */
+    public static final String PROYECTOCONTROLLER_OBTENERASOCIADOSPARAMETROS_PATH = "proyectos/getRCsByIdProjects";
+
+    /////////////////////////////OFICINAS CONTROLLER///////////////////////////////
+    /**
+     * The constant OFICINASCONTROLLER_OBTENERTODAS_PATH.
+     */
+    public static final String OFICINASCONTROLLER_OBTENERTODAS_PATH = "/oficinas";
+    /**
+     * The constant OFICINASCONTROLLER_OBTENERTODAS_PATH.
+     */
+    public static final String OFICINASCONTROLLER_OBTENERID_PATH = "/oficinas/getOficina";
+
+    /////////////////////////////VALORES CONTROLLER///////////////////////////////
+    /**
+     * The constant VALORESCONTROLLER_CREARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_CREARVALORES_PATH = "/valores";
+    /**
+     * The constant VALORESCONTROLLER_CREARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_OBTENERVALORES_PATH = "/valores";
+
+    /**
+     * The constant VALORESCONTROLLER_BORRARVALORESID_PATH.
+     */
+    public static final String VALORESCONTROLLER_BORRARVALORESID_PATH = "/valores/{idValores}";
+
+    /**
+     * The constant VALORESCONTROLLER_ACTUALIZARVALORES_PATH.
+     */
+    public static final String VALORESCONTROLLER_ACTUALIZARVALORES_PATH = "/valores";
+
+    /**
+     * The constant VALORESCONTROLLER_OBTENERVALORESID_PATH.
+     */
+    public static final String VALORESCONTROLLER_OBTENERVALORESID_PATH = "/valores/{idValores}";
+    /////////////////////////////UNIDADES EJECUCION CONTROLLER///////////////////////////////
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH = "/unidadesEjecucion";
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH = "/lista/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH = "/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADES_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADES_PATH = "/unidadesEjecucion";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH = "/unidadesEjecucion/{id}";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDAESRANGOFECHA_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESRANGOFECHA_PATH = "/unidadesEjecucion/activas/rangoFechas";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESEMPLEADO_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESEMPLEADO_PATH = "/unidadesEjecucionPorEmpleado";
+
+    /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH = "/unidadesEjecucionFromProjectsByCurrentUser";
 
 }

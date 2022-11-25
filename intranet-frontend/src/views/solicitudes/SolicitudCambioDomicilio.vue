@@ -62,7 +62,7 @@
                             outlined
                             class="text-field-class"
                             v-model.trim="editedHabitual.codigoPostal"
-                            :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
+                            :rules="[rules.validations.required, rules.validations.numeric]"
                             :label="$t('lPostalCode')" :placeholder="$t('lRequiredPlaceholder')"
                             counter="32"
                             :maxlength="32"
@@ -149,7 +149,7 @@
                           outlined
                           class="text-field-class"
                           v-model.trim="editedProvisonal.codigoPostal"
-                          :rules="[rules.validations.required, rules.validations.alphanumericPlus]"
+                          :rules="[rules.validations.required, rules.validations.numeric]"
                           :label="$t('lPostalCode')"
                           counter="32"
                           :maxlength="32"

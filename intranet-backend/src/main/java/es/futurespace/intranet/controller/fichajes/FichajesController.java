@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,7 +30,7 @@ import java.util.stream.Collectors;
 
 
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class FichajesController {
 
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);
@@ -45,7 +46,7 @@ public class FichajesController {
     }
 
     /**
-     * PUT  /fichajesOnline/{tipoFichaje}  crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
+     * PUT  /fichajeOnline/fichaje{tipoFichaje} crea un nuevo registro del tipo Fichaje Online. El usuario que hace el fichaje
      * se obtiene con el SecurityUtils.getCurrentUserLogin() de Java, no hace falta obtener el usuario por parámetro.
      *
      * @param tipoFichaje indica si el fichaje es de conexión, pausa o desconexión. En Constants.java estan definidos
@@ -58,7 +59,7 @@ public class FichajesController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
-    @PutMapping(value = "/fichajeOnline/fichaje{tipoFichaje}",
+    @PutMapping(value = ApiConstants.FICHAJESCONTROLLER_CREARFICHAJEONLINE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> newAcFichajesRegister(@PathVariable String tipoFichaje) throws IntranetException {
 
@@ -100,7 +101,7 @@ public class FichajesController {
      */
 
 
-    @GetMapping(value = "/fichajesOnline/estadoConexion",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> checkConnectionState() throws IntranetException {
 
@@ -144,7 +145,7 @@ public class FichajesController {
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
-    @GetMapping(value = "/fichajesOnline/horaActualBBDD",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Date> getDatabaseCurrentTimestamp() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -177,7 +178,7 @@ public class FichajesController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
 
-    @GetMapping(value = "/fichajesOnline/ultimoFichajePorTipo",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Date> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
@@ -213,13 +214,13 @@ public class FichajesController {
     }
 
     /**
-     * GET  /fichajesOnline/tiemposPausa :Metodo que obtiene las horas de las pausas de la jornada como Strings
+     * GET  /fichajesOnline/tiemposPausa: Método que obtiene las horas de las pausas de la jornada como Strings
      *
      * @return ResponseEntity with status 200 (Correcto)
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      */
 
-    @GetMapping(value = "/fichajesOnline/tiemposPausa",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERTIEMPOSPAUSA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
@@ -271,7 +272,7 @@ public class FichajesController {
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/fichajes/ids/",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Pair<Integer, String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
                                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin) {
@@ -298,7 +299,7 @@ public class FichajesController {
      * @return Response con un error o con la lista de los fichajes por usuario
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/fichajesErroneos/",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERERRONEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin) {
         try {
@@ -325,7 +326,7 @@ public class FichajesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @PostMapping(value = "/fichajes/exportarInforme/",
+    @PostMapping(value = ApiConstants.FICHAJESCONTROLLER_EXPORTAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
                                          @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
@@ -354,7 +355,7 @@ public class FichajesController {
      * @return Response con un error o con la lista de los fichajes por empleado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/fichajes/horasTotales",
+    @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesHorasTotalesDTO>> getAllHorasTotalesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
@@ -382,7 +383,7 @@ public class FichajesController {
      * @return The modelAndView of the Excel
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @PostMapping(value = "/fichajes/horasTotales/exportarInforme",
+    @PostMapping(value = ApiConstants.FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam(required = false) List<Integer> listaIds,
                                                      @RequestParam java.sql.Date fechaInicio,

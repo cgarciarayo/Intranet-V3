@@ -26,13 +26,12 @@ import java.util.HashMap;
 import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
 
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.JWTTOKENCONTROLLER_PATH)
 @CrossOrigin
 public class JwtTokenController {
 
 
     private final EmpleadosService empleadosService;
-    private MessageUtil log;
     private final HashMap<String, String> tokenCredentials = new HashMap<>();
     private Boolean res = false;
 
@@ -100,7 +99,6 @@ public class JwtTokenController {
                     return new ResponseEntity<>(HttpStatus.OK);
                 } else {
                     MessageUtil.error("Access not allowed " + HttpStatus.UNAUTHORIZED);
-                    /*return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);*/
                     throw new IntranetException(ErroresEnum.FORBIDDEN);
                 }
 
