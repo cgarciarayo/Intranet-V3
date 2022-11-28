@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * REST controller for managing TipoCliente.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class TipoClienteController {
     private static final Logger log = LogManager.getLogger(TipoClienteController.class);
     private static final String ENTITY_NAME = "CtTiposCliente";
@@ -46,7 +47,7 @@ public class TipoClienteController {
      * tipoCliente has already an ID
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PostMapping(value = "/tiposCliente",
+    @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -94,7 +95,7 @@ public class TipoClienteController {
      * tipoCliente couldnt be updated
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping(value = "/tiposCliente",
+    @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
         try {
@@ -137,7 +138,7 @@ public class TipoClienteController {
      * tipoCliente in body
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/tiposCliente",
+    @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente(@RequestParam boolean filtroActivo) {
         try {
@@ -182,7 +183,7 @@ public class TipoClienteController {
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/tiposCliente/{idTipoCliente}",
+    @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
         try {
@@ -227,7 +228,7 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 200 (OK)
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @DeleteMapping(value = "/tiposCliente/{idTipoCliente}",
+    @DeleteMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) {
         try {

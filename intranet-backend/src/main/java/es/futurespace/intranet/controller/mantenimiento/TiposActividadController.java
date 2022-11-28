@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * REST controller for managing CtTiposActividad.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class TiposActividadController {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadController.class);
@@ -36,13 +37,13 @@ public class TiposActividadController {
     private TiposActividadService tiposActividadService;
 
     /**
-     * POST  /ctTiposActividad : Crear un nuevo TipoActividad
+     * POST  /ctTipoActividad : Crear un nuevo TipoActividad
      *
      * @param ctTiposActividad el objeto CtTiposActvidad a crear
      * @return el ResponseEntity con estado 201 (Creado) y con el cuerpo del nuevo tipo de actividad, o con estado
      * 400 (Bad Request) si el tipoActividad ya tiene un ID
      */
-    @PostMapping(value = "/tipoActividad",
+    @PostMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
@@ -75,7 +76,7 @@ public class TiposActividadController {
      * 400 (Bad Request) si el tipoActividad no es valido, o con estado 500 (Internal Server Error) si el CtTiposActividad no
      * puede ser actualizado
      */
-    @PutMapping(value = "/tipoActividad",
+    @PutMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
@@ -106,7 +107,7 @@ public class TiposActividadController {
      * @param idTipoActividad el id de tiposEmpleado para setear la fechaBaja
      * @return el ResponseEntity con estado 200 (OK)
      */
-    @DeleteMapping(value = "/tipoActividad/{idTipoActividad}",
+    @DeleteMapping(value =ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) {
@@ -134,7 +135,7 @@ public class TiposActividadController {
      *
      * @return el ResponseEntity con estado 200 (OK) si es correcta
      */
-    @GetMapping(value = "/tipoActividad",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
@@ -158,7 +159,7 @@ public class TiposActividadController {
      *
      * @return el ResponseEntity con estado 200 (OK) si es correcta
      */
-    @GetMapping(value = "/tipoActividadIA",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtTiposActividad> getAllTipoActividadIA() {
@@ -179,7 +180,7 @@ public class TiposActividadController {
      * @param idTipoActividad el id del tipoActividad to devolver
      * @return el ResponseEntity con estado 200 (OK) y con el cuerpo de tipoActividad, o con estado 404 (Not Found)
      */
-    @GetMapping(value = "/tipoActividad/{idTipoActividad}",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
     public ResponseEntity<CtTiposActividad> getTipoActividad(@PathVariable Integer idTipoActividad) {
@@ -206,7 +207,7 @@ public class TiposActividadController {
      *
      * @return el ResponseEntity con estado 200 (OK) y la lista de Actividad IQA
      */
-    @GetMapping(value = "/tipoActividad/iqa",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
@@ -225,7 +226,7 @@ public class TiposActividadController {
      *
      * @return el ResponseEntity con estado 200 (OK) y la lista de  Actividad IQA
      */
-    @GetMapping(value = "/tipoActividad/iqa/future",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQAVACACIONESYDESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
@@ -244,7 +245,7 @@ public class TiposActividadController {
      *
      * @return todas las actividades para el proyecto 0 incluidas vacaciones (para Largo Plazo)
      */
-    @GetMapping(value = "/tipoActividad/iqa/futureLargoPlazo",
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQALARGOPLAZO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN +"')") // se llama desde Largo Plazo
@@ -259,7 +260,7 @@ public class TiposActividadController {
     }
 
 
-    @GetMapping(value = "/tiposActividad/activos/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllActiveActivityTypesOnDateRange(@RequestParam Date fechaInicio,
                                                                                        @RequestParam Date fechaFin)
             throws IntranetException {

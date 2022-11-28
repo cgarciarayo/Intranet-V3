@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,19 +23,15 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Clase Controller para gestionar los roles de los empleados
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class RolesController {
 
     private static final Logger log = FsLogManager.getLogger(RolesController.class);
 
     private final RolesService rolesService;
-
-    private final EmpleadosService empleadosService;
-
     @Autowired
-    public RolesController(RolesService rolesService, EmpleadosService empleadosService) {
+    public RolesController(RolesService rolesService) {
         this.rolesService = rolesService;
-        this.empleadosService = empleadosService;
     }
 
     /**
@@ -74,7 +71,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/compruebaSiResponsable",
+    @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -100,7 +97,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/rolesEmpleadosWithoutIdRol",
+    @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -129,7 +126,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PostMapping(value = "/roles/assignRoleToEmployees/{idRol}",
+    @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRoleToEmpleados(@PathVariable Integer idRol, @RequestBody List<Integer> idCiasEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -160,7 +157,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PostMapping(value = "/roles/assignRolesToEmployee/{idCiaEmpleado}",
+    @PostMapping(value = ApiConstants.ROLESCONTROLLER_ASIGNARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> assignRolesToEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -191,7 +188,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @DeleteMapping(value = "/roles/deleteRolesFromEmployee/{idCiaEmpleado}",
+    @DeleteMapping(value = ApiConstants.ROLESCONTROLLER_BORRARROLESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmRolesEmpleado>> deleteRolesFromAnEmpleado(@PathVariable Integer idCiaEmpleado, @RequestBody List<Integer> idRoles) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -219,7 +216,7 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/filterOptionsForRoles",
+    @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERFILTROPORROLES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getFilterOptions() {
         Integer currentUserUidCia = SecurityUtils.getCurrentUserUidCia();

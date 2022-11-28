@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoGestorDocumentacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class TipoGestorDocumentacionController {
     private static final Logger log = LogManager.getLogger(TipoGestorDocumentacionController.class);
     private static final String ENTITY_NAME = "CtTiposGestorDocumentacion";
@@ -43,7 +44,7 @@ public class TipoGestorDocumentacionController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @GetMapping(value = "/tipoGestorDocumentacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() {
         try {
             log.info(LOG_INFO + " getAll tipoGestorDocumentacion", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);

@@ -807,4 +807,273 @@ public class ApiConstants {
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH = "/unidadesEjecucionFromProjectsByCurrentUser";
 
+/////////////////////////////UBICACIONES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH.
+     */
+    public static final String UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH = "/ubicaciones";
+
+    /**
+     * The constant UBICACIONESCONTROLLER_OBTENERPAISES_PATH.
+     */
+    public static final String UBICACIONESCONTROLLER_OBTENERPAISES_PATH = "/ubicaciones/paises";
+
+    /**
+     * The constant UBICACIONESCONTROLLER_OBTENERPROVINCIAS_PATH.
+     */
+    public static final String UBICACIONESCONTROLLER_OBTENERPROVINCIAS_PATH = "/ubicaciones/provincias";
+
+    /////////////////////////////TIPOS PROYECTO CONTROLLER///////////////////////////////
+    /**
+     * The constant TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH.
+     */
+    public static final String TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH = "/tiposProyecto";
+
+    /**
+     * The constant TIPOSPROYECTOCONTROLLER_OBTENERPROYECTO_PATH.
+     */
+    public static final String TIPOSPROYECTOCONTROLLER_OBTENERPROYECTO_PATH = "/tiposProyecto";
+    /**
+     * The constant TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH.
+     */
+    public static final String TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH = "/tiposProyecto";
+
+    /**
+     * The constant TIPOSPROYECTOCONTROLLER_OBTENERPROYECTOID_PATH.
+     */
+    public static final String TIPOSPROYECTOCONTROLLER_OBTENERPROYECTOID_PATH = "/tiposProyecto/{idTipoProyecto}";
+
+    /**
+     * The constant TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH.
+     */
+    public static final String TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH = "/tiposProyecto/{idTipoProyecto}";
+
+    /////////////////////////////TIPOS ACTIVIDAD CONTROLLER///////////////////////////////
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH = "/tipoActividad";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH = "/tipoActividad";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH = "/tipoActividad/{idTipoActividad}";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDAD_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDAD_PATH = "/tipoActividad";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIA_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIA_PATH = "/tipoActividadIA";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADID_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADID_PATH = "/tipoActividad/{idTipoActividad}";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQA_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQA_PATH = "/tipoActividad/iqa";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQAVACACIONESYDESARROLLO_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQAVACACIONESYDESARROLLO_PATH = "/tipoActividad/iqa/future";
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQALARGOPLAZO_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIQALARGOPLAZO_PATH = "/tipoActividad/iqa/futureLargoPlazo";
+
+    /**
+     * The constant TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH.
+     */
+    public static final String TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH = "/tiposActividad/activos/rangoFechas";
+
+    /////////////////////////////TIPO GESTOR DOCUMENTACION CONTROLLER///////////////////////////////
+    /**
+     * The constant TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH.
+     */
+    public static final String TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH = "/tipoGestorDocumentacion";
+
+    /////////////////////////////TIPO DESARROLLO CONTROLLER///////////////////////////////
+    /**
+     * The constant TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH.
+     */
+    public static final String TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH = "/tipoDesarrollo";
+
+    /**
+     * The constant TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH.
+     */
+    public static final String TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH = "/tipoDesarrollo";
+
+    /**
+     * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH.
+     */
+    public static final String TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH = "/tipoDesarrollo";
+
+    /**
+     * The constant TIPODESARROLLOCONTROLLER_OBTENERTIPODESARROLLOID_PATH.
+     */
+    public static final String TIPODESARROLLOCONTROLLER_OBTENERTIPODESARROLLOID_PATH = "/tipoDesarrollo/{idTipoDesarrollo}";
+    /**
+     * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH.
+     */
+    public static final String TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH = "/tipoDesarrollo/{idTipoDesarrollo}";
+
+    /////////////////////////////TIPO CLIENTE CONTROLLER///////////////////////////////
+    /**
+     * The constant TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH.
+     */
+    public static final String TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH = "/tiposCliente";
+
+    /**
+     * The constant TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH.
+     */
+    public static final String TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH = "/tiposCliente";
+
+    /**
+     * The constant TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTE_PATH.
+     */
+    public static final String TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTE_PATH = "/tiposCliente";
+
+    /**
+     * The constant TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTEID_PATH.
+     */
+    public static final String TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTEID_PATH = "/tiposCliente/{idTipoCliente}";
+
+    /**
+     * The constant TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH.
+     */
+    public static final String TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH = "/tiposCliente/{idTipoCliente}";
+
+    /////////////////////////////SECTORES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant SECTORESCONTROLLER_OBTENERSECTORES_PATH.
+     */
+    public static final String SECTORESCONTROLLER_OBTENERSECTORES_PATH = "/sectores";
+
+    /**
+     * The constant SECTORESCONTROLLER_OBTENERSECTORID_PATH.
+     */
+    public static final String SECTORESCONTROLLER_OBTENERSECTORID_PATH = "/sectores/{idSector}";
+
+    /**
+     * The constant SECTORESCONTROLLER_CREARSECTOR_PATH.
+     */
+    public static final String SECTORESCONTROLLER_CREARSECTOR_PATH = "/sectores";
+
+    /**
+     * The constant SECTORESCONTROLLER_ACTUALIZARSECTOR_PATH.
+     */
+    public static final String SECTORESCONTROLLER_ACTUALIZARSECTOR_PATH = "/sectores";
+
+    /**
+     * The constant SECTORESCONTROLLER_BORRARSECTORID_PATH.
+     */
+    public static final String SECTORESCONTROLLER_BORRARSECTORID_PATH = "/sectores/{idSector}";
+
+    /////////////////////////////ROLES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant ROLESCONTROLLER_OBTENERROLEMPLEADO_PATH.
+     */
+    public static final String ROLESCONTROLLER_OBTENERROLEMPLEADO_PATH = "/rolesEmpleadosWithIdRol";
+
+    /**
+     * The constant ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH.
+     */
+    public static final String ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH = "/compruebaSiResponsable";
+
+    /**
+     * The constant ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH.
+     */
+    public static final String ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH = "/rolesEmpleadosWithoutIdRol";
+
+    /**
+     * The constant ROLESCONTROLLER_ASIGNARROLEMPLEADOS_PATH.
+     */
+    public static final String ROLESCONTROLLER_ASIGNARROLEMPLEADOS_PATH = "/roles/assignRoleToEmployees/{idRol}";
+
+    /**
+     * The constant ROLESCONTROLLER_ASIGNARROLESEMPLEADO_PATH.
+     */
+    public static final String ROLESCONTROLLER_ASIGNARROLESEMPLEADO_PATH = "/roles/assignRolesToEmployee/{idCiaEmpleado}";
+
+    /**
+     * The constant ROLESCONTROLLER_BORRARROLESEMPLEADO_PATH.
+     */
+    public static final String ROLESCONTROLLER_BORRARROLESEMPLEADO_PATH = "/roles/deleteRolesFromEmployee/{idCiaEmpleado}";
+
+    /**
+     * The constant ROLESCONTROLLER_OBTENERFILTROPORROLES_PATH.
+     */
+    public static final String ROLESCONTROLLER_OBTENERFILTROPORROLES_PATH = "/filterOptionsForRoles";
+
+    /////////////////////////////PUESTOS CONTROLLER///////////////////////////////
+
+    /**
+     * The constant PUESTOSCONTROLLER_CREARPUESTO_PATH.
+     */
+    public static final String PUESTOSCONTROLLER_CREARPUESTO_PATH = "/puestos";
+
+    /**
+     * The constant PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH.
+     */
+    public static final String PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH = "/puestos";
+
+    /**
+     * The constant PUESTOSCONTROLLER_OBTENERPUESTOSACTIVOS_PATH.
+     */
+    public static final String PUESTOSCONTROLLER_OBTENERPUESTOSACTIVOS_PATH = "/puestos";
+
+    /**
+     * The constant PUESTOSCONTROLLER_OBTENERPUESTOID_PATH.
+     */
+    public static final String PUESTOSCONTROLLER_OBTENERPUESTOID_PATH = "/puestos/{id}";
+
+    /**
+     * The constant PUESTOSCONTROLLER_BORRARPUESTOID_PATH.
+     */
+    public static final String PUESTOSCONTROLLER_BORRARPUESTOID_PATH = "/puestos/{id}";
+
+    /////////////////////////////PROBABILIDADES VENTA CONTROLLER///////////////////////////////
+
+    /**
+     * The constant PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH.
+     */
+    public static final String PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH = "/probabilidadesVenta";
+
+    /**
+     * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH.
+     */
+    public static final String PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH = "/probabilidadesVenta";
+
+    /**
+     * The constant PROBABILIDADVENTACONTROLLER_ACTUALIZARPROBABILIDADESVENTA_PATH.
+     */
+    public static final String PROBABILIDADVENTACONTROLLER_ACTUALIZARPROBABILIDADESVENTA_PATH = "/probabilidadesVenta";
+
+    /**
+     * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTAID_PATH.
+     */
+    public static final String PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTAID_PATH = "/probabilidadesVenta/{idProbabilidadesVenta}";
+
+    /**
+     * The constant PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH.
+     */
+    public static final String PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH = "/probabilidadesVenta/{idProbabilidadesVenta}";
+
+
 }
