@@ -95,7 +95,7 @@ public class SolicitudesController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-//    @PreAuthorize("hasRole('ROLE_MANAGER')")
+//    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
 //    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
 //
@@ -120,7 +120,7 @@ public class SolicitudesController {
 //        }
 //    }
 //
-//    @PreAuthorize("hasRole('ROLE_ADMIN')")
+//    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "')")
 //    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
 //    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
 //
@@ -149,7 +149,7 @@ public class SolicitudesController {
     /**
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
@@ -183,7 +183,7 @@ public class SolicitudesController {
      * @return
      * @throws IntranetException
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
