@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,7 +23,7 @@ import java.sql.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.IMPUTACIONESHORASCONTROLLER_PATH)
 public class IaImputacionesHorasController {
 
     private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);
@@ -32,7 +33,7 @@ public class IaImputacionesHorasController {
     private IaImputacionesHorasService imputacionesHorasService;
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.USER + "')")
-    @GetMapping(value = "/ia/informes/empleado", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_OBTENERIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<ImputacionesEmpleadoDTO>> getAll(@RequestParam Integer idCiaEmpleado,
                                                          @RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
@@ -72,7 +73,7 @@ public class IaImputacionesHorasController {
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
             "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
-    @PostMapping(value = "/ia/informes/empleado/exportarInforme", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
@@ -91,5 +92,4 @@ public class IaImputacionesHorasController {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
-
 }
