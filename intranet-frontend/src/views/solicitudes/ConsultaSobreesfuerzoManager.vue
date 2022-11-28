@@ -17,6 +17,7 @@
                   :message="messageLoadSpinner"
     />
     <componente-tabla 
+    v-if="vistaSolicitudes && validacion.length > 0"
     :elements="validacion" 
     :headers="headers" 
     :card-title="pageTitle" 

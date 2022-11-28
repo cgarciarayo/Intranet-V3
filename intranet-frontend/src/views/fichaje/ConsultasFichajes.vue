@@ -64,7 +64,7 @@
                     :label="$t('lFilterSigning')" outlined>
                 </v-text-field>
               </v-row>
-              <componente-tabla :elements="value.second" :headers="headers" :search="search"></componente-tabla>
+              <componente-tabla v-if="value.second && value.second.length > 0" :elements="value.second" :headers="headers" :search="search"></componente-tabla>
             </v-card>
           </v-tab-item>
         </v-tabs-items>
@@ -74,7 +74,7 @@
                 class="mx-3 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
             </v-text-field>
           </v-row>
-          <componente-tabla :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
+          <componente-tabla v-if="wrongSignings && wrongSignings.length > 0" :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
         </v-card>
 
       </v-tabs-items>
