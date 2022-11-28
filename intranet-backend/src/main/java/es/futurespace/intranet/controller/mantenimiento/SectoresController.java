@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  */
 @RestController
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class SectoresController {
 
@@ -44,7 +45,7 @@ public class SectoresController {
      * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
-    @GetMapping(value = "/sectores",
+    @GetMapping(value = ApiConstants.SECTORESCONTROLLER_OBTENERSECTORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
     public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
@@ -66,7 +67,7 @@ public class SectoresController {
      * @throws IntranetException si el usuario loggeado es null
      */
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
-    @GetMapping(value = "/sectores/{idSector}",
+    @GetMapping(value = ApiConstants.SECTORESCONTROLLER_OBTENERSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> getSector(@PathVariable Integer idSector) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -100,7 +101,7 @@ public class SectoresController {
      * @throws IntranetException si el usuario loggeado es null
      */
     //@ResponseBody
-    @PostMapping(value = "/sectores",
+    @PostMapping(value = ApiConstants.SECTORESCONTROLLER_CREARSECTOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
@@ -139,7 +140,7 @@ public class SectoresController {
      * @throws IntranetException si el susuario loggeado es null
      */
     @ResponseBody
-    @PutMapping(value = "/sectores",
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ACTUALIZARSECTOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
@@ -177,7 +178,7 @@ public class SectoresController {
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @DeleteMapping(value = "/sectores/{idSector}",
+    @DeleteMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> deleteSector(@PathVariable Integer idSector) throws IntranetException {

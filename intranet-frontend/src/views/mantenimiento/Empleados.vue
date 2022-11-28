@@ -69,6 +69,7 @@
                       :placeholder="$t('lRequiredPlaceholder')"
                       type="Email"
                       append-icon="mdi-email-outline"
+                      pattern=".+@futurespace.(com|es)"
                   ></v-text-field>
                 </v-col>
               </v-row>

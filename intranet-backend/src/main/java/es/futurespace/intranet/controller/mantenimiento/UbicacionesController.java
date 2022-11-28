@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.UbicacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.List;
 
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class UbicacionesController {
 
@@ -42,7 +43,7 @@ public class UbicacionesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el DTO
      */
-    @GetMapping(value = "/ubicaciones",
+    @GetMapping(value = ApiConstants.UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<UbicacionesDTO> getUbicaciones() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -85,7 +86,7 @@ public class UbicacionesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @GetMapping(value = "/ubicaciones/paises",
+    @GetMapping(value =ApiConstants.UBICACIONESCONTROLLER_OBTENERPAISES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtPaises>> getPaises() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -128,7 +129,7 @@ public class UbicacionesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @GetMapping(value = "/ubicaciones/provincias",
+    @GetMapping(value = ApiConstants.UBICACIONESCONTROLLER_OBTENERPROVINCIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtProvincias>> getProvincias() {
         HttpStatus httpStatus = HttpStatus.OK;

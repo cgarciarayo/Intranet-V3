@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +25,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Contoller para gestionar Puestos
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class PuestosController {
 
     private static final Logger log = FsLogManager.getLogger(PuestosController.class);
@@ -45,7 +46,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PostMapping(value = "/puestos",
+    @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_CREARPUESTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -80,7 +81,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo actualizar
      */
-    @PutMapping(value = "/puestos",
+    @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -113,7 +114,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/puestos",
+    @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) {
         long startTime = System.currentTimeMillis();
@@ -150,7 +151,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/puestos/{id}",
+    @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -180,7 +181,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @DeleteMapping(value = "/puestos/{id}",
+    @DeleteMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

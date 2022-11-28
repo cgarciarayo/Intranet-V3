@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class TiposProyectoController {
     private static final Logger log = LogManager.getLogger(TiposProyectoController.class);
@@ -44,7 +45,7 @@ public class TiposProyectoController {
      * @param tiposProyecto tipo de proyecto a crear
      * @return ResponseEntity con el tipo de proyecto creado
      */
-    @PostMapping(value = "/tiposProyecto",
+    @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws URISyntaxException {
 
@@ -84,7 +85,7 @@ public class TiposProyectoController {
      * @param filterActive indica si se cogen todos los tipos o solo los activos
      * @return ResponseEntity con la lista de todos los tipos
      */
-    @GetMapping(value = "/tiposProyecto",
+    @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_OBTENERPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     @ResponseBody
@@ -110,7 +111,7 @@ public class TiposProyectoController {
      * @param tiposProyecto tipo de proyecto existente con datos nuevos
      * @return ResponseEntity con el tipo de proyecto creado y/o la respuesta pertinente
      */
-    @PutMapping(value = "/tiposProyecto",
+    @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) {
         // Variables for the logs
@@ -151,7 +152,7 @@ public class TiposProyectoController {
      * @param idTipoProyecto id del tipo de proyecto a encontrar
      * @return ResponseEntity con el tipo de proyecto y/o la respuesta pertinente
      */
-    @GetMapping(value = "/tiposProyecto/{idTipoProyecto}",
+    @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_OBTENERPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -187,7 +188,7 @@ public class TiposProyectoController {
      * @param idTipoProyecto id del tipo de proyecto a dar de baja
      * @return ResponseEntity con el tipo de proyecto dado de baja y/o la respuesta pretinente
      */
-    @DeleteMapping(value = "/tiposProyecto/{idTipoProyecto}",
+    @DeleteMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

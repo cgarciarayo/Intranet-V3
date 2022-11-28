@@ -442,7 +442,6 @@ public class RentabilidadController {
         }
     }
 
-
     /**
      * Método que guarda los datos de ejecución de un proyecto
      *
@@ -688,12 +687,32 @@ public class RentabilidadController {
     }
 
     /**
+     * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
+     */
+    @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
+    public void integrarIAsRentabilidadCron() {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - integrarIAsRentabilidadCron", userLoggedIn, RequestMethod.GET);
+        ejecucionesService.integrarIAsRentabilidadCron();
+    }
+
+    /**
+     * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
+     */
+    @GetMapping(value = "/batchRentabilidadProyectosPadre")
+    public void actualizarRentabilidadProyectosPadre() {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info("[{}] {} - actualizarRentabilidadProyectosPadre", userLoggedIn, RequestMethod.GET);
+        rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
+    }
+
+    /**
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void getProyectosHijosToUpdateProyectoPadre() {
+    public void actualizarRentabilidadProyectosPadreCron() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getProyectosHijosToUpdateProyectoPadre", userLoggedIn, RequestMethod.GET);
+        log.info("[{}] {} - actualizarRentabilidadProyectosPadreCron", userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
     }
 
