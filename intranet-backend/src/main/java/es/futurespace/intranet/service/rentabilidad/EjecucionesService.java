@@ -18,9 +18,9 @@ public interface EjecucionesService {
 
     List<BigDecimal> getCostePuestosMedio(Integer idProyecto);
 
-    void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
+    void revisarGuardarEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
 
-    void updateDistribucionIngresos(Integer idProyecto) throws IntranetException;
+    void actualizarDistribucionIngresos(Integer idProyecto) throws IntranetException;
 
     void updateCostesTotales(Integer idProyecto) throws IntranetException;
 
@@ -32,5 +32,5 @@ public interface EjecucionesService {
                                  String fechaFinRango,
                                  List<Integer> idsProyecto) throws ParseException;
 
-
+    void integrarIAsRentabilidadCron();
 }
