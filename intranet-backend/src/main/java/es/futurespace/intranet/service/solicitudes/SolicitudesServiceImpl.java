@@ -69,10 +69,9 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException {
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable) throws IntranetException {
         this.checkManagerPermissions();
-        List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta();
-        List<EmDiasSobreesfuerzo> sobreesfuerzoManagerList = new ArrayList<>();
+        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta(pageable.previousOrFirst());
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
@@ -82,10 +81,9 @@ public class SolicitudesServiceImpl implements SolicitudesService {
             if (userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
                 solicitud.setEmSolicitor(emSolitor);
                 solicitud.setEmpleado(empleado);
-                sobreesfuerzoManagerList.add(solicitud);
             }
         }
-        return sobreesfuerzoManagerList;
+        return sobreEsfuerzoList;
     }
 
     @Override

@@ -74,6 +74,7 @@ import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobre
 import ConsultaRentabilidadDirector from "@/views/proyectos/ConsultaRentabilidadDirector";
 import ConsultaSobreesfuerzoManager from "@/views/solicitudes/ConsultaSobreesfuerzoManager";
 import ConsultaSobreesfuerzoAdmin from "@/views/solicitudes/ConsultaSobreesfuerzoAdmin";
+import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 
 
 Vue.use(VueRouter)
@@ -302,11 +303,17 @@ const routes = [
         component: ValidacionDiasSobreesfuerzo,
         meta: {requiresAuth: true, title: i18n.t('tOverexertionDaysValidation')}
       },
+      // {
+      //   path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoManager',
+      //   name: 'consultaSobreesfuerzoManager',
+      //   component: ConsultaSobreesfuerzoManager,
+      //   meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
+      // },
       {
-        path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoManager',
-        name: 'consultaSobreesfuerzoManager',
-        component: ConsultaSobreesfuerzoManager,
-        meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
+        path: '/intranet/solicitudes/sobreesfuerzo/consulta/:originView',
+        name: 'consultaSobreesfuerzo',
+        component: ConsultaSobreesfuerzo,
+        meta: {requiresAuth: true}
       },
       {
         path: '/intranet/gestionProyectos/:originView/proyectos',
@@ -476,12 +483,12 @@ const routes = [
         component: EmpleadosManager,
         meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager')}
       },
-      {
-        path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoAdmin',
-        name: 'consultaSobreesfuerzoAdmin',
-        component: ConsultaSobreesfuerzoAdmin,
-        meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
-      },
+      // {
+      //   path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoAdmin',
+      //   name: 'consultaSobreesfuerzoAdmin',
+      //   component: ConsultaSobreesfuerzoAdmin,
+      //   meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
+      // },
       {
         path: '/intranet/mantenimiento/tipoProyecto',
         name: 'tipoProyecto',

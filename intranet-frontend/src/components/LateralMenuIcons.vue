@@ -544,7 +544,7 @@
               $t("menu.others.managers.overexertion.title")
             }}</v-list-item-title>
         </template>        
-        <v-list-item link :to="{ name: 'consultaSobreesfuerzoManager' }">
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/Mánager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
             }}</v-list-item-title>
@@ -727,7 +727,7 @@
             $t("menu.others.administrationRrhh.consults.qualityProject")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaSobreesfuerzoAdmin' }">
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/AdministraciónRRHH">
           <v-list-item-title style="color:white">{{
               $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
             }}</v-list-item-title>

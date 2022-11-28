@@ -335,6 +335,10 @@ public class ApiConstants {
      * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH = "/consultaAdmin";
+    /**
+     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH.
+     */
+    public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH = "/consulta/{originView}";
 
     /**
      * The constant SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH.

@@ -9,6 +9,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Page;
@@ -29,6 +30,8 @@ public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
+    private static final String ADMINISTRACION = "AdministraciónRRHH";
+    private static final String MANAGER = "Mánager";
 
     private final SolicitudesService solicitudesService;
 
@@ -59,47 +62,29 @@ public class SolicitudesController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    @PreAuthorize("hasRole('ROLE_MANAGER')")
-    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsulta(@PathVariable String originView, Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
+        Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = null;
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         log.info("[{}] {} -  Get overexertion request for validation",
                 userLoggedIn, RequestMethod.GET);
-
         try {
-            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager();
-            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
-
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        log.info("[{}] {} -  Get overexertion request for validation",
-                userLoggedIn, RequestMethod.GET);
-
-        try {
-            Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
+            switch (originView){
+                case ADMINISTRACION:
+                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
+                    break;
+                case MANAGER:
+                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager(pageable);
+                    break;
+                default: break;
+            }
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(solicitudesSobreesfuerzoValidacion, "EmDiasSobreesfuerzo");
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers, httpStatus);
 
@@ -110,6 +95,56 @@ public class SolicitudesController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+//    @PreAuthorize("hasRole('ROLE_MANAGER')")
+//    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//        log.info("[{}] {} -  Get overexertion request for validation",
+//                userLoggedIn, RequestMethod.GET);
+//
+//        try {
+//            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager();
+//            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
+//
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally {
+//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+//        }
+//    }
+//
+//    @PreAuthorize("hasRole('ROLE_ADMIN')")
+//    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//        log.info("[{}] {} -  Get overexertion request for validation",
+//                userLoggedIn, RequestMethod.GET);
+//
+//        try {
+//            Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
+//            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(solicitudesSobreesfuerzoValidacion, "EmDiasSobreesfuerzo");
+//            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers, httpStatus);
+//
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        } finally {
+//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+//        }
+//    }
 
     /**
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
