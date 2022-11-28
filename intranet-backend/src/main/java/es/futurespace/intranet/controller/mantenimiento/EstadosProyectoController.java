@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
  * Rest controller for managing CtEstadosProyecto.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class EstadosProyectoController {
 
@@ -44,7 +45,7 @@ public class EstadosProyectoController {
      * @return la lista de todos los estados proyecro
      * @throws IntranetException si el usuario loggeado es null
      */
-    @GetMapping(value = "/estadosProyecto",
+    @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
@@ -65,7 +66,7 @@ public class EstadosProyectoController {
      * @return la lista de estadosProyecto
      * @throws IntranetException si el usuario loggeado es null
      */
-    @GetMapping(value = "/estadosProyectoForActiveOrAllProjects",
+    @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -96,7 +97,7 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException IntranetException si el usuario loggeado es null
      */
-    @PostMapping(value = "/estadosProyecto",
+    @PostMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_CREARESTADOPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     public ResponseEntity<CtEstadosProyecto> createEstadosProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
@@ -129,7 +130,7 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @PutMapping(value = "/estadosProyecto",
+    @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_ACTUALIZARESTADOPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> updateEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -163,7 +164,7 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @DeleteMapping(value = "/estadosProyecto/{idEstadoProyecto}",
+    @DeleteMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     public ResponseEntity<Void> BajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {

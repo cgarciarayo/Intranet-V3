@@ -1075,5 +1075,33 @@ public class ApiConstants {
      */
     public static final String PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH = "/probabilidadesVenta/{idProbabilidadesVenta}";
 
+    /////////////////////////////ESTADOS PROYECTO CONTROLLER///////////////////////////////
+
+    /**
+     * The constant ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTO_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTO_PATH = "/estadosProyecto";
+
+    /**
+     * The constant ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH = "/estadosProyectoForActiveOrAllProjects";
+
+    /**
+     * The constant ESTADOSPROYECTOCONTROLLER_CREARESTADOPROYECTO_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLER_CREARESTADOPROYECTO_PATH = "/estadosProyecto";
+
+    /**
+     * The constant ESTADOSPROYECTOCONTROLLER_ACTUALIZARESTADOPROYECTO_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLER_ACTUALIZARESTADOPROYECTO_PATH = "/estadosProyecto";
+
+    /**
+     * The constant ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH.
+     */
+    public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
+
+
 
 }
