@@ -155,6 +155,77 @@ public class ApiConstants {
      */
     public static final String FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH = "/fichajes/horasTotales/exportarInforme";
 
+    /////////////////////////////GESTIÓN TARJETAS CONTROLLER///////////////////////////////
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_OBTENERTARJETASEMPLEADOS_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_OBTENERTARJETASEMPLEADOS_PATH = "/gestionTarjetas/tarjetasEmpleados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_OBTENERTARJETASRASPBERRY_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_OBTENERTARJETASRASPBERRY_PATH = "/gestionTarjetas/tarjetasRaspberrys";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH = "/gestionTarjetas/tarjetasInvitados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_CREARTARJETASTEMPORALES_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_CREARTARJETASTEMPORALES_PATH = "/tarjetasTemporalesEmpleados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_CREARTARJETASINVITADOS_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_CREARTARJETASINVITADOS_PATH = "/tarjetasInvitados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASINVITADOS_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASINVITADOS_PATH = "/tarjetasInvitados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH = "/tarjetasEmpleados";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_BORRARTARJETAINVITADO_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_BORRARTARJETAINVITADO_PATH = "/tarjetas/usuarioExterno/{idUsuario}";
+
+    /**
+     * The constant GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH.
+     */
+    public static final String GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH = "/tarjetas/empleado/{idCiaEmpleado}";
+
+    /////////////////////////////IA IMPUTACIONES HORAS CONTROLLER///////////////////////////////
+
+    /**
+     * The constant IMPUTACIONESHORASCONTROLLER_PATH.
+     */
+    public static final String IMPUTACIONESHORASCONTROLLER_PATH = "/api/ia";
+
+    /**
+     * The constant IMPUTACIONESHORASCONTROLLER_OBTENERIASEMPLEADO_PATH.
+     */
+    public static final String IMPUTACIONESHORASCONTROLLER_OBTENERIASEMPLEADO_PATH = "/informes/empleado";
+
+    /**
+     * The constant IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH.
+     */
+    public static final String IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH = "/informes/empleado/exportarInforme\"";
+
+    /////////////////////////////IMPUTACIONES ACTIVIDAD CONTROLLER///////////////////////////////
+
+    /**
+     * The constant IMPUTACIONESACTIVIDADCONTROLLER_PATH.
+     */
+    public static final String IMPUTACIONESACTIVIDADCONTROLLER_PATH = "/api/ia";
+
     /////////////////////////////CONSULTA RENTABILIDAD RESOURCE CONTROLLER///////////////////////////////
 
     /**
