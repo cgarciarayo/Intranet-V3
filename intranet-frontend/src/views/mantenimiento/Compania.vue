@@ -403,6 +403,7 @@ export default {
             .then((response) => {
               this.elements = response.data.content
               // Paginacion
+              this.dialogLoadSpinner = false
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
               this.loadingData = false
