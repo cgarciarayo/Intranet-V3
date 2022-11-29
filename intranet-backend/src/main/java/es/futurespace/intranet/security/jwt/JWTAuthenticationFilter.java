@@ -18,20 +18,17 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
+import static es.futurespace.intranet.utils.constants.ApiConstants.*;
+
 /**
  * JWTLoginFilter
+ *
  * @version 1.0
  * @since 1.0
- *
  */
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
-    public static final long ACCESSTIME = 15;
-    public static final long EXPIRATIONTIME = 60;
-    public static final String SECRET = "secretBackTemplate";
-    public static final String TOKEN_PREFIX = "Bearer";
-    public static final String HEADER_STRING = "Authorization";
-    public static final String REFRESH_TOKEN = "refreshtoken";
+
 
     private final AuthenticationManager authenticationManager;
 
@@ -40,13 +37,9 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     }
 
 
-
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse res) {
 
-       /*Bypass ldap, descomentar cuando funcione correctamente
-         String username = request.getParameter("username");
-         String password = request.getParameter("password");*/
         AccountCredentials creds = null;
         try {
             creds = new ObjectMapper().readValue(request.getInputStream(), AccountCredentials.class);
@@ -64,14 +57,18 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
             HttpServletRequest req,
             HttpServletResponse res, FilterChain chain,
             Authentication auth) {
-        SecurityUtils.addClientCredentials(req);       // Almacena las credenciales del cliente autenticado
+        SecurityUtils.addClientCredentials(req);
+
+        // Almacena las credenciales del cliente autenticado
         //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
         this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), ((CurrentUser)auth.getPrincipal()).getUidEmpleadoCIA().toString()));
+
     }
 
     /**
      * Método que añade a la cabecera de la respuesta HTTP el access_token y el refresh_token
-     * @param res - HTTP response
+     *
+     * @param res               - HTTP response
      * @param usernameAndUidCia - Username/idCiaEmpleado
      */
     protected void addJWTAuthentication(HttpServletResponse res, String usernameAndUidCia) {
@@ -79,14 +76,14 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         String access_token = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
+                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATION_TIME_ACCESS_TOKEN)))
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 
         String refresh_token = Jwts.builder()
                 .setSubject(usernameAndUidCia)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATIONTIME)))
+                .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATION_TIME_REFRESH_TOKEN)))
                 .signWith(SignatureAlgorithm.HS512, SECRET)
                 .compact();
 

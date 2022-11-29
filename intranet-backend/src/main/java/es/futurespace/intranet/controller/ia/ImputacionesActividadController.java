@@ -18,6 +18,7 @@ import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -40,7 +41,7 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_PATH)
 public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
@@ -88,7 +89,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.USER + "')")
-    @GetMapping(value = "/ia/ia-por-semana", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIAPorSemana(@RequestParam Date fechaInicio,
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam Integer idCiaEmpleado)
@@ -130,7 +131,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/ia/ia-rechazada", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASRECHAZADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<IAPorSemanaDTO> getIARechazada(@RequestParam Date fechaInicio, @RequestParam Date fechaFin, @RequestParam Integer idCiaEmpleado)
             throws IntranetException {
 
@@ -160,7 +161,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
-    @PostMapping(value = "/ia/save-ia", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIASEMANAL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIA(@RequestBody ImputacionActividadDTO imputaciones, @RequestParam Integer controlVista) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -202,7 +203,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudieron guardar las IA
      */
-    @PostMapping(value = "/ia/save-iaLargoPlazo",
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIALARGOPLAZO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Boolean> saveIALargoPlazo(@RequestBody ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -239,7 +240,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/ia/estadosImputacionesEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOSIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesEmpleados(@RequestParam Date fechaInicio,
                                                                                    @RequestParam Date fechaFin,
                                                                                    @RequestParam Integer estado,
@@ -280,7 +281,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/ia/estadosImputacionesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOSIMPUTACIONESMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesManager(@RequestParam Date fechaInicio,
                                                                                  @RequestParam Date fechaFin,
                                                                                  @RequestParam Integer estado,
@@ -366,14 +367,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<InformesProductividadDTO>> getInformeProductividad(@RequestParam Date fechaInicio,
                                                                                   @RequestParam Date fechaFin,
                                                                                   @RequestParam(required = false)
-                                                                                  List<Integer> idsCiaEmpleados,
+                                                                                          List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false)
-                                                                                  List<Integer> idsProyectos,
+                                                                                          List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false)
-                                                                                  List<Integer> idsUnidadesEjecucion,
+                                                                                          List<Integer> idsUnidadesEjecucion,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false)
-                                                                                  List<Integer> idsTiposActividad)
+                                                                                          List<Integer> idsTiposActividad)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -403,14 +404,14 @@ public class ImputacionesActividadController {
     public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false)
-                                                    List<Integer> idsCiaEmpleados,
+                                                            List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false)
-                                                    List<Integer> idsProyectos,
+                                                            List<Integer> idsProyectos,
                                                     @RequestParam(required = false)
-                                                    List<Integer> idsUnidadesEjecucion,
+                                                            List<Integer> idsUnidadesEjecucion,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false)
-                                                    List<Integer> idsTiposActividad,
+                                                            List<Integer> idsTiposActividad,
                                                     HttpServletResponse response)
             throws IntranetException {
 
@@ -935,7 +936,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-
     }
 
     /**
@@ -965,7 +965,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
 
@@ -992,7 +991,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
     /**
@@ -1195,7 +1193,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
 
@@ -1234,7 +1231,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, idCiaEmpleado, httpStatus);
         }
-
     }
 
     /**
@@ -1300,7 +1296,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
     /**
@@ -1331,7 +1326,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
     /**
@@ -1363,7 +1357,6 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
 
     /**
@@ -1402,7 +1395,5 @@ public class ImputacionesActividadController {
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
-
     }
-
 }

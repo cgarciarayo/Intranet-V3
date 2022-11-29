@@ -614,7 +614,7 @@ export default {
       this.editedIndex = -1
       this.dialog = false
       this.decryptedActualBankAccountSliced = ''
-      this.$refs.form.reset()
+      //this.$refs.form.reset()
     }
   },
   mounted () {
