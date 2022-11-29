@@ -321,16 +321,40 @@ export default {
     },
     getDataView (){
       switch (this.$route.name) {
-        case 'consultaVacacionesRT':
+        case 'consultaVacaciones':
           if (this.empleadosList == null) {
-            if (this.esAdmin)
+            if(this.esAdmin && this.$route.params.originView === 'administraciónRRHH'){
               this.retrieveEmpleados()
-            else if (this.esRT)
+            } else if(this.esManager && this.$route.params.originView === 'mánager'){
+              this.getManagerUser()
+            } else if(this.esRT && this.$route.params.originView === 'responsableTécnico'){
               this.retrieveEmpleadosByRT()
+            } else{
+              this.empleados = this.empleadosList
+            }
           } else {
-            this.empleados = this.empleadosList
-          }
-          break;
+              this.empleados = this.empleadosList
+            }
+          break
+        case 'consultaIAs':
+          if (this.empleadosList == null) {
+            if(this.esAdmin && this.$route.params.originView === 'administraciónRRHH'){
+              this.retrieveEmpleados()
+            } else if(this.esManager && this.$route.params.originView === 'mánager'){
+              this.getManagerUser()
+            } else if(this.esRT && this.$route.params.originView === 'responsableTécnico'){
+              this.retrieveEmpleadosByRT()
+            } else if(this.esValidador && this.$route.params.originView === 'validador'){
+              this.retrieveEmpleadosByValidador()
+            } else if(this.esRC && this.$route.params.originView === 'responsableComercial'){
+              this.retrieveEmpleadosByRC()
+            } else{
+              this.empleados = this.empleadosList
+            }
+          } else {
+              this.empleados = this.empleadosList
+            }
+          break
         case 'consultasVacacionesPasadas':
           if (this.empleadosList == null) {
             if(this.esAdmin)
@@ -340,65 +364,21 @@ export default {
           } else {
             this.empleados = this.empleadosList
           }
-          break;
-        case 'consultasVacacionesManager':
-          if (this.empleadosList == null) {
-            this.getManagerUser()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaManager':
-          if (this.empleadosList == null) {
-            this.getManagerUser()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaPL':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esRT)
-              this.retrieveEmpleadosByRT()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaValidador':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esValidador)
-              this.retrieveEmpleadosByValidador()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-          case 'consultaRC':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esRC)
-              this.retrieveEmpleadosByRC()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
+          break
           case 'solicitudSobreesfurzo':
           if (this.empleadosList == null) {
             this.getManagerUser()
           } else {
             this.empleados = this.empleadosList
           }
-          break;
+          break
         default:
           if (this.empleadosList == null) {
             this.retrieveEmpleados()
           } else {
             this.empleados = this.empleadosList
           }
-          break;
+          break
       }
     }
   },

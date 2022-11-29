@@ -11,7 +11,7 @@ public interface SolicitudesService {
 
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException;
 
-    List<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager() throws IntranetException;
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable) throws IntranetException;
 
     Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException;
 

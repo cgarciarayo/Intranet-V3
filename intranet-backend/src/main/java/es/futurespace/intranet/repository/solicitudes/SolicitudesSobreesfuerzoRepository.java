@@ -35,7 +35,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
      * Consulta todas las solicitudes ordenadas por fecha de alta
      **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
-    List<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta();
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta(Pageable pageable);
 
     /**
      * Consulta todas las solicitudes ordenadas por fecha de alta

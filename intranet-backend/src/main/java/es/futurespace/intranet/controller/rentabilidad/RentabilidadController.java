@@ -9,7 +9,9 @@ import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import io.swagger.annotations.Api;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
@@ -17,6 +19,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -49,13 +52,27 @@ public class RentabilidadController {
         this.estadosRentabilidadService = estadosRentabilidadService;
         this.ejecucionesService = ejecucionesService;
     }
-
     /**
-     * Consulta Rentabilidad Administracion
+     * Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
+     *
+     * @param originView            vista origen
+     * @param fechaInicio fecha donde comineza la búsqueda
+     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param idCiaEmpleado identificador del empleado
+     * @param idsProjects una lista de ids de los proyectos a consultar
+     * @param idsUnits    una lista de ids de las unidades de ejecución
+     * @param idsRT       una lista con los ids de los responsable técnicos
+     * @param idsRC       una lista con los ids de los responsables comerciales
+     * @param idsCliente  una lista con los ids de los clientes
+     * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@PathVariable String originView,
+                                                                                                                @RequestParam Date fechaInicio,
                                                                                                                 @RequestParam Date fechaFin,
+                                                                                                                @RequestParam(required = false) Integer idCiaEmpleado,
                                                                                                                 @RequestParam(required = false) List<Integer> idsProjects,
                                                                                                                 @RequestParam(required = false) List<Integer> idsUnits,
                                                                                                                 @RequestParam(required = false) List<Integer> idsRT,
@@ -68,114 +85,188 @@ public class RentabilidadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-
         try {
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio, fechaFin, idsProjects,
+            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProject(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, httpStatus);
-
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         }
-
     }
 
+//    NO UTILIZADO
+//    /**
+//     * Consulta Rentabilidad Administracion
+//     **/
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERPROYECTOSADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@RequestParam Date fechaInicio,
+//                                                                                                                @RequestParam Date fechaFin,
+//                                                                                                                @RequestParam(required = false) List<Integer> idsProjects,
+//                                                                                                                @RequestParam(required = false) List<Integer> idsUnits,
+//                                                                                                                @RequestParam(required = false) List<Integer> idsRT,
+//                                                                                                                @RequestParam(required = false) List<Integer> idsRC,
+//                                                                                                                @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//
+//        try {
+//            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProjectAdmin(fechaInicio, fechaFin, idsProjects,
+//                    idsUnits, idsRT, idsRC, idsCliente);
+//            return new ResponseEntity<>(list, httpStatus);
+//
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//
+//    }
     /**
-     * Consulta para exportar a excel la consulta de rentabilidad admin y director
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de rentabilidad
+     *
+     * @param originView            vista origen
+     * @param fechaInicio fecha donde comineza la búsqueda
+     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param idCiaEmpleado identificador del empleado
+     * @param idsProjects una lista de ids de los proyectos a consultar
+     * @param idsUnits    una lista de ids de las unidades de ejecución
+     * @param idsRT       una lista con los ids de los responsable técnicos
+     * @param idsRC       una lista con los ids de los responsables comerciales
+     * @param idsCliente  una lista con los ids de los clientes
+     * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getExcelRentabilidadAdminYDirector(@RequestParam Date fechaInicio,
-                                                           @RequestParam Date fechaFin,
-                                                           @RequestParam List<Integer> idsProjects,
-                                                           @RequestParam List<Integer> idsUnits,
-                                                           @RequestParam List<Integer> idsRT,
-                                                           @RequestParam List<Integer> idsRC,
-                                                           @RequestParam List<Integer> idsCliente,
-                                                           HttpServletResponse response) {
+    public ModelAndView getExcelRentabilidad(@PathVariable String originView,
+                                             @RequestParam Date fechaInicio,
+                                             @RequestParam Date fechaFin,
+                                             @RequestParam(required = false) Integer idCiaEmpleado,
+                                             @RequestParam(required = false) List<Integer> idsProjects,
+                                             @RequestParam(required = false) List<Integer> idsUnits,
+                                             @RequestParam(required = false) List<Integer> idsRT,
+                                             @RequestParam(required = false) List<Integer> idsRC,
+                                             @RequestParam(required = false) List<Integer> idsCliente,
+                                             HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-
         try {
-            log.info("[{}] {} - Get rent projects excel request query AdminAndDirector", userLogged, RequestMethod.POST);
-
-
-            ModelAndView result = estadosRentabilidadService.exportConsultaRentAdminYDirector(fechaInicio, fechaFin, idsProjects, idsUnits,
+            log.info("[{}] {} - Get rent projects excel request query", userLogged, RequestMethod.POST);
+            return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
                     idsRT, idsRC, idsCliente, response);
-            return result;
-
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
-
     }
 
-    /**
-     * Consulta para exportar a excel la consulta de rentabilidad por RT
-     **/
-    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getExcelRentabilidadRt(@RequestParam Date fechaInicio,
-                                               @RequestParam Date fechaFin,
-                                               @RequestParam List<Integer> idsProjects,
-                                               @RequestParam Integer idCiaEmpleado,
-                                               @RequestParam List<Integer> idsCliente,
-                                               HttpServletResponse response) {
+//    NO UTILIZADO
+//    /**
+//     * Consulta para exportar a excel la consulta de rentabilidad admin y director
+//     **/
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH,
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ModelAndView getExcelRentabilidadAdminYDirector(@RequestParam Date fechaInicio,
+//                                                           @RequestParam Date fechaFin,
+//                                                           @RequestParam List<Integer> idsProjects,
+//                                                           @RequestParam List<Integer> idsUnits,
+//                                                           @RequestParam List<Integer> idsRT,
+//                                                           @RequestParam List<Integer> idsRC,
+//                                                           @RequestParam List<Integer> idsCliente,
+//                                                           HttpServletResponse response) {
+//
+//        String userLogged = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        try {
+//            log.info("[{}] {} - Get rent projects excel request query AdminAndDirector", userLogged, RequestMethod.POST);
+//
+//
+//            ModelAndView result = estadosRentabilidadService.exportConsultaRentAdminYDirector(fechaInicio, fechaFin, idsProjects, idsUnits,
+//                    idsRT, idsRC, idsCliente, response);
+//            return result;
+//
+//        } catch (IntranetException e) {
+//            httpStatus = HttpStatus.UNAUTHORIZED;
+//            return null;
+//        } finally {
+//            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+//        }
+//
+//    }
 
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+//    NO UTILIZADO
+//    /**
+//     * Consulta para exportar a excel la consulta de rentabilidad por RT
+//     **/
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH,
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ModelAndView getExcelRentabilidadRt(@RequestParam Date fechaInicio,
+//                                               @RequestParam Date fechaFin,
+//                                               @RequestParam List<Integer> idsProjects,
+//                                               @RequestParam Integer idCiaEmpleado,
+//                                               @RequestParam List<Integer> idsCliente,
+//                                               HttpServletResponse response) {
+//
+//        String userLogged = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        try {
+//            log.info("[{}] {} - Get rent projects excel request query RT", userLogged, RequestMethod.POST);
+//
+//
+//            ModelAndView result = estadosRentabilidadService.exportConsultaRt(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
+//            return result;
+//
+//        } catch (IntranetException e) {
+//            httpStatus = HttpStatus.UNAUTHORIZED;
+//            return null;
+//        } finally {
+//            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+//        }
+//
+//    }
 
-        try {
-            log.info("[{}] {} - Get rent projects excel request query RT", userLogged, RequestMethod.POST);
-
-
-            ModelAndView result = estadosRentabilidadService.exportConsultaRt(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
-            return result;
-
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
-        }
-
-    }
-
-    /**
-     * Consulta para exportar a excel la consulta de rentabilidad por RT
-     **/
-    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ModelAndView getExcelRentabilidadRc(@RequestParam Date fechaInicio,
-                                               @RequestParam Date fechaFin,
-                                               @RequestParam List<Integer> idsProjects,
-                                               @RequestParam Integer idCiaEmpleado,
-                                               @RequestParam List<Integer> idsCliente,
-                                               HttpServletResponse response) {
-
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        try {
-            log.info("[{}] {} - Get rent projects excel request query RC", userLogged, RequestMethod.POST);
-
-
-            ModelAndView result = estadosRentabilidadService.exportConsultaRc(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
-            return result;
-
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
-        }
-
-    }
+//    NO UTILIZADO
+//    /**
+//     * Consulta para exportar a excel la consulta de rentabilidad por RT
+//     **/
+//    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH,
+//            produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ModelAndView getExcelRentabilidadRc(@RequestParam Date fechaInicio,
+//                                               @RequestParam Date fechaFin,
+//                                               @RequestParam List<Integer> idsProjects,
+//                                               @RequestParam Integer idCiaEmpleado,
+//                                               @RequestParam List<Integer> idsCliente,
+//                                               HttpServletResponse response) {
+//
+//        String userLogged = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        try {
+//            log.info("[{}] {} - Get rent projects excel request query RC", userLogged, RequestMethod.POST);
+//
+//
+//            ModelAndView result = estadosRentabilidadService.exportConsultaRc(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente, response);
+//            return result;
+//
+//        } catch (IntranetException e) {
+//            httpStatus = HttpStatus.UNAUTHORIZED;
+//            return null;
+//        } finally {
+//            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+//        }
+//
+//    }
 
     /**
      * Consulta para exportar a excel la consulta de calidad proyecto
@@ -192,105 +283,102 @@ public class RentabilidadController {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-
         try {
             log.info("[{}] {} - Get rent projects excel request query Quality", userLogged, RequestMethod.POST);
-
-
-            ModelAndView result = estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
-            return result;
-
+            return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
-
     }
 
-    /**
-     * Consulta Rentabilidad Director
-     **/
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
-                                                                                                             @RequestParam Date fechaFin,
-                                                                                                             @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                             @RequestParam(required = false) List<Integer> idsUnits,
-                                                                                                             @RequestParam(required = false) List<Integer> idsRT,
-                                                                                                             @RequestParam(required = false) List<Integer> idsRC,
-                                                                                                             @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+//    NO UTILIZADO
+//    /**
+//     * Consulta Rentabilidad Director
+//     **/
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByDirector(@RequestParam Date fechaInicio,
+//                                                                                                             @RequestParam Date fechaFin,
+//                                                                                                             @RequestParam(required = false) List<Integer> idsProjects,
+//                                                                                                             @RequestParam(required = false) List<Integer> idsUnits,
+//                                                                                                             @RequestParam(required = false) List<Integer> idsRT,
+//                                                                                                             @RequestParam(required = false) List<Integer> idsRC,
+//                                                                                                             @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//
+//        try {
+//            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio, fechaFin, idsProjects,
+//                    idsUnits, idsRT, idsRC, idsCliente);
+//            return new ResponseEntity<>(list, httpStatus);
+//
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//
+//    }
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+//    NO UTILIZADO
+//    /**
+//     * Consulta Rentabilidad Responsable Comercial
+//     **/
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRC_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
+//                                                                                                       @RequestParam Date fechaFin,
+//                                                                                                       @RequestParam Integer idCiaEmpleado,
+//                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
+//                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//
+//        try {
+//            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+//            return new ResponseEntity<>(list, httpStatus);
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//    }
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentDirector(fechaInicio, fechaFin, idsProjects,
-                    idsUnits, idsRT, idsRC, idsCliente);
-            return new ResponseEntity<>(list, httpStatus);
-
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-
-    }
-
-    /**
-     * Consulta Rentabilidad Responsable Comercial
-     **/
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRC_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRC(@RequestParam Date fechaInicio,
-                                                                                                       @RequestParam Date fechaFin,
-                                                                                                       @RequestParam Integer idCiaEmpleado,
-                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
-            return new ResponseEntity<>(list, httpStatus);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-    }
-
-    /**
-     * Consulta Rentabilidad Responsable Técnico
-     **/
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
-                                                                                                       @RequestParam Date fechaFin,
-                                                                                                       @RequestParam Integer idCiaEmpleado,
-                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
-                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
-            return new ResponseEntity<>(list, httpStatus);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        }
-    }
+//    NO UTILIZADO
+//    /**
+//     * Consulta Rentabilidad Responsable Técnico
+//     **/
+//    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> rentByRT(@RequestParam Date fechaInicio,
+//                                                                                                       @RequestParam Date fechaFin,
+//                                                                                                       @RequestParam Integer idCiaEmpleado,
+//                                                                                                       @RequestParam(required = false) List<Integer> idsProjects,
+//                                                                                                       @RequestParam(required = false) List<Integer> idsClientes) throws IntranetException {
+//
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        HttpStatus httpStatus = HttpStatus.OK;
+//
+//        if (userLoggedIn == null) {
+//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+//        }
+//
+//        try {
+//            Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes);
+//            return new ResponseEntity<>(list, httpStatus);
+//        } catch (Exception e) {
+//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+//            return new ResponseEntity<>(httpStatus);
+//        }
+//    }
 
     ///////////////////////////////////////////////Obtener y guardar ejecuciones////////////////////////////////////////
 
@@ -586,8 +674,8 @@ public class RentabilidadController {
 
     /**
      * Rest que se lanza para volcar los datos de las IA's en las horas correspondientes del contenedor de rentabilidad.
-     * Ejemplo de petición sin idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01
-     * Ejemplo de petición con idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=21,34,56
+     * Ejemplo de petición sin idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01">...</a>
+     * Ejemplo de petición con idsProyectos: <a href="http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=21,34,56">...</a>
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
