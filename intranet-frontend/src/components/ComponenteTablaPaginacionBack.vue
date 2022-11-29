@@ -37,7 +37,7 @@
           :header-props="{ sortIcon: null }"
           :no-results="this.elements.length===0"
           :no-data-text="this.$t('tNoDataAvailable')"
-          :loading="this.loadingData"
+          :loading="loadingData"
           hide-default-footer
           :loading-text="$t('lLoading')"
           @update:items-per-page="updateData"
@@ -80,6 +80,21 @@
           {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
         </template>
 
+        <template v-slot:[`item.rechazarM`] = "{item}">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagRechazoSobreesfuerzoManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
+                     @click="confirmarRechazo(item)"
+                     class="ml-5"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
+        </template>
         <!-- Template para mostrar los colores de los botones según el estado de la solicitud -->
         <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
 
@@ -201,8 +216,9 @@ export default {
     totalItems: {type: Number, required:true},
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
+    callReject: {type: Function},
     loadingData:{type: Boolean},
-
+    flagRechazoSobreesfuerzoManager:{Type:Boolean},
   },
 
   data(){
@@ -236,6 +252,9 @@ export default {
     },
     downloadOrder(nameFileFromUrl){
       this.$emit('downloadOrderEvent', nameFileFromUrl)
+    },
+    confirmarRechazo(item){
+      this.callReject(item)
     },
   },
 }

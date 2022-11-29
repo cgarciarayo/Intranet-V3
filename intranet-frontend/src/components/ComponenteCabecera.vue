@@ -15,7 +15,7 @@
     </dialog-avisos>
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
-        <div v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
+        <div v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
       </v-row>
       <v-row v-if="flagSearch">
         <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon" :label="$t('lFilter')"
