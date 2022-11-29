@@ -1150,6 +1150,161 @@ public class ApiConstants {
      * The constant ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH.
      */
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
+
+    /////////////////////////////ESTADOS OFERTA CONTROLLER///////////////////////////////
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH = "/estadoOferta";
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_OBTENERTODOSESTADOSOFERTA_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_OBTENERTODOSESTADOSOFERTA_PATH = "/estadoOferta";
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_ACTUALIZARESTADOOFERTA_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARESTADOOFERTA_PATH = "/estadoOferta";
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_OBTENERESTADOOFERTAID_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_OBTENERESTADOOFERTAID_PATH = "/estadoOferta/{idEstadoOferta}";
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_OBTENERNOMBREESTADOOFERTA_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_OBTENERNOMBREESTADOOFERTA_PATH = "/estadoOferta/nombre";
+
+    /**
+     * The constant ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH.
+     */
+    public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH = "/estadoOferta/{idEstadoOferta}";
+
+    /////////////////////////////EMPLEADOS CONTROLLER///////////////////////////////
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH = "/empleados/loggedIn";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERTODOS_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERTODOS_PATH = "/empleados";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH = "/empleados/idCia";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSBYIDCIA_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSBYIDCIA_PATH = "/empleados/getEmpleadosByIdsCia";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSACTIVOSRANGOFECHA_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSACTIVOSRANGOFECHA_PATH = "/empleados/activos/rangoFechas";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH = "/empleados/new";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH = "/empleado/update";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH = "/empleado/assignManager";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSMISMOPUESTO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSMISMOPUESTO_PATH = "/empleados/puesto";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSPUESTOTAMSDM_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSPUESTOTAMSDM_PATH = "/empleados/puestoTamSdm";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSROL_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSROL_PATH = "/empleados/rol";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH = "/empleados/managers";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSASIGNABLESMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSASIGNABLESMANAGER_PATH = "/empleados/empleadosManagerCanAssign";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH = "/empleados/countEmpleadosAssigned2Managern";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH = "/empleadosDeManager";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH = "/empleadosDeManager/employeeByManager";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSLISTAMANAGERS_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSLISTAMANAGERS_PATH = "/empleadosDeManager/managersList";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH = "/empleadosDeRT/RTList";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH = "/empleadosDeManager/managerUser";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH = "/empleadosDeManager/exportarInforme";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTART_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTART_PATH = "/empleados/getRts";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH = "/empleados/getRcs";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAVALIDADORES_PATH = "/empleados/getEmpleadosByIdCiaValidador";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAASIGNADOSRC_PATH = "/empleados/getEmpleadosByIdCiaRC";
+
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
      */
