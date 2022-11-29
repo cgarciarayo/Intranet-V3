@@ -42,7 +42,7 @@
 
               </v-text-field>
             </v-row>
-          <componente-tabla v-if="filteredElem && listaFinal.length > 0" :elements="listaFinal" 
+          <componente-tabla v-if="filteredElements && empleadosFichajesMap.length > 0" :elements="listaFinal" 
                             :headers="headersFinal" 
                             :search="search"
                             />
