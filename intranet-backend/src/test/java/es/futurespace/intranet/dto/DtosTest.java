@@ -15,6 +15,7 @@ import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.dto.vacaciones.*;
+import es.futurespace.intranet.entity.AbstractAuditingEntity;
 import es.futurespace.intranet.utils.JavaBeanTester;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -55,6 +56,7 @@ public class DtosTest {
         JavaBeanTester.test(ImputacionDTO.class);
         JavaBeanTester.test(ImputacionesEmpleadoDTO.class);
         JavaBeanTester.test(ImputacionesEstadoYTotalDTO.class);
+        JavaBeanTester.test(ImputacionesSemanalesDTO.class);
         JavaBeanTester.test(ImputacionesMesDTO.class);
         JavaBeanTester.test(ImputacionesProyectoDTO.class);
         JavaBeanTester.test(ImputacionLargoPlazoDTO.class);
