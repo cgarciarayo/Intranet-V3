@@ -329,7 +329,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/ia/estadosImputacionesRt", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/estadosImputacionesRt", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesRt(@RequestParam Date fechaInicio,
                                                                             @RequestParam Date fechaFin,
                                                                             @RequestParam Integer estado,
@@ -488,7 +488,7 @@ public class ImputacionesActividadController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
             " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
             "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')")
-    @GetMapping(value = "/ia/consultas/{originView}",
+    @GetMapping(value = "/consultas/{originView}",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQuery(@PathVariable String originView,
                                                                                                         @RequestParam(required = false) List<Integer> idEmpleadoList,
@@ -1143,7 +1143,7 @@ public class ImputacionesActividadController {
      * GET api/ia/pendientesValidarPasado
      * método para recuperar las IAs pendientes de periodos anteriores
      */
-    @GetMapping(value = "/ia/imputacionesPendientesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/imputacionesPendientesManager", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
                                                                                                                          String vistaOrigen) throws IntranetException {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -1172,7 +1172,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/ia/consultas/infoOtherProjects", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/consultas/infoOtherProjects", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
                                                                                                               @RequestParam Date fechaFin,
                                                                                                               String vistaOrigen) throws IntranetException {
@@ -1204,7 +1204,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/ia/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                                 @RequestParam java.sql.Date fechaFin,
                                                                                                                 @RequestParam Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
@@ -1241,7 +1241,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/ia/validarImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/validarImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario)
             throws IntranetException {
 

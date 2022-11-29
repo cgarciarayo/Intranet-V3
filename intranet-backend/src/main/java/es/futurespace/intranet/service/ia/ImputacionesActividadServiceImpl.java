@@ -1660,8 +1660,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                                                         List<Integer> idUnidadEjecucionList)
             throws IntranetException {
 
-        List<IaImputacionesProyectos> ias = null;
-        List<Float> horasJornadas = null;
+        List<IaImputacionesProyectos> ias = new ArrayList<>();
+        List<Float> horasJornadas = new ArrayList<>();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if(originView.equals(DIRECTOR)){
             originView = ADMINISTRACION;
