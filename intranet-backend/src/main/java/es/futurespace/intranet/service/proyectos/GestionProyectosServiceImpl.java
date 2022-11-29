@@ -1114,7 +1114,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
          */
         try {
             //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
-            if (listRoles.contains(ROLE_ADMIN.getNombre()) || originView.equals("semanalIA")) {
+            if (listRoles.contains(ROLE_ADMIN.getNombre()) && (originView.equals("semanalIA") || originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))) {
                 if (activos) {
                     if (!userTextFilter.isEmpty()) {
                         projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
@@ -1130,7 +1130,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
             } else {
                 //Entra desde una de RT y además tiene rol de RT
-                if (originView.equals("responsableTécnico") &&
+                if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
                         listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
 
                     if (activos) {
@@ -1147,7 +1147,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if (originView.equals("responsableComercial")
+                } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
                         && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
 
                     if (activos) {
@@ -1164,7 +1164,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if (originView.equals("validador") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
 
                     if (activos) {
                         if (!userTextFilter.isEmpty()) {
@@ -1180,7 +1180,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if (originView.equals("mánager") && listRoles.contains(ROLE_MANAGER.getNombre())) {
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
 
                     if (activos) {
                         if (!userTextFilter.isEmpty()) {
