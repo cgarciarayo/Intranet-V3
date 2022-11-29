@@ -219,7 +219,7 @@ function getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idMan
         params: {
             idEmpleadosList: idEmpleadosList,
             idProyectos: idProyectos,
-            idRTsList: idManagersList,
+            idManagersList: idManagersList,
             fechaInicio: fechaInicio,
             fechaFin: fechaFin,
             estado: estado,
