@@ -30,8 +30,8 @@ public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
     private static final String FINALLY_RESPONSE = "[{}] Response {}";
-    private static final String ADMINISTRACION = "AdministraciónRRHH";
-    private static final String MANAGER = "Mánager";
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String MANAGER = "mánager";
 
     private final SolicitudesService solicitudesService;
 

@@ -18,11 +18,11 @@
                         :flagInitialMonth="true"
                         :flagFinalMonth="true"
                         :flagSelectorProject="true"
-                        :flagUE="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
-                        :flagRT="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
-                        :flagRC="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
+                        :flagUE="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
+                        :flagRT="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
+                        :flagRC="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
                         :flagCliente="true"
-                        :viewRentRTyRC="this.$route.params.originView === 'ResponsableTécnico' || this.$route.params.originView === 'ResponsableComercial'"
+                        :viewRentRTyRC="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'responsableComercial'"
                         :searchFunction="getRentabilidadProyectos"
                         :exportFunction="confirmExport"/>
     <componente-leyenda-rentabilidad v-if="showProyectosRentabilidad"/>
@@ -35,7 +35,7 @@
                       :cardTitle="$t('tProjectsWithProfitabilityData')"
                       :call-edit="editItem"/>
     <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-    <componente-tabla v-if="showProyectosSinRentabilidad (filteredProjectsSinRentabilidad ? filteredProjectsSinRentabilidad.length > 0 : false)"
+    <componente-tabla v-if="showProyectosSinRentabilidad && (filteredProjectsSinRentabilidad ? filteredProjectsSinRentabilidad.length > 0 : false)"
                       :elements="filteredProjectsSinRentabilidad"
                       :headers="headersProyectoSinRentabilidad"
                       :flagTitleWithoutRent="true"
@@ -224,13 +224,13 @@ export default {
     },
     pageTitle() {
       switch(this.$route.params.originView){
-        case "AdministraciónRRHH":
+        case "administraciónRRHH":
           return this.$t('tConsultAdminCostEffectiveness')
-        case "Director":
+        case "director":
           return this.$t('tConsultDirectorCostEffectiveness')
-        case "ResponsableTécnico":
+        case "responsableTécnico":
           return this.$t('tConsultRtCostEffectiveness')
-        case "ResponsableComercial":
+        case "responsableComercial":
           return this.$t('tConsultRcCostEffectiveness')
         default: return ''
       }

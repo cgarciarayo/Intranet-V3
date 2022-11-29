@@ -23,8 +23,8 @@
                         :flagFinalMonth="true"
                         :flagSelectorEmployee="true"
                         :flagEstadosVacaciones="true"
-                        :flagManagers="this.$route.params.originView === 'AdministraciónRRHH'"
-                        :flagSelectorProject="this.$route.params.originView === 'ResponsableTécnico'"
+                        :flagManagers="this.$route.params.originView === 'administraciónRRHH'"
+                        :flagSelectorProject="this.$route.params.originView === 'responsableTécnico'"
                         :flagExpandDateRange="true"
                         :itemsEstadoVacaciones="estadosArray"
                         :searchFunction="searchVacations"
@@ -67,7 +67,7 @@ const ESTADO_DISFRUTADA = "Disfrutada"
 const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
-  name: "ConsultaVacaciones",
+  name: "consultaVacaciones",
   mixins:[dateFormatting],
 
   components: {
@@ -200,13 +200,13 @@ export default {
   computed: {
     pageTitle() {
     switch(this.$route.params.originView){
-      case "AdministraciónRRHH":
+      case "administraciónRRHH":
         return this.$t('tConsultAdminVacations')
-      case "Director":
+      case "director":
         return this.$t('tConsultDirectorVacations')
-      case "ResponsableTécnico":
+      case "responsableTécnico":
         return this.$t('tConsultRtVacations')
-      case "Mánager":
+      case "mánager":
         return this.$t('tConsultManagerVacations')
       default: return ''
       }

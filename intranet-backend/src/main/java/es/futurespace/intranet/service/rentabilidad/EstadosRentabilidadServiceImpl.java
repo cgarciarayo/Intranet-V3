@@ -58,10 +58,10 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final ConsultaCalidadExcelView consultaCalidadExcelView;
     private final DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView;
     private final EjecucionesService ejecucionesService;
-    private static final String ADMINISTRACION = "AdministraciónRRHH";
-    private static final String DIRECTOR = "Director";
-    private static final String RC = "ResponsableComercial";
-    private static final String RT = "ResponsableTécnico";
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String DIRECTOR = "director";
+    private static final String RC = "responsableComercial";
+    private static final String RT = "responsableTécnico";
     private static final String CONTENIDO = "contenido";
     private static final String FECHA_INICIO = "fechaInicio";
     private static final String FECHA_FIN = "fechaFin";

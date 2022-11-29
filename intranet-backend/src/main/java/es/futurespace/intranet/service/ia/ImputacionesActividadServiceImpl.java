@@ -92,12 +92,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final String SABADO = "SATURDAY";
     private static final String DOMINGO = "SUNDAY";
 
-    private static final String ADMINISTRACION = "AdministraciónRRHH";
-    private static final String DIRECTOR = "Director";
-    private static final String RC = "ResponsableComercial";
-    private static final String RT = "ResponsableTécnico";
-    private static final String MANAGER = "Mánager";
-    private static final String VALIDADOR = "Validador";
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String DIRECTOR = "director";
+    private static final String RC = "responsableComercial";
+    private static final String RT = "responsableTécnico";
+    private static final String MANAGER = "mánager";
+    private static final String VALIDADOR = "validador";
 
     private static final Integer MODIFICADA = 5;
 

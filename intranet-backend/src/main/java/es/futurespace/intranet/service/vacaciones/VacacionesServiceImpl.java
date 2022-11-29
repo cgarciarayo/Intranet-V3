@@ -70,10 +70,10 @@ public class VacacionesServiceImpl implements VacacionesService {
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = "contenido";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
-    private static final String ADMINISTRACION = "AdministraciónRRHH";
-    private static final String DIRECTOR = "Director";
-    private static final String MANAGER = "Mánager";
-    private static final String RT = "ResponsableTécnico";
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String DIRECTOR = "director";
+    private static final String MANAGER = "mánager";
+    private static final String RT = "responsableTécnico";
     private static final String FORMATO_EXCEL = ".xlsx\"";
     private static final String ESTADO = "estado";
     private static final String PROYECTOS = "proyectos";

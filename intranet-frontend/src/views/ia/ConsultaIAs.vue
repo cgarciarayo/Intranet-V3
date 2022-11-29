@@ -23,8 +23,8 @@
                           :flagFinalDate="true"
                           :flagSelectorEmployee="true"
                           :flagSelectorProject="true"
-                          :flagRT="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
-                          :flagManagers="this.$route.params.originView === 'AdministraciónRRHH' || this.$route.params.originView === 'Director'"
+                          :flagRT="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
+                          :flagManagers="this.$route.params.originView === 'administraciónRRHH' || this.$route.params.originView === 'director'"
                           :flagUE="true"
                           :searchFunction="searchIAs"
                           :exportFunction="confirmExport"/>
@@ -54,7 +54,7 @@ import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 export default {
-  name: "ConsultaIAs",
+  name: "consultaIAs",
   mixins:[dateFormatting],
   components: {
     ComponenteCabecera,
@@ -276,17 +276,17 @@ export default {
   computed: {
     pageTitle() {
       switch(this.$route.params.originView){
-        case "AdministraciónRRHH":
+        case "administraciónRRHH":
           return this.$t('tConsultaAdmin')
-        case "Director":
+        case "director":
           return this.$t('tConsultaDirector')
-        case "Mánager":
+        case "mánager":
           return this.$t('tConsultaManager')
-        case "ResponsableTécnico":
+        case "responsableTécnico":
           return this.$t('tConsultaPL')
-        case "ResponsableComercial":
+        case "responsableComercial":
           return this.$t('tConsultaRC')
-        case "Validador":
+        case "validador":
           return this.$t('tConsultaValidador')
         default: return ''
       }
@@ -346,7 +346,7 @@ export default {
       let currenDate = null
       let currentMonth = null
       while (fin.getTime() >= inicio.getTime()) {
-        if(this.$route.params.originView === 'AdministraciónRRHH'){
+        if(this.$route.params.originView === 'administraciónRRHH'){
           currentMonth = inicio.getMonth() < 9 ? "0" + (inicio.getMonth() + 1) : inicio.getMonth() + 1
           currenDate = inicio.getDate() < 10 ? "0" + inicio.getDate() : inicio.getDate()
         } else{

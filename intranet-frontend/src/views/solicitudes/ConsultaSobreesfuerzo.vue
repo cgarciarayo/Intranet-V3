@@ -1,6 +1,6 @@
 <template>
   <div>
-    <dialog-avisos v-if="this.$route.params.originView === 'Mánager'"
+    <dialog-avisos v-if="this.$route.params.originView === 'mánager'"
         ref="modalDialog"
         :string="stringAviso"
         :title="titleAviso"
@@ -199,9 +199,9 @@ export default {
   computed: {
     pageTitle() {
       switch(this.$route.params.originView){
-        case "AdministraciónRRHH":
+        case "administraciónRRHH":
           return this.$t('tOverexertionQueriesDaysAdmin')
-        case "Mánager":
+        case "mánager":
           return this.$t('tOverexertionQueriesDaysManager')
         default: return ''
       }
@@ -215,7 +215,7 @@ export default {
         {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ]
-      if(this.$route.params.originView === 'Mánager'){
+      if(this.$route.params.originView === 'mánager'){
         let ob = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
         headers.push(ob)
       }
