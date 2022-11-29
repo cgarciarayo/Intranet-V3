@@ -3,8 +3,10 @@ package es.futurespace.intranet.dto.ia;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class ValidacionIAsProyectosDTO {
 
     private Integer idProyecto;

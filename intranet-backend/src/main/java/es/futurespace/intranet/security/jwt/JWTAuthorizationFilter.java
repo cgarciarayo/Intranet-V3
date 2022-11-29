@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.CurrentUser;
 import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.constants.ApiConstants;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import org.springframework.http.HttpStatus;
@@ -25,7 +24,6 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
 import static es.futurespace.intranet.utils.constants.ApiConstants.*;
 
 /**

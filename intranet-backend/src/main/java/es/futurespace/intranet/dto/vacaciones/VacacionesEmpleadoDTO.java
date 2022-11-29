@@ -2,8 +2,10 @@ package es.futurespace.intranet.dto.vacaciones;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class VacacionesEmpleadoDTO {
 
     private Integer idCiaEmpleado;
