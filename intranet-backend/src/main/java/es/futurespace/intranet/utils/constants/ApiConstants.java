@@ -1131,4 +1131,28 @@ public class ApiConstants {
      * The constant ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH.
      */
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
+    /**
+     * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
+     */
+    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 1;
+    /**
+     * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
+     */
+    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 30;
+    /**
+     * The constant SECRET, clave para codificar el token.
+     */
+    public static final String SECRET = "secretBackTemplate";
+    /**
+     * The constant TOKEN_PREFIX, Prefijo del token.
+     */
+    public static final String TOKEN_PREFIX = "Bearer";
+    /**
+     * The constant Prefijo del access token.
+     */
+    public static final String HEADER_STRING = "Authorization";
+    /**
+     * The constant Clave del refresh token.
+     */
+    public static final String REFRESH_TOKEN = "refreshtoken";
 }

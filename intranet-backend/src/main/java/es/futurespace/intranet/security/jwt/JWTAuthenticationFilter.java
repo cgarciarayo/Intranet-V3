@@ -18,6 +18,8 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
+import static es.futurespace.intranet.utils.constants.ApiConstants.*;
+
 /**
  * JWTLoginFilter
  *
@@ -26,12 +28,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
-    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 1;
-    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 30;
-    public static final String SECRET = "secretBackTemplate";
-    public static final String TOKEN_PREFIX = "Bearer";
-    public static final String HEADER_STRING = "Authorization";
-    public static final String REFRESH_TOKEN = "refreshtoken";
+
 
     private final AuthenticationManager authenticationManager;
 
@@ -63,8 +60,8 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         SecurityUtils.addClientCredentials(req);
 
         // Almacena las credenciales del cliente autenticado
-        //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
-        this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), ((CurrentUser)auth.getPrincipal()).getUidEmpleadoCIA().toString()));
+        //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "3017"));
+        this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(),"3017"));
     }
 
     /**

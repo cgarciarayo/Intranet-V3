@@ -3,23 +3,15 @@ package es.futurespace.intranet.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.apache.logging.log4j.Logger;
-import org.aspectj.bridge.MessageUtil;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,7 +26,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
-import static org.hibernate.envers.internal.EnversLogging.logger;
+import static es.futurespace.intranet.utils.constants.ApiConstants.*;
 
 @Controller
 @RequestMapping(ApiConstants.JWTTOKENCONTROLLER_PATH)
@@ -54,7 +46,7 @@ public class JwtTokenController {
     }
 
     @GetMapping(ApiConstants.JWTTOKENCONTROLLER_OBTENERREFRESH_PATH)
-    public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IntranetException, IOException {
 
         String authoritationHeader = request.getHeader(HEADER_STRING);
 
@@ -98,9 +90,7 @@ public class JwtTokenController {
                 new ObjectMapper().writeValue(response.getOutputStream(), error);
             }
         } else {
-
-            throw new RuntimeException("Refresh token is missing");
-
+            throw new IntranetException("Refresh token is missing");
         }
     }
 }
