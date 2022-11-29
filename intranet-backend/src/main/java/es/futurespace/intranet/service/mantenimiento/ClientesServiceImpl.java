@@ -3,6 +3,8 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
+import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -283,6 +285,25 @@ public class ClientesServiceImpl implements ClientesService {
         Integer idCliente = cliente.getIdCliente();
         String nombre = cliente.getNombre();
         ClClientes clienteAux;
+        CtProvincias provincia = cliente.getProvincia();
+        CtPaises pais = cliente.getPais();
+
+        //Validación Pais
+        if (pais==null){
+            log.error("[{}] El campo pais no puede ser null. Lanzando {}",
+                    SecurityUtils.getCurrentUserLogin(),
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
+        }
+        else{
+            //Validación Provincia, el numero 79 es la valor asignado a spain
+            if(pais.getIdPais() == 79 && provincia == null){
+                log.error("[{}] El campo provincia no puede ser null. Lanzando {}",
+                        SecurityUtils.getCurrentUserLogin(),
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
+            }
+        }
 
         // Validación idCliente
         if (idCliente == null || idCliente < -1) {
