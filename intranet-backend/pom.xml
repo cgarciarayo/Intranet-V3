@@ -246,9 +246,8 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <fork>false</fork>
                     <arguments>
-                        <argument>--spring.profiles.active=dev</argument>
+                        <argument>--spring.profiles.active=pre</argument>
                     </arguments>
                     <finalName>intranetv3</finalName>
                 </configuration>

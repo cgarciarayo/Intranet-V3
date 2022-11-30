@@ -74,17 +74,18 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
        Configuración de la conexión ldap, descomentar cuando funcione correctamente
        */
 
-//      auth
-//        .ldapAuthentication()
-//        .contextSource()
-//        .url(ldapUrl + "/" + ldapBaseDN)
-//        .managerDn(ldapManagerDN)
-//        .managerPassword(ldapManagerPass)
-//        .and()
-//        .userSearchFilter(userSearchFilter)
-//        .userDetailsContextMapper(intranetUserDetailsMapper);
+      auth
+        .ldapAuthentication()
+        .contextSource()
+        .url(ldapUrl + "/" + ldapBaseDN)
+        .managerDn(ldapManagerDN)
+        .managerPassword(ldapManagerPass)
+        .and()
+        .userSearchFilter(userSearchFilter)
+        .userDetailsContextMapper(intranetUserDetailsMapper);
 
 
+      /*
       String encodedPassword =
               new BCryptPasswordEncoder().encode("sdelgado");
 
@@ -93,7 +94,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
               .withUser("sdelgado")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
-
+*/
 
 
     } catch (Exception e) {
