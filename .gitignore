@@ -31,3 +31,4 @@ intranet-backend/src/main/resources/public/
 intranet-backend/intranet-backend.iml
 intranet-frontend/intranet-frontend.iml
 deploy
+.env

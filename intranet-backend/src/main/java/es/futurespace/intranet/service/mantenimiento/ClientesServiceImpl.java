@@ -8,8 +8,6 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
-import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
-import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
@@ -39,20 +37,13 @@ public class ClientesServiceImpl implements ClientesService {
 
     private final ClienteRepository clienteRepository;
 
-    private final PaisRepository paisRepository;
-
-    private final ProvinciaRepository provinciaRepository;
-
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
     public ClientesServiceImpl(ClienteRepository clienteRepository,
-                               PaisRepository paisRepository,
-                               ProvinciaRepository provinciaRepository,
                                ProyectoRepository proyectoRepository) {
+
         this.clienteRepository = clienteRepository;
-        this.paisRepository = paisRepository;
-        this.provinciaRepository = provinciaRepository;
         this.proyectoRepository = proyectoRepository;
     }
 
@@ -333,7 +324,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
         //Validación CIF
-
+        //TODO: Determinar si se quiere validar la obligatoriedad del CIF
         /*if (cliente.getCif() == null) {
             log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),

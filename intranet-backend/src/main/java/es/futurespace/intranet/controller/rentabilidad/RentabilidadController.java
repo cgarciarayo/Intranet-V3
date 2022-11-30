@@ -11,7 +11,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import io.swagger.annotations.Api;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;

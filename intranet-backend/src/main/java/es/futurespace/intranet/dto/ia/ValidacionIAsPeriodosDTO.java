@@ -2,10 +2,12 @@ package es.futurespace.intranet.dto.ia;
 
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
 @Data
+@NoArgsConstructor
 public class ValidacionIAsPeriodosDTO {
 
     private Integer idPeriodoImputacion;

@@ -16,6 +16,10 @@ RUN cd $JAVA_HOME/jre/lib/security \
 RUN mkdir -p /root/.m2
 COPY deploy/mvn_settings.xml /root/.m2/settings.xml
 
+#
+# Package stage
+#
+FROM build as package
 WORKDIR /code
 # using dockerignore to avoid copying unnecessary files
 COPY . .
@@ -27,9 +31,9 @@ LABEL origin=frontend
 LABEL build=true
 
 #
-# Package stage
+# Production stage
 #
-FROM openjdk:8-jre-alpine
+FROM openjdk:8-jre-alpine as production
 # declare variables with default values (build-args will replace it)
 ARG ARG_GIT_COMMIT=0
 ARG ARG_GIT_BRANCH=unknown
@@ -57,12 +61,20 @@ ENTRYPOINT ["java","-jar","intranetv3.war", "-Dname=intranetv3", "--spring.profi
 # docker build -o out --target export .
 # docker build --build-arg ARG_GIT_COMMIT=${GIT_COMMIT_ID} --build-arg ARG_GIT_BRANCH=${SRC_BRANCH} --build-arg ARG_NEXUS_USERNAME --build-arg ARG_NEXUS_PWD .
 
-FROM build AS development
+FROM build as development
 
-# update dependencies
-RUN apt update
+WORKDIR /root
 
-# install Git
-RUN apt install -y git
+# Install Git
+RUN apt-get update && \
+    apt-get install -y git
 
-CMD ["tail", "-f", "/dev/null"]
+# Add entrypoint and grant permissions
+ADD entrypoint.sh .
+RUN chmod +x entrypoint.sh
+
+# Create code folder for git repository
+RUN mkdir -p ~/repository
+WORKDIR /root/repository
+
+CMD ["/root/entrypoint.sh"]

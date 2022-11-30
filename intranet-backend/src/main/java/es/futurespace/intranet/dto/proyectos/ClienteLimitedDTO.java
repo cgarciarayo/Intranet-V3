@@ -1,8 +1,10 @@
 package es.futurespace.intranet.dto.proyectos;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class ClienteLimitedDTO {
 
     Integer idCliente;

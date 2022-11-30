@@ -4,6 +4,7 @@ import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
 import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,16 +85,17 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .userDetailsContextMapper(intranetUserDetailsMapper);
 
 
-      /*String encodedPassword =
-              new BCryptPasswordEncoder().encode("palvarez");
+      /*
+      String encodedPassword =
+              new BCryptPasswordEncoder().encode("sdelgado");
 
       auth
               .inMemoryAuthentication()
-              .withUser("palvarez")
+              .withUser("sdelgado")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+*/
 
-       */
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
