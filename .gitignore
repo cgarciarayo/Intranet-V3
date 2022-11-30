@@ -32,4 +32,3 @@ intranet-backend/intranet-backend.iml
 intranet-frontend/intranet-frontend.iml
 deploy
 .env
-deploy
