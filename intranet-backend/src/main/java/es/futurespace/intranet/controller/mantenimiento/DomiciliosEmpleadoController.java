@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +48,7 @@ public class DomiciliosEmpleadoController {
      * obtiene todos los domicilios
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/domicilios", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -73,7 +74,7 @@ public class DomiciliosEmpleadoController {
      * obtiene el domicilio habitual de un empleado
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_USER')")
-    @GetMapping(value = "/domicilios/empleado/habitual", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getHabitual(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -106,7 +107,7 @@ public class DomiciliosEmpleadoController {
      * obtiene el domicilio provisional de un empleado
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
-    @GetMapping(value = "/domicilios/empleado/provisional", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -138,7 +139,7 @@ public class DomiciliosEmpleadoController {
      * obtiene todos los domicilios de un empleado
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
-    @GetMapping(value = "/domicilios/empleado", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOSDOMICILIOSEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAllAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -171,7 +172,7 @@ public class DomiciliosEmpleadoController {
      * crea un nuevo domicilio
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
-    @PostMapping(value = "/domicilios/nuevo", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<DomicilioDTO> newAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 
@@ -204,7 +205,7 @@ public class DomiciliosEmpleadoController {
      * actualiza un domicilio
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
-    @PutMapping(value = "/domicilios/update", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<DomicilioDTO> updateAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 

@@ -1427,6 +1427,47 @@ public class ApiConstants {
      */
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTAASIGNADOSRC_PATH = "/empleados/getEmpleadosByIdCiaRC";
 
+    /////////////////////////////DOMICILIOS EMPLEADO CONTROLLER///////////////////////////////
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH = "/domicilios";
+
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_OBTENERHABITUALEMPLEADO_PATH = "/domicilios/empleado/habitual";
+
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH = "/domicilios/empleado/provisional";
+
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOSDOMICILIOSEMPLEADO_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOSDOMICILIOSEMPLEADO_PATH = "/domicilios/empleado";
+
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH = "/domicilios/nuevo";
+
+    /**
+     * The constant DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH.
+     */
+    public static final String DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH = "/domicilios/update";
+
+
+
+
+
+
+
+
+
+
+    /////////////////////////////TOKEN///////////////////////////////
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
      */
