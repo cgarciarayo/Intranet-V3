@@ -329,7 +329,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/estadosImputacionesRt", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOSIMPUTACIONESRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ConsultaEstadoDTO>> getEstadosImputacionesRt(@RequestParam Date fechaInicio,
                                                                             @RequestParam Date fechaFin,
                                                                             @RequestParam Integer estado,
@@ -363,7 +363,7 @@ public class ImputacionesActividadController {
         }
     }
 
-    @GetMapping(value = "/ia/informes-productividad", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERINFORMESPRODUCTIVIDAD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<InformesProductividadDTO>> getInformeProductividad(@RequestParam Date fechaInicio,
                                                                                   @RequestParam Date fechaFin,
                                                                                   @RequestParam(required = false)
@@ -400,7 +400,7 @@ public class ImputacionesActividadController {
         }
     }
 
-    @GetMapping(value = "/ia/informes-productividad-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARINFORMESPRODUCTIVIDAD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false)
@@ -438,7 +438,7 @@ public class ImputacionesActividadController {
         }
     }
 
-    @GetMapping(value = "/ia/consulta-estado-exportar", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARCONSULTAESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView exportConsultaEstado(@RequestParam(required = false) List<Integer> idsCiaEmpleados,
                                              @RequestParam(required = false) List<String> nombreEmpleados,
                                              @RequestParam Date fechaInicio,
@@ -488,7 +488,7 @@ public class ImputacionesActividadController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
             " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
             "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')")
-    @GetMapping(value = "/consultas/{originView}",
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, List<ImputacionesProyectoDTO>>> getActivityAllocationRequestQuery(@PathVariable String originView,
                                                                                                         @RequestParam(required = false) List<Integer> idEmpleadoList,
@@ -539,7 +539,7 @@ public class ImputacionesActividadController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')" +
             " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
             "OR hasRole('" + AuthoritiesConstants.VALIDADOR + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')")
-    @PostMapping(value = "/consultas/{originView}/exportarInforme",
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARIMPUTACIONESEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsExcel(@PathVariable String originView,
                                             @RequestParam(required = false) List<Integer> idEmpleadosList,
@@ -578,7 +578,7 @@ public class ImputacionesActividadController {
      * @return The modelAndView of the Excel
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @PostMapping(value = "/consultas/estadoValidaciones/exportarInforme",
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EXPORTARESTADOVALIDACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEstadoValidacionesExcel(@RequestParam java.sql.Date fechaInicio,
                                                               @RequestParam java.sql.Date fechaFin,
@@ -614,7 +614,7 @@ public class ImputacionesActividadController {
     /**
      * Consulta Estado IAs
      **/
-    @GetMapping(value = "/getEstados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOIAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosImputaciones>> getEstados() throws IntranetException {
 
 
@@ -639,7 +639,7 @@ public class ImputacionesActividadController {
     /**
      * /** Consulta IAs empleado con estado
      **/
-    @GetMapping(value = "/IAempleadosEstado", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIASEMPLEADOESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IAsPasadasDTO>> getIaEstados(@RequestParam Integer idCiaEmpleado,
                                                             @RequestParam java.sql.Date fechaInicio,
                                                             @RequestParam java.sql.Date fechaFin,
@@ -669,7 +669,7 @@ public class ImputacionesActividadController {
     /**
      * /** Consulta IAs empleado con estado
      **/
-    @GetMapping(value = "/AllIAempleadosEstado", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERTODASIASEMPLEADOESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IaPeriodoImputaciones>> getAllIaEstados(@RequestParam List<Integer> estadosIAs) throws IntranetException {
 
 
@@ -699,7 +699,7 @@ public class ImputacionesActividadController {
      * @param idsManagers una lista con los ids de los managers
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/status/validationsManagers", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONESMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
                                                                       @RequestParam Date fechaFin,
                                                                       @RequestParam List<Integer> idsManagers) throws IntranetException {
@@ -723,7 +723,7 @@ public class ImputacionesActividadController {
         }
     }
 
-    @GetMapping(value = "/periodos/managers", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
                                                              @RequestParam Date fechaFin) throws IntranetException {
 
@@ -754,7 +754,7 @@ public class ImputacionesActividadController {
      * @param idsRT       una lista con los ids de los responsables técnicos
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/status/validationsRT", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONRT_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
                                                            @RequestParam Date fechaFin,
                                                            @RequestParam List<Integer> idsRT) throws IntranetException {
@@ -785,7 +785,7 @@ public class ImputacionesActividadController {
      * GET  /ia/migracion
      * Activa el proceso de migracion de los datos de ia
      */
-    @GetMapping(value = "/migracion",
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPROCESOMIGRACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> migracionV2() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -814,7 +814,7 @@ public class ImputacionesActividadController {
      * Consulta IAs empleado con estado
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/AllIAsEmployeesStateAdmin", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERCONSULTAIASEMPLEADOSESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ImputacionesProyectoDTO>> allIAsEmployeesStateAdmin(
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
@@ -841,7 +841,7 @@ public class ImputacionesActividadController {
      * GET api/ia/pendientesValidarPasado
      * método para recuperar las IAs pendientes de periodos anteriores
      */
-    @GetMapping(value = "/imputacionesPendientesManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESPENDIENTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
                                                                                                                          String vistaOrigen) throws IntranetException {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -870,7 +870,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/consultas/infoOtherProjects", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESOTROSPROYECTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
                                                                                                               @RequestParam Date fechaFin,
                                                                                                               String vistaOrigen) throws IntranetException {
@@ -902,7 +902,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @GetMapping(value = "/validacionDeImputaciones", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERVALIDACIONIMPUTACIONES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                                 @RequestParam java.sql.Date fechaFin,
                                                                                                                 @RequestParam Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
@@ -939,7 +939,7 @@ public class ImputacionesActividadController {
      * - ResponseEntity con status 400 (Bad Request),
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver el objeto con la información
      */
-    @PostMapping(value = "/validarImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario)
             throws IntranetException {
 
@@ -972,7 +972,7 @@ public class ImputacionesActividadController {
     /**
      * /** Consulta empleados que no han imputado esta semana a un proyecto pero sí en las dos anteriores
      **/
-    @GetMapping(value = "/empleadosSinImputacion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENEREMPLEADOSSINIMPUTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosSinImputacion(@RequestParam Integer idProyecto,
                                                                        @RequestParam String fechaInicio,
                                                                        @RequestParam String fechaFin) throws IntranetException {
@@ -999,7 +999,7 @@ public class ImputacionesActividadController {
     /**
      * /** Método que envía un correo al empleado que seleccione el PL para recordarle realizar una imputación
      **/
-    @GetMapping(value = "/enviarEmailRecordatorio", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_ENVIARRECORDATORIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> enviarEmailRecordatorio(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam Integer idProyecto,
                                                               @RequestParam String fechaInicio,
@@ -1029,7 +1029,7 @@ public class ImputacionesActividadController {
     /**
      * /** Método que envía un correo de aviso a un empleado al que se le ha rechazo una imputación
      **/
-    @GetMapping(value = "/enviarEmailAvisoRechazo", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_ENVIAREMAILRECHAZO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> enviarEmailAvisoRechazo(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam Integer idProyecto,
                                                               @RequestParam String fechaInicio,
@@ -1060,7 +1060,7 @@ public class ImputacionesActividadController {
     /**
      * /** Método que envía un correo de aviso al mánager o RT de que el empleado ha modificado una IA Rechazada
      **/
-    @GetMapping(value = "/enviarEmailAvisoIARechazadaEditada", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_ENVIAREMAILMANAGERAVISOIARECHAZADAMODIFICADA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> enviarEmailAvisoIARechazadaEditada(@RequestParam Integer idCiaManager,
                                                                          @RequestParam List<Integer> idsProyectos,
                                                                          @RequestParam String fechaInicio,
