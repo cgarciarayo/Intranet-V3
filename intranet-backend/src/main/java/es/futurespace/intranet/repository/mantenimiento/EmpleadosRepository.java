@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -28,13 +29,104 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
     List<EmEmpleados> getAllActiveEmployees();
 
-    //Obtiene todos los empleados paginados - ADMIN
+    /**
+     * Selector de empleados, ADMIN
+     * @param pageable
+     * @param userTextFilter
+     * @return
+     */
     @Query(value="SELECT e FROM EmEmpleados e WHERE " +
-            ":userTextFilter is null or e.nombre LIKE %:userTextFilter%  or (CAST(e.idCiaEmpleado as CHAR) LIKE %:userTextFilter%  AND" +
-            " e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE",
-    nativeQuery = true)
-    Page<EmEmpleados> getEmpleadosActivos(@Param("userTextFilter") String userTextFilter,
-                                          Pageable pageable);
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) AND" +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleado(Pageable pageable,
+                                          @Param("userTextFilter") String userTextFilter);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)")
+    Page<EmEmpleados> getEmpleadosActivos(Pageable pageable);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleado(Pageable pageable,
+                                                                  @Param("userTextFilter") String userTextFilter);
+
+    @Query(value="SELECT * FROM EM_EMPLEADOS", nativeQuery = true)
+    Page<EmEmpleados> getEmpleados(Pageable pageable);
+
+    /**
+     * Selector de empleados, Manager
+     * @param idCiaManager
+     * @return
+     */
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) AND" +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)" +
+            " AND e.idCiaManager =:idCiaManager")
+    Page<EmEmpleados> getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(Pageable pageable,
+                                                                  @Param("userTextFilter") String userTextFilter,
+                                                                            @Param("idCiaManager") Integer idCiaManager);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE)" +
+            " AND e.idCiaManager =:idCiaManager")
+    Page<EmEmpleados> getEmpleadosActivosByManager(Pageable pageable,
+                                                    @Param("idCiaManager") Integer idCiaManager);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)" +
+            " AND e.idCiaManager =:idCiaManager")
+    Page<EmEmpleados> getEmpleadosByNombreAndIdCiaEmpleadoAndManager(Pageable pageable,
+                                                                     @Param("userTextFilter") String userTextFilter,
+                                                                     @Param("idCiaManager") Integer idCiaManager);
+
+    @Query(value="SELECT e FROM EmEmpleados e WHERE e.idCiaManager =:idCiaManager " +
+            "AND e.idCiaManager =:idCiaManager")
+    Page<EmEmpleados> getEmEmpleadosByManager(Pageable pageable, @Param("idCiaManager") Integer idCiaManager);
+
+    /**
+     * Querys para validadores - SELECTOR DE EMPLEADOS
+     * @param pageable
+     * @return
+     */
+    @Query("SELECT e FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
+            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado))and (e.fechaBajaCia is NULL or e.fechaBajaCia " +
+            ">= current_date) ORDER BY e.idCiaEmpleado ")
+    Page<EmEmpleados> getEmpleadosValidadoresActivos(Pageable pageable);
+
+    @Query("SELECT e FROM " +
+            "EmEmpleados  e WHERE (e.idPuesto in (5,6,8,9,12,13,14,15,16,17,20,21) or 9 in (SELECT r.idRol FROM " +
+            "EmRolesEmpleado r where r.idCiaEmpleado = e.idCiaEmpleado)) and " +
+            "(e.fechaBajaCia is NULL or e.fechaBajaCia >= current_date) and " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)" +
+            " ORDER BY e.idCiaEmpleado ")
+    Page<EmEmpleados> getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    /**
+     * Querys para jefes de proyectos - SELECTOR DE EMPLEADOS
+     * @param idCiaRT
+     * @return
+     */
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =: idCiaRT )")
+    Page<EmEmpleados> getEmpleadosByRT(Pageable page, @Param("idCiaRT") Integer idCiaRT);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =: idCiaRT ) and" +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getEmpleadosByRTAndNombreAndIdCiaEmpleado(Pageable page, @Param("idCiaRT") Integer idCiaRT, @Param("userTextFilter") String userTExtFilter);
+
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =: idCiaRC )")
+    Page<EmEmpleados> getEmpleadosByRC(Pageable page, @Param("idCiaRC") Integer idCiaRC);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =: idCiaRC ) and" +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getEmpleadosByRCAndNombreAndIdCiaEmpleado(Pageable page, @Param("idCiaRC") Integer idCiaRC, @Param("userTextFilter") String userTExtFilter);
+
+
+
+
+
 
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
     @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")

@@ -31,6 +31,7 @@
                 outlined
                 class="text-field-class"
                 v-model="search"
+                @change="retrieveEmpleados"
                 append-icon="mdi-magnify"
                 :label="$t('lFilter')"
                 single-line
