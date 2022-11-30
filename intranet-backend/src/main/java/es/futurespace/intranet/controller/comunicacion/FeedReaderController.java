@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.comunicacion;
 
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,11 +21,10 @@ import javax.inject.Inject;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.FEEDREADERCONTROLLER_PATH)
 public class FeedReaderController {
 
     private static final Logger log = LogManager.getLogger(FeedReaderController.class);
-    private static final String FEED_INTERNAL = "rss.internal";
     private static final String FEED_RSS_PUBLIC = "rss.public";
     private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 
@@ -35,7 +35,7 @@ public class FeedReaderController {
     private Environment env;
 
 
-    @GetMapping(value = "/feedreader/getInternalBlogPosts2",
+    @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable,
                                                                 @RequestParam(value = "category", required = false) String category) {
@@ -55,7 +55,7 @@ public class FeedReaderController {
         }
     }
 
-    @GetMapping(value = "/feedreader/getPublicBlogPosts",
+    @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<RssPosts>> getPublicBlogPosts() {
         try {

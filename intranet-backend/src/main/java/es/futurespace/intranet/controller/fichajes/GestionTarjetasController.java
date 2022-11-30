@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +23,8 @@ import java.util.List;
 import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
-
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class GestionTarjetasController {
 
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
@@ -44,7 +44,7 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 401 (Forbidden) si el usuario no está logeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
-    @GetMapping(value = "/gestionTarjetas/tarjetasEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_OBTENERTARJETASEMPLEADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcTarjetas>> getAllActiveEmployeeCards() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -76,7 +76,7 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 401 (Forbidden) si el usuario no está logeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
-    @GetMapping(value = "/gestionTarjetas/tarjetasRaspberrys", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_OBTENERTARJETASRASPBERRY_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<TarjetasControlAccesoDTO>> getAllCardsFromRaspberrys() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -108,7 +108,7 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de tarjetas
      */
-    @GetMapping(value = "/gestionTarjetas/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcTarjetasDTO>> getAllActiveExternalUserCards() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -140,7 +140,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta temporal para empleado
      */
-    @PostMapping(value = "/tarjetasTemporalesEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_CREARTARJETASTEMPORALES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createTemporaryEmployeeCard(@RequestBody AcTarjetas acTarjetas) {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -180,7 +180,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta para usuarios externos
      */
-    @PostMapping(value = "/tarjetasInvitados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_CREARTARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas) {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -220,7 +220,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
-    @PutMapping(value = "/tarjetasInvitados",
+    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASINVITADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -262,7 +262,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
-    @PutMapping(value = "/tarjetasEmpleados",
+    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateEmployeeCard(@RequestBody AcTarjetas acTarjetas) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -305,7 +305,7 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo borrar la lista tarjeta
      */
-    @DeleteMapping(value = "/tarjetas/usuarioExterno/{idUsuario}",
+    @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAINVITADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasUsuarioExterno(@PathVariable Integer idUsuario) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -336,7 +336,7 @@ public class GestionTarjetasController {
      * *  - ResponseEntity con status 401 (Forbidden) si el usuario no esta logeado,
      * *  - ResponseEntity con status 500 (Internal Server Error) si no se pudo borrar la tarjeta
      */
-    @DeleteMapping(value = "/tarjetas/empleado/{idCiaEmpleado}",
+    @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -357,5 +357,4 @@ public class GestionTarjetasController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
 }

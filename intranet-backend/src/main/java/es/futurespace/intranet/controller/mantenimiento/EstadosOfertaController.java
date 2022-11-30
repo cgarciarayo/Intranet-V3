@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
     private static final String ENTITY_NAME = "CtEstadosOferta";
@@ -39,7 +40,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
-    @PostMapping(value = "/estadoOferta",
+    @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -94,7 +95,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo devolver la lista
      */
-    @GetMapping(value = "/estadoOferta",
+    @GetMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_OBTENERTODOSESTADOSOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOferta(@RequestParam boolean filtroActivos) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -143,7 +144,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
      */
-    @PutMapping(value = "/estadoOferta",
+    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARESTADOOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -195,7 +196,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
      */
-    @GetMapping(value = "/estadoOferta/{idEstadoOferta}",
+    @GetMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_OBTENERESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> getEstadoOferta(@PathVariable Integer idEstadoOferta) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -245,7 +246,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el estado de oferta
      */
-    @GetMapping(value = "/estadoOferta/nombre",
+    @GetMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_OBTENERNOMBREESTADOOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> getEstadoOfertaByName(@RequestParam String nombreOferta) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -295,7 +296,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
-    @DeleteMapping(value = "/estadoOferta/{idEstadoOferta}",
+    @DeleteMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
         HttpStatus httpStatus = HttpStatus.OK;

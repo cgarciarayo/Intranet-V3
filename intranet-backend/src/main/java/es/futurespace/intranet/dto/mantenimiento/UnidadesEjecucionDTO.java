@@ -3,10 +3,12 @@ package es.futurespace.intranet.dto.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 
 @Data
+@NoArgsConstructor
 public class UnidadesEjecucionDTO {
 
     private Integer idUnidadEjecucion;

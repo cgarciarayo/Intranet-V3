@@ -1,8 +1,10 @@
 package es.futurespace.intranet.dto.fichajes;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@NoArgsConstructor
 public class AcTarjetasDTO {
 
     private String tarjeta;

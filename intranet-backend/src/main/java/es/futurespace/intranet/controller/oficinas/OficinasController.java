@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.oficinas.OficinasService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class OficinasController {
 
     private static final Logger log = LogManager.getLogger(OficinasController.class);
@@ -25,7 +26,7 @@ public class OficinasController {
     @Autowired
     private OficinasService oficinasService;
 
-    @GetMapping(value = "/oficinas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERTODAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
             throws IntranetException {
 
@@ -50,7 +51,7 @@ public class OficinasController {
 
     }
 
-    @GetMapping(value = "/oficinas/getOficina", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtOficinas> getOfficeById(@RequestParam Integer idOficina)
             throws IntranetException {
 

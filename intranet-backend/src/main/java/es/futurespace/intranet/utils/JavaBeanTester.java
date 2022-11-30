@@ -1,14 +1,17 @@
 package es.futurespace.intranet.utils;
 
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
+
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.*;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -103,11 +106,25 @@ public class JavaBeanTester {
 
         // Specific rules for common classes
         if (clazz == String.class) {
-            return "testvalue";
+            return StringUtils.EMPTY;
+
         } else if (clazz == BigDecimal.class) {
             return BigDecimal.ZERO;
+
         } else if (clazz == List.class) {
             return new ArrayList<>();
+
+        } else if (clazz == Map.class) {
+            return new HashMap<>();
+
+        } else if (clazz == Set.class) {
+            return new HashSet<>();
+
+        } else if (clazz == Pageable.class) {
+            return PageRequest.of(0, 100);
+
+        } else if (clazz == Date.class) {
+            return new Date();
 
         } else if (clazz == Timestamp.class) {
             return new Timestamp(new Date().getTime());
@@ -135,6 +152,9 @@ public class JavaBeanTester {
 
         } else if (clazz == java.sql.Date.class) {
             return new java.sql.Date(new Date().getTime());
+
+        } else if (clazz == MultipartFile.class) {
+            return null;
 
         } else if (clazz.isEnum()) {
             return clazz.getEnumConstants()[0];

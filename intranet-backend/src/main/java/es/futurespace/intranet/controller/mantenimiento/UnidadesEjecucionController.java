@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +28,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Controller para gestionar las unidades de ejecucion
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class UnidadesEjecucionController {
 
@@ -43,14 +44,14 @@ public class UnidadesEjecucionController {
 
     /**
      * POST  /unidadesEjecucion
-     * Método que crea una nueva undiad de ejecucion
+     * Método que crea una nueva unidad de ejecucion
      *
      * @param unidadEjecucion Unidad de Ejecucion a crear
      * @return ResponseEntity con status 201 (Created) y body de la nueva unidad de ejecucion
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
      */
-    @PostMapping(value = "/unidadesEjecucion",
+    @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -78,7 +79,7 @@ public class UnidadesEjecucionController {
     /**
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
-    @GetMapping(value = "/lista/unidadesEjecucion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -108,7 +109,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
-    @PutMapping(value = "/unidadesEjecucion",
+    @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String trid = SecurityUtils.getCurrentUserLogin();
@@ -135,7 +136,7 @@ public class UnidadesEjecucionController {
 
 
     /**
-     * GET  api/unidadesEjecucion
+     * GET  /unidadesEjecucion
      * Método que devuelve las unidades de ejecucion activas o totales en funcion del parametro de entrada
      *
      * @param filtroActivo Boolean indicativo de si se filtra por unidades activas (true) o todas (false)
@@ -143,7 +144,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/unidadesEjecucion",
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -185,7 +186,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @DeleteMapping(value = "/unidadesEjecucion/{id}",
+    @DeleteMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -217,7 +218,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/unidadesEjecucion/activas/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESRANGOFECHA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAllActiveExecutionUnitsOnDateRange(@RequestParam Date fechaInicio,
                                                                                            @RequestParam Date fechaFin)
             throws IntranetException {
@@ -255,7 +256,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/unidadesEjecucionPorEmpleado",
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -280,7 +281,7 @@ public class UnidadesEjecucionController {
      *
      * @return devuelve una lista con las unidades de ejecución
      */
-    @GetMapping(value = "/unidadesEjecucionFromProjectsByCurrentUser",
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getEUFromProjectsForCurrentUser(
             @Param("fromActiveProjects") boolean fromActiveProjects) {

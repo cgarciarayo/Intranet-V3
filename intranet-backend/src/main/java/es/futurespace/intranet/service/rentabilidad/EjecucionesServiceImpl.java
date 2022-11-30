@@ -20,11 +20,11 @@ import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepo
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.rentabilidad.RentabilidadUtil;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.http.MediaType;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -123,70 +123,71 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_ANALISTA_DATOS.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasAnalistaDatos(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasAnalistaDatos(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasAnalistaDatosJunior(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasAnalistaDatosJunior(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasAnalistaInteligencia(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasAnalistaInteligencia(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasAnalistaJuniorInteligencia(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasAnalistaJuniorInteligencia(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_BECARIO.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasBecario(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasBecario(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_DESIGNER.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasDesigner(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasDesigner(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_DEVELOPER.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasDeveloper(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasDeveloper(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_PL.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasPl(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasPl(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, HORAS_OTROS.getIdTipoCal());
-        ejecucionesProyectoDTO.setHorasOtros(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setHorasOtros(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, OTROS_COSTES.getIdTipoCal());
-        ejecucionesProyectoDTO.setOtrosCostes(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setOtrosCostes(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, GRADO_AVANCE.getIdTipoCal());
-        ejecucionesProyectoDTO.setGradoAvance(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setGradoAvance(this.crearMapaEjecuciones(ejecucionesList));
 
         ejecucionesList = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, COSTES_TOTAL.getIdTipoCal());
-        ejecucionesProyectoDTO.setCosteTotal(this.createEjecucionesMap(ejecucionesList));
+        ejecucionesProyectoDTO.setCosteTotal(this.crearMapaEjecuciones(ejecucionesList));
 
         return ejecucionesProyectoDTO;
 
     }
 
     /**
-     * Método para construir un Map a partir de los datos de ejecución de un determinado tipo. En formato <String,Double>
+     * Método para construir un mapa a partir de los datos de ejecución de un determinado tipo. En formato <String,Double>
      * con la fecha y el valor respectivamente
      *
      * @param ejecucionesList la lista de ejecuciones
      * @return un Map con las fechas y valores de las ejecuciones
      */
-    private Map<String, Double> createEjecucionesMap(List<RtEjecuciones> ejecucionesList) {
+    private Map<String, Double> crearMapaEjecuciones(List<RtEjecuciones> ejecucionesList) {
         Map<String, Double> ejecucionesMap = new HashMap<>();
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM");
 
         for (RtEjecuciones ejecucion : ejecucionesList) {
             ejecucionesMap.put(dateFormat.format(ejecucion.getMes()), ejecucion.getValor());
         }
+
         return ejecucionesMap;
     }
 
@@ -201,7 +202,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      *                           pasado sin ser administrador
      */
     @Override
-    public void saveEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException {
+    public void revisarGuardarEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userPermissions = this.checkPermissions2SaveData(ejecucionesProyectoDTO.getIdProyecto());
@@ -211,7 +212,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     ejecucionesProyectoDTO.getIdProyecto());
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA);
         }
-
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(ejecucionesProyectoDTO.getIdProyecto());
 
@@ -228,58 +228,79 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 ejecucionesProyectoDTO.getIdProyecto());
 
         this.validateGradoAvance(ejecucionesProyectoDTO.getGradoAvance());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getGradoAvance(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getGradoAvance(),
                 GRADO_AVANCE.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasAnalistaDatos(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasAnalistaDatos(),
                 HORAS_ANALISTA_DATOS.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaDatos(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaDatos(),
                 HORAS_ANALISTA_DATOS.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasAnalistaDatosJunior(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasAnalistaDatosJunior(),
                 HORAS_ANALISTA_JR_DATOS.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaDatosJunior(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaDatosJunior(),
                 HORAS_ANALISTA_JR_DATOS.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasAnalistaInteligencia(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasAnalistaInteligencia(),
                 HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaInteligencia(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaInteligencia(),
                 HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasAnalistaJuniorInteligencia(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasAnalistaJuniorInteligencia(),
                 HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaJuniorInteligencia(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasAnalistaJuniorInteligencia(),
                 HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasBecario(), HORAS_BECARIO.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasBecario(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasBecario(), HORAS_BECARIO.getIdTipoCal());
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasBecario(),
                 HORAS_BECARIO.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasDeveloper(), HORAS_DEVELOPER.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasDeveloper(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasDeveloper(), HORAS_DEVELOPER.getIdTipoCal());
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasDeveloper(),
                 HORAS_DEVELOPER.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasDesigner(), HORAS_DESIGNER.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasDesigner(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasDesigner(), HORAS_DESIGNER.getIdTipoCal());
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasDesigner(),
                 HORAS_DESIGNER.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasOtros(), HORAS_OTROS.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasOtros(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasOtros(), HORAS_OTROS.getIdTipoCal());
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasOtros(),
                 HORAS_OTROS.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeHours(ejecucionesProyectoDTO.getHorasPl(),
+        this.comprobarNoHorasNegativas(ejecucionesProyectoDTO.getHorasPl(),
                 HORAS_PL.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasPl(),
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getHorasPl(),
                 HORAS_PL.getIdTipoCal(), userPermissions);
 
-        this.checkNotNegativeCosts(ejecucionesProyectoDTO.getOtrosCostes(), OTROS_COSTES.getIdTipoCal());
-        this.saveOrUpdateEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getOtrosCostes(),
+        this.comprobarCostesPositivos(ejecucionesProyectoDTO.getOtrosCostes(), OTROS_COSTES.getIdTipoCal());
+        this.guardarEjecuciones(ejecucionesProyectoDTO.getIdProyecto(), ejecucionesProyectoDTO.getOtrosCostes(),
                 OTROS_COSTES.getIdTipoCal(), userPermissions);
 
-        this.updateDistribucionIngresos(ejecucionesProyectoDTO.getIdProyecto());
+        this.actualizarDistribucionIngresos(ejecucionesProyectoDTO.getIdProyecto());
         this.updateCostesTotales(ejecucionesProyectoDTO.getIdProyecto());
+    }
 
+    /**
+     * Método para comprobar si las horas indicadas en los diferentes campos son positivas y no se meten valores negativos
+     *
+     * @param ejecuciones        un map con fechas y valores de ejecuciones
+     * @param idTipoRentabilidad el id del tipo de rentabilidad que contiene la lista
+     * @throws IntranetException si se detecta un valor negativo
+     */
+    private void comprobarNoHorasNegativas(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
+            throws IntranetException {
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
+
+        for (Map.Entry<String, Double> ejecucion : ejecuciones.entrySet()) {
+            if (ejecucion.getValue() != null && ejecucion.getValue() < 0) {
+                log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
+                        userLoggedIn, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
+                        ejecucion.getKey(), ejecucion.getValue());
+                throw new IntranetException(EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE);
+            }
+        }
     }
 
     /**
@@ -291,9 +312,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param userPermissions    un Integer para comprobar si el usuario tiene permisos o no para modificar los registros
      * @throws IntranetException si hay fallo o si se intenta modificar un registro sin permisos
      */
-
-    private void saveOrUpdateEjecuciones(Integer idProyecto, Map<String, Double> ejecuciones, Integer idTipoRentabilidad,
-                                         Integer userPermissions)
+    private void guardarEjecuciones(Integer idProyecto, Map<String, Double> ejecuciones, Integer idTipoRentabilidad,
+                                    Integer userPermissions)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -412,9 +432,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-
         try {
-
             costePuestosDTO.setHorasPl(puestosCache.getCosteHoraByIdAux(PROJECT_LEADER.getIdPuesto()).doubleValue());
             costePuestosDTO.setHorasDesigner(puestosCache.getCosteHoraByIdAux(DESIGNER.getIdPuesto()).doubleValue());
             costePuestosDTO.setHorasDeveloper(puestosCache.getCosteHoraByIdAux(DEVELOPER.getIdPuesto()).doubleValue());
@@ -423,12 +441,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             costePuestosDTO.setHorasAnalistaJuniorInteligencia(puestosCache.getCosteHoraByIdAux(ANALISTA_JUNIOR.getIdPuesto()).doubleValue());
             costePuestosDTO.setHorasAnalistaDatos(puestosCache.getCosteHoraByIdAux(ANALISTA_DATOS.getIdPuesto()).doubleValue());
             costePuestosDTO.setHorasAnalistaDatosJunior(puestosCache.getCosteHoraByIdAux(ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue());
-
         } catch (NullPointerException e) {
-            log.error("[{}] - Position can not be found or its cost is null",
-                    userLoggedIn);
+            log.error("[{}] - Position can not be found or its cost is null", userLoggedIn);
             throw e;
         }
+
         return costePuestosDTO;
     }
 
@@ -666,35 +683,13 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     }
 
     /**
-     * Método para comprobar si las horas indicadas en los diferentes campos son positivas y no se meten valores negativos
-     *
-     * @param ejecuciones        un map con fechas y valores de ejecuciones
-     * @param idTipoRentabilidad el id del tipo de rentabilidad que contiene la lista
-     * @throws IntranetException si se detecta un valor negativo
-     */
-    private void checkNotNegativeHours(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
-            throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
-
-        for (Map.Entry<String, Double> ejecucion : ejecuciones.entrySet()) {
-            if (ejecucion.getValue() != null && ejecucion.getValue() < 0) {
-                log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
-                        userLoggedIn, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
-                        ejecucion.getKey(), ejecucion.getValue());
-                throw new IntranetException(EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE);
-            }
-        }
-    }
-
-    /**
      * Método para comprobar si los costes indicados en los diferentes campos son positivas y no se meten valores negativos
      *
      * @param ejecuciones        un map con fechas y valores de ejecuciones
      * @param idTipoRentabilidad el id del tipo de rentabilidad que contiene la lista
      * @throws IntranetException si se detecta un valor negativo
      */
-    private void checkNotNegativeCosts(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
+    private void comprobarCostesPositivos(Map<String, Double> ejecuciones, Integer idTipoRentabilidad)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         TiposCalculoRentabilidadOnStartUpCache tiposRentabilidadCache = TiposCalculoRentabilidadOnStartUpCache.getInstance();
@@ -718,7 +713,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * @param idProyecto el id del proyecto en cuestión
      */
     @Override
-    public void updateDistribucionIngresos(Integer idProyecto) throws IntranetException {
+    public void actualizarDistribucionIngresos(Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
 
@@ -1318,13 +1313,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
     }
 
-
     /////////////////////////////////// DISTRIBUCIÓN MENSUAL DE INGRESOS //////////////////////////
 
     @Transactional(rollbackFor = Exception.class)
-    @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
     public void integrarIAsRentabilidadCron() {
-
         log.info("[CRON] RENTABILIDAD - Inicio del volcado de IAs en Rentabilidad");
         try {
             LocalDateTime fechaInicioIAs = LocalDateTime.now().minusWeeks(1).minusDays(4);
@@ -1336,8 +1328,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             List<Integer> idsPadres = proyectoRepository.getIdsPadres();
             idsPadres.removeIf(Objects::isNull);
-//            List<ImputacionHoras> ias = imputacionHorasRepository.imputacionesUltimaSemana(
-//                    Timestamp.valueOf(fechaInicioIAs), Timestamp.valueOf(fechaFinIAs), idsPadres);
 
             //Si es primer viernes del mes actual, borramos las horas volcadas en rentabilidad
             LocalDate primerViernesMes = LocalDate.now().with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY));
@@ -1376,9 +1366,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
     }
 
-    //@Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
-    // Ejemplo de petición sin idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01
-    // Ejemplo de petición con idsProyectos: http://localhost:8080/api/batchIntegracionIAsRentabilidad?fechaInicioRango=2020-08-01&fechaFinRango=2020-09-01&idsProyecto=5154
     @Transactional(rollbackFor = Exception.class)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
@@ -1416,6 +1403,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     ejecucionesRepository.delete(ejecucion);
                 }
             }
+
             // Fecha actual
             Calendar cActual = java.util.Calendar.getInstance();
             //Obtenemos el primer viernes del mes en curso
@@ -1431,6 +1419,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     this.resetGradoAvance(idProyecto, mesActual);
                 }
             }
+
             List<Integer> idsPadres;
             idsPadres = proyectoRepository.getIdsPadres();
             idsPadres.removeIf(Objects::isNull);
@@ -1469,30 +1458,13 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     fechaIACalendar.setTime(fechaIA);
                     fechaIACalendar.set(Calendar.DAY_OF_MONTH, 1);
                     java.sql.Date mes = new Date(fechaIACalendar.getTimeInMillis());
-                    int idTipocal;
+
                     Integer puesto = this.getCategoriaEnFechaIAS(idCiaEmpleado, fechaIA);
                     log.info("[{}] IA numero: [{}] idCiaEmpleado: [{}] idProyecto: [{}] Fecha Imputacion: [{}]", IA_CRON,
                             ias.indexOf(ia), ia.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado(), idProyectoImputacion, fechaIA);
 
-                    if (puesto == PROJECT_LEADER.getIdPuesto()) {
-                        idTipocal = HORAS_PL.getIdTipoCal();
-                    } else if (puesto == DESIGNER.getIdPuesto()) {
-                        idTipocal = HORAS_DESIGNER.getIdTipoCal();
-                    } else if (puesto == DEVELOPER.getIdPuesto()) {
-                        idTipocal = HORAS_DEVELOPER.getIdTipoCal();
-                    } else if (puesto == BECARIO.getIdPuesto()) {
-                        idTipocal = HORAS_BECARIO.getIdTipoCal();
-                    } else if (puesto == ANALISTA_INTELIGENCIA.getIdPuesto()) {
-                        idTipocal = HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal();
-                    } else if (puesto == ANALISTA_JUNIOR.getIdPuesto()) {
-                        idTipocal = HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal();
-                    } else if (puesto == ANALISTA_DATOS.getIdPuesto()) {
-                        idTipocal = HORAS_ANALISTA_DATOS.getIdTipoCal();
-                    } else if (puesto == ANALISTA_JUNIOR_DATOS.getIdPuesto()) {
-                        idTipocal = HORAS_ANALISTA_JR_DATOS.getIdTipoCal();
-                    } else {
-                        idTipocal = 4;
-                    }
+                    int idTipocal = RentabilidadUtil.obtenerTipoCalPorPuesto(puesto);
+
                     boolean ejecucionesCount = ejecucionesRepository.ejecucionesCount(idProyectoImputacion, idTipocal, mes) <= 0;
                     if (ejecucionesCount) {
                         try {
@@ -1504,7 +1476,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             ejecucion.setIdCiaUsuarioAlta(idCiaSistema);
 
                             log.info(ejecucion);
-
                             ejecucionesRepository.save(ejecucion);
                         } catch (Exception e) {
                             log.error("[{}] Error al insertar la IA [{}]", IA_CRON, ias.indexOf(ia));
@@ -1522,14 +1493,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             logError.error("[{}] [{}]", IA_CRON, Utilities.printStackTrace(e));
                             throw e;
                         }
-
                     }
                 } catch (Exception e) {
                     log.error("[{}] Error al obtener los datos de la IA [{}]", IA_CRON, e);
                     logError.error("[CRON VOLCADO DE DATOS IAS] [{}]", Utilities.printStackTrace(e));
                     throw e;
                 }
-
             }
 
         } catch (Exception e) {

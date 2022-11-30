@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.proyectos;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,7 +27,7 @@ import java.util.List;
  * Controller para gestionar los Pedidos de un Proyecto
  */
 @RestController
-@RequestMapping("/api/pedido")
+@RequestMapping(ApiConstants.PEDIDOCONTROLLER_PATH)
 @CrossOrigin
 public class PedidoController {
 
@@ -50,7 +51,7 @@ public class PedidoController {
      * @return ResponseEntity con status 200 (OK) y body con pedido
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/get/{idPedido}",
+    @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) {
@@ -78,7 +79,7 @@ public class PedidoController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
-    @GetMapping(value = "/getAll",
+    @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERTODOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -103,7 +104,7 @@ public class PedidoController {
      * @return el ResponseEntity con estado 200 (OK) y en el body el pedido actualizado,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/bajaPedido",
+    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido) {
         //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
@@ -122,7 +123,7 @@ public class PedidoController {
         }
     }
 
-    @PutMapping(value = "/bajaPedidos",
+    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJALIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -146,7 +147,7 @@ public class PedidoController {
      * @return el ResponseEntity con estado 200 (OK) y en el body el pedido creado,
      * o con estado 500 (Internal Server Error)
      */
-    @PostMapping(value = "/crearPedido",
+    @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrPedidos> createPedido(@RequestBody PrPedidos pedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -174,7 +175,7 @@ public class PedidoController {
      *
      * @return
      */
-    @PostMapping(value = "/altaPedido",
+    @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_GUARDAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -207,7 +208,7 @@ public class PedidoController {
      * @return
      * @throws IOException
      */
-    @GetMapping(value = "/descargarPedido")
+    @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_EXPORTAR_PATH)
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
@@ -251,7 +252,7 @@ public class PedidoController {
                 .body(resource);
     }
 
-    @PostMapping(value = "/crearPedidos",
+    @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREARLIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> altaPedidos(@RequestBody List<PrPedidos> pedidosList) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -279,7 +280,7 @@ public class PedidoController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la pedido actualizada,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/editarPedido",
+    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -303,7 +304,7 @@ public class PedidoController {
      * @return el ResponseEntity con estado 200 (OK) y en el body el Pedido vacío,
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getPedidoVacio",
+    @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERVACIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrPedidos> getPedidoVacio() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();

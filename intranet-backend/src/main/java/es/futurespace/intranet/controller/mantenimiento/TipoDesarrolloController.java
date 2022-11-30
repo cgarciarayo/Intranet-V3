@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
     private static final String ENTITY_NAME = "CtTiposDesarrollo";
@@ -45,7 +46,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @PostMapping(value = "/tipoDesarrollo",
+    @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -104,7 +105,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @GetMapping(value = "/tipoDesarrollo",
+    @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
         try {
@@ -150,7 +151,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
      */
-    @PutMapping(value = "/tipoDesarrollo",
+    @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
         try {
@@ -246,7 +247,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el tipo de desarrollo
      */
-    @DeleteMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}",
+    @DeleteMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
         try {

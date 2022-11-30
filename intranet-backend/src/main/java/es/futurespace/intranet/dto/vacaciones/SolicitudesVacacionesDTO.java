@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
 import java.util.List;
@@ -14,8 +15,8 @@ import java.util.List;
         @JsonSubTypes.Type(value = CtEstadosVacaciones.class, name = "estadoVacaciones"),
         @JsonSubTypes.Type(value = EmpleadosDTO.class, name = "empleado"),
 })
-
 @Data
+@NoArgsConstructor
 public class SolicitudesVacacionesDTO {
 
     private Integer idSolicitudVacaciones;
@@ -37,7 +38,7 @@ public class SolicitudesVacacionesDTO {
 
     private Integer diasSobreEsfuerzoConsumidos;
 
-    private java.util.Date fechaAlta;
+    private Date fechaAlta;
 
     public SolicitudesVacacionesDTO(Integer idSolicitudVacaciones, Integer idEstadoVacaciones, CtEstadosVacaciones estadoVacaciones, Integer idCiaEmpleado, EmpleadosDTO empleado, String descripcion, Integer diasPasadoConsumidos, Integer diasPresenteConsumidos, Integer diasSobreEsfuerzoConsumidos, Date fechaAlta) {
         this.idSolicitudVacaciones = idSolicitudVacaciones;

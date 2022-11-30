@@ -4,10 +4,12 @@ import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
+@NoArgsConstructor
 public class EmpleadosLoginDTO {
 
     private Integer idCiaEmpleado;

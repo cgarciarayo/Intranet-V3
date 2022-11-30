@@ -24,7 +24,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
+import static es.futurespace.intranet.utils.constants.ApiConstants.*;
 
 /**
  * JWTAuthenticationFilter

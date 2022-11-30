@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +23,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class ProbabilidadesVentaController {
     private static final Logger log = LogManager.getLogger(ProbabilidadesVentaController.class);
@@ -43,7 +44,7 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas a crear
      * @return ResponseEntity con la probabilidad de ventas creado
      */
-    @PostMapping(value = "/probabilidadesVenta",
+    @PostMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws URISyntaxException {
@@ -83,7 +84,7 @@ public class ProbabilidadesVentaController {
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas los probabilidades
      */
-    @GetMapping(value = "/probabilidadesVenta",
+    @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
@@ -110,7 +111,7 @@ public class ProbabilidadesVentaController {
      * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
      * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
      */
-    @PutMapping(value = "/probabilidadesVenta",
+    @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTUALIZARPROBABILIDADESVENTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) {
@@ -150,7 +151,7 @@ public class ProbabilidadesVentaController {
      * @param idProbabilidadesVenta id del probabilidad de ventas a encontrar
      * @return ResponseEntity con el probabilidad de ventas y/o la respuesta pertinente
      */
-    @GetMapping(value = "/probabilidadesVenta/{idProbabilidadesVenta}",
+    @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
@@ -187,7 +188,7 @@ public class ProbabilidadesVentaController {
      * @param idProbabilidadesVenta id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con el probabilidad de ventas dado de baja y/o la respuesta pretinente
      */
-    @DeleteMapping(value = "/probabilidadesVenta/{idProbabilidadesVenta}",
+    @DeleteMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {

@@ -178,6 +178,6 @@ public class EmEmpleados implements Serializable {
         this.accesoCPD = accesoCPD;
         this.accesoAlmacen = accesoAlmacen;
         this.excluidoNotificaciones = excluidoNotificaciones;
-
     }
+
 }

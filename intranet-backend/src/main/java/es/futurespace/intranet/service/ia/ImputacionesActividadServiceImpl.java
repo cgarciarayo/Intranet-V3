@@ -70,7 +70,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = "contenido";
+    private static final String FECHA_INICIO = "fechaInicio";
+    private static final String FECHA_FIN = "fechaFin";
+    private static final String FORMATO_EXCEL = ".xlsx\"";
     private static final String CONTENT_DISPOSITION = "Content-Disposition";
+    private static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
+    private static final String NOMBRE_EMPLEADO = "nombreEmpleado";
+    private static final String ESTADO = "estado";
+    private static final String ACTIVIDAD = "conActividad";
+    private static final String MANAGER_NAMES = "managerNames";
+    private static final String RT_NAMES = "rTNames";
+    private static final String LISTA_RTS = "listaRts";
+    private static final String LISTA_MANAGERS = "listaManagers";
+    private static final String PENDIENTE = "Pendiente";
+    private static final String VALIDADA = "Validada";
     private static final String LUNES = "MONDAY";
     private static final String MARTES = "TUESDAY";
     private static final String MIERCOLES = "WEDNESDAY";
@@ -78,6 +91,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final String VIERNES = "FRIDAY";
     private static final String SABADO = "SATURDAY";
     private static final String DOMINGO = "SUNDAY";
+
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String DIRECTOR = "director";
+    private static final String RC = "responsableComercial";
+    private static final String RT = "responsableTécnico";
+    private static final String MANAGER = "mánager";
+    private static final String VALIDADOR = "validador";
 
     private static final Integer MODIFICADA = 5;
 
@@ -92,17 +112,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private int mesesDiferencia = 0;
     private List<LocalDate> mesesConsultar = new ArrayList<>();
     private List<String> semanasConsultar = new ArrayList<>();
-    List<ImputacionesSemanalesDTO> imputacionesSemanales = new ArrayList<>();
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
-    List<EmEmpleados> empleadosConImputacion;
-    List<Integer> idsCiaEmpleadosConImputacion;
-    int idSemana = 0;
-    int idMes = 0;
-    int idSemanaMes = 0;
-    String nombreMes;
-
     private final EntityManager entityManager;
-
     private final CalendarioService calendarioService;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
@@ -163,14 +174,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     ) {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-        mapaAuxiliar.put("idsCiaEmpleado", idsCiaEmpleados);
-        mapaAuxiliar.put("nombreEmpleado", nombreEmpleados);
-        mapaAuxiliar.put("estado", estado);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
+        mapaAuxiliar.put(IDS_CIA_EMPLEADO, idsCiaEmpleados);
+        mapaAuxiliar.put(NOMBRE_EMPLEADO, nombreEmpleados);
+        mapaAuxiliar.put(ESTADO, estado);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstado" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstado" + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(this.consultaEstadoExcelView, mapaAuxiliar);
 
@@ -180,12 +191,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     ) {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, informes);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-        mapaAuxiliar.put("conActividad", conActividad);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
+        mapaAuxiliar.put(ACTIVIDAD, conActividad);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsInformesProductividad" + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(this.informesProductividadExcelView, mapaAuxiliar);
 
@@ -256,7 +267,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
                         Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                        String estadoAux = "Pendiente";
+                        String estadoAux = PENDIENTE;
                         for (IaPeriodoImputaciones periodo : periodoImputaciones) {
                             if (mes.getMonth().getValue() == periodo.getFechaInicio().getMonth() + 1 &&
                                     (fechaInicioSemana.equals(periodo.getFechaInicio()))) {
@@ -1625,49 +1636,135 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un administrador
+     * Devuelve las imputaciones de los empleados para que sean consultadas
      *
+     * @param originView            vista origen
      * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
      * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idRTList              lista con los ids de los Responsables Técnicos de la consulta
+     * @param idProyectoList        lista con los ids de los Proyectos de la consulta
      * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
      * @return ias, lista de imputaciones de actividad de los empleados
      * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
      */
     @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
-                                                                                             Date fechaInicio,
-                                                                                             Date fechaFin,
-                                                                                             List<Integer> idManagerList,
-                                                                                             List<Integer> idRTList,
-                                                                                             List<Integer> idUnidadEjecucionList)
+    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQuery(String originView,
+                                                                                        List<Integer> idEmpleadoList,
+                                                                                        Date fechaInicio,
+                                                                                        Date fechaFin,
+                                                                                        List<Integer> idManagerList,
+                                                                                        List<Integer> idRTList,
+                                                                                        List<Integer> idProyectoList,
+                                                                                        List<Integer> idUnidadEjecucionList)
             throws IntranetException {
 
-        //Se comprueba que se tienen los roles necesarios de director o administrador
-        this.checkDirectorOrAdminPermissions();
-
-        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
-
-
-        List<IaImputacionesProyectos> ias;
-
-        if (!idManagerList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
-        } else if (!idRTList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);
-        } else if (!idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getIAsByExecutionUnit(idUnidadEjecucionList, fechaInicio, fechaFin);
-        } else if (idEmpleadoList.isEmpty()) {
-            idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+        List<IaImputacionesProyectos> ias = new ArrayList<>();
+        List<Float> horasJornadas = new ArrayList<>();
+        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        if(originView.equals(DIRECTOR)){
+            originView = ADMINISTRACION;
         }
-
+        switch (originView){
+            case ADMINISTRACION:
+                //Se comprueba que se tienen los roles de director o administración
+                this.checkDirectorOrAdminPermissions();
+                horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+                if (!idManagerList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
+                } else if (!idRTList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);
+                } else if (!idUnidadEjecucionList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getIAsByExecutionUnit(idUnidadEjecucionList, fechaInicio, fechaFin);
+                } else if (idEmpleadoList.isEmpty()) {
+                    idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+                } else {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+                }
+                break;
+            case MANAGER:
+                //Se comprueba que se tiene el rol de manager
+                this.checkManagerPermissions();
+                horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+                if (idEmpleadoList.isEmpty()) {
+                    List<Integer> listIdCiaManager = new ArrayList<>();
+                    Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+                    listIdCiaManager.add(idCiaManager);
+                    idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+                }
+                if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
+                } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+                } else if (idProyectoList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
+                } else {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+                }
+                break;
+            case RT:
+                //Se comprueba que se tiene el rol responsable técnico
+                this.checkRTPermissions();
+                horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+                Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+                ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT(fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+                break;
+            case RC:
+                //Se comprueba que se tiene el rol responsable comercial
+                this.checkRCPermissions();
+                horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+                Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
+                ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+                break;
+            case VALIDADOR:
+                //Se comprueba que se tiene el rol de validador
+                this.checkValidatorPermissions();
+                horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+                Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
+                if (idProyectoList.isEmpty()) {
+                    idProyectoList = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+                }
+                ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+                break;
+            default: break;
+        }
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-
     }
+//    NO UTILIZADO
+//    @Override
+//    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryAdmin(List<Integer> idEmpleadoList,
+//                                                                                             Date fechaInicio,
+//                                                                                             Date fechaFin,
+//                                                                                             List<Integer> idManagerList,
+//                                                                                             List<Integer> idRTList,
+//                                                                                             List<Integer> idUnidadEjecucionList)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de director o administrador
+//        this.checkDirectorOrAdminPermissions();
+//
+//        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+//
+//
+//        List<IaImputacionesProyectos> ias;
+//
+//        if (!idManagerList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
+//        } else if (!idRTList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);
+//        } else if (!idUnidadEjecucionList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getIAsByExecutionUnit(idUnidadEjecucionList, fechaInicio, fechaFin);
+//        } else if (idEmpleadoList.isEmpty()) {
+//            idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+//        } else {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
+//        }
+//        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+//
+//    }
 
     /**
      * Consulta el estado de las validaciones de las IAs por managers
@@ -1779,14 +1876,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacion : imputacionList) {
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio()) + " - " + this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals("Validada") ? "Validada" : "Pendiente");
-                    //periodos.add(periodo);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA) ? VALIDADA : PENDIENTE);
                     //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
                     if (!periodos.isEmpty()) {
                         for (int i = 0; i < periodos.size(); i++) {
                             if (periodos.get(i).getPeriodo().equals(periodo.getPeriodo())) {
-                                if (!periodos.get(i).getEstado().equals("Validada")) {
-                                    periodo.setEstado("Pendiente");
+                                if (!periodos.get(i).getEstado().equals(VALIDADA)) {
+                                    periodo.setEstado(PENDIENTE);
                                     if (!periodos.contains(periodo)) periodos.add(periodo);
                                 }
                             } else if (!periodos.contains(periodo)) {
@@ -1796,164 +1892,118 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     } else {
                         periodos.add(periodo);
                     }
-
                 }
                 //seteamos la lista de periodos al proyecto
                 LinkedHashSet<PeriodoDTO> listaFinalPeriodos = new LinkedHashSet<>(periodos);
                 proyecto.setPeriodos(listaFinalPeriodos);
-
                 proyectos.add(proyecto);
                 //seteamos la lista de proyectos al RT
                 responsableT.setProyectos(proyectos);
             }
             //agregamos el RT a la lista de RT
             listaRT.add(responsableT);
-
         }
         return listaRT;
     }
+//    NO UTILIZADO
+//    @Override
+//    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
+//                                                                                               Date fechaInicio,
+//                                                                                               Date fechaFin,
+//                                                                                               List<Integer> idProyectoList,
+//                                                                                               List<Integer> idUnidadEjecucionList)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de manager
+//        this.checkManagerPermissions();
+//
+//        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+//
+//        List<IaImputacionesProyectos> ias;
+//
+//        if (idEmpleadoList.isEmpty()) {
+//
+//            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//
+//            List<Integer> listIdCiaManager = new ArrayList<>();
+//            Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
+//            listIdCiaManager.add(idCiaManager);
+//
+//            idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
+//        }
+//
+//        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
+//        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
+//        } else if (idProyectoList.isEmpty()) {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
+//        } else {
+//            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+//        }
+//
+//        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+//
+//    }
 
-    /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un manager
-     *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
-     * @param fechaInicio           fecha de inicio de la consulta
-     * @param fechaFin              fecha de fin de la consulta
-     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
-     * @return getMap(ias, horasJornadas, fechaInicio, fechaFin), método que te devuelve un mapa con las ias a proyectos y
-     * las horas de las jornada entre fechaInicio y fechaFin
-     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
-     */
-    @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryManager(List<Integer> idEmpleadoList,
-                                                                                               Date fechaInicio,
-                                                                                               Date fechaFin,
-                                                                                               List<Integer> idProyectoList,
-                                                                                               List<Integer> idUnidadEjecucionList)
-            throws IntranetException {
+//    NO UTILIZADO
+//    @Override
+//    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRT(List<Integer> idEmpleadoList,
+//                                                                                          Date fechaInicio,
+//                                                                                          Date fechaFin,
+//                                                                                          List<Integer> idProyectoList,
+//                                                                                          List<Integer> idUnidadEjecucionList)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkRTPermissions();
+//        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+//
+//        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//        Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
+//
+//        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT(fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+//        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+//    }
 
-        //Se comprueba que se tienen los roles necesarios de manager
-        this.checkManagerPermissions();
+//    NO UTILIZADO
+//    @Override
+//    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList, Date fechaInicio,
+//                                                                                          Date fechaFin, List<Integer> idProyectoList,
+//                                                                                          List<Integer> idUnidadEjecucionList)
+//            throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios
+//        this.checkRCPermissions();
+//
+//        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+//
+//        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+//        Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
+//
+//        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+//        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+//    }
 
-        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
-
-        List<IaImputacionesProyectos> ias;
-
-        if (idEmpleadoList.isEmpty()) {
-
-            EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-
-            List<Integer> listIdCiaManager = new ArrayList<>();
-            Integer idCiaManager = empleadoLogged.getIdCiaEmpleado(); //Id del manager
-            listIdCiaManager.add(idCiaManager);
-
-            idEmpleadoList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(listIdCiaManager);
-        }
-
-        if (idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQuery(idEmpleadoList, fechaInicio, fechaFin);
-        } else if (!idProyectoList.isEmpty() && idUnidadEjecucionList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProject(idEmpleadoList, fechaInicio, fechaFin, idProyectoList);
-        } else if (idProyectoList.isEmpty()) {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idUnidadEjecucionList);
-        } else {
-            ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAndExecutionUnit(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-        }
-
-        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-
-    }
-
-    /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un RT
-     *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
-     * @param fechaInicio           fecha de inicio de la consulta
-     * @param fechaFin              fecha de fin de la consulta
-     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
-     * @return ias, lista de imputaciones de actividad de los empleados
-     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
-     */
-    @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRT(List<Integer> idEmpleadoList,
-                                                                                          Date fechaInicio,
-                                                                                          Date fechaFin,
-                                                                                          List<Integer> idProyectoList,
-                                                                                          List<Integer> idUnidadEjecucionList)
-            throws IntranetException {
-
-        //Se comprueba que se tienen los roles necesarios
-        this.checkRTPermissions();
-        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
-
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
-
-        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT(fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
-        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-    }
-
-    /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un RC
-     *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
-     * @param fechaInicio           fecha de inicio de la consulta
-     * @param fechaFin              fecha de fin de la consulta
-     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
-     * @return ias, lista de imputaciones de actividad de los empleados
-     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
-     */
-    @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryRC(List<Integer> idEmpleadoList, Date fechaInicio,
-                                                                                          Date fechaFin, List<Integer> idProyectoList,
-                                                                                          List<Integer> idUnidadEjecucionList)
-            throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios
-        this.checkRCPermissions();
-
-        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
-
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
-
-        List<IaImputacionesProyectos> ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
-        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-    }
-
-    /**
-     * Devuelve las imputaciones de los empleados para que sean consultadas por un validador
-     *
-     * @param idEmpleadoList        lista con los empleados de los que se desea obtener información
-     * @param fechaInicio           fecha de inicio de la consulta
-     * @param fechaFin              fecha de fin de la consulta
-     * @param idProyectoList        lista con los proyectos sobre los que se desea realizar la consulta
-     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
-     * @return getMap(ias, horasJornadas, fechaInicio, fechaFin), método que te devuelve un mapa con las ias a proyectos y
-     * las horas de las jornada entre fechaInicio y fechaFin
-     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de manager
-     */
-    @Override
-    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryValidador(List<Integer> idEmpleadoList,
-                                                                                                 Date fechaInicio,
-                                                                                                 Date fechaFin,
-                                                                                                 List<Integer> idProyectoList,
-                                                                                                 List<Integer> idUnidadEjecucionList) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios de validador
-        this.checkValidatorPermissions();
-        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
-        List<IaImputacionesProyectos> ias;
-        Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
-
-        if (idProyectoList.isEmpty()) {
-            idProyectoList = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
-        }
-
-        ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
-        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
-    }
+//    NO UTILIZADO
+//    @Override
+//    public Map<String, List<ImputacionesProyectoDTO>> getActivityAllocationRequestQueryValidador(List<Integer> idEmpleadoList,
+//                                                                                                 Date fechaInicio,
+//                                                                                                 Date fechaFin,
+//                                                                                                 List<Integer> idProyectoList,
+//                                                                                                 List<Integer> idUnidadEjecucionList) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios de validador
+//        this.checkValidatorPermissions();
+//        List<Float> horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
+//        List<IaImputacionesProyectos> ias;
+//        Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
+//
+//        if (idProyectoList.isEmpty()) {
+//            idProyectoList = proyectoRepository.findIdsProyectosByValidator(idCiaValidador);
+//        }
+//
+//        ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
+//        return getMap(ias, horasJornadas, fechaInicio, fechaFin);
+//    }
 
     private Map<String, List<ImputacionesProyectoDTO>> getMap(List<IaImputacionesProyectos> imputacionesProyectos, List<Float> horasJornadas, Date fechaInicio, Date fechaFin) {
 
@@ -2001,135 +2051,194 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
         return mapa;
     }
+//    NO UTILIZADO
+//    @Override
+//    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList,
+//                                              Date fechaInicio,
+//                                              Date fechaFin,
+//                                              List<Integer> idManagerList,
+//                                              List<Integer> idRTList,
+//                                              List<Integer> idUnidadEjecucionList,
+//                                              List<String> managerAndRTNames,
+//                                              HttpServletResponse response,
+//                                              String userLogged)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de director o administrador
+//        this.checkDirectorOrAdminPermissions();
+//
+//        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryAdmin(idEmpleadosList,
+//                fechaInicio,
+//                fechaFin,
+//                idManagerList,
+//                idRTList,
+//                idUnidadEjecucionList);
+//
+//        String managerNames = managerAndRTNames.get(0).replace(",", ", ");
+//        String rTNames = managerAndRTNames.get(1).replace(",", ", ");
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("fechaInicio", fechaInicio);
+//        mapaAuxiliar.put("fechaFin", fechaFin);
+//        mapaAuxiliar.put("managerNames", managerNames);
+//        mapaAuxiliar.put("rTNames", rTNames);
+//        mapaAuxiliar.put("admin", true);
+//
+//        String strFInicio = fechaInicio.toString();
+//        String strFFin = fechaFin.toString();
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin" + strFInicio + "-" + strFFin + ".xlsx\"");
+//
+//        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+//    }
 
+//    NO UTILIZADO
+//    @Override
+//    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
+//                                                Date fechaInicio,
+//                                                Date fechaFin,
+//                                                List<Integer> idProyectoList,
+//                                                List<Integer> idUnidadEjecucionList,
+//                                                HttpServletResponse response,
+//                                                String userLogged)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de manager
+//        this.checkManagerPermissions();
+//
+//        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryManager(idEmpleadoList,
+//                fechaInicio,
+//                fechaFin,
+//                idProyectoList,
+//                idUnidadEjecucionList);
+//
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("fechaInicio", fechaInicio);
+//        mapaAuxiliar.put("fechaFin", fechaFin);
+//
+//        String strFInicio = fechaInicio.toString();
+//        String strFFin = fechaFin.toString();
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaManager" + strFInicio + "-" + strFFin + ".xlsx\"");
+//
+//        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+//    }
+
+//    NO UTILIZADO
+//    @Override
+//    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
+//                                           Date fechaInicio,
+//                                           Date fechaFin,
+//                                           List<Integer> idProyectoList,
+//                                           List<Integer> idUnidadEjecucionList,
+//                                           HttpServletResponse response,
+//                                           String userLogged)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de responsable técnico
+//        this.checkRTPermissions();
+//
+//        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRT(idEmpleadoList,
+//                fechaInicio,
+//                fechaFin,
+//                idProyectoList,
+//                idUnidadEjecucionList);
+//
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("fechaInicio", fechaInicio);
+//        mapaAuxiliar.put("fechaFin", fechaFin);
+//
+//        String strFInicio = fechaInicio.toString();
+//        String strFFin = fechaFin.toString();
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRT" + strFInicio + "-" + strFFin + ".xlsx\"");
+//
+//        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+//    }
+
+//    NO UTILIZADO
+//    @Override
+//    public ModelAndView getConsultaRCExcel(List<Integer> idEmpleadoList,
+//                                           Date fechaInicio,
+//                                           Date fechaFin,
+//                                           List<Integer> idProyectoList,
+//                                           List<Integer> idUnidadEjecucionList,
+//                                           HttpServletResponse response,
+//                                           String userLogged)
+//            throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de responsable técnico
+//        this.checkRCPermissions();
+//
+//        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRC(idEmpleadoList,
+//                fechaInicio,
+//                fechaFin,
+//                idProyectoList,
+//                idUnidadEjecucionList);
+//
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("fechaInicio", fechaInicio);
+//        mapaAuxiliar.put("fechaFin", fechaFin);
+//
+//        String strFInicio = fechaInicio.toString();
+//        String strFFin = fechaFin.toString();
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRC" + strFInicio + "-" + strFFin + ".xlsx\"");
+//
+//        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+//    }
+    /**
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones
+     *
+     * @param originView            vista origen
+     * @param idEmpleadosList        lista con los empleados de los que se desea obtener información
+     * @param fechaInicio           fecha de inicio de la consulta
+     * @param fechaFin              fecha de fin de la consulta
+     * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
+     * @param idRTList              lista con los ids de los Responsables Técnicos de la consulta
+     * @param idProyectoList        lista con los ids de los Proyectos de la consulta
+     * @param idUnidadEjecucionList lista con las unidades de ejecución sobre las que se desea realizar la consulta
+     * @param managerAndRTNames     lista de los nombres de manager y rt
+     * @return modelandview, excel con la consulta
+     * @throws IntranetException cuando el que realiza la consulta no tiene permisos de administrador
+     */
     @Override
-    public ModelAndView getConsultaAdminExcel(List<Integer> idEmpleadosList,
-                                              Date fechaInicio,
-                                              Date fechaFin,
-                                              List<Integer> idManagerList,
-                                              List<Integer> idRTList,
-                                              List<Integer> idUnidadEjecucionList,
-                                              List<String> managerAndRTNames,
-                                              HttpServletResponse response,
-                                              String userLogged)
+    public ModelAndView getConsultaExcel(String originView,
+                                         List<Integer> idEmpleadosList,
+                                         Date fechaInicio,
+                                         Date fechaFin,
+                                         List<Integer> idManagerList,
+                                         List<Integer> idRTList,
+                                         List<Integer> idProyectoList,
+                                         List<Integer> idUnidadEjecucionList,
+                                         List<String> managerAndRTNames,
+                                         HttpServletResponse response,
+                                         String userLogged)
             throws IntranetException {
 
-        //Se comprueba que se tienen los roles necesarios de director o administrador
-        this.checkDirectorOrAdminPermissions();
-
-        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryAdmin(idEmpleadosList,
+        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQuery(
+                originView,
+                idEmpleadosList,
                 fechaInicio,
                 fechaFin,
                 idManagerList,
                 idRTList,
-                idUnidadEjecucionList);
-
-        String managerNames = managerAndRTNames.get(0).replace(",", ", ");
-        String rTNames = managerAndRTNames.get(1).replace(",", ", ");
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-        mapaAuxiliar.put("managerNames", managerNames);
-        mapaAuxiliar.put("rTNames", rTNames);
-        mapaAuxiliar.put("admin", true);
-
-        String strFInicio = fechaInicio.toString();
-        String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaAdmin" + strFInicio + "-" + strFFin + ".xlsx\"");
-
-        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
-    }
-
-    @Override
-    public ModelAndView getConsultaManagerExcel(List<Integer> idEmpleadoList,
-                                                Date fechaInicio,
-                                                Date fechaFin,
-                                                List<Integer> idProyectoList,
-                                                List<Integer> idUnidadEjecucionList,
-                                                HttpServletResponse response,
-                                                String userLogged)
-            throws IntranetException {
-
-        //Se comprueba que se tienen los roles necesarios de manager
-        this.checkManagerPermissions();
-
-        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryManager(idEmpleadoList,
-                fechaInicio,
-                fechaFin,
                 idProyectoList,
                 idUnidadEjecucionList);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
+        if(originView.equals(DIRECTOR) || originView.equals(ADMINISTRACION)){
+            String managerNames = managerAndRTNames.get(0).replace(",", ", ");
+            String rTNames = managerAndRTNames.get(1).replace(",", ", ");
+            mapaAuxiliar.put(MANAGER_NAMES, managerNames);
+            mapaAuxiliar.put(RT_NAMES, rTNames);
+        }
+        mapaAuxiliar.put(originView, true);
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaManager" + strFInicio + "-" + strFFin + ".xlsx\"");
-
-        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
-    }
-
-    @Override
-    public ModelAndView getConsultaRTExcel(List<Integer> idEmpleadoList,
-                                           Date fechaInicio,
-                                           Date fechaFin,
-                                           List<Integer> idProyectoList,
-                                           List<Integer> idUnidadEjecucionList,
-                                           HttpServletResponse response,
-                                           String userLogged)
-            throws IntranetException {
-
-        //Se comprueba que se tienen los roles necesarios de responsable técnico
-        this.checkRTPermissions();
-
-        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRT(idEmpleadoList,
-                fechaInicio,
-                fechaFin,
-                idProyectoList,
-                idUnidadEjecucionList);
-
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-
-        String strFInicio = fechaInicio.toString();
-        String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRT" + strFInicio + "-" + strFFin + ".xlsx\"");
-
-        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
-    }
-
-    @Override
-    public ModelAndView getConsultaRCExcel(List<Integer> idEmpleadoList,
-                                           Date fechaInicio,
-                                           Date fechaFin,
-                                           List<Integer> idProyectoList,
-                                           List<Integer> idUnidadEjecucionList,
-                                           HttpServletResponse response,
-                                           String userLogged)
-            throws IntranetException {
-
-        //Se comprueba que se tienen los roles necesarios de responsable técnico
-        this.checkRCPermissions();
-
-        Map<String, List<ImputacionesProyectoDTO>> result = getActivityAllocationRequestQueryRC(idEmpleadoList,
-                fechaInicio,
-                fechaFin,
-                idProyectoList,
-                idUnidadEjecucionList);
-
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-
-        String strFInicio = fechaInicio.toString();
-        String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaRC" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsulta" + originView + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
     }
@@ -2149,56 +2258,53 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         String fechaF = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
-        mapaAuxiliar.put("fechaInicio", fechaIni);
-        mapaAuxiliar.put("fechaFin", fechaF);
+        mapaAuxiliar.put(FECHA_INICIO, fechaIni);
+        mapaAuxiliar.put(FECHA_FIN, fechaF);
 
         if (idManager.isEmpty() && !idRT.isEmpty()) {
             List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
-            mapaAuxiliar.put("listaRTs", rtList);
+            mapaAuxiliar.put(LISTA_RTS, rtList);
 
         } else if (idRT.isEmpty() && !idManager.isEmpty()) {
             List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin, idManager);
-            mapaAuxiliar.put("listaManagers", managerList);
+            mapaAuxiliar.put(LISTA_MANAGERS, managerList);
 
         } else if (idManager.isEmpty() && idRT.isEmpty()) {
             List<EstadoValidacionRTDTO> rtList = this.getValidationsRT(fechaInicio, fechaFin, idRT);
             List<EstadoValidacionManagerDTO> managerList = this.getValidationsManagers(fechaInicio, fechaFin, idManager);
-            mapaAuxiliar.put("listaRTs", rtList);
-            mapaAuxiliar.put("listaManagers", managerList);
+            mapaAuxiliar.put(LISTA_RTS, rtList);
+            mapaAuxiliar.put(LISTA_MANAGERS, managerList);
         }
 
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEstadoValidaciones" + fechaIni + "-" + fechaF + FORMATO_EXCEL);
 
         return new ModelAndView(consultaIAsEstadoValidacionesExcelView, mapaAuxiliar);
 
 
     }
-
-    /**
-     * Exportacion excel de la consulta de IAs validadores
-     **/
-    @Override
-    public ModelAndView exportConsultaValidador(List<Integer> idEmpleadoList, Date fechaInicio,
-                                                Date fechaFin, List<Integer> idProyectoList,
-                                                List<Integer> idUnidadEjecucionList, HttpServletResponse response) throws IntranetException {
-
-        //Se comprueba que se tienen los roles necesarios de validador
-        this.checkValidatorPermissions();
-
-        String fechaIni = this.formatDate(fechaInicio);
-        String fechaF = this.formatDate(fechaFin);
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-
-        Map<String, List<ImputacionesProyectoDTO>> result = this.getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
-
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
-
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaValidador" + fechaIni + "-" + fechaF + ".xlsx\"");
-
-        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
-    }
+//    NO UTILIZADO
+//    @Override
+//    public ModelAndView exportConsultaValidador(List<Integer> idEmpleadoList, Date fechaInicio,
+//                                                Date fechaFin, List<Integer> idProyectoList,
+//                                                List<Integer> idUnidadEjecucionList, HttpServletResponse response) throws IntranetException {
+//
+//        //Se comprueba que se tienen los roles necesarios de validador
+//        this.checkValidatorPermissions();
+//
+//        String fechaIni = this.formatDate(fechaInicio);
+//        String fechaF = this.formatDate(fechaFin);
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//
+//        Map<String, List<ImputacionesProyectoDTO>> result = this.getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList);
+//
+//        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
+//        mapaAuxiliar.put("fechaInicio", fechaInicio);
+//        mapaAuxiliar.put("fechaFin", fechaFin);
+//
+//        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaValidador" + fechaIni + "-" + fechaF + ".xlsx\"");
+//
+//        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
+//    }
 
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 

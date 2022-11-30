@@ -138,7 +138,7 @@ const validations = {
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),
-    numeric: value => numericRegex.test(value) || i18n.t('lNumeric'),
+    numeric: value => !value || numericRegex.test(value) || i18n.t('lNumeric'),
     alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),

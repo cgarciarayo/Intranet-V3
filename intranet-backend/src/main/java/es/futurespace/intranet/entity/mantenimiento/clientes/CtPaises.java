@@ -3,6 +3,7 @@ package es.futurespace.intranet.entity.mantenimiento.clientes;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import org.hibernate.annotations.Type;
+
 import javax.persistence.*;
 
 @Entity

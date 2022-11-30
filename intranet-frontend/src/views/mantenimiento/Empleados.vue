@@ -69,6 +69,7 @@
                       :placeholder="$t('lRequiredPlaceholder')"
                       type="Email"
                       append-icon="mdi-email-outline"
+                      pattern=".+@futurespace.(com|es)"
                   ></v-text-field>
                 </v-col>
               </v-row>
@@ -613,7 +614,7 @@ export default {
       this.editedIndex = -1
       this.dialog = false
       this.decryptedActualBankAccountSliced = ''
-      this.$refs.form.reset()
+      //this.$refs.form.reset()
     }
   },
   mounted () {
