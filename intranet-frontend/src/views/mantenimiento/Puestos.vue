@@ -10,55 +10,28 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
+                  :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getPositions"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-10">
-          <v-row class="pb-4"><h3 class="ml-3 mb-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row>
-            <v-col cols="12" sm="6">
-              <v-text-field outlined class="text-field-class pt-1"
-                            append-icon="mdi-account-tie-outline"
-                            v-model.trim="editedItem.nombre"
-                            :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
-                            :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPosition')">
-              </v-text-field>
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-text-field outlined
-              append-icon="mdi-currency-eur"
-                            class="text-field-class pt-1" v-model.number="editedItem.costeHora"
-                            :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
-                            :label="$t('lCostpHour')" :placeholder="$t('lRequiredPlaceholder')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-
-          <v-checkbox class="mb-3 mt-n4" v-model="editedItem.conRentabilidad"
-                        :label="$t('lWithProfitability')">
-          </v-checkbox>
-
-          <v-row class="justify-start mt-3">
-              <v-btn class="mr-2 ml-3 mt-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn class="ml-3 mt-3" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-          </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultPosition"
+                        @guardarDatos="saveItemConfirm" 
+                        :titulo="itemDialogTitle" 
+                        :flagPuestos="true">
+    </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
@@ -66,18 +39,19 @@
 
 <script>
 import { puestosService } from '@/services/mantenimiento/puestos.service'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
-    dialogAvisos
+    dialogAvisos,
   },
   data () {
     return {
@@ -101,13 +75,7 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
-
-      },
+      ancho: '60%',
       editedIndex: -1,
       editedItem: {
         costeHora: null,
@@ -154,19 +122,18 @@ export default {
       this.editItem(this.editedItem)
     },
     editItem (item) {
-
       if(item.conRentabilidad){
         this.profitUpdate = true
       }
-
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-
       this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -181,41 +148,35 @@ export default {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultPosition)
       this.editedIndex = -1
-      this.clearValidations()
-      this.editedItem.conRentabilidad=false
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultPosition)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
-
       this.deletePosition()
       this.closeDelete()
     },
-    saveItemConfirm () {
+    saveItemConfirm (editedItem) {
         this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
             true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
                 if (result.isConfirmed) {
-                  if (this.validate()) {
-                    this.sendPosition()
+                    this.sendPosition(editedItem)
                     this.close()
-                  }
                 } else if (result.isDismissed) {
                   this.close()
                 }
         })
     },
-    getPositions (filterActive) {
+    getPositions () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.elements = []
-      puestosService.retrievePositions(filterActive)
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      puestosService.retrievePositions(this.filterActive)
         .then((response) => {
           this.elements = response.data
           this.dialogLoadSpinner = false
@@ -230,21 +191,21 @@ export default {
       this.editedItem.conRentabilidad=false
       puestosService.deletePosition(this.editedItem.idPuesto)
         .then(() => {
-          this.getPositions(this.filterActive)
+          this.getPositions()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
 
         })
     },
-    sendPosition () {
+    sendPosition (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idPuesto === -1) {
         puestosService.addPosition(this.editedItem)
           .then(() => {
-            this.getPositions(this.filterActive)
+            this.getPositions()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -254,7 +215,7 @@ export default {
       } else {
         puestosService.updatePosition(this.editedItem)
           .then(() => {
-            this.getPositions(this.filterActive)
+            this.getPositions()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -263,19 +224,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)          })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getPositions(this.filterActive)
-    }
-
   },
   computed: {
     itemDialogTitle () {
@@ -287,10 +235,8 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){
@@ -298,7 +244,7 @@ export default {
     },
   },
   mounted () {
-    this.getPositions(this.filterActive)
+    this.getPositions()
   }
 }
 </script>

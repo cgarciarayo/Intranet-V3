@@ -10,22 +10,20 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
+                  :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getEU"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
+    <!-- <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
           <v-form ref="form">
             <v-card tile color="background3" class="pa-10">
               <v-row class="pb-4">
@@ -89,7 +87,20 @@
               </v-row>
             </v-card>
           </v-form>
-        </v-dialog>
+        </v-dialog> -->
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :directores="directores"
+                        :directorPlaceholder="directorPlaceholder"
+                        :itemPorDefecto="defaultUE"
+                        :flagPuestos="true"
+                        @guardarDatos="saveItemConfirm"
+                        :productManagers="productManagers" 
+                        :pmPlaceholder="pmPlaceholder"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
 
@@ -104,11 +115,13 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -130,6 +143,7 @@ export default {
 
       filterActive: true,
       elements: [],
+      ancho: '500px',
       emptyPM: {
         idCiaPM: -1,
         nombre: '',
@@ -170,7 +184,7 @@ export default {
     }
   },
   mounted () {
-    this.getEU(this.filterActive)
+    this.getEU()
     this.getEmpleadosPM()
     this.getDirectores()
   },
@@ -194,6 +208,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
@@ -215,27 +231,23 @@ export default {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.deleteEU()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.saveEU()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.saveEU(editedItem)
+      this.close()
     },
     deleteEU () {
       unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
         .then(() => {
-          this.getEU(this.filterActive)
+          this.getEU()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
 
         })
@@ -244,11 +256,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    saveEU () {
+    saveEU (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idUnidadEjecucion === -1) {
         unidadesEjecucionService.addEU(this.editedItem)
           .then(() => {
-            this.getEU(this.filterActive)
+            this.getEU()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -258,7 +271,7 @@ export default {
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)
           .then(() => {
-            this.getEU(this.filterActive)
+            this.getEU()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -267,21 +280,13 @@ export default {
           })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    getEU (filteredActive) {
+    getEU () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.elements = []
-      unidadesEjecucionService.getEU(filteredActive)
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      unidadesEjecucionService.getEU(this.filterActive)
         .then((response) => {
           this.elements = response.data
         })
@@ -316,10 +321,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getEU(this.filterActive)
-    },
   },
   computed: {
     itemDialogTitle () {
@@ -343,10 +344,8 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){
