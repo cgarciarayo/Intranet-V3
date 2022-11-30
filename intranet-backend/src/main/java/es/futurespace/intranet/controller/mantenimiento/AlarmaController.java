@@ -24,10 +24,6 @@ public class AlarmaController {
     private static final Logger log = LogManager.getLogger(AlarmaController.class);
     private static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";
 
-    private static final String BUSCAR_HILOS = "Buscar Hilo: ";
-    private static final String INTERRUMPIR_HILOS = "Interrumpir Hilo: ";
-
-
     @Autowired
     private AlarmaService alarmaService;
 
@@ -120,11 +116,6 @@ public class AlarmaController {
                     .headers(HeaderUtil.createEntityCreationAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            /*ResponseEntity<AlAlarmas> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
-             */
-
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))

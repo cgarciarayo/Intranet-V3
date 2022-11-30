@@ -74,7 +74,9 @@ public class AlarmaEventoManager {
         //TODO: Comentar con Montse que este metodo esta entero comentado
     }
 
-    public void triggerIAModificado(List<String> emails, PrProyectos proyecto, String fechaInicioPeriodo, String fechaFinPeriodo, String user, String observaciones, String userLoggedIn) throws MessagingException {
+    public void triggerIAModificado(List<String> emails, PrProyectos proyecto, String fechaInicioPeriodo, String fechaFinPeriodo,
+                                    String user, String observaciones, String userLoggedIn) throws MessagingException {
+
         List<AlAlarmas> listAlarmas = alarmaService.getAllEventosModifiedIA(userLoggedIn, true);
         if (listAlarmas != null) {
             for (AlAlarmas alarma : listAlarmas) {

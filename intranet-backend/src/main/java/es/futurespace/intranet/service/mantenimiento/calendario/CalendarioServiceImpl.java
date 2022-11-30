@@ -665,7 +665,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                 calendarioItem.getTipoJornada().getNombre());
 
         if (jornadaAux == null) {
-            CtTiposDia ctTipoDia = new CtTiposDia();
+            CtTiposDia ctTipoDia;
             if (calendarioItem.getIdTipoDia().intValue() == 1) {
                 ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
                 calendarioItem.setTipoDia(ctTipoDia);

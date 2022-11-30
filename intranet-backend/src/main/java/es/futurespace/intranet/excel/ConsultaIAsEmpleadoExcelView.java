@@ -291,12 +291,10 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 if (k < calendarios.size() && ldFechaPuntero.isEqual((calendarios.get(k).getFechaCalendario()).toLocalDate())) {
                     horasEsperadasDia = calendarios.get(k).getTipoJornada().getHoras().floatValue();
                     cellHorasEsperadas.setCellValue(horasEsperadasDia);
-                    //cellHorasEsperadas.setCellStyle(setBackgroundStyle(imputaciones.get(k).getEstado(), workbook));
                     k++;
                 } else {
                     horasEsperadasDia = 0.0f;
                     cellHorasEsperadas.setCellValue(horasEsperadasDia);
-                    //cellHorasEsperadas.setCellStyle(setBackgroundStyle(imputaciones.get(k).getEstado(), workbook));
                 }
                 horasEsperadasTotales += horasEsperadasDia;
                 iColumn++;
@@ -307,7 +305,6 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
             if (horasEsperadasTotales.floatValue() != sumaTiempoTotal.floatValue()) {
                 cellTiempoTotal.setCellStyle(setBackgroundStyle(DISTINTAS_HORAS, workbook));
             }
-            //cellTiempoEsperadoTotal.setCellStyle(setBackgroundStyle(imputaciones.get(k).getEstado(), workbook));
         }
     }
 

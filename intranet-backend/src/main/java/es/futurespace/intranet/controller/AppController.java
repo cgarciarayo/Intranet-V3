@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping(ApiConstants.APPCONTROLLER_PATH)
 public class AppController {
+
     private static final Logger log = LogManager.getLogger(AppController.class);
 
     private final MavenXpp3Reader pomReader = new MavenXpp3Reader();

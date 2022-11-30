@@ -19,12 +19,8 @@ public class AlarmaServiceImpl implements AlarmaService {
     private AlarmasRepository alarmasRepository;
     @Autowired
     private AlarmaPeriodicaManager alarmaPeriodicaManager;
-
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final Logger log = FsLogManager.getLogger(AlarmaServiceImpl.class);
     private static final String STRING_DEFAULT_DEBUG = "[{}] {}";
-    private static final String STRING_DEFAULT_ERROR = "[{}] {} : {}";
-    private static final String STRING_DEFAULT_ERROR_LOG = "[{}] - {}";
 
     /**
      * Metodo que guarda una alarma en la base dde datos, y tras crearla, crea el hilo que la manejará

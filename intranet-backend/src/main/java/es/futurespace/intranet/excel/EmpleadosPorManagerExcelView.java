@@ -52,8 +52,5 @@ public class EmpleadosPorManagerExcelView extends AbstractXlsxView {
             row.createCell(5).setCellValue(e.getEmail());
 
         }
-
-        //workbook.close();
-
     }
 }
