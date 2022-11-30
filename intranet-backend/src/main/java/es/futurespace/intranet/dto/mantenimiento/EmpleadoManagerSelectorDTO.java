@@ -19,4 +19,15 @@ public class EmpleadoManagerSelectorDTO {
 
     private String manPrimerApellido;
 
+    public EmpleadoManagerSelectorDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String nombreCompletoMan) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.manNombre = nombreCompletoMan;
+    }
+
+    public EmpleadoManagerSelectorDTO(){
+
+    }
 }

@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -23,6 +25,9 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -116,6 +121,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
         return empleados;
     }
+
 
     /**
      * Metodo que obtiene los empleados activas en un período de tiempo
@@ -1222,6 +1228,65 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
     }
+
+    @Override
+    public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        Page<EmEmpleados> empleados = null;
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+
+        EmpleadosUtil emp = new EmpleadosUtil();
+
+        //Se evaluará en función de los roles y la procedencia
+        if(userLoggedIn != null && page != null) {
+            //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
+            if (listRoles.contains(ROLE_ADMIN.getNombre())) {
+                //Query para los empleados activos
+                if (activos) {
+                    Page<EmEmpleados> emEmpleados = empleadosRepository.getEmpleadosActivos(userTextFilter, page);
+
+                    return new PageImpl<>(emEmpleados.getContent().stream().map(
+                                    e -> new EmpleadoManagerSelectorDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(),
+                                            e.getManager().getNombre() + " " + e.getManager().getPrimerApellido()))
+                            .collect(Collectors.toList()),
+                            page, emEmpleados.getTotalElements());
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+
+                    } else {
+
+                    }
+                }
+                //En caso de que el empleado no sea Admin, se evaluarán los roles o vistas
+            } else {
+                     //Solo Rol de Jefe de proyecto
+                if ((listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals("consultaPL") || originView.equals("consultaVacacionesRT")) ||
+                        (originView.equals(null) && listRoles.contains(ROLE_JEFE_PROYECTO)))) {
+
+                    //Rol de Manager
+                } else if (listRoles.contains(ROLE_MANAGER) && (originView.equals("consultasVacacionesManager") || originView.equals("consultaManager") || originView.equals("solicitudSobreesfurzo"))) {
+
+                    //Rol de Validador
+                } else if (listRoles.contains(ROLE_VALIDADOR) && (originView.equals("consultaValidador"))) {
+
+
+                    //Rol de Resp comercial
+                } else if(listRoles.contains(ROLE_RESP_COMERCIAL) && originView.equals("consultaRC")) {
+
+                    //En caso de combinación de roles todos los empleados
+                }else{
+
+                }
+            }
+        }else{
+            throw new IntranetException("Error");
+        }
+
+        return null;
+    }
+
 
     ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////
 

@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -25,6 +27,14 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     // Obtiene la lista de empleados activos en el momento de la consulta
     @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
     List<EmEmpleados> getAllActiveEmployees();
+
+    //Obtiene todos los empleados paginados - ADMIN
+    @Query(value="SELECT e FROM EmEmpleados e WHERE " +
+            ":userTextFilter is null or e.nombre LIKE %:userTextFilter%  or (CAST(e.idCiaEmpleado as CHAR) LIKE %:userTextFilter%  AND" +
+            " e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE",
+    nativeQuery = true)
+    Page<EmEmpleados> getEmpleadosActivos(@Param("userTextFilter") String userTextFilter,
+                                          Pageable pageable);
 
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
     @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")

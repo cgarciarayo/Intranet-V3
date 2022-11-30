@@ -4,6 +4,8 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
@@ -13,6 +15,7 @@ import java.util.List;
 public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmployees(boolean active, String originView);
+
 
     List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                        String userLoggedIn);
@@ -64,6 +67,7 @@ public interface EmpleadosService {
 
     EmEmpleados getManagerUser();
 
+
     List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidaor) throws IntranetException;
 
     List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
@@ -74,4 +78,8 @@ public interface EmpleadosService {
     List<EmEmpleados> getRts() throws IntranetException;
 
     List<EmEmpleados> getRcs() throws IntranetException;
+
+    Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter) throws IntranetException;
 }
+
+

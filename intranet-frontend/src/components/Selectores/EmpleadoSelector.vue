@@ -38,7 +38,10 @@
             ></v-text-field>
           </v-col>
         </v-row>
-        <!-- Componente tabla del selector -->
+        <v-row>
+          <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details :label="$t('lSeeActive')"></v-checkbox>
+        </v-row>
+        <!-- Componente tabla del selector
         <componente-tabla-selecable
                 :headers="headers"
                 :elements="filteredElements"
@@ -49,6 +52,19 @@
                 :loading-data="loadingData"
                 @saveObjects="saveEmpleados">
         </componente-tabla-selecable>
+        -->
+
+        <componente-tabla-selecable-pagination
+            :selection="singleSelection"
+            :item-key="itemKey"
+            :total-items="optionsTable.totalItems"
+            :total-pages="optionsTable.totalPages"
+            :elements="elements"
+            :headers="headers"
+            @updateData="retrieveEmpleados"
+            @saveObjects="saveEmpleados">
+        </componente-tabla-selecable-pagination>
+
         <v-row class="mt-4 justify-start">
           <v-col cols="auto">
             <v-btn
@@ -74,13 +90,12 @@
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionProyectosService} from '@/services/proyectos/gestionProyectos.service'
-import componenteTablaSelecable from '../ComponenteTablaSelecable.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
+import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
 const originView = 'selectorEmpleados'
 
 export default {
-  components: { componenteTablaSelecable, dialogAvisos },
+  components: {dialogAvisos,   componenteTablaSelecablePagination },
   name:'empleadoSelector',
   props: {
     dialogEmpleadoSelector: {
@@ -120,9 +135,19 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 5,
+        totalItems: 0,
+        totalPages: 0,
+        sortBy: ['empleado.idCiaEmpleado'],
+        sortDesc: [true],
+        sorting: 'idCiaEmpleado' + ',' + 'asc'
+      },
+
       usserLoggedIn:{},
       idCiaUsserLoggedIn: null,
-      empleados: [],
+      elements: [],
       empleadosIds: [],
       proyectosIds: [],
       esAdmin: false,
@@ -135,10 +160,7 @@ export default {
       search: '',
       itemKey: 'idCiaEmpleado',
       loadingData: false,
-      optionsTable: {
-        sortBy: ['idCiaEmpleado'],
-        sortDesc: [false],
-      },
+
       selectedEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
@@ -146,6 +168,8 @@ export default {
         { text: this.$t('lName'), value: 'fullName', align: 'left', sortable: true, filterable: true, width: 'auto' , class:'headerTableColor'},
         { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto', class:'headerTableColor' }
       ],
+
+      filterActive: true,
     }
   },
   methods: {
@@ -159,18 +183,48 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    retrieveEmpleados () {
+    retrieveEmpleados (pageOptions) {
+      this.elements = []
       this.loadingData = true
-      empleadosService.getAllEmployees(true, originView)
+
+      if (pageOptions == undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 5
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      let params = {
+        pageOptions: optionsAux,
+        userTextFilter: this.search.toString(),
+        filterActive: this.filterActive,
+        originView: this.$route.name
+      }
+
+      empleadosService.getSelectorEmpleados(params)
           .then((response) => {
-            this.empleados = response.data
+            if (response.data.content.length != 0) {
+              this.elements = response.data.content
+              this.optionsTable.totalPages = response.data.totalPages
+              this.optionsTable.totalItems = response.data.totalElements
+            } else {
+              if (this.dialogProyectoSelector) {
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
+              }
+            }
+
             this.loadingData = false
           })
           .catch((error) => {
-            this.gestionAvisos('error', this.$t('lErrorAlert'),
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
+    /*
     retrieveEmpleadosByManager () {
       this.loadingData = true
       empleadosService.getEmployeeByIdCiaManager(this.IdEmpleadoManager)
@@ -261,6 +315,8 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
+
+     */
     cancel() {
       this.$emit('cancel')
       this.selectedEmpleado = this.afterSelectionEmpleado
@@ -285,6 +341,7 @@ export default {
 
       }
     },
+    /*
     getManagerUser(){
       empleadosService.getManagerUser().then((response) => {
         this.IdEmpleadoManager = response.data.idCiaEmpleado
@@ -295,14 +352,9 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    getUserLogged(){
-      let user = JSON.parse(this.$store.getters.user)
-      this.usserLoggedIn=user
-      this.rolesEmployee=user.roles
-      this.idCiaUsserLoggedIn=user.idCiaEmpleado
-      this.checkRolUser()
-      this.getDataView()
-    },
+    */
+
+    /*
     checkRolUser() {
       for (let i = 0; i < this.rolesEmployee.length; i++) {
         if (this.rolesEmployee[i].idRol === 1) { //rol de admin
@@ -319,79 +371,25 @@ export default {
         }
       }
     },
+
+     */
+
+    /*
     getDataView (){
       switch (this.$route.name) {
-        case 'consultaVacacionesRT':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esRT)
-              this.retrieveEmpleadosByRT()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
+
         case 'consultasVacacionesPasadas':
           if (this.empleadosList == null) {
             if(this.esAdmin)
               this.retrieveEmpleados()
             else
-              this.getManagerUser()
+              this.IdEmpleadoManager = this.idCiaUsserLoggedIn
           } else {
             this.empleados = this.empleadosList
           }
           break;
-        case 'consultasVacacionesManager':
-          if (this.empleadosList == null) {
-            this.getManagerUser()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaManager':
-          if (this.empleadosList == null) {
-            this.getManagerUser()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaPL':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esRT)
-              this.retrieveEmpleadosByRT()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-        case 'consultaValidador':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esValidador)
-              this.retrieveEmpleadosByValidador()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-          case 'consultaRC':
-          if (this.empleadosList == null) {
-            if (this.esAdmin)
-              this.retrieveEmpleados()
-            else if (this.esRC)
-              this.retrieveEmpleadosByRC()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
-          case 'solicitudSobreesfurzo':
-          if (this.empleadosList == null) {
-            this.getManagerUser()
-          } else {
-            this.empleados = this.empleadosList
-          }
-          break;
+
+
         default:
           if (this.empleadosList == null) {
             this.retrieveEmpleados()
@@ -401,6 +399,12 @@ export default {
           break;
       }
     }
+
+     */
+
+    toggleFilterCheckbox(){
+      this.retrieveEmpleados(this.optionsTable)
+    },
   },
 
   computed: {
@@ -414,7 +418,7 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark;
     },
-    filteredElements(){
+    /*filteredElements(){
       return this.empleados.filter((element) => {
           let toSearch = element.idCiaEmpleado + element.nombre + element.primerApellido + element.segundoApellido + element.fullName
 
@@ -423,6 +427,7 @@ export default {
 
         })
     },
+     */
   },
 
   watch: {
@@ -439,9 +444,8 @@ export default {
     }
   },
 
-  mounted () {
-    this.getUserLogged()
-  },
-
+  mounted() {
+    this.retrieveEmpleados()
+  }
 }
 </script>
