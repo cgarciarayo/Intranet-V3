@@ -213,7 +213,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <ComponenteTablaPaginacionBack v-if="elements && elements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="optionsTable.totalPages"
@@ -385,6 +385,7 @@ export default {
     },
     retrieveCompanias(pageOptions) {
       //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(pageOptions == undefined){

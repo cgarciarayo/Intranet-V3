@@ -42,7 +42,7 @@
 
               </v-text-field>
             </v-row>
-          <componente-tabla v-if="filteredElements && empleadosFichajesMap.length > 0" :elements="listaFinal" 
+          <componente-tabla :elements="listaFinal" 
                             :headers="headersFinal" 
                             :search="search"
                             />
@@ -109,8 +109,6 @@ export default {
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
-
-      filteredElements: false,
     }
   },
   methods: {
@@ -137,17 +135,15 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
+      this.loading = true
 
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
-              if (this.empleadosFichajesMap.length === 0) {
-                this.dialogLoadSpinner = false
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tMonthlyBreakdown"), false, false)
-              } else {
-                this.filteredElements = true;
-              }
+              this.employeesSelected = true
+              this.loading = false
+              this.dialogLoadSpinner = false
             })
             .catch((error) => {
               this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)

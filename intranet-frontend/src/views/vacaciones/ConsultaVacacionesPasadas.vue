@@ -28,7 +28,7 @@
                   :exportFunction="confirmExport">
     </componente-cabecera>
 
-    <componente-tabla v-if="filteredEmpleados && filteredEmpleados.length > 0"
+    <componente-tabla v-if="employeesSelected"
                       :elements="filteredEmpleados"
                       :headers="headers"
                       :flag-search="true"

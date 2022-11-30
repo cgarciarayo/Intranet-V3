@@ -24,7 +24,7 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers"></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <!--<template v-slot:top>
             <v-dialog v-model="dialogSave" persistent max-width="35%">
