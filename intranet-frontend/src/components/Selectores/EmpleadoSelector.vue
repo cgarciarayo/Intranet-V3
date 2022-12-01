@@ -227,7 +227,6 @@ export default {
           .then((response) => {
             if (response.data.content.length != 0) {
               this.elements = response.data.content
-              console.log(this.elements)
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
             } else {
