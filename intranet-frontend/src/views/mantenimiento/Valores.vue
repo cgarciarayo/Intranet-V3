@@ -264,7 +264,6 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
-        console.log(this.editedItem)
         valoresService.updateValues(this.editedItem)
             .then(() => {
               this.getAllValues()
