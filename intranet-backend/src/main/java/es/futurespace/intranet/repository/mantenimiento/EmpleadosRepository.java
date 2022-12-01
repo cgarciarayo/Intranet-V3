@@ -108,18 +108,18 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      * @return
      */
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =: idCiaRT )")
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT )")
     Page<EmEmpleados> getEmpleadosByRT(Pageable page, @Param("idCiaRT") Integer idCiaRT);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =: idCiaRT ) and" +
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT =:idCiaRT ) and" +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
     Page<EmEmpleados> getEmpleadosByRTAndNombreAndIdCiaEmpleado(Pageable page, @Param("idCiaRT") Integer idCiaRT, @Param("userTextFilter") String userTExtFilter);
 
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =: idCiaRC )")
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC )")
     Page<EmEmpleados> getEmpleadosByRC(Pageable page, @Param("idCiaRC") Integer idCiaRC);
 
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =: idCiaRC ) and" +
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRC =:idCiaRC ) and" +
             " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
     Page<EmEmpleados> getEmpleadosByRCAndNombreAndIdCiaEmpleado(Pageable page, @Param("idCiaRC") Integer idCiaRC, @Param("userTextFilter") String userTExtFilter);
 
