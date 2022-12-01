@@ -69,6 +69,10 @@ WORKDIR /root
 RUN apt-get update && \
     apt-get install -y git
 
+# Install Node
+RUN curl -sL https://deb.nodesource.com/setup_14.x | bash - && \
+    apt-get install -y nodejs
+
 # Add entrypoint and grant permissions
 ADD entrypoint.sh .
 RUN chmod +x entrypoint.sh
