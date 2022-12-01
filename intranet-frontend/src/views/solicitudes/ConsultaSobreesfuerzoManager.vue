@@ -143,9 +143,9 @@ export default {
               this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
-            } else
+            } else{
               this.vistaSolicitudes = true
-            
+            }
             this.dialogLoadSpinner = false
           })
           .catch((error) => {
