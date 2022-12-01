@@ -13,6 +13,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,15 +97,22 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             log.debug("[{}] {}", userLoggedIn, compromiso);
             // validacion
-            String nombre = compromiso.getNombre();
-            validateNombre(nombre, userLoggedIn);
-            log.debug("[{}] Buscando compromiso con nombre=[{}]", userLoggedIn, nombre);
-            if (compromisosCache.getCompromisoByName(nombre) != null) {
-                log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                        userLoggedIn, nombre, compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
+            CtCompromisos ctCompromisos = compromisosCache.getCompromisoByName(compromiso.getNombre());
+            validateNombre(compromiso.getNombre(), userLoggedIn);
+            log.debug("[{}] Buscando compromiso con nombre=[{}]", userLoggedIn, compromiso.getNombre());
+            if (compromisosCache.getCompromisoByName(compromiso.getNombre()) != null) {
+
+                if(ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null){
+                    log.debug("Creando compromiso");
+                    ctCompromisos.setFechaBaja(null);
+                    ctCompromisos.setIdCiaUsuarioBaja(null);
+                }else{
+                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                            userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
+                }
             }
-            compromiso = compromisoRepository.save(compromiso);
+            compromisoRepository.save(compromiso);
             compromisosCache.reconfigure();
 
             log.debug("[{}] CtCompromisos = {}", userLoggedIn, compromiso);
@@ -184,6 +192,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             log.debug("[{}] Dando de baja CtCompromisos con id[{}]", userLoggedIn, idCompromiso);
 
             deleteCompromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            deleteCompromiso.setFechaBaja(new Date(System.currentTimeMillis()));
             deleteCompromiso = compromisoRepository.saveAndFlush(deleteCompromiso);
             compromisosCache.reconfigure();
             log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn,
