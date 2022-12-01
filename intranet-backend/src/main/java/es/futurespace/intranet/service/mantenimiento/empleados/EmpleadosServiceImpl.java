@@ -1236,17 +1236,17 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        Page<EmEmpleados> emEmpleados = null;
+        Page<EmEmpleados> emEmpleados;
 
         //Se evaluará en función de los roles y la procedencia
-        if(userLoggedIn != null && page != null) {
+        if (userLoggedIn != null && page != null) {
             //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
             if (listRoles.contains(ROLE_ADMIN.getNombre())) {
                 //Query para los empleados activos
                 if (activos) {
-                    if(userTextFilter.isEmpty()){
+                    if (userTextFilter.isEmpty()) {
                         emEmpleados = empleadosRepository.getEmpleadosActivos(page);
-                    }else{
+                    } else {
                         emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
                     }
                 } else {
@@ -1259,55 +1259,51 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //En caso de que el empleado no sea Admin, se evaluarán los roles o vistas
             } else {
                 //Solo Rol de Jefe de proyecto
-                if ((listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals("consultaPL") || originView.equals("consultaVacacionesRT")) ||
-                        (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO)))) {
+                if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) &&
+                        (originView.equals("consultaPL") || originView.equals("consultaVacacionesRT")) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
 
                     if (userTextFilter.isEmpty()) {
                         emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleado);
                     } else {
                         emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
                     }
-
                     //Rol de Manager
-                } else if (listRoles.contains(ROLE_MANAGER) && (originView.equals("consultasVacacionesManager") || originView.equals("consultaManager") || originView.equals("solicitudSobreesfurzo"))) {
+                } else if (listRoles.contains(ROLE_MANAGER) &&
+                        (originView.equals("consultasVacacionesManager") || originView.equals("consultaManager") || originView.equals("solicitudSobreesfurzo"))) {
 
-                    if(activos){
+                    if (activos) {
                         if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleado);
                         } else {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
                         }
-                    }else{
+                    } else {
                         if (!userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleado);
                         } else {
                             emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
                         }
                     }
-
-                }
                     //Rol de Validador
-                else if (listRoles.contains(ROLE_VALIDADOR) && (originView.equals("consultaValidador"))) {
+                } else if (listRoles.contains(ROLE_VALIDADOR) && (originView.equals("consultaValidador"))) {
                     if (userTextFilter.isEmpty()) {
                         emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
                     } else {
                         emEmpleados = empleadosRepository.getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
                     }
                     //Rol de Resp comercial
-                } else if(listRoles.contains(ROLE_RESP_COMERCIAL) && originView.equals("consultaRC")) {
-
+                } else if (listRoles.contains(ROLE_RESP_COMERCIAL) && originView.equals("consultaRC")) {
                     if (userTextFilter.isEmpty()) {
                         emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleado);
                     } else {
                         emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
                     }
-
                     //En caso de combinación de roles todos los empleados
-                }else{
+                } else {
                     if (activos) {
-                        if(userTextFilter.isEmpty()){
+                        if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosActivos(page);
-                        }else{
+                        } else {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
                         }
                     } else {
@@ -1319,15 +1315,14 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
             }
+
             return new PageImpl<>(emEmpleados.getContent().stream().map(
-                            e -> new EmpleadoManagerSelectorDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(),
-                                    e.getManager().getNombre()))
+                            e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e))
                     .collect(Collectors.toList()), page, emEmpleados.getTotalElements());
-        }else{
+        } else {
             throw new IntranetException("Error");
         }
     }
-
 
     ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////
 
