@@ -253,7 +253,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
+        <v-col cols="12" sm="3" v-if="flagInitalDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
                   ref="menuStartDateStart" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
@@ -269,7 +269,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-                <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
+                <v-col cols="12" sm="3" v-if="flagInitalDateBetween" v-show="advSearchSelected">
                     <!--Filtro por fecha inicio hasta-->
           <v-menu
               class="px-4 ma-4"
@@ -300,7 +300,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagFinalDateBetween">
+        <v-col cols="12" sm="3" v-if="flagFinalDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha FIN desde-->
           <v-menu
               class="px-4 ma-4"
@@ -331,7 +331,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagWarantyDateBetween">
+        <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
               class="px-4 ma-4"
@@ -429,7 +429,7 @@
           </v-menu>
         </v-col>-->
         <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
-        <v-col cols="12" sm="3" v-if="flagKickOffDate">
+        <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha kick off -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
                   ref="menuKickOffDate" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
@@ -453,7 +453,7 @@
                                   @click:clear="selectedProyectoId=[], selectedProyecto = []">
             </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagUE">
+        <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
@@ -489,7 +489,7 @@
               </v-text-field>
         </v-col>
 
-        <v-col cols="12" sm="3" v-if="flagRC">
+        <v-col cols="12" sm="3" v-if="flagRC" v-show="advSearchSelected">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
                         :append-icon="rcIconAux !== '' ? rcIconAux : rcIcon" @input="rcIconAux = ''" @change="rcIconAux = ''" clearable 
@@ -511,7 +511,7 @@
                           clearable>
           </v-select>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagRT">
+        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"

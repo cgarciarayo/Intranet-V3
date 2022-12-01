@@ -80,12 +80,12 @@
 
       <v-tabs-items v-model="tab" class="transparent" >
         <v-tab-item class="mb-3">
-          <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
+          <componente-tabla v-if="filteredCards && filteredCards.length > 0" :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
                             :call-delete="deleteTarjetaEmpleado">
           </componente-tabla>
         </v-tab-item>
         <v-tab-item class="mb-3">
-          <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
+          <componente-tabla v-if="filteredGuestCards && filteredGuestCards.length > 0" :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
                             :call-delete="deleteInvitado">
           </componente-tabla>
         </v-tab-item>

@@ -223,7 +223,7 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <ComponenteTablaPaginacionBack :headers="headers"
+    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
@@ -397,7 +397,6 @@ export default {
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(options === undefined){
