@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.PaginationUtil;
@@ -46,7 +47,6 @@ public class EmpleadosController {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String EMPLOYEES = "EmEmpleados";
-
 
     private final EmpleadosService empleadosService;
 
