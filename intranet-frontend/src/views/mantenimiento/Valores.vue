@@ -6,7 +6,8 @@
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="getAllValues">
+                         :filter-active-function="getAllValues"
+                         :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -24,21 +25,18 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-tabla :elements="filteredElements" :headers="headers"></componente-tabla>
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"></componente-tabla>
+                      
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <!--<template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="35%">
+           
+            <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
               <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                  <v-card-text>
-                    <v-container>
-                      <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="9"
-                        >
+                <v-card tile color="background3" class="pa-10">
+                    <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
+                      <v-row>
+                        <v-col cols="12" md="9">
                           <v-text-field
                               v-model.trim="editedItem.descripcion"
                               :rules="[rules.required,rules.notEmptyText,rules.maxLengthDescripcion]"
@@ -46,10 +44,7 @@
                               :label="$t('lDescription')"
                           ></v-text-field>
                         </v-col>
-                        <v-col
-                            cols="12"
-                            md="3"
-                        >
+                        <v-col cols="12" md="3">
                         <v-text-field
                             v-model.trim="editedItem.tipo"
                             :rules="[rules.required,rules.notEmptyText]"
@@ -59,10 +54,7 @@
                         </v-col>
                       </v-row>
                       <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="9"
-                        >
+                        <v-col cols="12" md="9">
                           <v-text-field
                               v-model.trim="editedItem.clave"
                               :rules="[rules.required,rules.notEmptyText]"
@@ -70,10 +62,7 @@
                               :label="$t('lKey')"
                           ></v-text-field>
                         </v-col>
-                        <v-col
-                            cols="12"
-                            md="3"
-                        >
+                        <v-col cols="12" md="3">
                         <v-text-field
                             v-model.trim="editedItem.valor"
                             :rules="[rules.required,rules.notEmptyText]"
@@ -82,17 +71,14 @@
                         ></v-text-field>
                         </v-col>
                       </v-row>
-                    </v-container>
-                  </v-card-text>
-
-                  <v-card-actions>
-                    <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  </v-card-actions>
+                  <v-row class="justify-start">
+                      <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
+                      <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
+                  </v-row>
                 </v-card>
               </v-form>
             </v-dialog>
-          </template> -->
+           
     </div>
 </template>
 
@@ -142,7 +128,7 @@ export default {
       },
       editedIndex: -1,
       editedItem: {
-        idValores: -1,
+        idValor: -1,
         descripcion: '',
         tipo: 0,
         clave: '',
@@ -158,10 +144,10 @@ export default {
         {text: this.$t('lDescription'), value: 'descripcion', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lKey'), value: 'clave', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true,class: "headerTableColor"},
         {text: this.$t('lValue'), value: 'valor', align: 'left', sortable: false, filterable: false, width: '30%',class: "headerTableColor"},
-        //{, value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor"}
       ],
       defaultValue: {
-        idValores: -1,
+        idValor: -1,
         descripcion: '',
         tipo: 0,
         clave: '',
@@ -169,8 +155,8 @@ export default {
         fechaBaja: null,
         fechaAlta: 0,
         fechaModi: 0,
-        idCiaUsuarioAlta: -1,
-        idCiaUsuarioModi:-1
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi:''
       },
 
     }
@@ -200,26 +186,22 @@ export default {
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel'),
-        confirmButtonText: this.$t('bAccept'),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      console.log(this.editItem)
+      this.gestionAvisos(
+        "question",
+        this.$t("tDeactivateItem"),
+        this.$t("lDeactivateItem"),
+        true,
+          true
+      )
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+          });
     },
     close() {
       this.dialogSave = false
@@ -260,7 +242,7 @@ export default {
           })
     },
     deleteValue() {
-      valoresService.bajaValues(this.editedItem.idValores)
+      valoresService.bajaValues(this.editedItem.idValor)
           .then(() => {
             this.getAllValues()
             this.showSuccessMessage(this.$t('lDeactivateAlert'))
@@ -271,7 +253,7 @@ export default {
           })
     },
     addValue() {
-      if (this.editedItem.idValores === -1) {
+      if (this.editedItem.idValor === -1) {
         valoresService.createValues(this.editedItem)
             .then(() => {
               this.getAllValues()
@@ -282,6 +264,7 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
+        console.log(this.editedItem)
         valoresService.updateValues(this.editedItem)
             .then(() => {
               this.getAllValues()
@@ -334,7 +317,7 @@ export default {
     }
   },
   mounted () {
-    this.getAllValues(this.filtroActivo)
+    this.getAllValues()
   }
 }
 </script>
