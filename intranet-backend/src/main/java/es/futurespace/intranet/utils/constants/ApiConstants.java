@@ -1458,15 +1458,87 @@ public class ApiConstants {
      */
     public static final String DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH = "/domicilios/update";
 
+    /////////////////////////////CONTACTO CONTROLLER///////////////////////////////
+
+    /**
+     * The constant CONTACTOCONTROLLER_CREARCONTACTO_PATH.
+     */
+    public static final String CONTACTOCONTROLLER_CREARCONTACTO_PATH = "/contactos";
 
 
+    /**
+     * The constant CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH.
+     */
+    public static final String CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH = "/contactos";
 
+    /**
+     * The constant CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH.
+     */
+    public static final String CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH = "/contactos";
 
+    /**
+     * The constant CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH.
+     */
+    public static final String CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH = "/contactos/{id}";
 
+    /**
+     * The constant CONTACTOCONTROLLER_BORRARCONTACTO_PATH.
+     */
+    public static final String CONTACTOCONTROLLER_BORRARCONTACTO_PATH = "/contactos";
 
+    /////////////////////////////COMPROMISOS CONTROLLER///////////////////////////////
 
+    /**
+     * The constant COMPROMISOSCONTROLLER_CREARCOMPROMISO_PATH.
+     */
+    public static final String COMPROMISOSCONTROLLER_CREARCOMPROMISO_PATH = "/compromiso";
 
+    /**
+     * The constant COMPROMISOSCONTROLLER_OBTENERLISTACOMPROMISOS_PATH.
+     */
+    public static final String COMPROMISOSCONTROLLER_OBTENERLISTACOMPROMISOS_PATH = "/compromiso";
 
+    /**
+     * The constant COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH.
+     */
+    public static final String COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH = "/compromiso";
+
+    /**
+     * The constant COMPROMISOSCONTROLLER_OBTENERCOMPROMISOID_PATH.
+     */
+    public static final String COMPROMISOSCONTROLLER_OBTENERCOMPROMISOID_PATH = "/compromiso/{id}";
+
+    /**
+     * The constant COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH.
+     */
+    public static final String COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH = "/compromiso/{id}";
+
+    /////////////////////////////COMPANIA CONTROLLER///////////////////////////////
+
+    /**
+     * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH.
+     */
+    public static final String COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH = "/companiaAll";
+
+    /**
+     * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH.
+     */
+    public static final String COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH = "/companiaPage";
+
+    /**
+     * The constant COMPANIACONTROLLER_OBTENERCOMPANIAPORDEFECTO_PATH.
+     */
+    public static final String COMPANIACONTROLLER_OBTENERCOMPANIAPORDEFECTO_PATH = "/companiaPorDefecto";
+
+    /**
+     * The constant COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH.
+     */
+    public static final String COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH = "/compania";
+
+    /**
+     * The constant COMPANIACONTROLLER_CREARCOMPANIA_PATH.
+     */
+    public static final String COMPANIACONTROLLER_CREARCOMPANIA_PATH = "/compania";
     /////////////////////////////TOKEN///////////////////////////////
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
