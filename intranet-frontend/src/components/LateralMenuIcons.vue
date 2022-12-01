@@ -851,6 +851,11 @@
           $t("menu.others.maintenance.stalls")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'rentabilidad' }">
+        <v-list-item-title style="color:white">{{
+          $t("menu.others.maintenance.profitability")
+        }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'roles' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.roles")

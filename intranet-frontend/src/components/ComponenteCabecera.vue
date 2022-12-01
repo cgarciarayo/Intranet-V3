@@ -661,6 +661,12 @@
                                       color="primary"
                                       @click="find">{{ $t('bSearch') }}
         </v-btn>
+        <v-btn v-if="calculateFunction" :disabled="(flagFinalMonth && !filterFinalMonth
+                                                || flagFinalDate && !filterFinalDate)"
+                                      class="mb-4 ml-3" right
+                                      color="primary"
+                                      @click="calculate">{{ $t('bCalculate') }}
+        </v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
                                                 || flagMonthlyBreakdown && selectedIdsEmployees.length === 0)"
@@ -813,6 +819,7 @@ export default {
     addRequestFunction:{type:Function},
     addFunction:{type: Function},
     searchFunction:{type:Function},
+    calculateFunction:{type:Function},
     exportFunction:{type:Function},
     consultFunction:{type:Function},
     flagSearch:{type:Boolean},
@@ -1101,6 +1108,12 @@ export default {
      */
     find(){
         this.searchFunction()
+    },
+    /**
+     * Calcula rentabilidad
+     */
+    calculate(){
+        this.calculateFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId)
     },
     /**
      * Exporta a excel
