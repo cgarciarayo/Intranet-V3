@@ -10,6 +10,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.clientes.ClientesUtil;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -62,7 +63,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         try {
             Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(), userTextFilter);
-            return new PageImpl<>(clientes.getContent().stream().map(cl -> new ClClientes(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getDireccion(), cl.getLocalidad(), cl.getCodigoPostal(), cl.getProvincia(), cl.getPais(), cl.getTelefono1(), cl.getTelefono2(), cl.getFax(), cl.getWeb(), cl.getTipoCliente(), cl.getSector(), cl.getIdCiaEmpleadoTamSdm(), cl.getEmpleadoTAM(), cl.getExCliente())).collect(Collectors.toList()), pageable, clientes.getTotalElements());
+            return new PageImpl<>(clientes.getContent().stream().map(cl -> ClientesUtil.generarCliente(cl)).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -221,7 +222,7 @@ public class ClientesServiceImpl implements ClientesService {
                     RequestMethod.POST,
                     idCliente);
             ClClientes cl = clienteRepository.findByNombreLike(cliente.getNombre());
-            return new ClClientes(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getDireccion(), cl.getLocalidad(), cl.getCodigoPostal(), cl.getProvincia(), cl.getPais(), cl.getTelefono1(), cl.getTelefono2(), cl.getFax(), cl.getWeb(), cl.getTipoCliente(), cl.getSector(), cl.getIdCiaEmpleadoTamSdm(), cl.getEmpleadoTAM(), cl.getExCliente());
+            return ClientesUtil.generarCliente(cl);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -256,7 +257,7 @@ public class ClientesServiceImpl implements ClientesService {
                     userLoggedIn,
                     RequestMethod.POST);
             ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());
-            return new ClClientes(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getDireccion(), cl.getLocalidad(), cl.getCodigoPostal(), cl.getProvincia(), cl.getPais(), cl.getTelefono1(), cl.getTelefono2(), cl.getFax(), cl.getWeb(), cl.getTipoCliente(), cl.getSector(), cl.getIdCiaEmpleadoTamSdm(), cl.getEmpleadoTAM(), cl.getExCliente());
+            return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));

@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.ia;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -10,6 +11,7 @@ import java.util.Date;
 @Entity
 @Table(name = "IA_PERIODO_IMPUTACIONES")
 @Data
+@NoArgsConstructor
 public class IaPeriodoImputaciones implements Serializable {
 
     @Id
@@ -59,9 +61,12 @@ public class IaPeriodoImputaciones implements Serializable {
     @Column(name = "fechaModi")
     private Date fechaModi;
 
-    public IaPeriodoImputaciones() {
-    }
-
+    /**
+     * Instancia un nuevo objeto de tipo IaPeriodoImputaciones con los siguientes parámetros:
+     *
+     * @param idPeriodoImputacion el id del periodo de imputación
+     * @param estadoImputacion    el estado de imputación
+     */
     public IaPeriodoImputaciones(Integer idPeriodoImputacion, CtEstadosImputaciones estadoImputacion) {
         this.idPeriodoImputacion = idPeriodoImputacion;
         this.estadoImputacion = estadoImputacion;

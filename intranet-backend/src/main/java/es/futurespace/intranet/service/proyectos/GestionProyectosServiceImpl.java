@@ -245,7 +245,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             for (PrProyectos proyecto : data) {
                 proyecto.setProyectoPadre(null);
-                proyecto.setCliente(new ClClientes(proyecto.getCliente().getIdCliente(), proyecto.getCliente().getNombre()));
+                ClClientes cliente = new ClClientes();
+                cliente.setIdCliente(proyecto.getCliente().getIdCliente());
+                cliente.setNombre(proyecto.getCliente().getNombre());
+                proyecto.setCliente(cliente);
                 proyecto.setUnidadEjecucion(null);
                 proyecto.setResponsableComercial(null);
                 proyecto.setResponsableTecnico(null);

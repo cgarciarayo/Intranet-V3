@@ -268,10 +268,18 @@ public class OfertasServiceImpl implements OfertasService {
                 //oferta.setUrl(ROOTDIRECTORY + urlOferta);
                 urlOfertaNew = oferta.getUrl();
                 try {
-                    PrOfertas nuevaOferta = new PrOfertas(oferta.getIdProyecto(), oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado(),
-                            oferta.getEstadoOferta().getIdEstadoOferta(), oferta.getNumeroOferta(),
-                            oferta.getNumeroVersion(), oferta.getNumeroRevision(),
-                            oferta.getUrl(), oferta.getAutor(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    PrOfertas nuevaOferta = new PrOfertas();
+                    nuevaOferta.setIdProyecto(oferta.getIdProyecto());
+                    nuevaOferta.setIdResponsableComercial(oferta.getEmpleadoResponsableComercial().getIdCiaEmpleado());
+                    nuevaOferta.setIdEstadoOferta(oferta.getEstadoOferta().getIdEstadoOferta());
+                    nuevaOferta.setNumeroOferta(oferta.getNumeroOferta());
+                    nuevaOferta.setNumeroVersion(oferta.getNumeroVersion());
+                    nuevaOferta.setNumeroRevision(oferta.getNumeroRevision());
+                    nuevaOferta.setUrl(oferta.getUrl());
+                    nuevaOferta.setAutor(oferta.getAutor());
+                    nuevaOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    nuevaOferta.setFechaAlta(new Date(System.currentTimeMillis()));
+
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {

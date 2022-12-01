@@ -1,7 +1,6 @@
 package es.futurespace.intranet.dto.mantenimiento;
 
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 /**
  * Clase DTO de empleado utilizado en el selector
@@ -43,5 +42,4 @@ public class EmpleadoManagerSelectorDTO {
      * Primer apellido del manager
      */
     private String manPrimerApellido;
-
 }

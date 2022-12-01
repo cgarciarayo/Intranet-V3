@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.*;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -9,6 +10,7 @@ import java.util.Date;
 @Entity
 @Table(name = "PR_PROYECTOS")
 @Data
+@NoArgsConstructor
 public class PrProyectos {
 
     @Id
@@ -130,9 +132,6 @@ public class PrProyectos {
     @Column(name = "idCiaUsuarioModi", length = 30)
     private Integer idCiaUsuarioModi;
 
-    public PrProyectos() {
-    }
-
     public PrProyectos(Integer idProyecto, String nombre) {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
@@ -142,26 +141,5 @@ public class PrProyectos {
         this.idProyecto = idProyecto;
         this.nombre = nombre;
         this.idCiaRT = idCiaRT;
-    }
-
-    public PrProyectos(Integer idProyecto, String nombre, java.sql.Date fechaInicio, java.sql.Date fechaFin, java.sql.Date fechaGarantia, String lugar, String observaciones, Integer idTipoProyecto, Integer idProyectoPadre, Integer idCliente, Integer idUnidadEjecucion, Integer idCiaRT, Integer idCiaRC, Integer idEstadoProyecto, Integer idTipoDesarrollo, Integer idTipoGestorDocumental, Integer idCompania, java.sql.Date fechaKickOff) {
-        this.idProyecto = idProyecto;
-        this.nombre = nombre;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.fechaGarantia = fechaGarantia;
-        this.fechaKickOff = fechaKickOff;
-        this.lugar = lugar;
-        this.observaciones = observaciones;
-        this.idTipoProyecto = idTipoProyecto;
-        this.idProyectoPadre = idProyectoPadre;
-        this.idCliente = idCliente;
-        this.idCompania = idCompania;
-        this.idUnidadEjecucion = idUnidadEjecucion;
-        this.idCiaRT = idCiaRT;
-        this.idCiaRC = idCiaRC;
-        this.idEstadoProyecto = idEstadoProyecto;
-        this.idTipoDesarrollo = idTipoDesarrollo;
-        this.idTipoGestorDocumental = idTipoGestorDocumental;
     }
 }

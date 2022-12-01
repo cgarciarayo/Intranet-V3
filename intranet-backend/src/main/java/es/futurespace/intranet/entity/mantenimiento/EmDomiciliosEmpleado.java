@@ -48,10 +48,10 @@ public class EmDomiciliosEmpleado {
     private String direccion;
 
     @Column(name = "fechaInicio")
-    private java.sql.Date fechaInicio;
+    private Date fechaInicio;
 
     @Column(name = "fechaFin")
-    private java.sql.Date fechaFin;
+    private Date fechaFin;
 
     @ManyToOne
     @JoinColumn(name = "idTipoDomicilio", nullable = false, insertable = false, updatable = false)
@@ -61,7 +61,7 @@ public class EmDomiciliosEmpleado {
     private Integer idTipoDomicilio;
 
     @Column(name = "fechaAlta", nullable = false)
-    private java.sql.Date fechaAlta;
+    private Date fechaAlta;
 
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioAlta", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
@@ -71,7 +71,7 @@ public class EmDomiciliosEmpleado {
     private Integer idCiaUsuarioAlta;
 
     @Column(name = "fechaModi")
-    private java.sql.Date fechaModi;
+    private Date fechaModi;
 
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
@@ -79,21 +79,4 @@ public class EmDomiciliosEmpleado {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    public EmDomiciliosEmpleado() {
-    }
-
-    public EmDomiciliosEmpleado(Integer idCiaEmpleado, Integer idPais, Integer idProvincia, String localidad, String codigoPostal, String direccion, Date fechaInicio, Date fechaFin, Integer idTipoDomicilio, Date fechaAlta, Integer idCiaUsuarioAlta) {
-        this.idCiaEmpleado = idCiaEmpleado;
-        this.idPais = idPais;
-        this.idProvincia = idProvincia;
-        this.localidad = localidad;
-        this.codigoPostal = codigoPostal;
-        this.direccion = direccion;
-        this.fechaInicio = fechaInicio;
-        this.fechaFin = fechaFin;
-        this.idTipoDomicilio = idTipoDomicilio;
-        this.fechaAlta = fechaAlta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-    }
 }
