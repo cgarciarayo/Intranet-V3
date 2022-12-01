@@ -26,6 +26,7 @@ export const empleadosService = {
   getEmployeesByIdsCia,
   getEmployeesByIdCiaValidador,
   getEmployeesByIdCiaRC,
+  getSelectorEmpleados
 }
 
 // executes the request to get the logged in employee
@@ -51,6 +52,33 @@ function  getAllEmployees (active, originView) {
     params: { active: active, originView: originView },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+/**
+ * Selector de empleados con paginación
+ * @param active
+ * @param originView
+ * @param pagination
+ * @returns {AxiosPromise}
+ */
+
+function  getSelectorEmpleados (params) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getSelectorEmpleados',
+    params: {
+      page:params.pageOptions.page,
+      size:params.pageOptions.itemsPerPage,
+      sort:params.pageOptions.sorting,
+      userTextFilter: params.userTextFilter,
+      activos: params.filterActive,
+      originView: params.originView
+    },
+    headers: {
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
