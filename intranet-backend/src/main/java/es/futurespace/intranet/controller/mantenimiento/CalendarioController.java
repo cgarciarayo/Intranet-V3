@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +28,7 @@ import java.util.List;
  */
 @RestController
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class CalendarioController {
 
@@ -53,7 +54,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @ResponseBody
-    @GetMapping(value = "/calendario",
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERLISTACALENDARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> getCalendarByOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                           @RequestParam("periodo") Integer periodo) {
@@ -96,7 +97,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @ResponseBody
-    @GetMapping(value = "/calendario/tipoJornada",
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERLISTACALENDARIOPORTIPOJORNADA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaTiposJornadas>> getWorkdayTypesByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                                   @RequestParam("periodo") Integer periodoAplicacion) {
@@ -139,7 +140,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @ResponseBody
-    @GetMapping(value = "/calendario/datosVacaciones",
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERCALENDARIODATOSVACACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CaCalendariosVacaciones> getVacationsDataByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                                      @RequestParam("periodo") Integer periodo) {
@@ -182,7 +183,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si no se pudo devolver la lista
      */
     @ResponseBody
-    @PutMapping(value = "/calendario/tipoJornada",
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaTiposJornadas>> updateWorkdayTypes(@RequestBody List<CaTiposJornadas> tiposJornadasList) {
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -227,7 +228,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si no se pudo devolver el objeto
      */
     @ResponseBody
-    @PutMapping(value = "/calendario/datosVacaciones",
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CaCalendariosVacaciones> updateVacationData(@RequestBody CaCalendariosVacaciones datosVacaciones) {
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -264,7 +265,7 @@ public class CalendarioController {
 
 
     @ResponseBody
-    @PutMapping(value = "/calendario/formulario",
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARFORMULARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<TiposJornadaDatosVacacionesDTO> updateWorkdayTypesAndVacationData(@RequestBody TiposJornadaDatosVacacionesDTO dto) {
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -320,7 +321,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
      */
     @ResponseBody
-    @PutMapping(value = "/calendario",
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARCALENDARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) {
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -362,7 +363,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
      */
     @ResponseBody
-    @DeleteMapping(value = "/calendario",
+    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_BORRAREVENTOSCALENDARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> deleteCalendar(@RequestBody List<CaCalendarios> calendariosList) {
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -406,7 +407,7 @@ public class CalendarioController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @GetMapping(value = "/calendario/empleadoYPeriodo", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERCALENDARIOEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<CaCalendarios>> getCalendarsByEmployeeAndDates(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
                                                                        @RequestParam("fechaInicio") Date fechaInicio,
                                                                        @RequestParam("fechaFin") Date fechaFin) throws IntranetException {
@@ -449,7 +450,7 @@ public class CalendarioController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
-    @GetMapping(value = "/calendario/laborablesEntreFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERFESTIVOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam("fechaInicio") Date fechaInicio,
                                                         @RequestParam("fechaFin") Date fechaFin,
                                                         @RequestParam("idOficina") Integer idOficina) throws IntranetException {

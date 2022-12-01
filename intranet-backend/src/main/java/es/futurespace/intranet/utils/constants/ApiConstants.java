@@ -1539,6 +1539,128 @@ public class ApiConstants {
      * The constant COMPANIACONTROLLER_CREARCOMPANIA_PATH.
      */
     public static final String COMPANIACONTROLLER_CREARCOMPANIA_PATH = "/compania";
+
+    /////////////////////////////CLIENTES CONTROLLER///////////////////////////////
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH = "/clientesLimited";
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTACLIENTESPAGINACION_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTACLIENTESPAGINACION_PATH = "/clientes";
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH = "/clientesByIdProjects";
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH = "/clientesByRT";
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH = "/clientesByRC";
+
+    /**
+     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH = "/clientesLimitedFromProjectsByUser";
+
+    /**
+     * The constant CLIENTESCONTROLLER_CREARCLIENTE_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_CREARCLIENTE_PATH = "/clientes";
+
+    /**
+     * The constant CLIENTESCONTROLLER_ACTUALIZARCLIENTE_PATH.
+     */
+    public static final String CLIENTESCONTROLLER_ACTUALIZARCLIENTE_PATH = "/clientes";
+
+    /////////////////////////////CALENDARIO CONTROLLER///////////////////////////////
+    /**
+     * The constant CALENDARIOCONTROLLER_OBTENERLISTACALENDARIO_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_OBTENERLISTACALENDARIO_PATH = "/calendario";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_OBTENERLISTACALENDARIOPORTIPOJORNADA_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_OBTENERLISTACALENDARIOPORTIPOJORNADA_PATH = "/calendario/tipoJornada";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_OBTENERCALENDARIODATOSVACACIONES_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_OBTENERCALENDARIODATOSVACACIONES_PATH = "/calendario/datosVacaciones";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH = "/calendario/tipoJornada";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH = "/calendario/datosVacaciones";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_ACTUALIZARFORMULARIO_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_ACTUALIZARFORMULARIO_PATH = "/calendario/formulario";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_ACTUALIZARCALENDARIO_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_ACTUALIZARCALENDARIO_PATH = "/calendario";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_BORRAREVENTOSCALENDARIO_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_BORRAREVENTOSCALENDARIO_PATH = "/calendario";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_OBTENERCALENDARIOEMPLEADO_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_OBTENERCALENDARIOEMPLEADO_PATH = "/calendario/empleadoYPeriodo";
+
+    /**
+     * The constant CALENDARIOCONTROLLER_OBTENERFESTIVOS_PATH.
+     */
+    public static final String CALENDARIOCONTROLLER_OBTENERFESTIVOS_PATH = "/calendario/laborablesEntreFechas";
+
+    /////////////////////////////ALARMA CONTROLLER///////////////////////////////
+
+    /**
+     * The constant ALARMACONTROLLER_CREARALARMA_PATH.
+     */
+    public static final String ALARMACONTROLLER_CREARALARMA_PATH = "/alarmas";
+
+    /**
+     * The constant ALARMACONTROLLER_OBTENERTODASALARMAS_PATH.
+     */
+    public static final String ALARMACONTROLLER_OBTENERTODASALARMAS_PATH = "/alarmas";
+
+    /**
+     * The constant ALARMACONTROLLER_ACTUALIZARALARMAS_PATH.
+     */
+    public static final String ALARMACONTROLLER_ACTUALIZARALARMAS_PATH = "/alarmas";
+
+    /**
+     * The constant ALARMACONTROLLER_OBTENERALARMAID_PATH.
+     */
+    public static final String ALARMACONTROLLER_OBTENERALARMAID_PATH = "/alarmas/{idAlarma}";
+
+    /**
+     * The constant ALARMACONTROLLER_BORRARALARMAID_PATH.
+     */
+    public static final String ALARMACONTROLLER_BORRARALARMAID_PATH = "/alarmas/{idAlarma}";
+
+
     /////////////////////////////TOKEN///////////////////////////////
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
