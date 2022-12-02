@@ -245,7 +245,10 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             for (PrProyectos proyecto : data) {
                 proyecto.setProyectoPadre(null);
-                proyecto.setCliente(new ClClientes(proyecto.getCliente().getIdCliente(), proyecto.getCliente().getNombre()));
+                ClClientes cliente = new ClClientes();
+                cliente.setIdCliente(proyecto.getCliente().getIdCliente());
+                cliente.setNombre(proyecto.getCliente().getNombre());
+                proyecto.setCliente(cliente);
                 proyecto.setUnidadEjecucion(null);
                 proyecto.setResponsableComercial(null);
                 proyecto.setResponsableTecnico(null);
@@ -290,13 +293,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("ResponsableComercial"))) {
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableComercial"))) {
             log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("ResponsableTécnico"))) {
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableTécnico"))) {
             log.info("[{}] - Employee has RT role, he can see projects where he is RT", userLoggedIn);
             if (hasOneOrMoreLimitationByRol) {
                 queryBuilder.append(" OR p.idCiaRT =").append(empleado.getIdCiaEmpleado());
@@ -306,7 +309,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             }
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("Director"))) {
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("director"))) {
             log.info("[{}] - Employee has Director role, he can see all projects" +
                     "unit", userLoggedIn);
             return "";
@@ -1114,7 +1117,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
          */
         try {
             //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
-            if (listRoles.contains(ROLE_ADMIN.getNombre()) || originView.equals("semanalIA")) {
+            if (listRoles.contains(ROLE_ADMIN.getNombre()) && (originView.equals("semanalIA") || originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))) {
                 if (activos) {
                     if (!userTextFilter.isEmpty()) {
                         projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
@@ -1130,9 +1133,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 }
             } else {
                 //Entra desde una de RT y además tiene rol de RT
-                if ((originView.equals("consultaVacacionesRT") ||
-                        originView.equals("consultaPL") ||
-                        originView.equals("consultasProyectosResponsableTecnicoRentabilidad")) &&
+                if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
                         listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
 
                     if (activos) {
@@ -1149,8 +1150,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if ((originView.equals("consultasProyectosResponsableComercialRentabilidad") ||
-                        originView.equals("consultaRC"))
+                } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
                         && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
 
                     if (activos) {
@@ -1167,7 +1167,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if (originView.equals("consultaValidador") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
 
                     if (activos) {
                         if (!userTextFilter.isEmpty()) {
@@ -1183,7 +1183,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                         }
                     }
 
-                } else if (originView.equals("consultaManager") && listRoles.contains(ROLE_MANAGER.getNombre())) {
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
 
                     if (activos) {
                         if (!userTextFilter.isEmpty()) {

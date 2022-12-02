@@ -2,11 +2,13 @@ package es.futurespace.intranet.dto.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * Esta clase es un DTO para el panel de Gestion de Proyectos > Proyectos (lista de proyectos)
  */
 @Data
+@NoArgsConstructor
 public class GestionProyectosDTO {
 
     private PrProyectos proyecto;

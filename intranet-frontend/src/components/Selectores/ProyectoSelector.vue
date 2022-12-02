@@ -31,7 +31,7 @@
                 outlined
                 class="text-field-class"
                 v-model="search"
-                @change="retrieveProyectos"
+                @change="updateFilter"
                 append-icon="mdi-magnify"
                 :label="$t('lFilterProjects')"
                 single-line
@@ -190,8 +190,10 @@ export default {
 
       this.retrieveProyectos(this.optionsTable)
     },
+    updateFilter(){
+      this.retrieveProyectos()
+    },
     retrieveProyectos (pageOptions){
-
       this.elements = []
       this.loadingData = true
 

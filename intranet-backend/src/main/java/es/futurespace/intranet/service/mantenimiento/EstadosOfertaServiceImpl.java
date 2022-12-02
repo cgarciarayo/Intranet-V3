@@ -39,9 +39,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public List<CtEstadosOferta> getAllEstadosOferta() {
         try {
             EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            List<CtEstadosOferta> estadosOfertaList = estadoOfertaCache.getAllEstadosOferta();
-
-            return estadosOfertaList;
+            return estadoOfertaCache.getAllEstadosOferta();
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -58,9 +56,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public List<CtEstadosOferta> getAllEstadosOfertaFilterActive() {
         try {
             EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            List<CtEstadosOferta> estadosOfertaList = estadoOfertaCache.getAllEstadosOfertaFilterActive();
-
-            return estadosOfertaList;
+            return estadoOfertaCache.getAllEstadosOfertaFilterActive();
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));

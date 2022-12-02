@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -12,6 +13,7 @@ import java.util.Date;
 @Entity
 @Table(name = "IA_IMPUTACIONES_PROYECTO")
 @Data
+@NoArgsConstructor
 public class IaImputacionesProyectos implements Serializable {
 
     @Id
@@ -70,9 +72,14 @@ public class IaImputacionesProyectos implements Serializable {
     @Column(name = "fechaModi")
     private Date fechaModi;
 
-    public IaImputacionesProyectos() {
-    }
-
+    /**
+     * Instancia un nuevo objeto de tipo IaImputacionesProyectos con los siguientes parámetros:
+     *
+     * @param idImputacionProyecto el id de imputación del proyecto
+     * @param idProyecto           el id del proyecto
+     * @param idTipoActividad      el id del tipo de actividad
+     * @param estadoImputacion     el estado de imputación
+     */
     public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, Integer idTipoActividad, CtEstadosImputaciones estadoImputacion) {
         this.idImputacionProyecto = idImputacionProyecto;
         this.idProyecto = idProyecto;
@@ -80,6 +87,14 @@ public class IaImputacionesProyectos implements Serializable {
         this.estadoImputacion = estadoImputacion;
     }
 
+    /**
+     * Instancia un nuevo objeto de tipo IaImputacionesProyectos con los siguientes parámetros:
+     *
+     * @param idImputacionProyecto el id de imputación del proyecto
+     * @param idProyecto           el id del proyecto
+     * @param tipoActividad        el tipo de actividad
+     * @param estadoImputacion     el estado de imputación
+     */
     public IaImputacionesProyectos(Integer idImputacionProyecto, Integer idProyecto, CtTiposActividad tipoActividad, CtEstadosImputaciones estadoImputacion) {
         this.idImputacionProyecto = idImputacionProyecto;
         this.idProyecto = idProyecto;

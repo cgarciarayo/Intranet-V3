@@ -1,12 +1,14 @@
 package es.futurespace.intranet.dto.ia;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.List;
 
 @Data
+@NoArgsConstructor
 public class ConsultaEstadoDTO implements Serializable {
 
     private Integer idCiaEmpleado;

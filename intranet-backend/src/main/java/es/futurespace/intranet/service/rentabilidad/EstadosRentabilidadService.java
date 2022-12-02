@@ -14,22 +14,24 @@ import java.util.List;
 public interface EstadosRentabilidadService {
 
 
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+//    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+//                                                                                           List<Integer> idsUnits, List<Integer> idsRT,
+//                                                                                           List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+//
+//    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
+//                                                                                       List<Integer> idsUnits, List<Integer> idsRT,
+//                                                                                       List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
+//
+//    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+//                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+//                                                                                 List<Integer> idsClientes) throws IntranetException;
+//
+//    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+//                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
+//                                                                                 List<Integer> idsClientes) throws IntranetException;
+    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProject(String originView, Date fechaInicio, Date fechaFin, Integer idCiaEmpleado, List<Integer> idsProjects,
                                                                                            List<Integer> idsUnits, List<Integer> idsRT,
                                                                                            List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
-
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin, List<Integer> idsProjects,
-                                                                                       List<Integer> idsUnits, List<Integer> idsRT,
-                                                                                       List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException;
-
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
-                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
-                                                                                 List<Integer> idsClientes) throws IntranetException;
-
-    Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
-                                                                                 Integer idCiaEmpleado, List<Integer> idsProjects,
-                                                                                 List<Integer> idsClientes) throws IntranetException;
-
     EstadoRentabilidadDTO getEstadosRentabilidadByIdProyecto(Integer idProyecto) throws IntranetException;
 
     void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
@@ -42,21 +44,24 @@ public interface EstadosRentabilidadService {
 
     //////////////////////////     EXPORTACIONES A EXCEL    /////////////////////////////////
 
-    ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
-                                                  List<Integer> idsProjects, List<Integer> idsUnits,
-                                                  List<Integer> idsRT, List<Integer> idsRC,
-                                                  List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
-
-    ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin,
-                                  Integer idCiaEmpleado,
-                                  List<Integer> idsProjects, List<Integer> idsCliente,
-                                  HttpServletResponse response) throws IntranetException;
-
-    ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin,
-                                  Integer idCiaEmpleado,
-                                  List<Integer> idsProjects, List<Integer> idsCliente,
-                                  HttpServletResponse response) throws IntranetException;
-
+//    ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+//                                                  List<Integer> idsProjects, List<Integer> idsUnits,
+//                                                  List<Integer> idsRT, List<Integer> idsRC,
+//                                                  List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
+//
+//    ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin,
+//                                  Integer idCiaEmpleado,
+//                                  List<Integer> idsProjects, List<Integer> idsCliente,
+//                                  HttpServletResponse response) throws IntranetException;
+//
+//    ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin,
+//                                  Integer idCiaEmpleado,
+//                                  List<Integer> idsProjects, List<Integer> idsCliente,
+//                                  HttpServletResponse response) throws IntranetException;
+    ModelAndView exportConsultaRent(String originView, Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
+                                              List<Integer> idsProjects, List<Integer> idsUnits,
+                                              List<Integer> idsRT, List<Integer> idsRC,
+                                              List<Integer> idsCliente, HttpServletResponse response) throws IntranetException;
     ModelAndView exportConsultaCalidad(Date fechaInicio, Date fechaFin,
                                        List<Integer> idsProjects, List<Integer> idsRT,
                                        List<String> rtNames, List<String> proNames,

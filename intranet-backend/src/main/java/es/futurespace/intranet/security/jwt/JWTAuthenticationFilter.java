@@ -22,9 +22,9 @@ import static es.futurespace.intranet.utils.constants.ApiConstants.*;
 
 /**
  * JWTLoginFilter
- *
  * @version 1.0
  * @since 1.0
+ *
  */
 public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilter {
 
@@ -40,6 +40,9 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
     @Override
     public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse res) {
 
+       /*Bypass ldap, descomentar cuando funcione correctamente
+         String username = request.getParameter("username");
+         String password = request.getParameter("password");*/
         AccountCredentials creds = null;
         try {
             creds = new ObjectMapper().readValue(request.getInputStream(), AccountCredentials.class);

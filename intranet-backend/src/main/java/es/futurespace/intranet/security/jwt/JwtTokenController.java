@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static es.futurespace.intranet.security.jwt.JWTAuthenticationFilter.*;
 import static es.futurespace.intranet.utils.constants.ApiConstants.*;
 
 @Controller

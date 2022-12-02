@@ -10,8 +10,6 @@ import java.util.Date;
 @Data
 public class MesEjecucionDTO {
 
-    DateFormat format = new SimpleDateFormat("MMMM-yyyy");
-
     private String month;
 
     private Float earnings;
@@ -19,6 +17,7 @@ public class MesEjecucionDTO {
     private Float progress;
 
     public Date getFecha() throws ParseException {
+        DateFormat format = new SimpleDateFormat("MMMM-yyyy");
         return format.parse(month);
     }
 }

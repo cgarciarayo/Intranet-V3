@@ -2,12 +2,14 @@ package es.futurespace.intranet.dto.fichajes;
 
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.springframework.data.util.Pair;
 
 import java.util.Date;
 import java.util.List;
 
 @Data
+@NoArgsConstructor
 public class AcFichajesHorasTotalesDTO {
 
     private Integer idCiaEmpleado;

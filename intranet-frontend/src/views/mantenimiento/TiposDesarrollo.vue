@@ -51,7 +51,8 @@
         </v-card>
       </v-form>
     </v-dialog>
-      <componente-tabla :elements="filteredElements" :headers="headers"
+      <componente-tabla v-if="filteredElements && filteredElements.length > 0"
+                        :elements="filteredElements" :headers="headers"
                         :call-edit="editItem"
                         :call-delete="deleteItem"></componente-tabla>
     </div>

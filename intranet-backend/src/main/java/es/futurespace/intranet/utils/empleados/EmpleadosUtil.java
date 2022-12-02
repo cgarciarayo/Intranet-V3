@@ -9,7 +9,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 public class EmpleadosUtil {
 
     /**
-     * Metodo de utilidad que genera un objeto del tipo EmpleadoManagerSelectorDTO a partir
+     * Método de utilidad que genera un objeto del tipo EmpleadoManagerSelectorDTO a partir
      * de un objeto del tipo EmEmpleados
      *
      * @param emEmpleados Objeto de tipo EmEmpleados
@@ -22,7 +22,7 @@ public class EmpleadosUtil {
         empleadoManagerSelectorDTO.setPrimerApellido(emEmpleados.getPrimerApellido());
         empleadoManagerSelectorDTO.setSegundoApellido(emEmpleados.getSegundoApellido());
 
-        if(emEmpleados.getManager() != null) {
+        if (emEmpleados.getManager() != null) {
             empleadoManagerSelectorDTO.setIdCiaManager(emEmpleados.getManager().getIdCiaEmpleado());
             empleadoManagerSelectorDTO.setManNombre(emEmpleados.getManager().getNombre());
             empleadoManagerSelectorDTO.setManPrimerApellido(emEmpleados.getManager().getPrimerApellido());
@@ -30,5 +30,4 @@ public class EmpleadosUtil {
 
         return empleadoManagerSelectorDTO;
     }
-
 }

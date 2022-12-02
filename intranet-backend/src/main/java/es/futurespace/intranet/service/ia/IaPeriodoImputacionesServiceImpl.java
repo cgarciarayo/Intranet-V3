@@ -327,10 +327,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String vistaOrigen)
             throws IntranetException {
 
-        if (vistaOrigen.equals("ResponsableTécnico")) {
+        if (vistaOrigen.equals("responsableTécnico")) {
             this.checkRTPermissions();
         }
-        if (vistaOrigen.equals("Validador")) {
+        if (vistaOrigen.equals("validador")) {
             this.checkValidatorPermissions();
         }
 
@@ -351,16 +351,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             nombreRoles.add(nombreRol);
         }
 
-        if (nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("ResponsableTécnico")) {
+        if (nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("responsableTécnico")) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("Validador")) {
+        if (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("validador")) {
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if ((nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("ResponsableTécnico")) ||
-                (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("Validador"))) {
+        if ((nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("responsableTécnico")) ||
+                (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("validador"))) {
             //      Definir constantes para los estados de las imputaciones
             List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
             List<Integer> idImputacionesProyectosPLValidador = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
@@ -368,7 +368,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains("ROLE_MANAGER") && (vistaOrigen.equals("Manager"))) {
+        if (nombreRoles.contains("ROLE_MANAGER") && (vistaOrigen.equals("mánager"))) {
 
             Date nowDate = new Date(System.currentTimeMillis());
             //Esta funcion devolverá un número del 1 al 7 siendo 1 Domingo y 7 Sábado

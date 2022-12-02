@@ -48,7 +48,6 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
 
         String fechaInicio = (String) map.get("fechaInicio");
-        String fechaFin = (String) map.get("fechaFin");
 
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaEstadoValidacion")); // hoja de Excel
         Row row; // fila
@@ -108,7 +107,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
         iRow++;
         /** comprobamos que la lista tenga datos antes de imprimirlos **/
-        if (managerList.size() > 0) {
+        if (!managerList.isEmpty()) {
             //cabeceras
             for (EstadoValidacionManagerDTO manager : managerList) {
                 iRow++;
@@ -186,7 +185,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
         iRow++;
 
-        if (rtList.size() > 0) {
+        if (!rtList.isEmpty()) {
 
             for (EstadoValidacionRTDTO rt : rtList) {
                 iRow++;

@@ -58,6 +58,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final ConsultaCalidadExcelView consultaCalidadExcelView;
     private final DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView;
     private final EjecucionesService ejecucionesService;
+    private static final String ADMINISTRACION = "administraciónRRHH";
+    private static final String DIRECTOR = "director";
+    private static final String RC = "responsableComercial";
+    private static final String RT = "responsableTécnico";
+    private static final String CONTENIDO = "contenido";
+    private static final String FECHA_INICIO = "fechaInicio";
+    private static final String FECHA_FIN = "fechaFin";
+    private static final String FORMATO_EXCEL = ".xlsx\"";
+    private static final String  CONTENT_DISPOSITION = "CONTENT_DISPOSITION";
+    private static final String RT_NAMES = "rTNames";
+    private static final String PRO_NAMES = "proNames";
 
     @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
@@ -86,8 +97,10 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     /**
      * Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
      *
+     * @param originView            vista origen
      * @param fechaInicio fecha donde comineza la búsqueda
      * @param fechaFin    fecha donde acaba la búsqueda
+     * @param idCiaEmpleado identificador del empleado
      * @param idsProjects una lista de ids de los proyectos a consultar
      * @param idsUnits    una lista de ids de las unidades de ejecución
      * @param idsRT       una lista con los ids de los responsable técnicos
@@ -96,105 +109,198 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
     @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
+    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProject(String originView, Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
                                                                                                   List<Integer> idsProjects,
                                                                                                   List<Integer> idsUnits, List<Integer> idsRT,
                                                                                                   List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
-        //comprobamos si tiene rol de admin o director
-        this.checkDirectorOrAdminPermissions();
-
+        List<RtEstadosRentabilidad> lista;
         try {
-            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
-                    idsUnits, idsRT, idsRC, idsCliente);
-            return this.builderRentList(lista);
-
-        } catch (Exception e) {
+            switch (originView) {
+                case ADMINISTRACION:
+                    //Se comprueba que se tiene el rol de administración
+                    this.checkDirectorOrAdminPermissions();
+                    lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+                            idsUnits, idsRT, idsRC, idsCliente);
+                    return this.builderRentList(lista);
+                case DIRECTOR:
+                    //Se comprueba que se tiene el rol de director
+                    this.checkDirectorOrAdminPermissions();
+                    if (idsUnits.isEmpty()) {
+                        idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
+                    }
+                    lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+                            idsUnits, idsRT, idsRC, idsCliente);
+                    return this.builderRentList(lista);
+                case RT:
+                    //Se comprueba que se tiene el rol responsable técnico
+                    this.checkRTPermissions();
+                    lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado,
+                            idsProjects, idsCliente);
+                    return this.builderRentList(lista);
+                case RC:
+                    //Se comprueba que se tiene el rol responsable comercial
+                    this.checkRCPermissions();
+                    lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado,
+                            idsProjects, idsCliente);
+                    return this.builderRentList(lista);
+                default:
+                    return null;
+            }
+        } catch (Exception e){
             throw e;
         }
     }
+//    NO UTILIZADO
+//    /**
+//     * Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
+//     *
+//     * @param fechaInicio fecha donde comineza la búsqueda
+//     * @param fechaFin    fecha donde acaba la búsqueda
+//     * @param idsProjects una lista de ids de los proyectos a consultar
+//     * @param idsUnits    una lista de ids de las unidades de ejecución
+//     * @param idsRT       una lista con los ids de los responsable técnicos
+//     * @param idsRC       una lista con los ids de los responsables comerciales
+//     * @param idsCliente  una lista con los ids de los clientes
+//     * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
+//     **/
+//    @Override
+//    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentProjectAdmin(Date fechaInicio, Date fechaFin,
+//                                                                                                  List<Integer> idsProjects,
+//                                                                                                  List<Integer> idsUnits, List<Integer> idsRT,
+//                                                                                                  List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+//        //comprobamos si tiene rol de admin o director
+//        this.checkDirectorOrAdminPermissions();
+//
+//        try {
+//            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+//                    idsUnits, idsRT, idsRC, idsCliente);
+//            return this.builderRentList(lista);
+//
+//        } catch (Exception e) {
+//            throw e;
+//        }
+//    }
 
     /**
-     * Método para exportar a excel la consulta de rentabilidad  Admin
+     * Metodo que devuelve el ModelAndView del Excel de las consultas de rentabilidad
+     *
+     * @param originView            vista origen
+     * @param fechaInicio fecha donde comineza la búsqueda
+     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param idCiaEmpleado identificador del empleado
+     * @param idsProjects una lista de ids de los proyectos a consultar
+     * @param idsUnits    una lista de ids de las unidades de ejecución
+     * @param idsRT       una lista con los ids de los responsable técnicos
+     * @param idsRC       una lista con los ids de los responsables comerciales
+     * @param idsCliente  una lista con los ids de los clientes
+     * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
     @Override
-    public ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+    public ModelAndView exportConsultaRent(String originView, Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
                                                          List<Integer> idsProjects, List<Integer> idsUnits,
                                                          List<Integer> idsRT, List<Integer> idsRC, List<Integer> idsCliente,
                                                          HttpServletResponse response) throws IntranetException {
-        //Se comprueba que se tienen los roles necesarios de director o administrador
-        this.checkDirectorOrAdminPermissions();
 
-        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
-                idsUnits, idsRT, idsRC, idsCliente);
-
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
-
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = getRentProject(originView, fechaInicio,
+                                                                                                      fechaFin, idCiaEmpleado,
+                                                                                                      idsProjects, idsUnits,
+                                                                                                      idsRT, idsRC, idsCliente);
         String fechaIn = this.formatDate(fechaInicio);
         String fechaFi = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
-        mapaAuxiliar.put("contenido", finalList);
-        mapaAuxiliar.put("fechaInicio", fechaIn);
-        mapaAuxiliar.put("fechaFin", fechaFi);
+        mapaAuxiliar.put(CONTENIDO, finalList);
+        mapaAuxiliar.put(FECHA_INICIO, fechaIn);
+        mapaAuxiliar.put(FECHA_FIN, fechaFi);
 
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaAdminYDirector" + fechaIn + "-" + fechaFi + ".xlsx\"");
-
-        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
-    }
-
-    /**
-     * exportar a excel consulta de Responsable Técnico
-     **/
-    @Override
-    public ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
-                                         List<Integer> idsProjects, List<Integer> idsCliente,
-                                         HttpServletResponse response) throws IntranetException {
-
-        //comprobamos si tiene el rol de RT
-        this.checkRTPermissions();
-
-        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
-
-        String fechaIn = this.formatDate(fechaInicio);
-        String fechaFi = this.formatDate(fechaFin);
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-
-        mapaAuxiliar.put("contenido", finalList);
-        mapaAuxiliar.put("fechaInicio", fechaIn);
-        mapaAuxiliar.put("fechaFin", fechaFi);
-
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRT" + fechaIn + "-" + fechaFi + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"RentabilidadConsulta" + originView + fechaIn + "-" + fechaFi + FORMATO_EXCEL);
 
         return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
     }
+//    NO UTILIZADO
+//    /**
+//     * Método para exportar a excel la consulta de rentabilidad  Admin
+//     **/
+//    @Override
+//    public ModelAndView exportConsultaRentAdminYDirector(Date fechaInicio, Date fechaFin,
+//                                                         List<Integer> idsProjects, List<Integer> idsUnits,
+//                                                         List<Integer> idsRT, List<Integer> idsRC, List<Integer> idsCliente,
+//                                                         HttpServletResponse response) throws IntranetException {
+//        //Se comprueba que se tienen los roles necesarios de director o administrador
+//        this.checkDirectorOrAdminPermissions();
+//
+//        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+//                idsUnits, idsRT, idsRC, idsCliente);
+//
+//        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+//
+//        String fechaIn = this.formatDate(fechaInicio);
+//        String fechaFi = this.formatDate(fechaFin);
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//
+//        mapaAuxiliar.put("contenido", finalList);
+//        mapaAuxiliar.put("fechaInicio", fechaIn);
+//        mapaAuxiliar.put("fechaFin", fechaFi);
+//
+//        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaAdminYDirector" + fechaIn + "-" + fechaFi + ".xlsx\"");
+//
+//        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+//    }
 
-    /**
-     * exportar a excel consulta de Responsable Comercial
-     **/
-    @Override
-    public ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
-                                         List<Integer> idsProjects, List<Integer> idsCliente,
-                                         HttpServletResponse response) throws IntranetException {
-
-        //comprobamos si tiene rol de RC
-        this.checkRCPermissions();
-
-        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
-        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
-
-        String fechaIn = this.formatDate(fechaInicio);
-        String fechaFi = this.formatDate(fechaFin);
-        Map<String, Object> mapaAuxiliar = new HashMap<>();
-
-        mapaAuxiliar.put("contenido", finalList);
-        mapaAuxiliar.put("fechaInicio", fechaIn);
-        mapaAuxiliar.put("fechaFin", fechaFi);
-
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRC" + fechaIn + "-" + fechaFi + ".xlsx\"");
-
-        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
-    }
+//    NO UTILIZADO
+//    /**
+//     * exportar a excel consulta de Responsable Técnico
+//     **/
+//    @Override
+//    public ModelAndView exportConsultaRt(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
+//                                         List<Integer> idsProjects, List<Integer> idsCliente,
+//                                         HttpServletResponse response) throws IntranetException {
+//
+//        //comprobamos si tiene el rol de RT
+//        this.checkRTPermissions();
+//
+//        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
+//        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+//
+//        String fechaIn = this.formatDate(fechaInicio);
+//        String fechaFi = this.formatDate(fechaFin);
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//
+//        mapaAuxiliar.put("contenido", finalList);
+//        mapaAuxiliar.put("fechaInicio", fechaIn);
+//        mapaAuxiliar.put("fechaFin", fechaFi);
+//
+//        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRT" + fechaIn + "-" + fechaFi + ".xlsx\"");
+//
+//        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+//    }
+//    NO UTILIZADO
+//    /**
+//     * exportar a excel consulta de Responsable Comercial
+//     **/
+//    @Override
+//    public ModelAndView exportConsultaRc(Date fechaInicio, Date fechaFin, Integer idCiaEmpleado,
+//                                         List<Integer> idsProjects, List<Integer> idsCliente,
+//                                         HttpServletResponse response) throws IntranetException {
+//
+//        //comprobamos si tiene rol de RC
+//        this.checkRCPermissions();
+//
+//        List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente);
+//        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> finalList = this.builderRentList(lista);
+//
+//        String fechaIn = this.formatDate(fechaInicio);
+//        String fechaFi = this.formatDate(fechaFin);
+//        Map<String, Object> mapaAuxiliar = new HashMap<>();
+//
+//        mapaAuxiliar.put("contenido", finalList);
+//        mapaAuxiliar.put("fechaInicio", fechaIn);
+//        mapaAuxiliar.put("fechaFin", fechaFi);
+//
+//        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaRC" + fechaIn + "-" + fechaFi + ".xlsx\"");
+//
+//        return new ModelAndView(consultasRentabilidadExcelView, mapaAuxiliar);
+//    }
 
     // EXPORTACIÓN A EXCEL DE CONSULTA CALIDAD PROYECTO
     @Override
@@ -212,14 +318,14 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         String fechaFi = this.formatDate(fechaFin);
         Map<String, Object> mapaAuxiliar = new HashMap<>();
 
-        mapaAuxiliar.put("contenido", result);
-        mapaAuxiliar.put("fechaInicio", fechaIn);
-        mapaAuxiliar.put("fechaFin", fechaFi);
+        mapaAuxiliar.put(CONTENIDO, result);
+        mapaAuxiliar.put(FECHA_INICIO, fechaIn);
+        mapaAuxiliar.put(FECHA_FIN, fechaFi);
 
-        if (!rtNames.isEmpty()) mapaAuxiliar.put("rTNames", rtNames);
-        if (!proNames.isEmpty()) mapaAuxiliar.put("proNames", proNames);
+        if (!rtNames.isEmpty()) mapaAuxiliar.put(RT_NAMES, rtNames);
+        if (!proNames.isEmpty()) mapaAuxiliar.put(PRO_NAMES, proNames);
 
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"RentabilidadConsultaCalidad" + fechaIn + "-" + fechaFi + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"RentabilidadConsultaCalidad" + fechaIn + "-" + fechaFi + FORMATO_EXCEL);
 
         return new ModelAndView(consultaCalidadExcelView, mapaAuxiliar);
     }
@@ -239,81 +345,84 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         List<DistribucionRentabilidadDTO> result = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put("contenido", result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put(CONTENIDO, result);
+        mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
+        mapaAuxiliar.put(FECHA_FIN, fechaFin);
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader("CONTENT_DISPOSITION", "attachment; filename=\"DistribucionMensualIngresos" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"DistribucionMensualIngresos" + strFInicio + "-" + strFFin + FORMATO_EXCEL);
 
         return new ModelAndView(distribucionMensualIngresosExcelView, mapaAuxiliar);
     }
+//    NO UTILIZADO
+//
+//    /**
+//     * Método de consulta Director
+//     **/
+//    @Override
+//    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
+//                                                                                              List<Integer> idsProjects,
+//                                                                                              List<Integer> idsUnits, List<Integer> idsRT,
+//                                                                                              List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
+//        //comprobamos si tiene rol de admin o director
+//        this.checkDirectorOrAdminPermissions();
+//
+//        if (idsUnits.isEmpty())
+//            idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
+//
+//        try {
+//            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
+//                    idsUnits, idsRT, idsRC, idsCliente);
+//            return this.builderRentList(lista);
+//
+//        } catch (Exception e) {
+//            throw e;
+//        }
+//    }
 
-    /**
-     * Método de consulta Director
-     **/
-    @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentDirector(Date fechaInicio, Date fechaFin,
-                                                                                              List<Integer> idsProjects,
-                                                                                              List<Integer> idsUnits, List<Integer> idsRT,
-                                                                                              List<Integer> idsRC, List<Integer> idsCliente) throws IntranetException {
-        //comprobamos si tiene rol de admin o director
-        this.checkDirectorOrAdminPermissions();
+//    NO UTILIZADO
+//    /**
+//     * Método de consulta Responsable Comercial
+//     **/
+//    @Override
+//    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
+//                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+//                                                                                        List<Integer> idsClientes) throws IntranetException {
+//        //comprobamos si tiene rol de RC
+//        this.checkRCPermissions();
+//
+//        try {
+//            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado,
+//                    idsProjects, idsClientes);
+//
+//            return this.builderRentList(lista);
+//
+//        } catch (Exception e) {
+//            throw e;
+//        }
+//    }
 
-        if (idsUnits.isEmpty())
-            idsUnits = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(SecurityUtils.getCurrentUserUidCia());
-
-        try {
-            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByDinamicQuery(fechaInicio, fechaFin, idsProjects,
-                    idsUnits, idsRT, idsRC, idsCliente);
-            return this.builderRentList(lista);
-
-        } catch (Exception e) {
-            throw e;
-        }
-    }
-
-    /**
-     * Método de consulta Responsable Comercial
-     **/
-    @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRC(Date fechaInicio, Date fechaFin,
-                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
-                                                                                        List<Integer> idsClientes) throws IntranetException {
-        //comprobamos si tiene rol de RC
-        this.checkRCPermissions();
-
-        try {
-            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRC(fechaInicio, fechaFin, idCiaEmpleado,
-                    idsProjects, idsClientes);
-
-            return this.builderRentList(lista);
-
-        } catch (Exception e) {
-            throw e;
-        }
-    }
-
-    /**
-     * Método de consulta Responsable Técnico
-     **/
-    @Override
-    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
-                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
-                                                                                        List<Integer> idsClientes) throws IntranetException {
-        //comprobamos si tiene el rol de RT
-        this.checkRTPermissions();
-        try {
-            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado,
-                    idsProjects, idsClientes);
-
-            return this.builderRentList(lista);
-
-        } catch (Exception e) {
-            throw e;
-        }
-    }
+//    NO UTILIZADO
+//    /**
+//     * Método de consulta Responsable Técnico
+//     **/
+//    @Override
+//    public Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> getRentRT(Date fechaInicio, Date fechaFin,
+//                                                                                        Integer idCiaEmpleado, List<Integer> idsProjects,
+//                                                                                        List<Integer> idsClientes) throws IntranetException {
+//        //comprobamos si tiene el rol de RT
+//        this.checkRTPermissions();
+//        try {
+//            List<RtEstadosRentabilidad> lista = rtEstadosRentabilidadRepository.getRentByRT(fechaInicio, fechaFin, idCiaEmpleado,
+//                    idsProjects, idsClientes);
+//
+//            return this.builderRentList(lista);
+//
+//        } catch (Exception e) {
+//            throw e;
+//        }
+//    }
 
     /**
      * Método para calcular el estado de rentabilidad del proyecto
@@ -387,8 +496,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      **/
     private String formatDate(Date fecha) {
         SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
-        String result = formato.format(fecha);
-        return result;
+        return formato.format(fecha);
     }
 
     /**

@@ -31,7 +31,7 @@
                   :flagExpandDateRange="true"
                   />
 
-    <componente-tabla v-if="empleadosVacaciones"
+    <componente-tabla v-if="empleadosVacaciones && listaFinal.length > 0"
                       :elements="listaFinal"
                       :headers="headersFinal"
                       :flag-search="true"

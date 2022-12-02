@@ -69,11 +69,9 @@ public class FichajesController {
         }
 
         log.info("[{}] - new AcFichajes register of type: {}", userLoggedIn, tipoFichaje);
-
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
             if (empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado() == null) {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
@@ -93,14 +91,12 @@ public class FichajesController {
     }
 
     /**
-     * GET  /fichajesOnline/estadoConexion :Comprueba la conexion actual del empleado
+     * GET  /fichajesOnline/estadoConexion: Comprueba la conexion actual del empleado
      *
      * @return ResponseEntity with status 200 (OK)
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
-
-
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> checkConnectionState() throws IntranetException {

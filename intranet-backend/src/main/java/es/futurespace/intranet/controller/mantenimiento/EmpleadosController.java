@@ -9,10 +9,15 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,19 +34,19 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
+import static org.hibernate.id.IdentifierGenerator.ENTITY_NAME;
 
 
 /**
  * REST controller for managing EmEmpleados.
  */
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class EmpleadosController {
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String EMPLOYEES = "EmEmpleados";
-
 
     private final EmpleadosService empleadosService;
 
@@ -57,7 +62,7 @@ public class EmpleadosController {
      *
      * @return devuelve el empleado conectado
      */
-    @GetMapping(value = "/empleados/loggedIn",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
         log.debug("REST request to get the logged in employee");
@@ -97,7 +102,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllEmployees(@RequestParam boolean active,
                                                              @RequestParam String originView) throws IntranetException {
 
@@ -124,6 +129,59 @@ public class EmpleadosController {
     }
 
     /**
+     * Método get para el selector de proyectos
+     * @param userTextFilter
+     * @param activos
+     * @param originView
+     * @param page
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = "/empleados/getSelectorEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleados(
+            Pageable page,
+            @RequestParam(value = "userTextFilter", required = false,
+                    defaultValue = "") String userTextFilter,
+            @RequestParam Boolean activos,
+            @RequestParam(required = false) String originView)
+            throws IntranetException {
+
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info("[{}] - Getting all employees to set information into employee selector", userLogged);
+
+
+        try {
+            if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter);
+
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(empleados, ENTITY_NAME);
+            return ResponseEntity.ok().headers(headers).body(empleados);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+}
+
+
+
+    /**
      * Método para obtener el empleado con un idCia determinado
      *
      * @param idCia id del empleado por el que se ha filtrado
@@ -133,7 +191,7 @@ public class EmpleadosController {
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER') or hasRole('ROLE_USER')")
-    @GetMapping(value = "/empleados/idCia", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getEmpleadosByIdCia(@RequestParam Integer idCia) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -173,7 +231,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/getEmpleadosByIdsCia",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSBYIDCIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByIdsCia(@RequestParam List<Integer> empleadosIds) throws IntranetException {
 
@@ -199,7 +257,7 @@ public class EmpleadosController {
     }
 
 
-    @GetMapping(value = "/empleados/activos/rangoFechas", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOSACTIVOSRANGOFECHA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getAllActivesEmployeesOnDateRange(@RequestParam Date fechaInicio,
                                                                                @RequestParam Date fechaFin)
             throws IntranetException {
@@ -236,7 +294,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PostMapping(value = "/empleados/new",
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> newEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
 
@@ -282,7 +340,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PostMapping(value = "/empleado/update", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateEmployee(@RequestBody EmEmpleados empleado) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
@@ -329,7 +387,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') ")
-    @PostMapping(value = "/empleado/assignManager", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_ACTUALIZAREMPLEADOMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> updateIdCiaManagerEmployee(@RequestParam Integer idCiaEmpleado, @RequestParam Integer idCiaManager) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
@@ -375,7 +433,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/puesto",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSMISMOPUESTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuesto(@RequestParam Integer idPuesto)
             throws IntranetException {
@@ -408,7 +466,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/puestoTamSdm",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSPUESTOTAMSDM_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosByPuestoTamSdm()
             throws IntranetException {
@@ -444,7 +502,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/rol",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadoWithRol(@RequestParam Integer idRol) throws IntranetException {
 
@@ -483,7 +541,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/empleados/managers",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
             throws IntranetException {
@@ -524,7 +582,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/empleadosManagerCanAssign",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOSASIGNABLESMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadoManagerSelectorDTO>> getEmployeesManagerCanAssign(@RequestParam Integer idCiaManager)
             throws IntranetException {
@@ -565,7 +623,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PostMapping(value = "/empleados/countEmpleadosAssigned2Manager",
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getCountEmpleadosAssigned2Manager(@RequestBody List<Integer> idCiaManagers)
             throws IntranetException {
@@ -605,7 +663,7 @@ public class EmpleadosController {
      * @param idManager Array con los manager seleccionados para obtener sus empleados
      * @return Empleados de los managers
      */
-    @PostMapping(value = "/empleadosDeManager",
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -637,7 +695,7 @@ public class EmpleadosController {
     }
 
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
+     * Método que devuelve una lista de empleados según el idCiaManager
      *
      * @param idCiaManager idCia del manager
      * @return devuelve una lista de empleados con el mismo idCiaManager
@@ -645,7 +703,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = "/empleadosDeManager/employeeByManager",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)
             throws IntranetException {
@@ -671,7 +729,6 @@ public class EmpleadosController {
     }
 
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
      *
      * @param idManagersList una lista con los id de los managers
      * @return devuelve una lista de empleados de los managers en la lista
@@ -679,7 +736,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
-    @GetMapping(value = "/empleadosDeManager/managersList",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENEREMPLEADOSLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmployeesByManagerList(@RequestParam List<Integer> idManagersList) throws IntranetException {
 
@@ -705,14 +762,13 @@ public class EmpleadosController {
     }
 
     /**
-     * Método que devuelve una lista de empleados seún el idCiaManager
      *
      * @param idRTList una lista con los id de los responsable técnicos
      * @return devuelve una lista de empleados de los managers en la lista
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleadosDeRT/RTList",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmployeesByRTList(@RequestParam List<Integer> idRTList) throws IntranetException {
 
@@ -742,7 +798,7 @@ public class EmpleadosController {
      *
      * @return un empleado
      */
-    @GetMapping(value = "/empleadosDeManager/managerUser",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmEmpleados> getManagerUser() throws IntranetException {
 
@@ -773,7 +829,7 @@ public class EmpleadosController {
      *                           o su sesión ha caducado
      */
 
-    @PostMapping(value = "/empleadosDeManager/exportarInforme",
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@ResponseBody
     public ModelAndView getEmpleadosIdDeManagerExcelView(@RequestBody List<Integer> idsEmpleadosManager,
@@ -814,7 +870,7 @@ public class EmpleadosController {
      *
      * @return devuelve una lista con todos los RTs
      */
-    @GetMapping(value = "/empleados/getRts",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTART_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getRts() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -847,7 +903,7 @@ public class EmpleadosController {
      *
      * @return devuelve una lista con todos los RCs
      */
-    @GetMapping(value = "/empleados/getRcs",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getRcs() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -885,7 +941,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/getEmpleadosByIdCiaValidador",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAVALIDADORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getEmpleadosByIdCiaValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
 
@@ -917,7 +973,7 @@ public class EmpleadosController {
      * @return lista de empleados y el resultado de la operación
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
-    @GetMapping(value = "/empleados/getEmpleadosByIdCiaRC",
+    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAASIGNADOSRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getEmpleadosByIdCiaRC(@RequestParam Integer idCiaRC) throws IntranetException {
 

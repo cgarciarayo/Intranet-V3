@@ -8,6 +8,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +27,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class CompaniaController {
 
@@ -50,7 +51,7 @@ public class CompaniaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
      */
-    @GetMapping(value = "/companiaAll",
+    @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
                                                                 @RequestParam(value = "userTextFilter", required = false,
@@ -98,7 +99,7 @@ public class CompaniaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
      */
-    @GetMapping(value = "/companiaPage",
+    @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIASPAGINACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CompaniaDTO>> getCompaniaDTOPageable(Pageable pageable,
                                                                     @RequestParam(value = "userTextFilter", required = false,
@@ -133,7 +134,7 @@ public class CompaniaController {
         }
     }
 
-    @GetMapping(value = "/companiaPorDefecto", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERCOMPANIAPORDEFECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -170,7 +171,7 @@ public class CompaniaController {
      * @param compania
      * @return
      */
-    @PutMapping(value = "/compania",
+    @PutMapping(value = ApiConstants.COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> updateCompania(@RequestBody CoCompania compania) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -215,7 +216,7 @@ public class CompaniaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la compañia
      */
-    @PostMapping(value = "/compania",
+    @PostMapping(value = ApiConstants.COMPANIACONTROLLER_CREARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CoCompania> createCompania(@RequestBody CoCompania compania) {
         HttpStatus httpStatus = HttpStatus.OK;

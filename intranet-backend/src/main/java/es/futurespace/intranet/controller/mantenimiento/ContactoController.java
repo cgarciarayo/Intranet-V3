@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  */
 @CrossOrigin
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class ContactoController {
 
     private static final Logger log = LogManager.getLogger(ContactoController.class);
@@ -53,7 +54,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PostMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_CREARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -94,7 +95,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -135,7 +136,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -174,7 +175,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = "/contactos/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
@@ -211,7 +212,7 @@ public class ContactoController {
      *                           * o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @DeleteMapping(value = "/contactos", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_BORRARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {
         // Comprobamos el usuario en sesion

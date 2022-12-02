@@ -85,23 +85,4 @@ public class CoCompania {
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
-
-    public CoCompania() {
-    }
-
-    public CoCompania(Integer idCompania, String nombre, String cif, String direccion, String localidad, String codigoPostal, CtProvincias provincia, CtPaises pais, String telefono1, String telefono2, String fax, String web, CtSectores sector) {
-        this.idCompania = idCompania;
-        this.nombre = nombre;
-        this.cif = cif;
-        this.direccion = direccion;
-        this.localidad = localidad;
-        this.codigoPostal = codigoPostal;
-        this.provincia = provincia;
-        this.pais = pais;
-        this.telefono1 = telefono1;
-        this.telefono2 = telefono2;
-        this.fax = fax;
-        this.web = web;
-        this.sector = sector;
-    }
 }

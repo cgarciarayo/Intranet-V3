@@ -1319,12 +1319,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     public void integrarIAsRentabilidadCron() {
         log.info("[CRON] RENTABILIDAD - Inicio del volcado de IAs en Rentabilidad");
         try {
-            LocalDateTime fechaInicioIAs = LocalDateTime.now().minusWeeks(1).minusDays(4);
-            LocalDateTime fechaFinIAs = LocalDateTime.now().minusWeeks(1);
-
             LocalDate inicioMesAnterior = LocalDate.now().minusMonths(1).withDayOfMonth(1);
             LocalDate inicioMesActual = LocalDate.now().withDayOfMonth(1);
-            LocalDate inicioMesSiguiente = LocalDate.now().plusMonths(1).withDayOfMonth(1);
+            LocalDateTime fechaFinIAs = LocalDateTime.now().minusWeeks(1);
 
             List<Integer> idsPadres = proyectoRepository.getIdsPadres();
             idsPadres.removeIf(Objects::isNull);
@@ -1342,24 +1339,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             }
 
             this.integrarIAsRentabilidad(Date.valueOf(inicioMesAnterior).toString(), Date.valueOf(fechaFinIAs.toLocalDate()).toString(), null);
-
-            // COMENTADOS METODOS DEBIDO A QUE SE USARA EL REST DE VOLCADO, SI EL VOLCADO NORMAL SE ARREGLA
-            // VOLVER A LA CONFIGURACION ORIGINAL
-
-            //Actualizamos rentabilidad con las ias de la semana anterior
-            // actualizarRentabilidadProyectosIAs(ias);
-
-            /* Comprobamos si hay descuadre en la rentabilidad de los proyectos */
-            // Comprobamos si hay descuadre de rentabilidad en el mes anterior en semanas con cambio de mes
-//            if(fechaInicioIAs.getMonth() != fechaFinIAs.getMonth()){
-//                actualizarRentabilidadMes(Date.valueOf(inicioMesAnterior), Date.valueOf(inicioMesActual));
-//            }
-            //Comprobamos si hay descuadre en el mes actual
-            //actualizarRentabilidadMes(Date.valueOf(inicioMesActual), Date.valueOf(inicioMesSiguiente));
-
-            // Comprobar si se han modificado IAs a pasado
-            //actualizarRentabilidadIAModificadaPasado(fechaInicioIAs, fechaFinIAs);
-
         } catch (Exception e) {
             log.error("[CRON] RENTABILIDAD - Error durante el volcado de IAs en rentabilidad {}", e.getMessage());
             logError.error("[CRON] RENTABILIDAD - Error: {}", Utilities.printStackTrace(e));
@@ -1390,15 +1369,14 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             if (idsProyecto != null) {
                 for (Integer idP : idsProyecto) {
-                    Integer id = (int) (long) idP;
-                    idsProyectoInt.add(id);
+                    idsProyectoInt.add(idP);
                 }
                 ejecuciones = ejecucionesRepository.findHorasToUpdateByProyectos(fActual, inicioRango, finRango, idsProyectoInt);
             } else {
                 ejecuciones = ejecucionesRepository.findHorasToUpdate(fActual, inicioRango, finRango);
             }
 
-            if (ejecuciones != null || ejecuciones.size() != 0) {
+            if (ejecuciones != null) {
                 for (RtEjecuciones ejecucion : ejecuciones) {
                     ejecucionesRepository.delete(ejecucion);
                 }

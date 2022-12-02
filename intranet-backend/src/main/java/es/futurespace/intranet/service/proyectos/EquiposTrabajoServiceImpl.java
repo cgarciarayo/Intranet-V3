@@ -96,7 +96,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosList - empleados que forman parte del equipo de trabajo
      * @param idProyecto    - id de proyecto
      */
-    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws IntranetException, MessagingException {
+    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws MessagingException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -220,8 +220,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         } else {
             DateFormat sourceFormat = new SimpleDateFormat("dd/MM/yyyy");
             try {
-                Date r = new Date(sourceFormat.parse(fecha).getTime());
-                return r;
+                return new Date(sourceFormat.parse(fecha).getTime());
             } catch (ParseException e) {
                 e.printStackTrace();
                 return null;

@@ -1,10 +1,12 @@
 package es.futurespace.intranet.dto;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.sql.Date;
 
 @Data
+@NoArgsConstructor
 public class SelectorProyectosDTO {
 
     private Integer idProyecto;
