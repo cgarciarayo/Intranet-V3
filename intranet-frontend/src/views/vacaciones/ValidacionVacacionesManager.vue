@@ -204,15 +204,21 @@ export default {
     },
     elementsTable(){
       let elements = []
+      let diasPeriodo= 0
 
       this.validacionManager.forEach(function(item){
             let object = {empleado: item.empleado}
             let solicitudes = []
+
             item.validacionesVacacionesDTOList.forEach(function(solicitud){
-              solicitud['diasTotalesConsumidos'] =
-                  solicitud.solicitudesVacaciones.diasPasadoConsumidos +
-                  solicitud.solicitudesVacaciones.diasPresenteConsumidos +
-                  solicitud.solicitudesVacaciones.diasSobreEsfuerzoConsumidos
+              for(let j=0; j<solicitud.periodosVacaciones.length; j++){
+              let fechaInicio = new Date(solicitud.periodosVacaciones[j].fechaInicio)
+              let fechaFin = new Date(solicitud.periodosVacaciones[j].fechaFin)
+              let diferenciaTiempo = fechaFin - fechaInicio
+              let diferenciaDias = diferenciaTiempo/(1000 * 60 * 60 * 24) + 1
+              diasPeriodo += diferenciaDias
+              }
+              solicitud['diasTotalesConsumidos'] = diasPeriodo
               solicitudes.push(solicitud)
             })
             object['validacionesVacacionesDTOList']=solicitudes
