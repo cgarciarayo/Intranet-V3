@@ -15,7 +15,6 @@ import es.futurespace.intranet.dto.rentabilidad.*;
 import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.dto.vacaciones.*;
-import es.futurespace.intranet.entity.AbstractAuditingEntity;
 import es.futurespace.intranet.utils.JavaBeanTester;
 import org.junit.Test;
 import org.junit.runner.RunWith;

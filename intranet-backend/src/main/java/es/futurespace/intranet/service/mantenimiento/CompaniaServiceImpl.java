@@ -6,9 +6,11 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.companias.CompaniasUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
+import org.codehaus.plexus.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -56,9 +58,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                            co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
-                                    co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
-                                    co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
+                            co -> CompaniasUtil.generarCompania(co))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -109,13 +109,13 @@ public class CompaniaServiceImpl implements CompaniaService {
         try {
             // Valida los campos de compañia
             validateCompania(compania);
-            companiaRepository.save(compania);
+            compania = companiaRepository.save(compania);
             log.info(LOG_INFO + " - created compania with nombreCompania:{}",
                     userLoggedIn,
                     RequestMethod.POST,
                     nombreCompania);
-            CoCompania co = companiaRepository.findByNombreLike(compania.getNombre());
-            return co;
+
+            return compania;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -174,22 +174,10 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
-        // Integer idCompania = compania.getIdCompania();
         CoCompania companiaAux;
 
-        // Validación idCompania
-        /*
-         * if(idCompania == null || idCompania<-1){
-         * log.error("[{}] El id de la compañia no es válido [id={}]. Lanzando {}",
-         * SecurityUtils.getCurrentUserLogin(),
-         * idCompania,
-         * IntranetException.class.getSimpleName());
-         * throw new IntranetException(ErroresEnum.COMPANY_ID_CLIENT);
-         * }
-         */
-
         // Validación nombre
-        if (null == nombre) {
+        if (StringUtils.isBlank(nombre)) {
             log.error("[{}] El campo nombre de la compañia no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
@@ -206,41 +194,5 @@ public class CompaniaServiceImpl implements CompaniaService {
             }
 
         }
-
-        /*
-         * //Validación CIF
-         * if (compania.getCif() != null) {
-         * companiaAux = companiaRepository.findByCif(compania.getCif());
-         * if(companiaAux != null &&
-         * !compania.getIdCompania().equals(companiaAux.getIdCompania())){
-         * log.
-         * error("[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}"
-         * ,
-         * SecurityUtils.getCurrentUserLogin(),
-         * companiaAux.getNombre(),
-         * companiaAux.getIdCompania(),
-         * IntranetException.class.getSimpleName());
-         * throw new IntranetException(ErroresEnum.COMPANY_ALREADY_EXISTS);
-         * }
-         * }
-         */
-
-        /* Update validations */
-        /*
-         * if(idCompania > 0){
-         * // Check that client exist
-         * companiaAux = companiaRepository.findByIdCompania(idCompania);
-         * if(companiaAux == null){
-         * log.
-         * error("[{}] Compañia con nombre {} no existe existe. Id [{}] no encontrada. Lanzando {}"
-         * ,
-         * SecurityUtils.getCurrentUserLogin(),
-         * nombre,
-         * idCompania,
-         * IntranetException.class.getSimpleName());
-         * throw new IntranetException(ErroresEnum.COMPANY_NOT_FOUND);
-         * }
-         * }
-         */
     }
 }

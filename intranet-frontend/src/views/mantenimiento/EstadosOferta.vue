@@ -54,7 +54,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
@@ -205,34 +205,46 @@ export default {
           })
     },
     dischargeEstadoOferta () {
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lOnlySaving')
       estadosOfertaService.dischargeEstadoOferta(this.editedItem.idEstadoOferta)
           .then(() => {
             this.retrieveEstadosOferta()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
     saveEstadoOferta () {
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lOnlySaving')
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
+              this.dialogLoadSpinner = false
               this.retrieveEstadosOferta(this.filterActive)
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
       } else {
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lOnlySaving')
         estadosOfertaService.updateEstadoOferta(this.editedItem)
             .then(() => {
+              this.dialogLoadSpinner = false
               this.retrieveEstadosOferta()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })

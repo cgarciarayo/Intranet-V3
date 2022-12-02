@@ -27,7 +27,10 @@ public class AcTarjetasDTO {
 
     private String fechaBajaTarjeta;
 
-    public AcTarjetasDTO(String tarjeta, Integer idCiaEmpleado, Integer idUsuario, String tipoTarjeta, String descripcion, Boolean accesoCPD, Boolean accesoAlmacen, String procedencia, String fechaAltaTarjeta, String fechaBajaTarjeta) {
+    public AcTarjetasDTO(String tarjeta, Integer idCiaEmpleado, Integer idUsuario, String tipoTarjeta,
+                         String descripcion, Boolean accesoCPD, Boolean accesoAlmacen, String procedencia,
+                         String fechaAltaTarjeta, String fechaBajaTarjeta) {
+
         this.tarjeta = tarjeta;
         this.idCiaEmpleado = idCiaEmpleado;
         this.idUsuario = idUsuario;

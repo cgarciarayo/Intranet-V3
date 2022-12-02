@@ -19,7 +19,7 @@
                         :search="search"
                         :filter-search-function="filterSearchFunction"
                         />
-    <ComponenteTablaPaginacionBack :headers="headers"
+    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
                                    :elements="filteredElements"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
@@ -150,10 +150,9 @@ export default {
               this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
-            } else
+            } else{
               this.vistaSolicitudes = true
-            
-            this.dialogLoadSpinner = false
+            }
           })
           .catch((error) => {
             this.dialogLoadSpinner = false

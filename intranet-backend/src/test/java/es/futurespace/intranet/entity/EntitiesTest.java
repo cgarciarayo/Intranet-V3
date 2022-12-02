@@ -90,13 +90,21 @@ public class EntitiesTest {
     }
 
     @Test
-    public void testMantenimientoEntities() throws IntrospectionException {
+    public void testMantenimientoCalendarioEntities() throws IntrospectionException {
         JavaBeanTester.test(CaCalendarios.class);
         JavaBeanTester.test(CaCalendariosVacaciones.class);
         JavaBeanTester.test(CaTiposJornadas.class);
         JavaBeanTester.test(CtTiposDia.class);
+    }
+
+    @Test
+    public void testMantenimientoClientesEntities() throws IntrospectionException {
         JavaBeanTester.test(CtPaises.class);
         JavaBeanTester.test(CtProvincias.class);
+    }
+
+    @Test
+    public void testMantenimientoEntities() throws IntrospectionException {
         JavaBeanTester.test(AlAlarmas.class);
         JavaBeanTester.test(ClClientes.class);
         JavaBeanTester.test(CoCompania.class);

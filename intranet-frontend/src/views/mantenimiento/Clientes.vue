@@ -142,7 +142,7 @@
             </v-col>
           </v-row>
           <v-row>
-            <v-col cols="12" sm="3">
+             <!-- <v-col cols="12" sm="3">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -152,7 +152,7 @@
                   append-icon="mdi-fax"
                   type="text"
               ></v-text-field>
-            </v-col>
+            </v-col> -->
             <v-col cols="12" sm="3">
               <v-autocomplete
                   class="text-field-class"
@@ -164,7 +164,7 @@
                   return-object
               ></v-autocomplete>
             </v-col>
-            <v-col cols="12" sm="3">
+            <!-- <v-col cols="12" sm="3">
               <v-autocomplete
                   class="text-field-class"
                   outlined
@@ -174,7 +174,7 @@
                   :label="$t('lSector')"
                   return-object
               ></v-autocomplete>
-            </v-col>
+            </v-col> -->
             <v-col cols="12" sm="3">
               <v-text-field
                   class="text-field-class"
@@ -223,7 +223,7 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <ComponenteTablaPaginacionBack :headers="headers"
+    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
@@ -342,7 +342,7 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
-        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        //{text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
         {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
@@ -397,7 +397,6 @@ export default {
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(options === undefined){

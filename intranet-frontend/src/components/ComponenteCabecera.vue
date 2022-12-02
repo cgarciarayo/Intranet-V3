@@ -253,7 +253,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
+        <v-col cols="12" sm="3" v-if="flagInitalDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha inicio desde-->
           <v-menu class="px-4 ma-4" v-model="calendarStartDateStartActive"
                   ref="menuStartDateStart" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
@@ -269,7 +269,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-                <v-col cols="12" sm="3" v-if="flagInitalDateBetween">
+                <v-col cols="12" sm="3" v-if="flagInitalDateBetween" v-show="advSearchSelected">
                     <!--Filtro por fecha inicio hasta-->
           <v-menu
               class="px-4 ma-4"
@@ -300,7 +300,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagFinalDateBetween">
+        <v-col cols="12" sm="3" v-if="flagFinalDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha FIN desde-->
           <v-menu
               class="px-4 ma-4"
@@ -331,7 +331,7 @@
             </v-date-picker>
           </v-menu>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagWarantyDateBetween">
+        <v-col cols="12" sm="3" v-if="flagWarantyDateBetween" v-show="advSearchSelected">
           <!--          Filtro por fecha Garantia desde-->
           <v-menu
               class="px-4 ma-4"
@@ -429,7 +429,7 @@
           </v-menu>
         </v-col>-->
         <v-col v-if="multipleRows() && !flagGestionProyectos" cols="6"></v-col>
-        <v-col cols="12" sm="3" v-if="flagKickOffDate">
+        <v-col cols="12" sm="3" v-if="flagKickOffDate" v-show="advSearchSelected">
           <!-- Filtro por fecha kick off -->
           <v-menu class="px-4 ma-4" v-model="calendarKickOffDate"
                   ref="menuKickOffDate" :close-on-content-click="false" transition="scale-transition" offset-y min-width="auto">
@@ -453,7 +453,7 @@
                                   @click:clear="selectedProyectoId=[], selectedProyecto = []">
             </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagUE">
+        <v-col cols="12" sm="3" v-if="flagUE" v-show="advSearchSelected">
           <!--    Filtro por unidades de ejecución-->
           <v-text-field outlined class="text-field-class v-selector-class"
                         :value="unidadesEjecucionSelectedIds" type="text" :append-icon="ueIconAux !== '' ? ueIconAux : ueIcon"
@@ -489,7 +489,7 @@
               </v-text-field>
         </v-col>
 
-        <v-col cols="12" sm="3" v-if="flagRC">
+        <v-col cols="12" sm="3" v-if="flagRC" v-show="advSearchSelected">
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
                         :append-icon="rcIconAux !== '' ? rcIconAux : rcIcon" @input="rcIconAux = ''" @change="rcIconAux = ''" clearable 
@@ -511,7 +511,7 @@
                           clearable>
           </v-select>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagRT">
+        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
           <!--          Filtro por responsables técnico-->
           <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
                         type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
@@ -533,11 +533,31 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCliente">
           <!--          Filtros por Cliente-->
-          <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
+          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
               :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
               @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
          </v-col>
+         <v-row v-if="flagGestionProyectos" class="pt-5 ml-3 pb-5">
+          <div class="ml-2 mt-n1" @click="advSearch" v-show="!advSearchSelected">
+            <v-col>
+              <v-btn>
+                <v-icon>
+                    mdi-menu-down
+                  </v-icon>
+              </v-btn>
+            </v-col>
+            </div>
+            <div class="ml-2 mt-n1" @click="advSearch" v-show="advSearchSelected">
+            <v-col>
+              <v-btn>
+                <v-icon>
+                    mdi-menu-up
+                  </v-icon>
+              </v-btn>
+            </v-col>
+            </div>
+          </v-row>
          <!--          Filtros por Manager-->
         <v-col cols="12" sm="3" v-if="flagManagers || flagEmployeesManagers">
               <v-text-field
@@ -660,6 +680,12 @@
                                       class="mb-4 ml-3" right
                                       color="primary"
                                       @click="find">{{ $t('bSearch') }}
+        </v-btn>
+        <v-btn v-if="calculateFunction" :disabled="(flagFinalMonth && !filterFinalMonth
+                                                || flagFinalDate && !filterFinalDate)"
+                                      class="mb-4 ml-3" right
+                                      color="primary"
+                                      @click="calculate">{{ $t('bCalculate') }}
         </v-btn>
         <v-btn v-if="exportFunction" :disabled="(flagFinalMonth && !filterFinalMonth
                                                 || flagFinalDate && !filterFinalDate
@@ -813,6 +839,7 @@ export default {
     addRequestFunction:{type:Function},
     addFunction:{type: Function},
     searchFunction:{type:Function},
+    calculateFunction:{type:Function},
     exportFunction:{type:Function},
     consultFunction:{type:Function},
     flagSearch:{type:Boolean},
@@ -1050,6 +1077,7 @@ export default {
           return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
       },
+      advSearchSelected: false,
     }
   },
   methods:{
@@ -1101,6 +1129,12 @@ export default {
      */
     find(){
         this.searchFunction()
+    },
+    /**
+     * Calcula rentabilidad
+     */
+    calculate(){
+        this.calculateFunction(this.filterStartMonth, this.filterFinalMonth, this.selectedProyectoId)
     },
     /**
      * Exporta a excel
@@ -1446,6 +1480,13 @@ export default {
       })
       return cont > 4
     },
+    advSearch(){
+      if(this.advSearchSelected){
+        this.advSearchSelected=false
+      } else {
+        this.advSearchSelected=true
+      }
+    }
   },
   computed: {
     periodOfValidation(){
@@ -1636,7 +1677,7 @@ export default {
         this.clientIconAux = value
       }
     }
-  }
+  },
 }
 </script>
 

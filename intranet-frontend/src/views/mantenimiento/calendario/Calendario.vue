@@ -298,7 +298,7 @@ const JORNADA_INTENSIVA = "Jornada Intensiva"
 const JORNADA_REDUCIDA = "Jornada Reducida"
 const JORNADA_NORMAL = "Jornada Normal"
 const DIA_FUTURE = "Días Future"
-const DIA_FESTIVO = "Días Festivo"
+const DIA_FESTIVO = "Día Festivo"
 const FECHA_CADUCIDAD = "Fecha Caducidad"
 
 export default {

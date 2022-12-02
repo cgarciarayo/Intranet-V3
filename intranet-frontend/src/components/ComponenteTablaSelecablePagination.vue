@@ -47,6 +47,13 @@
           @update:items-per-page="updateData"
       >
 
+        <template v-slot:[`item.nombreCompletoEmpleado`]="{ item }">
+          {{ item.nombre + " " + item.primerApellido + " " + item.segundoApellido }}
+        </template>
+
+        <template v-slot:[`item.nombreCompletoManager`]="{ item }">
+          {{ item.manNombre + ' ' + item.manPrimerApellido }}
+        </template>
 
         <template v-slot:[`item.fechaInicio`]="{ item }">
           {{ setSeparatorToDatePickerDays(item.fechaInicio) }}
@@ -107,6 +114,13 @@
           @toggle-select-all="toggleSelectAllItemsInAssignTable"
           @update:items-per-page="updateData">
 
+        <template v-slot:[`item.nombreCompletoEmpleado`]="{ item }">
+          {{ item.nombre + " " + item.primerApellido + " " + item.segundoApellido }}
+        </template>
+
+        <template v-slot:[`item.nombreCompletoManager`]="{ item }">
+          {{ item.manNombre + ' ' + item.manPrimerApellido }}
+        </template>
 
         <template v-slot:[`item.fechaInicio`]="{ item }">
           {{ setSeparatorToDatePickerDays(item.fechaInicio) }}

@@ -29,7 +29,10 @@ public class DomicilioDTO {
 
     private String localidad;
 
-    public DomicilioDTO(Integer idDomicilio, Integer idCiaEmpleado, String direccion, String codigoPostal, Date fechaInicio, Date fechaFin, Integer idPais, Integer idProvincia, Integer idTipoDomicilio, String localidad) {
+    public DomicilioDTO(Integer idDomicilio, Integer idCiaEmpleado, String direccion, String codigoPostal,
+                        Date fechaInicio, Date fechaFin, Integer idPais, Integer idProvincia, Integer idTipoDomicilio,
+                        String localidad) {
+
         this.idDomicilio = idDomicilio;
         this.idCiaEmpleado = idCiaEmpleado;
         this.direccion = direccion;

@@ -235,7 +235,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 }
                 urlPedidoNew = pedido.getUri();
                 try {
-                    nuevoPedido = new PrPedidos(pedido.getIdProyecto(), pedido.getUri(), SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                    nuevoPedido = new PrPedidos();
+                    nuevoPedido.setIdProyecto(pedido.getIdProyecto());
+                    nuevoPedido.setUri(pedido.getUri());
+                    nuevoPedido.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                    nuevoPedido.setFechaAlta(new Date(System.currentTimeMillis()));
+
                     pedidoRepository.save(nuevoPedido);
                 } catch (DataAccessException e) {
                     log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
@@ -360,7 +365,11 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     }
                     try {
                         PrPedidos pedidoRepo = new PrPedidos();
-                        pedidoNuevo = new PrPedidos(pedido.getIdProyecto(), urlPedido, SecurityUtils.getCurrentUserUidCia(), new Date(System.currentTimeMillis()));
+                        pedidoNuevo = new PrPedidos();
+                        pedidoNuevo.setIdProyecto(pedido.getIdProyecto());
+                        pedidoNuevo.setUri(urlPedido);
+                        pedidoNuevo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                        pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
                         nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
                     } catch (DataAccessException e) {
                         log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());

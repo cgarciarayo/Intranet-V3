@@ -8,6 +8,7 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
 
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class ClientesController {
 
@@ -51,7 +52,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
-    @GetMapping(value = "/clientes",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTACLIENTESPAGINACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
                                                                @RequestParam(value = "userTextFilter", required = false,
@@ -92,7 +93,7 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = "/clientesLimited",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -126,7 +127,7 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = "/clientesByIdProjects",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -155,7 +156,7 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = "/clientesByRT",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -184,7 +185,7 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = "/clientesByRC",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO() {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -213,7 +214,7 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = "/clientesLimitedFromProjectsByUser",
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(
             @Param("fromActiveProjects") boolean fromActiveProjects) {
@@ -250,7 +251,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear el cliente
      */
-    @PostMapping(value = "/clientes",
+    @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_CREARCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente) {
         HttpStatus httpStatus = HttpStatus.OK;
@@ -295,7 +296,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no está logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo actualizar el cliente
      */
-    @PutMapping(value = "/clientes",
+    @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_ACTUALIZARCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente) {
         HttpStatus httpStatus = HttpStatus.OK;

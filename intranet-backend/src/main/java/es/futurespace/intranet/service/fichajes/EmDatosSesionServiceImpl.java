@@ -33,8 +33,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
 
     @Override
     public Date getUltimoInicioSesion(Integer idCiaEmpleado) {
-        Date date = emDatosSesionRepository.getUltimoInicioSesion(idCiaEmpleado);
-        return date;
+        return emDatosSesionRepository.getUltimoInicioSesion(idCiaEmpleado);
     }
 
     @Override
@@ -100,7 +99,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
      * Método que comprueba si la cuenta está habilitada o no, y si el tiempo actual es posterior al tiempo de desbloqueo,
      * en caso de que la cuenta este deshabilitada. habilitada = 0 [Cuenta deshabilitada] y habilitada = 1 [Cuenta habilitada]
      *
-     * @param boolean
+     * @param username Nombre de usuario
      */
     @Override
     public boolean desbloqueaCuentaByUsername(String username) {

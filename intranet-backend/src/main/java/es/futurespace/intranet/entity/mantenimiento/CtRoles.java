@@ -1,6 +1,7 @@
 package es.futurespace.intranet.entity.mantenimiento;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 
@@ -10,6 +11,7 @@ import javax.persistence.*;
 @Entity
 @Table(name = "CT_ROLES")
 @Data
+@NoArgsConstructor
 public class CtRoles {
 
     @Id
@@ -19,10 +21,6 @@ public class CtRoles {
 
     @Column(name = "nombre")
     private String nombre;
-
-    public CtRoles() {
-
-    }
 
     public CtRoles(String nombre) {
         this.nombre = nombre;

@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +20,10 @@ import java.util.List;
 
 @CrossOrigin
 @RestController
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class AlarmaController {
     private static final Logger log = LogManager.getLogger(AlarmaController.class);
     private static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";
-
-    private static final String BUSCAR_HILOS = "Buscar Hilo: ";
-    private static final String INTERRUMPIR_HILOS = "Interrumpir Hilo: ";
-
 
     @Autowired
     private AlarmaService alarmaService;
@@ -37,7 +34,7 @@ public class AlarmaController {
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
-    @PostMapping(value = "/alarmas",
+    @PostMapping(value = ApiConstants.ALARMACONTROLLER_CREARALARMA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -74,7 +71,7 @@ public class AlarmaController {
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas los probabilidades
      */
-    @GetMapping(value = "/alarmas",
+    @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERTODASALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
@@ -99,7 +96,7 @@ public class AlarmaController {
      * @param alAlarmas alarma existente con datos nuevos
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
-    @PutMapping(value = "/alarmas",
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTUALIZARALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) {
@@ -120,11 +117,6 @@ public class AlarmaController {
                     .headers(HeaderUtil.createEntityCreationAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            /*ResponseEntity<AlAlarmas> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
-             */
-
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
@@ -147,7 +139,7 @@ public class AlarmaController {
      * @param idAlarma id de la alarma a encontrar
      * @return ResponseEntity con la alarma y/o la respuesta pertinente
      */
-    @GetMapping(value = "/alarmas/{idAlarma}",
+    @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) {
@@ -185,7 +177,7 @@ public class AlarmaController {
      * @param idAlarma id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
      */
-    @DeleteMapping(value = "/alarmas/{idAlarma}",
+    @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) {

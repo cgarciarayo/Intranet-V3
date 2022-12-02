@@ -37,6 +37,7 @@
     <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
     -->
     <componente-tabla-paginacion-back
+        v-if="filteredElements && projectsItems.length > 0"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
@@ -125,6 +126,7 @@ export default {
       ],
       defaultProject: {idProyecto: -1},
       loadingData: false,
+      filteredElements: false,
     }
   },
   methods: {
@@ -220,6 +222,12 @@ export default {
             .then((response) => {
               this.waitingForProjects=false
               this.projectsItems = response.data.content
+              if (this.projectsItems.length === 0) {
+                this.dialogLoadSpinner = false
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
+              } else {
+                this.filteredElements = true;
+              }
               this.loadingData = false
               // Paginacion
               this.optionsTable.totalItems = response.data.totalElements
