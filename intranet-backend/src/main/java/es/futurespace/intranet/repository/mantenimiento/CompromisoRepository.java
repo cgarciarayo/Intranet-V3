@@ -15,7 +15,8 @@ import java.util.List;
 public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integer> {
 
 
-    @Query(value = "SELECT p FROM CtCompromisos p where p.fechaBaja is null OR p.fechaBaja > NOW() ORDER BY p.nombre ASC")
+    @Query(value = "SELECT p FROM CtCompromisos p where p.fechaBaja is null OR p.fechaBaja > current_date and " +
+            "p.idCiaUsuarioBaja is null ORDER BY p.nombre ASC")
     List<CtCompromisos> searchActives();
 
     @Modifying
@@ -26,4 +27,6 @@ public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integ
     void updateCompromisos(@Param("idCompromiso") Integer idCompromiso,
                            @Param("nombre") String nombre,
                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    CtCompromisos findCtCompromisosByNombre(String nombre);
 }

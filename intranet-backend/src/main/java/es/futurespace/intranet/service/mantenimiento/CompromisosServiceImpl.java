@@ -93,27 +93,36 @@ public class CompromisosServiceImpl implements CompromisosService {
     @Override
     public CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
         try {
-            CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
+            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
 
             log.debug("[{}] {}", userLoggedIn, compromiso);
             // validacion
-            CtCompromisos ctCompromisos = compromisosCache.getCompromisoByName(compromiso.getNombre());
-            validateNombre(compromiso.getNombre(), userLoggedIn);
-            log.debug("[{}] Buscando compromiso con nombre=[{}]", userLoggedIn, compromiso.getNombre());
-            if (compromisosCache.getCompromisoByName(compromiso.getNombre()) != null) {
 
-                if(ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null){
+            validateNombre(compromiso.getNombre(), userLoggedIn);
+
+            CtCompromisos ctCompromisos = null;
+            log.debug("[{}] Buscando compromiso con nombre=[{}]", userLoggedIn, compromiso.getNombre());
+            ctCompromisos = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
+
+
+            if (ctCompromisos != null) {
+
+                if (ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null) {
                     log.debug("Creando compromiso");
                     ctCompromisos.setFechaBaja(null);
                     ctCompromisos.setIdCiaUsuarioBaja(null);
-                }else{
-                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
-                            userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
+                } else {
+                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
                 }
+                ctCompromisos.setIdCiaUsuarioAlta(idCiaEmpleado);
+                compromisoRepository.save(ctCompromisos);
+            } else {
+                compromiso.setIdCiaUsuarioAlta(idCiaEmpleado);
+                compromiso.setFechaAlta(new Date(System.currentTimeMillis()));
+                compromisoRepository.save(compromiso);
             }
-            compromisoRepository.save(compromiso);
-            compromisosCache.reconfigure();
+
 
             log.debug("[{}] CtCompromisos = {}", userLoggedIn, compromiso);
             return compromiso;
@@ -141,8 +150,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             validateNombre(compromiso.getNombre(), userLoggedIn);
             CtCompromisos result = compromisosCache.getCompromisoById(compromiso.getIdCompromiso());
             if (result == null) {
-                log.error("[{}] Trying to update non existent CtCompromisos. Throwing {}", userLoggedIn,
-                        IntranetInvalidParamException.class.getSimpleName());
+                log.error("[{}] Trying to update non existent CtCompromisos. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
             log.debug("[{}] Actualizando compromiso con id[{}]", userLoggedIn, compromiso.getIdCompromiso());
@@ -154,8 +162,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             //insertamos última fecha de modificación y el usuario que la está realizando
             result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
-            compromisoRepository.updateCompromisos(result.getIdCompromiso(), result.getNombre(),
-                    result.getIdCiaUsuarioModi());
+            compromisoRepository.updateCompromisos(result.getIdCompromiso(), result.getNombre(), result.getIdCiaUsuarioModi());
             compromisosCache.reconfigure();
 
             Optional<CtCompromisos> compromisoReturn = compromisoRepository.findById(result.getIdCompromiso());
@@ -182,22 +189,20 @@ public class CompromisosServiceImpl implements CompromisosService {
     public CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException {
         try {
             //validación
-            CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
-            CtCompromisos deleteCompromiso = compromisosCache.getCompromisoById(idCompromiso);
-            if (deleteCompromiso == null) {
-                log.error("[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, idCompromiso, IntranetException.class.getSimpleName());
+            CtCompromisos compromiso = compromisoRepository.findById(idCompromiso).get();
+
+            if (compromiso == null) {
+                log.error("[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}", userLoggedIn, idCompromiso, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             log.debug("[{}] Dando de baja CtCompromisos con id[{}]", userLoggedIn, idCompromiso);
 
-            deleteCompromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            deleteCompromiso.setFechaBaja(new Date(System.currentTimeMillis()));
-            deleteCompromiso = compromisoRepository.saveAndFlush(deleteCompromiso);
-            compromisosCache.reconfigure();
-            log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn,
-                    idCompromiso, deleteCompromiso.getIdCiaUsuarioBaja(), deleteCompromiso.getFechaBaja());
-            return deleteCompromiso;
+            compromiso.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            compromiso.setFechaBaja(new Date(System.currentTimeMillis()));
+            compromisoRepository.save(compromiso);
+
+            log.debug("[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn, idCompromiso, compromiso.getIdCiaUsuarioBaja(), compromiso.getFechaBaja());
+            return compromiso;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -223,8 +228,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             CtCompromisos compromisos = compromisosCache.getCompromisoById(idCompromiso);
             log.debug("[{}] compromiso = ", compromisos);
             if (compromisos == null) {
-                log.error("[{}] compromiso con id[{}] = null. Lanzando {}", userLoggedIn, idCompromiso,
-                        IntranetException.class.getSimpleName());
+                log.error("[{}] compromiso con id[{}] = null. Lanzando {}", userLoggedIn, idCompromiso, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
             }
             return compromisos;
@@ -246,13 +250,11 @@ public class CompromisosServiceImpl implements CompromisosService {
     public void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
         log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (nombre.length() > 30) {
-            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
+            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
@@ -267,8 +269,7 @@ public class CompromisosServiceImpl implements CompromisosService {
     public void validateId(Integer idCompromiso, String userLoggedIn) throws IntranetException {
         log.debug("[{}] Validando id [{}]", userLoggedIn, idCompromiso);
         if (idCompromiso == null || idCompromiso < 0) {
-            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
+            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_COMMITMENT);
         }
     }
