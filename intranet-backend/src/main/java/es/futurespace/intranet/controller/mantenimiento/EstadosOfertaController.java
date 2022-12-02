@@ -1,7 +1,10 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -30,6 +33,8 @@ public class EstadosOfertaController {
 
     @Autowired
     EstadosOfertaService estadosOfertaService;
+
+    EstadoOfertaRepository estadoOfertaRepository;
 
 
     /**
@@ -290,51 +295,28 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
+
     @DeleteMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
+
+    public ResponseEntity<Void> BajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
-
-            /* Check current user */
-            Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioBaja == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-
-            /* Set params for estadoOfertaAux */
-            CtEstadosOferta estadoOfertaAux = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
-            estadoOfertaAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
-            estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
-
-            /* Updating estadoOferta in the database */
-            estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
-
-            //estadoOfertaRepository.save(estadoOfertaAux);
-
-
-            return ResponseEntity.created(new URI(URI_BASE + estadoOfertaAux.getIdEstadoOferta()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
-                            estadoOfertaAux.getIdEstadoOferta().toString()))
-                    .body(estadoOfertaAux);
+            CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosOferta.toString())).build();
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    httpStatus);
         }
     }
 
