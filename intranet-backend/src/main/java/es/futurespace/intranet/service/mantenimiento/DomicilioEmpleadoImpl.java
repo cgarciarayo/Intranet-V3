@@ -99,7 +99,19 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
 
     @Override
     public void newAdress(DomicilioDTO dom, Integer userUidCia) {
-        EmDomiciliosEmpleado domicilio = new EmDomiciliosEmpleado(dom.getIdCiaEmpleado(), dom.getIdPais(), dom.getIdProvincia(), dom.getLocalidad(), dom.getCodigoPostal(), dom.getDireccion(), dom.getFechaInicio(), dom.getFechaFin(), dom.getIdTipoDomicilio(), new Date(System.currentTimeMillis()), userUidCia);
+        EmDomiciliosEmpleado domicilio = new EmDomiciliosEmpleado();
+        domicilio.setIdCiaEmpleado(dom.getIdCiaEmpleado());
+        domicilio.setIdPais(dom.getIdPais());
+        domicilio.setIdProvincia(dom.getIdProvincia());
+        domicilio.setLocalidad(dom.getLocalidad());
+        domicilio.setCodigoPostal(dom.getCodigoPostal());
+        domicilio.setDireccion(dom.getDireccion());
+        domicilio.setFechaInicio(dom.getFechaInicio());
+        domicilio.setFechaFin(dom.getFechaFin());
+        domicilio.setIdTipoDomicilio(dom.getIdTipoDomicilio());
+        domicilio.setFechaAlta(new Date(System.currentTimeMillis()));
+        domicilio.setIdCiaUsuarioAlta(userUidCia);
+
         domiciliosEmpleadoRepository.save(domicilio);
     }
 

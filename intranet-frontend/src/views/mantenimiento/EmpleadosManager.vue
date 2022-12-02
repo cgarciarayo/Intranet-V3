@@ -90,7 +90,7 @@
                   </v-btn>
                 </v-row>
             </v-card>
-              <componente-tabla :elements="item" :headers="headers" :call-edit="editItem"
+              <componente-tabla v-if="item && item.length > 0" :elements="item" :headers="headers" :call-edit="editItem"
                                 :search="empleadoSearch"></componente-tabla>
 
           </v-tab-item>

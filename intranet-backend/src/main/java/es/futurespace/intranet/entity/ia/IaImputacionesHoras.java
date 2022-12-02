@@ -1,6 +1,7 @@
 package es.futurespace.intranet.entity.ia;
 
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -9,6 +10,7 @@ import java.util.Date;
 @Entity
 @Table(name = "IA_IMPUTACIONES_HORAS")
 @Data
+@NoArgsConstructor
 public class IaImputacionesHoras implements Serializable {
 
     @Id
@@ -40,9 +42,6 @@ public class IaImputacionesHoras implements Serializable {
 
     @Column(name = "idCiaUsuarioModi")
     private Integer idCiaUsuarioModi;
-
-    public IaImputacionesHoras() {
-    }
 
     public IaImputacionesHoras(Integer idImputacion, Integer idImputacionProyecto, Float horasImputadas) {
         this.idImputacion = idImputacion;

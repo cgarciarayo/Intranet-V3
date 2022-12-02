@@ -227,12 +227,25 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             //Datos del proyecto
             validateProject(proyectosDTO);
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto =
-                    new PrProyectos(fpro.getIdProyecto(), fpro.getNombre().toUpperCase(), fpro.getFechaInicio(), fpro.getFechaFin(),
-                            fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(),
-                            fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(),
-                            fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(), fpro.getIdTipoGestorDocumental(),
-                            fpro.getIdCompania(), fpro.getFechaKickOff());
+            PrProyectos proyecto = new PrProyectos();
+            proyecto.setIdProyecto(fpro.getIdProyecto());
+            proyecto.setNombre(fpro.getNombre().toUpperCase());
+            proyecto.setFechaInicio(fpro.getFechaInicio());
+            proyecto.setFechaFin(fpro.getFechaFin());
+            proyecto.setFechaGarantia(fpro.getFechaGarantia());
+            proyecto.setLugar(fpro.getLugar());
+            proyecto.setObservaciones(fpro.getObservaciones());
+            proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
+            proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
+            proyecto.setIdCliente(fpro.getIdCliente());
+            proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
+            proyecto.setIdCiaRT(fpro.getIdCiaRT());
+            proyecto.setIdCiaRC(fpro.getIdCiaRC());
+            proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
+            proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
+            proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
+            proyecto.setIdCompania(fpro.getIdCompania());
+            proyecto.setFechaKickOff(fpro.getFechaKickOff());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
             //Validar responsables y validadores
@@ -292,11 +305,25 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 //Datos del proyecto
                 validateProject(proyectosDTO);
                 FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-                PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre(), fpro.getFechaInicio(),
-                        fpro.getFechaFin(), fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(),
-                        fpro.getIdTipoProyecto(), fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(),
-                        fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(),
-                        fpro.getIdTipoGestorDocumental(), fpro.getIdCompania(), fpro.getFechaKickOff());
+                PrProyectos proyecto = new PrProyectos();
+                proyecto.setIdProyecto(fpro.getIdProyecto());
+                proyecto.setNombre(fpro.getNombre().toUpperCase());
+                proyecto.setFechaInicio(fpro.getFechaInicio());
+                proyecto.setFechaFin(fpro.getFechaFin());
+                proyecto.setFechaGarantia(fpro.getFechaGarantia());
+                proyecto.setLugar(fpro.getLugar());
+                proyecto.setObservaciones(fpro.getObservaciones());
+                proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
+                proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
+                proyecto.setIdCliente(fpro.getIdCliente());
+                proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
+                proyecto.setIdCiaRT(fpro.getIdCiaRT());
+                proyecto.setIdCiaRC(fpro.getIdCiaRC());
+                proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
+                proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
+                proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
+                proyecto.setIdCompania(fpro.getIdCompania());
+                proyecto.setFechaKickOff(fpro.getFechaKickOff());
                 proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
 
@@ -362,11 +389,25 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             }
 
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-            PrProyectos proyecto = new PrProyectos(fpro.getIdProyecto(), fpro.getNombre().toUpperCase(), fpro.getFechaInicio(), fpro.getFechaFin(),
-                    fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(),
-                    fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(), fpro.getIdCiaRT(),
-                    fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(),
-                    fpro.getIdTipoGestorDocumental(), fpro.getIdCompania(), fpro.getFechaKickOff());
+            PrProyectos proyecto = new PrProyectos();
+            proyecto.setIdProyecto(fpro.getIdProyecto());
+            proyecto.setNombre(fpro.getNombre().toUpperCase());
+            proyecto.setFechaInicio(fpro.getFechaInicio());
+            proyecto.setFechaFin(fpro.getFechaFin());
+            proyecto.setFechaGarantia(fpro.getFechaGarantia());
+            proyecto.setLugar(fpro.getLugar());
+            proyecto.setObservaciones(fpro.getObservaciones());
+            proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
+            proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
+            proyecto.setIdCliente(fpro.getIdCliente());
+            proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
+            proyecto.setIdCiaRT(fpro.getIdCiaRT());
+            proyecto.setIdCiaRC(fpro.getIdCiaRC());
+            proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
+            proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
+            proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
+            proyecto.setIdCompania(fpro.getIdCompania());
+            proyecto.setFechaKickOff(fpro.getFechaKickOff());
             proyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
             PrProyectos proyectoBeforeUpdate = proyectoRepository.getProyectoById(fpro.getIdProyecto());
@@ -480,12 +521,26 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 }
 
                 FichaProyectoDTO fpro = proyectosDTO.getProyecto();
-                PrProyectos proyecto =
-                        new PrProyectos(idProyecto, fpro.getNombre(), fpro.getFechaInicio(), fpro.getFechaFin(),
-                                fpro.getFechaGarantia(), fpro.getLugar(), fpro.getObservaciones(), fpro.getIdTipoProyecto(),
-                                fpro.getIdProyectoPadre(), fpro.getIdCliente(), fpro.getIdUnidadEjecucion(),
-                                fpro.getIdCiaRT(), fpro.getIdCiaRC(), fpro.getIdEstadoProyecto(), fpro.getIdTipoDesarrollo(),
-                                fpro.getIdTipoGestorDocumental(), fpro.getIdCompania(), fpro.getFechaKickOff());
+                PrProyectos proyecto = new PrProyectos();
+                proyecto.setIdProyecto(fpro.getIdProyecto());
+                proyecto.setNombre(fpro.getNombre().toUpperCase());
+                proyecto.setFechaInicio(fpro.getFechaInicio());
+                proyecto.setFechaFin(fpro.getFechaFin());
+                proyecto.setFechaGarantia(fpro.getFechaGarantia());
+                proyecto.setLugar(fpro.getLugar());
+                proyecto.setObservaciones(fpro.getObservaciones());
+                proyecto.setIdTipoProyecto(fpro.getIdTipoProyecto());
+                proyecto.setIdProyectoPadre(fpro.getIdProyectoPadre());
+                proyecto.setIdCliente(fpro.getIdCliente());
+                proyecto.setIdUnidadEjecucion(fpro.getIdUnidadEjecucion());
+                proyecto.setIdCiaRT(fpro.getIdCiaRT());
+                proyecto.setIdCiaRC(fpro.getIdCiaRC());
+                proyecto.setIdEstadoProyecto(fpro.getIdEstadoProyecto());
+                proyecto.setIdTipoDesarrollo(fpro.getIdTipoDesarrollo());
+                proyecto.setIdTipoGestorDocumental(fpro.getIdTipoGestorDocumental());
+                proyecto.setIdCompania(fpro.getIdCompania());
+                proyecto.setFechaKickOff(fpro.getFechaKickOff());
+
                 proyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
                 //Validar responsables y validadores

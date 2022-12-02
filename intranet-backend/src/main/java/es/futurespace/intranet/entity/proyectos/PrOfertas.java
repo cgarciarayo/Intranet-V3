@@ -3,6 +3,7 @@ package es.futurespace.intranet.entity.proyectos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
@@ -12,6 +13,7 @@ import java.util.Date;
 @Entity
 @Table(name = "PR_OFERTAS")
 @Data
+@NoArgsConstructor
 public class PrOfertas {
 
     @Id
@@ -77,9 +79,6 @@ public class PrOfertas {
     @Column(name = "autor")
     private String autor;
 
-    public PrOfertas() {
-    }
-
     public PrOfertas(Integer idOferta, Integer idResponsableComercial, EmEmpleados rc, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta, CtEstadosOferta estadoOferta, BigDecimal importe, String autor) {
         this.idOferta = idOferta;
         this.idResponsableComercial = idResponsableComercial;
@@ -92,30 +91,5 @@ public class PrOfertas {
         this.estadoOferta = estadoOferta;
         this.importe = importe;
         this.autor = autor;
-    }
-
-    /**
-     * Constructor mínimo. La oferta con la información que no puede ser null en la BD
-     *
-     * @param idProyecto             Proyecto
-     * @param idEstadoOferta         EstadosOferta
-     * @param idResponsableComercial EmEmpleados
-     * @param numeroOferta           Integer
-     * @param numeroRevision         Integer
-     * @param numeroVersion          Integer
-     * @param idCiaUsuarioAlta       String
-     */
-    public PrOfertas(Integer idProyecto, Integer idResponsableComercial, Integer idEstadoOferta, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision,
-                     String url, String autor, Integer idCiaUsuarioAlta, Date fechaAlta) {
-        this.idResponsableComercial = idResponsableComercial;
-        this.idProyecto = idProyecto;
-        this.numeroOferta = numeroOferta;
-        this.numeroVersion = numeroVersion;
-        this.numeroRevision = numeroRevision;
-        this.url = url;
-        this.autor = autor;
-        this.idEstadoOferta = idEstadoOferta;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaAlta = fechaAlta;
     }
 }

@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.mantenimiento;
 
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -13,6 +14,7 @@ import java.util.List;
 @Entity
 @Table(name = "EM_EMPLEADOS")
 @Data
+@NoArgsConstructor
 public class EmEmpleados implements Serializable {
 
     @Id
@@ -120,9 +122,6 @@ public class EmEmpleados implements Serializable {
             inverseJoinColumns = {@JoinColumn(name = "idRol", referencedColumnName = "idRol")})
     private List<CtRoles> roles = new ArrayList<>();
 
-    public EmEmpleados() {
-    }
-
     public EmEmpleados(String nombre, String primerApellido, String segundoApellido) {
         this.nombre = nombre;
         this.primerApellido = primerApellido;
@@ -179,5 +178,4 @@ public class EmEmpleados implements Serializable {
         this.accesoAlmacen = accesoAlmacen;
         this.excluidoNotificaciones = excluidoNotificaciones;
     }
-
 }

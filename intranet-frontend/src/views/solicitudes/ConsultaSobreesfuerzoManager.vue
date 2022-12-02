@@ -17,7 +17,8 @@
                   :message="messageLoadSpinner"
     />
     <componente-tabla 
-    :elements="validacion" 
+    v-if="vistaSolicitudes && validacion.length > 0"
+    :elements="validacion"
     :headers="headers" 
     :card-title="pageTitle" 
     :flag-title="true" 
@@ -142,9 +143,9 @@ export default {
               this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
-            } else
+            } else{
               this.vistaSolicitudes = true
-            
+            }
             this.dialogLoadSpinner = false
           })
           .catch((error) => {

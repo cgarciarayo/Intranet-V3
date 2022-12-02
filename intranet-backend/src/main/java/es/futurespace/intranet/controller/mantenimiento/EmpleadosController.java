@@ -10,10 +10,14 @@ import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +34,7 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
 import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
+import static org.hibernate.id.IdentifierGenerator.ENTITY_NAME;
 
 
 /**
@@ -42,7 +47,6 @@ public class EmpleadosController {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
     private static final String EMPLOYEES = "EmEmpleados";
-
 
     private final EmpleadosService empleadosService;
 
@@ -123,6 +127,59 @@ public class EmpleadosController {
         }
 
     }
+
+    /**
+     * Método get para el selector de proyectos
+     * @param userTextFilter
+     * @param activos
+     * @param originView
+     * @param page
+     * @return
+     * @throws IntranetException
+     */
+    @GetMapping(value = "/empleados/getSelectorEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleados(
+            Pageable page,
+            @RequestParam(value = "userTextFilter", required = false,
+                    defaultValue = "") String userTextFilter,
+            @RequestParam Boolean activos,
+            @RequestParam(required = false) String originView)
+            throws IntranetException {
+
+        // Comprobamos el usuario en sesion
+        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info("[{}] - Getting all employees to set information into employee selector", userLogged);
+
+
+        try {
+            if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+
+            Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter);
+
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(empleados, ENTITY_NAME);
+            return ResponseEntity.ok().headers(headers).body(empleados);
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest()
+                    .headers(HeaderUtil.createFailureAlert(
+                            e.getEntityName(),
+                            e.getErrorKey(),
+                            e.getDefaultMessage()))
+                    .body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+}
+
+
 
     /**
      * Método para obtener el empleado con un idCia determinado

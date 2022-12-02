@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.companias.CompaniasUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -57,9 +58,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                            co -> new CoCompania(co.getIdCompania(), co.getNombre(), co.getCif(), co.getDireccion(),
-                                    co.getLocalidad(), co.getCodigoPostal(), co.getProvincia(), co.getPais(), co.getTelefono1(),
-                                    co.getTelefono2(), co.getFax(), co.getWeb(), co.getSector()))
+                            co -> CompaniasUtil.generarCompania(co))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 

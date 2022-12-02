@@ -5,6 +5,8 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import io.swagger.annotations.Api;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +26,7 @@ import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
  * Controller para gestionar los Compromisos
  */
 @Controller
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class CompromisosController {
 
     private static final Logger log = LogManager.getLogger(CompromisosController.class);
@@ -47,7 +49,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
      */
-    @PostMapping(value = "/compromiso",
+    @PostMapping(value = ApiConstants.COMPROMISOSCONTROLLER_CREARCOMPROMISO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) {
 
@@ -75,7 +77,7 @@ public class CompromisosController {
 
 
     /**
-     * GET  /compromiso : Devuelve todos los estados
+     * GET  /compromiso :
      * Metodo que devuelve los compromisos activos o totales en funcion del parametro de entrada
      *
      * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
@@ -83,7 +85,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/compromiso",
+    @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_OBTENERLISTACOMPROMISOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) {
@@ -119,7 +121,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
      */
-    @PutMapping(value = "/compromiso",
+    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) {
         String trid = SecurityUtils.getCurrentUserLogin();
@@ -153,7 +155,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = "/compromiso/{id}",
+    @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_OBTENERCOMPROMISOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> getCompromisoProyecto(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -183,7 +185,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @DeleteMapping(value = "/compromiso/{id}",
+    @DeleteMapping(value = ApiConstants.COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
