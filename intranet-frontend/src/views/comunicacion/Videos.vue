@@ -29,7 +29,7 @@
           <h3 class="ml-3">{{ itemDialogTitle }}</h3>
         </v-row>
         <v-row justify="space-between">
-          <v-col cols="12" sm="6">
+          <!-- <v-col cols="12" sm="6">
             <v-menu v-model="modalDate"
                     ref="dialogFecha" :close-on-content-click="false"
                     transition="scale-transition" offset-y max-width="290px">
@@ -48,8 +48,8 @@
                               show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
               </v-date-picker>
             </v-menu>
-          </v-col>
-          <v-col cols="12" sm="6">
+          </v-col> -->
+          <v-col cols="12">
             <v-text-field
                 v-model="editedItem.nombre"
                 append-icon="mdi-video-outline"
@@ -62,7 +62,7 @@
             ></v-text-field>
           </v-col>
         </v-row>
-        <v-row>
+        <!-- <v-row>
           <v-col cols="12">
             <v-autocomplete
               outlined
@@ -77,7 +77,7 @@
               :rules="rulesRequieredNotNull">
             </v-autocomplete>
           </v-col>
-        </v-row>
+        </v-row> -->
         <v-row>
           <v-col cols="12">
             <v-text-field

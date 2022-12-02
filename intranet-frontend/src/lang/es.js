@@ -364,7 +364,7 @@ const messages = {
     lPhoneNumber1: 'Teléfono 1',
     lPhoneNumber2: 'Teléfono 2',
     lProbability: 'Probabilidad',
-    lPublicationDate: 'Fecha de Publicación',
+    lPublicationDate: 'Fecha de Alta',
     lQuery: 'Consulta',
     lRecordHolidays: 'Historial solicitud de vacaciones',
     lRegulatoryPermits: 'Permisos reglamentarios',
@@ -1046,7 +1046,7 @@ const messages = {
                 title: 'Mantenimiento Intranet',
                 communication: {
                     title: 'Comunicación',
-                    videos: 'Videos',
+                    videos: 'Vídeos',
                     documents: 'Documentos',
                 },
                 alerts: 'Alarmas',
