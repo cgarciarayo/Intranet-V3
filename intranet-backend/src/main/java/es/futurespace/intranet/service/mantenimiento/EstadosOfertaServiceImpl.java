@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
@@ -148,11 +149,14 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 }
 
                 ctEstadosOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
-                estadoOfertaRepository.save(ctEstadosOferta);
+                estadoOfertaRepository.recreateProject(ctEstadosOferta.getIdEstadoOferta());
             } else {
                 estadoOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
+                estadoOferta.setFechaAlta(new Date(System.currentTimeMillis()));
                 estadoOfertaRepository.save(estadoOferta);
             }
+
+            estadoOferta = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
             log.info(LOG_INFO + " - created estado oferta",
                     SecurityUtils.getCurrentUserLogin(),
@@ -208,40 +212,42 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         }
     }
 
+
     /**
      * Da de baja un estado de oferta con el estadoOferta de entrada
      *
-     * @param estadoOferta Objeto asociado a un estado de oferta
+     * @param idEstadoProyecto Objeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta con fecha de baja actualizada
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ID_ESTADO_OFERTA_NULL
      */
     @Override
-    public CtEstadosOferta dischargeEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+    public CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            CtEstadosOferta estado = null;
-            estado = estadoOfertaRepository.findByIdEstadoOferta(estadoOferta.getIdEstadoOferta());
-            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+            CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoProyecto).get();
 
-            if (estado == null) {
-                log.error("[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, estado.getIdEstadoOferta(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
+
+            if (estadosOferta == null) {
+                log.error("[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
+                        " Lanzando {}", userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
 
-            estado.setFechaBaja(new Date(System.currentTimeMillis()));
-            estado.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            estadoOfertaRepository.save(estado);
+            log.debug("[{}] Dando de baja CtEstadosOferta con id[{}]", userLoggedIn, idEstadoProyecto);
 
+            estadosOferta.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
+            estadoOfertaRepository.save(estadosOferta);
 
-            log.info(LOG_INFO + " - discharged estado oferta",
-                    SecurityUtils.getCurrentUserLogin(),
-                    RequestMethod.POST);
+            log.debug("[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn, idEstadoProyecto,
+                    estadosOferta.getIdCiaUsuarioBaja(), estadosOferta.getFechaBaja());
+            return estadosOferta;
 
-            return estado;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

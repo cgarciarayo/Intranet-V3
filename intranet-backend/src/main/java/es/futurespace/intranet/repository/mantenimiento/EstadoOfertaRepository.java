@@ -16,7 +16,7 @@ import java.util.List;
 public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, Integer> {
 
     /* Devuelve una lista con los estados de oferta activos (fechaBaja != null)*/
-    @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
+    @Query(value = "SELECT td FROM CtEstadosOferta td WHERE td.fechaBaja is null and td.idCiaUsuarioBaja is null ORDER BY td.nombre ASC")
     List<CtEstadosOferta> findAllFilterActives();
 
     @Modifying
@@ -26,12 +26,21 @@ public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, I
 
     @Modifying
     @Transactional
+    @Query(value = "UPDATE CtEstadosOferta ct SET ct.fechaBaja = null, ct.idCiaUsuarioBaja= null where ct.idEstadoOferta = :idEstadoOferta")
+    void recreateProject(@Param("idEstadoOferta") Integer idEstadoOferta);
+
+
+    @Modifying
+    @Transactional
     @Query(value = "UPDATE CtEstadosOferta ct SET ct.fechaBaja = :fechaBaja, " + "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " + "WHERE ct.idEstadoOferta = :idEstadoOferta")
     void dischargeEstadoOferta(@Param("idEstadoOferta") Integer idEstadoOferta, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
+
     CtEstadosOferta findCtEstadosOfertaByNombre(String nombre);
 
+
     CtEstadosOferta findByIdEstadoOferta(Integer idEstadoOferta);
+
 
     CtEstadosOferta save(CtEstadosOferta estadosOferta);
 }
