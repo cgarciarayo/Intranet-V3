@@ -14,6 +14,15 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
 
     List<CtEstadosProyecto> findByOrderByNombreAsc();
 
+    CtEstadosProyecto findByNombre(String nombre);
+
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL or ep.fechaAlta < current_date and" +
+            " ep.idCiaUsuarioBaja is null")
+    List<CtEstadosProyecto>  findAllEstadosProyectoActivos();
+
+    @Query(value = "SELECT * FROM CtEstadosProyecto", nativeQuery = true)
+    List<CtEstadosProyecto>  findAllEstadosProyecto();
+
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep where ep.fechaBaja is NULL ")
     List<CtEstadosProyecto> getAllNotFbaja();
 
@@ -28,6 +37,11 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     void updateEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
                                @Param("nombre") String nombre,
                                @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE CtEstadosProyecto ct SET ct.fechaBaja = null, ct.idCiaUsuarioBaja= null where ct.idEstadoProyecto = :idEstadoProyecto")
+    void recreateProject(@Param("idEstadoProyecto") Integer idEstadoProyecto);
 
     @Modifying
     @Transactional

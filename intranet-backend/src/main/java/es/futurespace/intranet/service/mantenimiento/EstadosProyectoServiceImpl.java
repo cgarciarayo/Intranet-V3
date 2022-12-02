@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
@@ -45,8 +46,15 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     @Override
     public List<CtEstadosProyecto> getAllEstadosProyecto(String userLoggedIn, boolean filterActive) {
         try {
-            EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoCache.getAllEstadosProyecto(filterActive);
+            List<CtEstadosProyecto> ctEstadosProyectoList = null;
+
+            if(filterActive){
+                ctEstadosProyectoList = estadosProyectoRepository.findAllEstadosProyectoActivos();
+            }else{
+                ctEstadosProyectoList = estadosProyectoRepository.findAllEstadosProyecto();
+            }
+
+
             return ctEstadosProyectoList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -95,15 +103,39 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     @Override
     public CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception {
         try {
-            EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            String nombre = ctEstadosProyecto.getNombre();
-            //validacion
-            validateNameEstadosProyecto(nombre, userLoggedIn);
-            validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
-            //añadimos el usuario creación al objeto
-            ctEstadosProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            ctEstadosProyecto = estadosProyectoRepository.save(ctEstadosProyecto);
-            estadosProyectoCache.reconfigure();
+
+            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+            log.debug("[{}] {}", userLoggedIn, ctEstadosProyecto);
+
+            validateNameEstadosProyecto(ctEstadosProyecto.getNombre(), userLoggedIn);
+
+            CtEstadosProyecto estadosProyecto = null;
+            log.debug("[{}] Buscando estado proyecto  con nombre=[{}]", userLoggedIn, ctEstadosProyecto.getNombre());
+            estadosProyecto = estadosProyectoRepository.findByNombre(ctEstadosProyecto.getNombre());
+
+
+            if (estadosProyecto != null) {
+
+                if (estadosProyecto.getFechaBaja() != null || estadosProyecto.getIdCiaUsuarioBaja() != null) {
+                    log.debug("Creando estado proyecto...");
+                    estadosProyecto.setFechaBaja(null);
+                    estadosProyecto.setIdCiaUsuarioBaja(null);
+                } else {
+                    log.error("[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
+                }
+                estadosProyecto.setIdCiaUsuarioAlta(idCiaEmpleado);
+                estadosProyectoRepository.recreateProject(estadosProyecto.getIdEstadoProyecto());
+            } else {
+                ctEstadosProyecto.setIdCiaUsuarioAlta(idCiaEmpleado);
+                ctEstadosProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
+                estadosProyectoRepository.save(ctEstadosProyecto);
+            }
+
+            ctEstadosProyecto = estadosProyectoRepository.findByNombre(ctEstadosProyecto.getNombre());
+
+
+            log.debug("[{}] CtEstadosProyecto = {}", userLoggedIn, ctEstadosProyecto);
             return ctEstadosProyecto;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -160,21 +192,25 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     @Override
     public CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception {
         try {
-            EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            CtEstadosProyecto ctEstadosProyecto = estadosProyectoCache.getEstadosProyectoById(idEstadoProyecto);
-            if (ctEstadosProyecto == null) {
-                log.error("[{}] Intentando dar de baja un EstadosProyecto con id[{}] no existente. Lanzando {}",
-                        userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
+
+            CtEstadosProyecto estadosProyecto = estadosProyectoRepository.findById(idEstadoProyecto).get();
+
+            if (estadosProyecto == null) {
+                log.error("[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
+                        " Lanzando {}", userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
-            validateidEstadoProyecto(idEstadoProyecto, userLoggedIn);
-            ctEstadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            estadosProyectoRepository.dischargeEstadosProyecto(
-                    ctEstadosProyecto.getIdEstadoProyecto(),
-                    ctEstadosProyecto.getFechaBaja(),
-                    ctEstadosProyecto.getIdCiaUsuarioBaja());
-            estadosProyectoCache.reconfigure();
-            return ctEstadosProyecto;
+
+            log.debug("[{}] Dando de baja CtEstadosProyecto con id[{}]", userLoggedIn, idEstadoProyecto);
+
+            estadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            estadosProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
+            estadosProyectoRepository.save(estadosProyecto);
+
+            log.debug("[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn, idEstadoProyecto,
+                    estadosProyecto.getIdCiaUsuarioBaja(), estadosProyecto.getFechaBaja());
+            return estadosProyecto;
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
