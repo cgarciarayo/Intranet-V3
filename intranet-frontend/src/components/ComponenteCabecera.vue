@@ -533,11 +533,31 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCliente">
           <!--          Filtros por Cliente-->
-          <v-text-field outlined class="text-field-class  " :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
+          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
               :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
               @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
          </v-col>
+         <v-row v-if="flagGestionProyectos" class="pt-5 ml-3 pb-5">
+          <div class="ml-2 mt-n1" @click="advSearch" v-show="!advSearchSelected">
+            <v-col>
+              <v-btn>
+                <v-icon>
+                    mdi-menu-down
+                  </v-icon>
+              </v-btn>
+            </v-col>
+            </div>
+            <div class="ml-2 mt-n1" @click="advSearch" v-show="advSearchSelected">
+            <v-col>
+              <v-btn>
+                <v-icon>
+                    mdi-menu-up
+                  </v-icon>
+              </v-btn>
+            </v-col>
+            </div>
+          </v-row>
          <!--          Filtros por Manager-->
         <v-col cols="12" sm="3" v-if="flagManagers || flagEmployeesManagers">
               <v-text-field
@@ -1057,6 +1077,7 @@ export default {
           return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
       },
+      advSearchSelected: false,
     }
   },
   methods:{
@@ -1459,6 +1480,13 @@ export default {
       })
       return cont > 4
     },
+    advSearch(){
+      if(this.advSearchSelected){
+        this.advSearchSelected=false
+      } else {
+        this.advSearchSelected=true
+      }
+    }
   },
   computed: {
     periodOfValidation(){
@@ -1649,7 +1677,7 @@ export default {
         this.clientIconAux = value
       }
     }
-  }
+  },
 }
 </script>
 
