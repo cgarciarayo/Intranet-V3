@@ -198,7 +198,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 existeConOtroNombre = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
                 if(existeConOtroNombre != null){
-                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
+                    log.error("[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
                 }
 
@@ -213,8 +213,6 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 estadoOfertaRepository.updateEstadoOferta(oldEstadosOferta.getIdEstadoOferta(),
                         oldEstadosOferta.getNombre(), oldEstadosOferta.getIdCiaUsuarioModi());
 
-
-
             }
             else{
                 log.error("[{}] Trying to update non existent CtEstadoOferta. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
@@ -223,7 +221,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             CtEstadosOferta estadosOfertaReturn = estadoOfertaRepository.findById(oldEstadosOferta.getIdEstadoOferta()).get();
 
-            log.debug("[{}] CtCompromisos = {}", userLoggedIn, estadoOferta);
+            log.debug("[{}] CtEstadosOferta = {}", userLoggedIn, estadoOferta);
 
             return  estadosOfertaReturn;
 

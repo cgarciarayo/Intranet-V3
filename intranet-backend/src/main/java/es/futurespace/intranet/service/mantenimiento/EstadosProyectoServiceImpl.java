@@ -147,33 +147,54 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     /**
      * Método para actualizar los datos de un estadosProyecto
      *
-     * @param ctEstadosProyecto estadosProyecto modificado para actualizar en Base de datos
+     * @param estadosProyecto estadosProyecto modificado para actualizar en Base de datos
      * @param userLoggedIn      usuario persistido en sesión (usuario logeado)
      * @return el estadosProyecto modificado
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o ya existe)
      */
     @Override
-    public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception {
+    public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto estadosProyecto, String userLoggedIn) throws Exception {
+
         try {
-            EstadosProyectoOnStartupCache estadosProyectoCache = EstadosProyectoOnStartupCache.getInstance();
-            Integer idEstadoProyecto = ctEstadosProyecto.getIdEstadoProyecto();
-            String nombre = ctEstadosProyecto.getNombre();
-            CtEstadosProyecto result = estadosProyectoCache.getEstadosProyectoById(ctEstadosProyecto.getIdEstadoProyecto());
-            if (result == null) {
+
+
+            CtEstadosProyecto oldEstadosProyecto = estadosProyectoRepository.findByNombre(estadosProyecto.getNombre());
+
+            if(oldEstadosProyecto != null){
+                log.debug("[{}] {}", userLoggedIn, estadosProyecto);
+
+                validateidEstadoProyecto(estadosProyecto.getIdEstadoProyecto(), userLoggedIn);
+                validateNameEstadosProyecto(estadosProyecto.getNombre(), userLoggedIn);
+
+                //Comprobación de que el nuevo nombre no existiese anteriormente
+                CtEstadosProyecto existeConOtroNombre = null;
+                existeConOtroNombre = estadosProyectoRepository.findByNombre(estadosProyecto.getNombre());
+
+                if(existeConOtroNombre != null){
+                    log.error("[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
+                }
+
+                if(!estadosProyecto.getNombre().equals(oldEstadosProyecto.getNombre())){
+                    oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
+                }
+
+               //insertamos última fecha de modificación y el usuario que la está realizando
+                oldEstadosProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                estadosProyectoRepository.updateEstadosProyecto(oldEstadosProyecto.getIdEstadoProyecto(), estadosProyecto.getNombre(),
+                        estadosProyecto.getIdCiaUsuarioModi());
+
+            }else{
+                log.error("[{}] Trying to update non existent CtEstadosProyecto. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE);
             }
-            //validacion
-            validateidEstadoProyecto(idEstadoProyecto, userLoggedIn);
-            validateNameEstadosProyecto(nombre, userLoggedIn);
-            validateNameEstadosProyectoNotExists(estadosProyectoCache, nombre, userLoggedIn);
-            //setteamos el id del usuario de modificación
-            ctEstadosProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            estadosProyectoRepository.updateEstadosProyecto(
-                    ctEstadosProyecto.getIdEstadoProyecto(),
-                    ctEstadosProyecto.getNombre(),
-                    ctEstadosProyecto.getIdCiaUsuarioModi());
-            estadosProyectoCache.reconfigure();
-            return ctEstadosProyecto;
+
+            CtEstadosProyecto estadosProyectoReturn = estadosProyectoRepository.findById(oldEstadosProyecto.getIdEstadoProyecto()).get();
+
+            log.debug("[{}] CtEstadosProyecto = {}", userLoggedIn, oldEstadosProyecto);
+
+            return estadosProyectoReturn;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
