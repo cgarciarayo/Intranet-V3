@@ -109,9 +109,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final Integer ACTIVITY_TYPE_FUTURE_DAY_ID = 13;
     private static final Integer ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID = 2;
 
-    private int mesesDiferencia = 0;
-    private List<LocalDate> mesesConsultar = new ArrayList<>();
-    private List<String> semanasConsultar = new ArrayList<>();
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final EntityManager entityManager;
     private final CalendarioService calendarioService;
@@ -124,7 +121,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final TiposActividadRepository tiposActividadRepository;
     private final TipoProyectoRepository tipoProyectoRepository;
     private final ProyectoRepository proyectoRepository;
-    private final ProyectoServiceImpl proyectoService;
     private final ConsultaIAsExcelView consultaIAsExcelView;
     private final Environment env;
     private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
@@ -143,7 +139,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             CalendarioRepository calendarioRepository,
                                             TiposActividadRepository tiposActividadRepository,
                                             TipoProyectoRepository tipoProyectoRepository,
-                                            ProyectoServiceImpl proyectoService,
                                             ConsultaIAsExcelView consultaIAsExcelView,
                                             InformesProductividadExcelView informesProductividadExcelView,
                                             ConsultaEstadoExcelView consultaEstadoExcelView,
@@ -160,7 +155,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.calendarioRepository = calendarioRepository;
         this.tiposActividadRepository = tiposActividadRepository;
         this.tipoProyectoRepository = tipoProyectoRepository;
-        this.proyectoService = proyectoService;
         this.consultaIAsExcelView = consultaIAsExcelView;
         this.informesProductividadExcelView = informesProductividadExcelView;
         this.consultaEstadoExcelView = consultaEstadoExcelView;
@@ -552,7 +546,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             List<ImputacionDTO> listImputaciones = imputacionActividadDTO.getImputaciones();
 
 
-            if (listImputaciones != null && listImputaciones.size() != 0) {
+            if (listImputaciones != null && !listImputaciones.isEmpty()) {
                 listImputaciones.forEach(imputacion -> {
                     PrProyectos proyecto = proyectoRepository.findProyectoById(imputacion.getIdProyecto());
                     java.util.Date today = Calendar.getInstance().getTime();
@@ -565,7 +559,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
         }
 
-        if (imputationDisabled.get()) {
+        if (Boolean.TRUE.equals(imputationDisabled.get())) {
             throw new IntranetException(ErroresEnum.PROJECT_FINISHED_IMPUTATION);
         }
 
@@ -1464,12 +1458,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             estadosFullSize.add(null);
                         }
                     }
-                    consultaEstado.add(new ConsultaEstadoDTO(empleado0.getIdCiaEmpleado(),
-                            empleado0.getNombre(),
-                            empleado0.getPrimerApellido(),
-                            empleado0.getSegundoApellido(),
-                            fechasInicioFullSize,
-                            estadosFullSize));
+                    ConsultaEstadoDTO consultaEstadoDTO = new ConsultaEstadoDTO();
+                    consultaEstadoDTO.setIdCiaEmpleado(empleado0.getIdCiaEmpleado());
+                    consultaEstadoDTO.setNombre(empleado0.getNombre());
+                    consultaEstadoDTO.setPrimerApellido(empleado0.getPrimerApellido());
+                    consultaEstadoDTO.setSegundoApellido(empleado0.getSegundoApellido());
+                    consultaEstadoDTO.setFechaInicio(fechasInicioFullSize);
+                    consultaEstadoDTO.setIdEstadoImputacion(estadosFullSize);
+                    consultaEstado.add(consultaEstadoDTO);
                     empleado0 = periodoImputacion.getEmpleado();
                     estados = new ArrayList<>();
                     estadosFullSize = new ArrayList<>();
@@ -1488,12 +1484,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     estadosFullSize.add(null);
                 }
             }
-            consultaEstado.add(new ConsultaEstadoDTO(empleado0.getIdCiaEmpleado(),
-                    empleado0.getNombre(),
-                    empleado0.getPrimerApellido(),
-                    empleado0.getSegundoApellido(),
-                    fechasInicioFullSize,
-                    estadosFullSize));
+            ConsultaEstadoDTO consultaEstadoDTO = new ConsultaEstadoDTO();
+            consultaEstadoDTO.setIdCiaEmpleado(empleado0.getIdCiaEmpleado());
+            consultaEstadoDTO.setNombre(empleado0.getNombre());
+            consultaEstadoDTO.setPrimerApellido(empleado0.getPrimerApellido());
+            consultaEstadoDTO.setSegundoApellido(empleado0.getSegundoApellido());
+            consultaEstadoDTO.setFechaInicio(fechasInicioFullSize);
+            consultaEstadoDTO.setIdEstadoImputacion(estadosFullSize);
+            consultaEstado.add(consultaEstadoDTO);
             return consultaEstado;
         } catch (IndexOutOfBoundsException e) {
             return Collections.emptyList();
@@ -1519,6 +1517,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             int endMes = (endCalendar.get(Calendar.YEAR) * 12) + endCalendar.get(Calendar.MONTH);
 
             //Diferencia en meses entre las dos fechas
+            int mesesDiferencia = 0;
             mesesDiferencia = endMes - startMes;
 
             log.info("Número de meses de diferencia: {}", mesesDiferencia);
@@ -1534,7 +1533,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         LocalDate mes = fechaInicio.toLocalDate();
         LocalDate mesSiguiente;
 
-        mesesConsultar = new ArrayList<>();
+        List<LocalDate> mesesConsultar = new ArrayList<>();
         mesesConsultar.add(mes);
 
         for (int i = calculateMonthsDifference(fechaInicio, fechaFin); i > 0; i--) {
@@ -1603,7 +1602,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
 
         periodoSemana = fechaInicioSemanaLaborable + "/" + fechaFinSemanaLaborable;
-        semanasConsultar = new ArrayList<>();
+        List<String> semanasConsultar = new ArrayList<>();
         semanasConsultar.add(periodoSemana);
 
         LocalDate fechaInicioSiguienteSemana;
@@ -1663,10 +1662,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         List<IaImputacionesProyectos> ias = new ArrayList<>();
         List<Float> horasJornadas = new ArrayList<>();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if(originView.equals(DIRECTOR)){
+        if (originView.equals(DIRECTOR)) {
             originView = ADMINISTRACION;
         }
-        switch (originView){
+        switch (originView) {
             case ADMINISTRACION:
                 //Se comprueba que se tienen los roles de director o administración
                 this.checkDirectorOrAdminPermissions();
@@ -1728,7 +1727,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
                 ias = imputacionesProyectosRepository.getActivityAllocationRequestByValidador(fechaInicio, fechaFin, idCiaValidador, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
                 break;
-            default: break;
+            default:
+                break;
         }
         return getMap(ias, horasJornadas, fechaInicio, fechaFin);
     }
@@ -2030,11 +2030,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             }
 
-            emp = new EmpleadosIaDTO(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado(), imp.getPeriodoImputacion().getEmpleado().getNombre(),
-                    imp.getPeriodoImputacion().getEmpleado().getPrimerApellido(), imp.getPeriodoImputacion().getEmpleado().getSegundoApellido(),
-                    imp.getPeriodoImputacion().getEmpleado().getPuesto().getNombre(), imp.getPeriodoImputacion().getEmpleado().getOficina().getNombre(),
-                    horasImputadas, imp.getTipoActividad().getNombre(), fechaImputacion, horasTotales);
-
+            emp = new EmpleadosIaDTO();
+            emp.setIdCiaEmpleado(imp.getPeriodoImputacion().getEmpleado().getIdCiaEmpleado());
+            emp.setNombre(imp.getPeriodoImputacion().getEmpleado().getNombre());
+            emp.setPrimerApellido(imp.getPeriodoImputacion().getEmpleado().getPrimerApellido());
+            emp.setSegundoApellido(imp.getPeriodoImputacion().getEmpleado().getSegundoApellido());
+            emp.setPuesto(imp.getPeriodoImputacion().getEmpleado().getPuesto().getNombre());
+            emp.setOficina(imp.getPeriodoImputacion().getEmpleado().getOficina().getNombre());
+            emp.setHorasImputadas(horasImputadas);
+            emp.setActividad(imp.getTipoActividad().getNombre());
+            emp.setFechaImputacion(fechaImputacion);
+            emp.setHorasTotales(horasTotales);
 
             String nombreUE;
             if (imp.getProyecto().getIdUnidadEjecucion() == null)
@@ -2186,11 +2192,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 //
 //        return new ModelAndView(consultaIAsExcelView, mapaAuxiliar);
 //    }
+
     /**
      * Metodo que devuelve el ModelAndView del Excel de las consultas de imputaciones
      *
      * @param originView            vista origen
-     * @param idEmpleadosList        lista con los empleados de los que se desea obtener información
+     * @param idEmpleadosList       lista con los empleados de los que se desea obtener información
      * @param fechaInicio           fecha de inicio de la consulta
      * @param fechaFin              fecha de fin de la consulta
      * @param idManagerList         lista con los proyectos sobre los que se desea realizar la consulta
@@ -2229,7 +2236,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);
         mapaAuxiliar.put(FECHA_INICIO, fechaInicio);
         mapaAuxiliar.put(FECHA_FIN, fechaFin);
-        if(originView.equals(DIRECTOR) || originView.equals(ADMINISTRACION)){
+        if (originView.equals(DIRECTOR) || originView.equals(ADMINISTRACION)) {
             String managerNames = managerAndRTNames.get(0).replace(",", ", ");
             String rTNames = managerAndRTNames.get(1).replace(",", ", ");
             mapaAuxiliar.put(MANAGER_NAMES, managerNames);

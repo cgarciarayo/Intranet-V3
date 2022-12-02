@@ -359,12 +359,24 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
                 fechaFin = cal.getTime();
                 acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), calculateTiempoMes(fechaInicio, fechaFin, acFichajesHorasTotalesList),
-                        null, fechaInicio, fechaFin, fullName));
+                AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO = new AcFichajesHorasTotalesDTO();
+                acFichajesHorasTotalesDTO.setIdCiaEmpleado(idCiaEmpleado);
+                acFichajesHorasTotalesDTO.setTiempoTotal(calculateTiempoTotal(acFichajesHorasTotalesList));
+                acFichajesHorasTotalesDTO.setTiempoMes(calculateTiempoMes(fechaInicio, fechaFin, acFichajesHorasTotalesList));
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                acFichajesHorasTotalesDTO.setNombreCompleto(fullName);
+                result.add(acFichajesHorasTotalesDTO);
             } else {
                 acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
-                result.add(new AcFichajesHorasTotalesDTO(idCiaEmpleado, calculateTiempoTotal(acFichajesHorasTotalesList), null,
-                        acFichajesHorasTotalesList, fechaInicio, fechaFin, fullName));
+                AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO = new AcFichajesHorasTotalesDTO();
+                acFichajesHorasTotalesDTO.setIdCiaEmpleado(idCiaEmpleado);
+                acFichajesHorasTotalesDTO.setTiempoTotal(calculateTiempoTotal(acFichajesHorasTotalesList));
+                acFichajesHorasTotalesDTO.setTiempoDia(acFichajesHorasTotalesList);
+                acFichajesHorasTotalesDTO.setFechaInicio(fechaInicio);
+                acFichajesHorasTotalesDTO.setFechaFin(fechaFin);
+                acFichajesHorasTotalesDTO.setNombreCompleto(fullName);
+                result.add(acFichajesHorasTotalesDTO);
             }
         }
         return result;
