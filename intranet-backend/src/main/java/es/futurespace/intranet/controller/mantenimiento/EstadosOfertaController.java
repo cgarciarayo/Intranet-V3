@@ -31,6 +31,7 @@ public class EstadosOfertaController {
     @Autowired
     EstadosOfertaService estadosOfertaService;
 
+
     /**
      * POST  /estadoOferta: Crea un nuevo estado de oferta.
      *
@@ -43,24 +44,17 @@ public class EstadosOfertaController {
     @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
-        HttpStatus httpStatus = HttpStatus.OK;
-        try {
-            log.info(LOG_INFO + " create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-            /* Check current user */
-            Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioAlta == null) {
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LOG_INFO + " create compromiso", userLoggedIn, RequestMethod.POST);
+
+        try {
+            if (userLoggedIn == null) {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
-
-            /* Set params for estadoOfertaNew */
-            CtEstadosOferta estadoOfertaNew = new CtEstadosOferta();
-            estadoOfertaNew.setNombre(estadoOferta.getNombre());
-            estadoOfertaNew.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-
             /* Creating new estadoOferta */
-            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOfertaNew);
-
+            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
@@ -315,13 +309,16 @@ public class EstadosOfertaController {
             estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
 
             /* Updating estadoOferta in the database */
-            CtEstadosOferta estadoOfertaDischarged = estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
+            estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
 
-            return ResponseEntity.created(new URI(URI_BASE + estadoOfertaDischarged.getIdEstadoOferta()))
+            //estadoOfertaRepository.save(estadoOfertaAux);
+
+
+            return ResponseEntity.created(new URI(URI_BASE + estadoOfertaAux.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
-                            estadoOfertaDischarged.getIdEstadoOferta().toString()))
-                    .body(estadoOfertaDischarged);
+                            estadoOfertaAux.getIdEstadoOferta().toString()))
+                    .body(estadoOfertaAux);
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

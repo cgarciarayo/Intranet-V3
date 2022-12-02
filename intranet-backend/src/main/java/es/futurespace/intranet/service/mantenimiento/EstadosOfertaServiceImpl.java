@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
@@ -38,8 +39,8 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     @Override
     public List<CtEstadosOferta> getAllEstadosOferta() {
         try {
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            return estadoOfertaCache.getAllEstadosOferta();
+            List<CtEstadosOferta> estadosOfertaList = estadoOfertaRepository.findAll();
+            return estadosOfertaList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -55,8 +56,8 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     @Override
     public List<CtEstadosOferta> getAllEstadosOfertaFilterActive() {
         try {
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            return estadoOfertaCache.getAllEstadosOfertaFilterActive();
+            List<CtEstadosOferta> estadosOfertaList = estadoOfertaRepository.findAllFilterActives();
+            return estadosOfertaList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
@@ -124,28 +125,40 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta createEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         try {
 
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
+            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
 
             /* Check tipoDesarrollo is valid */
             validateNombreEstadoOferta(estadoOferta);
-            validateNotExistNameEstadoOferta(estadoOferta, estadoOfertaCache);
+            //validateNotExistNameEstadoOferta(estadoOferta);
+            CtEstadosOferta ctEstadosOferta = null;
 
-            /* Set params for estadoOfertaAux */
-            CtEstadosOferta estadoOfertaAux = new CtEstadosOferta();
-            estadoOfertaAux.setNombre(estadoOferta.getNombre());
-            estadoOfertaAux.setIdCiaUsuarioAlta(estadoOferta.getIdCiaUsuarioAlta());
+            ctEstadosOferta = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
-            /* Saving estadoOfertaAux */
-            estadoOfertaRepository.save(estadoOfertaAux);
+            if (ctEstadosOferta != null) {
+                //En el caso de que exista compruebo que si tiene fecha de baja o id del usuario que la haya dado de baja
+                //Este método se usa cuando esta dado de baja y se recupera
+                if (ctEstadosOferta.getFechaBaja() != null || ctEstadosOferta.getIdCiaUsuarioBaja() != null) {
+                    log.debug("Creando estado oferta...");
+                    ctEstadosOferta.setFechaBaja(null);
+                    ctEstadosOferta.setIdCiaUsuarioBaja(null);
+                } else {
+                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                            idCiaEmpleado, ctEstadosOferta.getNombre(), ctEstadosOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
+                }
 
-            /* Refresh cache */
-            estadoOfertaCache.reconfigure();
+                ctEstadosOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
+                estadoOfertaRepository.save(ctEstadosOferta);
+            } else {
+                estadoOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
+                estadoOfertaRepository.save(estadoOferta);
+            }
 
             log.info(LOG_INFO + " - created estado oferta",
                     SecurityUtils.getCurrentUserLogin(),
                     RequestMethod.POST);
 
-            return estadoOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
+            return estadoOferta;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
@@ -206,27 +219,26 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta dischargeEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         try {
 
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
+            CtEstadosOferta estado = null;
+            estado = estadoOfertaRepository.findByIdEstadoOferta(estadoOferta.getIdEstadoOferta());
+            String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-            /* Check tipoDesarrollo is valid */
-            validateIdEstadoOferta(estadoOferta);
-            validateExistIdEstadoOferta(estadoOferta, estadoOfertaCache);
+            if (estado == null) {
+                log.error("[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}",
+                        userLoggedIn, estado.getIdEstadoOferta(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
+            }
 
-            /* Updating estadoOferta */
-            estadoOfertaRepository.dischargeEstadoOferta(
-                    estadoOferta.getIdEstadoOferta(),
-                    estadoOferta.getFechaBaja(),
-                    estadoOferta.getIdCiaUsuarioBaja());
+            estado.setFechaBaja(new Date(System.currentTimeMillis()));
+            estado.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            estadoOfertaRepository.save(estado);
 
-            /* Refresh cache */
-            estadoOfertaCache.reconfigure();
 
             log.info(LOG_INFO + " - discharged estado oferta",
                     SecurityUtils.getCurrentUserLogin(),
                     RequestMethod.POST);
 
-            return estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
-
+            return estado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
