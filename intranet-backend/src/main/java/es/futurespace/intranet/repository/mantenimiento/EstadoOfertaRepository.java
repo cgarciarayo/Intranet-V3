@@ -30,16 +30,7 @@ public interface EstadoOfertaRepository extends JpaRepository<CtEstadosOferta, I
     void recreateProject(@Param("idEstadoOferta") Integer idEstadoOferta);
 
 
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE CtEstadosOferta ct SET ct.fechaBaja = :fechaBaja, " + "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " + "WHERE ct.idEstadoOferta = :idEstadoOferta")
-    void dischargeEstadoOferta(@Param("idEstadoOferta") Integer idEstadoOferta, @Param("fechaBaja") Date fechaBaja, @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
-
-
     CtEstadosOferta findCtEstadosOfertaByNombre(String nombre);
-
-
-    CtEstadosOferta findByIdEstadoOferta(Integer idEstadoOferta);
 
 
     CtEstadosOferta save(CtEstadosOferta estadosOferta);
