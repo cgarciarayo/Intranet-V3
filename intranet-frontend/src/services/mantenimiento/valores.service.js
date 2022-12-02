@@ -34,10 +34,10 @@ function createValues (valores) {
 }
 
 // executes the request to add a new position
-function bajaValues (idValores) {
+function bajaValues (idValor) {
     return AXIOS({
         method: 'delete',
-        url: '/api/valores/' + idValores,
+        url: '/api/valores/' + idValor,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             Authorization: sessionStorage.getItem('token')
