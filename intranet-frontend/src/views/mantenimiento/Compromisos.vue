@@ -224,9 +224,11 @@ export default {
         compromisosService.updateCommitment(this.editedItem)
           .then(() => {
             this.getCommitments(this.filterActive)
+            this.dialogLoadSpinner = false
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
