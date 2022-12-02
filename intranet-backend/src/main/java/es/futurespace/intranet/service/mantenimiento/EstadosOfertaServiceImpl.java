@@ -1,10 +1,12 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -180,30 +182,50 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
         try {
 
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
+            CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta()).get();
 
-            /* Check estadoOferta is valid */
-            validateIdEstadoOferta(estadoOferta);
-            validateNombreEstadoOferta(estadoOferta);
-            validateExistIdEstadoOferta(estadoOferta, estadoOfertaCache);
-            validateNotExistNameEstadoOferta(estadoOferta, estadoOfertaCache);
+            if(oldEstadosOferta != null){
+                log.debug("[{}] {}", userLoggedIn, estadoOferta);
+                validateIdEstadoOferta(estadoOferta);
+                validateNombreEstadoOferta(estadoOferta);
 
-            /* Updating stadoOfertaAux */
-            estadoOfertaRepository.updateEstadoOferta(
-                    estadoOferta.getIdEstadoOferta(),
-                    estadoOferta.getNombre(),
-                    estadoOferta.getIdCiaUsuarioModi());
+                //Comprobar que el nuevo nombre no existiese anteriormente
+                CtEstadosOferta existeConOtroNombre = null;
+                existeConOtroNombre = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
-            /* Refresh cache */
-            estadoOfertaCache.reconfigure();
+                if(existeConOtroNombre != null){
+                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
+                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
+                }
 
-            log.info(LOG_INFO + " - updated estado oferta",
-                    SecurityUtils.getCurrentUserLogin(),
-                    RequestMethod.POST);
+                //Comprobar que sea distinto que el nuevo
+                if (!estadoOferta.getNombre().equals(oldEstadosOferta.getNombre())) {
+                    oldEstadosOferta.setNombre(estadoOferta.getNombre());
+                }
 
-            return estadoOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
+                //insertamos última fecha de modificación y el usuario que la está realizando
+                oldEstadosOferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+                estadoOfertaRepository.updateEstadoOferta(oldEstadosOferta.getIdEstadoOferta(),
+                        oldEstadosOferta.getNombre(), oldEstadosOferta.getIdCiaUsuarioModi());
+
+
+
+            }
+            else{
+                log.error("[{}] Trying to update non existent CtEstadoOferta. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
+            }
+
+            CtEstadosOferta estadosOfertaReturn = estadoOfertaRepository.findById(oldEstadosOferta.getIdEstadoOferta()).get();
+
+            log.debug("[{}] CtCompromisos = {}", userLoggedIn, estadoOferta);
+
+            return  estadosOfertaReturn;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
