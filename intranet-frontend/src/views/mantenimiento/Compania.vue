@@ -140,7 +140,7 @@
                   type="text"
               ></v-text-field>
             </v-col>
-            <v-col cols="12" sm="4">
+            <!-- <v-col cols="12" sm="4">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -150,7 +150,7 @@
                   append-icon="mdi-fax"
                   type="text"
               ></v-text-field>
-            </v-col>
+            </v-col> -->
             <!--<v-col cols="12" sm="3">
               <v-autocomplete
                   class="text-field-class"
@@ -162,7 +162,7 @@
                   return-object
               ></v-autocomplete>
             </v-col>-->
-            <v-col cols="12" sm="4">
+            <!-- <v-col cols="12" sm="4">
               <v-autocomplete
                   class="text-field-class"
                   outlined
@@ -173,7 +173,7 @@
                   :label="$t('lSector')"
                   return-object
               ></v-autocomplete>
-            </v-col>
+            </v-col> -->
             <!--<v-col cols="12" sm="3">
               <v-text-field
                   class="text-field-class"
