@@ -65,6 +65,7 @@
                               :call-reject="confirmarRechazo" :headers="headers"
                               :loading-data="loading" :flag-validacion-vacaciones-manager="true">
             </componente-tabla>
+
           </v-tab-item>
           <v-tab-item class="mb-3">
 
@@ -116,6 +117,7 @@ export default {
     textAreaValidation:'',
     isPersistent : false,
     buttonAccpetOrReject: false,
+    
 
     validacionRRHH:{
       periodosVacaciones:{},
@@ -134,6 +136,7 @@ export default {
       periodosVacaciones:[],
       solicitudesVacaciones: {},
     },
+   
 
     tab: null,
     search: '',
@@ -143,8 +146,8 @@ export default {
     headers: [
       { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false, width:'5%',class: "headerTableColor"},
       { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%',class: "headerTableColor"},
-      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'left',width:'15%',class: "headerTableColor"},
       { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%',class: "headerTableColor"},
+      { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '10%',class: "headerTableColor"},
       { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left',width:'10%',class: "headerTableColor"},
       { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,width:'5%', class:'headerTableColor'},
 
@@ -193,6 +196,7 @@ methods: {
         .then((response) => {
           this.dialogLoadSpinner = false
           this.validacionRRHH = response.data
+          this.calculateDays(this.validacionRRHH)
           this.loading=false
         })
         .catch((error) => {
@@ -210,6 +214,7 @@ methods: {
     vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
         .then((response) => {
           this.disfrutadas = response.data
+          this.calculateDays(this.disfrutadas)
           this.loading =false
         })
         .catch((error) => {
@@ -225,6 +230,7 @@ methods: {
     vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
         .then((response) => {
           this.validadas = response.data
+          this.calculateDays(this.validadas)
           this.loading =false
         })
         .catch((error) => {
@@ -240,6 +246,7 @@ methods: {
         .then((response) => {
           this.dialogLoadSpinner = false
           this.validacionPLandManager = response.data
+          this.calculateDays(this.validacionPLandManager)
           this.loading =false
         })
         .catch((error) => {
@@ -292,10 +299,22 @@ methods: {
           })
         }
       })
-
   },
+  calculateDays(validaciones){
 
-
+      for(let i = 0; i< validaciones.length; i++){
+        let diasPeriodo = 0
+        let object = validaciones[i]
+        for(let j=0; j<validaciones[i].periodosVacaciones.length; j++){
+          let fechaInicio = new Date(validaciones[i].periodosVacaciones[j].fechaInicio)
+          let fechaFin = new Date(validaciones[i].periodosVacaciones[j].fechaFin)
+          let diferenciaTiempo = fechaFin - fechaInicio
+          let diferenciaDias = diferenciaTiempo/(1000 * 60 * 60 * 24) + 1
+          diasPeriodo += diferenciaDias
+        }
+        object['diasTotalesPeriodo'] = diasPeriodo
+      }
+    },
 },
 computed: {
   pageTitle: function () {
@@ -335,15 +354,14 @@ computed: {
         p => !toSearch.toLowerCase().includes(p))
 
       })
+  }
   },
-},
 
 created () {
   this.getValidateByRRHH()
   this.getVacacionesDisfrutadas()
   this.getVacacionesValidadas()
   this.getSolicitudesVacacionesPendienteValidarPLManager()
-
   }
 }
 
