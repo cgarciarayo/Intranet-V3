@@ -514,7 +514,7 @@
                                           @saveObjects="guardarRolesEmpleado">
               </componente-tabla-selecable>
             </v-col>
-            <div v-if="flagEditarRoles"> 
+            <div v-if="flagEditarRoles" class="mt-4"> 
               <v-col v-for="rol in roles" v-bind:key="rol.idRol" class="mt-n12" cols="12" md="12">
                 <span>
                   <v-checkbox v-model="rolSeleccionadoCheck"
