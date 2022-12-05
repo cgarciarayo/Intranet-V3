@@ -30,7 +30,8 @@
                         :itemPorDefecto="defaultPosition"
                         @guardarDatos="saveItemConfirm" 
                         :titulo="itemDialogTitle" 
-                        :flagPuestos="true">
+                        :flagPuestos="true"
+                        :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
