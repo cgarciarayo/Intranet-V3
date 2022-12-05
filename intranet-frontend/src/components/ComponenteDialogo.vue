@@ -9,20 +9,273 @@
           <v-row class="pb-4">
             <h3 class="ml-3">{{ titulo }}</h3>
           </v-row>
-          <v-row v-if="flagNombre">
-            <v-col cols="12" md="12">
+          <v-row>
+            <v-col v-if="flagNombre" cols="12" md="12">
               <v-text-field outlined
                             class="text-field-class"
                             v-model.trim="editedItem.nombre"
-                            :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
+                            :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLength50]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :label="$t('lName')"
                             append-icon="mdi-text">
               </v-text-field>
             </v-col>
-          </v-row>
-          <v-row v-if="flagProbabilidad">
-            <v-col cols="12" md="12">
+            <v-col v-if="flagApellidos" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-account-outline"
+                            v-model.trim="editedItem.primerApellido"
+                            :label="$t('lSurname')"
+                            type="text"
+                            :rules="[rules.maxLength60]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagApellidos" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-account-outline"
+                            v-model.trim="editedItem.segundoApellido"
+                            :label="$t('lSecondSurname')"
+                            type="text"
+                            :rules="[rules.maxLength60]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagEmail" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-email-outline"
+                            v-model.trim="editedItem.email"
+                            :label="$t('lEmail')"
+                            type="text"
+                            :rules="[rules.maxLength40,rules.validations.email]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-select outlined
+                        class="v-selector-class"
+                        v-model="editedItem.idOficina"
+                        :items="oficinas"
+                        :item-text="item => item.nombre"
+                        item-value="idOficina"
+                        :label="$t('lOffice')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.required]"
+                        append-icon="mdi-office-building-marker-outline"
+                        @change="cambioOficina()">
+              </v-select>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-select outlined
+                        class="v-selector-class"
+                        v-model="editedItem.idPuesto"
+                        :items="puestos"
+                        :item-text="item => item.nombre"
+                        item-value="idPuesto"
+                        :label="$t('lPosition')"
+                        :placeholder="$t('lRequiredPlaceholder')"
+                        :rules="[rules.required]"
+                        append-icon="mdi-graph-outline"
+              ></v-select>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.tarjeta"
+                            :label="$t('lCard')"
+                            append-icon="mdi-smart-card-outline">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.horasSemanales"
+                            :rules="[rules.required, rules.noNegativeValue]"
+                            :label="$t('lHoursPerWeek')"
+                            type="number"
+                            append-icon="mdi-calendar-clock"
+                            min="0"
+                            max="40"
+                            oninput="if(Number(this.value) > Number(this.max)) this.value = this.max;">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="2">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.idCiaEmpleado"
+                            :rules="[rules.required, rules.noNegativeValue]"
+                            :label="$t('lCode')"
+                            type="number"
+                            append-icon="mdi-numeric"
+                            :disabled="!idCiaEditable"
+                            min="0">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-menu class="px-4 ma-4"
+                      v-model="calendarioFechaInicio"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field outlined
+                                class="text-field-class"
+                                append-icon="mdi-calendar-month-outline"
+                                @click:append="on.click"
+                                :value="setSeparatorToDatePickerDays(editedItem.fechaAltaCia)" readonly
+                                :rules="[rules.required]"
+                                :label="$t('lEmployeeJoiningDate') "
+                                v-bind="attrs" v-on="on" @click:clear="editedItem.fechaAltaCia=''">
+                  </v-text-field>
+                </template>
+                <v-date-picker @input="calendarioFechaInicio = false"
+                                v-if="calendarioFechaInicio"
+                                v-model="editedItem.fechaAltaCia"
+                                :max="editedItem.fechaBajaCia"
+                                width="300"
+                                locale="es-ES"
+                                first-day-of-week="1">
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="6" md="3">
+              <v-menu class="px-4 ma-4"
+                      v-model="calendarioFechaFin"
+                      :close-on-content-click="false"
+                      transition="scale-transition"
+                      offset-y>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field outlined
+                                class="text-field-class"
+                                append-icon="mdi-calendar-month-outline"
+                                :value="setSeparatorToDatePickerDays(editedItem.fechaBajaCia)"
+                                @click:append="on.click"
+                                readonly
+                                :label="$t('lEmployeeLeavingDate') "
+                                v-bind="attrs" v-on="on" @click:clear="editedItem.fechaBajaCia=''">
+                  </v-text-field>
+                </template>
+                <v-date-picker
+                    @input="calendarioFechaFin = false"
+                    v-if="calendarioFechaFin"
+                    v-model="editedItem.fechaBajaCia"
+                    :min="editedItem.fechaAltaCia"
+                    width="300"
+                    locale="es-ES"
+                    first-day-of-week="1">
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="4" md="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="cuentBancariaRealDescifrada"
+                            :label="$t('lBankAccountNumber')"
+                            append-icon="mdi-bank-outline">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="2" md="1">
+              <v-tooltip content-class="custom-tooltip" top>
+                <template v-slot:activator="{ on, attrs }">
+                  <v-icon v-bind="attrs"
+                      v-on="on"
+                      type="button"
+                      v-clipboard:copy="cuentBancariaRealDescifrada"
+                      v-clipboard:success="onCopy"
+                      v-clipboard:error="onError"
+                      style="margin-top: 4px">
+                      mdi-content-copy
+                  </v-icon>
+                </template>
+                <span>{{ $t('ttCopyBankAccountNumber') }}</span>
+              </v-tooltip>
+            </v-col>
+            <v-tooltip content-class="custom-tooltip" top :disabled="!revisarCPDAlmacenDesactivado">
+              <template v-slot:activator="{ on }">
+                <div v-on="on">
+                  <v-checkbox
+                      v-model="editedItem.accesoCPD"
+                      :label="$t('lAccessCPD')"
+                      :disabled="revisarCPDAlmacenDesactivado"
+                      style="width: fit-content"
+                      class="ml-3 mr-8"
+                  >
+                  </v-checkbox>
+                </div>
+              </template>
+              <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+            </v-tooltip>
+            <v-tooltip content-class="custom-tooltip" top :disabled="!revisarCPDAlmacenDesactivado">
+              <template v-slot:activator="{ on }">
+                <div v-on="on" class="my-0">
+                  <v-checkbox
+                      v-model="editedItem.accesoAlmacen"
+                      :label="$t('lAccessAlmacen')"
+                      :disabled="revisarCPDAlmacenDesactivado"
+                      style="width: fit-content"
+                      class="mr-8">
+                  </v-checkbox>
+                </div>
+              </template>
+              <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+            </v-tooltip>
+            <v-checkbox
+                v-model="editedItem.excluidoNotificaciones"
+                :label="$t('lExcludeNotifications')"
+                style="width: fit-content">
+            </v-checkbox>
+            <v-col v-if="flagEmpleado" cols="12">
+              <h3>{{ $t('tVacations') }}</h3>
+            </v-col>
+            <v-col cols="12" sm="4">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.diasVacacionesPasado"
+                            :label="tituloDiasVacacionesPasadas"
+                            type="number"  
+                            min="0">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="4"
+                   v-show="editedItem.diasVacacionesPasado > 0
+                  || editedItem.vacacionesPasadoNoCaducan === true">
+              <v-checkbox v-model="editedItem.vacacionesPasadoNoCaducan"
+                          label="No caducan">
+              </v-checkbox>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="4">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.diasVacacionesPresente"
+                            :label="tituloDiasVacaciones"
+                            type="number"
+                            min="0"
+                            item-value="diasVacacionesPresente">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="4">
+              <v-text-field outlined
+                            class="text-field-class"
+                            v-model="editedItem.diasVacacionesFuturo"
+                            :label="tituloDiasVacacionesFuturas"
+                            type="number"
+                            min="0">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagEmpleado" cols="12" sm="4">
+              <v-autocomplete outlined
+                              class="text-field-class"
+                              v-model="editedItem.idCiaManager"
+                              :items="managers"
+                              :item-text="item => item.idCiaEmpleado+' - '+item.nombre +' '+item.primerApellido +' '+item.segundoApellido"
+                              :item-disabled="item => editedItem.idCiaEmpleado === item.idCiaEmpleado"
+                              item-value="idCiaEmpleado"
+                              :label="$t('lManager')"
+                              type="String"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :rules="[rules.required]">
+              </v-autocomplete>
+            </v-col>
+            <v-col v-if="flagProbabilidad" cols="12" md="12">
               <v-text-field outlined
                             class="text-field-class"
                             append-icon="mdi-percent"
@@ -32,19 +285,17 @@
                             :label="$t('lProbability')">
               </v-text-field>
             </v-col>
-          </v-row>
-          <v-row v-if="flagPuestos">
-            <v-col cols="12" sm="6">
+            <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field outlined 
                             class="text-field-class pt-1"
                             append-icon="mdi-account-tie-outline"
                             v-model.trim="editedItem.nombre"
-                            :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLengthName]"
+                            :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength50]"
                             :placeholder="$t('lRequiredPlaceholder')" 
                             :label="$t('lPosition')">
               </v-text-field>
             </v-col>
-            <v-col cols="12" sm="6">
+            <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field outlined
                             append-icon="mdi-currency-eur"
                             class="text-field-class pt-1" 
@@ -54,14 +305,14 @@
                             :placeholder="$t('lRequiredPlaceholder')">
               </v-text-field>
             </v-col>
-          </v-row>
-          <v-checkbox v-if="flagPuestos"
-                      class="mb-3 mt-n4" 
-                      v-model="editedItem.conRentabilidad"
-                      :label="$t('lWithProfitability')">
-          </v-checkbox>
-          <v-row v-if="flagAltaRoles">
-            <v-col cols="12" md="6" sm="6">
+            <div class="ml-3">
+              <v-checkbox v-if="flagPuestos"
+                          class="mb-3 mt-n4" 
+                          v-model="editedItem.conRentabilidad"
+                          :label="$t('lWithProfitability')">
+              </v-checkbox>
+            </div>
+            <v-col v-if="flagAltaRoles" cols="12" md="6" sm="6">
               <v-autocomplete outlined 
                               class="text-field-class"
                               append-icon="mdi-account-tie-outline"
@@ -83,9 +334,7 @@
                             hide-details>
               </v-text-field>
             </v-col>
-          </v-row>
-          <v-row v-if="rolSeleccionado">
-            <v-col cols="12" md="12">
+            <v-col v-if="rolSeleccionado" cols="12" md="12">
               <componente-tabla-selecable :headers="headers"
                                           :elements="elementos"
                                           :search="search"
@@ -94,21 +343,19 @@
                                           @saveObjects="guardarRolesEmpleado">
               </componente-tabla-selecable>
             </v-col>
-          </v-row>
-          <v-row v-if="flagEditarRoles">
-            <v-col v-for="rol in roles" v-bind:key="rol.idRol" class="my-n7" cols="12" md="12">
-              <span>
-                <v-checkbox v-model="rolSeleccionadoCheck" 
-                            :label="rol.label"
-                            :value="rol.idRol" 
-                            :key="rol.idRol"
-                            @change="guardarRolSeleccionadoCheck">
-                </v-checkbox>
-              </span>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="12" md="12">
+            <div v-if="flagEditarRoles"> 
+              <v-col v-for="rol in roles" v-bind:key="rol.idRol" class="mt-n12" cols="12" md="12">
+                <span>
+                  <v-checkbox v-model="rolSeleccionadoCheck"
+                              :label="rol.label"
+                              :value="rol.idRol" 
+                              :key="rol.idRol"
+                              @change="guardarRolSeleccionadoCheck">
+                  </v-checkbox>
+                </span>
+              </v-col>
+            </div>
+            <v-col v-if="flagUE" cols="12" md="12">
               <v-autocomplete outlined
                               class="text-field-class"
                               :items="directores"
@@ -121,9 +368,7 @@
                               :placeholder="directorPlaceholder">
               </v-autocomplete>
             </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="12" md="12">
+            <v-col v-if="flagUE" cols="12" md="12">
               <v-autocomplete outlined
                               class="text-field-class"
                               :items="productManagers"
@@ -135,24 +380,224 @@
                               :placeholder="pmPlaceholder">
               </v-autocomplete>
             </v-col>
+            <v-col v-if="flagCompania || flagCliente" cols="12" sm="6">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.cif"
+                            :rules="[rules.validations.cif]"
+                            :label="$t('lCif')"
+                            append-icon="mdi-smart-card-outline"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.direccion"
+                            :rules="[rules.maxLength100]"
+                            :label="$t('lAddress')"
+                            append-icon="mdi-map-marker-outline"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-autocomplete class="text-field-class"
+                              outlined
+                              item-text="nombre"
+                              v-model="editedItem.pais"
+                              :items="paises"
+                              :label="$t('lCountry')"
+                              append-icon="mdi-map-marker-outline"
+                              @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
+                              return-object>
+              </v-autocomplete>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-autocomplete class="text-field-class"
+                              outlined
+                              item-text="nombre"
+                              v-model="editedItem.provincia"
+                              :items="provincias"
+                              :label="$t('lProvince')"
+                              append-icon="mdi-map-marker-outline"
+                              :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              return-object>
+              </v-autocomplete>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.codigoPostal"
+                            :rules="[rules.validations.numeric, rules.maxLength5]"
+                            :label="$t('lPostalCode')"
+                            append-icon="mdi-mailbox-up-outline"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.localidad"
+                            :rules="[rules.maxLength30]"
+                            :label="$t('lCity')"
+                            append-icon="mdi-map-marker-outline"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagContacto || flagCliente" cols="12" sm="4">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.telefono1"
+                            :rules="[rules.validations.phoneNumber]"
+                            :label="$t('lPhoneNumber1')"
+                            append-icon="mdi-phone-outline"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagContacto || flagCliente" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-phone-outline"
+                            v-model.trim="editedItem.telefono2"
+                            :rules="[rules.validations.phoneNumber]"
+                            :label="$t('lPhoneNumber2')"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagContacto" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-office-building-outline"
+                            v-model.trim="editedItem.departamento"
+                            :label="$t('lDepartment')"
+                            type="text"
+                            :rules="[rules.maxLength25]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagContacto" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-graph-outline"
+                            v-model.trim="editedItem.cargo"
+                            :label="$t('lPosition')"
+                            type="text"
+                            :rules="[rules.maxLength100]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagCliente" cols="12" sm="4">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.fax"
+                            :rules="[rules.validations.phoneNumber]"
+                            :label="$t('lFaxNumber')"
+                            append-icon="mdi-fax"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col v-if="flagCliente" cols="12" sm="3">
+              <v-autocomplete class="text-field-class"
+                              outlined
+                              item-text="nombre"
+                              v-model="editedItem.tipoCliente"
+                              :items="tiposCliente"
+                              :label="$t('lType') + ' ' + $t('lClient')"
+                              return-object
+              ></v-autocomplete>
+            </v-col>
+            <v-col v-if="flagCompania || flagCliente" cols="12" sm="4">
+              <v-autocomplete class="text-field-class"
+                              outlined
+                              item-text="nombre"
+                              append-icon="mdi-text"
+                              v-model="editedItem.sector"
+                              :items="sectores"
+                              :label="$t('lSector')"
+                              return-object>
+              </v-autocomplete>
+            </v-col>
+            <v-col v-if="flagCliente" cols="12" sm="3">
+              <v-text-field
+                  class="text-field-class"
+                  outlined
+                  :value="editedItem.empleadoTAM ?
+                          editedItem.empleadoTAM.idCiaEmpleado + ' - ' +
+                          editedItem.empleadoTAM.nombre + ' ' +
+                          editedItem.empleadoTAM.primerApellido + ' ' +
+                          editedItem.empleadoTAM.segundoApellido
+                        : ''"
+                  :label="$t('lEmployeeTamSdm')"
+                  type="text"
+                  readonly
+                  append-icon="mdi-account-outline"
+                  @click="dialogEmpleadoByPuestoSelector = true"
+              >
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagCompania || flagCliente" cols="12">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.web"
+                            :rules="[rules.validations.web]"
+                            :label="$t('lWeb')"
+                            append-icon="mdi-web"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagContacto" cols="6">
+              <v-text-field outlined
+                            class="text-field-class"
+                            :value="editedItem.cliente ?
+                                  editedItem.cliente.nombre
+                                : ''"
+                            :rules="[rules.validations.required]"
+                            :label="$t('lClient')"
+                            :placeholder="$t('lRequired')"
+                            type="text"
+                            readonly
+                            append-icon="mdi-briefcase-search"
+                            @click="abrirSelectorCliente"
+              ></v-text-field>
+            </v-col>
           </v-row>
           <v-row class="justify-start">
-              <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="cerrarDialogo">{{ $t('bCancel') }}</v-btn>
+              <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
+              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="cerrarDialogo()">{{ $t('bCancel') }}</v-btn>
           </v-row>
         </v-card>
       </v-form>
     </v-dialog>
+    <ClientesSelectorWithFrontPagination 
+        :dialogListaClientes.sync="dialogListaClientes"
+        :clientSelectedObject.sync="editedItem.cliente"
+        :single-select="true"
+        @cancel="cerrarSelectorCliente"
+        @save="guardarSelectorCliente"
+        class="elevation-2"
+      />
+      <empleado-by-puesto-selector
+        :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
+        :empleadoSelected.sync="editedItem.empleadoTAM"
+        :singleSelection="true"
+        @cancel="cerrarSelectorEmpleado"
+        @save="guardarSelectorEmpleado"
+        class="elevation-2"
+    />
   </div>
 </template>
 <script>
 import validations from "@/mixins/validations";
 import componenteTablaSelecable from "@/components/ComponenteTablaSelecable"
+import ClientesSelectorWithFrontPagination from './Selectores/ClientesSelectorWithFrontPagination.vue'
+import empleadoByPuestoSelector from "./Selectores/EmpleadoByPuestoSelector.vue"
+import dateFormatting from "../mixins/dateFormatting";
 
 export default {
   components:{
-    componenteTablaSelecable
+    componenteTablaSelecable,
+    ClientesSelectorWithFrontPagination,
+    empleadoByPuestoSelector
   },
+  mixins:[dateFormatting],
   props:{
     ancho: {type: String},
     cerrar: {type: Function},
@@ -163,35 +608,76 @@ export default {
     itemPorDefecto: {type: Object},
     itemKey: {type: String},
     guardar: {type: Function},
+    managers: {type: Array},
+    oficinas: {type: Array},
+    paises: {type: Array},
+    puestos: {type: Array},
     productManagers: {type: Array},
+    provincias: {type: Array},
     pmPlaceholder: {type: String},
     roles: {type: Array},
+    sectores: {type: Array},
     singleSelection: {type: Boolean},
+    tiposCliente: {type: Array},
     titulo: {type: String},
+    
     // Flags 
+    flagAltaRoles: {type: Boolean},
+    flagApellidos: {type: Boolean},
+    flagCliente: {type: Boolean},
+    flagCompania: {type: Boolean},
+    flagContacto: {type: Boolean},
+    flagEmail: {type: Boolean},
+    flagEmpleado: {type: Boolean},
+    flagEditarRoles: {type: Boolean},
     flagNombre: {type: Boolean},
     flagProbabilidad: {type: Boolean},
     flagPuestos: {type: Boolean},
-    flagAltaRoles: {type: Boolean},
-    flagEditarRoles: {type: Boolean},
+    flagUE: {type: Boolean},  
   },
   data () {
     return{
+      // Fechas
+      calendarioFechaInicio: false,
+      calendarioFechaFin: false,
+      cuentBancariaRealDescifrada: '',
       editedItem: {},
       editedIndex: -1,
+      dialogListaClientes: false,
+      dialogEmpleadoByPuestoSelector: false,
       elementos: [],
+      idCiaEditable: true,
+      revisarCPDAlmacenDesactivado: true,
       rolSeleccionado: '',
       rolSeleccionadoCheck: [],
       rules: {
         validations: validations,
-        maxLengthName: value => {
+        maxLength100: value => {
+          return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength60: value => {
+          return (!value || (value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength50: value => {
           return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
-        maxLengthNameTipoAct: value => {
-          return ((value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+        maxLength40: value => {
+          return (!value || (value) && (value.trim().length <= 40)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength30: value => {
+          return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength25: value => {
+          return (!value || (value) && (value.trim().length <= 25)) || this.$t('lMaxLengthDefault')
+        },
+        maxLength5: value => {
+          return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
         },
       },
       search: '',
+      tituloDiasVacaciones: '',
+      tituloDiasVacacionesPasadas: '',
+      tituloDiasVacacionesFuturas: '',
     }
   },
   methods: {
@@ -209,7 +695,7 @@ export default {
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
       this.search = ''
-      this.limpiarValidacion()
+      this.limpiarFormulario()
       this.cerrar()
     },
     /**
@@ -221,7 +707,7 @@ export default {
     /**
      * Metodo que resetea los requisitos
      */
-    limpiarValidacion () {
+    limpiarFormulario () {
       return this.$refs.form.reset()
     },
     guardarRolSelector(){
@@ -232,12 +718,62 @@ export default {
     },
     guardarRolSeleccionadoCheck(){
       this.$emit('guardarRolSeleccionadoCheck', this.rolSeleccionadoCheck)
-    }
+    },
+    /*Abrir el modal para seleccionar un cliente*/
+    abrirSelectorCliente () {
+      this.dialogListaClientes = true
+    },
+    /*Cuando se cierra el dialogo de elegir un asignamos el cliente al ctContactos*/
+    cerrarSelectorCliente(){
+      this.dialogListaClientes = false
+    },
+    guardarSelectorCliente(cliente){
+      this.dialogListaClientes = false
+      if (cliente != null){
+        this.editedItem.cliente = cliente
+        this.editedItem.idCliente = cliente.idCliente
+      }
+        else{
+        this.editedItem.cliente = null
+      }
+    },
+    cerrarSelectorEmpleado() {
+      this.dialogEmpleadoByPuestoSelector = false
+    },
+    guardarSelectorEmpleado(empleado) {
+      this.dialogEmpleadoByPuestoSelector = false
+      this.editedItem.empleadoTAM = empleado != null ? empleado : null
+    },
+    cambioOficina(){
+      this.revisarCPDAlmacenDesactivado = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
+      if (this.editedItem.idOficina === 2){
+        this.editedItem.accesoCPD=false
+        this.editedItem.accesoAlmacen = false
+      }
+    },
+    onCopy: function (e) {
+      alert(this.$t('mAccountNumberCopied')+': ' + e.text)
+    },
+    onError: function (e) {
+      alert(this.$t('mFailCopyAccountNumber')+': ' + e.text)
+    },
+    getTitulosVacaciones (){
+      let date = new Date()
+      let year = date.getFullYear()
+      let pastYear = year-1
+      let nextYear = year+1
+      this.tituloDiasVacaciones = this.$t('lPendingDays')+' '+year
+      this.tituloDiasVacacionesPasadas = this.$t('lPendingDays')+ ' ' +pastYear
+      this.tituloDiasVacacionesFuturas = this.$t('lPendingDays')+ ' '+ nextYear
+    },
   },
   computed: {
     isDark(){
       return this.$vuetify.theme.dark
     },
+  },
+  mounted() {
+    this.getTitulosVacaciones()
   }
 }
 </script>

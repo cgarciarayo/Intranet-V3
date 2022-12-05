@@ -19,7 +19,7 @@
                          :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
+    <!-- <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="60%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
@@ -186,16 +186,19 @@
           </v-row>
         </v-card>
       </v-form>
-    </v-dialog>
+    </v-dialog> -->
     <!-- Dialog de seleccion de clientes-->
-      <ClientesSelectorWithFrontPagination 
-        :dialogListaClientes.sync="dialogListaClientes"
-        :clientSelectedObject.sync="editedItem.cliente"
-        :single-select="true"
-        @cancel="cancelClientSelector"
-        @save="saveClientSelector"
-        class="elevation-2"
-      />
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultContact"
+                        :flagApellidos="true"
+                        :flagContacto="true"
+                        :flagNombre="true"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <componente-tabla v-if="filteredElements && filteredElements.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
@@ -204,19 +207,18 @@
 <script>
 import {contactosService} from '@/services/mantenimiento/contactos.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
-import validations from '@/mixins/validations'
-import ClientesSelectorWithFrontPagination from '../../components/Selectores/ClientesSelectorWithFrontPagination.vue'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 
 export default {
   name: 'contactos',
   components: {
-    ClientesSelectorWithFrontPagination,
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     dialogAvisos
   },
   data () {
@@ -237,35 +239,8 @@ export default {
       paises: [],
       provincias: [],
       dialogSave: false,
-      dialogListaClientes: false,
       search: '',
-      rules:{
-        validations: validations,
-        length30ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 30 ||  this.$t('lMaxLengthDefault'))
-        },
-        length60ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 60 || this.$t('lMaxLengthDefault'))
-        },
-        length40ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 40 || this.$t('lMaxLengthDefault'))
-        },
-        length25ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 25 || this.$t('lMaxLengthDefault'))
-        },
-        length100ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 100 || this.$t('lMaxLengthDefault'))
-        },
-        length5ValidationMax: value => {
-          if (!value) return true
-          else return (value.toString().length <= 5 || this.$t('lMaxLengthDefault'))
-        },
-      },
+      ancho: '60%',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
@@ -332,7 +307,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.contacts.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      //console.log(this.editedItem)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
@@ -356,22 +332,18 @@ export default {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultContact)
       this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultContact)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.deleteContact()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.sendContact()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.sendContact(editedItem)
+      this.close()
     },
     getContacts () {
       this.contacts = []
@@ -409,7 +381,8 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
     },
-    sendContact () {
+    sendContact (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idContacto === null) {
         console.log(this.editedItem)
         contactosService.addContact(this.editedItem)
@@ -433,32 +406,6 @@ export default {
           })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    /*Abrir el modal para seleccionar un cliente*/
-    openClientSelection () {
-      this.dialogListaClientes = true
-    },
-    /*Cuando se cierra el dialogo de elegir un asignamos el cliente al ctContactos*/
-    cancelClientSelector(){
-      this.dialogListaClientes = false
-    },
-    saveClientSelector(cliente){
-      this.dialogListaClientes = false
-      if (cliente != null){
-        this.editedItem.cliente = cliente
-        this.editedItem.idCliente = cliente.idCliente
-      }
-        else{
-        this.editedItem.cliente = null
-      }
-    }
   },
   computed: {
     itemDialogTitle () {
@@ -470,10 +417,8 @@ export default {
     filteredElements(){
       return this.contacts.filter((element) => {
           let toSearch = element.nombre + element.primerApellido + element.segundoApellido
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){

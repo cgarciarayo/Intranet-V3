@@ -5,7 +5,7 @@
                           :search="search"
                           :filter-search-function="filterSearchFunction"
                           :flag-filter-active="true"
-                          :filter-active-function="toggleFilterCheckbox"
+                          :filter-active-function="getEmployees"
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
@@ -22,7 +22,7 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <v-dialog v-model="dialog" @click:outside="close" persistent max-width="70%">
+    <!-- <v-dialog v-model="dialog" @click:outside="close" persistent max-width="70%">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
             <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
@@ -336,7 +336,6 @@
                 </v-col>
               </v-row>
             <v-row class="justify-start">
-
                 <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
                        @click="close"
@@ -344,7 +343,22 @@
             </v-row>
         </v-card>
       </v-form>
-    </v-dialog>
+    </v-dialog> -->
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialog"
+                        :itemPorDefecto="defaultEmployee"
+                        :flagApellidos="true"
+                        :flagNombre="true"
+                        :flagEmail="true"
+                        :flagEmpleado="true"
+                        @guardarDatos="actionSelection"
+                        :managers="managers"
+                        :oficinas="offices"
+                        :puestos="positions"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <componente-tabla v-if="filteredElements && filteredElements.length > 0" class="pt-5" :elements="filteredElements" :headers="headers"
     :call-edit="editItem"></componente-tabla>
   </div>
@@ -355,7 +369,6 @@ import { empleadosService } from '@/services/mantenimiento/empleados.service'
 import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import { puestosService } from '@/services/mantenimiento/puestos.service'
 import { oficinasService } from '@/services/oficinas/oficinas.service'
-import validations from '@/mixins/validations'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
@@ -363,6 +376,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 Vue.use(VueClipboard)
 VueClipboard.config.autoSetContainer = true
@@ -373,6 +387,7 @@ export default {
   mixins:[dateFormatting],
   components: {
     componenteTabla,
+    ComponenteDialogo,
     ComponenteCabecera,
     dialogAvisos
   },
@@ -391,8 +406,6 @@ export default {
 
       isAdmin: false,
       rolesEmployee: null,
-      calendarRegisterDate: false,
-      calendarLeavingDate: false,
       decryptedActualBankAccountSliced: '',
       defaultEmployee: {
         diasVacacionesPasado: 0,
@@ -406,11 +419,11 @@ export default {
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
       filterActive: true,
+      ancho: '70%',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
       },
-      futureHolidaysDaysTitle: '',
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' ,class: "headerTableColor"},
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
@@ -418,15 +431,10 @@ export default {
         { text: this.$t('lLeavingDate'), value: 'fechaBajaCia', sortable: false, align: 'left', width: '20%',class: "headerTableColor" },
         { value: 'actions', align: 'right', sortable: false, width: '10%',class: "headerTableColor" }
       ],
-      holidaysDaysTitle: '',
-      idCiaEditable: true,
       managers: [],
       offices: [],
-      pastHolidaysDaysTitle: '',
       positions: [],
-      rules: validations,
       search: '',
-      checksCPDAlmacenDisabled: true,
     }
   },
   computed: {
@@ -436,19 +444,11 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-    calendarRegisterDateFormated(){
-      return setSeparatorToDatePickerDays(this.editedItem.fechaAltaCia)
-    },
-    calendarLeavingDateFormated(){
-      return setSeparatorToDatePickerDays(this.editedItem.fechaBajaCia)
-    },
     filteredElements(){
       return this.employees.filter((element) => {
           let toSearch = element.nombre + element.primerApellido + element.segundoApellido
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){
@@ -466,7 +466,6 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-
     filterSearchFunction(search) {
       this.search = search
     },
@@ -475,7 +474,6 @@ export default {
           .then((response) => {
             this.employees = response.data
           })
-
     },
     getManagers () {
       let idRolManager = 6
@@ -511,21 +509,6 @@ export default {
             this.offices = response.data
           })
     },
-    getHolidaysTitles (){
-      let date = new Date()
-      let year = date.getFullYear()
-      let pastYear = year-1
-      let nextYear = year+1
-      this.holidaysDaysTitle = this.$t('lPendingDays')+' '+year
-      this.pastHolidaysDaysTitle = this.$t('lPendingDays')+ ' ' +pastYear
-      this.futureHolidaysDaysTitle = this.$t('lPendingDays')+ ' '+ nextYear
-    },
-    onCopy: function (e) {
-      alert(this.$t('mAccountNumberCopied')+': ' + e.text)
-    },
-    onError: function (e) {
-      alert(this.$t('mFailCopyAccountNumber')+': ' + e.text)
-    },
     splitAccountParts (accountBank) {
       let countryCode = accountBank.slice(0, 2)
       let controlDigit = accountBank.slice(2, 4)
@@ -535,37 +518,33 @@ export default {
       let bankAccountNumber = accountBank.slice(14, 24)
       this.decryptedActualBankAccountSliced = (countryCode+' '+controlDigit+' '+bankCode+' '+bankOfficeCode+' '
                                                 +bankControlDigit+' '+bankAccountNumber)
+      this.$refs.componenteDialogo.cuentaBancariaRealDescifrada = this.decryptedActualBankAccountSliced
     },
     actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        if (editedItem.idEmpleado != null) {
-          this.updateEmployee(editedItem)
-        } else {
-          this.newEmployee(editedItem)
-        }
+      if (editedItem.idEmpleado != null) {
+        this.updateEmployee(editedItem)
+      } else {
+        this.newEmployee(editedItem)
       }
-    },
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getEmployees(this.filterActive)
     },
     addItem () {
       this.editedItem = this.defaultEmployee
-      this.idCiaEditable = true
+      this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
-      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
+      this.revisarCPDAlmacenDesactivado()
     },
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialog = true
-      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
-      this.getActualAccount(item.idCiaEmpleado);
-      this.idCiaEditable = false;
+      this.revisarCPDAlmacenDesactivado()
+      this.getActualAccount(item.idCiaEmpleado)
+      this.$refs.componenteDialogo.idCiaEditable = false 
       },
     newEmployee (editedItem) {
       empleadosService.newEmployee(editedItem)
           .then(() => {
+            this.filterActive = this.$refs.componenteCabecera.filterActive
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
@@ -576,10 +555,10 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then(() => {
+            this.filterActive = this.$refs.componenteCabecera.filterActive
             this.getEmployees(this.filterActive)
             this.$refs.form.reset()
             this.dialog = false
@@ -590,20 +569,12 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    onChangeOffice(){
-      this.checksCPDAlmacenDisabled = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
-      if (this.editedItem.idOficina === 2){
-        this.editedItem.accesoCPD=false
-        this.editedItem.accesoAlmacen = false
-      }
-    },
     checkRolUser() {
       for (let i in  this.rolesEmployee) {
         if (this.rolesEmployee[i].idRol === 1) { //rol de admin
           this.isAdmin = true
         }
       }
-
     },
     getUserLoggedRoles(){
       this.rolesEmployee = JSON.parse(this.$store.getters.user).roles
@@ -614,16 +585,17 @@ export default {
       this.editedIndex = -1
       this.dialog = false
       this.decryptedActualBankAccountSliced = ''
-      //this.$refs.form.reset()
+    },
+    revisarCPDAlmacenDesactivado() {
+      this.$refs.componenteDialogo.revisarCPDAlmacenDesactivado = !(this.$refs.componenteDialogo.editedItem.idOficina === 1 || this.$refs.componenteDialogo.editedItem.idOficina === 0)
     }
   },
   mounted () {
-    this.getEmployees(this.filterActive)
+    this.getEmployees()
     this.getManagers()
     this.getPositions()
     this.getOffices()
     this.getUserLoggedRoles()
-    this.getHolidaysTitles()
   }
 }
 </script>

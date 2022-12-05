@@ -22,7 +22,7 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="900px">
+    <!-- <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="900px">
       <v-form ref="form">
         <v-card tile color="background3" class="pa-10">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
@@ -213,16 +213,22 @@
           </v-row>
         </v-card>
       </v-form>
-    </v-dialog>
+    </v-dialog> -->
     <!-- Dialog de seleccion de empleadoTAM/SDM-->
-    <empleado-by-puesto-selector
-        :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
-        :empleadoSelected.sync="editedItem.empleadoTAM"
-        :singleSelection="true"
-        @cancel="cancelEmpleadoSelector"
-        @save="saveEmpleadoSelector"
-        class="elevation-2"
-    />
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultItem"
+                        :flagCliente="true"
+                        :flagNombre="true"
+                        @guardarDatos="saveItemConfirm"
+                        :paises="paises"
+                        :provincias="provincias"
+                        :sectores="sectores"
+                        :tiposCliente="tiposCliente"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
@@ -234,8 +240,6 @@
 </template>
 
 <script>
-import validations from '@/mixins/validations'
-import empleadoByPuestoSelector from "@/components/Selectores/EmpleadoByPuestoSelector"
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
@@ -244,21 +248,17 @@ import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-const originView = 'selectorEmpleadosByPuesto'
-
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   name: 'clientes',
   components: {
-    empleadoByPuestoSelector,
     ComponenteCabecera,
     ComponenteTablaPaginacionBack,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
-
-
   data() {
     return {
       //LoadSpinner
@@ -283,23 +283,10 @@ export default {
       totalItems: 0,
       provincias: [],
       dialogSave: false,
-      dialogEmpleadoByPuestoSelector: false,
       userTextFilter: '',
       addButtonColor: this.$vuetify.theme.themes.light.primary,
-      rules: {
-        validations: validations,
+      ancho: '900px',
 
-        maxLength100: value => {
-          return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
-        },
-        maxLength30: value => {
-          return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
-        },
-        maxLength5: value => {
-          return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
-        },
-
-      },
       editedIndex: -1,
       editedItem: {
         idCliente: -1,
@@ -374,31 +361,22 @@ export default {
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     close() {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
-      this.clearValidations()
     },
-    cancelEmpleadoSelector() {
-      this.dialogEmpleadoByPuestoSelector = false
-    },
-    saveEmpleadoSelector(empleado) {
-      this.dialogEmpleadoByPuestoSelector = false
-      this.editedItem.empleadoTAM = empleado != null ? empleado : null
-    },
-    saveItemConfirm() {
-      if (this.validate()) {
-        this.saveCliente()
-        this.close()
-      }
+    saveItemConfirm(editedItem) {
+      this.saveCliente(editedItem)
+      this.close()
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
       this.message = this.$t('lPerformingSearch')
-
       if(options === undefined){
         options ={
           page:1,
@@ -423,7 +401,6 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
-
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -458,7 +435,8 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    saveCliente() {
+    saveCliente(editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
@@ -481,19 +459,8 @@ export default {
             })
       }
     },
-
-    validate() {
-      return this.$refs.form.validate()
-    },
-    clearValidations() {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
   },
-
   computed: {
-
     itemDialogTitle () {
       return this.editedIndex === -1 ? this.$t('tNewClient') : this.$t('tEditClient')
     },
@@ -503,23 +470,19 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return !this.userTextFilter.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p))
-
         })
     },
     isDark(){
       return this.$vuetify.theme.dark;
     },
   },
-
   created () {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()
     this.retrieveUbicaciones()
-
   }
 }
 </script>

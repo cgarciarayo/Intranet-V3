@@ -23,71 +23,6 @@
                          :filter-active-function="getEU"
                          :add-function="addItem">
     </componente-cabecera>
-    <!-- <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
-          <v-form ref="form">
-            <v-card tile color="background3" class="pa-10">
-              <v-row class="pb-4">
-                <h3 class="ml-3">{{ itemDialogTitle }}</h3>
-              </v-row>
-              <v-row>
-                <v-col cols="12" md="12">
-                  <v-text-field
-                    outlined
-                    class="text-field-class"
-                    append-icon="mdi-text"
-                    v-model.trim="editedItem.nombre"
-                    :rules="[rules.validations.required, rules.validations.notEmptyText, 
-                    rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
-                    rules.validations.noOnlynumber]"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :label="$t('lName')"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-autocomplete
-                      outlined
-                      class="text-field-class"
-                    :items="directores"
-                    :rules="[rules.validations.required]"
-                    item-value="idCiaEmpleado"
-                    append-icon="mdi-account-tie-outline"
-                    v-model.number="editedItem.idCiaDirector"
-                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                    :label="$t('lDirector')"
-                    :placeholder="directorPlaceholder"
-                  ></v-autocomplete>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-autocomplete
-                      outlined
-                      class="text-field-class"
-                    :items="productManagers"
-                    item-value="idCiaEmpleado"
-                    append-icon="mdi-account-tie-outline"
-                    v-model.number="editedItem.idCiaPM"
-                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                    :label="$t('lProductManager')"
-                    :placeholder="pmPlaceholder"
-                  ></v-autocomplete>
-                </v-col>
-              </v-row>
-              <v-row class="justify-start">
-                  <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-row>
-            </v-card>
-          </v-form>
-        </v-dialog> -->
     <componente-dialogo ref="componenteDialogo"
                         :ancho="ancho" 
                         :cerrar="close" 
@@ -95,7 +30,8 @@
                         :directores="directores"
                         :directorPlaceholder="directorPlaceholder"
                         :itemPorDefecto="defaultUE"
-                        :flagPuestos="true"
+                        :flagNombre="true"
+                        :flagUE="true"
                         @guardarDatos="saveItemConfirm"
                         :productManagers="productManagers" 
                         :pmPlaceholder="pmPlaceholder"
@@ -110,7 +46,6 @@
 <script>
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
@@ -154,13 +89,7 @@ export default {
       productManagers: [],
       search: '',
       dialogSave: false,
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
-         
-      },
+
       editedIndex: -1,
       editedItem: {
         idUnidadEjecucion: -1,
