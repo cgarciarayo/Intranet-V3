@@ -33,11 +33,7 @@
                          :flag-gestion-proyectos="true"
                          :flag-kick-off-date="true"
     ></componente-cabecera>
-    <!--
-    <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
-    -->
     <componente-tabla-paginacion-back
-        v-if="filteredElements && projectsItems.length > 0"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
