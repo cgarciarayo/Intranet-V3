@@ -242,8 +242,11 @@ export default {
         }
       }else{
         if(this.flagManagers){
+          console.log('ha entrado')
           this.originView = GET_MANAGERS
         }else{
+          console.log(this.flagManagers)
+          console.log('entroo')
           this.originView = this.$route.name
         }
 
@@ -255,6 +258,8 @@ export default {
         filterActive: this.filterActive,
         originView: this.originView
       }
+
+      console.log(this.originView)
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {

@@ -6,7 +6,7 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true"
-                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
+                         @dialogSelector="dialogSelector"
                          :flag-employees-managers="true">
                     </componente-cabecera>
     <dialog-avisos
@@ -107,6 +107,7 @@
       @cancel="cancel"
       >
     </empleado-selector>
+
   </div>
 </template>
 
@@ -254,6 +255,8 @@ export default {
       
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
 
+      console.log(this.idCiaSelectedManagersList)
+      console.log(this.managersList)
       if(this.idCiaSelectedManagersList.length!==0){
         for(let todos of this.managersList){
           for(let manager of this.idCiaSelectedManagersList){
@@ -270,6 +273,7 @@ export default {
             managerSelectedAux.push(manager.idCiaEmpleado)
           }
         }
+        console.log(managerSelectedAux)
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -502,7 +506,7 @@ export default {
     },
   },
   mounted () {
-    this.getAllManagerList()
+    //this.getAllManagerList()
 
   },
 }

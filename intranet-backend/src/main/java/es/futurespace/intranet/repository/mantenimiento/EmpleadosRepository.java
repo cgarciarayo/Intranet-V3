@@ -406,6 +406,12 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
 
+    //La misma query de arriba solo que paginada
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
+            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
+    Page<EmEmpleados> getEmpleadosActivosQuePuedenSerManager(Pageable page, Integer idCiaManager);
+
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     // Obtiene una lista de empleados en función del id del puesto

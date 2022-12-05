@@ -1142,13 +1142,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
     @Override
-    public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter) throws IntranetException {
+    public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
-
-        Page<EmEmpleados> emEmpleados;
+        Page<EmEmpleados> emEmpleados = null;
 
         try {
 
@@ -1161,15 +1160,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         }
 
@@ -1178,15 +1177,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleadoLogueado);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleadoLogueado);
                             }
                         }
                         //Rol de Validador
@@ -1209,15 +1208,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals("consultaRC")) {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         }
 
@@ -1268,6 +1267,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                                 emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleado(page, userTextFilter);
                             }
                         }
+                        //Obtener los empleados que pueden ser asignados al manager seleccionado
+                    }else if(originView.equals("empleadosDeManager") && idCiaEmpleado != null){
+                        List mylist = getEmpleadosQuePuedenSerManager(idCiaEmpleado);
+                        emEmpleados = new PageImpl<>(mylist);
                     }
                         //En caso de combinación de roles todos los empleados
                     else {
@@ -1297,6 +1300,46 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
 
+    }
+
+
+    public List<EmpleadoManagerSelectorDTO> getEmpleadosQuePuedenSerManager(Integer idCiaManager) throws IntranetException{
+        List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers();
+        List<EmEmpleados> empleadosList;
+        EmEmpleados manager2Check;
+
+        if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCiaManager)).findAny().orElse(null) == null) {
+            throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+        }
+
+        try {
+            empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            try {
+                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+                //This line is to check if there is a StackOverFlowError
+                manager2Check.toString();
+            } catch (StackOverflowError e) {
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+                throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
+
+            }
+            while (true) {
+                if (manager2Check.getIdCiaManager() != null) {
+                    empleadosList.remove(manager2Check);
+                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager());
+
+                } else {
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+
+        return empleadosList.stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList());
     }
 
     ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////
