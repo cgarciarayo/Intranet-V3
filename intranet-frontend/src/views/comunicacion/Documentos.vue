@@ -28,14 +28,14 @@
         <v-card tile color="background3" class="pa-10">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
           <v-row justify="space-between">
-            <v-col cols="12" md="6" sm="6">
+            <!-- <v-col cols="12" md="6" sm="6">
               <v-autocomplete outlined :rules="[rules.requiredNumeric]" class="text-field-class v-selector-class"
                               v-model="editedItem.idOficina" :items="offices"
                               :item-text="item => item.nombre" item-value="idOficina"
                               :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
               </v-autocomplete>
-            </v-col>
-            <v-col cols="12" md="6" sm="6">
+             </v-col> -->
+            <!-- <v-col cols="12" md="6" sm="6">
               <v-menu  v-model="modalDate"
                         :close-on-content-click="true"
                         :nudge-right="40"
@@ -61,7 +61,7 @@
                                 @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
                 </v-date-picker>
               </v-menu>
-            </v-col>
+            </v-col> -->
           </v-row>
           <v-row>
             <v-col>
@@ -169,6 +169,7 @@ export default {
       rules: validations,
       offices: [],
       search: '',
+      user: '',
     }
   },
   computed: {
@@ -265,6 +266,10 @@ export default {
               })
     },
     newDocument () {
+      this.editedItem.fechaPublicacion= new Date()
+      this.editedItem.idOficina = this.user.oficina.idOficina
+      console.log(this.editedItem.idOficina )
+      
       comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
@@ -330,6 +335,8 @@ export default {
   mounted () {
     this.getDocuments()
     this.getAllOffices()
+    this.user = JSON.parse(this.$store.getters.user)
+  
   }
 }
 </script>
