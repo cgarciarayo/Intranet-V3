@@ -1,8 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Constantes de la aplicación a nivel de API. Se compone de los diferentes datos indicados en los controladores
  */
+@NoArgsConstructor
 public class ApiConstants {
 
     /**

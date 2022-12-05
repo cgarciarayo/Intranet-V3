@@ -11,7 +11,7 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.constants.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.commons.io.FileUtils;
@@ -178,7 +178,7 @@ public class OfertasServiceImpl implements OfertasService {
             ResponseEntity<PrOfertas> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
 
             if (userLoggedIn == null) {
-                log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
+                log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
@@ -421,7 +421,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     public ResponseEntity<Void> editarOfertas(List<PrOfertas> listaOfertas, String userLoggedIn) throws Exception {
         if (userLoggedIn == null) {
-            log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
+            log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
