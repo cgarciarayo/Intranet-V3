@@ -48,7 +48,10 @@
         </v-text-field>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
-        <p :class="item.textClass">{{item.nombre}}</p>
+        <tooltip-tabla
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+        ></tooltip-tabla>
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
         <v-select
@@ -63,7 +66,10 @@
             :error="item.actividadNull"
             @change="item.actividadNull = false;checkActivityNotNull();"
             append-icon="mdi-triangle-small-down"
-        ></v-select>
+            
+        >
+      </v-select>
+        
       </template>
       <template v-slot:[`item.dias`]="{ item }">
           <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
@@ -268,6 +274,7 @@ import {proyectoService} from "@/services/proyectos/proyecto.service";
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 
 export default {
@@ -275,7 +282,8 @@ export default {
   components:{
     proyectoSelector,
     infoProyectosImputacionActividad,
-    dialogAvisos
+    dialogAvisos,
+    TooltipTabla
   },
   props:{
     headers:{type:Array,required:true},

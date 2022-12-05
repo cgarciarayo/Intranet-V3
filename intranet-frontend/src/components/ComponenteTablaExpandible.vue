@@ -44,12 +44,36 @@
         class="elevation-0 mt-3 mb-3"
         :item-key="this.keyTable"
         >
-         
-      <!---------- fechas de Distribución Mensual de Ingresos        ----->
+      <!-- Distribucion Mensual de Ingresos -->
+      <template v-slot:[`item.unitExecution`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.unitExecution"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>   
+      <template v-slot:[`item.name`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.name"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+      <template v-slot:[`item.developmentType`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.developmentType"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+      <template v-slot:[`item.client`]="{ item }">
+        <tooltip-tabla
+          :tooltipText= "item.client"
+          textMaxLength= 25
+        ></tooltip-tabla>
+      </template>
+      <!-- Fechas de Distribución Mensual de Ingresos -->
       <template v-if="flagDMI" v-slot:[`item.fechaInicio`]="{ item }"> {{ item.fechaInicio.split('/').join('.') }} </template>
       <template v-if="flagDMI" v-slot:[`item.fechaFin`]="{ item }"> {{ item.fechaFin.split('/').join('.') }} </template>
       <template v-if="flagDMI" v-slot:[`item.fechaGarantia`]="{ item }"> {{ item.fechaGarantia.split('/').join('.') }} </template>
-       <!----------   -------->
+      <!------------------>
       
       <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
         <tooltip-tabla
@@ -64,6 +88,8 @@
           textMaxLength= 25
         ></tooltip-tabla>
       </template>
+
+      
 
       <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
         {{ (new Date(item.solicitudesVacaciones.fechaAlta).toISOString().substring(0,10).split('-').reverse().join('.')) }}
@@ -193,7 +219,7 @@
                                 :hide-default-footer="(item.months.length < 10 ? true : false)" 
                                 class="elevation-1 mb-5 mt-5"
                                 :no-data-text="$t('tNoDataAvailable')"
-                                >
+                                >         
                     <template v-slot:[`item.progress`]="{ item }"> {{ item.progress +'%' }} </template>
                     <template v-slot:[`item.earnings`]="{ item }"> {{ formatterEuro(item.earnings) }} </template>
                   </v-data-table>

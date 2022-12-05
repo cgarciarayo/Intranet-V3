@@ -2,6 +2,7 @@ package es.futurespace.intranet.entity.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -10,6 +11,7 @@ import java.util.Date;
 @Entity
 @Table(name = "PR_PEDIDOS")
 @Data
+@NoArgsConstructor
 public class PrPedidos {
 
     @Id
@@ -51,9 +53,6 @@ public class PrPedidos {
     @JoinColumn(name = "idProyecto", referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
-    public PrPedidos() {
-    }
-
     public PrPedidos(Integer id, String uri, Integer idProyecto, Date fechaAlta, Integer idCiaUsuarioAlta, EmEmpleados empAlta) {
         this.id = id;
         this.uri = uri;
@@ -61,12 +60,5 @@ public class PrPedidos {
         this.fechaAlta = fechaAlta;
         this.idCiaUsuarioAlta = idCiaUsuarioAlta;
         this.empleadoAlta = new EmEmpleados(empAlta.getIdCiaEmpleado(), empAlta.getNombre(), empAlta.getPrimerApellido(), empAlta.getSegundoApellido(), empAlta.getEmail());
-    }
-
-    public PrPedidos(Integer idProyecto, String uri, Integer idCiaUsuarioAlta, Date fechaAlta) {
-        this.idProyecto = idProyecto;
-        this.uri = uri;
-        this.idCiaUsuarioAlta = idCiaUsuarioAlta;
-        this.fechaAlta = fechaAlta;
     }
 }

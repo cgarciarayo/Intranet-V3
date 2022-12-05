@@ -22,14 +22,14 @@
                         :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
-  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="500px">
+  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="560px">
     <v-form ref="form">
       <v-card tile color="background3" class="pa-10">
         <v-row class="pb-4">
           <h3 class="ml-3">{{ itemDialogTitle }}</h3>
         </v-row>
         <v-row justify="space-between">
-          <v-col cols="12" sm="6">
+           <v-col cols="12" sm="6">
             <v-menu v-model="modalDate"
                     ref="dialogFecha" :close-on-content-click="false"
                     transition="scale-transition" offset-y max-width="290px">
@@ -48,22 +48,8 @@
                               show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
               </v-date-picker>
             </v-menu>
-          </v-col>
+          </v-col> 
           <v-col cols="12" sm="6">
-            <v-text-field
-                v-model="editedItem.nombre"
-                append-icon="mdi-video-outline"
-                :rules="[rules.required,rules.notEmptyText]"
-                :label="$t('lName')"
-                outlined
-                class="text-field-class"
-                clearable
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col cols="12">
             <v-autocomplete
               outlined
               class="text-field-class"
@@ -78,6 +64,20 @@
             </v-autocomplete>
           </v-col>
         </v-row>
+        <v-row>
+          <v-col cols="12">
+            <v-text-field
+                v-model="editedItem.nombre"
+                append-icon="mdi-video-outline"
+                :rules="[rules.required,rules.notEmptyText]"
+                :label="$t('lName')"
+                outlined
+                class="text-field-class"
+                clearable
+                :placeholder="$t('lRequiredPlaceholder')"
+            ></v-text-field>
+          </v-col>
+        </v-row>   
         <v-row>
           <v-col cols="12">
             <v-text-field
@@ -177,7 +177,7 @@ export default {
       search: '',
       videos: [],
       tiposVideo: [],
-      // tiposVideoSelector: []
+       tiposVideoSelector: []
     }
   },
   computed: {

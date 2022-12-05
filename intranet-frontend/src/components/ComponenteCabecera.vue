@@ -705,21 +705,32 @@
                                :unidadesSelected.sync="unidadesEjecucionSelected" :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
     </UnidadesEjecucionSelector>
-    <empleado-selector v-if="flagRC" :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
+     <!--
+    <empleado-selector v-if="flagRC"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
         :empleadosList.sync="rcsList" :page-title="this.$t('tSelectRC')" :singleSelection="false"
         @cancel="dialogRCsSelector = false;" @save="saveRCsSelector">
-    </empleado-selector>
-    <empleado-selector v-if="flagRT" :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
-        :empleadosList.sync="rtsList" :page-title="this.$t('tSelectRT')" :singleSelection="false"
-        @cancel="dialogRTsSelector = false;" @save="saveRTsSelector">
-    </empleado-selector>
+    </empleado-selector>-->
+     <empleado-selector v-if="flagRC" :flag-selector-r-c="true"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
+                        :page-title="this.$t('tSelectRC')" :singleSelection="false" @save="saveRCsSelector"
+                        @cancel="dialogRCsSelector = false;">
+     </empleado-selector>
+
+    <!--<empleado-selector v-if="flagRT" :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
+         :page-title="this.$t('tSelectRT')" :singleSelection="false"
+        @cancel="dialogRTsSelector = false;">
+    </empleado-selector>-->
+
+     <empleado-selector v-if="flagRT" :flag-selector-r-t="true"  :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
+                        :page-title="this.$t('tSelectRT')" :singleSelection="false" @save="saveRTsSelector"
+                        @cancel="dialogRTsSelector = false;">
+     </empleado-selector>
+
     <empleado-selector v-if="flagSelectorEmployee" ref="employeesSelector" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
                 :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
                 class="elevation-2">
     </empleado-selector>
-    <empleado-selector v-if="flagManagers || flagEmployeesManagers"
-          :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected"
-          :empleadosList.sync="managerList" :page-title="this.$t('tSelectManagers')"
+    <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
+          :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected" :page-title="this.$t('tSelectManagers')"
           :singleSelection="false" :disabled="!selectedIdsEmployees"
           @cancel="dialogManagerSelector = false;" @save="saveManagerSelector">
     </empleado-selector>
@@ -1206,7 +1217,7 @@ export default {
           })
     },
     /**
-     * Guarda los repsonsables técnicos seleccionados
+     * Guarda los repsonsables comerciales seleccionados
      */
     saveRCsSelector(empleados){
       this.rcsSelectedIds = []
@@ -1219,12 +1230,13 @@ export default {
       this.dialogRCsSelector = false
     },
     openDialogRC(){
-      this.getResponsablesComerciales()
+      //this.getResponsablesComerciales()
       this.dialogRCsSelector=true
     },
+
     /**
      * Obtiene los responsables comerciales
-     */
+
     getResponsablesComerciales() {
       this.rcsList = []
       empleadosService.getRcs()
@@ -1236,7 +1248,8 @@ export default {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
-    },
+    },*/
+
     /**
      * Guarda los responsables técnicos
      * @param empleados
@@ -1267,12 +1280,12 @@ export default {
 
     },
     openDialogRT(){
-      this.getResponsablesTecnicos()
+      //this.getResponsablesTecnicos()
       this.dialogRTsSelector=true
     },
     /**
      * Obtiene responsables técnicos
-     */
+
     getResponsablesTecnicos() {
       this.rtsList = []
       if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
@@ -1297,7 +1310,9 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
     }
-    },
+    },*/
+
+
     /**
      * Mét0do que es llamado cuando el selector de empleados devuelve una lista.
      * Mete la lista en una variable y sus ids en otra
@@ -1346,6 +1361,7 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
+    /*
     getManagers() {
     this.managerList = []
     if(!this.flagEmployeesManagers){
@@ -1360,6 +1376,7 @@ export default {
             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
       })
     },
+     */
     saveManagerSelector(managers){
       this.managerSelectedIds = []
       this.managerSelected = managers
@@ -1375,7 +1392,7 @@ export default {
       this.empDisabled = managers.length !== 0;
       if(this.flagInitialDate&&this.flagFinalDate&&this.flagSelectorEmployee&&this.flagManagers&&this.flagRT&&this.flagEstadosImputaciones){
         if(this.managerSelectedIds.length !== 0){
-          this.$refs.employeesSelector.retrieveEmployeesByidManagersList(this.managerSelectedIds)
+          //this.$refs.employeesSelector.retrieveEmployeesByidManagersList(this.managerSelectedIds)
           this.rtDisabled = true
         } else {
           this.$refs.employeesSelector.retrieveEmpleados()
@@ -1385,7 +1402,7 @@ export default {
       }
       },
       openDialogSelectorManager(){
-      this.getManagers()
+      //this.getManagers()
       this.dialogManagerSelector=true
       },
       getActivities(fechaInicio, fechaFin) {
