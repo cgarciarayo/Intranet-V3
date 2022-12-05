@@ -28,7 +28,7 @@ import java.sql.Date;
 import java.text.ParseException;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)

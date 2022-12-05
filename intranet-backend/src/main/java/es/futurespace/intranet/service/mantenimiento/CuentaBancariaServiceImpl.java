@@ -22,7 +22,7 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 
-import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con la cuenta bancaria del empleado.
@@ -75,7 +75,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return nCuentaEncriptadoBBDD;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -109,7 +109,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + " error al encriptar ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE + " error al encriptar ", userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG + " error al encriptar ", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT);
         }
     }
@@ -140,7 +140,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT);
         }
     }
@@ -169,7 +169,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY);
         }
     }
@@ -198,7 +198,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return cuentaEncriptadaFront;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -225,7 +225,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return desencriptadaFront;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

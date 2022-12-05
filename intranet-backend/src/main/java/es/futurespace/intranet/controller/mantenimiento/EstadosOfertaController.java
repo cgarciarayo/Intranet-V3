@@ -1,7 +1,9 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -15,11 +17,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
@@ -30,6 +31,9 @@ public class EstadosOfertaController {
 
     @Autowired
     EstadosOfertaService estadosOfertaService;
+
+    EstadoOfertaRepository estadoOfertaRepository;
+
 
     /**
      * POST  /estadoOferta: Crea un nuevo estado de oferta.
@@ -43,24 +47,17 @@ public class EstadosOfertaController {
     @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) {
-        HttpStatus httpStatus = HttpStatus.OK;
-        try {
-            log.info(LOG_INFO + " create estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-            /* Check current user */
-            Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioAlta == null) {
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LOG_INFO + " create compromiso", userLoggedIn, RequestMethod.POST);
+
+        try {
+            if (userLoggedIn == null) {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
-
-            /* Set params for estadoOfertaNew */
-            CtEstadosOferta estadoOfertaNew = new CtEstadosOferta();
-            estadoOfertaNew.setNombre(estadoOferta.getNombre());
-            estadoOfertaNew.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
-
             /* Creating new estadoOferta */
-            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOfertaNew);
-
+            CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
                             ENTITY_NAME,
@@ -296,48 +293,28 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
+
     @DeleteMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> dischargeEstadoOferta(@PathVariable Integer idEstadoOferta) {
+
+    public ResponseEntity<Void> BajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " discharge estadoOferta", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
-
-            /* Check current user */
-            Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioBaja == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-
-            /* Set params for estadoOfertaAux */
-            CtEstadosOferta estadoOfertaAux = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
-            estadoOfertaAux.setIdCiaUsuarioBaja(idCiaUsuarioBaja);
-            estadoOfertaAux.setFechaBaja(new Date(System.currentTimeMillis()));
-
-            /* Updating estadoOferta in the database */
-            CtEstadosOferta estadoOfertaDischarged = estadosOfertaService.dischargeEstadoOferta(estadoOfertaAux);
-
-            return ResponseEntity.created(new URI(URI_BASE + estadoOfertaDischarged.getIdEstadoOferta()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
-                            estadoOfertaDischarged.getIdEstadoOferta().toString()))
-                    .body(estadoOfertaDischarged);
+            CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosOferta.toString())).build();
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    httpStatus);
         }
     }
 

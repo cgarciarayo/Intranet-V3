@@ -140,7 +140,7 @@
                   type="text"
               ></v-text-field>
             </v-col>
-            <v-col cols="12" sm="4">
+            <!-- <v-col cols="12" sm="4">
               <v-text-field
                   class="text-field-class"
                   outlined
@@ -150,7 +150,7 @@
                   append-icon="mdi-fax"
                   type="text"
               ></v-text-field>
-            </v-col>
+            </v-col> -->
             <!--<v-col cols="12" sm="3">
               <v-autocomplete
                   class="text-field-class"
@@ -162,7 +162,7 @@
                   return-object
               ></v-autocomplete>
             </v-col>-->
-            <v-col cols="12" sm="4">
+            <!-- <v-col cols="12" sm="4">
               <v-autocomplete
                   class="text-field-class"
                   outlined
@@ -173,7 +173,7 @@
                   :label="$t('lSector')"
                   return-object
               ></v-autocomplete>
-            </v-col>
+            </v-col> -->
             <!--<v-col cols="12" sm="3">
               <v-text-field
                   class="text-field-class"
@@ -329,7 +329,7 @@ export default {
         {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
-        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        // {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
         {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],

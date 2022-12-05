@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
-import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)

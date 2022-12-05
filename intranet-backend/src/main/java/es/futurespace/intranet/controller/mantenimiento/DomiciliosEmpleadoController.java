@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 /**
  * Rest Controller for Domicilios

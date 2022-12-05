@@ -27,5 +27,5 @@ public interface EstadosOfertaService {
     CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException;
 
     /* Da de baja el estado de oferta asociado al objeto estadoOferta  */
-    CtEstadosOferta dischargeEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException;
+    CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception;
 }

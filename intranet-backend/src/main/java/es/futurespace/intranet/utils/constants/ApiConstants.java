@@ -1,8 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Constantes de la aplicación a nivel de API. Se compone de los diferentes datos indicados en los controladores
  */
+@NoArgsConstructor
 public class ApiConstants {
 
     /**
@@ -1665,11 +1668,11 @@ public class ApiConstants {
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
      */
-    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 1;
+    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 60;
     /**
      * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
      */
-    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 30;
+    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 70;
     /**
      * The constant SECRET, clave para codificar el token.
      */

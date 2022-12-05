@@ -46,8 +46,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.ACUERDO;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PEDIDO;
 import static es.futurespace.intranet.utils.enums.PuestosEnum.*;
@@ -412,7 +412,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                         userLoggedIn, idProyecto, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion()
                         , ejecucion.getKey(), ejecucion.getValue());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                 throw new IntranetException(EXECUTION_DATA_SAVE_ERROR);
             }
 
@@ -651,7 +651,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                         userLoggedIn, ejecucion2Delete.getIdProyecto(), ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                         ejecucion2Delete.getMes(), ejecucion2Delete.getValor());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                 throw new IntranetException(EXECUTION_DATA_SAVE_ERROR);
             }
 
@@ -791,7 +791,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -886,11 +886,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             log.error("[{}] - There is duplicated total cost register in one month for the project {}, it must be revised",
                     userLoggedIn, idProyecto);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 

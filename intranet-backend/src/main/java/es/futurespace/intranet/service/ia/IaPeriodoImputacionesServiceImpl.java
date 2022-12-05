@@ -15,9 +15,9 @@ import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
-import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
+import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -34,8 +34,8 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.OUT_OF_TIME_VALIDATION;
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -66,8 +66,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     private final ProyectoRepository proyectosRepository;
 
-    private final SolicitudesVacacionesRepository solicitudesVacacionesRepository;
-
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
 
     private final CalendarioServiceImpl calendarioService;
@@ -76,14 +74,13 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public IaPeriodoImputacionesServiceImpl(IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository,
                                             PeriodoImputacionesRepository periodoImputacionesRepository, EmpleadosRepository empleadosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository, ImputacionesProyectosRepository imputacionesProyectosRepository,
-                                            ProyectoRepository proyectosRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository, PeriodosVacacionesRepository periodosVacacionesRepository, CalendarioServiceImpl calendarioService) {
+                                            ProyectoRepository proyectosRepository, PeriodosVacacionesRepository periodosVacacionesRepository, CalendarioServiceImpl calendarioService) {
         this.iaPeriodoImputacionesRepository = iaPeriodoImputacionesRepository;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
         this.empleadosRepository = empleadosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.proyectosRepository = proyectosRepository;
-        this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.calendarioService = calendarioService;
     }
@@ -110,7 +107,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             return list;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -135,7 +132,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             return ias;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -200,7 +197,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -225,7 +222,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
 
         Calendar c = Calendar.getInstance();
-        java.util.Date today = c.getTime();
         c.add(Calendar.DATE, -7);
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
@@ -262,7 +258,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
             //En el caso de que existan imputaciones..
-            if (iaHorasEmpleado.size() != 0) {
+            if (!iaHorasEmpleado.isEmpty()) {
 
                 String periodoImputacionProyecto = null;
                 //Objeto de tipo Set para que no se seteen elementos repetidos
@@ -287,7 +283,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                         ValidacionIAsHorasDTO validacionHoras = iterator.next();
 
                         //En el caso de que se cumple seteo todos los paráetros que necesito
-                        if (Objects.equals(validacionHoras.getIdImputacionProyecto().intValue(), i.intValue())) {
+                        if (Objects.equals(validacionHoras.getIdImputacionProyecto(), i)) {
 
                             ValidacionIAsProyectosDTO validacionProyecto = imputacionesProyectosRepository.getIaProjectByIdImputacionProyecto(validacionHoras.getIdImputacionProyecto());
                             ValidacionIAsPeriodosDTO validacionPeriodo = periodoImputacionesRepository.getIaPeriodByIdPeriodoImputacion(validacionProyecto.getIdPeriodoImputacion());
@@ -395,14 +391,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                 throw e;
             }
 
 
             List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado(fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerLastWeek);
-            if (idPeriodosImputacionesManagerFreeDays.size() != 0) {
+            if (!idPeriodosImputacionesManagerFreeDays.isEmpty()) {
                 idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerFreeDays);
             }
             List<Integer> idImputacionesProyectosManager = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputacionesManager, Collections.singletonList(0), idEstadoImputacion);
@@ -471,7 +467,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         try {
             calendariosList = calendarioService.getCalendarsByEmployeeAndDates(SecurityUtils.getCurrentUser().getIdCiaEmpleado(), fechaInicio, fechaFin);
 
-            if (calendariosList.size() != 0) {
+            if (!calendariosList.isEmpty()) {
                 calendariosList.forEach(item -> {
                     if (item.getTipoDia() != null) {
                         if (item.getTipoDia().getNombre().equals(NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(NOMBRE_DIA_FESTIVO)) {
@@ -527,7 +523,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<VcPeriodosVacaciones> periodosVacaciones =
                 periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, SOLICITUD_VACACIONES_VALIDADA);
 
-        if (periodosVacaciones.size() != 0) {
+        if (!periodosVacaciones.isEmpty()) {
             periodosVacaciones.forEach(item -> {
                 //Evaluaciones para la semana anterior
                 //Caso en el que el usuario ha estado toda la semana de vacaciones
@@ -645,7 +641,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Id del proyecto y la lista de imputaciones
             Map<Integer, List<ValidacionIAsHorasDTO>> imputacionProyecto;
             //Lista de imputaciones a proyectos:
-            Map<Integer, List<ValidacionIAsHorasDTO>> imputacionesProyectosList = new TreeMap<>();
             //Id del empleado, Id del proyecto y las imputaciones
             Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> empleadoProyectos = new TreeMap<>();
 
@@ -675,7 +670,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                         validacionHoras.setImputacionProyecto(validacionProyecto);
                     }
-                    if (iaHorasEmpleado.size() != 0) {
+                    if (!iaHorasEmpleado.isEmpty()) {
                         imputacionProyecto.put(idProyecto, iaHorasEmpleado);
                     }
                 }
@@ -728,7 +723,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -758,9 +753,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      **/
     private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias) {
 
-        return ias.stream().map(p -> new IAsPasadasDTO(p.getIdPeriodoImputacion(), p.getIdCiaEmpleado(), p.getFechaInicio(),
-                p.getFechaFin(), p.getIdEstadoImputacion(),
-                p.getEstadoImputacion().getNombre())).collect(Collectors.toList());
+        return ias.stream().map(p -> PeriodoImputacionesUtil.generarIAsPasadasDTO(p)).collect(Collectors.toList());
     }
 
     /**
@@ -829,7 +822,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

@@ -83,7 +83,12 @@ import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
 
-const originView = 'selectorEmpleados'
+const GESTION_PROYECTOS = 'proyectos';
+
+const GET_RT = 'getResponsablesTecnicos';
+const GET_RC = 'getResponsablesComerciales';
+const GET_MANAGERS = 'getManagers';
+
 
 export default {
   components: {dialogAvisos, componenteTablaSelecablePagination},
@@ -112,6 +117,17 @@ export default {
       type: Boolean,
       default: false
     },
+    flagSelectorRT: {
+      type: Boolean,
+      default: false,
+    },
+    flagSelectorRC:{
+      type: Boolean,
+      default: false
+    },
+    flagManagers:{
+      type:Boolean,
+      default: false}
   },
   data() {
     return {
@@ -185,6 +201,7 @@ export default {
       ],
 
       filterActive: true,
+      originView: "" ,
     }
   },
   methods: {
@@ -215,12 +232,28 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
+      console.log(this.$route.name)
+
+      if(this.$route.name == GESTION_PROYECTOS){
+        if (this.flagSelectorRT){
+          this.originView = GET_RT
+        }else if(this.flagSelectorRC){
+          this.originView = GET_RC
+        }
+      }else{
+        if(this.flagManagers){
+          this.originView = GET_MANAGERS
+        }else{
+          this.originView = this.$route.name
+        }
+
+      }
 
       let params = {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
         filterActive: this.filterActive,
-        originView: this.$route.name
+        originView: this.originView
       }
 
       empleadosService.getSelectorEmpleados(params)
@@ -231,6 +264,7 @@ export default {
               this.optionsTable.totalItems = response.data.totalElements
             } else {
               if (this.dialogEmpleadoSelector) {
+                console.log('mensaje de error')
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             }
