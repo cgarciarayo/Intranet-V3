@@ -16,213 +16,24 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="900px">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-10">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  class="text-field-class"
-                  outlined :placeholder="$t('lRequiredPlaceholder')"
-                  v-model.trim="editedItem.nombre"
-                  :label="$t('lName')"
-                  :rules="[rules.validations.required, rules.validations.notEmptyText, rules.maxLength100]"
-                  type="text"
-                  append-icon="mdi-account-outline"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="6" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.cif"
-                  :rules="[rules.validations.cif]"
-                  :label="$t('lCif')"
-                  append-icon="mdi-smart-card-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="6" sm="3">
-              <v-checkbox v-model.trim="editedItem.exCliente" :label="$t('lExClient')" class="my-0"
-              ></v-checkbox>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.direccion"
-                  :rules="[rules.maxLength100]"
-                  :label="$t('lAddress')"
-                  append-icon="mdi-map-marker-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-autocomplete
-                  class="text-field-class"
-                  outlined
-                  item-text="nombre"
-                  v-model="editedItem.pais"
-                  :items="paises"
-                  :rules="[rules.validations.required]"
-                  :label="$t('lCountry')"
-                  append-icon="mdi-map-marker-outline"
-                  @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"
-                  return-object
-              ></v-autocomplete>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-autocomplete
-                  class="text-field-class"
-                  outlined
-                  item-text="nombre"
-                  v-model="editedItem.provincia"
-                  :items="provincias"
-                  :rules="[rules.validations.required]"
-                  :label="$t('lProvince')"
-                  append-icon="mdi-map-marker-outline"
-                  :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
-                  return-object
-              ></v-autocomplete>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.codigoPostal"
-                  :rules="[rules.validations.numeric, rules.maxLength5]"
-                  :label="$t('lPostalCode')"
-                  append-icon="mdi-mailbox-up-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.localidad"
-                  :rules="[rules.maxLength30]"
-                  :label="$t('lCity')"
-                  append-icon="mdi-map-marker-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.telefono1"
-                  :rules="[rules.validations.phoneNumber]"
-                  :label="$t('lPhoneNumber1')"
-                  append-icon="mdi-phone-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-            <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.telefono2"
-                  :rules="[rules.validations.phoneNumber]"
-                  :label="$t('lPhoneNumber2')"
-                  append-icon="mdi-phone-outline"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row>
-             <!-- <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.fax"
-                  :rules="[rules.validations.phoneNumber]"
-                  :label="$t('lFaxNumber')"
-                  append-icon="mdi-fax"
-                  type="text"
-              ></v-text-field>
-            </v-col> -->
-            <v-col cols="12" sm="3">
-              <v-autocomplete
-                  class="text-field-class"
-                  outlined
-                  item-text="nombre"
-                  v-model="editedItem.tipoCliente"
-                  :items="tiposCliente"
-                  :label="$t('lType') + ' ' + $t('lClient')"
-                  return-object
-              ></v-autocomplete>
-            </v-col>
-            <!-- <v-col cols="12" sm="3">
-              <v-autocomplete
-                  class="text-field-class"
-                  outlined
-                  item-text="nombre"
-                  v-model="editedItem.sector"
-                  :items="sectores"
-                  :label="$t('lSector')"
-                  return-object
-              ></v-autocomplete>
-            </v-col> -->
-            <v-col cols="12" sm="3">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  :value="editedItem.empleadoTAM !== null ?
-                                  editedItem.empleadoTAM.idCiaEmpleado + ' - ' +
-                                  editedItem.empleadoTAM.nombre + ' ' +
-                                  editedItem.empleadoTAM.primerApellido + ' ' +
-                                  editedItem.empleadoTAM.segundoApellido
-                                : ''"
-                  :label="$t('lEmployeeTamSdm')"
-                  type="text"
-                  readonly
-                  append-icon="mdi-account-outline"
-                  @click="dialogEmpleadoByPuestoSelector = true"
-              >
-              </v-text-field>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col cols="12">
-              <v-text-field
-                  class="text-field-class"
-                  outlined
-                  v-model.trim="editedItem.web"
-                  :rules="[rules.validations.web]"
-                  :label="$t('lWeb')"
-                  append-icon="mdi-web"
-                  type="text"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row class="justify-start">
-              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-          </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
-    <!-- Dialog de seleccion de empleadoTAM/SDM-->
-    <empleado-by-puesto-selector
-        :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
-        :empleadoSelected.sync="editedItem.empleadoTAM"
-        :singleSelection="true"
-        @cancel="cancelEmpleadoSelector"
-        @save="saveEmpleadoSelector"
-        class="elevation-2"
-    />
+                  :message="message"/>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultItem"
+                        :flagCliente="true"
+                        :flagNombre="true"
+                        @guardarDatos="saveItemConfirm"
+                        :paises="paises"
+                        :provincias="provincias"
+                        :sectores="sectores"
+                        :tiposCliente="tiposCliente"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
@@ -234,8 +45,6 @@
 </template>
 
 <script>
-import validations from '@/mixins/validations'
-import empleadoByPuestoSelector from "@/components/Selectores/EmpleadoByPuestoSelector"
 import {clientesService} from '@/services/mantenimiento/clientes.service'
 import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {tipoclientesService} from '@/services/mantenimiento/tipoClientes.service'
@@ -244,21 +53,17 @@ import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
-
-const originView = 'selectorEmpleadosByPuesto'
-
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   name: 'clientes',
   components: {
-    empleadoByPuestoSelector,
     ComponenteCabecera,
     ComponenteTablaPaginacionBack,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
-
-
   data() {
     return {
       //LoadSpinner
@@ -283,23 +88,10 @@ export default {
       totalItems: 0,
       provincias: [],
       dialogSave: false,
-      dialogEmpleadoByPuestoSelector: false,
       userTextFilter: '',
       addButtonColor: this.$vuetify.theme.themes.light.primary,
-      rules: {
-        validations: validations,
+      ancho: '900px',
 
-        maxLength100: value => {
-          return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
-        },
-        maxLength30: value => {
-          return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
-        },
-        maxLength5: value => {
-          return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
-        },
-
-      },
       editedIndex: -1,
       editedItem: {
         idCliente: -1,
@@ -342,7 +134,7 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
-        //{text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
         {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
@@ -374,31 +166,22 @@ export default {
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     close() {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultItem)
       this.editedIndex = -1
-      this.clearValidations()
     },
-    cancelEmpleadoSelector() {
-      this.dialogEmpleadoByPuestoSelector = false
-    },
-    saveEmpleadoSelector(empleado) {
-      this.dialogEmpleadoByPuestoSelector = false
-      this.editedItem.empleadoTAM = empleado != null ? empleado : null
-    },
-    saveItemConfirm() {
-      if (this.validate()) {
-        this.saveCliente()
-        this.close()
-      }
+    saveItemConfirm(editedItem) {
+      this.saveCliente(editedItem)
+      this.close()
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
       this.message = this.$t('lPerformingSearch')
-
       if(options === undefined){
         options ={
           page:1,
@@ -423,7 +206,6 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             })
-
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -458,7 +240,8 @@ export default {
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    saveCliente() {
+    saveCliente(editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
@@ -481,19 +264,8 @@ export default {
             })
       }
     },
-
-    validate() {
-      return this.$refs.form.validate()
-    },
-    clearValidations() {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
   },
-
   computed: {
-
     itemDialogTitle () {
       return this.editedIndex === -1 ? this.$t('tNewClient') : this.$t('tEditClient')
     },
@@ -503,23 +275,19 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return !this.userTextFilter.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p))
-
         })
     },
     isDark(){
       return this.$vuetify.theme.dark;
     },
   },
-
   created () {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()
     this.retrieveUbicaciones()
-
   }
 }
 </script>
