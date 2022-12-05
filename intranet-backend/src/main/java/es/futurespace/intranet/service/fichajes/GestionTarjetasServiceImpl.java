@@ -12,8 +12,10 @@ import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
+import es.futurespace.intranet.utils.tarjetas.TarjetasUtil;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.logging.log4j.Logger;
 import org.json.simple.JSONArray;
@@ -37,7 +39,6 @@ import javax.mail.MessagingException;
 import java.math.BigInteger;
 import java.security.Key;
 import java.security.MessageDigest;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -56,12 +57,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     // Constantes de clase
     private static final Logger log = FsLogManager.getLogger(GestionTarjetasServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String TEMPORAL = "Temporal";
-    private static final String PERMANENT = "Permanente";
-    private static final String TEMPORAL_NUMBER = "0";
-    private static final String PERMANENT_NUMBER = "1";
-    private static final String KEY = "Bar12345Bar12345";
-    private static final String PROPERTIES_PREFIX = "AccessControll.";
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosRepository empleadosRepository;
@@ -113,7 +108,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
-            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/obtenerTarjetas";
+            uri = env.getProperty(ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
             ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
             log.info("The status code of the communication with the access control in {} was {}", procedencia,
@@ -226,7 +221,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
             text += ":" + new Date().getTime();
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
-            Key aeskey = new SecretKeySpec(KEY.getBytes(), "AES");
+            Key aeskey = new SecretKeySpec(Constants.ACCESS_KEY.getBytes(), "AES");
             //Se establece el algoritmo para el cifrado
             Cipher cipher = Cipher.getInstance("AES");
             //Se cifra el texto
@@ -257,10 +252,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             int i;
             for (i = 0; i < tarjetasEmpleados.size(); i++) {
-                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(PERMANENT_NUMBER)) {
-                    tarjetasEmpleados.get(i).setTipoTarjeta(PERMANENT);
+                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(Constants.ONE_STRING)) {
+                    tarjetasEmpleados.get(i).setTipoTarjeta(Constants.PERMANENT);
                 } else {
-                    tarjetasEmpleados.get(i).setTipoTarjeta(TEMPORAL);
+                    tarjetasEmpleados.get(i).setTipoTarjeta(Constants.TEMPORAL);
                 }
             }
 
@@ -313,11 +308,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             // Obtiene los usuarios externos activos
             tarjetasInvitados = gestionTarjetasRepository.getAllActiveExternalUserCards();
-            SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
-            listaDTO = tarjetasInvitados.stream().map(t -> new AcTarjetasDTO(t.getTarjeta(), t.getIdCiaEmpleado(), t.getIdUsuario(),
-                    t.getTipoTarjeta().equals(PERMANENT_NUMBER) ? PERMANENT : TEMPORAL, t.getDescripcion(), t.getAccesoCPD(),
-                    t.getAccesoAlmacen(), t.getProcedencia(), df.format(t.getFechaAltaTarjeta()),
-                    t.getFechaBajaTarjeta() != null ? df.format(t.getFechaBajaTarjeta()) : null)).collect(Collectors.toList());
+            listaDTO = tarjetasInvitados.stream().map(t -> TarjetasUtil.generarAcTarjetasDTO(t)).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error("Error getting list of external users", e);
@@ -341,10 +332,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             //Validaciones
             validateExternalUserCard(acTarjetas);
 
-            if (acTarjetas.getTipoTarjeta().equals(TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
+            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
+                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -428,8 +419,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
                 //Borra la tarjeta de la raspberry
-                String IdCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
-                deleteCardFromRaspBerry(IdCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
+                String idCiaEmpleadoRaspberry = Integer.toString(deleteTarjeta.getIdCiaEmpleado());
+                deleteCardFromRaspBerry(idCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
 
                 gestionTarjetasRepository.delete(deleteTarjeta);
                 log.info("Deleting permanent employee card while the temporary card is active for employee with id: {}", acTarjetas.getIdCiaEmpleado());
@@ -461,10 +452,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             validateExternalUserCard(acTarjetas);
-            if (acTarjetas.getTipoTarjeta().equals(TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
+            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
+                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de baja
@@ -513,10 +504,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             //Validaciones
             validateTemporaryEmployeeCard(acTarjetas);
-            if (acTarjetas.getTipoTarjeta().equals(TEMPORAL)) {
-                acTarjetas.setTipoTarjeta(TEMPORAL_NUMBER);
+            if (acTarjetas.getTipoTarjeta().equals(Constants.TEMPORAL)) {
+                acTarjetas.setTipoTarjeta(Constants.ZERO_STRING);
             } else {
-                acTarjetas.setTipoTarjeta(PERMANENT_NUMBER);
+                acTarjetas.setTipoTarjeta(Constants.ONE_STRING);
             }
 
             //Añade la hora, los minutos y los segundo a la fecha de alta
@@ -732,7 +723,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/vincularTarjeta";
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/vincularTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
@@ -776,7 +767,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/modificarTarjeta";
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
@@ -820,7 +811,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/eliminarTarjetas";
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
@@ -871,7 +862,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             listaTarjetas = new ArrayList<>();
-            uri = env.getProperty(PROPERTIES_PREFIX + procedencia) + "/logAccesoNoDelete";
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/logAccesoNoDelete";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);

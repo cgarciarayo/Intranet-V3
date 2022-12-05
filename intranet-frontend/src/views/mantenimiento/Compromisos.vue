@@ -206,13 +206,17 @@ export default {
         })
     },
     sendCommitment () {
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lSaving')
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
           .then(() => {
             this.getCommitments(this.filterActive)
+            this.dialogLoadSpinner = false
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
@@ -220,9 +224,11 @@ export default {
         compromisosService.updateCommitment(this.editedItem)
           .then(() => {
             this.getCommitments(this.filterActive)
+            this.dialogLoadSpinner = false
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })

@@ -33,6 +33,7 @@ public final class Constants {
     public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
     public static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
 
+
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
@@ -45,11 +46,6 @@ public final class Constants {
     public static final String SPRING_PROFILE_NO_LIQUIBASE = "no-liquibase";
 
     public static final String SYSTEM_ACCOUNT = "system";
-
-    //Tipos de fichaje online
-    public static final String CONNECT_CHECK_OUT = "fichajeConexion";
-    public static final String PAUSE_CHECK_OUT = "fichajePausa";
-    public static final String DISCONNECT_CHECK_OUT = "fichajeDesconexion";
 
     //Representación del formato para obtener un string de un ZonedDateTime
     public static final String DATE_TIME_FORMAT_EMAIL_FICHAJES = "dd/MM/uu HH:mm";
@@ -87,8 +83,22 @@ public final class Constants {
     public static final String FIN_SENTENCIA = "');";
     public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
 
+
     public static final Locale LANGUAGE = new Locale("es", "ES");
     public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang/lang", LANGUAGE);
+
+    ///////////////////////////////////// FICHAJES /////////////////////////////////////
+    //Tipos de fichaje online
+    public static final String CONNECT_CHECK_OUT = "fichajeConexion";
+    public static final String PAUSE_CHECK_OUT = "fichajePausa";
+    public static final String DISCONNECT_CHECK_OUT = "fichajeDesconexion";
+
+    public static final String TEMPORAL = "Temporal";
+    public static final String PERMANENT = "Permanente";
+    public static final String ZERO_STRING = "0";
+    public static final String ONE_STRING = "1";
+    public static final String ACCESS_KEY = "Bar12345Bar12345";
+    public static final String ACCESS_CONTROL = "AccessControll.";
 
     private Constants() {
     }
