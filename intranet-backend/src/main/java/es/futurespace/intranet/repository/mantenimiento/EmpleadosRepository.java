@@ -152,6 +152,73 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Page<EmEmpleados> getEmpleadosActivosByRCAndNombreAndIdCiaEmpleado(Pageable page, @Param("idCiaRC") Integer idCiaRC, @Param("userTextFilter") String userTExtFilter);
 
 
+    /**
+     * Selector de empleados RTs, RCs
+     * @return
+     */
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (7)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getResponsablesComercialesActivosAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (7)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getResponsablesComercialesAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (7))")
+    Page<EmEmpleados> getResponsablesComercialesActivos(Pageable pageable);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (7))")
+    Page<EmEmpleados> getResponsablesComerciales(Pageable pageable);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (5)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getResponsablesTecnicosActivosAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (5)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getResponsablesTecnicosAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (5))")
+    Page<EmEmpleados> getResponsablesTecnicosActivos(Pageable pageable);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (6))")
+    Page<EmEmpleados> getResponsablesTecnicos(Pageable pageable);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (6)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getManagersActivosAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (6)) AND " +
+            " (CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%)")
+    Page<EmEmpleados> getManagersAndNombreAndIdCiaEmpleado(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL AND " +
+            "e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (6))")
+    Page<EmEmpleados> getManagersActivos(Pageable pageable);
+
+    @Query(value = "SELECT e "
+            + "FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT DISTINCT ere.idCiaEmpleado FROM EmRolesEmpleado ere WHERE ere.idRol IN (6))")
+    Page<EmEmpleados> getManagers(Pageable pageable);
+
+
+
+
 
 
 

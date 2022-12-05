@@ -1155,23 +1155,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             //Se evaluará en función de los roles y la procedencia
             if (userLoggedIn != null && page != null) {
                 //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
-                if (listRoles.contains(ROLE_ADMIN.getNombre())) {
-                    //Query para los empleados activos
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleados(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(page, userTextFilter);
-                        }
-                    }
-                    //En caso de que el empleado no sea Admin, se evaluarán los roles o vistas
-                } else {
+
                     //Solo Rol de Jefe de proyecto
                     if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals("consultaPL") || originView.equals("consultaVacacionesRT")) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
 
@@ -1237,8 +1221,56 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             }
                         }
 
+                        /**
+                         * Gestión de proyectos
+                         */
+                        //Selector de empleados
+                    } else if(originView.equals("getResponsablesComerciales")) {
+                        if (activos) {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getResponsablesComercialesActivos(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getResponsablesComercialesActivosAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        } else {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getResponsablesComerciales(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getResponsablesComercialesAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        }
+                    } else if(originView.equals("getResponsablesTecnicos")){
+                        if (activos) {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getResponsablesTecnicosActivos(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getResponsablesTecnicosActivosAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        } else {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getResponsablesTecnicos(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getResponsablesTecnicosAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        }
+                    }
+                    else if(originView.equals("getManagers")){
+                        if (activos) {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getManagersActivos(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getManagersActivosAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        } else {
+                            if (userTextFilter.isEmpty()) {
+                                emEmpleados = empleadosRepository.getManagers(page);
+                            } else {
+                                emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleado(page, userTextFilter);
+                            }
+                        }
+                    }
                         //En caso de combinación de roles todos los empleados
-                    } else {
+                    else {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getEmpleadosActivos(page);
@@ -1253,7 +1285,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             }
                         }
                     }
-                }
 
                 return new PageImpl<>(emEmpleados.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
             } else {
