@@ -27,7 +27,6 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRep
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
-import es.futurespace.intranet.service.proyectos.ProyectoServiceImpl;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.commons.lang3.time.StopWatch;
@@ -60,6 +59,8 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -2449,7 +2450,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -2533,7 +2534,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             userLoggedIn, periodo.getId().getIdEmpleado(),
                             periodo.getId().getFechaInicio(), periodo.getId().getFechaFin());
                     log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                    errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
 
                 }
 
@@ -2543,7 +2544,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
         }
 
         try {
@@ -2553,7 +2554,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 pw.close();
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
         }
 
         log.debug("[{}] - Total elapsed time - {} ms", userLoggedIn, st.getTime());
@@ -2634,7 +2635,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             proyectoImputado.getId().getFechaInicio(), proyectoImputado.getId().getFechaFin(),
                             proyectoImputado.getId().getIdProyecto());
                     log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                    errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                    errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
 
                 }
 
@@ -2697,7 +2698,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         imputacionHora.getId().getFechaActividad(), imputacionHora.getId().getIdProyecto(),
                         imputacionHora.getId().getIdTipoActividad());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+                errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
 
             }
 

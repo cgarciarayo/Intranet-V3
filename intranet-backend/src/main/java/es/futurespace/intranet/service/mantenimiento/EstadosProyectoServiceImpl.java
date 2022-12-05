@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.*;
 
 @Service
@@ -58,7 +58,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             return ctEstadosProyectoList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -87,7 +87,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             return estadosProyectoList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -139,7 +139,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             return ctEstadosProyecto;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -197,7 +197,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             return estadosProyectoReturn;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -234,7 +234,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

@@ -27,8 +27,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Esta clase contiene los métodos para la gestión de las operaciones relacionadas con los fichajes
@@ -137,7 +137,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, empleado, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, empleado, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, empleado, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -171,7 +171,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -210,7 +210,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             return lastFichaje.getHoraFichaje();
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -272,7 +272,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return fichajesPausa;
