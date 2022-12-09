@@ -101,7 +101,7 @@
           ></tooltip-tabla>
         </template>
         <template v-slot:[`item.pais.nombre`]="{item}">
-          <tooltip-tabla
+          <tooltip-tabla v-if="item.sector!=null"
             :tooltipText= "item.pais.nombre"
             textMaxLength= 25
           ></tooltip-tabla>

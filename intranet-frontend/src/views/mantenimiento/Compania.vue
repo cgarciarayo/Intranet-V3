@@ -182,6 +182,7 @@ export default {
     },
     retrieveCompanias(pageOptions) {
       //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(pageOptions == undefined){
