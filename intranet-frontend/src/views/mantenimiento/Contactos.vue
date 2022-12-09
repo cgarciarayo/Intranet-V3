@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -209,6 +213,7 @@ import ClientesSelectorWithFrontPagination from '../../components/Selectores/Cli
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 
 export default {
@@ -217,10 +222,14 @@ export default {
     ClientesSelectorWithFrontPagination,
     componenteTabla,
     ComponenteCabecera,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
   data () {
     return {
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -374,6 +383,10 @@ export default {
       }
     },
     getContacts () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.contacts = []
       contactosService.retrieveContacts()
         .then((response) => {
@@ -392,8 +405,10 @@ export default {
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
