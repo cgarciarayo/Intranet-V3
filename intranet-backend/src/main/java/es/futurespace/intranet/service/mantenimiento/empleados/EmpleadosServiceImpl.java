@@ -36,8 +36,11 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.exception.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -217,6 +220,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 // Comprueba que el empleado no sea el manager de su manager
                 checkMangerOfManager(empleado);
 
+                //Comprueba que el correo sea extensión @futurespace.com/es
+                comprobarCorreo(empleado,userLoggedIn);
+
                 /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
@@ -322,6 +328,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 // Comprueba que el empleado no sea el manager de su manager
                 checkMangerOfManager(empleado);
 
+                //Comprueba que el correo sea extension @futurespace.com/es
+                comprobarCorreo(empleado,userLoggedIn);
+
                 String tarjeta = empleado.getTarjeta();
                 BigDecimal horasSemanales = empleado.getHorasSemanales();
                 Date fechaAltaCia = empleado.getFechaAltaCia();
@@ -355,7 +364,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         } else {
                             gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), CUENCA, userLoggedIn);
                         }
-
 
                     } catch (Exception e) {
                         log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -1378,4 +1386,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
+
+    private void comprobarCorreo(EmEmpleados empleados,String userLoggedIn) throws IntranetException {
+        final String regex = ".+@futurespace.(com|es)";
+        String correo = empleados.getEmail();
+
+        final Pattern PATTERN = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher MATCHER = PATTERN.matcher(correo);
+
+        if (!MATCHER.find()) {
+            log.error("[{}] Correo debe ser extension @futurespace.com/es. Lanzando{}",
+                    userLoggedIn, IntranetException.class.getSimpleName());
+            throw new IntranetException(RESERVED_NAMES);
+        }
+    }
+
 }
