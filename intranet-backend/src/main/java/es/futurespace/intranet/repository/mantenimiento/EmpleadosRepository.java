@@ -413,7 +413,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(Integer idCiaManager);
+    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
