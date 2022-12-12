@@ -6,12 +6,12 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -41,7 +41,7 @@ import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 
 @Service

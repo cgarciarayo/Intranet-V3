@@ -2,9 +2,9 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;

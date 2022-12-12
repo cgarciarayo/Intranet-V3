@@ -2,13 +2,9 @@ package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.controller.comunicacion.ComunicacionController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.security.CurrentUser;
-import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
-import es.futurespace.intranet.service.comunicacion.ComunicacionServiceImpl;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -19,9 +15,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.ArrayList;
 import java.util.List;

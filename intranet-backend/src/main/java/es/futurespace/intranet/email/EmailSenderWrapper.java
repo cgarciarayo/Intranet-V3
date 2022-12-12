@@ -10,7 +10,7 @@ import javax.mail.MessagingException;
 import javax.naming.NamingException;
 import java.io.IOException;
 
-import static es.futurespace.intranet.exception.ErroresEnum.ERROR_SENDING_NOTIFICATION_EMAIL;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.ERROR_SENDING_NOTIFICATION_EMAIL;
 
 public class EmailSenderWrapper {
 

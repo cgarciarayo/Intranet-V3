@@ -1,6 +1,7 @@
-package es.futurespace.intranet.security;
+package es.futurespace.intranet.utils;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.security.CurrentUser;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;

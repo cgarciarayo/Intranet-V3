@@ -1,6 +1,7 @@
 package es.futurespace.intranet.exception;
 
 
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.http.HttpStatus;
 
 /**
