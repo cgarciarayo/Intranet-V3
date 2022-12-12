@@ -36,7 +36,7 @@
                         :puestos="positions"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" class="pt-5" :elements="filteredElements" :headers="headers"
+    <componente-tabla class="pt-5" :elements="filteredElements" :headers="headers"
     :call-edit="editItem"></componente-tabla>
   </div>
 </template>
@@ -146,8 +146,9 @@ export default {
     filterSearchFunction(search) {
       this.search = search
     },
-    getEmployees (active) {
-      empleadosService.getAllEmployees(active, originView)
+    getEmployees () {
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      empleadosService.getAllEmployees(this.filterActive, originView)
           .then((response) => {
             this.employees = response.data
           })
@@ -278,9 +279,5 @@ export default {
 </script>
 
 <style scoped>
-
-.mx-3{
-  overflow-x: hidden;
-}
 
 </style>
