@@ -22,9 +22,11 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.support.PagedListHolder;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
@@ -1269,8 +1271,14 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
                         //Obtener los empleados que pueden ser asignados al manager seleccionado
                     }else if(originView.equals("empleadosDeManager") && idCiaEmpleado != null){
-                        List mylist = getEmpleadosQuePuedenSerManager(idCiaEmpleado);
-                        emEmpleados = new PageImpl<>(mylist);
+
+                        List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
+
+                        final int start = (int)page.getOffset();
+                        final int end = Math.min((start + page.getPageSize()), empleadosQuePuedenSerManager.size());
+
+                        emEmpleados = new PageImpl<>(empleadosQuePuedenSerManager.subList(start, end), page, empleadosQuePuedenSerManager.size());
+
                     }
                         //En caso de combinación de roles todos los empleados
                     else {
@@ -1303,7 +1311,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
 
-    public List<EmpleadoManagerSelectorDTO> getEmpleadosQuePuedenSerManager(Integer idCiaManager) throws IntranetException{
+    public List<EmEmpleados> getEmpleadosQuePuedenSerManager(Integer idCiaManager, Boolean activos, String userTextFilter) throws IntranetException{
         List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers();
         List<EmEmpleados> empleadosList;
         EmEmpleados manager2Check;
@@ -1313,7 +1321,20 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         try {
-            empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
+            if(activos){
+                if(userTextFilter.isEmpty()){
+                    empleadosList = empleadosRepository.getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(idCiaManager);
+                }else{
+                    empleadosList = empleadosRepository.getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(idCiaManager, userTextFilter);
+                }
+            }else{
+                if(userTextFilter.isEmpty()){
+                    empleadosList = empleadosRepository.getEmpleadosQuePuedenSerAsignadosAEsteManager(idCiaManager);
+                }else{
+                    empleadosList = empleadosRepository.getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(idCiaManager, userTextFilter);
+                }
+            }
+            //empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
             try {
                 manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
                 //This line is to check if there is a StackOverFlowError
@@ -1339,7 +1360,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
 
-        return empleadosList.stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList());
+        return empleadosList;
     }
 
     ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////

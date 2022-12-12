@@ -104,10 +104,6 @@ export default {
       type: String,
       default: null
     },
-    empleadosList: {
-      type: Array,
-      default: null
-    },
     // Multi-selection enable
     singleSelection: {
       type: Boolean,
@@ -155,15 +151,12 @@ export default {
       usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       elements: [],
-      empleadosIds: [],
-      proyectosIds: [],
       esAdmin: false,
       esRT: false,
       esManager: false,
       esValidador: false,
       esRC: false,
       rolesEmployee: {},
-      IdEmpleadoManager: null,
       search: '',
       itemKey: 'idCiaEmpleado',
       loadingData: false,
@@ -202,6 +195,7 @@ export default {
 
       filterActive: true,
       originView: "" ,
+      idCiaEmpleado: null,
     }
   },
   methods: {
@@ -232,7 +226,6 @@ export default {
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
-      console.log(this.$route.name)
 
       if(this.$route.name == GESTION_PROYECTOS){
         if (this.flagSelectorRT){
@@ -242,11 +235,8 @@ export default {
         }
       }else{
         if(this.flagManagers){
-          console.log('ha entrado')
           this.originView = GET_MANAGERS
         }else{
-          console.log(this.flagManagers)
-          console.log('entroo')
           this.originView = this.$route.name
         }
 
@@ -256,10 +246,9 @@ export default {
         pageOptions: optionsAux,
         userTextFilter: this.search.toString(),
         filterActive: this.filterActive,
-        originView: this.originView
+        originView: this.originView,
+        idCiaEmpleado: this.idCiaEmpleado
       }
-
-      console.log(this.originView)
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
@@ -269,7 +258,6 @@ export default {
               this.optionsTable.totalItems = response.data.totalElements
             } else {
               if (this.dialogEmpleadoSelector) {
-                console.log('mensaje de error')
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
             }
@@ -307,6 +295,9 @@ export default {
     toggleFilterCheckbox() {
       this.retrieveEmpleados(this.optionsTable)
     },
+    reset(){
+      this.retrieveEmpleados()
+    }
   },
 
   computed: {
