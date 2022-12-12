@@ -213,7 +213,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <ComponenteTablaPaginacionBack v-if="elements && elements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack v-if="(elements)" :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="optionsTable.totalPages"
