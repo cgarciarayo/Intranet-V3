@@ -1398,7 +1398,7 @@
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
-              <v-btn icon v-on="on" :disabled="item.fechaBaja ? true : false">
+              <v-btn icon v-on="on" :disabled="item.fechaBaja != null || item.idCiaUsuarioBaja != null ? true : false">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>
