@@ -404,27 +404,29 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
+    List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(Integer idCiaManager);
+    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(Integer idCiaManager);
+    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(@Param("idCiaManager") Integer idCiaManager);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) AND " +
             "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(Integer idCiaManager, String userTextFilter);
+    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(@Param("idCiaManager")Integer idCiaManager,
+                                                                                          @Param("userTextFilter") String userTextFilter);
 
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(Integer idCiaManager, String userTextFilter);
+    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(@Param("idCiaManager") Integer idCiaManager,
+                                                                                   @Param("userTextFilter") String userTextFilter);
 
 
 
