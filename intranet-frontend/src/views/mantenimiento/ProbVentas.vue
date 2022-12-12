@@ -11,45 +11,29 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
+                  :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getProbVentas"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-8">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row>
-            <v-col cols="12" md="12">
-              <v-text-field outlined
-                            class="text-field-class"
-                            append-icon="mdi-percent"
-                            v-model.trim="editedProbVentas.probabilidad"
-                            :rules="[rules.required,rules.notEmptyText,rules.probability]"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :label="$t('lProbability')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row class="justify-start">
-              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-          </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultProbVentas"
+                        @guardarDatos="saveItemConfirm" 
+                        :titulo="itemDialogTitle" 
+                        :flagProbabilidad="true">
+    </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
@@ -61,11 +45,13 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -89,6 +75,7 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
+      ancho: '500px',
       rules: validations,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -148,6 +135,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProbVentas = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedProbVentas
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     /**
@@ -175,7 +164,6 @@ export default {
       this.dialogSave = false
       this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
       this.editedIndex = -1
-      this.clearValidations()
     },
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
@@ -183,7 +171,6 @@ export default {
     closeDelete () {
       this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
       this.editedIndex = -1
-      this.clearValidations()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
@@ -195,33 +182,27 @@ export default {
     /**
      * Llama al metodo de guardar/editar un registro y cierra ese dialogo
      */
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.sendProbVentas()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.sendProbVentas(editedItem)
     },
     /**
      * Llama  al servicio de recoger todos las probabilidades de ventas pasandole el filtro correspondiente
-     * @param filterActive determina si entran todos las probabilidades de ventas o no
      */
-    getProbVentas (filterActive) {
+    getProbVentas () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.elements = []
-      probVentasService.retrieveProbVentas(filterActive)
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      probVentasService.retrieveProbVentas(this.filterActive)
         .then((response) => {
           this.elements = response.data
           for(let elemento of this.elements)
             elemento.probabilidad = String(elemento.probabilidad + '%')
-          
-          this.dialogLoadSpinner = false
+            this.dialogLoadSpinner = false
         })
         .catch((error) => {
           this.dialogLoadSpinner = false
-          console.log(error)
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
@@ -232,11 +213,10 @@ export default {
     deleteProbVentas (idProbabilidadesVenta) {
       probVentasService.deleteProbVentas(idProbabilidadesVenta)
         .then(() => {
-          this.getProbVentas(this.filterActive)
+          this.getProbVentas()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          console.log(error)
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
         })
@@ -244,54 +224,30 @@ export default {
     /**
      * Metodo que llama al servicio de guardar o ediatr una probabilidad de venta en funcion de si se esstá en la ventana de guardar o de editar
      */
-    sendProbVentas () {
+    sendProbVentas (editedItem) {
+      this.editedProbVentas = editedItem
         this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then(() => {
-            this.getProbVentas(this.filterActive)
+            this.getProbVentas()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then(() => {
-            this.getProbVentas(this.filterActive)
+            this.getProbVentas()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            console.log(error)
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
       }
-    },
-    /**
-     * Metodo que valida los requisitos
-     * @returns {*}
-     */
-    validate () {
-      return this.$refs.form.validate()
-    },
-    /**
-     * Metodo que resetea los requisitos
-     * @returns {*}
-     */
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    /**
-     * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
-     */
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getProbVentas(this.filterActive)
     },
   },
   computed: {
@@ -304,7 +260,6 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.probabilidad
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
 
@@ -315,7 +270,7 @@ export default {
     },
   },
   mounted () {
-    this.getProbVentas(this.filterActive)
+    this.getProbVentas()
   }
 }
 </script>

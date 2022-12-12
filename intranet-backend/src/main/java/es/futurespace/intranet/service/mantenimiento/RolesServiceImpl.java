@@ -4,13 +4,13 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
@@ -79,7 +79,7 @@ public class RolesServiceImpl implements RolesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -104,7 +104,7 @@ public class RolesServiceImpl implements RolesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -144,7 +144,7 @@ public class RolesServiceImpl implements RolesService {
             return rolesEmpleadosReturn;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -182,7 +182,7 @@ public class RolesServiceImpl implements RolesService {
             return rolesEmpleadosReturn;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -215,7 +215,7 @@ public class RolesServiceImpl implements RolesService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

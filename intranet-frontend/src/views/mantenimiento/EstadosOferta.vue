@@ -10,12 +10,10 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
+                  :message="message"/>
     <componente-cabecera  ref="componenteCabecera"
                           :page-title="pageTitle" 
                           :flag-search="true"
@@ -25,54 +23,36 @@
                           :filter-active-function="retrieveEstadosOferta" 
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave"
-              persistent
-              max-width="500px"
-              @click:outside="close">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-8">
-          <v-row class="pb-4">
-            <h3 class="ml-3">{{ itemDialogTitle }}</h3>
-          </v-row>
-          <v-row>
-            <v-col cols="12" md="12">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  v-model.trim="editedItem.nombre"
-                  :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
-                  :placeholder="$t('lRequiredPlaceholder')"
-                  :label="$t('lName')"
-                  append-icon="mdi-text"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-            <v-row class="justify-start">
-                <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-            </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho"
+                        :cerrar="close"
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultPosition"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle"
+                        :flagNombre="true">
+      </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { estadosOfertaService } from '@/services/mantenimiento/estadosOferta.service.js'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
-    dialogAvisos
+    dialogAvisos,
+    ComponenteDialogo
   },
   data () {
     return {
@@ -94,12 +74,7 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
-        },
-      },
+      ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -149,6 +124,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
@@ -169,30 +146,23 @@ export default {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultPosition)
       this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultPosition)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.dischargeEstadoOferta()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-
-        this.saveEstadoOferta()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.saveEstadoOferta(editedItem)
     },
     retrieveEstadosOferta () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
-      this.filterActive=this.$refs.componenteCabecera.filterActive
+      this.filterActive = this.$refs.componenteCabecera.filterActive
       estadosOfertaService.getAllEstadosOferta(this.filterActive)
           .then((response) => {
             this.elements = response.data
@@ -219,14 +189,15 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
-    saveEstadoOferta () {
+    saveEstadoOferta (editedItem) {
+      this.editedItem = editedItem
       this.dialogLoadSpinner = true
       this.message = this.$t('lOnlySaving')
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
               this.dialogLoadSpinner = false
-              this.retrieveEstadosOferta(this.filterActive)
+              this.retrieveEstadosOferta()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -250,14 +221,6 @@ export default {
             })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
   },
   computed: {
     itemDialogTitle () {
@@ -269,10 +232,8 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){
@@ -280,7 +241,7 @@ export default {
     },
   },
   mounted () {
-    this.retrieveEstadosOferta(this.filterActive)
+    this.retrieveEstadosOferta()
   }
 }
 </script>

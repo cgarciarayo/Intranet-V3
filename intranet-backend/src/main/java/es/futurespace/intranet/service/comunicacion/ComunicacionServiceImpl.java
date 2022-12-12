@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
@@ -20,8 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
 public class ComunicacionServiceImpl implements ComunicacionService {
@@ -104,7 +104,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -139,7 +139,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -173,7 +173,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documentToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -270,7 +270,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -305,7 +305,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -338,7 +338,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return videoToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

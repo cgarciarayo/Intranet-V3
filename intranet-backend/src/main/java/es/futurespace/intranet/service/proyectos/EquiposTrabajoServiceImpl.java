@@ -4,13 +4,13 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -28,10 +28,10 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.INVALID_ID_PROYECT;
-import static es.futurespace.intranet.exception.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 
 /**
@@ -85,7 +85,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -110,7 +110,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -160,7 +160,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -175,7 +175,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findById(idsProyectos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -188,7 +188,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }

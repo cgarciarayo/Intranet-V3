@@ -9,7 +9,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -26,9 +26,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 
 @Service
@@ -85,7 +85,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             validadoresList = validadoresRepository.findActiveValidadoresByIdProyecto(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
         log.info("[{}] - Validators gotten correctly for project {}", userLogged, idProyecto);
@@ -131,7 +131,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             log.info("[{}] - List of validators saved for project {}", userLogged, idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -199,7 +199,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             log.info("[{}] - List of validators saved for project {}", userLogged, idProyecto);
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLogged, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
 

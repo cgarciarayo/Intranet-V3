@@ -16,7 +16,7 @@ import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepositor
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -36,9 +36,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.constants.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PROPUESTA;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.COSTES_TOTAL;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.DISTRIBUCION_INGRESOS;
@@ -713,7 +713,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         } catch (Exception e) {
             log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn, idProyecto);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 

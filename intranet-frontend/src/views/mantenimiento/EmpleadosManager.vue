@@ -6,7 +6,7 @@
                          :search-function="searchEmployeesAssigned2Manager"
                          :filter-active-function="toggleFilterCheckbox"
                          :flag-filter-active="true"
-                         :list="nameSelectedManagersList" @dialogSelector="dialogSelector"
+                         @dialogSelector="dialogSelector"
                          :flag-employees-managers="true">
                     </componente-cabecera>
     <dialog-avisos
@@ -74,14 +74,6 @@
         <v-tabs-items v-model="tab" class="rounded-xl mt-5">
           <v-tab-item v-for="item in empleadosForEachManager" :key="item.tab">
             <v-card elevation="0" color="background3">
-                <v-row class="mx-5">
-                  <v-col cols="12" sm="6">
-                    <!--Search field for each manager's table-->
-                    <v-text-field outlined class="text-field-class ml-3" v-model="empleadoSearch" append-icon="mdi-magnify"
-                                  :label="$t('lFilterCiaCode')">
-                    </v-text-field>
-                  </v-col>
-                </v-row>
                 <v-row class="mx-10">
                   <!--Button to open the employee assignment modal-->
                   <v-btn right :disabled="assignEmployeeButtonDisabled"
@@ -90,23 +82,26 @@
                   </v-btn>
                 </v-row>
             </v-card>
-              <componente-tabla v-if="item && item.length > 0" :elements="item" :headers="headers" :call-edit="editItem"
-                                :search="empleadoSearch"></componente-tabla>
+              <componente-tabla v-if="item && item.length > 0" :elements="item" :headers="headers" :call-edit="editItem">
+
+              </componente-tabla>
 
           </v-tab-item>
         </v-tabs-items>
     </v-card>
     <!-- Dialog to assign employees to a manager-->
     <empleado-selector
+        ref="selectorEmpleados"
       :page-title="$t('tAssignEmployees')"
       :dialogEmpleadoSelector.sync="dialogAssignEmployee2ManagerActive"
       :single-selection="false"
-      :empleados-list="assignEmpleados"
       :empleado-selected="selectedEmployees"
+      :id-cia-empleado="idCiaManager"
       @save="saveAssignEmployees"
       @cancel="cancel"
       >
     </empleado-selector>
+
   </div>
 </template>
 
@@ -177,7 +172,6 @@ export default {
       //Stores the idCia of selected managers to export
       managers2Export: [],
       //For search fields
-      empleadoSearch:"",
       idCiaSelectedManagersList:[],
       nameSelectedManagersList: [],
 
@@ -196,6 +190,7 @@ export default {
       ],
 
       dialogEmpleadoSelector: false,
+      idCiaManager: null,
     }
   },
   methods: {
@@ -254,10 +249,12 @@ export default {
       
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
 
+
       if(this.idCiaSelectedManagersList.length!==0){
         for(let todos of this.managersList){
           for(let manager of this.idCiaSelectedManagersList){
             if(todos.idCiaEmpleado===manager){
+
               this.menu.push(todos)
               managerSelectedAux.push(todos.idCiaEmpleado)
             }
@@ -270,6 +267,7 @@ export default {
             managerSelectedAux.push(manager.idCiaEmpleado)
           }
         }
+
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -290,6 +288,7 @@ export default {
       this.selectedEmployees=[]
     },
     async saveAssignEmployees(empleados){
+      this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees = empleados
       for(let employee of this.selectedEmployees){
         employee.idCiaManager = this.idCiaSelectedManager
@@ -306,7 +305,12 @@ export default {
       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'), false, false)
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
+
+      console.log(idCiaManager)
+      this.$refs.selectorEmpleados.idCiaEmpleado = idCiaManager
+      this.$refs.selectorEmpleados.reset()
       this.dialogAssignEmployee2ManagerActive = true
+      /*
       empleadosService.getEmpleadosCanBeAssigned2Manager(idCiaManager)
           .then((response) => {
             this.assignEmpleados = response.data
@@ -314,9 +318,11 @@ export default {
           })
           .catch((error) => {
             this.dialogAssignEmployee2ManagerActive = false
-            this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
+
+       */
     },
 
     exportResult(){

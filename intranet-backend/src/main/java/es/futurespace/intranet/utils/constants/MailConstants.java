@@ -1,9 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
+import lombok.NoArgsConstructor;
+
 /**
  * Contiene las constantes utilizadas para mandar correos
  */
-
+@NoArgsConstructor
 public class MailConstants {
 
     public static final String CORREO_INTERNO = "mail.interno";

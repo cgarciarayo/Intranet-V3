@@ -2,9 +2,9 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
-import static es.futurespace.intranet.utils.constants.Constants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.Constants.LOG_INFO;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)

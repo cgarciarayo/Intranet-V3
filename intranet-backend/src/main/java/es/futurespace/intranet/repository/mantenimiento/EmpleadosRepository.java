@@ -7,7 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
@@ -406,6 +405,29 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
     List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
+            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
+    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(Integer idCiaManager);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 ORDER BY e.idCiaEmpleado ASC")
+    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManager(Integer idCiaManager);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
+            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) AND " +
+            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
+    List<EmEmpleados> getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(Integer idCiaManager, String userTextFilter);
+
+    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
+            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
+            "(CAST(e.idCiaEmpleado as string) LIKE %:userTextFilter% OR e.nombre LIKE %:userTextFilter%) ORDER BY e.idCiaEmpleado ASC")
+    List<EmEmpleados> getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(Integer idCiaManager, String userTextFilter);
+
+
+
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
