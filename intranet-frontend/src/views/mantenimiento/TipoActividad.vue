@@ -6,7 +6,7 @@
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getActivities"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -51,7 +51,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla v-if="elements && elements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
@@ -167,7 +167,6 @@ export default {
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultActivity)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.deleteActivity()
