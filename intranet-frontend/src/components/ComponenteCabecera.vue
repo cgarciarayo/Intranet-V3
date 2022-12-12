@@ -541,20 +541,20 @@
          <v-row v-if="flagGestionProyectos" class="pt-5 ml-3 pb-5">
           <div class="ml-2 mt-n1" @click="advSearch" v-show="!advSearchSelected">
             <v-col>
-              <v-btn>
+              
                 <v-icon>
                     mdi-menu-down
                   </v-icon>
-              </v-btn>
+              
             </v-col>
             </div>
             <div class="ml-2 mt-n1" @click="advSearch" v-show="advSearchSelected">
             <v-col>
-              <v-btn>
+              
                 <v-icon>
                     mdi-menu-up
                   </v-icon>
-              </v-btn>
+              
             </v-col>
             </div>
           </v-row>
