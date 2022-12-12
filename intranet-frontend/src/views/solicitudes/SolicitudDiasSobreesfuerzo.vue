@@ -19,6 +19,7 @@
     :flag-selector-employee="true"
     :flag-num-dias-sobreesfuerzo="true"
     :flag-justificacion-sobreesfuerzo="true"
+    :flag-selector-project="true"
     @save-solicitud-sobreesfuerzo="saveSobreesfuerzo" 
     />
                 
@@ -29,6 +30,7 @@
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import {solicitudesService} from "@/services/solicitudes/solicitudes.service";
 import dialogAvisos from "@/components/Avisos/Dialog";
+
 
 export default {
   components: {
@@ -59,6 +61,7 @@ export default {
         fechaAlta: null,
         fechaModi: null,
         idCiaUsuarioModi: null,
+        idProyecto: null,
       },
       selectedEmpl:''
     }
@@ -74,14 +77,19 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    saveSobreesfuerzo(numerosDiasHijo,justificacionHijo,selectedEmpleadosHijo) {
+    saveSobreesfuerzo(numerosDiasHijo,justificacionHijo,selectedEmpleadosHijo, selectedProyecto) {
+
+      console.log(numerosDiasHijo,justificacionHijo,selectedEmpleadosHijo)
+
       this.sobreesfuerzo.numeroDias = numerosDiasHijo;
       this.sobreesfuerzo.justificacion = justificacionHijo;
+      this.sobreesfuerzo.idProyecto = selectedProyecto[0].idProyecto
       this.selectedEmpl = selectedEmpleadosHijo;
 
       for (let empleado of this.selectedEmpl) {
           this.sobreesfuerzo.idCiaEmpleado = empleado.idCiaEmpleado;
           this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia;
+          console.log(this.sobreesfuerzo)
           solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'), false, false)
