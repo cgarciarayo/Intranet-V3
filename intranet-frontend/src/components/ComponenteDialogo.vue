@@ -10,6 +10,39 @@
             <h3 class="ml-3">{{ titulo }}</h3>
           </v-row>
           <v-row>
+            <v-col v-if="flagVideo" cols="12" sm="6">
+              <v-menu v-model="modalDate"
+                      ref="dialogFecha" :close-on-content-click="false"
+                      transition="scale-transition" offset-y max-width="290px">
+                <template v-slot:activator="{ on, attrs }">
+                  <v-text-field outlined
+                                class="text-field-class" append-icon="mdi-calendar"
+                                @click:append="on.click"
+                                :placeholder="$t('lRequiredPlaceholder')"
+                                readonly :label="$t('lPublicationDate')"
+                                v-model="fechaPublicacionFormateada"
+                                v-bind="attrs" v-on="on" :rules="[rules.validations.required]">
+                  </v-text-field>
+                </template>
+                <v-date-picker v-model="editedItem.fechaPublicacion"
+                                locale="es-ES" :first-day-of-week="1"
+                                show-current @input="modalDate = false; fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
+                </v-date-picker>
+              </v-menu>
+            </v-col>
+            <v-col v-if="flagVideo" cols="12" sm="6">
+              <v-autocomplete outlined
+                              class="text-field-class"
+                              append-icon="mdi-menu"
+                              v-model="editedItem.idTipoVideo"
+                              :items="tiposVideo"
+                              :item-text="item => item.nombre"
+                              item-value="idTipoVideo"
+                              :label="$t('lVideoType')"
+                              :placeholder="$t('lRequiredPlaceholder')"
+                              :rules="[rules.validations.requiredNumeric]">
+              </v-autocomplete>
+            </v-col>
             <v-col v-if="flagNombre" :cols="colsNombre">
               <v-text-field outlined
                             class="text-field-class"
@@ -17,7 +50,7 @@
                             :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLength50]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :label="labelNombre"
-                            append-icon="mdi-text">
+                            :append-icon="iconNombre">
               </v-text-field>
             </v-col>
             <v-col v-if="flagApellidos" cols="3">
@@ -255,7 +288,7 @@
                         item-value="idPuesto"
                         :label="$t('lPosition')"
                         :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.required]"
+                        :rules="[rules.validations.required]"
                         append-icon="mdi-graph-outline"
               ></v-select>
             </v-col>
@@ -271,7 +304,7 @@
               <v-text-field outlined
                             class="text-field-class"
                             v-model="editedItem.horasSemanales"
-                            :rules="[rules.required, rules.noNegativeValue]"
+                            :rules="[rules.validations.required, rules.validations.noNegativeValue]"
                             :label="$t('lHoursPerWeek')"
                             type="number"
                             append-icon="mdi-calendar-clock"
@@ -284,7 +317,7 @@
               <v-text-field outlined
                             class="text-field-class"
                             v-model="editedItem.idCiaEmpleado"
-                            :rules="[rules.required, rules.noNegativeValue]"
+                            :rules="[rules.validations.required, rules.validations.noNegativeValue]"
                             :label="$t('lCode')"
                             type="number"
                             append-icon="mdi-numeric"
@@ -304,7 +337,7 @@
                                 append-icon="mdi-calendar-month-outline"
                                 @click:append="on.click"
                                 :value="setSeparatorToDatePickerDays(editedItem.fechaAltaCia)" readonly
-                                :rules="[rules.required]"
+                                :rules="[rules.validations.required]"
                                 :label="$t('lEmployeeJoiningDate') "
                                 v-bind="attrs" v-on="on" @click:clear="editedItem.fechaAltaCia=''">
                   </v-text-field>
@@ -454,7 +487,7 @@
                               :label="$t('lManager')"
                               type="String"
                               :placeholder="$t('lRequiredPlaceholder')"
-                              :rules="[rules.required]">
+                              :rules="[rules.validations.required]">
               </v-autocomplete>
             </v-col>
             <v-col v-if="flagProbabilidad" cols="12" md="12">
@@ -551,6 +584,27 @@
                               :placeholder="pmPlaceholder">
               </v-autocomplete>
             </v-col>
+            <v-col v-if="flagVideo" cols="12">
+              <v-textarea outlined
+                          class="text-field-class"
+                          v-model="editedItem.descripcion"
+                          :rules="[rules.validations.required]"
+                          :label="$t('lDescription')"
+                          :counter="600"
+                          rows="1">
+              </v-textarea>
+            </v-col>
+            <v-col v-if="flagVideo || flagDocumento" cols="12">
+              <v-text-field outlined
+                            class="text-field-class"
+                            clearable
+                            append-icon="mdi-web"
+                            v-model="editedItem.url"
+                            :rules="[rules.validations.required,rules.validations.notEmptyText]"
+                            :label="$t('lUrl')"
+                            :placeholder="$t('lRequiredPlaceholder')">
+              </v-text-field>
+            </v-col>
           </v-row>
           <v-row class="justify-start">
               <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
@@ -559,22 +613,18 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <ClientesSelectorWithFrontPagination 
-        :dialogListaClientes.sync="dialogListaClientes"
-        :clientSelectedObject.sync="editedItem.cliente"
-        :single-select="true"
-        @cancel="cerrarSelectorCliente"
-        @save="guardarSelectorCliente"
-        class="elevation-2"
-      />
-      <empleado-by-puesto-selector
-        :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
-        :empleadoSelected.sync="editedItem.empleadoTAM"
-        :singleSelection="true"
-        @cancel="cerrarSelectorEmpleado"
-        @save="guardarSelectorEmpleado"
-        class="elevation-2"
-    />
+    <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogListaClientes"
+                                         :clientSelectedObject.sync="editedItem.cliente"
+                                         :single-select="true"
+                                         @cancel="cerrarSelectorCliente"
+                                         @save="guardarSelectorCliente"
+                                         class="elevation-2"/>
+    <empleado-by-puesto-selector :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
+                                  :empleadoSelected.sync="editedItem.empleadoTAM"
+                                  :singleSelection="true"
+                                  @cancel="cerrarSelectorEmpleado"
+                                  @save="guardarSelectorEmpleado"
+                                  class="elevation-2"/>
   </div>
 </template>
 <script>
@@ -612,6 +662,7 @@ export default {
     sectores: {type: Array},
     singleSelection: {type: Boolean},
     tiposCliente: {type: Array},
+    tiposVideo: {type: Array},
     titulo: {type: String},
     
     // Flags 
@@ -621,13 +672,15 @@ export default {
     flagCompania: {type: Boolean},
     flagCompromiso: {type: Boolean},
     flagContacto: {type: Boolean},
+    flagDocumento: {type: Boolean},
     flagEmail: {type: Boolean},
     flagEmpleado: {type: Boolean},
     flagEditarRoles: {type: Boolean},
     flagNombre: {type: Boolean},
     flagProbabilidad: {type: Boolean},
     flagPuestos: {type: Boolean},
-    flagUE: {type: Boolean},  
+    flagUE: {type: Boolean}, 
+    flagVideo: {type: Boolean}, 
   },
   data () {
     return{
@@ -635,12 +688,14 @@ export default {
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
       cuentBancariaRealDescifrada: '',
-      editedItem: {},
-      editedIndex: -1,
       dialogListaClientes: false,
       dialogEmpleadoByPuestoSelector: false,
+      editedItem: {},
+      editedIndex: -1,
       elementos: [],
+      fechaPublicacionFormateada: '',
       idCiaEditable: true,
+      modalDate: false,
       revisarCPDAlmacenDesactivado: true,
       rolSeleccionado: '',
       rolSeleccionadoCheck: [],
@@ -764,6 +819,14 @@ export default {
   computed: {
     isDark(){
       return this.$vuetify.theme.dark
+    },
+    iconNombre() {
+      if(this.flagVideo){
+        return "mdi-video-outline"
+      } else if(this.flagDocumento){
+        return "mdi-file-document-outline"
+      }
+      else return "mdi-text"
     },
     labelNombre(){
       if(this.flagCompromiso){

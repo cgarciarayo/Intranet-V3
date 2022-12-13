@@ -75,7 +75,8 @@ function  getSelectorEmpleados (params) {
       sort:params.pageOptions.sorting,
       userTextFilter: params.userTextFilter,
       activos: params.filterActive,
-      originView: params.originView
+      originView: params.originView,
+      idCiaEmpleado: params.idCiaEmpleado
     },
     headers: {
       'Content-Type': 'application/json',

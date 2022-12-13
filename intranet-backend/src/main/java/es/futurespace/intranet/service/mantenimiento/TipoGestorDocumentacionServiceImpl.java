@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposGestorDocumentacion;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoGestorDocumentacionRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;

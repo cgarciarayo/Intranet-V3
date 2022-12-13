@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
