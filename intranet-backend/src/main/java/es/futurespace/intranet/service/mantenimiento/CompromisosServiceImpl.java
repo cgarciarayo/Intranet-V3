@@ -120,7 +120,7 @@ public class CompromisosServiceImpl implements CompromisosService {
                 compromisoRepository.save(compromiso);
             }
 
-            compromiso = compromisoRepository.findCtCompromisosByNombre(ctCompromisos.getNombre());
+            compromiso = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
 
             log.debug("[{}] CtCompromisos = {}", userLoggedIn, compromiso);
