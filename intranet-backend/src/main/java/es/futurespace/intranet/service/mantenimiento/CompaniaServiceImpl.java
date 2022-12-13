@@ -88,8 +88,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                            co -> new CompaniaDTO(co.getIdCompania(), co.getNombre(), co.getCif(), co.getPais().getNombre(),
-                                    co.getSector().getNombre()))
+                            co -> CompaniasUtil.generarCompaniaDatosNecesarios(co))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -132,8 +131,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Optional<CoCompania> companiaDef = companiaRepository.findById(COMPANIA_DEF);
             if (companiaDef.isPresent()) {
                 CoCompania c = companiaDef.get();
-                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre(),
-                        c.getSector().getNombre());
+                companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre());
 
             }
             return companiaDTO;
