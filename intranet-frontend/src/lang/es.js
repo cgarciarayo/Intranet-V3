@@ -1276,7 +1276,7 @@ const messages = {
     e1621: 'El cliente ya existe',
     e1623: 'Id del cliente no válido',
     e1624: 'El país del cliente es nulo',
-    e1625: 'La región del cliente es nula',
+    e1625: 'La provincia del cliente es nula',
     // ====== Estados CtCompromisos (1630 - 1639) ======
     e1630: 'Compromiso no encontrado',
     e1631: 'El compromiso ya existe',
@@ -1417,7 +1417,7 @@ const messages = {
     e1916: 'La compañía ya existe',
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',
-    e1919: 'La región de la compañía es nula',
+    e1919: 'La provincia de la compañía es nula',
 }
 
 export default messages
