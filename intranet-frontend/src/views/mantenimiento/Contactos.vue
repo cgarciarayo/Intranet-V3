@@ -34,7 +34,7 @@
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
