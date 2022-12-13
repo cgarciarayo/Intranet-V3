@@ -87,7 +87,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.cif"
-                            :rules="[rules.validations.cif]"
+                            :rules="[rules.validations.cif, rules.validations.required]"
                             :label="$t('lCif')"
                             append-icon="mdi-smart-card-outline"
                             type="text">
@@ -113,6 +113,7 @@
                               item-text="nombre"
                               v-model="editedItem.pais"
                               :items="paises"
+                              :rules="[rules.validations.required]"
                               :label="$t('lCountry')"
                               append-icon="mdi-map-marker-outline"
                               @change="editedItem.pais.idPais !== 79 ? editedItem.provincia = null: editedItem.provincia"

@@ -25,12 +25,13 @@
                         :cerrar="close" 
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultItem"
+                        :paises="paises"
                         :flagCompania="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <ComponenteTablaPaginacionBack v-if="elements && elements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="optionsTable.totalPages"
@@ -182,6 +183,7 @@ export default {
     },
     retrieveCompanias(pageOptions) {
       //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(pageOptions == undefined){
@@ -198,6 +200,7 @@ export default {
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
+              console.log(this.elements)
               // Paginacion
               this.dialogLoadSpinner = false
               this.optionsTable.totalItems = response.data.totalElements

@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -19,8 +23,8 @@
                          :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultContact"
                         :flagApellidos="true"
@@ -30,7 +34,7 @@
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
@@ -42,6 +46,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 
 export default {
@@ -50,10 +55,14 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
   data () {
     return {
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -177,6 +186,10 @@ export default {
       this.close()
     },
     getContacts () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
       this.contacts = []
       contactosService.retrieveContacts()
         .then((response) => {
@@ -195,8 +208,10 @@ export default {
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
