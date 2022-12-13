@@ -345,7 +345,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" class="pt-5" :elements="filteredElements" :headers="headers"
+    <componente-tabla v-if="employees && employees.length > 0" class="pt-5" :elements="filteredElements" :headers="headers"
     :call-edit="editItem"></componente-tabla>
   </div>
 </template>

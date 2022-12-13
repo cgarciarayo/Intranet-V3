@@ -223,7 +223,7 @@
         @save="saveEmpleadoSelector"
         class="elevation-2"
     />
-    <ComponenteTablaPaginacionBack v-if="(elements)" :headers="headers"
+    <ComponenteTablaPaginacionBack v-if="elements" :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
