@@ -192,7 +192,7 @@ export default {
         }
       }
       this.elements = []
-      this.loading = true
+
       let optionsAux = JSON.parse(JSON.stringify(options))
       optionsAux.page = optionsAux.page-1
       clientesService.getClientsPageable(this.userTextFilter,optionsAux)
@@ -200,9 +200,10 @@ export default {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
               this.totalItems = response.data.totalElements
-              this.loading = false
+              this.dialogLoadSpinner = false
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               if(error.response)
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
