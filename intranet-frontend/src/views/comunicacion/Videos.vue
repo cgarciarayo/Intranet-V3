@@ -32,7 +32,7 @@
                       :tiposVideo="tiposVideo"
                       :titulo="itemDialogTitle">
   </componente-dialogo>
-  <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+  <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                     :call-delete="deleteItem"></componente-tabla>
 </div>
 </template>
