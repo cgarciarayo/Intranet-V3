@@ -580,7 +580,7 @@ export default {
                 imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
                   this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                   this.iaRechazada = false
-                  imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
+                  imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.$store.getters.user.idCiaEmpleado, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
                         this.idsProyectos = []
@@ -980,16 +980,6 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
-    getManagerUser() {
-      empleadosService.getManagerUser().then((response) => {
-
-        this.idEmpleadoManager = response.data.idCiaManager
-      })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
-    },
   },
   created() {
     //activamos el LoadSpinner
@@ -1136,7 +1126,6 @@ export default {
                     })
               })
         });
-    this.getManagerUser()
   }
 }
 </script>

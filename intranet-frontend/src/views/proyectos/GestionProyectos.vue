@@ -33,11 +33,7 @@
                          :flag-gestion-proyectos="true"
                          :flag-kick-off-date="true"
     ></componente-cabecera>
-    <!--
-    <componente-tabla :elements="projectsItems" :headers="headers" :call-edit="editItem" :loading-data="loadingData"></componente-tabla>
-    -->
     <componente-tabla-paginacion-back
-        v-if="filteredElements && projectsItems.length > 0"
         :total-items="optionsTable.totalItems"
         :elements="projectsItems"
         :headers="headers"
@@ -370,7 +366,8 @@ export default {
     },
 
     toggleFilterCheckbox() {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
+      console.log(this.filterActive)
+      this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
       this.estadosSelected = []
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
           this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,

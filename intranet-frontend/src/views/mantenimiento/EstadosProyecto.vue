@@ -6,7 +6,7 @@
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getEstadosProyecto"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -19,55 +19,37 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-8">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row>
-            <v-col cols="12" md="12">
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  append-icon="mdi-text"
-                  v-model.trim="editedItem.nombre"
-                  :rules="[rules.val.required, rules.val.notEmptyText, rules.maxLengthName]"
-                  :placeholder="$t('lRequiredPlaceholder')"
-                  :label="$t('lName')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row class="justify-start">
-
-              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="close">{{ $t('bCancel') }}</v-btn>
-
-          </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
-    <componente-tabla v-if="elements && elements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                  :message="message"/>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultEstadosProyecto"
+                        @guardarDatos="saveItemConfirm" 
+                        :titulo="itemDialogTitle" 
+                        :flagNombre="true">
+    </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { estadosProyectoService } from '@/services/mantenimiento/estadosProyecto.service'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -91,12 +73,7 @@ export default {
       elements: [],
       dialogSave: false,
       search: '',
-      rules: {
-        val: validations,
-        maxLengthName: v => {
-          return ((v) && (v.trim().length <= 50)) || this.$t('lMaxLengthDefault')
-        }
-      },
+      ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -143,12 +120,13 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-
       this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
          true, true)
           this.$refs.modalDialog.popUpPromise()
@@ -159,34 +137,28 @@ export default {
                 this.closeDelete()
             }
       })
-
     },
     close () {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
       this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.deleteEstadosProyecto()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.sendEstadosProyecto()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.sendEstadosProyecto(editedItem)
     },
     getEstadosProyecto () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
+      this.filterActive = this.$refs.componenteCabecera.filterActive
       estadosProyectoService.retrieveEstadosProyecto(this.filterActive)
         .then((response) => {
           this.elements = response.data
@@ -196,7 +168,6 @@ export default {
           this.dialogLoadSpinner = false
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-
         })
     },
     deleteEstadosProyecto () {
@@ -210,7 +181,8 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    sendEstadosProyecto () {
+    sendEstadosProyecto (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idEstadoProyecto === -1) {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
           .then(() => {
@@ -233,19 +205,6 @@ export default {
           })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getEstadosProyecto(this.filterActive)
-    },
-
   },
   computed: {
     itemDialogTitle () {
@@ -257,10 +216,8 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){
@@ -268,7 +225,7 @@ export default {
     },
   },
   mounted () {
-    this.getEstadosProyecto(this.filterActive)
+    this.getEstadosProyecto()
   }
 }
 </script>

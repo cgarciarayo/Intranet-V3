@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;

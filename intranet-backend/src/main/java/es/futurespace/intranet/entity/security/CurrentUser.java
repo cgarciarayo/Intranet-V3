@@ -1,4 +1,4 @@
-package es.futurespace.intranet.security;
+package es.futurespace.intranet.entity.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import org.springframework.security.core.GrantedAuthority;
@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.User;
 import java.util.Collection;
 
 public class CurrentUser extends User {
-    //Setter and getters are required
+
     private Integer uidEmpleadoCIA;
     private EmEmpleados empleado;
     private String error;

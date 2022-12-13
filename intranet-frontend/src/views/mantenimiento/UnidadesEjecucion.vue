@@ -10,87 +10,34 @@
         :flag-text-area="flagTextArea"
         :text-area-validation="textAreaValidation"
         :text-area-label="labelTextArea"
-        :persistent="isPersistent"
-    >
+        :persistent="isPersistent">
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
-                  :message="message"
-    />
+                  :message="message"/>
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getEU"
                          :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
-          <v-form ref="form">
-            <v-card tile color="background3" class="pa-10">
-              <v-row class="pb-4">
-                <h3 class="ml-3">{{ itemDialogTitle }}</h3>
-              </v-row>
-              <v-row>
-                <v-col cols="12" md="12">
-                  <v-text-field
-                    outlined
-                    class="text-field-class"
-                    append-icon="mdi-text"
-                    v-model.trim="editedItem.nombre"
-                    :rules="[rules.validations.required, rules.validations.notEmptyText, 
-                    rules.maxLengthName, rules.validations.noOnlySpecialCharacters,
-                    rules.validations.noOnlynumber]"
-                    :placeholder="$t('lRequiredPlaceholder')"
-                    :label="$t('lName')"
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-autocomplete
-                      outlined
-                      class="text-field-class"
-                    :items="directores"
-                    :rules="[rules.validations.required]"
-                    item-value="idCiaEmpleado"
-                    append-icon="mdi-account-tie-outline"
-                    v-model.number="editedItem.idCiaDirector"
-                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                    :label="$t('lDirector')"
-                    :placeholder="directorPlaceholder"
-                  ></v-autocomplete>
-                </v-col>
-              </v-row>
-              <v-row>
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-autocomplete
-                      outlined
-                      class="text-field-class"
-                    :items="productManagers"
-                    item-value="idCiaEmpleado"
-                    append-icon="mdi-account-tie-outline"
-                    v-model.number="editedItem.idCiaPM"
-                    :item-text="item => item.idCiaEmpleado +' - '+ item.nombre +' '+ item.primerApellido +' '+ item.segundoApellido"
-                    :label="$t('lProductManager')"
-                    :placeholder="pmPlaceholder"
-                  ></v-autocomplete>
-                </v-col>
-              </v-row>
-              <v-row class="justify-start">
-                  <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-              </v-row>
-            </v-card>
-          </v-form>
-        </v-dialog>
-    <componente-tabla v-if="elements && elements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :directores="directores"
+                        :directorPlaceholder="directorPlaceholder"
+                        :itemPorDefecto="defaultUE"
+                        :flagNombre="true"
+                        :flagUE="true"
+                        @guardarDatos="saveItemConfirm"
+                        :productManagers="productManagers" 
+                        :pmPlaceholder="pmPlaceholder"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
 
   </div>
@@ -99,16 +46,17 @@
 <script>
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -130,6 +78,7 @@ export default {
 
       filterActive: true,
       elements: [],
+      ancho: '500px',
       emptyPM: {
         idCiaPM: -1,
         nombre: '',
@@ -140,13 +89,7 @@ export default {
       productManagers: [],
       search: '',
       dialogSave: false,
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
-        },
-         
-      },
+
       editedIndex: -1,
       editedItem: {
         idUnidadEjecucion: -1,
@@ -170,7 +113,7 @@ export default {
     }
   },
   mounted () {
-    this.getEU(this.filterActive)
+    this.getEU()
     this.getEmpleadosPM()
     this.getDirectores()
   },
@@ -194,6 +137,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
@@ -215,27 +160,23 @@ export default {
       this.dialogSave = false
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
       this.editedItem = Object.assign({}, this.defaultUE)
       this.editedIndex = -1
-      this.clearValidations()
     },
     deleteItemConfirm () {
       this.deleteEU()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.saveEU()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.saveEU(editedItem)
+      this.close()
     },
     deleteEU () {
       unidadesEjecucionService.deleteEU(this.editedItem.idUnidadEjecucion)
         .then(() => {
-          this.getEU(this.filterActive)
+          this.getEU()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
 
         })
@@ -244,11 +185,12 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    saveEU () {
+    saveEU (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idUnidadEjecucion === -1) {
         unidadesEjecucionService.addEU(this.editedItem)
           .then(() => {
-            this.getEU(this.filterActive)
+            this.getEU()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -258,7 +200,7 @@ export default {
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)
           .then(() => {
-            this.getEU(this.filterActive)
+            this.getEU()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -267,21 +209,13 @@ export default {
           })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    getEU (filteredActive) {
+    getEU () {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.elements = []
-      unidadesEjecucionService.getEU(filteredActive)
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      unidadesEjecucionService.getEU(this.filterActive)
         .then((response) => {
           this.elements = response.data
         })
@@ -316,10 +250,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    toggleFilterCheckbox () {
-      this.filterActive=this.$refs.componenteCabecera.filterActive
-      this.getEU(this.filterActive)
-    },
   },
   computed: {
     itemDialogTitle () {
@@ -343,10 +273,8 @@ export default {
     filteredElements(){
       return this.elements.filter((element) => {
           let toSearch = element.nombre
-
           return (this.search ? !this.search.toLowerCase().split(' ').some(
           p => !toSearch.toLowerCase().includes(p)) : ' ')
-
         })
     },
     isDark(){

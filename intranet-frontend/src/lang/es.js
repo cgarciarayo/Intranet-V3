@@ -176,7 +176,7 @@ const messages = {
     lClientFilter: 'Filtre por código, nombre, cíf, tipo o sector del cliente',
     lAlarmFilter: 'Filtre por nombre, descripción, periodicidad o tipo de notificación',
     lVideoFilter: 'Filtre por nombre o url del vídeo',
-    lVideoType: 'Tipo de video',
+    lVideoType: 'Tipo de vídeo',
     lFilterProjects: 'Filtre por nombre o código del proyecto',
     lFilterCiaCode: 'Para filtrar escriba el código o nombre del empleado',
     lFilterCiaManagerCode: 'Filtre por código o nombre de empleado o por manager',
@@ -1049,7 +1049,7 @@ const messages = {
                 title: 'Mantenimiento Intranet',
                 communication: {
                     title: 'Comunicación',
-                    videos: 'Videos',
+                    videos: 'Vídeos',
                     documents: 'Documentos',
                 },
                 alerts: 'Alarmas',

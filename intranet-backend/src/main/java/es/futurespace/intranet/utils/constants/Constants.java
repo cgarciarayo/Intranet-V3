@@ -1,41 +1,21 @@
 package es.futurespace.intranet.utils.constants;
 
+import lombok.NoArgsConstructor;
+
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
  * Constantes de la aplicación.
  */
+@NoArgsConstructor
 public final class Constants {
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
-
-    //////////////////// Constantes para el formato de los logs \\\\\\\\\\\\\\\\\\\\\\\
-    // Formato log.info para los log
-    public static final String LOG_INFO = "[{}] {} -";
-    public static final String GET_WEEKLY_IA_ON_DATE_RANGE = " get weekly ia on date range: {}/{}. With Status:{} ";
-    // Formato log.info para los finally
-    public static final String FINALLY_RESPONSE = "[{}] Response {}";
-    // Formato log.error para los log error response
-    public static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    // Formato error.log para los error logs
-    public static final String ERROR_LOG_RESPONSE = "[{}] - {}";
-    // Formato error.log para los errores de conexión con la raspberry
-    public static final String LOG_ERROR_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
-    // Formato error.log para los errores de emails
-    public static final String ERROR_SENDING_EMAIL = "[{}] Unable to send error mail to {}";
-
-    // Formato log.debug para los log debug
-    public static final String LOG_DEBUG_IN = "[{}] {}";
-
-    // Formato log.debug para registrar las peticiones del usuario a Spring
-    public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
-    public static final String TRACE_LOG_IDCIA = "[{}] idCia {}";
-
-
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
+
     // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
     public static final String SPRING_PROFILE_CLOUD = "cloud";
     // Spring profile used when deploying to Heroku
@@ -100,6 +80,4 @@ public final class Constants {
     public static final String ACCESS_KEY = "Bar12345Bar12345";
     public static final String ACCESS_CONTROL = "AccessControll.";
 
-    private Constants() {
-    }
 }

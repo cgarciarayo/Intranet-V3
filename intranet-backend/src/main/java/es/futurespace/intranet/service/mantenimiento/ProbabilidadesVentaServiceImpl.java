@@ -2,11 +2,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.ProbabilidadesVentaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ProbabilidadesVentaRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
 @Service
 public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaService {
@@ -43,7 +43,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             return ctProbabilidadesVentaList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -73,7 +73,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             return ctProbabilidadesVenta;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -119,7 +119,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             return ctProbabilidadesVenta;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -177,7 +177,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             return probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(ctProbabilidadesVenta.getIdProbabilidadesVenta());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -220,7 +220,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             return ctProbabilidadesVenta;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

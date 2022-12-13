@@ -72,12 +72,51 @@
           <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
         </template>
 
-        <template v-slot:[`item.empleado`]= "{item}">
-          {{item.empleado.nombre}} {{item.empleado.primerApellido}} {{item.empleado.segundoApellido}}
+        <template v-slot:[`item.empleado`]="{item}">
+          <tooltip-tabla v-if="item.segundoApellido != null"
+            :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+            :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
 
-        <template v-slot:[`item.emSolicitor`]= "{item}">
-          {{item.emSolicitor.nombre}} {{item.emSolicitor.primerApellido}} {{item.emSolicitor.segundoApellido}}
+        <template v-slot:[`item.emSolicitor`]="{item}">
+          <tooltip-tabla v-if="item.segundoApellido != null"
+            :tooltipText= "item.emSolicitor.nombre + ' ' + item.emSolicitor.primerApellido + ' ' + item.emSolicitor.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+            :tooltipText= "item.emSolicitor.nombre + ' ' + item.emSolicitor.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- Mantenimiento Intranet -->
+        <template v-slot:[`item.nombre`]="{item}">
+          <tooltip-tabla
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.pais.nombre`]="{item}">
+          <tooltip-tabla v-if="item.sector!=null"
+            :tooltipText= "item.pais.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.sector.nombre`]="{item}">
+          <tooltip-tabla v-if="item.sector!=null"
+            :tooltipText= "item.sector.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tipoCliente.nombre`]="{item}">
+          <tooltip-tabla v-if="item.tipoCliente!=null"
+            :tooltipText= "item.tipoCliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
 
         <template v-slot:[`item.rechazarM`] = "{item}">
@@ -122,14 +161,39 @@
 
         <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
         <template v-slot:[`item.empleadoTAM`]="{item}">
-          {{item.empleadoTAM !== null ?
-            item.empleadoTAM.idCiaEmpleado + ' - ' +
-            item.empleadoTAM.nombre + ' ' +
-            item.empleadoTAM.primerApellido + ' ' +
-            item.empleadoTAM.segundoApellido : ''}}
+          <tooltip-tabla v-if="item.empleadoTAM!=null"
+            :tooltipText="item.empleadoTAM.idCiaEmpleado + ' - ' +item.empleadoTAM.nombre + ' ' +item.empleadoTAM.primerApellido + ' ' +item.empleadoTAM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!--Consulta Sobreesfuerzo-->
+        <template v-slot:[`item.justificacion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.justificacion"
+            textMaxLength= 25
+          ></tooltip-tabla>
         </template>
 
         <!-- Gestión de proyectos -->
+          <!--  Tooltip de nombre, cliente, estado      -->
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.cliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
           <!--  Iconos de oferta       -->
         <template v-slot:[`item.tieneOferta`]="{ item }">
           <v-tooltip content-class="custom-tooltip" bottom>
@@ -200,11 +264,13 @@
 
 <script>
 import Badge from '../components/ui/BaseBadge.vue'
+import TooltipTabla from '../components/TooltipTabla.vue'
 
 export default {
   name: "ComponenteTablaPaginacionBack",
   components:{
-    Badge
+    Badge,
+    TooltipTabla
   },
   props:{
     flagSearch: {type: Boolean},

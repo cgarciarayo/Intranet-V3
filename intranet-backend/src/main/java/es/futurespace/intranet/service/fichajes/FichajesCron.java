@@ -34,11 +34,11 @@ import java.util.List;
 import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
-//TODO sustituir etiqueta Controller por Service cuando se termine la clase
 @Controller
 public class FichajesCron {
-
 
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
@@ -439,7 +439,7 @@ public class FichajesCron {
             gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -453,7 +453,7 @@ public class FichajesCron {
             gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -468,7 +468,7 @@ public class FichajesCron {
             gestionTarjetasService.checkRegisteredCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -480,7 +480,7 @@ public class FichajesCron {
             gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA, USER_LOGGED);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -524,7 +524,7 @@ public class FichajesCron {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(),
                     e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, USER_LOGGED, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
 
         log.info("Finished cron to check employee login time");

@@ -1,4 +1,4 @@
-package es.futurespace.intranet.security;
+package es.futurespace.intranet.exception;
 
 import org.springframework.security.core.AuthenticationException;
 

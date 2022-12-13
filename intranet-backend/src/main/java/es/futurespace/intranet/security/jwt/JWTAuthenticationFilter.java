@@ -1,8 +1,9 @@
 package es.futurespace.intranet.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import es.futurespace.intranet.security.CurrentUser;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.entity.security.AccountCredentials;
+import es.futurespace.intranet.entity.security.CurrentUser;
+import es.futurespace.intranet.utils.SecurityUtils;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.security.authentication.AuthenticationManager;

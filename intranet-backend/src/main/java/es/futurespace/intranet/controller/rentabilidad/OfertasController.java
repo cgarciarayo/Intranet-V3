@@ -1,10 +1,10 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -147,7 +147,7 @@ public class OfertasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userLoggedIn == null) {
-            log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
+            log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
         }
 
