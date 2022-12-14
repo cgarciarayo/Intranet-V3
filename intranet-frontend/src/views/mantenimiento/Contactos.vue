@@ -32,6 +32,8 @@
                         :flagEmail="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
+                        :paises="paises"
+                        :provincias="provincias"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
@@ -74,6 +76,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       loadingData: false,
       contacts: [],
       paises: [],
@@ -142,11 +145,17 @@ export default {
       this.search = search
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.contacts.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.contacts.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -169,13 +178,15 @@ export default {
       })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultContact)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultContact)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteContact()
@@ -189,7 +200,6 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.contacts = []
       contactosService.retrieveContacts()
         .then((response) => {
@@ -234,6 +244,7 @@ export default {
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -244,6 +255,7 @@ export default {
         contactosService.updateContact(this.editedItem)
           .then(() => {
             this.getContacts()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -252,6 +264,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultContact)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

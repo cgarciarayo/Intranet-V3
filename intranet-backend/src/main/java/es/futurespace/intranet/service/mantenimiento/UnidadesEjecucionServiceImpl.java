@@ -10,6 +10,7 @@ import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -37,9 +38,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String LOG_DEBUG_IN = "[{}] {}";
-    private static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
-
 
     private final UnidadEjecucionRepository unidadEjecucionRepository;
 
@@ -64,7 +62,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
-            log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
             // validacion
             String nombre = unidadEjecucion.getNombre().toLowerCase();
             log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
@@ -83,7 +81,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             unidadEjecucion = unidadEjecucionRepository.save(unidadEjecucion);
             unidadesEjecucionCache.reconfigure();
 
-            log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
+            log.debug(LogConstants.LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
             return unidadEjecucion;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -105,7 +103,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
-            log.debug(LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
             //validacion
             validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
             CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion());
@@ -134,7 +132,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             unidadesEjecucionCache.reconfigure();
             Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getIdUnidadEjecucion());
 
-            log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
+            log.debug(LogConstants.LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
             return unidadEjecucionReturn.orElseGet(CtUnidadesEjecucion::new);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -324,7 +322,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             if (unidadEjecucion == null) {
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND_BY_NAME);
             }
-            log.debug(LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
+            log.debug(LogConstants.LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
             return unidadEjecucion;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -354,7 +352,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
             if (log.isTraceEnabled()) {
-                unidadesEjecucion.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
+                unidadesEjecucion.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
             return unidadesEjecucion;
         } catch (Exception e) {

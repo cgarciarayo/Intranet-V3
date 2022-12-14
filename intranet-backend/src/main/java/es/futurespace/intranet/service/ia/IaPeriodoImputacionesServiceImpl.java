@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -43,16 +44,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     private static final Logger log = LogManager.getLogger(IaPeriodoImputacionesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String NOMBRE_DIA_FUTURE = "Dia Future";
-    private static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
-    private static final Integer COMPLETADA = 2;
-    private static final Integer VALIDADA = 3;
-    private static final Integer RECHAZADA = 4;
-
-    private static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
-    private static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
-
 
     private final IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository;
 
@@ -229,7 +220,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains("ROLE_MANAGER") && (vistaOrigen.equals("Manager"))) {
+        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
             //Obtengo los id's de los periodos de imputación desde una semana atrás, en estado pendiente, al proy 0, de la lista de empleados de los que soy manager
             List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idEstadoImputacion, 0, idEmpleadosManager);
             //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
@@ -323,10 +314,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputacionesByPeriodAndState(Date fechaInicio, Date fechaFin, Integer idEstadoImputacion, String vistaOrigen)
             throws IntranetException {
 
-        if (vistaOrigen.equals("responsableTécnico")) {
+        if (vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) {
             this.checkRTPermissions();
         }
-        if (vistaOrigen.equals("validador")) {
+        if (vistaOrigen.equals(Constants.ESTADO_EMPLEADO3)) {
             this.checkValidatorPermissions();
         }
 
@@ -347,16 +338,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             nombreRoles.add(nombreRol);
         }
 
-        if (nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("responsableTécnico")) {
+        if (nombreRoles.contains(Constants.ROLE_EMPLEADO2) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("validador")) {
+        if (nombreRoles.contains((Constants.ROLE_EMPLEADO3)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3)) {
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if ((nombreRoles.contains("ROLE_JEFE_PROYECTO") && vistaOrigen.equals("responsableTécnico")) ||
-                (nombreRoles.contains(("ROLE_VALIDADOR")) && vistaOrigen.equals("validador"))) {
+        if ((nombreRoles.contains(Constants.ROLE_EMPLEADO2) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) ||
+                (nombreRoles.contains((Constants.ROLE_EMPLEADO3)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3))) {
             //      Definir constantes para los estados de las imputaciones
             List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
             List<Integer> idImputacionesProyectosPLValidador = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
@@ -364,7 +355,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains("ROLE_MANAGER") && (vistaOrigen.equals("mánager"))) {
+        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             Date nowDate = new Date(System.currentTimeMillis());
             //Esta funcion devolverá un número del 1 al 7 siendo 1 Domingo y 7 Sábado
@@ -470,7 +461,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             if (!calendariosList.isEmpty()) {
                 calendariosList.forEach(item -> {
                     if (item.getTipoDia() != null) {
-                        if (item.getTipoDia().getNombre().equals(NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(NOMBRE_DIA_FESTIVO)) {
+                        if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FESTIVO)) {
                             contador.getAndIncrement();
                         } else {
                             log.error("No es día festivo o future.");
@@ -521,7 +512,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         //Consulta a los periodos de vacaciones del último mes
         List<VcPeriodosVacaciones> periodosVacaciones =
-                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, SOLICITUD_VACACIONES_VALIDADA);
+                periodosVacacionesRepository.findPeriodosVacacionesByEmpleadoFrom(idCiaEmpleado, monthAgo, fechaFin, Constants.SOLICITUD_VACACIONES_VALIDADA);
 
         if (!periodosVacaciones.isEmpty()) {
             periodosVacaciones.forEach(item -> {
@@ -600,7 +591,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains("ROLE_MANAGER") && (vistaOrigen.equals("Manager"))) {
+        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             //Obtengo los empleados de los que se es Manager
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
@@ -704,15 +695,15 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             Integer numeroRegistros;
             if (idImputacionProyecto != null) {
                 if (estado) {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, VALIDADA, null);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto));
                     //Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
                     //iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
-                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, RECHAZADA, comentario);
+                    numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
-                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(RECHAZADA, idPeriodoImputacion);
-                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, COMPLETADA);
+                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
+                    Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                     log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
                 }
                 log.info("Número de registros actualizados: {} ", numeroRegistros);
@@ -768,7 +759,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
+            log.error(Constants.WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -812,13 +803,13 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             boolean todosOK = true;
             List<Integer> estados = imputacionesProyectosRepository.getEstadosImputacionesByIdPeriodo(idPeriodo);
             for (Integer id : estados) {
-                if (!Objects.equals(id, VALIDADA)) {
+                if (!Objects.equals(id, Constants.VALIDADA)) {
                     todosOK = false;
                     break;
                 }
             }
             if (todosOK) {
-                periodoImputacionesRepository.validatePeriodoById(idPeriodo, VALIDADA);
+                periodoImputacionesRepository.validatePeriodoById(idPeriodo, Constants.VALIDADA);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

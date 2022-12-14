@@ -275,7 +275,7 @@
                         item-value="idOficina"
                         :label="$t('lOffice')"
                         :placeholder="$t('lRequiredPlaceholder')"
-                        :rules="[rules.required]"
+                        :rules="[rules.validations.required]"
                         append-icon="mdi-office-building-marker-outline"
                         @change="cambioOficina()">
               </v-select>
@@ -739,26 +739,17 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.itemPorDefecto)
-      this.editedIndex = -1
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
       this.search = ''
-      this.limpiarFormulario()
       this.cerrar()
     },
     /**
      * Metodo que valida los requisitos
      */
-    validar () {
+    validar() {
       return this.$refs.form.validate()
-    },
-    /**
-     * Metodo que resetea los requisitos
-     */
-    limpiarFormulario () {
-      return this.$refs.form.reset()
     },
     guardarRolSelector(){
       this.$emit('guardarRolSelector', this.rolSeleccionado)

@@ -72,6 +72,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -116,11 +117,17 @@ export default {
       this.search = search
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -140,13 +147,15 @@ export default {
       })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultCommitment)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultCommitment)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteCommitment()
@@ -176,7 +185,6 @@ export default {
     deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
         .then(() => {
-
           this.getCommitments()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
@@ -189,32 +197,43 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lSaving')
       this.editedItem = editedItem
+      console.log(this.editedItem)
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
           .then(() => {
             this.getCommitments()
             this.dialogLoadSpinner = false
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            this.$refs.componenteDialogo.limpiar = true
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$refs.componenteDialogo.limpiar = false
           })
       } else {
         compromisosService.updateCommitment(this.editedItem)
           .then(() => {
             this.getCommitments()
             this.dialogLoadSpinner = false
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            this.$refs.componenteDialogo.limpiar = true
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$refs.componenteDialogo.limpiar = false
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultCommitment)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

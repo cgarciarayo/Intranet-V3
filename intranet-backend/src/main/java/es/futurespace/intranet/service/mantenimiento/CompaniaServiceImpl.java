@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.companias.CompaniasUtil;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -29,8 +30,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
     private static final Logger log = FsLogManager.getLogger(CompaniaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final Integer COMPANIA_DEF = 1;
-
     private final CompaniaRepository companiaRepository;
 
     @Autowired
@@ -128,7 +127,7 @@ public class CompaniaServiceImpl implements CompaniaService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         CompaniaDTO companiaDTO = new CompaniaDTO();
         try {
-            Optional<CoCompania> companiaDef = companiaRepository.findById(COMPANIA_DEF);
+            Optional<CoCompania> companiaDef = companiaRepository.findById(Constants.COMPANIA_DEF);
             if (companiaDef.isPresent()) {
                 CoCompania c = companiaDef.get();
                 companiaDTO = new CompaniaDTO(c.getIdCompania(), c.getNombre(), c.getCif(), c.getPais().getNombre());
