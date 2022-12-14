@@ -6,11 +6,12 @@ import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -54,20 +55,8 @@ public class AlarmaPeriodicaManager {
     private EntityManager entityManager;
 
     private static final Logger log = LogManager.getLogger(AlarmaPeriodicaManager.class);
-    private static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
-    private static final String SENDING_EMAILS = "Enviando emails para: {}";
-    private static final String ERROR_IN_ALARM = "Error en alarma: {}";
-    private static final String ERROR_IN_MAIL = "Error al enviar email a: <{}>";
-    private static final String EMPTY_EMAIL_COLUMN = "Columna del email vacia, posible pérdida de email. row: <{}> columnaEmail: <{}> ";
 
-    private static final String EMPLEADO = "&lt;EMPLEADO&gt;";
-    private static final String PROYECTO = "&lt;PROYECTO&gt;";
-    private static final String PROYECTOS = "&lt;PROYECTOS&gt;";
-    private static final String DIAS = "&lt;DIAS&gt;";
-    private static final String PERIODO = "&lt;PERIODO&gt;";
-    private static final String DATE_FORMAT = "dd-MM-yyyy";
-
-    private final String userLoggedin = SecurityUtils.getCurrentUserLogin();
+    public final String userLoggedin = SecurityUtils.getCurrentUserLogin();
 
     public AlarmaPeriodicaManager(EmailService emailService) {
         this.emailService = emailService;
@@ -238,7 +227,7 @@ public class AlarmaPeriodicaManager {
     private void sendFinalizacionProyecto(List<Object[]> resultList, AlAlarmas alarma) throws IntranetException, MessagingException {
         Integer columnaMail = alarma.getColumnasEmail();
         String mensaje = alarma.getPlantilla();
-        log.info(SENDING_EMAILS, "alarma de finalización de proyecto");
+        log.info(Constants.SENDING_EMAILS, "alarma de finalización de proyecto");
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 CtValores valor = valoresService.findValoresByClaveAndTipo(ValoresEnum.DIAS_AVISO_ANTES_FIN_PROYECTO.getClave(), ValoresEnum.DIAS_AVISO_ANTES_FIN_PROYECTO.getTipo());
@@ -246,19 +235,19 @@ public class AlarmaPeriodicaManager {
                 //TODO: Vigilar que al cambiar las consultas, tambien salgan en este orden
                 String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 String nombreProyecto = row[6] + "-" + row[5];
-                mensaje = mensaje.replace(EMPLEADO, nombreEmpleado);
-                mensaje = mensaje.replace(PROYECTO, nombreProyecto);
-                mensaje = mensaje.replace(DIAS, dias);
+                mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                mensaje = mensaje.replace(Constants.PROYECTO, nombreProyecto);
+                mensaje = mensaje.replace(Constants.DIAS, dias);
                 try {
                     emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
-                    log.error(ERROR_IN_ALARM, "Finalizacion de Proyecto");
-                    log.error(ERROR_IN_MAIL, row[columnaMail]);
+                    log.error(Constants.ERROR_IN_ALARM, "Finalizacion de Proyecto");
+                    log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         } //En of for loop
     }
@@ -280,24 +269,24 @@ public class AlarmaPeriodicaManager {
         //This String is used as an auxiliary variable to modify the template without modifying the original
         // because it is needed new for every email encountered
         String cabecera;
-        log.info(SENDING_EMAILS, "Alarma no contiene oferta y/o pedido");
+        log.info(Constants.SENDING_EMAILS, "Alarma no contiene oferta y/o pedido");
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {// If the email doesnt exist in the map, we create a new entry, and put the project in the template
-                    cabecera = plantillaAEnviar.replace(EMPLEADO, nombreEmpleado);
+                    cabecera = plantillaAEnviar.replace(Constants.EMPLEADO, nombreEmpleado);
                 } else {// If the email does exist we just put another project in its template
                     cabecera = map.get(row[0].toString());
                 }
-                cabecera = cabecera.replace(PROYECTOS, "<br>" + nombreProyecto + PROYECTOS);
+                cabecera = cabecera.replace(Constants.PROYECTOS, "<br>" + nombreProyecto + Constants.PROYECTOS);
                 map.put(row[0].toString(), cabecera);
                 //We go through the entire map, and for each mail
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         }// End of loop going through the rows in the resultList
     }
@@ -320,24 +309,24 @@ public class AlarmaPeriodicaManager {
         //This String is used as an auxiliary variable to modify the template without modifying the original
         // because it is needed new for every email encountered
         String cabecera;
-        log.info(SENDING_EMAILS, "Alarma 1er Aviso Valid. - JP/Val");
+        log.info(Constants.SENDING_EMAILS, "Alarma 1er Aviso Valid. - JP/Val");
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {
-                    cabecera = plantillaAEnviar.replace(EMPLEADO, nombreEmpleado);
-                    cabecera = cabecera.replace(PERIODO, sFechaTotal);
+                    cabecera = plantillaAEnviar.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = cabecera.replace(Constants.PERIODO, sFechaTotal);
                 } else {
                     cabecera = map.get(row[0].toString());
                 }
-                cabecera = cabecera.replace(PROYECTOS, "<br>" + nombreProyecto + PROYECTOS);
+                cabecera = cabecera.replace(Constants.PROYECTOS, "<br>" + nombreProyecto + Constants.PROYECTOS);
                 map.put(row[0].toString(), cabecera);
                 if (resultList.indexOf(row) == (resultList.size() - 1)) {
                     sendEmailsWithProyectos(map, alarma);
                 }
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         }// End of for loop going through the rows of the resultList
     }
@@ -352,11 +341,11 @@ public class AlarmaPeriodicaManager {
     private void sendAvisoUltimoValidacioneJpVal(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException {
         // This map is used to store for every employee in the resultList, every project name that has asociated
         HashMap<String, String> map = new HashMap<>();
-        SimpleDateFormat dateFormater = new SimpleDateFormat(DATE_FORMAT);
+        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         Integer columnaMail = alarma.getColumnasEmail();
         String cabecera;
         String mensaje = alarma.getPlantilla();
-        log.info(SENDING_EMAILS, "Alarma último Aviso Valid. - JP/Val");
+        log.info(Constants.SENDING_EMAILS, "Alarma último Aviso Valid. - JP/Val");
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 EmEmpleados empleado = empleadoService.findEmpleadoByIdCia((Integer) row[1]);
@@ -374,17 +363,17 @@ public class AlarmaPeriodicaManager {
                             + " - " + sFechaFinal;
                     //Same procedure as the sendAviso1ValidacionJpVal
                     if (!map.containsKey(row[0].toString()))
-                        cabecera = mensaje.replace(EMPLEADO, nombreEmpleado);
+                        cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                     else
                         cabecera = map.get(row[0].toString());
-                    cabecera = cabecera.replace(PROYECTOS, "<br>" + nombreProyecto + PROYECTOS);
+                    cabecera = cabecera.replace(Constants.PROYECTOS, "<br>" + nombreProyecto + Constants.PROYECTOS);
                     map.put(row[0].toString(), cabecera);
                     if (resultList.indexOf(row) == (resultList.size() - 1)) {
                         sendEmailsWithProyectos(map, alarma);
                     }
                 } // If he/she got the days validated
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         }// End of for loop thogh items in row
     }
@@ -400,23 +389,23 @@ public class AlarmaPeriodicaManager {
         String mensaje = alarma.getPlantilla();
         Integer columnaMail = alarma.getColumnasEmail();
         String nombreEmpleado;
-        log.info(SENDING_EMAILS, alarma.getNombre());
+        log.info(Constants.SENDING_EMAILS, alarma.getNombre());
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[1] + " " + row[2] + " " + row[3];
-                mensaje = mensaje.replace(EMPLEADO, nombreEmpleado);
-                mensaje = mensaje.replace(PERIODO, sFechaFinal);
+                mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                mensaje = mensaje.replace(Constants.PERIODO, sFechaFinal);
                 try {
                     emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
-                    log.error(ERROR_IN_ALARM, alarma.getNombre());
-                    log.error(ERROR_IN_MAIL, row[columnaMail]);
+                    log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
+                    log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
 
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         } //End of loop through the object in the result list
     }
@@ -432,11 +421,11 @@ public class AlarmaPeriodicaManager {
         String mensaje = alarma.getPlantilla();
         String nombreEmpleado;
         Integer columnaMail = alarma.getColumnasEmail();
-        SimpleDateFormat dateFormater = new SimpleDateFormat(DATE_FORMAT);
+        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         EmEmpleados empleado;
         CtValores valor;
         int valorInt;
-        log.info(SENDING_EMAILS, alarma.getNombre());
+        log.info(Constants.SENDING_EMAILS, alarma.getNombre());
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 empleado = empleadoService.findEmpleadoByIdCia((Integer) row[1]); // The idCia will be in this position
@@ -451,19 +440,19 @@ public class AlarmaPeriodicaManager {
                     String sFechaInicio = dateFormater.format(fechaInicio);
                     LocalDate fechaFinal = LocalDate.parse(row[6].toString());
                     String sFechaFinal = dateFormater.format(fechaFinal);
-                    mensaje = mensaje.replace(EMPLEADO, nombreEmpleado);
-                    mensaje = mensaje.replace(PERIODO, sFechaInicio + " al " + sFechaFinal);
+                    mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                    mensaje = mensaje.replace(Constants.PERIODO, sFechaInicio + " al " + sFechaFinal);
                     try {
                         emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                     } catch (MessagingException messagingException) {
-                        log.error(ERROR_IN_ALARM, alarma.getNombre());
-                        log.error(ERROR_IN_MAIL, row[columnaMail]);
+                        log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
+                        log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
                 }
             } else {
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         }//End of foor loop
     }
@@ -492,23 +481,23 @@ public class AlarmaPeriodicaManager {
         String nombreProyecto;
         String cabecera;
         Integer columnaMail = alarma.getColumnasEmail();
-        log.info(SENDING_EMAILS, alarma.getNombre());
+        log.info(Constants.SENDING_EMAILS, alarma.getNombre());
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
                 nombreProyecto = row[6] + " - " + row[5];
                 if (!map.containsKey(row[0])) {
-                    cabecera = mensaje.replace(EMPLEADO, nombreEmpleado);
-                    cabecera = cabecera.replace(DIAS, dias);
+                    cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+                    cabecera = cabecera.replace(Constants.DIAS, dias);
                 } else {
                     cabecera = map.get(row[0].toString());
                 }
-                cabecera = cabecera.replace(PROYECTOS,
-                        "<br>" + nombreProyecto + PROYECTOS);
+                cabecera = cabecera.replace(Constants.PROYECTOS,
+                        "<br>" + nombreProyecto + Constants.PROYECTOS);
                 map.put(row[0].toString(), cabecera);
                 sendEmailsWithProyectos(map, alarma);
             } else
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
         }// End of for loop through the values query
     }
 
@@ -524,21 +513,21 @@ public class AlarmaPeriodicaManager {
         String nombreProyecto;
         String nombreEmpleado;
         HashMap<String, String> map = new HashMap<>();
-        log.info(SENDING_EMAILS, alarma.getNombre());
+        log.info(Constants.SENDING_EMAILS, alarma.getNombre());
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 nombreEmpleado = row[1] + " " + row[2] + " " + row[3];
                 nombreProyecto = row[5] + " - " + row[4];
                 if (!map.containsKey(row[0])) {
-                    mensaje = mensaje.replace(EMPLEADO, nombreEmpleado);
+                    mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                 } else {
                     mensaje = map.get(row[0]);
                 }
-                mensaje = mensaje.replace(PROYECTOS, nombreProyecto + PROYECTOS);
+                mensaje = mensaje.replace(Constants.PROYECTOS, nombreProyecto + Constants.PROYECTOS);
                 map.put(row[0].toString(), mensaje);
                 sendEmailsWithProyectos(map, alarma);
             } else
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
         }
     }
 
@@ -546,19 +535,19 @@ public class AlarmaPeriodicaManager {
         int count = 0;
         ArrayList<String> emails = new ArrayList<>();
         Integer columnaMail = alarma.getColumnasEmail();
-        log.info(SENDING_EMAILS, alarma.getNombre());
+        log.info(Constants.SENDING_EMAILS, alarma.getNombre());
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
                 count++;
                 emails.add(row[columnaMail].toString());
-                if (emails.size() == MAX_RECIPIENTS_GMAIL_LIMIT) {
+                if (emails.size() == Constants.MAX_RECIPIENTS_GMAIL_LIMIT) {
                     try {
                         emailService.alarmaProyecto("sendMass", emails, alarma.getAsunto(), alarma.getPlantilla());
                         log.info("Enviado correctamente mail recordatorio rellenar IA a: {}", emails);
                         emails = new ArrayList<>(); //Let the garbage collector take care of this memory leak
                         // We dont reset count
                     } catch (MessagingException messagingException) {
-                        log.error(ERROR_IN_ALARM, alarma.getNombre());
+                        log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -567,7 +556,7 @@ public class AlarmaPeriodicaManager {
                     try {
                         emailService.alarmaProyecto("sendMass", emails, alarma.getAsunto(), alarma.getPlantilla());
                     } catch (MessagingException messagingException) {
-                        log.error(ERROR_IN_ALARM, alarma.getNombre());
+                        log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -575,7 +564,7 @@ public class AlarmaPeriodicaManager {
                     log.info("numero de mails enviados: {}", count);
                 }
             } else
-                log.info(EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
+                log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
         } //End of for loop
 
     }
@@ -591,12 +580,12 @@ public class AlarmaPeriodicaManager {
     private void sendEmailsWithProyectos(HashMap<String, String> map, AlAlarmas alarma) throws MessagingException {
         String mensajeAEnviar;
         for (Map.Entry<String, String> entry : map.entrySet()) {
-            mensajeAEnviar = entry.getValue().replace(PROYECTOS, " ");
+            mensajeAEnviar = entry.getValue().replace(Constants.PROYECTOS, " ");
             try {
                 emailService.alarmaProyecto(userLoggedin, Arrays.asList(entry.getKey()), alarma.getAsunto(), mensajeAEnviar);
             } catch (MessagingException messagingException) {
-                log.error(ERROR_IN_ALARM, alarma.getNombre());
-                log.error(ERROR_IN_MAIL, entry.getKey());
+                log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
+                log.error(Constants.ERROR_IN_MAIL, entry.getKey());
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -622,7 +611,7 @@ public class AlarmaPeriodicaManager {
      * @return El string con el formato dicho
      */
     private String getLastWeekString() {
-        SimpleDateFormat dateFormater = new SimpleDateFormat(DATE_FORMAT);
+        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         Date today = new Date(System.currentTimeMillis());
         Calendar anteriores = Calendar.getInstance();
         anteriores.setTime(today);

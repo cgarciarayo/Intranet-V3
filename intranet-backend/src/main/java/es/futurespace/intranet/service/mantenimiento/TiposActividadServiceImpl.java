@@ -2,11 +2,12 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -29,7 +30,6 @@ public class TiposActividadServiceImpl implements TiposActividadService {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_DEBUG_IN = "[{}] {}";
 
 
     private final TiposActividadRepository tiposActividadRepository;
@@ -50,7 +50,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     @Override
     public CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
         try {
-            log.debug(LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
 
             // validacion
@@ -89,7 +89,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     @Override
     public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
         try {
-            log.debug(LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             Integer idTipoActividad = ctTiposActividad.getIdTipoActividad();
             String nombre = ctTiposActividad.getNombre();
@@ -177,7 +177,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             List<CtTiposActividad> ctTiposActividadList = tipoActividadCache.getAllTipoActividad();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
-                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
+                ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
         } catch (Exception e) {
@@ -199,7 +199,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadIA();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
-                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
+                ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
         } catch (Exception e) {
@@ -222,7 +222,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
             log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
-                ctTiposActividadList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
+                ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposActividadList;
         } catch (Exception e) {

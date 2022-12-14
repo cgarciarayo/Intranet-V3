@@ -1,9 +1,9 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.*;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;

@@ -6,14 +6,15 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVaca
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CtTiposDia;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.TiposJornadasRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -36,17 +37,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 public class CalendarioServiceImpl implements CalendarioService {
 
     private static final Logger log = FsLogManager.getLogger(CalendarioServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final Integer ID_OFICINA_MADRID = 1;
-    private static final Integer ID_OFICINA_CUENCA = 2;
-    private static final Integer ID_DIA_FUTURE = 1;
-    private static final String NOMBRE_JORNADA_NORMAL = "Jornada Normal";
-    private static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
-    private static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
-
-    private static final String NOMBRE_DIA_FUTURE = "Dia Future";
-    private static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
+    private static final Logger errorLog = FsLogManager.getErrorLog();;
 
 
     private final CalendarioRepository calendarioRepository;
@@ -409,7 +400,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                         tipoJornadaAux = calendarioCache.findWorkdayTypeByIdOfficeYearAndName(
                                 calendarioItem.getTipoJornada().getIdOficina(),
                                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                                NOMBRE_JORNADA_NORMAL);
+                                Constants.NOMBRE_JORNADA_NORMAL);
 
                         calendarioOld.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
                         calendarioOld.setTipoJornada(tipoJornadaAux);
@@ -574,7 +565,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     fechaCalendario = calendarioList.get(i).getFechaCalendario().toLocalDate();
 
                     isFutureDay = fechaPuntero.isEqual(fechaCalendario)
-                            && ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
+                            && Constants.ID_DIA_FUTURE.equals(calendarioList.get(i).getIdTipoDia());
                 }
                 if (isFutureDay) {
                     resultDays.add(java.sql.Date.valueOf(fechaPuntero));
@@ -667,10 +658,10 @@ public class CalendarioServiceImpl implements CalendarioService {
         if (jornadaAux == null) {
             CtTiposDia ctTipoDia;
             if (calendarioItem.getIdTipoDia().intValue() == 1) {
-                ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FUTURE);
+                ctTipoDia = calendarioCache.findDayTypeByName(Constants.NOMBRE_DIA_FUTURE);
                 calendarioItem.setTipoDia(ctTipoDia);
             } else if (calendarioItem.getIdTipoDia().intValue() == 2) {
-                ctTipoDia = calendarioCache.findDayTypeByName(NOMBRE_DIA_FESTIVO);
+                ctTipoDia = calendarioCache.findDayTypeByName(Constants.NOMBRE_DIA_FESTIVO);
                 calendarioItem.setTipoDia(ctTipoDia);
             }
         }
@@ -787,9 +778,9 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
         }
-        if (!NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
-                && !NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
-                && !NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())) {
+        if (!Constants.NOMBRE_JORNADA_INTENSIVA.equals(tipoJornada.getNombre())
+                && !Constants.NOMBRE_JORNADA_NORMAL.equals(tipoJornada.getNombre())
+                && !Constants.NOMBRE_JORNADA_REDUCIDA.equals(tipoJornada.getNombre())) {
             log.error("[{}] Invalid workday name \"{}\". Throwing {}", userLoggedIn,
                     tipoJornada.getNombre(),
                     IntranetInvalidParamException.class.getSimpleName());
@@ -840,7 +831,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);
         }
-        if (!ID_OFICINA_MADRID.equals(idOficina) && !ID_OFICINA_CUENCA.equals(idOficina)) {
+        if (!Constants.ID_OFICINA_MADRID.equals(idOficina) && !Constants.ID_OFICINA_CUENCA.equals(idOficina)) {
             log.error("[{}] Office id not found. Throwing {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_OFFICE);

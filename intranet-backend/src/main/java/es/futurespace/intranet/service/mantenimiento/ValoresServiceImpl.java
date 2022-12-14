@@ -3,10 +3,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.ValoresOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -25,8 +26,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 public class ValoresServiceImpl implements ValoresService {
     private static final Logger log = FsLogManager.getLogger(ValoresServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
 
     private final ValoresRepository valoresRepository;
@@ -51,7 +50,7 @@ public class ValoresServiceImpl implements ValoresService {
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
+                valoresList.forEach(e -> log.trace(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
             }
 
             return valoresList;
@@ -72,7 +71,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores createValores(CtValores valores) throws Exception {
         try {
-            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -113,7 +112,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores updateValores(CtValores valores) throws Exception {
         try {
-            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -160,7 +159,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores bajaValores(CtValores valores) throws Exception {
         try {
-            log.debug(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -201,7 +200,7 @@ public class ValoresServiceImpl implements ValoresService {
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
+                valoresList.forEach(e -> log.trace(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
             }
             return valoresList;
         } catch (Exception e) {

@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -19,8 +23,8 @@
                          :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultContact"
                         :flagApellidos="true"
@@ -28,9 +32,11 @@
                         :flagEmail="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
+                        :paises="paises"
+                        :provincias="provincias"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
@@ -42,6 +48,7 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 
 export default {
@@ -50,10 +57,14 @@ export default {
     componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
   data () {
     return {
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -65,6 +76,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       loadingData: false,
       contacts: [],
       paises: [],
@@ -133,11 +145,17 @@ export default {
       this.search = search
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.contacts.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.contacts.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -160,13 +178,15 @@ export default {
       })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultContact)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultContact)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteContact()
@@ -177,6 +197,9 @@ export default {
       this.close()
     },
     getContacts () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
       this.contacts = []
       contactosService.retrieveContacts()
         .then((response) => {
@@ -195,8 +218,10 @@ export default {
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
+            this.dialogLoadSpinner = false
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
@@ -219,6 +244,7 @@ export default {
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -229,6 +255,7 @@ export default {
         contactosService.updateContact(this.editedItem)
           .then(() => {
             this.getContacts()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -237,6 +264,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultContact)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

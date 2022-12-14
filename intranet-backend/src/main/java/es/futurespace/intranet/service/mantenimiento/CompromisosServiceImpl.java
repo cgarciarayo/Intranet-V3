@@ -2,11 +2,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -45,9 +45,7 @@ public class CompromisosServiceImpl implements CompromisosService {
     @Override
     public List<CtCompromisos> getAllCompromisos(String userLoggedIn) throws IntranetException {
         try {
-            CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
-
-            List<CtCompromisos> allCompromisos = compromisosCache.getAllCompromiso();
+            List<CtCompromisos> allCompromisos = compromisoRepository.findAll();
             log.debug("[{}] allCompromisos.size = {}", userLoggedIn, allCompromisos != null ? allCompromisos.size() : 0);
             if (allCompromisos == null) {
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
@@ -122,7 +120,7 @@ public class CompromisosServiceImpl implements CompromisosService {
                 compromisoRepository.save(compromiso);
             }
 
-            compromiso = compromisoRepository.findCtCompromisosByNombre(ctCompromisos.getNombre());
+            compromiso = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
 
             log.debug("[{}] CtCompromisos = {}", userLoggedIn, compromiso);
@@ -238,10 +236,9 @@ public class CompromisosServiceImpl implements CompromisosService {
     @Override
     public CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException {
         try {
-            CompromisosOnStartupCache compromisosCache = CompromisosOnStartupCache.getInstance();
             //validacion
             validateId(idCompromiso, userLoggedIn);
-            CtCompromisos compromisos = compromisosCache.getCompromisoById(idCompromiso);
+            CtCompromisos compromisos = compromisoRepository.findById(idCompromiso).get();
             log.debug("[{}] compromiso = ", compromisos);
             if (compromisos == null) {
                 log.error("[{}] compromiso con id[{}] = null. Lanzando {}", userLoggedIn, idCompromiso, IntranetException.class.getSimpleName());

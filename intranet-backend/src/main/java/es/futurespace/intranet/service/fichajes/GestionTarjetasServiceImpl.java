@@ -6,11 +6,11 @@ import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -48,7 +48,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.Constants.ACCESS_CONTROL;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
@@ -157,7 +157,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             JSONArray arrayTarjetasJson;
             try {
                 jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
-                arrayTarjetasJson = (JSONArray) jsonObject.get("data");
+                arrayTarjetasJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
                 log.error("Error when parsing JSON to AcessCard");
                 throw e;
@@ -169,8 +169,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             TarjetasControlAccesoDTO tarjetasControlAcceso;
 
             for (Object tarjetaObject : arrayTarjetasJson) {
-                idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get("id").toString());
-                tarjeta = (String) ((JSONObject) tarjetaObject).get("card");
+                idUsuario = Integer.parseInt(((JSONObject) tarjetaObject).get(Constants.OBJETO_OBTENIDO2).toString());
+                tarjeta = (String) ((JSONObject) tarjetaObject).get(Constants.OBJETO_OBTENIDO3);
 
                 tarjetasControlAcceso = new TarjetasControlAccesoDTO();
 
@@ -189,7 +189,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     private String getMd5(String input) {
         try {
             // Static getInstance method is called with hashing MD5
-            MessageDigest md = MessageDigest.getInstance("MD5");
+            MessageDigest md = MessageDigest.getInstance(Constants.CIFRADO_INSTANCE);
 
             // digest() method is called to calculate message digest
             //  of an input digest() return array of byte
@@ -222,9 +222,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             // texto a cifrar, le añadimos la fecha actual para su posterior comprobación y de este modo se añade una capa más de seguridad
             text += ":" + new Date().getTime();
             //generamos el secrretKey a partir de la clave para poder trabajar con ella
-            Key aeskey = new SecretKeySpec(Constants.ACCESS_KEY.getBytes(), "AES");
+            Key aeskey = new SecretKeySpec(Constants.ACCESS_KEY.getBytes(), Constants.CIFRADO_BYTES);
             //Se establece el algoritmo para el cifrado
-            Cipher cipher = Cipher.getInstance("AES");
+            Cipher cipher = Cipher.getInstance(Constants.CIFRADO_BYTES);
             //Se cifra el texto
             cipher.init(Cipher.ENCRYPT_MODE, aeskey);
             //obtiene el texto cifrado lo devuelve en byte
@@ -283,8 +283,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             // Obtiene las tarjetas de las Raspberrys
-            listaTarjetasCuenca = getAccessControlCardsBySite("Cuenca", userLoggedIn);
-            listaTarjetasMadrid = getAccessControlCardsBySite("Madrid", userLoggedIn);
+            listaTarjetasCuenca = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION, userLoggedIn);
+            listaTarjetasMadrid = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION2, userLoggedIn);
 
             listaTarjetas.addAll(listaTarjetasCuenca);
             listaTarjetas.addAll(listaTarjetasMadrid);
@@ -907,7 +907,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             JSONArray arrayLogsJson;
             try {
                 jsonObject = (JSONObject) jsonParser.parse(logJson);
-                arrayLogsJson = (JSONArray) jsonObject.get("data");
+                arrayLogsJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
                 log.error("Error when parsing JSON to AcessLog");
                 throw e;
@@ -920,15 +920,15 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 fichajesControlAccesoDTO = new FichajesControlAccesoDTO();
 
                 fichajesControlAccesoDTO.setIdUsuario(
-                        Integer.parseInt(((JSONObject) logObject).get("idEmpleado").toString()));
+                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO4).toString()));
                 fichajesControlAccesoDTO.setTarjetaControlAcceso(
-                        (String) ((JSONObject) logObject).get("card"));
+                        (String) ((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO3));
                 fichajesControlAccesoDTO.setTarjetaControlAcceso(
                         fichajesControlAccesoDTO.getTarjetaControlAcceso().replaceAll("[" + '\u0002' + '\u0003' + "]", ""));
                 fichajesControlAccesoDTO.setPuerta(
-                        Integer.parseInt(((JSONObject) logObject).get("puerta").toString()));
+                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO5).toString()));
                 fichajesControlAccesoDTO.setFichajeValido(
-                        Integer.parseInt(((JSONObject) logObject).get("idEmpleado").toString()) != -1);
+                        Integer.parseInt(((JSONObject) logObject).get(Constants.OBJETO_OBTENIDO4).toString()) != -1);
 
                 dateAux = new Date();
                 //Como la raspberry almacena el timestamp como los segundos que pasaron desde la fecha de referencia

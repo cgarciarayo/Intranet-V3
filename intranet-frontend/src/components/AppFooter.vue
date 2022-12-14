@@ -6,10 +6,10 @@
           <!-- Columna logo future -->
           <v-col cols="12" md="4" class="my-3 class-justify-center__data">
             <v-row class="mx-5 imagen-logo__flex" >
-              <v-img v-if="!isDarkTheme" class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo.png')"
+              <v-img v-if="!isDarkTheme" class="logo-future-footer img-logo" :src="require('@/assets/logo_fs_sinfondo.png')"
                      :aspect-ratio="27/9" max-width="250px" >
               </v-img>
-              <v-img v-else class="logo-future img-logo" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
+              <v-img v-else class="logo-future-footer img-logo" :src="require('@/assets/logo_fs_sinfondo_blanco.png')"
                      :aspect-ratio="27/9" max-width="250px">
               </v-img>
             </v-row>
@@ -181,7 +181,7 @@ export default {
   height: 61px;
   display: inline-block;
 }
-.logo-future {
+.logo-future-footer {
   align-items: center;
   padding-left: 5px;
   margin-left: 5px;

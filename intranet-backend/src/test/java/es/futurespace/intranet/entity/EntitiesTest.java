@@ -20,6 +20,8 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.entity.security.AccountCredentials;
+import es.futurespace.intranet.entity.security.CurrentUser;
 import es.futurespace.intranet.entity.solicitudes.CtEstadosSolicitud;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
@@ -153,6 +155,12 @@ public class EntitiesTest {
     public void testRentabilidadEntities() throws IntrospectionException {
         JavaBeanTester.test(RtEjecuciones.class);
         JavaBeanTester.test(RtEstadosRentabilidad.class);
+    }
+
+    @Test
+    public void testSecurityEntities() throws IntrospectionException {
+        JavaBeanTester.test(AccountCredentials.class);
+        //JavaBeanTester.test(CurrentUser.class);
     }
 
     @Test

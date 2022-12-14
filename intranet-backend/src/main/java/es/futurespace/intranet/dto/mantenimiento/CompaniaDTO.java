@@ -9,16 +9,15 @@ public class CompaniaDTO {
     String nombre;
     String cif;
     String pais;
-    String sector;
+
 
     public CompaniaDTO() {
     }
 
-    public CompaniaDTO(Integer idCompania, String nombre, String cif, String pais, String sector) {
+    public CompaniaDTO(Integer idCompania, String nombre, String cif, String pais) {
         this.idCompania = idCompania;
         this.nombre = nombre;
         this.cif = cif;
         this.pais = pais;
-        this.sector = sector;
     }
 }

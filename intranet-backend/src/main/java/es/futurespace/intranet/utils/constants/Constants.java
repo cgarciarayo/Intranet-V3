@@ -80,4 +80,264 @@ public final class Constants {
     public static final String ACCESS_KEY = "Bar12345Bar12345";
     public static final String ACCESS_CONTROL = "AccessControll.";
 
+    public static final String DOMINIO_FUTURE = "@futurespace.es";
+
+    //DatosSesionImp
+    public static final long TIEMPO_BLOQUEO = 60;
+    public static final int CUENTA_HABILITADA = 1;
+    public static final int CUENTA_DESHABILITADA = 0;
+    public static final int INICIOS_FALLIDOS_PERMITIDOS =3;
+
+    //ComunicacionServiceImp
+
+    public static final String DOCUMENTS = "cmDocumentos";
+
+    public static final String VIDEOS = "cmVideos";
+
+    public static final String HOME = "home";
+
+    public static final String CHEQUE = "%Cheque%";
+
+    public static final String SOLICITUD = "%Solicitud%";
+
+    public static final String CONCILIACION = "%Conciliación%";
+
+    public static final String CALENDARIO = "%Calendario%";
+
+    public static final String COMUNICACION = "%Comunicación%";
+
+    public static final String PERMISOS = "%Permisos%";
+
+    //FichajeOnlineImp
+
+    public static final String PATRON_FECHA = "LLL-yyyy";
+
+    public static final String FICHAJES_LITERAL = "fichajes";
+
+    public static final String CONTENIDO_LITERAL = "contenido";
+
+    public static final String CONTENT_DISPOSITION = "Content-Disposition";
+
+    public static final String FECHA_INPUT = "fechas";
+
+
+    //FichajeCron
+
+    public static final String USER_LOGGED = "FUTURE SPACE";
+
+    public static final Integer USER_UIDCIA = 0;
+
+    public static final Integer ESTADO_CONECTADO = 0;
+    public static final Integer ESTADO_DESCONECTADO = 1;
+    public static final Integer ESTADO_PRIMERO = -1;
+
+    public static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
+    public static final Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
+
+    public static final String ESTADO_VALIDACION = "Incongruente";
+
+    public static final String ESTADO_VALIDACION2 = "Válido";
+
+    public static final String ESTADO_VALIDACION3 = "No Válido";
+
+
+
+    //GestionTarjetasImp
+
+    public static final String OBJETO_OBTENIDO = "data";
+
+    public static final String OBJETO_OBTENIDO2 = "id";
+
+    public static final String OBJETO_OBTENIDO3 = "card";
+
+    public static final String OBJETO_OBTENIDO4 = "idEmpleado";
+
+    public static final String OBJETO_OBTENIDO5 = "puerta";
+
+    public static final String CIFRADO_INSTANCE = "MD5";
+
+    public static final String CIFRADO_BYTES = "AES";
+
+    public static final String CIFRADO_BYTES2 = "SHA-1";
+
+
+    public static final String CONTROL_LOCALIZACION = "Cuenca";
+
+    public static final String CONTROL_LOCALIZACION2 = "Madrid";
+
+    //ProcedenciaEnum
+
+    public static final String CONTROL_PROCEDENCIA = "Fichaje Online";
+
+    public static final String CONTROL_PROCEDENCIA2 = "CPD";
+
+    public static final String CONTROL_PROCEDENCIA3 = "Almacen";
+
+    //TipoFichajeEnum
+
+    public static final String ESTADO_FICHAJE = "Conexion";
+
+    public static final String ESTADO_FICHAJE2 = "Desconexion";
+
+    public static final String ESTADO_FICHAJE3 = "Pausa";
+
+    //IaImputacionesHoras
+
+    public static final String ESTADO_FECHA = "fechaInicio";
+
+    public static final String ESTADO_FECHA2 = "fechaFin";
+
+    public static final String ESTADO_FECHA3 = "calendarios";
+
+    //IaPeriodo de imputaciones
+
+    public static final String NOMBRE_DIA_FUTURE = "Dia Future";
+    public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
+    public static final Integer COMPLETADA = 2;
+    public static final Integer VALIDADA = 3;
+    public static final Integer RECHAZADA = 4;
+
+    public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
+    public static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
+
+    public static final String ROLE_EMPLEADO = "ROLE_MANAGER";
+
+    public static final String ROLE_EMPLEADO2 = "ROLE_JEFE_PROYECTO";
+
+    public static final String ROLE_EMPLEADO3 = "ROLE_VALIDADOR";
+
+    public static final String ESTADO_EMPLEADO = "Manager";
+
+    public static final String ESTADO_EMPLEADO2 = "responsableTécnico";
+
+    public static final String ESTADO_EMPLEADO3 = "validador";
+
+    //IasCron
+    public static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
+
+    //ImputacionesActividadService
+
+    public static final String FECHA_INICIO = "fechaInicio";
+    public static final String FECHA_FIN = "fechaFin";
+    public static final String FORMATO_EXCEL = ".xlsx\"";
+    public static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
+    public static final String NOMBRE_EMPLEADO = "nombreEmpleado";
+    public static final String ESTADO = "estado";
+    public static final String ACTIVIDAD = "conActividad";
+    public static final String MANAGER_NAMES = "managerNames";
+    public static final String RT_NAMES = "rTNames";
+    public static final String LISTA_RTS = "listaRts";
+    public static final String LISTA_MANAGERS = "listaManagers";
+    public static final String PENDIENTE = "Pendiente";
+    public static final String VALIDADA2 = "Validada";
+    public static final String LUNES = "MONDAY";
+    public static final String MARTES = "TUESDAY";
+    public static final String MIERCOLES = "WEDNESDAY";
+    public static final String JUEVES = "THURSDAY";
+    public static final String VIERNES = "FRIDAY";
+    public static final String SABADO = "SATURDAY";
+    public static final String DOMINGO = "SUNDAY";
+
+    public static final String ADMINISTRACION = "administraciónRRHH";
+    public static final String DIRECTOR = "director";
+    public static final String RC = "responsableComercial";
+    public static final String RT = "responsableTécnico";
+    public static final String MANAGER = "mánager";
+    public static final String VALIDADOR = "validador";
+
+    public static final Integer MODIFICADA = 5;
+
+    public static final int ID_ESTADO_VALIDADO = 3;
+    public static final int ID_ESTADO_COMPLETADO = 2;
+    public static final Integer FUTURE_SPACE_ID_CIA = 0;
+    public static final Integer FUTURE_DAY_ID = 1;
+    public static final Integer PUBLIC_HOLIDAY_DAY_ID = 2;
+    public static final Integer ACTIVITY_TYPE_FUTURE_DAY_ID = 13;
+    public static final Integer ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID = 2;
+
+    public static final String NOMBRE_UE = "Ninguna";
+
+    public static final String FICHERO_MIGRACION = "fichero.migracion";
+
+    public static final String ESTADO_IA = "C";
+    public static final String ESTADO_IA2 = "V";
+    public static final String ESTADO_IA3 = "P";
+    public static final String ESTADO_IA4 = "R";
+    public static final String ESTADO_IA5 = "M";
+
+    //AlarmaEventoMan
+
+    public static final String MAIL_NOT_SENT = "Mail no enviado: {}";
+
+    //AlarmaPeriodicaMan
+
+    public static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
+    public static final String SENDING_EMAILS = "Enviando emails para: {}";
+    public static final String ERROR_IN_ALARM = "Error en alarma: {}";
+    public static final String ERROR_IN_MAIL = "Error al enviar email a: <{}>";
+    public static final String EMPTY_EMAIL_COLUMN = "Columna del email vacia, posible pérdida de email. row: <{}> columnaEmail: <{}> ";
+
+    public static final String EMPLEADO = "&lt;EMPLEADO&gt;";
+    public static final String PROYECTO = "&lt;PROYECTO&gt;";
+    public static final String PROYECTOS = "&lt;PROYECTOS&gt;";
+    public static final String DIAS = "&lt;DIAS&gt;";
+    public static final String PERIODO = "&lt;PERIODO&gt;";
+    public static final String DATE_FORMAT = "dd-MM-yyyy";
+
+    //AlarmaServieImp
+
+    public static final String STRING_DEFAULT_DEBUG = "[{}] {}";
+
+    //TipoEvento
+
+    public static final String EVENTO_IA = "IA Rechazado";
+    public static final String EVENTO_IA2 = "Proyecto Modificado";
+    public static final String EVENTO_IA3 = "IA Modificado";
+
+    //CalendarioService
+
+    public static final Integer ID_OFICINA_MADRID = 1;
+    public static final Integer ID_OFICINA_CUENCA = 2;
+    public static final Integer ID_DIA_FUTURE = 1;
+    public static final String NOMBRE_JORNADA_NORMAL = "Jornada Normal";
+    public static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
+    public static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
+
+    //EmpleadoService
+    public static final String CREATE = "create";
+    public static final String UPDATE = "update";
+    public static final String CONFIRM = "confirm";
+
+    public static final String EMPLEADOS = "empleados";
+
+    public static final String EMPLEADOS_INFO ="Employee updated";
+
+    public static final String EMPLEADOS_INFO2 ="employee found";
+
+    public static final String SELECTOR_RESPONSABLE ="getResponsablesComerciales";
+
+    public static final String SELECTOR_RESPONSABLE2 ="getResponsablesTecnicos";
+
+    public static final String SELECTOR_RESPONSABLE3 ="getManagers";
+
+    //CompaniaServiceImp
+
+    public static final Integer COMPANIA_DEF = 1;
+
+    //ContactosServiceImp
+
+    public static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
+
+    //CuentaBancariaServiceImp
+
+    public static final String KEY_CIFRADO_BBDD = "cuentabancaria";
+
+    //RolesServiceImp
+
+    public static final int FILTER_OPTION_RESP_TECNICO = 1;
+    public static final int FILTER_OPTION_RESP_COMERCIAL = 2;
+    public static final int FILTER_OPTION_EU = 3;
+    public static final int FILTER_OPTION_ALL = 4;
+
+
 }

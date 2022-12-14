@@ -4,9 +4,9 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
@@ -143,7 +143,8 @@ public class EmpleadosController {
             @RequestParam(value = "userTextFilter", required = false,
                     defaultValue = "") String userTextFilter,
             @RequestParam Boolean activos,
-            @RequestParam(required = false) String originView)
+            @RequestParam(required = false) String originView,
+            @RequestParam(required = false) Integer idCiaEmpleado)
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
@@ -159,7 +160,7 @@ public class EmpleadosController {
                 throw new IntranetException(ErroresEnum.FORBIDDEN);
             }
 
-            Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter);
+            Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
 
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(empleados, ENTITY_NAME);
             return ResponseEntity.ok().headers(headers).body(empleados);

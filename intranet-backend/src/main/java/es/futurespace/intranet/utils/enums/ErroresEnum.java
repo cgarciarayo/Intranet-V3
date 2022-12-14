@@ -1,4 +1,4 @@
-package es.futurespace.intranet.exception;
+package es.futurespace.intranet.utils.enums;
 
 
 /**

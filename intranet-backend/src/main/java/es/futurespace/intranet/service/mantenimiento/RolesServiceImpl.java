@@ -4,13 +4,14 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.exception.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
@@ -35,11 +36,6 @@ public class RolesServiceImpl implements RolesService {
 
     private static final Logger log = FsLogManager.getLogger(RolesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final int FILTER_OPTION_RESP_TECNICO = 1;
-    private static final int FILTER_OPTION_RESP_COMERCIAL = 2;
-    private static final int FILTER_OPTION_EU = 3;
-    private static final int FILTER_OPTION_ALL = 4;
 
     private final EmpleadosRepository empleadosRepository;
 
@@ -268,13 +264,13 @@ public class RolesServiceImpl implements RolesService {
         List<Integer> filterOptions = new ArrayList<>();
 
         if (roles.contains(RolesEnum.ROLE_ADMIN.getIdRol()) || roles.contains(RolesEnum.ROLE_DIRECTOR.getIdRol())) {
-            filterOptions.add(FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(FILTER_OPTION_RESP_COMERCIAL);
-            filterOptions.add(FILTER_OPTION_EU);
-            filterOptions.add(FILTER_OPTION_ALL);
+            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
+            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
+            filterOptions.add(Constants.FILTER_OPTION_EU);
+            filterOptions.add(Constants.FILTER_OPTION_ALL);
         } else if (roles.contains(RolesEnum.ROLE_JEFE_PROYECTO.getIdRol()) || roles.contains(RolesEnum.ROLE_RESP_COMERCIAL.getIdRol())) {
-            filterOptions.add(FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(FILTER_OPTION_RESP_COMERCIAL);
+            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
+            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
         }
         return filterOptions;
     }

@@ -2,21 +2,20 @@ package es.futurespace.intranet.service.fichajes;
 
 import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
+
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 @Service
 public class EmDatosSesionServiceImpl implements EmDatosSesionService {
-    private static final long TIEMPO_BLOQUEO = 60;
-    private static final int CUENTA_HABILITADA = 1;
-    private static final int CUENTA_DESHABILITADA = 0;
-    private static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
+
 
     private static final Logger log = FsLogManager.getLogger(EmDatosSesionServiceImpl.class);
 
@@ -38,13 +37,13 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
 
     @Override
     public void updateUltimaFecha(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + "@futurespace.es").get(0);
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
         emDatosSesionRepository.updateUltimaFecha(idCiaEmpleado);
     }
 
     @Override
     public boolean primeraIncorporacion(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + "@futurespace.es").get(0);
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
         if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
             emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
             return true;
@@ -61,26 +60,26 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     @Override
     public boolean updateInicioSesionFallidos(String username) {
         try {
-            Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + "@futurespace.es").get(0);
+            Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
             Integer numeroIniciosFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
             Integer habilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
             Date fechaDesbloqueo = null;
 
             if (numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
 
-            if (numeroIniciosFallidos <= INICIOS_FALLIDOS_PERMITIDOS && habilitada == CUENTA_HABILITADA) {
+            if (numeroIniciosFallidos <= Constants.INICIOS_FALLIDOS_PERMITIDOS && habilitada == Constants.CUENTA_HABILITADA) {
                 numeroIniciosFallidos++;
                 emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
                 log.error("*****  Numero de inicios de sesion fallidos: {}  *****", numeroIniciosFallidos);
             }
-            if (numeroIniciosFallidos == (INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == CUENTA_HABILITADA) {
-                fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(TIEMPO_BLOQUEO));
+            if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_HABILITADA) {
+                fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
                 emDatosSesionRepository.updateFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
-                emDatosSesionRepository.updateHabilitada(CUENTA_DESHABILITADA, idCiaEmpleado);
+                emDatosSesionRepository.updateHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
                 log.error("*****  Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
                         "por superar el numero de inicios de sesion permitidos *****", username, fechaDesbloqueo);
 
-            } else if (numeroIniciosFallidos >= (INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == CUENTA_DESHABILITADA) {
+            } else if (numeroIniciosFallidos >= (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_DESHABILITADA) {
                 numeroIniciosFallidos++;
                 emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
                 log.error("*****  El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}", username, numeroIniciosFallidos);
@@ -103,18 +102,18 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
      */
     @Override
     public boolean desbloqueaCuentaByUsername(String username) {
-        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + "@futurespace.es").get(0);
+        Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
         Integer cuentaHabilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
         Date fechaDesbloqueo = emDatosSesionRepository.getFechaDesbloqueo(idCiaEmpleado);
 
-        if (fechaDesbloqueo != null && cuentaHabilitada == CUENTA_DESHABILITADA && idCiaEmpleado != null
+        if (fechaDesbloqueo != null && cuentaHabilitada == Constants.CUENTA_DESHABILITADA && idCiaEmpleado != null
                 && fechaDesbloqueo.before(new Date(System.currentTimeMillis()))) {
             // Inicio de sesion correcto con la cuenta bloqueada posterior a la fecha de desbloqueo
-            emDatosSesionRepository.updateHabilitada(CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
+            emDatosSesionRepository.updateHabilitada(Constants.CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
             emDatosSesionRepository.updateInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             log.info("*****  El usuario {} tiene la cuenta habilitada  *****", username);
             return true;
-        } else if ((cuentaHabilitada == CUENTA_HABILITADA) && (emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
+        } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
             // Inicio de sesion correcto con la cuenta desbloqueada
             emDatosSesionRepository.updateInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             return true;

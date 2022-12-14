@@ -1,12 +1,13 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.exception.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -33,7 +34,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
     private static final Logger log = FsLogManager.getLogger(CuentaBancariaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String KEY_CIFRADO_BBDD = "cuentabancaria";
 
     @Autowired
     private EmpleadosRepository empleadosRepository;
@@ -156,11 +156,11 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         SecretKeySpec secretKey = null;
 
         try {
-            byte[] claveEncriptacion = KEY_CIFRADO_BBDD.getBytes(StandardCharsets.UTF_8);
-            MessageDigest sha = MessageDigest.getInstance("SHA-1");
+            byte[] claveEncriptacion = Constants.KEY_CIFRADO_BBDD.getBytes(StandardCharsets.UTF_8);
+            MessageDigest sha = MessageDigest.getInstance(Constants.CIFRADO_BYTES2);
             claveEncriptacion = sha.digest(claveEncriptacion);
             claveEncriptacion = Arrays.copyOf(claveEncriptacion, 16);
-            secretKey = new SecretKeySpec(claveEncriptacion, "AES");
+            secretKey = new SecretKeySpec(claveEncriptacion, Constants.CIFRADO_BYTES);
             log.info(LOG_INFO + " crearClaveCifradoBBDD ",
                     userLoggedIn,
                     RequestMethod.POST);
