@@ -512,10 +512,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 listImputaciones.forEach(imputacion -> {
                     PrProyectos proyecto = proyectoRepository.findProyectoById(imputacion.getIdProyecto());
                     java.util.Date today = Calendar.getInstance().getTime();
-                    if (proyecto.getFechaGarantia() != null && today.after(proyecto.getFechaGarantia())) {
-                        imputationDisabled.set(true);
-                    } else if (today.after(proyecto.getFechaFin())) {
-                        imputationDisabled.set(true);
+
+                    if(proyecto.getFechaGarantia() != null){
+                        if(today.after(proyecto.getFechaGarantia())){
+                            imputationDisabled.set(true);
+                        }
+                    }else{
+                        if(today.after(proyecto.getFechaFin())){
+                            imputationDisabled.set(true);
+                        }
                     }
                 });
             }
