@@ -30,7 +30,8 @@
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <ComponenteTablaPaginacionBack v-if="elements && elements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack 
+                                   :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="optionsTable.totalPages"
