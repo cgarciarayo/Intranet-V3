@@ -74,6 +74,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       ancho: '500px',
       dialogEdit: false,
       fechaPublicacion: null,
@@ -140,7 +141,6 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       comunicacionService.getDocuments(originView)
         .then((response) => {
           this.dialogLoadSpinner = false
@@ -164,11 +164,17 @@ export default {
       }
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.documents.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogEdit = true
@@ -193,6 +199,7 @@ export default {
       comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch(() => {
@@ -204,6 +211,7 @@ export default {
       comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch(() => {
@@ -223,13 +231,15 @@ export default {
         })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogEdit = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteDocument()
@@ -239,6 +249,10 @@ export default {
       this.actionSelection(editedItem)
       this.close()
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   mounted () {
     this.getDocuments()

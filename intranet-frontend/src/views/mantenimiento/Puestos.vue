@@ -70,6 +70,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       filterActive: true,
       profitUpdate: false,
       conRentabilidad: false,
@@ -120,14 +121,20 @@ export default {
       this.search = search
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
       if(item.conRentabilidad){
         this.profitUpdate = true
       }
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -146,6 +153,11 @@ export default {
       })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
     },
     closeDelete () {
