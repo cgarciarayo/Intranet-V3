@@ -81,6 +81,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       isAdmin: false,
       rolesEmployee: null,
       decryptedActualBankAccountSliced: '',
@@ -207,21 +208,27 @@ export default {
       this.close()
     },
     addItem () {
+      this.nuevo = true
       this.editedItem = this.defaultEmployee
       this.$refs.componenteDialogo.idCiaEditable = true
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
     },
     editItem (item) {
-      this.editedIndex = this.employees.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
       this.getActualAccount(item.idCiaEmpleado)
-      this.$refs.componenteDialogo.idCiaEditable = false 
-      },
+      this.$refs.componenteDialogo.idCiaEditable = false
+    },
     newEmployee (editedItem) {
       empleadosService.newEmployee(editedItem)
           .then(() => {
@@ -261,7 +268,12 @@ export default {
       this.rolesEmployee = JSON.parse(this.$store.getters.user).roles
       this.checkRolUser()
     },
-    close(){
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialog = false
     },
     revisarCPDAlmacenDesactivado() {

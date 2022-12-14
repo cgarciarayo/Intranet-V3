@@ -72,10 +72,10 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       ancho: '560px',
       dialogEdit: false,
       fechaPublicacion: null,
-      fechaPublicacionFormateada: null,
       editedIndex: -1,
       editedItem: {
         idVideo: null,
@@ -135,7 +135,6 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       const originView = 'cmVideos'
       comunicacionService.getVideos(originView)
         .then((response) => {
@@ -158,12 +157,17 @@ export default {
       this.close()
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
-      this.$refs.componenteDialogo.fechaPublicacionFormateada = null
     },
     editItem (item) {
-      this.editedIndex = this.videos.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.videos.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.$refs.componenteDialogo.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.$refs.componenteDialogo.editedItem.fechaPublicacion)
@@ -185,6 +189,7 @@ export default {
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch((error) => {
@@ -196,6 +201,7 @@ export default {
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch((error) => {
@@ -225,10 +231,18 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
-    close(){
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogEdit = false
-      this.editedItem = {}
-      this.editedIndex = -1
+    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, {})
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.fechaPublicacionFormateada = null
     }
   },
   mounted () {
