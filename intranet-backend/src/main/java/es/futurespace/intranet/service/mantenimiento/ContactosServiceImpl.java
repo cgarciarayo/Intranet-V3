@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -29,7 +30,6 @@ public class ContactosServiceImpl implements ContactosService {
 
     private static final Logger log = FsLogManager.getLogger(ContactosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
 
     private final  ContactosRepository contactosRepository;
     @Autowired
@@ -246,67 +246,67 @@ public class ContactosServiceImpl implements ContactosService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info("[{}] validate Length Contacto [{}]",userLoggedIn, ctContactos);
         if((ctContactos.getNombre() != null)&&(ctContactos.getNombre().length()>30)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getPrimerApellido() != null)&&(ctContactos.getPrimerApellido().length()>60)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getSegundoApellido() != null)&&(ctContactos.getSegundoApellido().length()>60)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getEmail() != null)&&(ctContactos.getEmail().length()>40)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getDepartamento() != null)&&(ctContactos.getDepartamento().length()>25)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getTelefono1() != null)&&(ctContactos.getTelefono1().length()>12)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getTelefono2() != null)&&(ctContactos.getTelefono2().length()>12)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getCargo() != null)&&(ctContactos.getCargo().length()>100)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getDireccion() != null)&&(ctContactos.getDireccion().length()>40)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getLocalidad() != null)&&(ctContactos.getLocalidad().length()>30)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getCodigoPostal() != null)&&(ctContactos.getCodigoPostal().length()>5)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(Constants.STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
