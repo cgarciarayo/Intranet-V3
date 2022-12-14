@@ -144,12 +144,9 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.dischargeEstadoOferta()
@@ -157,6 +154,7 @@ export default {
     },
     saveItemConfirm (editedItem) {
       this.saveEstadoOferta(editedItem)
+      this.close()
     },
     retrieveEstadosOferta () {
       //activamos el LoadSpinner
@@ -197,6 +195,7 @@ export default {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
               this.dialogLoadSpinner = false
+              this.resetearEditedItem()
               this.retrieveEstadosOferta()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
@@ -211,6 +210,7 @@ export default {
         estadosOfertaService.updateEstadoOferta(this.editedItem)
             .then(() => {
               this.dialogLoadSpinner = false
+              this.resetearEditedItem()
               this.retrieveEstadosOferta()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
@@ -221,6 +221,10 @@ export default {
             })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

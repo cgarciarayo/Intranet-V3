@@ -140,12 +140,9 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.dischargeTipoDesarrollo()
@@ -188,6 +185,7 @@ export default {
         tipoDesarrolloService.createTipoDesarrollo(this.editedItem)
             .then(() => {
               this.getAllTiposDesarrollo()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -198,6 +196,7 @@ export default {
         tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
             .then(() => {
               this.getAllTiposDesarrollo()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -206,6 +205,10 @@ export default {
             })
       }
     },
+    resetearEditedItem() {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

@@ -140,12 +140,9 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteEstadosProyecto()
@@ -187,6 +184,7 @@ export default {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -197,6 +195,7 @@ export default {
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -205,6 +204,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {
