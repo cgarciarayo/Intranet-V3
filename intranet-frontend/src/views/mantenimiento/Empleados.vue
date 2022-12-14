@@ -216,7 +216,7 @@ export default {
     },
     editItem (item) {
       if(!this.nuevo){
-        this.editedIndex = this.elements.indexOf(item)
+        this.editedIndex = this.employees.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
       if(this.editedIndex === -1){

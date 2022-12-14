@@ -739,13 +739,10 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
-      // this.editedItem = Object.assign({}, this.itemPorDefecto)
-      // this.editedIndex = -1
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
       this.search = ''
-      //this.limpiarValidaciones()
       this.cerrar()
     },
     /**
@@ -754,12 +751,6 @@ export default {
     validar() {
       return this.$refs.form.validate()
     },
-    /**
-     * Metodo que resetea los requisitos
-     */
-    // limpiarValidaciones() {
-    //   return this.$refs.form.reset()
-    // },
     guardarRolSelector(){
       this.$emit('guardarRolSelector', this.rolSeleccionado)
     },

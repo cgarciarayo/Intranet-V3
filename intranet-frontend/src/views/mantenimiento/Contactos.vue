@@ -32,6 +32,8 @@
                         :flagEmail="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
+                        :paises="paises"
+                        :provincias="provincias"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
