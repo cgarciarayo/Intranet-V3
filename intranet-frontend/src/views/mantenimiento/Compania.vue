@@ -26,6 +26,7 @@
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultItem"
                         :paises="paises"
+                        :provincias="provincias"
                         :flagCompania="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"

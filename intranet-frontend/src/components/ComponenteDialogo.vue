@@ -496,7 +496,7 @@
                             class="text-field-class"
                             append-icon="mdi-percent"
                             v-model.trim="editedItem.probabilidad"
-                            :rules="[rules.validations.required,rules.validations.notEmptyText,rules.validations.probability]"
+                            :rules="[rules.validations.required,rules.validations.probability]"
                             :placeholder="$t('lRequiredPlaceholder')"
                             :label="$t('lProbability')">
               </v-text-field>
@@ -703,25 +703,25 @@ export default {
       rules: {
         validations: validations,
         maxLength100: value => {
-          return (!value || (value) && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
         },
         maxLength60: value => {
-          return (!value || (value) && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
         },
         maxLength50: value => {
-          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         },
         maxLength40: value => {
-          return (!value || (value) && (value.trim().length <= 40)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 40)) || this.$t('lMaxLengthDefault')
         },
         maxLength30: value => {
-          return (!value || (value) && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
         },
         maxLength25: value => {
-          return (!value || (value) && (value.trim().length <= 25)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 25)) || this.$t('lMaxLengthDefault')
         },
         maxLength5: value => {
-          return (!value || (value) && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
+          return (value && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')        
         },
       },
       search: '',
