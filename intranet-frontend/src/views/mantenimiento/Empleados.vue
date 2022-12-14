@@ -204,6 +204,7 @@ export default {
       } else {
         this.newEmployee(editedItem)
       }
+      this.close()
     },
     addItem () {
       this.editedItem = this.defaultEmployee
@@ -214,6 +215,8 @@ export default {
     editItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialog = true
       this.revisarCPDAlmacenDesactivado()
       this.getActualAccount(item.idCiaEmpleado)
@@ -223,23 +226,23 @@ export default {
       empleadosService.newEmployee(editedItem)
           .then(() => {
             this.filterActive = this.$refs.componenteCabecera.filterActive
-            this.getEmployees(this.filterActive)
-            this.$refs.form.reset()
-            this.dialog = false
+            this.getEmployees()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
+            this.$refs.componenteDialogo.limpiar = true
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$refs.componenteDialogo.limpiar = false
           })
     },
     updateEmployee (editedItem) {
       empleadosService.updateEmployee(editedItem)
           .then(() => {
             this.filterActive = this.$refs.componenteCabecera.filterActive
-            this.getEmployees(this.filterActive)
-            this.$refs.form.reset()
-            this.dialog = false
+            this.getEmployees()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -259,13 +262,14 @@ export default {
       this.checkRolUser()
     },
     close(){
-      this.editedItem = {}
-      this.editedIndex = -1
       this.dialog = false
-      this.decryptedActualBankAccountSliced = ''
     },
     revisarCPDAlmacenDesactivado() {
       this.$refs.componenteDialogo.revisarCPDAlmacenDesactivado = !(this.$refs.componenteDialogo.editedItem.idOficina === 1 || this.$refs.componenteDialogo.editedItem.idOficina === 0)
+    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEmployee)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   mounted () {

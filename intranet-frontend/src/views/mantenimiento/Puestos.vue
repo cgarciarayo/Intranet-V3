@@ -147,12 +147,9 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deletePosition()
@@ -198,7 +195,6 @@ export default {
         .catch((error) => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-
         })
     },
     sendPosition (editedItem) {
@@ -207,6 +203,7 @@ export default {
         puestosService.addPosition(this.editedItem)
           .then(() => {
             this.getPositions()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -217,6 +214,7 @@ export default {
         puestosService.updatePosition(this.editedItem)
           .then(() => {
             this.getPositions()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -225,6 +223,10 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)          })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

@@ -167,8 +167,6 @@ export default {
     },
     close() {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
     },
     cancelEmpleadoSelector() {
       this.dialogEmpleadoByPuestoSelector = false
@@ -241,6 +239,7 @@ export default {
         companiaService.createCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
+              this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -251,6 +250,7 @@ export default {
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
+              this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -259,6 +259,10 @@ export default {
             })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

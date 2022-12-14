@@ -155,7 +155,6 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-
     filterSearchFunction(search) {
       this.userTextFilter = search
       this.retrieveClientes()
@@ -172,8 +171,6 @@ export default {
     },
     close() {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
     },
     saveItemConfirm(editedItem) {
       this.saveCliente(editedItem)
@@ -248,6 +245,7 @@ export default {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -258,6 +256,7 @@ export default {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -266,6 +265,10 @@ export default {
             })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

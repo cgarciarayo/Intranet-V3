@@ -162,15 +162,12 @@ export default {
      */
     close () {
       this.dialogSave = false
-      this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
-      this.editedIndex = -1
     },
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */
     closeDelete () {
-      this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
@@ -226,11 +223,12 @@ export default {
      */
     sendProbVentas (editedItem) {
       this.editedProbVentas = editedItem
-        this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
+      this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -241,6 +239,7 @@ export default {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -249,6 +248,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

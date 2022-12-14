@@ -143,12 +143,9 @@ export default {
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultTypeClient)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultTypeClient)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteTipocliente()
@@ -191,6 +188,7 @@ export default {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch(() => {
@@ -201,6 +199,7 @@ export default {
         tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch(() => {
@@ -209,6 +208,10 @@ export default {
           })
       }
     },
+    resetearEditedItem () {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

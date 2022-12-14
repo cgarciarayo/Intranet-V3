@@ -154,16 +154,12 @@ export default {
               this.closeDelete()
             }
           })
-
     },
     close () {
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultUE)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultUE)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteEU()
@@ -191,6 +187,7 @@ export default {
         unidadesEjecucionService.addEU(this.editedItem)
           .then(() => {
             this.getEU()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -201,6 +198,7 @@ export default {
         unidadesEjecucionService.updateEU(this.editedItem)
           .then(() => {
             this.getEU()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -250,6 +248,10 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
+    resetearEditedItem() {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {
