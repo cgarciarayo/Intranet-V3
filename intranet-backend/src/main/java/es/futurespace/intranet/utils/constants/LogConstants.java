@@ -58,4 +58,32 @@ public class LogConstants {
 
     public static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ///////////////////////CONTROLADORES////////////////////////////
+
+    public static final String LOG_RESPONSE = "[{}] Response";
+    public static final String LOG_QUERY_LAST_CHECK="[{}] - query last check out";
+    public static final String LOG_CHECK_DATABASE_TS="[{}] - check database current timestamp";
+    public static final String LOG_CHECK_LAST_PAUSE="[{}] -  Check last pause";
+    public static final String LOG_CHECK_PAUSA_EMPLEADOS_JORNADA="[{}] -  Consulta los tiempos de pausa del empleado en la jornada";
+    public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS= "[{}] {} Consulta de los fichajes de empleado {}";
+    public static final String LOG_CONSULTA_FICHAJE_ERRONEO= "[{}] {} Consulta de los fichajes erroneos";
+    public static final String LOG_EXCEL_FICHAJE_EMPLEADOS= "[{}] {} Excel con los fichajes de los empleados {}";
 }
