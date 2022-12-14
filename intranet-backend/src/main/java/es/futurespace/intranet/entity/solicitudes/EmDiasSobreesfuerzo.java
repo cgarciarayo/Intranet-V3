@@ -1,6 +1,7 @@
 package es.futurespace.intranet.entity.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 
 import javax.persistence.*;
@@ -56,4 +57,8 @@ public class EmDiasSobreesfuerzo implements Serializable {
     @ManyToOne
     @JoinColumn(name = "idCiaUsuarioModi", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados usuarioModi;
+
+    @Column(name = "idProyecto", nullable = false)
+    private Integer idProyecto;
+
 }

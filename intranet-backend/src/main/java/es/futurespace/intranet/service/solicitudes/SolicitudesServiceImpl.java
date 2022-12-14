@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -146,7 +147,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
-                emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado());
+                emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado(), emDiasSobreesfuerzo.getIdProyecto());
+
     }
 
 
