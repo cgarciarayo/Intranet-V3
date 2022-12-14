@@ -217,4 +217,9 @@ public class MailConstants {
     public static final String EMPLOYEE_ASSIGNED_AS_WORKTEAM_OF_PROJECT_BODY = "Has sido asignado como miembro del equipo" +
             "de trabajo del proyecto con código %s y nombre '%s'. Ya puedes validar imputaciones a este proyecto.<br/><br/>";
 
+    //EmailService
+
+    public static final String ENV_MAIL_RRHH = "mail.rrhh";
+    //Cambiar en producción
+    public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
 }

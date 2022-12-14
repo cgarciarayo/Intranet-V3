@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -28,16 +29,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
     private static final Logger log = LogManager.getLogger(ComunicacionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    private static final String DOCUMENTS = "cmDocumentos";
-    private static final String VIDEOS = "cmVideos";
-    private static final String HOME = "home";
-    private static final String CHEQUE = "%Cheque%";
-    private static final String SOLICITUD = "%Solicitud%";
-    private static final String CONCILIACION = "%Conciliación%";
-    private static final String CALENDARIO = "%Calendario%";
-    private static final String COMUNICACION = "%Comunicación%";
-    private static final String PERMISOS = "%Permisos%";
 
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
@@ -64,11 +55,11 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List<CmDocumentos> listDocumentos = new ArrayList<>();
 
         try {
-            if (vistaOrigen.equals(DOCUMENTS)) {
+            if (vistaOrigen.equals(Constants.DOCUMENTS)) {
                 listDocumentos = documentosRepository.findAll();
 
 
-            } else if (vistaOrigen.equals(HOME)) {
+            } else if (vistaOrigen.equals(Constants.HOME)) {
                 Integer idOficina = documentosRepository.getIdOficina(oficina);
 
                 listDocumentos = documentosRepository.getAllDocumentsHome(idOficina);
@@ -205,17 +196,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         try {
             switch (tipoDocumento) {
                 case "Cheque":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CHEQUE).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CHEQUE).get(0);
                 case "Solicitud":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, SOLICITUD).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUD).get(0);
                 case "Conciliación":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CONCILIACION).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CONCILIACION).get(0);
                 case "Calendario":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, CALENDARIO).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CALENDARIO).get(0);
                 case "Comunicación":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, COMUNICACION).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.COMUNICACION).get(0);
                 case "Permisos":
-                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, PERMISOS).get(0);
+                    return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PERMISOS).get(0);
                 default:
                     return null;
             }
@@ -238,9 +229,9 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         List<CmVideos> listVideos = new ArrayList<>();
 
         try {
-            if (vistaOrigen.equals(VIDEOS)) {
+            if (vistaOrigen.equals(Constants.VIDEOS)) {
                 listVideos = videosRepository.findAll();
-            } else if (vistaOrigen.equals(HOME)) {
+            } else if (vistaOrigen.equals(Constants.HOME)) {
                 listVideos = videosRepository.getAllVideosHome(idTipoVideo);
             }
         } catch (Exception e) {

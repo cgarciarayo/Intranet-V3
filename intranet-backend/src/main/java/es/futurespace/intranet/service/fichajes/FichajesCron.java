@@ -42,8 +42,6 @@ public class FichajesCron {
 
     private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String USER_LOGGED = "FUTURE SPACE";
-    private static final Integer USER_UIDCIA = 0;
 
     private final AcFichajesRepository acFichajesRepository;
 
@@ -81,12 +79,6 @@ public class FichajesCron {
         this.emailService = emailService;
     }
 
-    private static final Integer ESTADO_CONECTADO = 0;
-    private static final Integer ESTADO_DESCONECTADO = 1;
-    private static final Integer ESTADO_PRIMERO = -1;
-
-    private static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
-    private static final Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
 
     private enum TipoConexionEnum {
         FICHAJE_ONLINE(0),
@@ -317,10 +309,10 @@ public class FichajesCron {
 
             if (listaFichajes.isEmpty()) {
                 if (ultimoFichajeDiaAnterior(fechaPuntero, empleado.getIdCiaEmpleado()).getAcTipoFichaje().getTipoFichaje().equals(ESTADO_CONECTADO)) {
-                    horasTotales.setEstado("Incongruente");
+                    horasTotales.setEstado(ESTADO_VALIDACION);
                     horasTotales.setTiempoTotal(86399); // 23:59:59
                 } else {
-                    horasTotales.setEstado("Válido");
+                    horasTotales.setEstado(ESTADO_VALIDACION2);
                     horasTotales.setTiempoTotal(0); // 23:59:59
                 }
             } else {
@@ -376,13 +368,13 @@ public class FichajesCron {
                         }
 
                     } else {
-                        estado = "No válido";
+                        estado = ESTADO_VALIDACION3;
                     }
                 }
             }
         }
         if (estado.equals("")) {
-            estado = "Válido";
+            estado = ESTADO_VALIDACION2;
         }
         // si el al finalizar, el estado se mantiene en conectado quiere decir que el empleado ha finalizado su jornada
         // conectado por lo que se debe contar el tiempo desde que se conectó hasta que acaba el día a las 00:00:00 del

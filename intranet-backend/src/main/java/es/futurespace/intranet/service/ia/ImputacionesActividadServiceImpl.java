@@ -27,6 +27,7 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRep
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.commons.lang3.time.StopWatch;
@@ -69,46 +70,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private static final Logger log = LogManager.getLogger(ImputacionesActividadServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    /* Constantes de clase */
-    private static final String CONTENIDO_LITERAL = "contenido";
-    private static final String FECHA_INICIO = "fechaInicio";
-    private static final String FECHA_FIN = "fechaFin";
-    private static final String FORMATO_EXCEL = ".xlsx\"";
-    private static final String CONTENT_DISPOSITION = "Content-Disposition";
-    private static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
-    private static final String NOMBRE_EMPLEADO = "nombreEmpleado";
-    private static final String ESTADO = "estado";
-    private static final String ACTIVIDAD = "conActividad";
-    private static final String MANAGER_NAMES = "managerNames";
-    private static final String RT_NAMES = "rTNames";
-    private static final String LISTA_RTS = "listaRts";
-    private static final String LISTA_MANAGERS = "listaManagers";
-    private static final String PENDIENTE = "Pendiente";
-    private static final String VALIDADA = "Validada";
-    private static final String LUNES = "MONDAY";
-    private static final String MARTES = "TUESDAY";
-    private static final String MIERCOLES = "WEDNESDAY";
-    private static final String JUEVES = "THURSDAY";
-    private static final String VIERNES = "FRIDAY";
-    private static final String SABADO = "SATURDAY";
-    private static final String DOMINGO = "SUNDAY";
-
-    private static final String ADMINISTRACION = "administraciónRRHH";
-    private static final String DIRECTOR = "director";
-    private static final String RC = "responsableComercial";
-    private static final String RT = "responsableTécnico";
-    private static final String MANAGER = "mánager";
-    private static final String VALIDADOR = "validador";
-
-    private static final Integer MODIFICADA = 5;
-
-    private static final int ID_ESTADO_VALIDADO = 3;
-    private static final int ID_ESTADO_COMPLETADO = 2;
-    private static final Integer FUTURE_SPACE_ID_CIA = 0;
-    private static final Integer FUTURE_DAY_ID = 1;
-    private static final Integer PUBLIC_HOLIDAY_DAY_ID = 2;
-    private static final Integer ACTIVITY_TYPE_FUTURE_DAY_ID = 13;
-    private static final Integer ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID = 2;
 
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final EntityManager entityManager;
@@ -1877,12 +1838,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacion : imputacionList) {
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio()) + " - " + this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA) ? VALIDADA : PENDIENTE);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA2) ? VALIDADA2 : PENDIENTE);
                     //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
                     if (!periodos.isEmpty()) {
                         for (int i = 0; i < periodos.size(); i++) {
                             if (periodos.get(i).getPeriodo().equals(periodo.getPeriodo())) {
-                                if (!periodos.get(i).getEstado().equals(VALIDADA)) {
+                                if (!periodos.get(i).getEstado().equals(VALIDADA2)) {
                                     periodo.setEstado(PENDIENTE);
                                     if (!periodos.contains(periodo)) periodos.add(periodo);
                                 }
@@ -2045,7 +2006,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
             String nombreUE;
             if (imp.getProyecto().getIdUnidadEjecucion() == null)
-                nombreUE = "Ninguna";
+                nombreUE = NOMBRE_UE;
             else
                 nombreUE = imp.getProyecto().getUnidadEjecucion().getNombre();
 
@@ -2438,7 +2399,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         log.info("[{}] - Started migration of ias from V2", userLoggedIn);
 
-        userLoggedIn = "FUTURE SPACE";
+        userLoggedIn = USER_LOGGED;
 
         long numeroPeriodos;
         try {
@@ -2470,7 +2431,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             EmPeriodoImputaciones periodo;
 
             // Creación del fichero sql para la migración
-            fichero = new FileWriter(env.getProperty("fichero.migracion"));
+            fichero = new FileWriter(env.getProperty(FICHERO_MIGRACION));
             pw = new PrintWriter(fichero);
 
             pw.println("-- Migracion imputaciones V2");
@@ -2519,7 +2480,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     queryBuilder = new StringBuilder();
 
                     queryBuilder.append("SET @idPeriodo = (SELECT idPeriodoImputacion FROM IA_PERIODO_IMPUTACIONES WHERE ")
-                            .append("idCiaEmpleado = '").append(periodo.getId().getIdEmpleado()).append("' AND fechaInicio = '")
+                            .append("' idCiaEmpleado = '").append(periodo.getId().getIdEmpleado()).append("' AND fechaInicio = '")
                             .append(periodo.getId().getFechaInicio()).append("' AND fechaFin = '").append(periodo.getId().getFechaFin())
                             .append("');");
                     pw.println(queryBuilder);
@@ -2713,15 +2674,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     private Integer getIdEstadoIa(String estado) {
         switch (estado) {
-            case "C":
+            case ESTADO_IA:
                 return 2;
-            case "V":
+            case ESTADO_IA2:
                 return 3;
-            case "P":
+            case ESTADO_IA3:
                 return 1;
-            case "R":
+            case ESTADO_IA4:
                 return 4;
-            case "M":
+            case ESTADO_IA5:
                 return 5;
             default:
                 return 6;

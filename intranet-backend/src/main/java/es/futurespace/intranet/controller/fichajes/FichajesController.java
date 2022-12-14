@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -34,7 +35,7 @@ import java.util.stream.Collectors;
 public class FichajesController {
 
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);
-    private static final String RESPONSE = "[{}] Response";
+
 
     private final FichajeOnlineService fichajeOnlineService;
 
@@ -86,7 +87,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, httpStatus);
         }
     }
 
@@ -107,7 +108,7 @@ public class FichajesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] - query last check out", userLoggedIn);
+        log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
         AcFichajes ultimoFichaje;
@@ -129,7 +130,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, httpStatus);
         }
 
     }
@@ -150,7 +151,7 @@ public class FichajesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] - check database current timestamp", userLoggedIn);
+        log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
@@ -159,7 +160,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, httpStatus);
         }
     }
 
@@ -184,7 +185,7 @@ public class FichajesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] - Check last pause", userLoggedIn);
+        log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
         Date lastFichaje;
@@ -205,7 +206,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, httpStatus);
         }
     }
 
@@ -227,10 +228,10 @@ public class FichajesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] - Check last pause", userLoggedIn);
+        log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Consulta los tiempos de pausa del empleado en la jornada", RequestMethod.GET);
+        log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, RequestMethod.GET);
 
         List<Date> tiemposPausa;
 
@@ -250,7 +251,7 @@ public class FichajesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, httpStatus);
         }
 
     }
@@ -278,7 +279,7 @@ public class FichajesController {
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes de empleado {}", userLogged, RequestMethod.GET, listaIds);
+            log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET, listaIds);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged), HttpStatus.OK);
         } catch (IntranetException ie) {
             return handleException(ie);
@@ -304,7 +305,7 @@ public class FichajesController {
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes erroneos", userLogged, RequestMethod.GET);
+            log.info(LogConstants.LOG_CONSULTA_FICHAJE_ERRONEO, userLogged, RequestMethod.GET);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin, userLogged), HttpStatus.OK);
         } catch (IntranetException ie) {
             return handleException(ie);
@@ -330,7 +331,7 @@ public class FichajesController {
         try {
             String userLogged = SecurityUtils.getCurrentUserLogin();
             List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
-            log.info("[{}] Excel con los fichajes de los empleados {}", SecurityUtils.getCurrentUserLogin(),
+            log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, SecurityUtils.getCurrentUserLogin(),
                     fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
             return fichajeOnlineService.getConsultaExcel(fichajesPorEmpleado, fechaInicio, fechaFin, response);
 
@@ -362,7 +363,7 @@ public class FichajesController {
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
             }
-            log.info("[{}] {} Consulta de los fichajes de empleado", userLogged, RequestMethod.GET);
+            log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET);
             return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         } catch (IntranetException ie) {
             return handleException(ie);

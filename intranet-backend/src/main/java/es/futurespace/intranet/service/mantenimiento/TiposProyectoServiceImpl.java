@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -25,7 +26,6 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
     private static final Logger log = FsLogManager.getLogger(TiposProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String STRING_DEFAULT_DEBUG = "[{}] {}";
 
     private final TipoProyectoRepository tipoProyectoRepository;
 
@@ -47,7 +47,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             List<CtTiposProyecto> ctTiposProyectoList = tipoProyectoOnStartupCache.getAllTipoProyecto(soloActivos);
             log.debug("[{}] ctTiposProyectoList.size = {}", userLoggedIn, ctTiposProyectoList.size());
             if (log.isTraceEnabled()) {
-                ctTiposProyectoList.forEach(e -> log.trace(STRING_DEFAULT_DEBUG, userLoggedIn, e));
+                ctTiposProyectoList.forEach(e -> log.trace(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, e));
             }
             return ctTiposProyectoList;
         } catch (Exception e) {
@@ -93,7 +93,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
     @Override
     public CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException {
 
-        log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
+        log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
         TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
         //validation of the name given
         String nombre = ctTiposProyecto.getNombre();
@@ -130,7 +130,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
     @Override
     public CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException {
 
-        log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
+        log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
         TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
         int idTipoProyecto = ctTiposProyecto.getIdTipoProyecto();
         String nombre = ctTiposProyecto.getNombre();
