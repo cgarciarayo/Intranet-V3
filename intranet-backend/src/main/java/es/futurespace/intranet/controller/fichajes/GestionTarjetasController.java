@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -185,7 +186,7 @@ public class GestionTarjetasController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " create ExternalUserCard", userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
 
             //* Check current user *//*
             if (userLogin == null) {
@@ -226,7 +227,7 @@ public class GestionTarjetasController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " update ExternalUserCard", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
@@ -268,7 +269,7 @@ public class GestionTarjetasController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " update ExternalUserCard", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {
@@ -310,7 +311,7 @@ public class GestionTarjetasController {
     public ResponseEntity<Void> deleteTarjetasUsuarioExterno(@PathVariable Integer idUsuario) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + " baja tarjeta id[{}]", userLoggedIn, RequestMethod.DELETE, idUsuario);
+        log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idUsuario);
         try {
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForExternalUser(idUsuario, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -341,7 +342,7 @@ public class GestionTarjetasController {
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + " baja tarjeta id[{}]", userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
+        log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
         try {
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
             httpStatus = HttpStatus.OK;
