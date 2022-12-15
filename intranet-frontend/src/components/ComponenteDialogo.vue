@@ -651,6 +651,7 @@
                             :label="$t('lValue')"
                             append-icon="mdi-numeric"
                             type="text">
+                            
               </v-text-field>
             </v-col>
           </v-row>
