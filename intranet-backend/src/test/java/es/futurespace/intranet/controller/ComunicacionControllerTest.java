@@ -47,7 +47,7 @@ public class ComunicacionControllerTest {
 
         ResponseEntity<List<CmDocumentos>> result = null;
         try {
-            result = comunicacionController.getAllDocuments(Mockito.any());
+            result = comunicacionController.getAllDocuments(StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
         }
