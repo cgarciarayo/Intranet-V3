@@ -76,8 +76,10 @@ public class LogConstants {
 
 
     ///////////////////////CONTROLADORES////////////////////////////
-
+    //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
+
+    public static final String LOG_ACFICHAJES_TYPE="[{}] - new AcFichajes register of type: {}";
     public static final String LOG_QUERY_LAST_CHECK="[{}] - query last check out";
     public static final String LOG_CHECK_DATABASE_TS="[{}] - check database current timestamp";
     public static final String LOG_CHECK_LAST_PAUSE="[{}] -  Check last pause";
@@ -85,5 +87,37 @@ public class LogConstants {
     public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS= "[{}] {} Consulta de los fichajes de empleado {}";
     public static final String LOG_CONSULTA_FICHAJE_ERRONEO= "[{}] {} Consulta de los fichajes erroneos";
     public static final String LOG_EXCEL_FICHAJE_EMPLEADOS= "[{}] {} Excel con los fichajes de los empleados {}";
+
+
+    //////////////////////GestionTarjetas controller//////////////////////
+
+    public static final String LOG_CREATE_EXTERNALUSERCARD = "[{}] {} - create ExternalUserCard";
+    public static final String LOG_UPDATE_EXTERNALUSERCARD = "[{}] {} - update ExternalUserCard";
+
+    public static final String LOG_DELETE_TARJETAID = "[{}] {} - baja tarjeta id[{}]";
+
+
+    //////////////////////IaImputacionesHoras controller//////////////////////
+
+    public static final String LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS = "[{}] Response {}";
+
+    //////////////////////IaImputacionesActividad controller//////////////////////
+
+    public static final String LOG_GET_WEEKLYIAONRANGE = "[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ";
+    public static final String LOG_SAVE_IA = "[{}] {} - Save IA";
+
+    public static final String LOG_SAVE_IALARGOPLAZO = "[{}] {} - Save IA Largo Plazo";
+
+    public static final String LOG_GET_WEEKLYIAONRANGE_STATUS = "[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ";
+
+    public static final String LOG_GET_PRODUCTIVITYONRANGE = "[{}] {} - get productivity report on date range: {}/{}. With Activity:{}";
+
+    public static final String LOG_EXPORT_CONSULTAESTADO = "[{}] {} - export Consulta Estado: {}/{}. ";
+
+    public static final String LOG_ACTIVITYALLOCATION_REQ = "[{}] {} - Get activity allocation request query";
+    public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ = "[{}] {} - Get activity allocation excel request query";
+    public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN = "[{}] {} - Get activity allocation excel request query admin";
+    public static final String LOG_ERROR_CONSULTAIA = "[{}] {} - Sólo puede consultar su propia IA semanal {}";
+    public static final String LOG_ERROR_IMPUTACIONLARGOPLAZO = "[{}] {} - No se ha podido imputar a Largo Plazo";
 
 }
