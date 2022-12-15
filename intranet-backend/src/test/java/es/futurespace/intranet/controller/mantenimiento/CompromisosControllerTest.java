@@ -1,0 +1,150 @@
+package es.futurespace.intranet.controller.mantenimiento;
+
+
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.mocks.MockSecurityTest;
+import es.futurespace.intranet.service.mantenimiento.CompromisosService;
+import org.json.HTTP;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import javax.xml.ws.Response;
+import java.util.ArrayList;
+import java.util.List;
+
+public class CompromisosControllerTest{
+
+    @InjectMocks
+    private CompromisosController compromisosController;
+
+    @Mock
+    private CompromisosService compromisosService;
+
+    @Before
+    public void setUp(){
+        MockitoAnnotations.initMocks(this);
+    }
+
+    @Test
+    public void testCreateCompromiso() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CtCompromisos> result = null;
+
+        try {
+            CtCompromisos compromisos = new CtCompromisos();
+            compromisos.setIdCompromiso(0);
+            Mockito.when(compromisosService.createCompromiso(Mockito.any(),Mockito.anyString()))
+                    .thenReturn(compromisos);
+
+            result = compromisosController.createCompromiso(new CtCompromisos());
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+
+        Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+
+    }
+
+    @Test
+    public void testGetCompromisos() {
+        MockSecurityTest.mockSecurity();
+
+        List<CtCompromisos> ctCompromisosList = new ArrayList<>();
+        ctCompromisosList.add(new CtCompromisos());
+
+
+        ResponseEntity<List<CtCompromisos>> result1 = null;
+        ResponseEntity<List<CtCompromisos>> result2 = null;
+
+        try {
+            Mockito.when(compromisosService.getAllCompromisos(Mockito.anyString()))
+                    .thenReturn(ctCompromisosList);
+            Mockito.when(compromisosService.getCompromisosActiveList(Mockito.anyString()))
+                    .thenReturn(ctCompromisosList);
+
+           result1 = compromisosController.getCompromisos(true);
+           result2 = compromisosController.getCompromisos(false);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assert.assertTrue(!result1.getBody().isEmpty());
+        Assert.assertTrue(!result2.getBody().isEmpty());
+    }
+
+    @Test
+    public void testUpdateCompromiso() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtCompromisos> result = null;
+
+        try {
+            CtCompromisos compromisos = new CtCompromisos();
+            compromisos.setIdCompromiso(0);
+
+            Mockito.when(compromisosService.updateCompromiso(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(compromisos);
+
+            result = compromisosController.updateCompromiso(compromisos);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
+    }
+
+    @Test
+    public void testGetCompromisoProyecto() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CtCompromisos> result = null;
+        CtCompromisos compromisos = new CtCompromisos();
+
+        try {
+            compromisos.setIdCompromiso(0);
+            Mockito.when(compromisosService.getCompromiso(Mockito.anyInt(),Mockito.anyString()))
+                    .thenReturn(compromisos);
+
+            result = compromisosController.getCompromisoProyecto(0);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
+    }
+
+    @Test
+    public void testBajaCompromiso() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<Void> result = null;
+        CtCompromisos compromiso = new CtCompromisos();
+
+        try {
+            Mockito.when(compromisosService.bajaCompromiso(Mockito.anyInt(), Mockito.anyString()))
+                    .thenReturn(compromiso);
+
+            result = compromisosController.bajaCompromiso(0);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result != null);
+
+    }
+}
