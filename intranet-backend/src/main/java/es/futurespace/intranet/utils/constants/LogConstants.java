@@ -198,4 +198,30 @@ public class LogConstants {
     public static final String LOG_GET_TODOSDOMICILIOS = "[{}] GET - obteniendo domicilios de empleado con id[{}]. Lanzando {}";
     public static final String LOG_UPDATE_DOMICILIO = "UPDATE - domicilio. Lanzando {}";
 
+    //////////////////////Empleados controller//////////////////////
+    public static final String LOG_DEBUG_LOGGED = "[{}] {}  REST request to get the logged in employee ";
+    public static final String LOG_GET_ALLEMPLOYEES = "[{}] {} - get all employees. Active:{}, Origin View:{}";
+    public static final String LOG_ERROR_ACCESOSINPRIVILEGIO= "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
+    public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA= "[{}] {} -  get employee with position idCia:{}";
+    public static final String LOG_GET_EMPLOYEEIDCIA= "[{}] {} -  get employee with idCia:{}";
+    public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE= "[{}] {} - get all active employees on date range: {} - {}";
+    public static final String LOG_NEW_EMPLOYEE= "[{}] {} - new employee: {}";
+    public static final String LOG_UPDATE_EMPLOYEE= "[{}] {} - update employee with idCia:{}";
+    public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID= "[{}] {} - get all employees with position id:{}";
+    public static final String LOG_GET_ALLEMPLOYEESWITHROLID= "[{}] {} - get all employees with rol id:{}";
+    public static final String LOG_GET_ALLMANAGERS= "[{}] {} - get all managers";
+    public static final String LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN= "[{}] {} - get employees that manager with idCia={} can assign";
+    public static final String LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER= "[{}] {} - get count empleados assigned to managers with idCia={}";
+    public static final String LOG_GET_EMPLOYEESBYMANAGER= "[{}] {} -  get employees that manager with idCia={}";
+    public static final String LOG_GET_EMPLOYEESBYRT= "[{}] {} -  get employees that manager with idCia's={}";
+    public static final String LOG_GET_MANAGER_USER= "[{}] {} - Manager User";
+    public static final String LOG_EXPORT_EMPLOYEESTOEXCEL= "[{}] {} -  export employees to excel. Managers list: {}";
+    public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR= "[{}] {} -  get employees by idCiaValidador:{}";
+    public static final String LOG_GET_EMPLOYEESBYIDCIARC= "[{}] {} -  get employees by idCiaRC:{}";
+
+
+
+
+
+
 }
