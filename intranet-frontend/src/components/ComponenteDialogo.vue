@@ -609,6 +609,50 @@
                             :placeholder="$t('lRequiredPlaceholder')">
               </v-text-field>
             </v-col>
+            <v-col v-if="flagValor" :cols="colsDescripcion">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.descripcion"
+                            :rules="[rules.validations.required,rules.maxLength500]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lDescription')"
+                            append-icon="mdi-text"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagValor" :cols="colsType">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.tipo"
+                            :rules="[rules.validations.required]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lType')"
+                            append-icon="mdi-numeric"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagValor" :cols="colsKey">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.clave"
+                            :rules="[rules.validations.required]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lKey')"
+                            append-icon="mdi-text"
+                            type="text">
+              </v-text-field>
+            </v-col>
+            <v-col v-if="flagValor" :cols="colsValue">
+              <v-text-field class="text-field-class"
+                            outlined
+                            v-model.trim="editedItem.valor"
+                            :rules="[rules.validations.required]"
+                            :placeholder="$t('lRequiredPlaceholder')"
+                            :label="$t('lValue')"
+                            append-icon="mdi-numeric"
+                            type="text">
+              </v-text-field>
+            </v-col>
           </v-row>
           <v-row class="justify-start">
               <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
@@ -685,6 +729,7 @@ export default {
     flagPuestos: {type: Boolean},
     flagUE: {type: Boolean}, 
     flagVideo: {type: Boolean}, 
+    flagValor: {type: Boolean}, 
   },
   data () {
     return{
@@ -725,6 +770,9 @@ export default {
         },
         maxLength5: value => {
           return (value && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')        
+        },
+        maxLength500: value => {
+          return (value && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')        
         },
       },
       search: '',
@@ -901,6 +949,30 @@ export default {
       }
       else if(this.flagCompania){
         return "4"
+      }
+      else return ""
+    },
+    colsDescripcion(){
+      if(this.flagValor){
+        return "6"
+      }
+      else return ""
+    },
+    colsType(){
+      if(this.flagValor){
+        return "6"
+      }
+      else return ""
+    },
+    colsKey(){
+      if(this.flagValor){
+        return "6"
+      }
+      else return ""
+    },
+    colsValue(){
+      if(this.flagValor){
+        return "6"
       }
       else return ""
     },
