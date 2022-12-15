@@ -58,21 +58,38 @@ public class LogConstants {
 
     public static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
+    public static final String LOG_VALIDATION_VIDEO = "[{}] Validating video [{}]";
+    public static final String LOG_VALIDATION_DOCUMENT = "[{}] Validating document [{}]";
+    public static final String LOG_NULL_DESCRIPCION = "[{}] descripcion is null. Throwing {}";
+    public static final String LOG_NULL_ID = "[{}] idOficina is null. Throwing {}";
+    public static final String LOG_NULL_FECHA = "[{}] fechaPublicacion is null. Throwing {}";
+    public static final String LOG_NULL_NOMBRE = "[{}] nombre is null. Throwing {}";
+    public static final String LOG_NULL_URL = "[{}] url is null. Throwing {}";
+    public static final String LOG_HORAS_TOTAL = "[{}] Inicio cálculo de horas totales";
 
+    public static final String LOG_CONTROL_ACCESS = "[{}] The access control module {} has not completed the operation correctly. Error {}";
+    public static final String LOG_EXTERNAL_CARD = "[{}] createExternalCard";
+    public static final String LOG_EMPLOYEE_CARD = "[{}] createTemporaryEmployeeCard";
+    public static final String LOG_CARD_BAJA = "[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]";
+    public static final String LOG_CARD_REGISTRADA = "[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado";
+    public static final String LOG_CARD_REMOVE = "[{}] Card removed successfully";
+    public static final String LOG_CARD_NOT_NULL = "[{}] El campo tarjeta  no puede ser null. Lanzando {}";
+    public static final String LOG_EXTERNAL_UDER_EXIST = "[{}] Usuario Externo con tarjeta {} ya existe. Lanzando {}";
+    public static final String LOG_SERVER_NOT_DELETE = "[{}] The server could not delete the user's card, status code : {}";
+    public static final String LOG_CARD_FAILED_DELETE = "[{}] Failure to connect to the server to delete the card";
+    public static final String LOG_COMMUNICATION = "[{}] The status code of the communication has been the : {}";
+    public static final String LOG_OBTAINED = "[{}] Logs successfully obtained";
+    public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
+    public static final String LOG_FAILED = "[{}] Failure complete the operation";
+    public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
 
+    public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
 
-
-
-
-
-
-
-
-
-
-
-
-
+    //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
+    public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
+    public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
+    public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
+    public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
 
 
     ///////////////////////CONTROLADORES////////////////////////////

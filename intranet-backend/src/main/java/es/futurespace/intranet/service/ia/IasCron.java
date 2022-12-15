@@ -6,6 +6,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.proyectos.ProyectosCron;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -39,7 +40,7 @@ public class IasCron {
      */
     @Scheduled(cron = "${ias.inicio.periodoValidacion}")
     private void setMessageToManagersOfFirstDayValidation() {
-        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", Constants.USER_LOGGED);
+        log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
 
         List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
 
@@ -72,7 +73,7 @@ public class IasCron {
      */
     @Scheduled(cron = "${ias.final.periodoValidacion}")
     private void setMessageToManagersOfLastDayValidation() {
-        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", Constants.USER_LOGGED);
+        log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
 
         List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
 
@@ -138,7 +139,7 @@ public class IasCron {
      */
     @Scheduled(cron = "${ias.final.periodoValidacion}")
     private void setMessageToRTOfLastDayValidation() {
-        log.info("[{}] CRON - setMessageToManagersOfFirstDayValidation", Constants.USER_LOGGED);
+        log.info(LogConstants.LOG_SET_MESSAGE, Constants.USER_LOGGED);
 
         List<EmEmpleados> managers = empleadosRepository.findAllActiveManagers();
 

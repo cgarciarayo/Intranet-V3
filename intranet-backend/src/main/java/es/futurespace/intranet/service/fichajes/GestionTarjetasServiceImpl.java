@@ -6,6 +6,7 @@ import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.*;
@@ -120,7 +121,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     listaTarjetas.addAll(this.parseJsonToAccessCard(tarjetasResponse.getBody()));
                 }
             } else {
-                log.error("[{}] The access control module {} has not completed the operation correctly. Error {}",
+                log.error(LogConstants.LOG_CONTROL_ACCESS,
                         SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
                 throw new IntranetException(ACCESS_CONTROL_FAILED_REQUEST);
             }
@@ -327,7 +328,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public AcTarjetas createExternalUserCard(AcTarjetas acTarjetas) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] createExternalCard", userLoggedIn);
+        log.info(LogConstants.LOG_EXTERNAL_CARD, userLoggedIn);
 
         try {
             //Validaciones
@@ -392,7 +393,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public AcTarjetas createTemporaryEmployeeCard(AcTarjetas acTarjetas) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] createTemporaryEmployeeCard", userLoggedIn);
+        log.info(LogConstants.LOG_EMPLOYEE_CARD, userLoggedIn);
 
         try {
             //Validaciones
@@ -597,7 +598,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), empleado.getIdCiaUsuarioModi());
 
-            log.debug("[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]", userLoggedIn,
+            log.debug(LogConstants.LOG_CARD_BAJA, userLoggedIn,
                     idCiaEmpleado, deleteTarjeta.getIdCiaUsuarioModi(), deleteTarjeta.getFechaModi());
             return deleteTarjeta;
         } catch (Exception e) {
@@ -667,9 +668,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             newTarjeta.setTarjeta(empleado.getTarjeta());
             newTarjeta.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
             if (empleado.getIdOficina() == 1) {
-                newTarjeta.setProcedencia("Madrid");
+                newTarjeta.setProcedencia(Constants.CONTROL_LOCALIZACION2);
             } else {
-                newTarjeta.setProcedencia("Cuenca");
+                newTarjeta.setProcedencia(Constants.CONTROL_LOCALIZACION);
             }
 
 
@@ -692,7 +693,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             newTarjeta.setFechaAltaTarjeta(fechaAlta);
 
             gestionTarjetasRepository.save(newTarjeta);
-            log.debug("[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado", userLoggedIn,
+            log.debug(LogConstants.LOG_CARD_REGISTRADA, userLoggedIn,
                     empleado.getTarjeta(), empleado.getIdCiaEmpleado());
             return newTarjeta;
         } catch (Exception e) {
@@ -818,10 +819,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
             log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
-                log.info("[{}] Card removed successfully", usserLogged);
+                log.info(LogConstants.LOG_CARD_REMOVE, usserLogged);
                 return new ResponseEntity<>(HttpStatus.OK);
             } else {
-                log.info("[{}] The server could not delete the user's card, status code : {}", usserLogged,
+                log.info(LogConstants.LOG_SERVER_NOT_DELETE, usserLogged,
                         response.getStatusCode().value());
             }
         } catch (ResourceAccessException e) {
@@ -829,7 +830,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
-            log.info("[{}] Failure to connect to the server to delete the card", usserLogged);
+            log.info(LogConstants.LOG_CARD_FAILED_DELETE, usserLogged);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
@@ -867,13 +868,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
-            log.info("[{}] The status code of the communication has been the : {}", usserLogged, response.getStatusCode().value());
+            log.info(LOG_COMMUNICATION, usserLogged, response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
-                log.info("[{}] Logs successfully obtained", usserLogged);
+                log.info(LogConstants.LOG_OBTAINED, usserLogged);
                 listaTarjetas.addAll(this.parseJsonToAccessSigns(response.getBody()));
 
             } else {
-                log.info("[{}] The server could not get log data, status code : {}", usserLogged,
+                log.info(LogConstants.LOG_SERVER_NOT_DATA, usserLogged,
                         response.getStatusCode().value());
             }
             return listaTarjetas;
@@ -882,7 +883,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
-            log.info("[{}] Failure complete the operation", usserLogged);
+            log.info(LogConstants.LOG_FAILED, usserLogged);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
             throw e;
@@ -1086,7 +1087,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             for (AcTarjetas tarjetaDDBB : tarjetasDDBB) {
                 empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado());
 
-                log.info("[{}] The employee with code {} has been discharged and has an active card." +
+                log.info(LOG_EMPLOYEE_DISCHARGED +
                                 "Card with code {} will be disabled", userLogged, empleado.getIdCiaEmpleado(),
                         tarjetaDDBB.getTarjeta());
                 this.deleteCardForEmployee(tarjetaDDBB.getIdCiaEmpleado(), userLogged);
@@ -1193,7 +1194,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             listaErroresDetectados.append(errorMessageAux);
                         }
                     } else {
-                        log.info("[{}] A card for user with code {} has been detected in the {} access " +
+                        log.info(LogConstants.LOG_CARD_USER +
                                         "control that is not active, it will be deleted.", userLogged,
                                 tarjetaDTO.getIdUsuario(), procedencias.get(iteracion));
                         this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
@@ -1250,7 +1251,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         }
 
         ZonedDateTime dateTimeAux = ZonedDateTime.ofInstant(ultimaFechaFichajesCorrectos.toInstant(),
-                ZoneId.of("Europe/Madrid"));
+                ZoneId.of(Constants.CONTROL_LOCALIZACION3));
 
         Date fechaInicio;
 
@@ -1466,14 +1467,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         if (idUsuario == null) {
             // Validación tarjeta
             if (tarjeta == null) {
-                log.error("[{}] El campo tarjeta  no puede ser null. Lanzando {}",
+                log.error(LogConstants.LOG_CARD_NOT_NULL,
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NAME_NULL);
             } else {   // Check tarjeta not exist already
                 tarjetaAux = gestionTarjetasRepository.findByTarjetaLike(tarjeta);
                 if (tarjetaAux != null) {
-                    log.error("[{}] Usuario Externo con tarjeta {} ya existe. Lanzando {}",
+                    log.error(LogConstants.LOG_EXTERNAL_UDER_EXIST,
                             SecurityUtils.getCurrentUserLogin(), tarjetaAux.getTarjeta(),
                             IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_ALREADY_EXISTS);
