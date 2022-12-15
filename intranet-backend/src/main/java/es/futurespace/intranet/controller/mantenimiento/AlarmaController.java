@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -40,7 +41,7 @@ public class AlarmaController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] {} - create probabilidadesVenta", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTA, userLoggedIn, RequestMethod.POST);
 
         try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
@@ -57,11 +58,11 @@ public class AlarmaController {
             return response;
         } catch (Exception e) {
             // Any other error
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -79,11 +80,11 @@ public class AlarmaController {
         // We measure the execution time of this petition
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - get alarmas", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
         // We call the service that will get us the filtered sell probabilities
         List<AlAlarmas> results = alarmaService.getAllAlarmas(userLoggedIn, filterActive);
-        log.info("[{}] Response {}", userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+        log.debug(LogConstants.LOG_ALARMA_ELAPSEDTIME, userLoggedIn, System.currentTimeMillis() - startTime);
         return results;
     }
 
@@ -103,9 +104,9 @@ public class AlarmaController {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - update alarmas", userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_ALARMA, userLoggedIn, RequestMethod.PUT);
         try {
-            // If the user logged doesnt exists we throw an exception
+            // If the user logged doesn't exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             if (idCiaUserLogged == null) {
                 throw new IntranetException(HttpStatus.UNAUTHORIZED);
@@ -123,10 +124,10 @@ public class AlarmaController {
                     .body(null);
         } catch (Exception e) {
             // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -145,7 +146,7 @@ public class AlarmaController {
     public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info("[{}] {} - get alarmas", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -163,10 +164,10 @@ public class AlarmaController {
             return response;
         } catch (Exception e) {
             // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -183,7 +184,7 @@ public class AlarmaController {
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] {} - delete alarmas", userLoggedIn, RequestMethod.DELETE);
+        log.info(LogConstants.LOG_DELETE_ALARMA, userLoggedIn, RequestMethod.DELETE);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -200,10 +201,10 @@ public class AlarmaController {
             httpStatus = response.getStatusCode();
             return response;
         } catch (Exception e) {
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

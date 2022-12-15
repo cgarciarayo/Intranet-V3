@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
@@ -85,13 +86,13 @@ public class DomiciliosEmpleadoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo listar los domicilios el dueño del los mismos o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
-            log.info("[{}] GET - domicilio habitual de empleado con id=[{}]. Lanzando {}", userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -118,13 +119,13 @@ public class DomiciliosEmpleadoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo puede listar los domicilios el dueño del los mismos o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-            log.info("[{}] GET - domicilio provisional de empleado con id=[{}]. Lanzando {}", userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -150,13 +151,13 @@ public class DomiciliosEmpleadoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo listar los domicilios el dueño del los mismos o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
 
         try {
             List<EmDomiciliosEmpleado> domicilios = domiciliosEmpleadoRepository.getAllAdress(idCiaEmpleado);
-            log.info("[{}] GET - obteniendo domicilios de empleado con id[{}]. Lanzando {}", userLoggedIn, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_TODOSDOMICILIOS, userLoggedIn, idCiaEmpleado, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilios, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -184,7 +185,7 @@ public class DomiciliosEmpleadoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()) {
-            log.error("Solo puede crear el domicilio el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo crear cambiar el domicilio el dueño del mismo o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
 
@@ -217,11 +218,11 @@ public class DomiciliosEmpleadoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()) {
-            log.error("Solo puede cambiar el domicilio el dueño del mismo o un ADMIN, Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
             throw new IntranetException("Solo puede cambiar el domicilio el dueño del mismo o un ADMIN " + ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("UPDATE - domicilio. Lanzando {}", DomiciliosEmpleadoController.class.getSimpleName());
+        log.info(LogConstants.LOG_UPDATE_DOMICILIO, DomiciliosEmpleadoController.class.getSimpleName());
 
         try {
             domicilioEmpleadoService.update(domicilio, userUidCia);

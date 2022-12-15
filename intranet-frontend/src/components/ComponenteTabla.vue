@@ -711,7 +711,15 @@
             {{ item.url ? item.url.split("/")[7] : null }}
           </template>  -->
            <template v-else>
-            <a @click="downloadOffer(item.url)">
+            <a v-if="item.fechaBaja !== null" style="color: black; cursor: default">
+              <tooltip-tabla
+                :tooltipText= "item.url.split(/\\|\//)[6]"
+                textMaxLength= 25
+                :lineThroughText="true"
+              >
+              </tooltip-tabla>
+            </a>
+            <a v-else @click="downloadOffer(item.url)">
               <tooltip-tabla
                 :tooltipText= "item.url.split(/\\|\//)[6]"
                 textMaxLength= 25
@@ -726,7 +734,15 @@
             textMaxLength= 25
           ></tooltip-tabla>
            <template v-else>
-            <a @click="downloadOrder(item.uri)">
+            <a v-if="item.fechaBaja !== null" style="color: black">
+              <tooltip-tabla
+                :tooltipText= "item.uri.split(/\\|\//)[6]"
+                textMaxLength= 25
+                :lineThroughText="true"
+              >
+              </tooltip-tabla>
+            </a>
+            <a v-else @click="downloadOrder(item.uri)">
               <tooltip-tabla
                 :tooltipText= "item.uri.split(/\\|\//)[6]"
                 textMaxLength= 25
@@ -2007,6 +2023,8 @@ export default {
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
 }
-
+.enlaceDeshabilitado{
+  color: black;
+}
 
 </style>

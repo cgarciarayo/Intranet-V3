@@ -92,4 +92,18 @@ public class PrOfertas {
         this.importe = importe;
         this.autor = autor;
     }
+    public PrOfertas(Integer idOferta, Integer idResponsableComercial, EmEmpleados rc, Integer numeroOferta, Integer numeroVersion, Integer numeroRevision, String url, Integer idEstadoOferta, CtEstadosOferta estadoOferta, BigDecimal importe, String autor, Date fechaBaja) {
+        this.idOferta = idOferta;
+        this.idResponsableComercial = idResponsableComercial;
+        this.empleadoResponsableComercial = new EmEmpleados(rc.getIdCiaEmpleado(), rc.getNombre(), rc.getPrimerApellido(), rc.getSegundoApellido(), rc.getEmail());
+        this.numeroOferta = numeroOferta;
+        this.numeroVersion = numeroVersion;
+        this.numeroRevision = numeroRevision;
+        this.url = url;
+        this.idEstadoOferta = idEstadoOferta;
+        this.estadoOferta = estadoOferta;
+        this.importe = importe;
+        this.autor = autor;
+        this.fechaBaja = fechaBaja;
+    }
 }

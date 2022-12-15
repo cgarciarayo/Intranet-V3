@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.calendario.TiposJornadaDatosVacacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -62,7 +63,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get calendar by office and year", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_CALENDARBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -105,7 +106,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get workday types by office and year", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_WORKDAYBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -148,7 +149,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get expiration date and vacation days by office and year", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_EXPIRATIONBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -190,7 +191,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Updating workday types hours", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_WORKDAYTYPES, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -235,7 +236,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Updating vacation days and expiration date", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -272,7 +273,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Updating vacation days and workday hours", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -328,7 +329,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Updating calendar days", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_CALENDARDAYS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -370,7 +371,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Deleting calendar events", userLogin, RequestMethod.DELETE);
+            log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -415,7 +416,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get calendars by employee and dates", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_CALENDARBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
             /* Check current user */
             validateUserLogin(userLogin);
@@ -458,7 +459,7 @@ public class CalendarioController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get festive days between dates by employee and dates", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_FESTIVESBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
             /* Check current user */
             validateUserLogin(userLogin);

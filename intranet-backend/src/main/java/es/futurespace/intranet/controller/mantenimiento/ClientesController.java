@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -99,7 +100,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Getting all clients list", userLogin);
+        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
             if (userLogin == null) {
@@ -133,7 +134,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] - Getting all clients list", userLogin);
+        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
             if (userLogin == null) {
@@ -162,7 +163,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] - Getting all clients list", userLogin);
+        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
             if (userLogin == null) {
@@ -191,7 +192,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRC = SecurityUtils.getCurrentUserUidCia();
-        log.info("[{}] - Getting all clients list", userLogin);
+        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
             if (userLogin == null) {
@@ -257,7 +258,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " create Cliente", userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -302,7 +303,7 @@ public class ClientesController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " update Cliente", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);
 
             /* Check current user */
             if (userLogin == null) {

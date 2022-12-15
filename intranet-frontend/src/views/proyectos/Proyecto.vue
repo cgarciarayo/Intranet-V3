@@ -1698,12 +1698,10 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-
             this.sinRentabilidad(response.data.proyecto.idTipoProyecto)
-
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-            this.offers = response.data.ofertas
+            this.offers = this.proyectoDTO.ofertas
             this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
