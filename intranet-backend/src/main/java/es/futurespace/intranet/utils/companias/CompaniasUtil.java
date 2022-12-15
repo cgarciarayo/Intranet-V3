@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils.companias;
 
+import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 
 /**
@@ -32,4 +33,15 @@ public class CompaniasUtil {
 
         return companiaGenerada;
     }
+
+    public static CompaniaDTO generarCompaniaDatosNecesarios(CoCompania compania){
+        CompaniaDTO companiaGenerada = new CompaniaDTO();
+        companiaGenerada.setIdCompania(compania.getIdCompania());
+        companiaGenerada.setNombre(compania.getNombre());
+        companiaGenerada.setPais(compania.getPais().getNombre());
+        companiaGenerada.setCif(compania.getCif());
+
+        return companiaGenerada;
+    }
+
 }

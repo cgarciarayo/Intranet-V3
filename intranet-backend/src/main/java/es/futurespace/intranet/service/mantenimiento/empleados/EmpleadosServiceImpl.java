@@ -15,6 +15,7 @@ import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -52,11 +53,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String CREATE = "create";
-    private static final String UPDATE = "update";
-    private static final String CONFIRM = "confirm";
-    private static final String MADRID = "Madrid";
-    private static final String CUENCA = "Cuenca";
+
 
     private final EmpleadosRepository empleadosRepository;
 
@@ -100,7 +97,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         try {
             // Obtiene los empleados activos desde la vista de mantenimiento "Empleados"
-            if (active && originView.equals("empleados")) {
+            if (active && originView.equals(Constants.EMPLEADOS)) {
                 empleados = empleadosRepository.getAllActiveEmployeesLimitedViewEmpleados();
 
                 // Obtiene los empleados activos con campos campados desde cualquier otra vista
@@ -204,12 +201,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
             // Comprueba que no exista previamente un empleado con ese idCia
-            boolean empleadoExiste = employeeExists(idCiaNuevoEmpleado, CREATE);
+            boolean empleadoExiste = employeeExists(idCiaNuevoEmpleado, Constants.CREATE);
 
             // Realiza la operación de guardado si el empleado no existe previamente
             if (!empleadoExiste) {
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado, CREATE, userLoggedIn);
+                validateEmployee(empleado, Constants.CREATE, userLoggedIn);
 
                 // Añade el idCia del usuario que realiza el alta
                 empleado.setIdCiaUsuarioAlta(userUidCia);
@@ -242,9 +239,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                     if (empleado.getIdOficina() == 1) {
 
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), MADRID, userLoggedIn);
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
                     } else {
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), CUENCA, userLoggedIn);
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
                     }
 
                     if (empleado.isAccesoCPD()) {
@@ -258,7 +255,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 log.info("Employee created");
             }
             // Comprueba que el nuevo empleado ya se ha guardado
-            boolean empleadoCreado = employeeExists(idCiaNuevoEmpleado, CONFIRM);
+            boolean empleadoCreado = employeeExists(idCiaNuevoEmpleado, Constants.CONFIRM);
 
             if (empleadoCreado) {
                 // Parámetros necesarios para asignarle el rol por defecto
@@ -290,9 +287,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
-            if (employeeExists(idCiaEmpleado, UPDATE) && employeeExists(idCiaManager, UPDATE)) {
+            if (employeeExists(idCiaEmpleado, Constants.UPDATE) && employeeExists(idCiaManager, Constants.UPDATE)) {
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
-                log.info("Employee updated");
+                log.info(Constants.EMPLEADOS_INFO);
             }
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
@@ -316,11 +313,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             // idCia del empleado que se va a actualizar
             Integer idCiaEmpleadoActualizado = empleado.getIdCiaEmpleado();
             // Comprueba que el empleado a actualizar exista
-            boolean empleadoExiste = employeeExists(idCiaEmpleadoActualizado, UPDATE);
+            boolean empleadoExiste = employeeExists(idCiaEmpleadoActualizado, Constants.UPDATE);
 
             if (empleadoExiste) {
                 // Valida que no haya nulos en los campos obligatorios
-                validateEmployee(empleado, UPDATE, userLoggedIn);
+                validateEmployee(empleado, Constants.UPDATE, userLoggedIn);
 
                 // Comprueba que el manager existe
                 validateExistingManager(empleado.getIdCiaManager());
@@ -360,9 +357,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                         if (empleado.getIdOficina() == 1) {
 
-                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), MADRID, userLoggedIn);
+                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
                         } else {
-                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), CUENCA, userLoggedIn);
+                            gestionTarjetasService.deleteCardFromRaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
                         }
 
                     } catch (Exception e) {
@@ -377,9 +374,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                     if (empleado.getIdOficina() == 1) {
 
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), MADRID, userLoggedIn);
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION2, userLoggedIn);
                     } else {
-                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), CUENCA, userLoggedIn);
+                        gestionTarjetasService.addCard2RaspBerry(empleado.getIdCiaEmpleado().toString(), empleado.getTarjeta(), Constants.CONTROL_LOCALIZACION, userLoggedIn);
                     }
 
                     gestionTarjetasService.registerPermanentCardForEmployee(empleado, userLoggedIn, userUidCia);
@@ -393,7 +390,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 }
 
 
-                log.info("Employee updated");
+                log.info(Constants.EMPLEADOS_INFO);
             }
             return empleado;
         } catch (Exception e) {
@@ -420,18 +417,18 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         boolean empleadoExiste = false;
         try {
             empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
-            if (empleadoExistente != null && (operation.equals(UPDATE) || operation.equals(CONFIRM))) {
+            if (empleadoExistente != null && (operation.equals(Constants.UPDATE) || operation.equals(Constants.CONFIRM))) {
                 empleadoExiste = true;
-                log.info("employee found");
-            } else if (empleadoExistente == null && operation.equals(CREATE)) {
+                log.info(Constants.EMPLEADOS_INFO2);
+            } else if (empleadoExistente == null && operation.equals(Constants.CREATE)) {
                 log.info("the company id: {} is free", idCiaEmpleado);
-            } else if (empleadoExistente != null && operation.equals(CREATE)) {
+            } else if (empleadoExistente != null && operation.equals(Constants.CREATE)) {
                 throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
             } else {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
         } catch (Exception e) {
-            if (operation.equals(UPDATE)) {
+            if (operation.equals(Constants.UPDATE)) {
                 log.error("employee not found. Send ID:{}", idCiaEmpleado, e);
             } else {
                 log.error("employee company id:{} already exists", idCiaEmpleado, e);
@@ -863,8 +860,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
 
             Map<String, Object> mapa = new HashMap<>();
-            mapa.put("manager", idMan);
-            mapa.put("empleados", listaEmpleados);
+            mapa.put(Constants.MANAGER, idMan);
+            mapa.put(Constants.EMPLEADOS, listaEmpleados);
 
             response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xlsx\"");
             return new ModelAndView(empleadosDeManagerExcelView, mapa);
@@ -1022,7 +1019,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             List<Object> listaEmailsEmpleadosActivos = new ArrayList<>();
 
             // Obtiene la lista de emails de empleados activos para el alta
-            if (operation.equals(CREATE)) {
+            if (operation.equals(Constants.CREATE)) {
                 listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
             }
             /* Obtiene la lista de emails de empleados activos para la actualización, excluyendo el que
@@ -1030,7 +1027,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
             Esto evita que se dé un falso positivo cuando se va a actualizar un empleado
              */
-            else if (operation.equals(UPDATE)) {
+            else if (operation.equals(Constants.UPDATE)) {
                 listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(idCiaEmpleado);
             }
 
@@ -1150,13 +1147,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
     @Override
-    public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter) throws IntranetException {
+    public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
-
-        Page<EmEmpleados> emEmpleados;
+        Page<EmEmpleados> emEmpleados = null;
 
         try {
 
@@ -1169,15 +1165,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         }
 
@@ -1186,15 +1182,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleadoLogueado);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManager(page, userTextFilter, idCiaEmpleadoLogueado);
                             }
                         }
                         //Rol de Validador
@@ -1217,15 +1213,15 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals("consultaRC")) {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         } else {
                             if (userTextFilter.isEmpty()) {
-                                emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleado);
+                                emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleadoLogueado);
                             } else {
-                                emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleado, userTextFilter);
+                                emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleado(page, idCiaEmpleadoLogueado, userTextFilter);
                             }
                         }
 
@@ -1233,7 +1229,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                          * Gestión de proyectos
                          */
                         //Selector de empleados
-                    } else if(originView.equals("getResponsablesComerciales")) {
+                    } else if(originView.equals(Constants.SELECTOR_RESPONSABLE)) {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getResponsablesComercialesActivos(page);
@@ -1247,7 +1243,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                                 emEmpleados = empleadosRepository.getResponsablesComercialesAndNombreAndIdCiaEmpleado(page, userTextFilter);
                             }
                         }
-                    } else if(originView.equals("getResponsablesTecnicos")){
+                    } else if(originView.equals(Constants.SELECTOR_RESPONSABLE2)){
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getResponsablesTecnicosActivos(page);
@@ -1262,7 +1258,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             }
                         }
                     }
-                    else if(originView.equals("getManagers")){
+                    else if(originView.equals(Constants.SELECTOR_RESPONSABLE3)){
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getManagersActivos(page);
@@ -1276,6 +1272,16 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                                 emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleado(page, userTextFilter);
                             }
                         }
+                        //Obtener los empleados que pueden ser asignados al manager seleccionado
+                    }else if(originView.equals("empleadosDeManager") && idCiaEmpleado != null){
+
+                        List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
+
+                        final int start = (int)page.getOffset();
+                        final int end = Math.min((start + page.getPageSize()), empleadosQuePuedenSerManager.size());
+
+                        emEmpleados = new PageImpl<>(empleadosQuePuedenSerManager.subList(start, end), page, empleadosQuePuedenSerManager.size());
+
                     }
                         //En caso de combinación de roles todos los empleados
                     else {
@@ -1305,6 +1311,59 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
 
+    }
+
+
+    public List<EmEmpleados> getEmpleadosQuePuedenSerManager(Integer idCiaManager, Boolean activos, String userTextFilter) throws IntranetException{
+        List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers();
+        List<EmEmpleados> empleadosList;
+        EmEmpleados manager2Check;
+
+        if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCiaManager)).findAny().orElse(null) == null) {
+            throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
+        }
+
+        try {
+            if(activos){
+                if(userTextFilter.isEmpty()){
+                    empleadosList = empleadosRepository.getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(idCiaManager);
+                }else{
+                    empleadosList = empleadosRepository.getEmpleadosActivosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(idCiaManager, userTextFilter);
+                }
+            }else{
+                if(userTextFilter.isEmpty()){
+                    empleadosList = empleadosRepository.getEmpleadosQuePuedenSerAsignadosAEsteManager(idCiaManager);
+                }else{
+                    empleadosList = empleadosRepository.getEmpleadosQuePuedenSerAsignadosAEsteManagerPorNombreOIdCia(idCiaManager, userTextFilter);
+                }
+            }
+
+            try {
+                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+                //This line is to check if there is a StackOverFlowError
+                manager2Check.toString();
+            } catch (StackOverflowError e) {
+                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+                errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+                throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
+
+            }
+            while (true) {
+                if (manager2Check.getIdCiaManager() != null) {
+                    empleadosList.remove(manager2Check);
+                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager());
+
+                } else {
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+
+        return empleadosList;
     }
 
     ///////////////////////////////////////////////Selectores////////////////////////////////////////////////////////

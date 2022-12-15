@@ -7,7 +7,7 @@ import { i18n } from '@/plugins/i18n'
  * @type {RegExp}
  */
 // eslint-disable-next-line
-const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+const emailRegex = /.+@futurespace.(com|es)$/
 /**
  * Alphabetic regex
  * @type {RegExp}

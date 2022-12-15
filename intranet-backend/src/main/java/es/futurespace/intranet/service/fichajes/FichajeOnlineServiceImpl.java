@@ -14,6 +14,7 @@ import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.ValidationService;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -41,10 +42,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private static final Logger log = FsLogManager.getLogger(FichajeOnlineServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private static final String PATRON_FECHA = "LLL-yyyy";
-    private static final String FICHAJES_LITERAL = "fichajes";
-    private static final String CONTENIDO_LITERAL = "contenido";
-    private static final String CONTENT_DISPOSITION = "Content-Disposition";
 
     private final AcFichajesRepository acFichajesRepository;
     private final AcFichajesErroneosRepository acFichajesErroneosRepository;
@@ -305,7 +302,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
             }
         } else {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
 
             for (EmEmpleados e : empleadosList) {
                 log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
@@ -344,7 +341,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<AcFichajesHorasTotalesDTO> result = new ArrayList<>();
         List<AcFichajesHorasTotales> acFichajesHorasTotalesList = null;
 
-        List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList);
+        List<EmEmpleados> empleadosList = idList.isEmpty() ? empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL) : empleadosService.findEmpleadosByIdsCia(idList);
         for (EmEmpleados e : empleadosList) {
             Integer idCiaEmpleado = e.getIdCiaEmpleado();
             String fullName = e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido();
@@ -388,7 +385,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private List<Pair<String, Integer>> calculateTiempoMes(Date fechaInicio, Date fechaFin, List<AcFichajesHorasTotales> fichajesHorasList) {
         List<Pair<String, Integer>> result = new ArrayList<>();
-        SimpleDateFormat format = new SimpleDateFormat(PATRON_FECHA);
+        SimpleDateFormat format = new SimpleDateFormat(Constants.PATRON_FECHA);
         Calendar cal = Calendar.getInstance();
         cal.setTime(fechaInicio);
         cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
@@ -414,7 +411,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         List<Integer> auxIdList = new ArrayList<>();
 
         if (idList.isEmpty()) {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
             for (EmEmpleados e : empleadosList) {
                 auxIdList.add(e.getIdCiaEmpleado());
             }
@@ -429,15 +426,15 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 EmEmpleados e = empleadosService.findEmpleadoByIdCia(acFichajesHorasTotalesDTO.getIdCiaEmpleado());
                 acFichajesHorasTotalesDTO.setNombreCompleto(e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
             }
-            mapaAuxiliar.put(CONTENIDO_LITERAL, listaHorasTotales);
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, listaHorasTotales);
         } catch (IntranetException e) {
             e.printStackTrace();
         }
         if (Boolean.TRUE.equals(desglose)) {
-            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
+            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"ConsultaHorasTotales.xlsx\"");
             return new ModelAndView(consultaHorasTotalesExcelView, mapaAuxiliar);
         } else {
-            response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
+            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"DesgloseMensual.xlsx\"");
             return new ModelAndView(desgloseMensualExcelView, mapaAuxiliar);
         }
     }
@@ -458,14 +455,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         listaFechas.add(fechaInicio);
         listaFechas.add(fechaFin);
         if (fichajesPorEmpleado.isEmpty()) {
-            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, FICHAJES_LITERAL);
+            List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
 
-            mapaAuxiliar.put(CONTENIDO_LITERAL, empleadosList);
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, empleadosList);
         } else {
-            mapaAuxiliar.put(CONTENIDO_LITERAL, fichajesPorEmpleado);
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, fichajesPorEmpleado);
         }
-        mapaAuxiliar.put("fechas", listaFechas);
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
+        mapaAuxiliar.put(Constants.FECHA_INPUT, listaFechas);
+        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"fichajesPorEmpleado.xlsx\"");
         return new ModelAndView(consultaFichajesExcelView, mapaAuxiliar);
     }
 

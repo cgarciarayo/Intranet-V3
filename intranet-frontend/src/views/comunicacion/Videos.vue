@@ -22,109 +22,29 @@
                         :filter-search-function="filterSearchFunction"
                         :add-function="addItem">
   </componente-cabecera>
-  <v-dialog v-model="dialogEdit" @click:outside="dialogEdit = false; $refs.form.reset()" persistent max-width="560px">
-    <v-form ref="form">
-      <v-card tile color="background3" class="pa-10">
-        <v-row class="pb-4">
-          <h3 class="ml-3">{{ itemDialogTitle }}</h3>
-        </v-row>
-        <v-row justify="space-between">
-           <v-col cols="12" sm="6">
-            <v-menu v-model="modalDate"
-                    ref="dialogFecha" :close-on-content-click="false"
-                    transition="scale-transition" offset-y max-width="290px">
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined
-                              class="text-field-class" append-icon="mdi-calendar"
-                              @click:append="on.click"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              readonly :label="$t('lPublicationDate')"
-                              v-model="fechaPublicacionFormateada"
-                              v-bind="attrs" v-on="on" :rules="[rules.required]">
-                </v-text-field>
-              </template>
-              <v-date-picker v-model="editedItem.fechaPublicacion"
-                              locale="es-ES" :first-day-of-week="1"
-                              show-current @input="modalDate = false;fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
-              </v-date-picker>
-            </v-menu>
-          </v-col> 
-          <v-col cols="12" sm="6">
-            <v-autocomplete
-              outlined
-              class="text-field-class"
-              append-icon="mdi-menu"
-              v-model="editedItem.idTipoVideo"
-              :items="tiposVideo"
-              :item-text="item => item.nombre"
-              item-value="idTipoVideo"
-              :label="$t('lVideoType')"
-              :placeholder="$t('lRequiredPlaceholder')"
-              :rules="rulesRequieredNotNull">
-            </v-autocomplete>
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col cols="12">
-            <v-text-field
-                v-model="editedItem.nombre"
-                append-icon="mdi-video-outline"
-                :rules="[rules.required,rules.notEmptyText]"
-                :label="$t('lName')"
-                outlined
-                class="text-field-class"
-                clearable
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-        </v-row>   
-        <v-row>
-          <v-col cols="12">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                clearable
-                append-icon="mdi-web"
-                v-model="editedItem.url"
-                :rules="[rules.required,rules.notEmptyText]"
-                :label="$t('lUrl')"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-        </v-row>
-        <v-row>
-          <v-col cols="12">
-            <v-textarea
-                outlined
-                class="text-field-class"
-                v-model="editedItem.descripcion"
-                :rules="[rules.required]"
-                :label="$t('lDescription')"
-                :counter="600"
-                rows="1"
-            ></v-textarea>
-          </v-col>
-        </v-row>
-        <v-row class="justify-start">
-            <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-        </v-row>
-      </v-card>
-    </v-form>
-  </v-dialog>
-  <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+  <componente-dialogo ref="componenteDialogo"
+                      :ancho="ancho" 
+                      :cerrar="close" 
+                      :dialogo="dialogEdit"
+                      :flagVideo="true"
+                      :flagNombre="true"
+                      @guardarDatos="actionSelection"
+                      :tiposVideo="tiposVideo"
+                      :titulo="itemDialogTitle">
+  </componente-dialogo>
+  <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                     :call-delete="deleteItem"></componente-tabla>
 </div>
 </template>
 
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from "../../components/ComponenteDialogo.vue"
 
 export default {
   name: 'videos',
@@ -132,6 +52,7 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -151,13 +72,10 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
-      rulesRequieredNotNull: [value => value != null || this.$t('lRequired')],
-
+      nuevo: false,
+      ancho: '560px',
       dialogEdit: false,
-      modalInit: false,
-      modalDate: false,
       fechaPublicacion: null,
-      fechaPublicacionFormateada: null,
       editedIndex: -1,
       editedItem: {
         idVideo: null,
@@ -173,7 +91,6 @@ export default {
         { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor" }
       ],
-      rules: validations,
       search: '',
       videos: [],
       tiposVideo: [],
@@ -218,7 +135,6 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       const originView = 'cmVideos'
       comunicacionService.getVideos(originView)
         .then((response) => {
@@ -232,25 +148,29 @@ export default {
         })
     },
     actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialogEdit = false
-
-        if (editedItem.idVideo != null) {
-          this.updateVideo(editedItem)
-        } else {
-          this.newVideo(editedItem)
-        }
-        this.$refs.form.reset()
+      this.dialogEdit = false
+      if (editedItem.idVideo != null) {
+        this.updateVideo(editedItem)
+      } else {
+        this.newVideo(editedItem)
       }
+      this.close()
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
-      this.fechaPublicacionFormateada = null
     },
     editItem (item) {
-      this.editedIndex = this.videos.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.editedItem.fechaPublicacion)
+      if(!this.nuevo){
+        this.editedIndex = this.videos.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
+      this.$refs.componenteDialogo.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.$refs.componenteDialogo.editedItem.fechaPublicacion)
       this.dialogEdit = true
     },
     deleteItem (item) {
@@ -269,6 +189,7 @@ export default {
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch((error) => {
@@ -280,6 +201,7 @@ export default {
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch((error) => {
@@ -303,13 +225,25 @@ export default {
       comunicacionService.getTiposVideo()
         .then((response) => {
           this.tiposVideo = response.data
-          console.log(this.tiposVideo)
         })
         .catch((error) => {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
     },
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
+      this.dialogEdit = false
+    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, {})
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.fechaPublicacionFormateada = null
+    }
   },
   mounted () {
     this.getVideos()

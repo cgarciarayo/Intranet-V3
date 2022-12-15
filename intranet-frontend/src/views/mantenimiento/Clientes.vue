@@ -21,8 +21,8 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultItem"
                         :flagCliente="true"
@@ -34,7 +34,7 @@
                         :tiposCliente="tiposCliente"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
@@ -80,6 +80,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       elements: [],
       sectores: [],
       tiposCliente: [],
@@ -155,25 +156,33 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-
     filterSearchFunction(search) {
       this.userTextFilter = search
       this.retrieveClientes()
     },
     addItem() {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem(item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+    editItem (item) {
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    close() {
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
     },
     saveItemConfirm(editedItem) {
       this.saveCliente(editedItem)
@@ -181,6 +190,7 @@ export default {
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       if(options === undefined){
         options ={
@@ -191,7 +201,7 @@ export default {
         }
       }
       this.elements = []
-      this.loading = true
+
       let optionsAux = JSON.parse(JSON.stringify(options))
       optionsAux.page = optionsAux.page-1
       clientesService.getClientsPageable(this.userTextFilter,optionsAux)
@@ -199,9 +209,10 @@ export default {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
               this.totalItems = response.data.totalElements
-              this.loading = false
+              this.dialogLoadSpinner = false
             })
             .catch((error) => {
+              this.dialogLoadSpinner = false
               if(error.response)
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -246,6 +257,7 @@ export default {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -256,6 +268,7 @@ export default {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -264,6 +277,10 @@ export default {
             })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,6 @@ public class AlarmaServiceImpl implements AlarmaService {
     @Autowired
     private AlarmaPeriodicaManager alarmaPeriodicaManager;
     private static final Logger log = FsLogManager.getLogger(AlarmaServiceImpl.class);
-    private static final String STRING_DEFAULT_DEBUG = "[{}] {}";
 
     /**
      * Metodo que guarda una alarma en la base dde datos, y tras crearla, crea el hilo que la manejará
@@ -32,7 +32,7 @@ public class AlarmaServiceImpl implements AlarmaService {
      */
     @Override
     public AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
-        log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
+        log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         alarma.setEstado(false);
         if (camposNoNulos(alarma)) {
@@ -118,7 +118,7 @@ public class AlarmaServiceImpl implements AlarmaService {
 
     @Override
     public AlAlarmas updateAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
-        log.debug(STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
+        log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
         if (camposNoNulos(alarma)) {
             log.error("[{}] Alarma tiene campos nulos, lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);

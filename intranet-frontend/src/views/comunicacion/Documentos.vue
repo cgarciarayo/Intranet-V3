@@ -23,97 +23,28 @@
                           :flag-search="true"
                           :add-function="addItem">
     </componente-cabecera>
-    <v-dialog v-model="dialogEdit" @click:outside="close" persistent max-width="500px">
-      <v-form ref="form">
-        <v-card tile color="background3" class="pa-10">
-          <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-          <v-row justify="space-between">
-            <!-- <v-col cols="12" md="6" sm="6">
-              <v-autocomplete outlined :rules="[rules.requiredNumeric]" class="text-field-class v-selector-class"
-                              v-model="editedItem.idOficina" :items="offices"
-                              :item-text="item => item.nombre" item-value="idOficina"
-                              :label="$t('lOffice')" append-icon="mdi-office-building-marker-outline">
-              </v-autocomplete>
-             </v-col> -->
-            <!-- <v-col cols="12" md="6" sm="6">
-              <v-menu  v-model="modalDate"
-                        :close-on-content-click="true"
-                        :nudge-right="40"
-                        transition="scale-transition"
-                        offset-y
-                        min-width="auto" >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field outlined class="text-field-class"
-                                hide-details
-                                append-icon="event"
-                                @click:append="on.click"
-                                readonly
-                                v-bind="attrs"
-                                v-on="on"
-                                :placeholder="$t('lRequiredPlaceholder')"
-                                :value="setSeparatorToDatePickerDays(editedItem.fechaPublicacion)"
-                                :rules="[rules.required]"
-                                :label="$t('lPublicationDate')">
-                  </v-text-field>
-                </template>
-                <v-date-picker v-model="editedItem.fechaPublicacion"
-                                locale="es-ES"
-                                @input="$refs.dialogFecha.save(editedItem.fechaPublicacion)">
-                </v-date-picker>
-              </v-menu>
-            </v-col> -->
-          </v-row>
-          <v-row>
-            <v-col>
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  clearable
-                  append-icon="mdi-file-document-outline"
-                  v-model="editedItem.nombre"
-                  :rules="[rules.required,rules.notEmptyText,rules.alphanumericPlus]"
-                  :label="$t('lName')"
-                  :placeholder="$t('lRequiredPlaceholder')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row>
-            <v-col>
-              <v-text-field
-                  outlined
-                  class="text-field-class"
-                  clearable
-                  append-icon="mdi-web"
-                  v-model="editedItem.url"
-                  :rules="[rules.required,rules.notEmptyText,rules.web]"
-                  :label="$t('lUrl')"
-                  :placeholder="$t('lRequiredPlaceholder')"
-              ></v-text-field>
-            </v-col>
-          </v-row>
-          <v-row class="justify-start">
-
-              <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-
-          </v-row>
-        </v-card>
-      </v-form>
-    </v-dialog>
-    <componente-tabla v-if="filteredElements && filteredElements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogEdit"
+                        :flagDocumento="true"
+                        :flagNombre="true"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
+    <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
-import { oficinasService } from '@/services/oficinas/oficinas.service'
-import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from "../../components/ComponenteDialogo.vue"
 
 const originView = 'cmDocumentos'
 
@@ -123,6 +54,7 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -142,8 +74,9 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
+      ancho: '500px',
       dialogEdit: false,
-      modalDate: '',
       fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
@@ -166,8 +99,6 @@ export default {
         { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '10%',align:'left'*/},
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
-      rules: validations,
-      offices: [],
       search: '',
       user: '',
     }
@@ -210,7 +141,6 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       comunicacionService.getDocuments(originView)
         .then((response) => {
           this.dialogLoadSpinner = false
@@ -225,30 +155,28 @@ export default {
           );
         });
     },
-    getAllOffices() {
-      oficinasService.getAllOffices(originView)
-          .then((response) => {
-            this.offices = response.data
-          })
-    },
-    parseDate (date) {
-      if (!date) return null
-      const [month, day, year] = date.split('/')
-      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
-    },
-    actionSelection () {
-        if (this.editedItem.idDocumento === -1) {
-          this.newDocument(this.editedItem)
-        } else {
-          this.updateDocument(this.editedItem)
-        }
+    actionSelection (editedItem) {
+      this.editedItem = editedItem
+      if (this.editedItem.idDocumento === -1) {
+        this.newDocument(this.editedItem)
+      } else {
+        this.updateDocument(this.editedItem)
+      }
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.documents.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogEdit = true
     },
     deleteItem (item) {
@@ -266,13 +194,12 @@ export default {
               })
     },
     newDocument () {
-      this.editedItem.fechaPublicacion= new Date()
+      this.editedItem.fechaPublicacion = new Date()
       this.editedItem.idOficina = this.user.oficina.idOficina
-      console.log(this.editedItem.idOficina )
-      
       comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch(() => {
@@ -284,6 +211,7 @@ export default {
       comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
+          this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch(() => {
@@ -303,40 +231,32 @@ export default {
         })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogEdit = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
-      this.clearValidations()
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteDocument()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.actionSelection()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.actionSelection(editedItem)
+      this.close()
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   mounted () {
     this.getDocuments()
-    this.getAllOffices()
     this.user = JSON.parse(this.$store.getters.user)
-  
   }
 }
 </script>

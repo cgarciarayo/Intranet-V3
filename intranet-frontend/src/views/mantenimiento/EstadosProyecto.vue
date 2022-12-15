@@ -69,6 +69,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -115,11 +116,17 @@ export default {
       this.search = search
     },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -139,13 +146,15 @@ export default {
       })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
-      this.editedIndex = -1
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteEstadosProyecto()
@@ -187,6 +196,7 @@ export default {
         estadosProyectoService.addEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -197,6 +207,7 @@ export default {
         estadosProyectoService.updateEstadosProyecto(this.editedItem)
           .then(() => {
             this.getEstadosProyecto()
+            this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -205,6 +216,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultEstadosProyecto)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

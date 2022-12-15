@@ -25,12 +25,14 @@
                         :cerrar="close" 
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultItem"
+                        :paises="paises"
+                        :provincias="provincias"
                         :flagCompania="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <ComponenteTablaPaginacionBack v-if="elements && elements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="optionsTable.totalPages"
@@ -88,6 +90,7 @@ export default {
         totalItems: 0,
         totalPages: 0,
       },
+      nuevo: false,
       ancho: '600px',
       provincias: [],
       dialogSave: false,
@@ -155,19 +158,28 @@ export default {
       this.retrieveCompanias()
     },
     addItem() {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem(item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      this.$refs.componenteDialogo.editedIndex = this.editedIndex
+    editItem (item) {
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    close() {
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultItem)
-      this.editedIndex = -1
     },
     cancelEmpleadoSelector() {
       this.dialogEmpleadoByPuestoSelector = false
@@ -182,6 +194,7 @@ export default {
     },
     retrieveCompanias(pageOptions) {
       //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
       if(pageOptions == undefined){
@@ -198,6 +211,7 @@ export default {
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
+              console.log(this.elements)
               // Paginacion
               this.dialogLoadSpinner = false
               this.optionsTable.totalItems = response.data.totalElements
@@ -238,6 +252,7 @@ export default {
         companiaService.createCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
+              this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -248,6 +263,7 @@ export default {
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
+              this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
@@ -256,6 +272,10 @@ export default {
             })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {

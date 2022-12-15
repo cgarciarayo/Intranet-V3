@@ -9,6 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
@@ -26,8 +27,7 @@ import java.util.Map;
 public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasService {
 
     /* Constantes de clase */
-    private static final String CONTENIDO_LITERAL = "contenido";
-    private static final String CONTENT_DISPOSITION = "Content-Disposition";
+
 
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final ConsultaIAsEmpleadoExcelView consultaIAsEmpleadoExcelView;
@@ -99,16 +99,16 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         List<ImputacionesEmpleadoDTO> result = searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
 
         Map<String, Object> mapaAuxiliar = new HashMap<>();
-        mapaAuxiliar.put(CONTENIDO_LITERAL, result);
-        mapaAuxiliar.put("fechaInicio", fechaInicio);
-        mapaAuxiliar.put("fechaFin", fechaFin);
+        mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, result);
+        mapaAuxiliar.put(Constants.ESTADO_FECHA, fechaInicio);
+        mapaAuxiliar.put(Constants.ESTADO_FECHA2, fechaFin);
 
         List<CaCalendarios> calendarios = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
-        mapaAuxiliar.put("calendarios", calendarios);
+        mapaAuxiliar.put(Constants.ESTADO_FECHA3, calendarios);
 
         String strFInicio = fechaInicio.toString();
         String strFFin = fechaFin.toString();
-        response.setHeader(CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEmpleado" + strFInicio + "-" + strFFin + ".xlsx\"");
+        response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"IAsConsultaEmpleado" + strFInicio + "-" + strFFin + ".xlsx\"");
 
         return new ModelAndView(consultaIAsEmpleadoExcelView, mapaAuxiliar);
     }

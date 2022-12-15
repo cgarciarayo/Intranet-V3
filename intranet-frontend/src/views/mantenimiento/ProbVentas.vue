@@ -71,6 +71,7 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      nuevo: false,
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -126,6 +127,7 @@ export default {
      * Crea un nuevo registro en la tabla
      */
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedProbVentas)
     },
     /**
@@ -133,8 +135,13 @@ export default {
      * @param item item de la tabla
      */
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedProbVentas = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedProbVentas = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedProbVentas
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -161,16 +168,18 @@ export default {
      * Cierra el dialogo de guardar/editar un registro
      */
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedProbVentas = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
-      this.editedIndex = -1
     },
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */
     closeDelete () {
-      this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
-      this.editedIndex = -1
+      this.resetearEditedItem()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
@@ -226,11 +235,12 @@ export default {
      */
     sendProbVentas (editedItem) {
       this.editedProbVentas = editedItem
-        this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
+      this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
@@ -241,6 +251,7 @@ export default {
         probVentasService.updateProbVentas(this.editedProbVentas)
           .then(() => {
             this.getProbVentas()
+            this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
@@ -249,6 +260,10 @@ export default {
           })
       }
     },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {
