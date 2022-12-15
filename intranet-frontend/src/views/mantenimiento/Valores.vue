@@ -22,63 +22,21 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :flagValor="true"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
     <componente-tabla :elements="filteredElements" 
                       :headers="headers" 
                       :call-edit="editItem"></componente-tabla>
-                      
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-           
-            <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="500px">
-              <v-form ref="form">
-                <v-card tile color="background3" class="pa-10">
-                    <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
-                      <v-row>
-                        <v-col cols="12" md="9">
-                          <v-text-field
-                              v-model.trim="editedItem.descripcion"
-                              :rules="[rules.required,rules.notEmptyText,rules.maxLengthDescripcion]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lDescription')"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col cols="12" md="3">
-                        <v-text-field
-                            v-model.trim="editedItem.tipo"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :label="$t('lType')"
-                        ></v-text-field>
-                        </v-col>
-                      </v-row>
-                      <v-row justify="space-between">
-                        <v-col cols="12" md="9">
-                          <v-text-field
-                              v-model.trim="editedItem.clave"
-                              :rules="[rules.required,rules.notEmptyText]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lKey')"
-                          ></v-text-field>
-                        </v-col>
-                        <v-col cols="12" md="3">
-                        <v-text-field
-                            v-model.trim="editedItem.valor"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                            :label="$t('lValue')"
-                        ></v-text-field>
-                        </v-col>
-                      </v-row>
-                  <v-row class="justify-start">
-                      <v-btn class="mr-5 ml-3" color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                      <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="close">{{ $t('bCancel') }}</v-btn>
-                  </v-row>
-                </v-card>
-              </v-form>
-            </v-dialog>
-           
+                         
     </div>
 </template>
 
@@ -91,12 +49,14 @@ import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 
 export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
+    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
@@ -119,20 +79,21 @@ export default {
       filtroActivo: true,
       elements: [],
       dialogSave: false,
+      ancho: '900px',
       search: '',
       rules: {
         validations: validations,
-        maxLengthDescripcion: descripcion => {
-          return ((descripcion) && (descripcion.trim().length <= 500)) || this.$t('lMaxLengthDefault')
+        maxLengthDescripcion: value => {
+          return (!value || (value) && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
         },
       },
       editedIndex: -1,
       editedItem: {
         idValor: -1,
         descripcion: '',
-        tipo: 0,
+        tipo: '',
         clave: '',
-        valor: 0,
+        valor: '',
         idCiaUsuarioAlta: '',
         fechaAlta: 0,
         fechaBaja: null,
@@ -181,6 +142,8 @@ export default {
     editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem(item) {
@@ -219,10 +182,8 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm() {
-      if (this.validate()) {
         this.addValue()
         this.close()
-      }
     },
     getAllValues () {
       //activamos el LoadSpinner
@@ -245,7 +206,8 @@ export default {
       valoresService.bajaValues(this.editedItem.idValor)
           .then(() => {
             this.getAllValues()
-            this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            //this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch(() => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
@@ -257,7 +219,8 @@ export default {
         valoresService.createValues(this.editedItem)
             .then(() => {
               this.getAllValues()
-              this.showSuccessMessage(this.$t('lRegisterAlert'))
+              //this.showSuccessMessage(this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
@@ -267,7 +230,8 @@ export default {
         valoresService.updateValues(this.editedItem)
             .then(() => {
               this.getAllValues()
-              this.showSuccessMessage(this.$t('lEditAlert'))
+              //this.showSuccessMessage(this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
@@ -313,6 +277,9 @@ export default {
           p => !toSearch.toLowerCase().includes(p)) : ' ')
 
         })
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     }
   },
   mounted () {
