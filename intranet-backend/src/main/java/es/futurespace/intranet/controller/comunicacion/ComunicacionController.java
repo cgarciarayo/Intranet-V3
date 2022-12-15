@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -91,7 +92,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_INFO + " new document: {}", userLoggedIn, RequestMethod.POST, nombre);
+            log.info(LOG_NEW_DOCUMENT, userLoggedIn, RequestMethod.POST, nombre);
 
             CmDocumentos result = comunicacionService.newDocument(documento, userUidCia, userLoggedIn);
 
@@ -136,7 +137,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_INFO + " update document with id:{}", userLoggedIn, RequestMethod.POST, idDocument);
+            log.info(LOG_UPDATE_DOCUMENT_ID, userLoggedIn, RequestMethod.POST, idDocument);
 
             CmDocumentos result = comunicacionService.updateDocument(documento, userUidCia, userLoggedIn);
 
@@ -179,7 +180,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE + " - delete document id:{}",
+            log.info(LOG_DELETE_DOCUMENT_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idDocumento);
 
             CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
@@ -269,7 +270,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE + " - new video: {}",
+            log.info(LOG_NEW_VIDEO,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
 
             CmVideos result = comunicacionService.newVideo(video, userUidCia, userLoggedIn);
@@ -315,7 +316,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE + " - update video with id:{}",
+            log.info(LOG_UPDATE_VIDEO_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, idVideo);
 
             CmVideos result = comunicacionService.updateVideo(video, userUidCia, userLoggedIn);
@@ -359,7 +360,7 @@ public class ComunicacionController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_ERROR_RESPONSE + " - delete video id:{}",
+            log.info(LOG_DELETE_VIDEO_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
 
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);

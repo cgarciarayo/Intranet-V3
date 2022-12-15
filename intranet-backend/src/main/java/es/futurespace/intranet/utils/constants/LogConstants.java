@@ -81,9 +81,9 @@ public class LogConstants {
     public static final String LOG_OBTAINED = "[{}] Logs successfully obtained";
     public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
     public static final String LOG_FAILED = "[{}] Failure complete the operation";
-    public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_EMPLOYEE_DISCHARGED = "[{}] The employee with code {} has been discharged and has an active card.";
 
-    public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_CARD_USER = "[{}] The employee with code {} has been discharged and has an active card.";
 
     //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
@@ -96,14 +96,14 @@ public class LogConstants {
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
 
-    public static final String LOG_ACFICHAJES_TYPE="[{}] - new AcFichajes register of type: {}";
-    public static final String LOG_QUERY_LAST_CHECK="[{}] - query last check out";
-    public static final String LOG_CHECK_DATABASE_TS="[{}] - check database current timestamp";
-    public static final String LOG_CHECK_LAST_PAUSE="[{}] -  Check last pause";
-    public static final String LOG_CHECK_PAUSA_EMPLEADOS_JORNADA="[{}] -  Consulta los tiempos de pausa del empleado en la jornada";
-    public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS= "[{}] {} Consulta de los fichajes de empleado {}";
-    public static final String LOG_CONSULTA_FICHAJE_ERRONEO= "[{}] {} Consulta de los fichajes erroneos";
-    public static final String LOG_EXCEL_FICHAJE_EMPLEADOS= "[{}] {} Excel con los fichajes de los empleados {}";
+    public static final String LOG_ACFICHAJES_TYPE = "[{}] - new AcFichajes register of type: {}";
+    public static final String LOG_QUERY_LAST_CHECK = "[{}] - query last check out";
+    public static final String LOG_CHECK_DATABASE_TS = "[{}] - check database current timestamp";
+    public static final String LOG_CHECK_LAST_PAUSE = "[{}] -  Check last pause";
+    public static final String LOG_CHECK_PAUSA_EMPLEADOS_JORNADA = "[{}] -  Consulta los tiempos de pausa del empleado en la jornada";
+    public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS = "[{}] {} Consulta de los fichajes de empleado {}";
+    public static final String LOG_CONSULTA_FICHAJE_ERRONEO = "[{}] {} Consulta de los fichajes erroneos";
+    public static final String LOG_EXCEL_FICHAJE_EMPLEADOS = "[{}] {} Excel con los fichajes de los empleados {}";
 
 
     //////////////////////GestionTarjetas controller//////////////////////
@@ -136,5 +136,38 @@ public class LogConstants {
     public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN = "[{}] {} - Get activity allocation excel request query admin";
     public static final String LOG_ERROR_CONSULTAIA = "[{}] {} - Sólo puede consultar su propia IA semanal {}";
     public static final String LOG_ERROR_IMPUTACIONLARGOPLAZO = "[{}] {} - No se ha podido imputar a Largo Plazo";
+
+    //////////////////////Comunicacion controller//////////////////////
+    public static final String LOG_NEW_DOCUMENT = "[{}] {} - new document: {}";
+    public static final String LOG_UPDATE_DOCUMENT_ID = "[{}] {} - update document with id:{}";
+
+    public static final String LOG_DELETE_DOCUMENT_ID = "[{}] {} : {} - delete document id:{}";
+    public static final String LOG_NEW_VIDEO = "[{}] {} : {}  - new video: {}";
+    public static final String LOG_UPDATE_VIDEO_ID = "[{}] {} : {}  - update video with id:{}";
+    public static final String LOG_DELETE_VIDEO_ID = "[{}] {} : {}  - delete video id:{}";
+
+    //////////////////////FeedReader controller//////////////////////
+
+    public static final String LOG_ERROR_RETRIEVING_INTERNAL_FEEDS = "[{}] - {}  - Error retrieving internal feeds";
+    public static final String LOG_ERROR_RETRIEVING_PUBLIC_FEEDS = "[{}] - {}  - Error retrieving public feeds";
+
+    //////////////////////Alarma controller//////////////////////
+    public static final String LOG_CREATE_PROBABILIDADESVENTA = "[{}] {} - create probabilidadesVenta";
+    public static final String LOG_ERROR_500 = "Exception - {} Throw returning 500";
+    public static final String LOG_GET_ALARMA = "[{}] {} - get alarmas";
+    public static final String LOG_ALARMA_ELAPSEDTIME = "[{}] Elapsed time = {}ms";
+    public static final String LOG_UPDATE_ALARMA = "[{}] {} - update alarmas";
+    public static final String LOG_DELETE_ALARMA = "[{}] {} - delete alarmas";
+    //////////////////////Alarma controller//////////////////////
+    public static final String LOG_GET_CALENDARBYOFFICEANDYEAR = "[{}] {} - Get calendar by office and year";
+    public static final String LOG_GET_WORKDAYBYOFFICEANDYEAR = "[{}] {} - Get workday types by office and year";
+    public static final String LOG_GET_EXPIRATIONBYOFFICEANDYEAR = "[{}] {} - Get expiration date and vacation days by office and year";
+    public static final String LOG_UPDATE_WORKDAYTYPES = "[{}] {} - Updating workday types hours";
+    public static final String LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS = "[{}] {} - Updating vacation days and expiration date";
+    public static final String LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS = "[{}] {} - Updating vacation days and workday hours";
+    public static final String LOG_UPDATE_CALENDARDAYS = "[{}] {} - Updating calendar days";
+    public static final String LOG_DELETE_CALENDAREVENTS = "[{}] {} - Deleting calendar events";
+    public static final String LOG_GET_CALENDARBYEMPLOYEEANDDATE = "[{}] {} - Get calendars by employee and dates";
+    public static final String LOG_GET_FESTIVESBYEMPLOYEEANDDATE = "[{}] {} - Get festive days between dates by employee and dates";
 
 }
