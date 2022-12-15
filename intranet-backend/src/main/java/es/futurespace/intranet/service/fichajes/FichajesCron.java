@@ -11,6 +11,8 @@ import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesReposi
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -92,9 +94,9 @@ public class FichajesCron {
     }
 
     private enum OrigenRaspBerry {
-        OFICINA_MADRID(0, "Oficina Madrid", "AccessControll.madrid"),
-        CPD(1, "CPD", "AccessControll.CPD"),
-        ALMACEN(2, "Almacen", "AccessControll.Almacen");
+        OFICINA_MADRID(0, Constants.CONTROL_PROCEDENCIA4, Constants.CONTROL_ACCESO),
+        CPD(1, Constants.CONTROL_PROCEDENCIA2, Constants.CONTROL_ACCESO2),
+        ALMACEN(2, Constants.CONTROL_PROCEDENCIA3, Constants.CONTROL_ACCESO3);
         int idOrigenRaspBerry;
         String property;
         String nombre;
@@ -258,7 +260,7 @@ public class FichajesCron {
      */
     @Scheduled(cron = "${fichajeCalculoHorasTotal}")
     public void fichajesCalculoHorasTotal() {
-        log.info("[{}] Inicio cálculo de horas totales", FichajesCron.class.getSimpleName());
+        log.info(LogConstants.LOG_HORAS_TOTAL, FichajesCron.class.getSimpleName());
 
         // Establezco la fecha de ejecución del CRON y la convierto a Date
         LocalDateTime ldtHoy = LocalDate.now().atStartOfDay();
