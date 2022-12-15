@@ -19,8 +19,8 @@ public interface PedidoRepository extends GenericRepository<PrPedidos>, JpaRepos
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
 
-    @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta) " +
-            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
+    @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta, p.fechaBaja) " +
+            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto")
     List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
 
     @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")

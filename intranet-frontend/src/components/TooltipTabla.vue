@@ -11,10 +11,10 @@
                 v-bind="attr"
                 v-on="on"
             >
-                <span class="truncate-table-control" :style="{ maxWidth: textMaxLength*8 +'px'}">{{ tooltipText }}</span>
+                <span class="truncate-table-control" :style="{maxWidth: textMaxLength*8 +'px', textDecoration: lineThroughText ? lineThrough : none}">{{ tooltipText }}</span>
             </span>
         </template>  
-        <span  >{{ conditionalText ? conditionalText : tooltipText }}</span>
+        <span>{{ conditionalText ? conditionalText : tooltipText }}</span>
     </v-tooltip>    
 </template>
 
@@ -31,6 +31,16 @@ export default {
         conditionalText: {
             type: String,
             require: false
+        },
+        lineThroughText: {
+            type: Boolean,
+            require: false
+        },
+    },
+    data() {
+        return{
+            lineThrough: "line-through",
+            none: "none"
         }
     }
 }
