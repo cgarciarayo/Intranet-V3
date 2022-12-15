@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -177,7 +178,7 @@ public class CompaniaController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " update Compania", userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_UPDATE_COMPANIA, userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {
@@ -222,7 +223,7 @@ public class CompaniaController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " create Compania", userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST);
 
             /* Check current user */
             if (userLogin == null) {

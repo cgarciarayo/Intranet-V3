@@ -169,5 +169,33 @@ public class LogConstants {
     public static final String LOG_DELETE_CALENDAREVENTS = "[{}] {} - Deleting calendar events";
     public static final String LOG_GET_CALENDARBYEMPLOYEEANDDATE = "[{}] {} - Get calendars by employee and dates";
     public static final String LOG_GET_FESTIVESBYEMPLOYEEANDDATE = "[{}] {} - Get festive days between dates by employee and dates";
+    //////////////////////Clientes controller//////////////////////
+    public static final String LOG_GET_ALLCLIENTS = "[{}] - Getting all clients list";
+    public static final String LOG_CREATE_CLIENT = "[{}] {} - create Cliente";
+    public static final String LOG_UPDATE_CLIENT = "[{}] {} - update Cliente";
+
+    //////////////////////Compania controller//////////////////////
+    public static final String LOG_UPDATE_COMPANIA = "[{}] {} - update Compania";
+    public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania";
+
+    //////////////////////Compromisos controller//////////////////////
+    public static final String LOG_CREATE_COMPROMISO = "[{}] {} - create compromiso";
+    public static final String LOG_GET_CTCOMPROMISOS = "[{}] {} - GET CtCompromisos";
+    public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
+    public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
+    public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
+    //////////////////////Contacto controller//////////////////////
+    public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
+    public static final String LOG_UPDATE_CTCONTACTO = "[{}] {} - update ctContactos";
+    public static final String LOG_GET_TODOSCONTACTOS = "[{}] {} - all Contactos";
+    public static final String LOG_GET_CTCONTACTOS = "[{}] {} - get CtContactos [{}]";
+    public static final String LOG_DELETE_CONTACTOSID = "[{}] {} - baja Contactos id[{}]";
+
+    //////////////////////DomiciliosEmpleado controller//////////////////////
+    public static final String LOG_ERROR_LISTADODOMICILIOS = "[{}] - {}  - Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}";
+    public static final String LOG_GET_DOMICILIOHABITUAL = "[{}] GET - domicilio habitual de empleado con id=[{}]. Lanzando {}";
+    public static final String LOG_GET_DOMICILIOPROVISIONAL = "[{}] GET - domicilio provisional de empleado con id=[{}]. Lanzando {}";
+    public static final String LOG_GET_TODOSDOMICILIOS = "[{}] GET - obteniendo domicilios de empleado con id[{}]. Lanzando {}";
+    public static final String LOG_UPDATE_DOMICILIO = "UPDATE - domicilio. Lanzando {}";
 
 }
