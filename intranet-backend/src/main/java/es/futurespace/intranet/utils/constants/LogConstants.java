@@ -75,7 +75,6 @@ public class LogConstants {
 
 
 
-
     ///////////////////////CONTROLADORES////////////////////////////
 
     public static final String LOG_RESPONSE = "[{}] Response";
@@ -86,4 +85,5 @@ public class LogConstants {
     public static final String LOG_CONSULTA_FICHAJE_EMPLEADOS= "[{}] {} Consulta de los fichajes de empleado {}";
     public static final String LOG_CONSULTA_FICHAJE_ERRONEO= "[{}] {} Consulta de los fichajes erroneos";
     public static final String LOG_EXCEL_FICHAJE_EMPLEADOS= "[{}] {} Excel con los fichajes de los empleados {}";
+
 }
