@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -52,7 +53,7 @@ public class TiposProyectoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info(LOG_INFO + "create tiposProyecto", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_TIPOSPROYECTO, userLoggedIn, RequestMethod.POST);
         try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
             if (idCiaUserLogged == null) {
@@ -71,7 +72,7 @@ public class TiposProyectoController {
             return response;
         } catch (Exception e) {
             // Any other error
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -93,11 +94,11 @@ public class TiposProyectoController {
         // We measure the execution time of this petition
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + " get tiposProyecto", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TIPOSPROYECTO, userLoggedIn, RequestMethod.GET);
         // We call the service that will get us the filtered project types
         List<CtTiposProyecto> results = tiposProyectoService.getAllTipoProyectos(userLoggedIn, filterActive);
         log.info(LOG_INFO, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSPROYECTO, userLoggedIn, System.currentTimeMillis() - startTime);
         return results;
     }
 
@@ -117,7 +118,7 @@ public class TiposProyectoController {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "update tiposProyecto", userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_TIPOSPROYECTO, userLoggedIn, RequestMethod.PUT);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -136,7 +137,7 @@ public class TiposProyectoController {
             return response;
         } catch (Exception e) {
             // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -157,7 +158,7 @@ public class TiposProyectoController {
     public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + " get tiposProyecto", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TIPOSPROYECTO, userLoggedIn, RequestMethod.GET);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -174,7 +175,7 @@ public class TiposProyectoController {
             return response;
         } catch (Exception e) {
             // Something unexpectd happened
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -193,7 +194,7 @@ public class TiposProyectoController {
     public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "delete tiposProyecto", userLoggedIn, RequestMethod.DELETE);
+        log.info(LogConstants.LOG_DELETE_TIPOSPROYECTO, userLoggedIn, RequestMethod.DELETE);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -209,7 +210,7 @@ public class TiposProyectoController {
             httpStatus = response.getStatusCode();
             return response;
         } catch (Exception e) {
-            log.error("Exception - {} Throw returning 500", e.getMessage());
+            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);

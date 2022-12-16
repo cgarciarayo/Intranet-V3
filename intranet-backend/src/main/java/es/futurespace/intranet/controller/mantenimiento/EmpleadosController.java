@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -65,7 +66,7 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
-        log.debug("REST request to get the logged in employee");
+        log.debug(LogConstants.LOG_DEBUG_LOGGED);
         EmpleadosLoginDTO empleadoDTO = null;
         try {
             EmEmpleados empleado = SecurityUtils.getCurrentUser();
@@ -112,7 +113,7 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all employees. Active:{}, Origin View:{}",
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEES,
                 userLoggedIn, RequestMethod.GET, active, originView);
 
         try {
@@ -205,12 +206,12 @@ public class EmpleadosController {
         } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
                 && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && !listRoles.contains("ROLE_RESP_COMERCIAL")
                 && userUidCia != idCia.intValue()) {
-            log.error("Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}",
+            log.error(LogConstants.LOG_ERROR_ACCESOSINPRIVILEGIO,
                     EmpleadosController.class.getSimpleName());
             throw new IntranetException("Un usuario sin privilegios no puede acceder a la informacion de otro empleado " + ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employee with position idCia:{}", userLoggedIn, RequestMethod.GET, userUidCia);
+        log.info(LogConstants.LOG_GET_EMPLOYEEWITHPOSITIONIDCIA, userLoggedIn, RequestMethod.GET, userUidCia);
 
         try {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
@@ -243,7 +244,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees with idCia:{}", userLoggedIn, RequestMethod.GET, empleadosIds);
+        log.info(LogConstants.LOG_GET_EMPLOYEEIDCIA, userLoggedIn, RequestMethod.GET, empleadosIds);
 
         try {
             List<EmEmpleados> empleadosList = empleadosService.findEmpleadosByIdsCia(empleadosIds);
@@ -270,7 +271,7 @@ public class EmpleadosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + "get all active employees on date range: {} - {}",
+        log.info(LogConstants.LOG_GET_ALLACTIVESEMPLOYEESDATERANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try {
@@ -308,7 +309,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_INFO + "new employee: {}", userLoggedIn, RequestMethod.POST, nuevoEmpleado);
+            log.info(LogConstants.LOG_NEW_EMPLOYEE, userLoggedIn, RequestMethod.POST, nuevoEmpleado);
 
             EmEmpleados result = empleadosService.newEmployee(empleado, userUidCia, userLoggedIn);
 
@@ -353,7 +354,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_INFO + " update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
+            log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
             EmEmpleados result = empleadosService.updateEmployee(empleado, userUidCia, userLoggedIn);
 
@@ -399,7 +400,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info(LOG_INFO + " update employee with idCia:{}", userLoggedIn, RequestMethod.POST, idCiaEmpleado);
+            log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
             EmEmpleados result = empleadosService.updateIdCiaManagerEmployee(idCiaEmpleado, idCiaManager, userUidCia, userLoggedIn);
 
@@ -446,7 +447,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get all employees with position id:{}", userLoggedIn, RequestMethod.GET, idPuesto);
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
 
         try {
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
@@ -479,7 +480,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get all employees with position id:{}", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET);
 
         try {
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuestoTamSdm();
@@ -514,7 +515,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + "get all employees with role id:{}", userLoggedIn, RequestMethod.GET, idRol);
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
 
         try {
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
@@ -553,7 +554,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get all managers", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLMANAGERS, userLoggedIn, RequestMethod.GET);
 
         try {
             List<EmpleadosDTO> managers = empleadosService.getAllManager(managersActive);
@@ -594,7 +595,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees that manager with idCia={} can assign", userLoggedIn, RequestMethod.GET, idCiaManager);
+        log.info(LogConstants.LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN, userLoggedIn, RequestMethod.GET, idCiaManager);
 
         try {
             List<EmpleadoManagerSelectorDTO> empleadosList = empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
@@ -635,7 +636,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get count empleados assigned to managers with idCia={}", userLoggedIn, RequestMethod.GET, idCiaManagers);
+        log.info(LogConstants.LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER, userLoggedIn, RequestMethod.GET, idCiaManagers);
 
         try {
             List<Integer> haveManagerRoleList = empleadosService.getCountEmployeesAssigned2Managers(idCiaManagers);
@@ -715,7 +716,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees that manager with idCia={}", userLoggedIn, RequestMethod.GET, idCiaManager);
+        log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idCiaManager);
 
         try {
             List<EmEmpleados> empleadosList = empleadosService.getEmployeeByIdCiaManager(idCiaManager);
@@ -748,7 +749,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees that managers with idCia´s={}", userLoggedIn, RequestMethod.GET, idManagersList);
+        log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idManagersList);
 
         try {
             List<EmEmpleados> empleadosList = empleadosService.getEmployeesByManagers(idManagersList);
@@ -780,7 +781,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees that RT with idCia´s={}", userLoggedIn, RequestMethod.GET, idRTList);
+        log.info(LogConstants.LOG_GET_EMPLOYEESBYRT, userLoggedIn, RequestMethod.GET, idRTList);
 
         try {
             List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
@@ -810,7 +811,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Manager User", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_MANAGER_USER, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -842,7 +843,7 @@ public class EmpleadosController {
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " export employees to excel. Managers list: {}",
+        log.info(LogConstants.LOG_EXPORT_EMPLOYEESTOEXCEL,
                 userLogin, RequestMethod.POST, idsEmpleadosManager);
 
         try {
@@ -953,7 +954,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees by idCiaValidador:{}", userLoggedIn, RequestMethod.GET, idCiaValidador);
+        log.info(LogConstants.LOG_GET_EMPLOYEESBYIDCIAVALIDADOR, userLoggedIn, RequestMethod.GET, idCiaValidador);
 
         try {
             List<EmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaValidador(idCiaValidador);
@@ -985,7 +986,7 @@ public class EmpleadosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " get employees by idCiaRC:{}", userLoggedIn, RequestMethod.GET, idCiaRC);
+        log.info(LogConstants.LOG_GET_EMPLOYEESBYIDCIARC, userLoggedIn, RequestMethod.GET, idCiaRC);
 
         try {
             List<EmpleadosDTO> empleadosList = empleadosService.findEmpleadosByIdCiaRC(idCiaRC);

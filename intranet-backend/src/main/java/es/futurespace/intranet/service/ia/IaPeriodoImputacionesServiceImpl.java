@@ -18,6 +18,7 @@ import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepositor
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServiceImpl;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -731,7 +732,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -776,7 +777,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not rt role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -788,7 +789,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not validator role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_VALIDATOR_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

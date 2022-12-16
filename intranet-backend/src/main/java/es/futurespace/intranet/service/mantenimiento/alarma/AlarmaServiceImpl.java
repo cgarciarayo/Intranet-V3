@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 
 import es.futurespace.intranet.cache.onstartup.AlarmasOnStartUpCache;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
@@ -36,18 +37,18 @@ public class AlarmaServiceImpl implements AlarmaService {
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         alarma.setEstado(false);
         if (camposNoNulos(alarma)) {
-            log.error("[{}] Alarma tiene campos nulos, lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NULOS, userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
         }
         // If the alarm is periodic and its init date is before the current, we dismiss it
         if (alarma.getTipoAlarma() && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
-            log.error("[{}] Alarma tiene la fechaInicio {} que es anterior a la actual, lanzando {}", userLoggedIn, alarma.getFechaInicio(),
+            log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
         }
         AlAlarmas alarmaAux = alarmasOnStartUpCache.getAlarmaByNombre(alarma.getNombre());
         if (alarmaAux != null && alarmaAux.getFechaBaja() == null) {
-            log.error("[{}] Alarma con nombre {} ya existe, lanzando {}", userLoggedIn, alarma.getNombre(), IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NOMBRE, userLoggedIn, alarma.getNombre(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_ALREADY_EXISTS);
         }
         alarma.setEstado(true);
@@ -55,7 +56,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         alarma.setFechaAlta(new java.sql.Date(System.currentTimeMillis()));
         AlAlarmas result = alarmasRepository.saveAndFlush(alarma);
         alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-        log.debug("[{}] alarma con id {} creada", userLoggedIn, alarma.getIdAlarma());
+        log.debug(LogConstants.LOG_ALARMA_ID, userLoggedIn, alarma.getIdAlarma());
 
         if (alarma.getTipoAlarma()) //If the alarm is periodic we start it
             alarmaPeriodicaManager.arrancarHiloAlarma(alarma);
@@ -67,7 +68,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         List<AlAlarmas> alarmasList;
         alarmasList = alarmasOnStartUpCache.getAllAlarmas(soloActivos);
-        log.debug("[{}] Lista de todas las alarmas con tamano {}", userLoggedIn, alarmasList.size());
+        log.debug(LogConstants.LOG_ALARMA_LIST_TAM, userLoggedIn, alarmasList.size());
         return alarmasList;
     }
 
@@ -82,7 +83,7 @@ public class AlarmaServiceImpl implements AlarmaService {
             if (alarma.getEstado())
                 alarmasListEncendidas.add(alarma);
         });
-        log.debug("[{}] Lista de alarmas con size {}", userLoggedIn, alarmasListEncendidas.size());
+        log.debug(LogConstants.LOG_ALARMA_LIST_SIZE, userLoggedIn, alarmasListEncendidas.size());
 
         return alarmasListEncendidas;
     }
@@ -98,7 +99,7 @@ public class AlarmaServiceImpl implements AlarmaService {
             if (alarma.getNombre().equals(TipoEvento.MODIF_PROYECTO.getNombre()))
                 alarmasListEventosUpdatedProject.add(alarma);
         });
-        log.debug("[{}] alarmasListEventosUpdatedProject size {}", userLoggedIn, alarmasListEventosUpdatedProject.size());
+        log.debug(LogConstants.LOG_ALARMA_LIST_UPDATED, userLoggedIn, alarmasListEventosUpdatedProject.size());
         return alarmasListEventosUpdatedProject;
     }
 
@@ -112,7 +113,7 @@ public class AlarmaServiceImpl implements AlarmaService {
             if (alarma.getNombre().equals(TipoEvento.IA_MODIFICADO.getNombre()))
                 alarmasListEventosModifiedIA.add(alarma);
         });
-        log.debug("[{}] alarmasListEventosModifiedIA size {}", userLoggedIn, alarmasListEventosModifiedIA.size());
+        log.debug(LogConstants.LOG_ALARMA_LIST_MODIFIED, userLoggedIn, alarmasListEventosModifiedIA.size());
         return alarmasListEventosModifiedIA;
     }
 
@@ -120,13 +121,13 @@ public class AlarmaServiceImpl implements AlarmaService {
     public AlAlarmas updateAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
         log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
         if (camposNoNulos(alarma)) {
-            log.error("[{}] Alarma tiene campos nulos, lanzando {}", userLoggedIn, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NULOS, userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
         }
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         AlAlarmas alarmaAux = alarmasOnStartUpCache.getAlarmaById(alarma.getIdAlarma());
         if (alarmaAux == null) {
-            log.error("[{}] Alarma con id {} no existe, lanzando {}", userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NOT_ID, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_UPDATE);
         }
 
@@ -134,16 +135,16 @@ public class AlarmaServiceImpl implements AlarmaService {
             // If the alarm has been updated, we check if the new time is less than the actual
             if ((alarma.getFechaInicio().getTime() != alarmaAux.getFechaInicio().getTime())
                     && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
-                log.error("[{}] Alarma tiene la fechaInicio (modificada) {} que es anterior a la actual, lanzando {}", userLoggedIn, alarma.getFechaInicio(),
+                log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_ALARM_DATE);
             }
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
-            log.info("[{}] Buscando hilos por la alarma {} ...", userLoggedIn, alarma.getIdAlarma());
+            log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
             for (Thread thread : listThread) {
                 if (thread.getName().equals(alarma.getIdAlarma().toString())) {
-                    log.info("[{}] Interrumpiendo el hilo {} ...", userLoggedIn, alarma.getIdAlarma());
+                    log.info(LogConstants.LOG_ALARMA_INT_HILOS, userLoggedIn, alarma.getIdAlarma());
                     thread.stop();
                     alarma.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
                     alarmasRepository.updateAlarma(alarma.getNombre(),

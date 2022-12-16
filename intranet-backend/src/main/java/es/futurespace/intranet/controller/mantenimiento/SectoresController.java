@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -112,7 +113,7 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " create sector: {}", userLoggedIn, RequestMethod.POST, nuevoSector);
+            log.info(LogConstants.LOG_CREATE_SECTOR, userLoggedIn, RequestMethod.POST, nuevoSector);
 
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
             return ResponseEntity.created(new URI("/api/sectores/" + retrievedSector.getIdSector()))
@@ -151,7 +152,7 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " update sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSectorUpdate);
+            log.info(LogConstants.LOG_UPDATE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSectorUpdate);
 
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores",
@@ -188,7 +189,7 @@ public class SectoresController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " delete sector with idSector:{}", userLoggedIn, RequestMethod.POST, idSector);
+            log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
 
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;

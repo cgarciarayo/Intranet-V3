@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +56,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + "create valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtValores valoresNew = new CtValores();
 
@@ -113,7 +114,7 @@ public class ValoresController {
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
         try {
-            log.info(LOG_INFO + "getAll valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLVALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -161,7 +162,7 @@ public class ValoresController {
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
 
         try {
-            log.info(LOG_INFO + "discharge valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LogConstants.LOG_DELETE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
@@ -212,7 +213,7 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) {
         try {
-            log.info(LOG_INFO + "update valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -273,7 +274,7 @@ public class ValoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
         try {
-            log.info(LOG_INFO + " get valores", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();

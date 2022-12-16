@@ -34,7 +34,7 @@
                         :tiposCliente="tiposCliente"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
+    <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="filteredElements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"

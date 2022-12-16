@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
+import lombok.SneakyThrows;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
@@ -37,12 +38,10 @@ public class ComunicacionControllerTest {
 
     @Test
     public void getAllDocumentsTest() {
+        MockSecurityTest.mockSecurity();
 
         List<CmDocumentos> cmDocumentosList = new ArrayList<>();
         cmDocumentosList.add(new CmDocumentos());
-
-        MockSecurityTest.mockSecurity();
-
         Mockito.when(comunicacionService.getAllDocuments(Mockito.anyString(), Mockito.anyString())).
                 thenReturn(cmDocumentosList);
 
@@ -55,6 +54,27 @@ public class ComunicacionControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
+    }
+
+    @Test
+    public void newDocumentTest() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CmDocumentos> result = null;
+        try {
+            CmDocumentos documento = new CmDocumentos();
+            documento.setIdDocumento(0);
+
+            Mockito.when(comunicacionService.newDocument(Mockito.any(), Mockito.any(), Mockito.anyString())).
+                    thenReturn(documento);
+
+            result = comunicacionController.newDocument(new CmDocumentos());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
 }

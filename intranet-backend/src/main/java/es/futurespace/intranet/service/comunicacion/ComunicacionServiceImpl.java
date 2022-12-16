@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -195,17 +196,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             switch (tipoDocumento) {
-                case "Cheque":
+                case Constants.TIPO_DOCUMENTO:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CHEQUE).get(0);
-                case "Solicitud":
+                case Constants.TIPO_DOCUMENTO2:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.SOLICITUD).get(0);
-                case "Conciliación":
+                case Constants.TIPO_DOCUMENTO3:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CONCILIACION).get(0);
-                case "Calendario":
+                case Constants.TIPO_DOCUMENTO4:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.CALENDARIO).get(0);
-                case "Comunicación":
+                case Constants.TIPO_DOCUMENTO5:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.COMUNICACION).get(0);
-                case "Permisos":
+                case Constants.TIPO_DOCUMENTO6:
                     return documentosRepository.getUrlByNameAndIdOficina(idOficina, Constants.PERMISOS).get(0);
                 default:
                     return null;
@@ -378,7 +379,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      */
     private void validateVideo(CmVideos video, String userLoggedIn) throws IntranetException {
 
-        log.debug("[{}] Validating video [{}]", userLoggedIn, video);
+        log.debug(LogConstants.LOG_VALIDATION_VIDEO, userLoggedIn, video);
 
         Date fechaPublicacion = video.getFechaPublicacion();
         String nombre = video.getNombre();
@@ -388,7 +389,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         validateDocumentAndVideoCommonsCamps(fechaPublicacion, nombre, url, userLoggedIn);
 
         if (descripcion == null || descripcion.equals("")) {
-            log.error("[{}] descripcion is null. Throwing {}",
+            log.error(LogConstants.LOG_NULL_DESCRIPCION,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.DESCRIPTION_NULL);
         }
@@ -403,7 +404,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
      */
     private void validateDocument(CmDocumentos documento, String userLoggedIn) throws IntranetException {
 
-        log.debug("[{}] Validating document [{}]", userLoggedIn, documento);
+        log.debug(LogConstants.LOG_VALIDATION_DOCUMENT, userLoggedIn, documento);
 
         Date fechaPublicacion = documento.getFechaPublicacion();
         String nombre = documento.getNombre();
@@ -413,7 +414,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
         validateDocumentAndVideoCommonsCamps(fechaPublicacion, nombre, url, userLoggedIn);
 
         if (idOficina == null) {
-            log.error("[{}] idOficina is null. Throwing {}",
+            log.error(LogConstants.LOG_NULL_ID,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.OFFICE_ID_NULL);
         }
@@ -432,17 +433,17 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                                                       String url, String userLoggedIn) throws IntranetException {
 
         if (fechaPublicacion == null) {
-            log.error("[{}] fechaPublicacion is null. Throwing {}",
+            log.error(LogConstants.LOG_NULL_FECHA,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUBLICATION_DATE_NULL);
         }
         if (nombre == null) {
-            log.error("[{}] nombre is null. Throwing {}",
+            log.error(LogConstants.LOG_NULL_NOMBRE,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (url == null) {
-            log.error("[{}] url is null. Throwing {}",
+            log.error(LogConstants.LOG_NULL_URL,
                     userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.URL_NULL);
         }

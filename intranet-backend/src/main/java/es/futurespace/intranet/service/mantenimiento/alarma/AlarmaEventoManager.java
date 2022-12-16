@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.MailConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ public class AlarmaEventoManager {
                     triggerIAModificado(emails, proyecto, fechaInicioPeriodo, fechaFinPeriodo, user, observaciones, userLoggedIn);
             }
         } catch (MessagingException mes) {
-            log.error(Constants.MAIL_NOT_SENT, mes);
+            log.error(MailConstants.MAIL_NOT_SENT, mes);
         }
     }
 

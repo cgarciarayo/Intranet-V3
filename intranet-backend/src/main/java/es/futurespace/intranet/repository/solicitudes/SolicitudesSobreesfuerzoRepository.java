@@ -57,8 +57,8 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
      **/
     @Modifying
     @Query(value = "INSERT INTO EM_DIAS_SOBREESFUERZO " +
-            "(`idCiaEmpleado`, `idCiaSolicitor`, `numeroDias`, `justificacion`, `idEstado`)" +
-            " VALUES (?1, ?2, ?3, ?4, ?5)", nativeQuery = true)
+            "(`idCiaEmpleado`, `idCiaSolicitor`, `numeroDias`, `justificacion`, `idEstado`, `idProyecto`)" +
+            " VALUES (?1, ?2, ?3, ?4, ?5, ?6)", nativeQuery = true)
     void saveSobreesfuerzo(Integer idCiaEmpleado, Integer idCiaSolicitor, Integer numeroDias, String justificacion,
-                           Integer idEstado);
+                           Integer idEstado, Integer idProyecto);
 }

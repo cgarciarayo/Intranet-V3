@@ -1109,12 +1109,13 @@ export default {
       this.filterSearchFunction(this.search)
     },
     saveSobreesfuerzoHijo(){
-      this.$emit('save-solicitud-sobreesfuerzo', this.numeroDiasSobreesfuerzoAct, this.justificacionSobreesfuerzoAct,this.selectedEmpleados);
+      this.$emit('save-solicitud-sobreesfuerzo', this.numeroDiasSobreesfuerzoAct, this.justificacionSobreesfuerzoAct,this.selectedEmpleados, this.selectedProyecto);
       this.justificacionSobreesfuerzoAct = null
       this.numeroDiasSobreesfuerzoAct = null
       this.employeesNames = []
       this.selectedIdsEmployees = []
-      this.selectedEmpleados = []   
+      this.selectedEmpleados = []
+      this.selectedProyecto = []
     },
     //Metodo que recibe el emit del hijo(cabecera) para actualizar el nombre de plantilla
     updateParent(){

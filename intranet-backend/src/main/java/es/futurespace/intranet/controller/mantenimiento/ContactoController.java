@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -64,7 +65,7 @@ public class ContactoController {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "create ctContactos", userLogged, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLogged, RequestMethod.POST);
         try {
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CtContactos retrievedContactos = contactosService.createContacto(ctContactos);
@@ -104,7 +105,7 @@ public class ContactoController {
         }
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + " update ctContactos", userLogged, RequestMethod.POST);
+        log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogged, RequestMethod.POST);
         try {
 
             CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
@@ -145,7 +146,7 @@ public class ContactoController {
         }
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "all Contactos", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLoggedIn, RequestMethod.GET);
         List<CtContactos> resultList;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -186,7 +187,7 @@ public class ContactoController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            log.info(LOG_INFO + "get CtContactos [{}]", userLogged, RequestMethod.GET, id);
+            log.info(LogConstants.LOG_GET_CTCONTACTOS, userLogged, RequestMethod.GET, id);
             CtContactos ctContactos = contactosService.getContacto(id);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ctContactos, httpStatus);
@@ -223,7 +224,7 @@ public class ContactoController {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "baja Contactos id[{}]", userLogged, RequestMethod.DELETE, idContacto);
+        log.info(LogConstants.LOG_DELETE_CONTACTOSID, userLogged, RequestMethod.DELETE, idContacto);
         try {
             contactosService.deleteContacto(idContacto, idCliente);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), "")).build();

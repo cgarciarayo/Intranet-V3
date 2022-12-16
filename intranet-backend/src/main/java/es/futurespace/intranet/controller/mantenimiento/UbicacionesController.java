@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -50,7 +51,7 @@ public class UbicacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - getAll Ubicaciones", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLUBICACIONES, userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -74,7 +75,7 @@ public class UbicacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -93,7 +94,7 @@ public class UbicacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - getAll Paises", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLPAISES, userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -117,7 +118,7 @@ public class UbicacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -136,7 +137,7 @@ public class UbicacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - getAll Provincias", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLPROVINCIAS, userLogin, RequestMethod.GET);
 
             /* Check current user */
             if (userLogin == null) {
@@ -160,7 +161,7 @@ public class UbicacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

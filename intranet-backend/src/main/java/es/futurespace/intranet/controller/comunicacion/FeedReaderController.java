@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.comunicacion;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -50,7 +51,7 @@ public class FeedReaderController {
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
                     HttpStatus.OK);
         } catch (Exception e) {
-            log.error("Error retrieving internal feeds", e);
+            log.error(LogConstants.LOG_ERROR_RETRIEVING_INTERNAL_FEEDS, e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
@@ -61,7 +62,7 @@ public class FeedReaderController {
         try {
             return new ResponseEntity<>(feedReaderService.readEventosYNoticias(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
         } catch (Exception e) {
-            log.error("Error retrieving public feeds", e);
+            log.error(LogConstants.LOG_ERROR_RETRIEVING_PUBLIC_FEEDS, e);
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
 

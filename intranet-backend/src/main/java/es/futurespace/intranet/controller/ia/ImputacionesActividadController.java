@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -45,7 +46,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
+
     private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
 
     private final ImputacionesActividadService imputacionesActividadService;
@@ -103,10 +104,10 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Sólo puede consultar su propia IA semanal {}", ImputacionesActividadController.class.getSimpleName());
+            log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException("No puede consultar la ia semanal de otro empleado" + ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Employee:{} ",
+        log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
 
         try {
@@ -169,7 +170,7 @@ public class ImputacionesActividadController {
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
         log.info(controlVista);
-        log.info("[{}] {} - Save IA", userLogin, RequestMethod.POST);
+        log.info(LOG_SAVE_IA, userLogin, RequestMethod.POST);
 
 
         if (userLogin == null) {
@@ -210,7 +211,7 @@ public class ImputacionesActividadController {
         String userLogin;
         userLogin = SecurityUtils.getCurrentUserLogin();
 
-        log.info("[{}] {} - Save IA Largo Plazo", userLogin, RequestMethod.POST);
+        log.info(LOG_SAVE_IALARGOPLAZO, userLogin, RequestMethod.POST);
 
         if (userLogin == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -221,7 +222,7 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error("No se ha podido imputar a Largo Plazo", e);
+            log.error(LOG_ERROR_IMPUTACIONLARGOPLAZO, e);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -294,7 +295,7 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ",
+        log.info(LOG_GET_WEEKLYIAONRANGE_STATUS,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
 
         try {
@@ -342,7 +343,7 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get weekly ia on date range: {}/{}. With Status:{} ",
+        log.info(LOG_GET_WEEKLYIAONRANGE_STATUS,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
 
         try {
@@ -367,14 +368,14 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<InformesProductividadDTO>> getInformeProductividad(@RequestParam Date fechaInicio,
                                                                                   @RequestParam Date fechaFin,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsCiaEmpleados,
+                                                                                  List<Integer> idsCiaEmpleados,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsProyectos,
+                                                                                  List<Integer> idsProyectos,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsUnidadesEjecucion,
+                                                                                  List<Integer> idsUnidadesEjecucion,
                                                                                   @RequestParam boolean conActividad,
                                                                                   @RequestParam(required = false)
-                                                                                          List<Integer> idsTiposActividad)
+                                                                                  List<Integer> idsTiposActividad)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -383,7 +384,7 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+        log.info(LOG_GET_PRODUCTIVITYONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
         try {
@@ -404,14 +405,14 @@ public class ImputacionesActividadController {
     public ModelAndView exportInformesProductividad(@RequestParam Date fechaInicio,
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsCiaEmpleados,
+                                                    List<Integer> idsCiaEmpleados,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsProyectos,
+                                                    List<Integer> idsProyectos,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsUnidadesEjecucion,
+                                                    List<Integer> idsUnidadesEjecucion,
                                                     @RequestParam boolean conActividad,
                                                     @RequestParam(required = false)
-                                                            List<Integer> idsTiposActividad,
+                                                    List<Integer> idsTiposActividad,
                                                     HttpServletResponse response)
             throws IntranetException {
 
@@ -421,7 +422,7 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - get productivity report on date range: {}/{}. With Activity:{} ",
+        log.info(LOG_GET_PRODUCTIVITYONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
         try {
@@ -453,7 +454,7 @@ public class ImputacionesActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - export Consulta Estado: {}/{}. ",
+        log.info(LOG_EXPORT_CONSULTAESTADO,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
 
         try {
@@ -503,7 +504,7 @@ public class ImputacionesActividadController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get activity allocation request query", userLoggedIn, RequestMethod.GET);
+            log.info(LOG_ACTIVITYALLOCATION_REQ, userLoggedIn, RequestMethod.GET);
             checkCurrentUser(userLoggedIn);
             Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList);
 
@@ -555,7 +556,7 @@ public class ImputacionesActividadController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info("[{}] {} - Get activity allocation excel request query", userLogged, RequestMethod.POST);
+            log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ, userLogged, RequestMethod.POST);
             checkCurrentUser(userLogged);
             return imputacionesActividadService.getConsultaExcel(originView, idEmpleadosList,
                     fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList, managerAndRTNames, response, userLogged);
@@ -590,7 +591,7 @@ public class ImputacionesActividadController {
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
-            log.info("[{}] {} - Get activity allocation excel request query admin", userLogged, RequestMethod.POST);
+            log.info(LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN, userLogged, RequestMethod.POST);
             checkCurrentUser(userLogged);
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
 

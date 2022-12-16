@@ -14,6 +14,7 @@ import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsEstadoValidacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
 import es.futurespace.intranet.excel.InformesProductividadExcelView;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.CtEstadosImputacionesRepository;
@@ -2326,7 +2327,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -2339,7 +2340,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RC role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -2356,7 +2357,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -2366,7 +2367,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -2402,7 +2403,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 //            throw new IntranetException(UNAUTHORIZED_ROL);
 //        }
 
-        log.info("[{}] - Started migration of ias from V2", userLoggedIn);
+        log.info(LogConstants.LOG_MIGRATION, userLoggedIn);
 
         userLoggedIn = USER_LOGGED;
 
@@ -2420,7 +2421,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throw e;
         }
 
-        log.info("[{}] - {} Regiters of ia periods", userLoggedIn, numeroPeriodos);
+        log.info(LogConstants.LOG_IA_PERIODS, userLoggedIn, numeroPeriodos);
 
         TypedQuery<EmPeriodoImputaciones> queryPeriodos = entityManager.createQuery("" +
                         "SELECT e FROM EmPeriodoImputaciones e",
@@ -2455,7 +2456,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 queryBuilder = new StringBuilder();
 
-                log.info("[{}] - Started IA {} of {}", userLoggedIn, indexPeriodo, numeroPeriodos);
+                log.info(LogConstants.LOG_START_ID, userLoggedIn, indexPeriodo, numeroPeriodos);
 
                 queryPeriodos.setMaxResults(1);
                 queryPeriodos.setFirstResult(indexPeriodo);
@@ -2496,7 +2497,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     this.migrarHorasImputadas(periodo, pw, df, userLoggedIn);
 
                 } catch (Exception e) {
-                    log.error("[{}] - Imputed period can not be migrated. Employee {}, date {} - {}",
+                    log.error(LogConstants.LOG_NOT_MIGRATION,
                             userLoggedIn, periodo.getId().getIdEmpleado(),
                             periodo.getId().getFechaInicio(), periodo.getId().getFechaFin());
                     log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -2504,7 +2505,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                 }
 
-                log.debug("[{}] - Period {} - {} ms", userLoggedIn, indexPeriodo, st.getTime());
+                log.debug(LogConstants.LOG_PERIODS_MS, userLoggedIn, indexPeriodo, st.getTime());
             }
             pw.println("COMMIT;");
 
@@ -2523,7 +2524,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
         }
 
-        log.debug("[{}] - Total elapsed time - {} ms", userLoggedIn, st.getTime());
+        log.debug(LogConstants.LOG_ELAPSED_TIME, userLoggedIn, st.getTime());
         return 0;
     }
 
@@ -2545,7 +2546,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         //Date format para la fecha alta
 
         proyectosImputados = queryProyectos.getResultList();
-        log.info("[{}] - {} imputed projects", userLoggedIn, proyectosImputados.size());
+        log.info(LogConstants.LOG_IMP_PROJECT, userLoggedIn, proyectosImputados.size());
 
         List<Integer> tiposActividad;
         TypedQuery<Integer> queryImputacionesHoras;
@@ -2596,7 +2597,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             .append(FUTURE_SPACE_ID_CIA).append(CURRENT_TIMESTAMP).append(",");
 
                 } catch (Exception e) {
-                    log.error("[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}",
+                    log.error(LogConstants.LOG_NOT_MIGRATION2,
                             userLoggedIn, proyectoImputado.getId().getIdEmpleado(),
                             proyectoImputado.getId().getFechaInicio(), proyectoImputado.getId().getFechaFin(),
                             proyectoImputado.getId().getIdProyecto());
@@ -2633,7 +2634,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         List<EmImputacionesHoras> horasImputadas;
 
         horasImputadas = queryHoras.getResultList();
-        log.info("[{}] - {} imputed hours", userLoggedIn, horasImputadas.size());
+        log.info(LogConstants.LOG_IMP_HOURS, userLoggedIn, horasImputadas.size());
 
         StringBuilder queryBuilder = new StringBuilder();
         queryBuilder.append(INSERT_HORAS_IA);
@@ -2659,7 +2660,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
 
             } catch (Exception e) {
-                log.error("[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ",
+                log.error(LogConstants.LOG_NOT_MIGRATION3,
                         userLoggedIn, imputacionHora.getId().getIdEmpleado(),
                         imputacionHora.getId().getFechaActividad(), imputacionHora.getId().getIdProyecto(),
                         imputacionHora.getId().getIdTipoActividad());

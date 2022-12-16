@@ -69,7 +69,7 @@ public class FichajesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info("[{}] - new AcFichajes register of type: {}", userLoggedIn, tipoFichaje);
+        log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {

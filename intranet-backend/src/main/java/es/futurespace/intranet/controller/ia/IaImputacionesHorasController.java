@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.ia;
 
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -27,7 +28,7 @@ import java.util.List;
 public class IaImputacionesHorasController {
 
     private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
+
 
     @Autowired
     private IaImputacionesHorasService imputacionesHorasService;
@@ -56,7 +57,7 @@ public class IaImputacionesHorasController {
             return new ResponseEntity<>(httpStatus);
 
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLoggedIn, httpStatus);
         }
     }
 
@@ -89,7 +90,7 @@ public class IaImputacionesHorasController {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, httpStatus);
         }
     }
 }

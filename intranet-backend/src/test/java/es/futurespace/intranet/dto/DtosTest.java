@@ -16,11 +16,15 @@ import es.futurespace.intranet.dto.solicitudes.DiasSobreesfuerzoDTO;
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.dto.vacaciones.*;
 import es.futurespace.intranet.utils.JavaBeanTester;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.powermock.modules.junit4.PowerMockRunner;
 
 import java.beans.IntrospectionException;
+import java.sql.Date;
+import java.util.ArrayList;
+import java.util.List;
 
 @RunWith(PowerMockRunner.class)
 public class DtosTest {
@@ -65,6 +69,25 @@ public class DtosTest {
         JavaBeanTester.test(ValidacionIAsHorasDTO.class);
         JavaBeanTester.test(ValidacionIAsPeriodosDTO.class);
         JavaBeanTester.test(ValidacionIAsProyectosDTO.class);
+    }
+
+    @Test
+    public void constructorImputacionActividadDTOTest() {
+        Integer idCiaEmpleado = 0;
+        Date fechaInicio = new Date(new java.util.Date().getTime());
+        Date fechaFin = new Date(new java.util.Date().getTime());
+        Integer idEstado = 0;
+        List<ImputacionDTO> imputaciones = new ArrayList<>();
+        imputaciones.add(new ImputacionDTO());
+
+        ImputacionActividadDTO imputacionActividadDTO = new ImputacionActividadDTO(idCiaEmpleado,
+                fechaInicio, fechaFin, idEstado, imputaciones);
+
+        Assert.assertEquals(imputacionActividadDTO.getIdCiaEmpleado(), idCiaEmpleado);
+        Assert.assertEquals(imputacionActividadDTO.getFechaInicio(), fechaInicio);
+        Assert.assertEquals(imputacionActividadDTO.getFechaFin(), fechaFin);
+        Assert.assertEquals(imputacionActividadDTO.getIdEstado(), idEstado);
+        Assert.assertEquals(imputacionActividadDTO.getImputaciones().size(), imputaciones.size());
     }
 
     @Test

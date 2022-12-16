@@ -73,6 +73,7 @@ public final class Constants {
     public static final String PAUSE_CHECK_OUT = "fichajePausa";
     public static final String DISCONNECT_CHECK_OUT = "fichajeDesconexion";
 
+    ////// SERVICE ////
     public static final String TEMPORAL = "Temporal";
     public static final String PERMANENT = "Permanente";
     public static final String ZERO_STRING = "0";
@@ -82,13 +83,17 @@ public final class Constants {
 
     public static final String DOMINIO_FUTURE = "@futurespace.es";
 
-    //DatosSesionImp
+    public static final String TIPO_DOCUMENTO = "Cheque";
+    public static final String TIPO_DOCUMENTO2 = "Solicitud";
+    public static final String TIPO_DOCUMENTO3 = "Conciliación";
+    public static final String TIPO_DOCUMENTO4 = "Calendario";
+    public static final String TIPO_DOCUMENTO5 = "Comunicación";
+    public static final String TIPO_DOCUMENTO6 = "Permisos";
+
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
     public static final int INICIOS_FALLIDOS_PERMITIDOS =3;
-
-    //ComunicacionServiceImp
 
     public static final String DOCUMENTS = "cmDocumentos";
 
@@ -108,8 +113,6 @@ public final class Constants {
 
     public static final String PERMISOS = "%Permisos%";
 
-    //FichajeOnlineImp
-
     public static final String PATRON_FECHA = "LLL-yyyy";
 
     public static final String FICHAJES_LITERAL = "fichajes";
@@ -120,9 +123,6 @@ public final class Constants {
 
     public static final String FECHA_INPUT = "fechas";
 
-
-    //FichajeCron
-
     public static final String USER_LOGGED = "FUTURE SPACE";
 
     public static final Integer USER_UIDCIA = 0;
@@ -132,6 +132,7 @@ public final class Constants {
     public static final Integer ESTADO_PRIMERO = -1;
 
     public static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
+
     public static final Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
 
     public static final String ESTADO_VALIDACION = "Incongruente";
@@ -139,10 +140,6 @@ public final class Constants {
     public static final String ESTADO_VALIDACION2 = "Válido";
 
     public static final String ESTADO_VALIDACION3 = "No Válido";
-
-
-
-    //GestionTarjetasImp
 
     public static final String OBJETO_OBTENIDO = "data";
 
@@ -165,15 +162,18 @@ public final class Constants {
 
     public static final String CONTROL_LOCALIZACION2 = "Madrid";
 
-    //ProcedenciaEnum
+    public static final String CONTROL_LOCALIZACION3 = "Europe/Madrid";
 
     public static final String CONTROL_PROCEDENCIA = "Fichaje Online";
 
     public static final String CONTROL_PROCEDENCIA2 = "CPD";
 
     public static final String CONTROL_PROCEDENCIA3 = "Almacen";
+    public static final String CONTROL_PROCEDENCIA4 = "Oficina Madrid";
 
-    //TipoFichajeEnum
+    public static final String CONTROL_ACCESO = "AccessControll.madrid";
+    public static final String CONTROL_ACCESO2 = "AccessControll.CPD";
+    public static final String CONTROL_ACCESO3 = "AccessControll.Almacen";
 
     public static final String ESTADO_FICHAJE = "Conexion";
 
@@ -181,15 +181,11 @@ public final class Constants {
 
     public static final String ESTADO_FICHAJE3 = "Pausa";
 
-    //IaImputacionesHoras
-
     public static final String ESTADO_FECHA = "fechaInicio";
 
     public static final String ESTADO_FECHA2 = "fechaFin";
 
     public static final String ESTADO_FECHA3 = "calendarios";
-
-    //IaPeriodo de imputaciones
 
     public static final String NOMBRE_DIA_FUTURE = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
@@ -212,12 +208,10 @@ public final class Constants {
 
     public static final String ESTADO_EMPLEADO3 = "validador";
 
-    //IasCron
     public static final String CRON_INICIO_PERIODO_VALIDACION = "Aviso inicio periodo de validación";
 
-    //ImputacionesActividadService
-
     public static final String FECHA_INICIO = "fechaInicio";
+
     public static final String FECHA_FIN = "fechaFin";
     public static final String FORMATO_EXCEL = ".xlsx\"";
     public static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
@@ -265,12 +259,6 @@ public final class Constants {
     public static final String ESTADO_IA4 = "R";
     public static final String ESTADO_IA5 = "M";
 
-    //AlarmaEventoMan
-
-    public static final String MAIL_NOT_SENT = "Mail no enviado: {}";
-
-    //AlarmaPeriodicaMan
-
     public static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
     public static final String SENDING_EMAILS = "Enviando emails para: {}";
     public static final String ERROR_IN_ALARM = "Error en alarma: {}";
@@ -284,17 +272,11 @@ public final class Constants {
     public static final String PERIODO = "&lt;PERIODO&gt;";
     public static final String DATE_FORMAT = "dd-MM-yyyy";
 
-    //AlarmaServieImp
-
     public static final String STRING_DEFAULT_DEBUG = "[{}] {}";
-
-    //TipoEvento
 
     public static final String EVENTO_IA = "IA Rechazado";
     public static final String EVENTO_IA2 = "Proyecto Modificado";
     public static final String EVENTO_IA3 = "IA Modificado";
-
-    //CalendarioService
 
     public static final Integer ID_OFICINA_MADRID = 1;
     public static final Integer ID_OFICINA_CUENCA = 2;
@@ -303,7 +285,6 @@ public final class Constants {
     public static final String NOMBRE_JORNADA_INTENSIVA = "Jornada Intensiva";
     public static final String NOMBRE_JORNADA_REDUCIDA = "Jornada Reducida";
 
-    //EmpleadoService
     public static final String CREATE = "create";
     public static final String UPDATE = "update";
     public static final String CONFIRM = "confirm";
@@ -320,19 +301,11 @@ public final class Constants {
 
     public static final String SELECTOR_RESPONSABLE3 ="getManagers";
 
-    //CompaniaServiceImp
-
     public static final Integer COMPANIA_DEF = 1;
-
-    //ContactosServiceImp
 
     public static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
 
-    //CuentaBancariaServiceImp
-
     public static final String KEY_CIFRADO_BBDD = "cuentabancaria";
-
-    //RolesServiceImp
 
     public static final int FILTER_OPTION_RESP_TECNICO = 1;
     public static final int FILTER_OPTION_RESP_COMERCIAL = 2;

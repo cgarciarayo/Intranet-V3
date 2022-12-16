@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.oficinas;
 
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -36,7 +37,7 @@ public class OficinasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  get all offices from {}", userLoggedIn, RequestMethod.GET, vistaOrigen);
+        log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
         try {
             List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
@@ -61,7 +62,7 @@ public class OficinasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  get office by id {}", userLoggedIn, RequestMethod.GET, idOficina);
+        log.info(LogConstants.LOG_GET_OFICINASBYID, userLoggedIn, RequestMethod.GET, idOficina);
 
         try {
             CtOficinas oficina = oficinasService.getOfficeById(idOficina);

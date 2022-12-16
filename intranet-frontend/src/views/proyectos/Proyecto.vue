@@ -1036,7 +1036,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 || employeeIsOnlyRT "
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto == 6 || getOffers() <= 0 || employeeIsOnlyRT "
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -1073,7 +1073,7 @@
                                               ? saveOrder()
                                               : createOrder()
                                           "
-                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100 || !this.validFileExtension"
+                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
                                         >
                                           {{ $t("bSave") }}
                                         </v-btn>
@@ -1698,12 +1698,10 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-
             this.sinRentabilidad(response.data.proyecto.idTipoProyecto)
-
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-            this.offers = response.data.ofertas
+            this.offers = this.proyectoDTO.ofertas
             this.orders = this.proyectoDTO.pedidos
             this.validatorsSelected = this.proyectoDTO.validadores
             this.lastRTidCiaBeforeChange = this.proyectoDTO.proyecto.idCiaRT
