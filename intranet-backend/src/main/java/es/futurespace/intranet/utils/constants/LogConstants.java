@@ -300,6 +300,55 @@ public class LogConstants {
     //////////////////////TipoGestorDocumentacion controller//////////////////////
     public static final String LOG_GET_ALLTIPOGESTORDOCUMENTACION = "[{}] {} -  getAll tipoGestorDocumentacion";
 
+    //////////////////////TiposActividadController controller//////////////////////
+
+    public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create ctTiposActividad";
+    public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  update ctTiposActividad";
+    public static final String LOG_DELETE_TIPOACTIVIDADID = "[{}] {} -  baja tipoActividad id[{}]";
+    public static final String LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD = "[{}] {} Elapsed time = {}ms";
+    public static final String LOG_GET_ALLTIPOACTIVIDAD = "[{}] {} -  all tipoActividad";
+    public static final String LOG_GET_TIPOACTIVIDAD = "[{}] {} -  tipoActividad [{}]";
+    public static final String LOG_GET_TIPOACTIVIDAD20_21 = "[{}] {} -  tipoActividad 20, 21";
+    public static final String LOG_GET_TIPOACTIVIDAD1_21 = "[{}] {} -  tipoActividad 1, 21";
+    public static final String LOG_GET_TIPOACTIVIDAD21 = "[{}] {} -  tipoActividad 21";
+    public static final String LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE = "[{}] {} -  get all active activity types on date range: {} - {}";
+
+    //////////////////////TiposProyectoController controller//////////////////////
+
+    public static final String LOG_CREATE_TIPOSPROYECTO = "[{}] {} -  create tiposProyecto";
+    public static final String LOG_ERROR_500TIPOSPROYECTO = "Exception - {} Throw returning 500";
+    public static final String LOG_GET_TIPOSPROYECTO = "[{}] {} -  get tiposProyecto";
+    public static final String LOG_DEBUG_ELAPSETIMETIPOSPROYECTO = "[{}] {} Elapsed time = {}ms";
+    public static final String LOG_UPDATE_TIPOSPROYECTO = "[{}] {} -  update tiposProyecto";
+    public static final String LOG_DELETE_TIPOSPROYECTO = "[{}] {} -  delete tiposProyecto";
+
+    //////////////////////UbicacionesController controller//////////////////////
+
+    public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  getAll Ubicaciones";
+    public static final String LOG_GET_ALLPAISES = "[{}] {} -  getAll Paises";
+    public static final String LOG_GET_ALLPROVINCIAS= "[{}] {} -  getAll Provincias";
+
+    //////////////////////UnidadesEjecucion controller//////////////////////
+
+    public static final String LOG_CREATE_UNIDADEJECUCION = "[{}] {} -  create unidadEjecucion";
+    public static final String LOG_UPDATE_UNIDADEJECUCION = "[{}] {} -  update unidadEjecucion";
+    public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  GET unidadEjecucion";
+    public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  baja unidadEjecucion id[{}]";
+    public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
+    public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
+
+    //////////////////////ValoresController controller//////////////////////
+    public static final String LOG_CREATE_VALORES = "[{}] {} -  create valores";
+    public static final String LOG_GET_ALLVALORES = "[{}] {} -  getAll valores";
+    public static final String LOG_DELETE_VALORES = "[{}] {} -  discharge valores";
+    public static final String LOG_UPDATE_VALORES = "[{}] {} -  update valores";
+    public static final String LOG_GET_VALORES = "[{}] {} -  get valores";
+
+
+
+
+
+
 
 
 

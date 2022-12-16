@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -49,7 +50,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "create ctTiposActividad", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
         try {
             CtTiposActividad retrievedCtTiposActividad = tiposActividadService.createTipoActividad(ctTiposActividad, userLoggedIn);
 
@@ -82,7 +83,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "update ctTiposActividad", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
         try {
             CtTiposActividad result = tiposActividadService.updateTipoActividad(ctTiposActividad, userLoggedIn);
             return ResponseEntity.ok()
@@ -113,7 +114,7 @@ public class TiposActividadController {
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + "baja tipoActividad id[{}]", userLoggedIn, RequestMethod.DELETE, idTipoActividad);
+        log.info(LogConstants.LOG_DELETE_TIPOACTIVIDADID, userLoggedIn, RequestMethod.DELETE, idTipoActividad);
         try {
             CtTiposActividad result = tiposActividadService.bajaTipoActividad(idTipoActividad, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("tipoActividad", result.toString())).build();
@@ -150,7 +151,7 @@ public class TiposActividadController {
             resultList = tiposActividadService.getAllTipoActividad(userLoggedIn, filterActive);
         }
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
         return resultList;
     }
 
@@ -165,11 +166,11 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIA() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "all tipoActividad", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLTIPOACTIVIDAD, userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList;
         resultList = tiposActividadService.getAllTipoActividadIA(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
         return resultList;
     }
 
@@ -186,7 +187,7 @@ public class TiposActividadController {
     public ResponseEntity<CtTiposActividad> getTipoActividad(@PathVariable Integer idTipoActividad) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + "tipoActividad [{}]", userLoggedIn, RequestMethod.GET, idTipoActividad);
+        log.info(LogConstants.LOG_GET_TIPOACTIVIDAD, userLoggedIn, RequestMethod.GET, idTipoActividad);
         try {
             CtTiposActividad ctTiposActividad = tiposActividadService.getTipoActividad(idTipoActividad, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -214,10 +215,10 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQA() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "tipoActividad 20, 21", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TIPOACTIVIDAD20_21, userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQA(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
         return resultList;
     }
 
@@ -233,10 +234,10 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQAFuture() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "tipoActividad 1, 21", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TIPOACTIVIDAD1_21, userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQAFuture(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
         return resultList;
     }
 
@@ -252,10 +253,10 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo() {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "tipoActividad 21", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TIPOACTIVIDAD21, userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList = tiposActividadService.getAllTipoActividadIQAFutureLargoPlazo(userLoggedIn);
         log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
         return resultList;
     }
 
@@ -272,7 +273,7 @@ public class TiposActividadController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + "get all active activity types on date range: {} - {}",
+        log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try {

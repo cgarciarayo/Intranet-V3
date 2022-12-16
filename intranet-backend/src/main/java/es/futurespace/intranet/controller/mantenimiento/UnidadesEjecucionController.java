@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -57,7 +58,7 @@ public class UnidadesEjecucionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + " create unidadEjecucion", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_UNIDADEJECUCION, userLoggedIn, RequestMethod.POST);
         try {
             unidadEjecucion.setIdCiaUsuarioAlta(idEmpleadoCia);
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion, userLoggedIn);
@@ -114,7 +115,7 @@ public class UnidadesEjecucionController {
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) {
         String trid = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + " update unidadEjecucion", trid, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_UNIDADEJECUCION, trid, RequestMethod.PUT);
         try {
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
 
@@ -148,7 +149,7 @@ public class UnidadesEjecucionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - GET unidadesEjecucion", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_UNIDADEJECUCION, userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         List<UnidadesEjecucionDTO> unidadesEjecucionDTOList;
         try {
@@ -191,7 +192,7 @@ public class UnidadesEjecucionController {
     public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + " baja unidadEjecucion id[{}]", userLoggedIn, RequestMethod.DELETE, id);
+        log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.DELETE, id);
         try {
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -230,7 +231,7 @@ public class UnidadesEjecucionController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all active execution units on date range: {} - {}",
+        log.info(LogConstants.LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
         try {
@@ -261,7 +262,7 @@ public class UnidadesEjecucionController {
     public ResponseEntity<List<CtUnidadesEjecucion>> getIdsUnidadesEjecucionByIdCiaEmpleado() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-        log.info(LOG_INFO + " GET getIdsUnidadesEjecucionByIdCiaEmpleado", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO, userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             List<CtUnidadesEjecucion> idsUnidadesEjecucion = unidadesEjecucionService.getUnidadEjecucionByIdCiaDirector(idCiaEmpleado, userLoggedIn);
