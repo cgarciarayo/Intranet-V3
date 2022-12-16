@@ -8,7 +8,7 @@ import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
-import es.futurespace.intranet.entity.iamigracion.*;
+//import es.futurespace.intranet.entity.iamigracion.*;
 import es.futurespace.intranet.entity.mantenimiento.*;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
@@ -81,6 +81,7 @@ public class EntitiesTest {
         JavaBeanTester.test(IaPeriodoImputaciones.class);
     }
 
+    /*
     @Test
     public void testIaMigracionEntities() throws IntrospectionException {
         JavaBeanTester.test(EmImputacionesHoras.class);
@@ -90,6 +91,7 @@ public class EntitiesTest {
         JavaBeanTester.test(PeriodoImputacionesPK.class);
         JavaBeanTester.test(ProyectosImputadosPK.class);
     }
+     */
 
     @Test
     public void testMantenimientoCalendarioEntities() throws IntrospectionException {
