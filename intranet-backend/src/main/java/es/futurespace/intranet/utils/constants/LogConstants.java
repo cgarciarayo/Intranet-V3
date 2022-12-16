@@ -359,6 +359,27 @@ public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un n
 public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
 public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
 
+//////////////////////ProyectosController controller//////////////////////
+public static final String LOG_GET_PROYECTO = "[{}] {} -  Get project";
+public static final String LOG_UPDATE_PROYECTO = "[{}] {} -  update Project - {} ";
+public static final String LOG_UPDATE_PROYECTOS = "[{}] {} -  update Projects - {} ";
+public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Create Project - {} ";
+public static final String LOG_GET_ALLPROYECTOSACTIVOS = "[{}] -  Getting all active projects";
+public static final String LOG_GET_ALLPROYECTOSTOSETINFO = "[{}] - Getting all projects to set information into project selector";
+public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Get employees that can be validators";
+public static final String LOG_GET_ADMINUSUARIO = "[{}] {} - Admin User";
+public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Get son`s project";
+public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Get project ids where idCiaRT is: {}";
+public static final String LOG_GET_PROYECTOBYIDSUE = "[{}] - Controller trying to get projects by idsUE: {}";
+public static final String LOG_GET_PROYECTOBYIDCIART = "[{}] - Controller trying to get projects by idCiaRT: {}";
+public static final String LOG_GET_PROYECTOBYIDCIARC = "[{}] - Controller trying to get projects by idCiaRC: {}";
+public static final String LOG_GET_PROYECTOBYIDCIAVALIDADOR = "[{}] - Controller trying to get projects by idCiaValidador: {}";
+public static final String LOG_GET_PROYECTOBYIDCIAMANAGER = "[{}] - Controller trying to get projects by idCiaManager: {}";
+
+
+
+
+
 
 
 
