@@ -2,11 +2,9 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -25,7 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class ClientesControllerTest{
+public class ClientesControllerTest {
 
     @InjectMocks
     private ClientesController clientesController;
@@ -34,7 +32,7 @@ public class ClientesControllerTest{
     private ClientesService clientesService;
 
     @Before
-    public void init(){
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
@@ -42,7 +40,7 @@ public class ClientesControllerTest{
     public void testGetClientsPageable() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<Page<ClClientes>> result = null;
-        Pageable pageable = PageRequest.of(0, 8);;
+        Pageable pageable = PageRequest.of(0, 8);
 
         ClClientes cliente = new ClClientes();
         List<ClClientes> clientesList = new ArrayList<>();
@@ -52,13 +50,13 @@ public class ClientesControllerTest{
         try {
             Mockito.when(clientesService.getClientsPageable(Mockito.any(Pageable.class), Mockito.anyString()))
                     .thenReturn(clientesPage);
-            result = clientesController.getClientsPageable(pageable , "Clientes");
+            result = clientesController.getClientsPageable(pageable, "Clientes");
         } catch (IntranetException e) {
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(clientesPage.getContent() != null);
+        Assert.assertTrue(result.getBody().getContent() != null);
     }
 
     @Test
@@ -122,6 +120,7 @@ public class ClientesControllerTest{
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
     }
+
     @Test
     public void testGetClientesByRCDTO() {
         MockSecurityTest.mockSecurity();
@@ -171,6 +170,7 @@ public class ClientesControllerTest{
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
         Assert.assertTrue(!result2.getBody().isEmpty());
     }
+
     @Test
     public void testCreateCliente() {
         MockSecurityTest.mockSecurity();
