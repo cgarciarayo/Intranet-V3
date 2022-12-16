@@ -7,6 +7,7 @@ import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -39,7 +40,6 @@ import java.util.List;
 public class ProyectosController {
 
     private final Logger log = FsLogManager.getLogger(ProyectosController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
     private static final String ENTITY_NAME = "PrProyectos";
 
@@ -73,7 +73,7 @@ public class ProyectosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -87,7 +87,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -112,7 +112,7 @@ public class ProyectosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Get project", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -126,7 +126,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -148,7 +148,7 @@ public class ProyectosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - update Project - {} ", idProyecto, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_PROYECTO, idProyecto, userLoggedIn, RequestMethod.PUT);
 
         try {
             return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), httpStatus);
@@ -164,7 +164,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -188,7 +188,7 @@ public class ProyectosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - update Projects - {} ", proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_PROYECTOS, proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
 
         try {
             return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), httpStatus);
@@ -204,7 +204,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -226,7 +226,7 @@ public class ProyectosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] - Create Project - {} ", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
             return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), httpStatus);
@@ -242,7 +242,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -264,7 +264,7 @@ public class ProyectosController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] - Create Project - {} ", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
             return new ResponseEntity<>(proyectoService.createProyectosDTO(proyectosDTOList), httpStatus);
@@ -280,7 +280,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -335,7 +335,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -381,7 +381,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -397,7 +397,7 @@ public class ProyectosController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Getting all active projects", userLogged);
+        log.info(LogConstants.LOG_GET_ALLPROYECTOSACTIVOS, userLogged);
         try {
             return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
         } catch (Exception e) {
@@ -405,7 +405,7 @@ public class ProyectosController {
             log.error(e);
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -432,7 +432,7 @@ public class ProyectosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info("[{}] - Getting all projects to set information into project selector", userLogged);
+        log.info(LogConstants.LOG_GET_ALLPROYECTOSTOSETINFO, userLogged);
 
         try {
             if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
@@ -456,7 +456,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -479,13 +479,13 @@ public class ProyectosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Get employees that can be validators", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -509,13 +509,13 @@ public class ProyectosController {
         }
 
         try {
-            log.info("[{}] {} - Admin User", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ADMINUSUARIO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getAdminUser(), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -536,13 +536,13 @@ public class ProyectosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Get son`s project", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -564,7 +564,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -587,13 +587,13 @@ public class ProyectosController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
         try {
-            log.info("[{}] {} - Get project ids where idCiaRT is: {}", userLoggedIn, RequestMethod.GET, idCiaRT);
+            log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -616,7 +616,7 @@ public class ProyectosController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idsUE: {}", userLogged, idsUE);
+        log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdsUE(idsUE), HttpStatus.OK);
 
@@ -624,7 +624,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -647,7 +647,7 @@ public class ProyectosController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idCiaRT: {}", userLogged, idCiaRT);
+        log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRT(idCiaRT), HttpStatus.OK);
 
@@ -655,7 +655,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -678,7 +678,7 @@ public class ProyectosController {
         }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idCiaRC: {}", userLogged, idCiaRC);
+        log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
 
@@ -686,7 +686,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -709,7 +709,7 @@ public class ProyectosController {
 
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idCiaValidador: {}", userLogged, idCiaValidador);
+        log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAVALIDADOR, userLogged, idCiaValidador);
         try {
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdValidador(idCiaValidador);
             return new ResponseEntity<>(p, HttpStatus.OK);
@@ -717,7 +717,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -742,7 +742,7 @@ public class ProyectosController {
 
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info("[{}] - Controller trying to get projects by idCiaManager: {}", userLogged, idCiaManager);
+        log.info(LogConstants.LOG_GET_PROYECTOBYIDCIAMANAGER, userLogged, idCiaManager);
         try {
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdManager(idCiaManager);
             return new ResponseEntity<>(p, HttpStatus.OK);
@@ -750,7 +750,7 @@ public class ProyectosController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -790,7 +790,7 @@ public class ProyectosController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -829,7 +829,7 @@ public class ProyectosController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -867,7 +867,7 @@ public class ProyectosController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -906,7 +906,7 @@ public class ProyectosController {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 

@@ -58,6 +58,8 @@ public class LogConstants {
 
     public static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
+    //ComunicacionService
+
     public static final String LOG_VALIDATION_VIDEO = "[{}] Validating video [{}]";
     public static final String LOG_VALIDATION_DOCUMENT = "[{}] Validating document [{}]";
     public static final String LOG_NULL_DESCRIPCION = "[{}] descripcion is null. Throwing {}";
@@ -65,6 +67,8 @@ public class LogConstants {
     public static final String LOG_NULL_FECHA = "[{}] fechaPublicacion is null. Throwing {}";
     public static final String LOG_NULL_NOMBRE = "[{}] nombre is null. Throwing {}";
     public static final String LOG_NULL_URL = "[{}] url is null. Throwing {}";
+
+    //
     public static final String LOG_HORAS_TOTAL = "[{}] Inicio cálculo de horas totales";
 
     public static final String LOG_CONTROL_ACCESS = "[{}] The access control module {} has not completed the operation correctly. Error {}";
@@ -81,9 +85,9 @@ public class LogConstants {
     public static final String LOG_OBTAINED = "[{}] Logs successfully obtained";
     public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
     public static final String LOG_FAILED = "[{}] Failure complete the operation";
-    public static final String LOG_EMPLOYEE_DISCHARGED = "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
 
-    public static final String LOG_CARD_USER = "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
 
     //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
@@ -92,24 +96,24 @@ public class LogConstants {
     public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
-    public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";
+    public static final String LOG_NOT_PL_ROLE ="[{}] - User has not PL role or validator role or admin role";
     //ImputacionActividadServiceImp
-    public static final String LOG_MIGRATION = "[{}] - Started migration of ias from V2";
-    public static final String LOG_NOT_MIGRATION = "[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
-    public static final String LOG_NOT_MIGRATION2 = "[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}";
-    public static final String LOG_NOT_MIGRATION3 = "[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ";
+    public static final String LOG_MIGRATION ="[{}] - Started migration of ias from V2";
+    public static final String LOG_NOT_MIGRATION ="[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
+    public static final String LOG_NOT_MIGRATION2 ="[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}";
+    public static final String LOG_NOT_MIGRATION3 ="[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ";
 
-    public static final String LOG_PERIODS_MS = "[{}] - Period {} - {} ms";
+    public static final String LOG_PERIODS_MS ="[{}] - Period {} - {} ms";
 
-    public static final String LOG_IA_PERIODS = "[{}] - {} Regiters of ia periods";
-    public static final String LOG_START_ID = "[{}] - Started IA {} of {}";
-    public static final String LOG_ELAPSED_TIME = "[{}] - Total elapsed time - {} ms";
-    public static final String LOG_IMP_PROJECT = "[{}] - {} imputed projects";
-    public static final String LOG_IMP_HOURS = "[{}] - {} imputed hours";
+    public static final String LOG_IA_PERIODS ="[{}] - {} Regiters of ia periods";
+    public static final String LOG_START_ID ="[{}] - Started IA {} of {}";
+    public static final String LOG_ELAPSED_TIME ="[{}] - Total elapsed time - {} ms";
+    public static final String LOG_IMP_PROJECT="[{}] - {} imputed projects";
+    public static final String LOG_IMP_HOURS="[{}] - {} imputed hours";
 
 //AlarmaPeriodicaManager
 
-    public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}";
+    public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}" ;
     public static final String LOG_NOT_ALARMA = "[{}] No hay alarmas activas";
 
     //AlarmaServiceImp
@@ -123,8 +127,54 @@ public class LogConstants {
     public static final String LOG_ALARMA_LIST_SIZE = "[{}] Lista de alarmas con size {}";
     public static final String LOG_ALARMA_LIST_UPDATED = "[{}] alarmasListEventosUpdatedProject size {}";
     public static final String LOG_ALARMA_LIST_MODIFIED = "[{}] alarmasListEventosModifiedIA size {}";
-    public static final String LOG_ALARMA_SEARCH_HILOS = "[{}] Buscando hilos por la alarma {} ...";
+    public static final String LOG_ALARMA_SEARCH_HILOS= "[{}] Buscando hilos por la alarma {} ...";
     public static final String LOG_ALARMA_INT_HILOS = "[{}] Interrumpiendo el hilo {} ...";
+
+    //CalendarioServiceImp
+    public static final String LOG_CALENDAR_ID_YEAR = "[{}] Getting calendar of the office with id {} for the year {}";
+    public static final String LOG_WORKDAY_ID_YEAR = "[{}] Getting workday types of the office with id {} for the year {}";
+    public static final String LOG_VACATION_ID_YEAR = "[{}] Getting vacation data of the office with id {} for the year {}";
+    public static final String LOG_SAVE_WORKDAY = "[{}] Saving workday type: {}";
+    public static final String LOG_WORKDAY_SUCCESS = "[{}] Workday type saved successfully. Returning {}";
+    public static final String LOG_WORKDAY_SUCCESS2 = "[{}] Workday type saved successfully";
+
+    public static final String LOG_UPDATE_WORKDAY = "[{}] Updating workday type: {}";
+    public static final String LOG_VACATION_NULL = "[{}] Vacation data is null or has non nullable params null. Throwing {}";
+    public static final String LOG_SAVE_VACATION = "[{}] Saving vacation data: {}";
+    public static final String LOG_UPDATE_VACATION = "[{}] Updating vacation data. Old: {}, New: {}";
+    public static final String LOG_VACATION_SUCCESS = "[{}] Vacation data updated successfully";
+    public static final String LOG_NO_VACATION = "[{}] No vacation data to update from {}";
+    public static final String LOG_SAVE_CALENDAR = "[{}] Saving/Updating {} calendar events: {}";
+    public static final String LOG_UPDATE_CALENDAR = "[{}] Updating calendar. Old:{}, New:{}";
+    public static final String LOG_DELETE_CALENDAR = "[{}] Deleting calendar event: {}";
+    public static final String LOG_CALENDAR_EMPLOYEE = "[{}] Getting calendars of the employee with id {} for the dates {}";
+    public static final String LOG_WORKDAYS = "[{}] Getting workdays between {} and {}";
+    public static final String LOG_WORKDAYS2 = "[{}] Obtained {} workdays between {} and {}";
+    public static final String LOG_FUTURE_DAYS = "[{}] Getting Future days of the office with id {} between {} and {}";
+    public static final String LOG_FUTURE_DAYS2 = "[{}] Obtained {} Future days between {} and {}";
+    public static final String LOG_FESTIVE_DAY = "[{}] Obtained {} Festive or future days between {} and {}";
+    public static final String LOG_CALENDAR_NULL = "[{}] Calendar item is null or has non nullable params null. Throwing {}";
+    public static final String LOG_WORKDAY_NOT_EXIST = "[{}] Workday type of the calendar item do not exist. workday type: {}. Throwing {}";
+    public static final String LOG_DAY_NOT_EXIST = "[{}] Day type of the calendar item do not exist. day type: {}. Throwing {}";
+    public static final String LOG_VACATION_DAYS = "[{}] Number of vacation days must be an integer between [0-99] current is {}. Throwing {}";
+    public static final String LOG_NOT_UPDATE_VACATION = "[{}] Cannot update vacation days for the year {} once the date {} has past. Throwing {}";
+    public static final String LOG_NOT_SET_EXPIRATION = "[{}] Cannot set expiration date to a past date. New expiration date: {}, Current Date {}. Throwing {}";
+    public static final String LOG_NOT_UPDATE_EXPIRATION = "[{}] Cannot update expiration date when current expiration date has past. " +
+            "Current expiration date: {}, Current Date {}. Throwing {}";
+    public static final String LOG_WORKDAY_NULL = "[{}] Workday type is null. Throwing {}";
+    public static final String LOG_WORKDAY_HOURS = "[{}] Workday hours must be between 0 and 24, given is {}. Throwing {}";
+    public static final String LOG_WORKDAY_INVALID= "[{}] Invalid workday name \"{}\". Throwing {}";
+    public static final String LOG_YEAR_EQUAL= "[{}] Year parameter must be equal or after current year, given is {}. Throwing {}";
+    public static final String LOG_YEAR_NULL= "[{}] Year parameter is null. Throwing {}";
+    public static final String LOG_YEAR_AFTER= "[{}] Year parameter must be after 2018, given is {}. Throwing {}";
+    public static final String LOG_OFFICE_ID_NULL= "[{}] Office id is null. Throwing {}";
+    public static final String LOG_OFFICE_ID_NOT_FOUND= "[{}] Office id not found. Throwing {}";
+    public static final String LOG_DATE_NOT_AFTER= "[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
+
+
+
+
+
 
 
     ///////////////////////CONTROLADORES////////////////////////////
@@ -358,6 +408,27 @@ public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo ped
 public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
 public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
 public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
+
+//////////////////////ProyectosController controller//////////////////////
+public static final String LOG_GET_PROYECTO = "[{}] {} -  Get project";
+public static final String LOG_UPDATE_PROYECTO = "[{}] {} -  update Project - {} ";
+public static final String LOG_UPDATE_PROYECTOS = "[{}] {} -  update Projects - {} ";
+public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Create Project - {} ";
+public static final String LOG_GET_ALLPROYECTOSACTIVOS = "[{}] -  Getting all active projects";
+public static final String LOG_GET_ALLPROYECTOSTOSETINFO = "[{}] - Getting all projects to set information into project selector";
+public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Get employees that can be validators";
+public static final String LOG_GET_ADMINUSUARIO = "[{}] {} - Admin User";
+public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Get son`s project";
+public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Get project ids where idCiaRT is: {}";
+public static final String LOG_GET_PROYECTOBYIDSUE = "[{}] - Controller trying to get projects by idsUE: {}";
+public static final String LOG_GET_PROYECTOBYIDCIART = "[{}] - Controller trying to get projects by idCiaRT: {}";
+public static final String LOG_GET_PROYECTOBYIDCIARC = "[{}] - Controller trying to get projects by idCiaRC: {}";
+public static final String LOG_GET_PROYECTOBYIDCIAVALIDADOR = "[{}] - Controller trying to get projects by idCiaValidador: {}";
+public static final String LOG_GET_PROYECTOBYIDCIAMANAGER = "[{}] - Controller trying to get projects by idCiaManager: {}";
+
+
+
+
 
 
 
