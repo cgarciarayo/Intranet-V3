@@ -1036,7 +1036,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto !== 6 || getOffers() <= 0 || employeeIsOnlyRT "
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto == 6 || getOffers() <= 0 || employeeIsOnlyRT "
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -1073,7 +1073,7 @@
                                               ? saveOrder()
                                               : createOrder()
                                           "
-                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100 || !this.validFileExtension"
+                                          :disabled="!this.uriOrder || !this.validFilename || !this.reservedFilename || !this.maxLength100"
                                         >
                                           {{ $t("bSave") }}
                                         </v-btn>
