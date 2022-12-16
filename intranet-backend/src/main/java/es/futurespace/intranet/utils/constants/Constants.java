@@ -259,8 +259,6 @@ public final class Constants {
     public static final String ESTADO_IA4 = "R";
     public static final String ESTADO_IA5 = "M";
 
-    public static final String MAIL_NOT_SENT = "Mail no enviado: {}";
-
     public static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
     public static final String SENDING_EMAILS = "Enviando emails para: {}";
     public static final String ERROR_IN_ALARM = "Error en alarma: {}";

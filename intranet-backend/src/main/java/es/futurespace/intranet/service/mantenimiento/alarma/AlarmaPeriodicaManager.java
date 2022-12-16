@@ -12,6 +12,7 @@ import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -72,9 +73,9 @@ public class AlarmaPeriodicaManager {
         if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
             for (AlAlarmas alarma : alarmasListEncendidas)
                 arrancarHiloAlarma(alarma);
-            log.info("[{}] Lista de alarmas periodicas activas encendidas con size: {}", userLoggedIn, alarmasListEncendidas.size());
+            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
         } else
-            log.info("[{}] No hay alarmas activas", userLoggedIn);
+            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
     }
 
     /**

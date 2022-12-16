@@ -222,4 +222,8 @@ public class MailConstants {
     public static final String ENV_MAIL_RRHH = "mail.rrhh";
     //Cambiar en producción
     public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
+
+    //AlarmaEventoManager
+    public static final String MAIL_NOT_SENT = "Mail no enviado: {}";
+
 }

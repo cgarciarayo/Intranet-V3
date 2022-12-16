@@ -81,15 +81,50 @@ public class LogConstants {
     public static final String LOG_OBTAINED = "[{}] Logs successfully obtained";
     public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
     public static final String LOG_FAILED = "[{}] Failure complete the operation";
-    public static final String LOG_EMPLOYEE_DISCHARGED = "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
 
-    public static final String LOG_CARD_USER = "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
 
     //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
+    public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
     public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
+    public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
+    public static final String LOG_NOT_PL_ROLE ="[{}] - User has not PL role or validator role or admin role";
+    //ImputacionActividadServiceImp
+    public static final String LOG_MIGRATION ="[{}] - Started migration of ias from V2";
+    public static final String LOG_NOT_MIGRATION ="[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
+    public static final String LOG_NOT_MIGRATION2 ="[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}";
+    public static final String LOG_NOT_MIGRATION3 ="[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ";
+
+    public static final String LOG_PERIODS_MS ="[{}] - Period {} - {} ms";
+
+    public static final String LOG_IA_PERIODS ="[{}] - {} Regiters of ia periods";
+    public static final String LOG_START_ID ="[{}] - Started IA {} of {}";
+    public static final String LOG_ELAPSED_TIME ="[{}] - Total elapsed time - {} ms";
+    public static final String LOG_IMP_PROJECT="[{}] - {} imputed projects";
+    public static final String LOG_IMP_HOURS="[{}] - {} imputed hours";
+
+//AlarmaPeriodicaManager
+
+    public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}" ;
+    public static final String LOG_NOT_ALARMA = "[{}] No hay alarmas activas";
+
+    //AlarmaServiceImp
+
+    public static final String LOG_ALARMA_NULOS = "[{}] Alarma tiene campos nulos, lanzando {}";
+    public static final String LOG_ALARMA_FINICIO = "[{}] Alarma tiene la fechaInicio {} que es anterior a la actual, lanzando {}";
+    public static final String LOG_ALARMA_NOMBRE = "[{}] Alarma con nombre {} ya existe, lanzando {}";
+    public static final String LOG_ALARMA_ID = "[{}] alarma con id {} creada";
+    public static final String LOG_ALARMA_NOT_ID = "[{}] Alarma con id {} no existe, lanzando {}";
+    public static final String LOG_ALARMA_LIST_TAM = "[{}] Lista de todas las alarmas con tamano {}";
+    public static final String LOG_ALARMA_LIST_SIZE = "[{}] Lista de alarmas con size {}";
+    public static final String LOG_ALARMA_LIST_UPDATED = "[{}] alarmasListEventosUpdatedProject size {}";
+    public static final String LOG_ALARMA_LIST_MODIFIED = "[{}] alarmasListEventosModifiedIA size {}";
+    public static final String LOG_ALARMA_SEARCH_HILOS= "[{}] Buscando hilos por la alarma {} ...";
+    public static final String LOG_ALARMA_INT_HILOS = "[{}] Interrumpiendo el hilo {} ...";
 
 
     ///////////////////////CONTROLADORES////////////////////////////
