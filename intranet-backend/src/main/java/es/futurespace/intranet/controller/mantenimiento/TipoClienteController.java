@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +53,7 @@ public class TipoClienteController {
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " create tiposCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
             CtTiposCliente tipoClienteNew = new CtTiposCliente();
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
             if (idCiaUsuarioAlta == null) {
@@ -142,7 +143,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente(@RequestParam boolean filtroActivo) {
         try {
-            log.info(LOG_INFO + " getAll tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLTIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -187,7 +188,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
         try {
-            log.info(LOG_INFO + " get tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -232,7 +233,7 @@ public class TipoClienteController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) {
         try {
-            log.info(LOG_INFO + " discharge tipoCliente", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LogConstants.LOG_DELETE_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();

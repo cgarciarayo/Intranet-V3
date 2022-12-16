@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +52,7 @@ public class TipoDesarrolloController {
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info(LOG_INFO + " create tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
             CtTiposDesarrollo tipoDesarrolloNew = new CtTiposDesarrollo();
 
@@ -109,7 +110,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
         try {
-            log.info(LOG_INFO + " getAll tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLTIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -155,7 +156,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
         try {
-            log.info("[{}] {} - update tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
+            log.info(LogConstants.LOG_UPDATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
@@ -204,7 +205,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
         try {
-            log.info("[{}] {} - get tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -251,7 +252,7 @@ public class TipoDesarrolloController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
         try {
-            log.info(LOG_INFO + " discharge tipoDesarrollo", SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
+            log.info(LogConstants.LOG_DELETE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();

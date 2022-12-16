@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoGestorDocumentacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +48,7 @@ public class TipoGestorDocumentacionController {
     @GetMapping(value = ApiConstants.TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() {
         try {
-            log.info(LOG_INFO + " getAll tipoGestorDocumentacion", SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_ALLTIPOGESTORDOCUMENTACION, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();

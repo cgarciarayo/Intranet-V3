@@ -81,9 +81,9 @@ public class LogConstants {
     public static final String LOG_OBTAINED = "[{}] Logs successfully obtained";
     public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
     public static final String LOG_FAILED = "[{}] Failure complete the operation";
-    public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_EMPLOYEE_DISCHARGED = "[{}] The employee with code {} has been discharged and has an active card.";
 
-    public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_CARD_USER = "[{}] The employee with code {} has been discharged and has an active card.";
 
     //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
@@ -92,24 +92,24 @@ public class LogConstants {
     public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
-    public static final String LOG_NOT_PL_ROLE ="[{}] - User has not PL role or validator role or admin role";
+    public static final String LOG_NOT_PL_ROLE = "[{}] - User has not PL role or validator role or admin role";
     //ImputacionActividadServiceImp
-    public static final String LOG_MIGRATION ="[{}] - Started migration of ias from V2";
-    public static final String LOG_NOT_MIGRATION ="[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
-    public static final String LOG_NOT_MIGRATION2 ="[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}";
-    public static final String LOG_NOT_MIGRATION3 ="[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ";
+    public static final String LOG_MIGRATION = "[{}] - Started migration of ias from V2";
+    public static final String LOG_NOT_MIGRATION = "[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
+    public static final String LOG_NOT_MIGRATION2 = "[{}] - Imputed project can not be migrated. Employee {}, date {} - {}, project {}";
+    public static final String LOG_NOT_MIGRATION3 = "[{}] - Imputed hours can not be migrated. Employee {}, date {}, project {}, activity {} ";
 
-    public static final String LOG_PERIODS_MS ="[{}] - Period {} - {} ms";
+    public static final String LOG_PERIODS_MS = "[{}] - Period {} - {} ms";
 
-    public static final String LOG_IA_PERIODS ="[{}] - {} Regiters of ia periods";
-    public static final String LOG_START_ID ="[{}] - Started IA {} of {}";
-    public static final String LOG_ELAPSED_TIME ="[{}] - Total elapsed time - {} ms";
-    public static final String LOG_IMP_PROJECT="[{}] - {} imputed projects";
-    public static final String LOG_IMP_HOURS="[{}] - {} imputed hours";
+    public static final String LOG_IA_PERIODS = "[{}] - {} Regiters of ia periods";
+    public static final String LOG_START_ID = "[{}] - Started IA {} of {}";
+    public static final String LOG_ELAPSED_TIME = "[{}] - Total elapsed time - {} ms";
+    public static final String LOG_IMP_PROJECT = "[{}] - {} imputed projects";
+    public static final String LOG_IMP_HOURS = "[{}] - {} imputed hours";
 
 //AlarmaPeriodicaManager
 
-    public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}" ;
+    public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}";
     public static final String LOG_NOT_ALARMA = "[{}] No hay alarmas activas";
 
     //AlarmaServiceImp
@@ -123,17 +123,8 @@ public class LogConstants {
     public static final String LOG_ALARMA_LIST_SIZE = "[{}] Lista de alarmas con size {}";
     public static final String LOG_ALARMA_LIST_UPDATED = "[{}] alarmasListEventosUpdatedProject size {}";
     public static final String LOG_ALARMA_LIST_MODIFIED = "[{}] alarmasListEventosModifiedIA size {}";
-    public static final String LOG_ALARMA_SEARCH_HILOS= "[{}] Buscando hilos por la alarma {} ...";
+    public static final String LOG_ALARMA_SEARCH_HILOS = "[{}] Buscando hilos por la alarma {} ...";
     public static final String LOG_ALARMA_INT_HILOS = "[{}] Interrumpiendo el hilo {} ...";
-
-
-
-
-
-
-
-
-
 
 
     ///////////////////////CONTROLADORES////////////////////////////
@@ -245,46 +236,71 @@ public class LogConstants {
     //////////////////////Empleados controller//////////////////////
     public static final String LOG_DEBUG_LOGGED = "[{}] {}  REST request to get the logged in employee ";
     public static final String LOG_GET_ALLEMPLOYEES = "[{}] {} - get all employees. Active:{}, Origin View:{}";
-    public static final String LOG_ERROR_ACCESOSINPRIVILEGIO= "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
-    public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA= "[{}] {} -  get employee with position idCia:{}";
-    public static final String LOG_GET_EMPLOYEEIDCIA= "[{}] {} -  get employee with idCia:{}";
-    public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE= "[{}] {} - get all active employees on date range: {} - {}";
-    public static final String LOG_NEW_EMPLOYEE= "[{}] {} - new employee: {}";
-    public static final String LOG_UPDATE_EMPLOYEE= "[{}] {} - update employee with idCia:{}";
-    public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID= "[{}] {} - get all employees with position id:{}";
-    public static final String LOG_GET_ALLEMPLOYEESWITHROLID= "[{}] {} - get all employees with rol id:{}";
-    public static final String LOG_GET_ALLMANAGERS= "[{}] {} - get all managers";
-    public static final String LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN= "[{}] {} - get employees that manager with idCia={} can assign";
-    public static final String LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER= "[{}] {} - get count empleados assigned to managers with idCia={}";
-    public static final String LOG_GET_EMPLOYEESBYMANAGER= "[{}] {} -  get employees that manager with idCia={}";
-    public static final String LOG_GET_EMPLOYEESBYRT= "[{}] {} -  get employees that manager with idCia's={}";
-    public static final String LOG_GET_MANAGER_USER= "[{}] {} - Manager User";
-    public static final String LOG_EXPORT_EMPLOYEESTOEXCEL= "[{}] {} -  export employees to excel. Managers list: {}";
-    public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR= "[{}] {} -  get employees by idCiaValidador:{}";
-    public static final String LOG_GET_EMPLOYEESBYIDCIARC= "[{}] {} -  get employees by idCiaRC:{}";
+    public static final String LOG_ERROR_ACCESOSINPRIVILEGIO = "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
+    public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
+    public static final String LOG_GET_EMPLOYEEIDCIA = "[{}] {} -  get employee with idCia:{}";
+    public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE = "[{}] {} - get all active employees on date range: {} - {}";
+    public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
+    public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
+    public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID = "[{}] {} - get all employees with position id:{}";
+    public static final String LOG_GET_ALLEMPLOYEESWITHROLID = "[{}] {} - get all employees with rol id:{}";
+    public static final String LOG_GET_ALLMANAGERS = "[{}] {} - get all managers";
+    public static final String LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN = "[{}] {} - get employees that manager with idCia={} can assign";
+    public static final String LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER = "[{}] {} - get count empleados assigned to managers with idCia={}";
+    public static final String LOG_GET_EMPLOYEESBYMANAGER = "[{}] {} -  get employees that manager with idCia={}";
+    public static final String LOG_GET_EMPLOYEESBYRT = "[{}] {} -  get employees that manager with idCia's={}";
+    public static final String LOG_GET_MANAGER_USER = "[{}] {} - Manager User";
+    public static final String LOG_EXPORT_EMPLOYEESTOEXCEL = "[{}] {} -  export employees to excel. Managers list: {}";
+    public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR = "[{}] {} -  get employees by idCiaValidador:{}";
+    public static final String LOG_GET_EMPLOYEESBYIDCIARC = "[{}] {} -  get employees by idCiaRC:{}";
 
     //////////////////////EstadosOferta controller//////////////////////
-    public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA= "[{}] {} -  create compromiso";
-    public static final String LOG_GET_ALLESTADOSOFERTA= "[{}] {} -  getAll estadosOferta";
-    public static final String LOG_UPDATE_ESTADOOFERTA= "[{}] {} -  update estadoOferta";
-    public static final String LOG_GET_ESTADOOFERTA= "[{}] {} -  get estadoOferta";
+    public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
+    public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
+    public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
+    public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
 
     //////////////////////EstadosProyecto controller//////////////////////
-    public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER= "[{}] {}  REST request to update ctEstadosProyecto : {}";
+    public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
-    public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  create probabilidadesVenta";
-    public static final String LOG_GET_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  get probabilidadesVenta";
-    public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  update probabilidadesVenta";
-    public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  delete probabilidadesVenta";
+    public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
+    public static final String LOG_GET_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  get probabilidadesVenta";
+    public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  update probabilidadesVenta";
+    public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  delete probabilidadesVenta";
 
     //////////////////////Puestos controller//////////////////////
 
-    public static final String LOG_CREATE_PUESTO= "[{}] {} -  create puestos";
-    public static final String LOG_UPDATE_PUESTOS= "[{}] {} -  update puestos";
-    public static final String LOG_GET_ALLPUESTOS= "[{}] {} -  all puestos";
-    public static final String LOG_GET_PUESTOS= "[{}] {} -  puestos [{}]";
-    public static final String LOG_DELETE_PUESTOS= "[{}] {} -  baja puestos id[{}]";
+    public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
+    public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
+    public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
+    public static final String LOG_GET_PUESTOS = "[{}] {} -  puestos [{}]";
+    public static final String LOG_DELETE_PUESTOS = "[{}] {} -  baja puestos id[{}]";
+
+    //////////////////////Roles controller//////////////////////
+    public static final String LOG_ASSIGN_ROLETOSEVERALEMPLEADOS = "[{}] {} -  assign a role to several Empleados";
+    public static final String LOG_ASSIGN_ROLETOEMPLEADOS = "[{}] {} -  assign roles to an Empleado";
+    public static final String LOG_DELETE_ROLEFROMEMPLEADOS = "[{}] {} -  delete roles from an Empleado";
+
+    //////////////////////Sectores controller//////////////////////
+    public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
+    public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
+    public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
+    //////////////////////TipoCliente controller//////////////////////
+    public static final String LOG_CREATE_TIPOCLIENTE = "[{}] {} -  create tiposCliente";
+    public static final String LOG_GET_ALLTIPOCLIENTE = "[{}] {} -  getAll tipoCliente";
+    public static final String LOG_GET_TIPOCLIENTE = "[{}] {} -  get tipoCliente";
+    public static final String LOG_DELETE_TIPOCLIENTE = "[{}] {} -  discharge tipoCliente";
+    //////////////////////TipoDesarrollo controller//////////////////////
+    public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
+    public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
+    public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
+    public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
+    public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
+    //////////////////////TipoGestorDocumentacion controller//////////////////////
+    public static final String LOG_GET_ALLTIPOGESTORDOCUMENTACION = "[{}] {} -  getAll tipoGestorDocumentacion";
+
+
 
 
 
