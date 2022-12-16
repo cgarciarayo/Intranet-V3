@@ -5,6 +5,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,7 +33,7 @@ import java.util.List;
 public class PedidoController {
 
     private final Logger log = FsLogManager.getLogger(PedidoController.class);
-    private static final String RESPONSE = "[{}] Response {}";
+
 
     @Autowired
     private ServletContext servletContext;
@@ -56,7 +57,7 @@ public class PedidoController {
     @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getPedido", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET);
         PrPedidos prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -67,7 +68,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -83,7 +84,7 @@ public class PedidoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] {} - getAllPedidos", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET);
         List<PrPedidos> prPedidos;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -94,7 +95,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -111,7 +112,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info("[{}] {} - Dar de baja pedidos con id: [{}]", userLoggedIn, RequestMethod.PUT, idPedido);
+            log.info(LogConstants.LOG_DELETE_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
             httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, httpStatus);
@@ -119,7 +120,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -129,7 +130,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info("[{}] {} - Dar de baja pedidos de la lista: [{}]", userLoggedIn, RequestMethod.PUT, idPedidosList);
+            log.info(LogConstants.LOG_DELETE_PEDIDOSLISTA, userLoggedIn, RequestMethod.PUT, idPedidosList);
             httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedidos(idPedidosList, userLoggedIn);
             return new ResponseEntity<>(idPedidosList, httpStatus);
@@ -137,7 +138,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -158,14 +159,14 @@ public class PedidoController {
         }
 
         try {
-            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -188,7 +189,7 @@ public class PedidoController {
                 if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
                     return ResponseEntity.status(500).body(null);
             }
-            log.info("[{}] {} - Se da de alta un nuevo pedido: {}", userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
+            log.info(LogConstants.LOG_CREATE_NEWPEDIDO, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
             httpStatus = HttpStatus.OK;
             String nombreFichero = pedidosProyectoService.subidaNombreFicheroGuardado(multipartFile);
             return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
@@ -197,7 +198,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -263,14 +264,14 @@ public class PedidoController {
         }
 
         try {
-            log.info("[{}] {} - Dar de alta nuevo pedido", userLoggedIn, RequestMethod.PUT);
+            log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.PUT);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedidos(pedidosList, userLoggedIn), httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -286,7 +287,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
-            log.info("[{}] {} - Editar pedido con id: [{}]", userLoggedIn, RequestMethod.PUT, pedido.getId());
+            log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getId());
             httpStatus = HttpStatus.OK;
             PrPedidos pedidoUpdate = pedidosProyectoService.updatePedido(pedido, userLoggedIn);
             return new ResponseEntity<>(pedidoUpdate, httpStatus);
@@ -294,7 +295,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -310,7 +311,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            log.info("[{}] {} - Devolver Pedido vacío", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_DEVOLVERPEDIDOVACIO, userLoggedIn, RequestMethod.GET);
             PrPedidos newOrder = new PrPedidos();
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOrder, httpStatus);
@@ -318,7 +319,7 @@ public class PedidoController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

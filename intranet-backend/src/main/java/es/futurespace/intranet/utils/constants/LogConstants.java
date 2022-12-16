@@ -344,6 +344,21 @@ public class LogConstants {
     public static final String LOG_UPDATE_VALORES = "[{}] {} -  update valores";
     public static final String LOG_GET_VALORES = "[{}] {} -  get valores";
 
+//////////////////////OficinasController controller//////////////////////
+public static final String LOG_GETALL_OFICINAS = "[{}] {} -  get all offices from {}";
+public static final String LOG_GET_OFICINASBYID = "[{}] {} - get office by id {}";
+
+//////////////////////PedidoController controller//////////////////////
+
+public static final String LOG_GET_PEDIDO = "[{}] {} -  get getPedido";
+public static final String LOG_GET_ALLPEDIDO = "[{}] {} -  getAll getPedido";
+public static final String LOG_DELETE_PEDIDOID = "[{}] {} -  Dar de baja pedidos con id: [{}]";
+public static final String LOG_DELETE_PEDIDOSLISTA = "[{}] {} -  Dar de baja pedidos de la lista: [{}]";
+public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
+public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
+public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
+public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
+
 
 
 
