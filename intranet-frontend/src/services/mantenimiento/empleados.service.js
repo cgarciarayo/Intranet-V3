@@ -2,7 +2,6 @@ import { AXIOS } from '@/plugins/axios'
 
 export const empleadosService = {
   getAllEmployees,
-  getAllActiveEmployeesOnDateRange,
   getAllManagers,
   getEmployeesByIdPuesto,
   getEmployeesByIdPuestoTamSdm,
@@ -13,19 +12,12 @@ export const empleadosService = {
   updateEmployee,
   exportEmpleadosManager,
   getEmployeesByIdCia,
-  getAllEmpleadosManagerById,
   getAllEmpleadosByManager,
   getCountEmpleadoAssigned2Manager,
-  getEmpleadosCanBeAssigned2Manager,
   getRcs,
   getRts,
   getManagerUser,
   getEmployeeByIdCiaManager,
-  getEmployeeByIdManagerList,
-  getEmployeeByIdRTList,
-  getEmployeesByIdsCia,
-  getEmployeesByIdCiaValidador,
-  getEmployeesByIdCiaRC,
   getSelectorEmpleados
 }
 
@@ -85,18 +77,6 @@ function  getSelectorEmpleados (params) {
   })
 }
 
-// executes the request to get all active employees on date range
-function  getAllActiveEmployeesOnDateRange (startDate, endDate) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/activos/rangoFechas',
-    params: { fechaInicio: startDate, fechaFin: endDate },
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 // executes the request to get all managers, if activeManagers is true, then only the non terminated managers are getted
 // if withRole is true, then only managers with manager role are getted
 function getAllManagers (activeManagers) {
@@ -113,21 +93,6 @@ function getAllManagers (activeManagers) {
   })
 }
 
-// executes the request to get all RT, if activeRT is true, then only the non terminated managers are gotten
-// if withRole is true, then only managers with RT role are gotten
-function getAllRT (activeRT) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/rt',
-    params:{
-      activeRT: activeRT,
-    },
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
 // executes the request to get all employees with indicated idPuesto
 function getEmployeesByIdPuesto (idPuesto) {
@@ -256,17 +221,6 @@ function updateEmployee (empleado) {
   })
 }
 
-function getAllEmpleadosManagerById(manager){
-  return AXIOS({
-    method: 'post',
-    url:'/api/empleadosDeManager/ManagerById',
-    params: { manager : manager },
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
 // executes the request to add a new position
 function exportEmpleadosManager (idManager) {
@@ -308,18 +262,6 @@ function getCountEmpleadoAssigned2Manager(idCiaList) {
   })
 }
 
-//executes a request to get the employees that a manager can assign
-function getEmpleadosCanBeAssigned2Manager(idCiaManager){
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/empleadosManagerCanAssign',
-    params: { idCiaManager : idCiaManager},
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
 //Get rts from project where user participates
 function getRts() {
@@ -365,65 +307,8 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     }
   })
 }
-function getEmployeeByIdManagerList(idManagersList) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleadosDeManager/managersList',
-    params:{
-      idManagersList: idManagersList.toString()
-    },
-    headers: {
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
-function getEmployeeByIdRTList(idRTList) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleadosDeRT/RTList',
-    params:{
-      idRTList: idRTList.toString()
-    },
-    headers: {
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
-function getEmployeesByIdsCia (empleadosIds) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/getEmpleadosByIdsCia',
-    params: {empleadosIds: empleadosIds},
-    headers: {
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
-function getEmployeesByIdCiaValidador (idCiaValidador) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/getEmpleadosByIdCiaValidador',
-    params:{ idCiaValidador:idCiaValidador },
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
-
-function getEmployeesByIdCiaRC (idCiaRC) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleados/getEmpleadosByIdCiaRC',
-    params:{ idCiaRC: idCiaRC },
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
 

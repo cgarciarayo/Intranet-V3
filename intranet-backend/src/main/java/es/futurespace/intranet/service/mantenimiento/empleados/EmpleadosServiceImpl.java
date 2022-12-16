@@ -504,46 +504,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         return empleados;
     }
 
-    /**
-     * Método que obtiene una lista de empleados activos en un rango de fechas a partir del idCia
-     *
-     * @param idsCiaEmpleados idsCia de los empleados a comrpobar
-     * @param fechaInicio     fecha de inicio del rango
-     * @param fechaFin        fecha de fin del rango
-     * @return empleados que estaban activos en el rango de fechas
-     */
-    @Override
-    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin) {
-        try {
-            List<EmEmpleados> empleados = empleadosRepository.getAllActiveEmployeesOnDateRangeByIdCIa(idsCiaEmpleados, fechaInicio, fechaFin);
-            log.debug("[{}] empleados.size = {}", SecurityUtils.getCurrentUserLogin(), empleados.size());
-            return empleados;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método que obtiene solo los idCia de los empleados asignados a un determinado manager
-     *
-     * @param idsCiaManagers idsCia de los managers a comprobar
-     * @return lista de idsCia de los empleados de esos managers
-     */
-    @Override
-    public List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers) {
-        try {
-            List<Integer> idCiaEmpleados = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idsCiaManagers);
-            log.debug("[{}] empleados.size = {}", SecurityUtils.getCurrentUserLogin(), idCiaEmpleados.size());
-            return idCiaEmpleados;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
 
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -769,23 +729,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    /**
-     * Método que devuelve una lista de empleados según los manager seleccionados
-     *
-     * @param idManagersList una lista con los id de los managers
-     * @return Lista de empleados con el mismo idCiaManager
-     */
-    @Override
-    public List<EmEmpleados> getEmployeesByManagers(List<Integer> idManagersList) {
 
-        try {
-            return empleadosRepository.getEmployeesByManagers(idManagersList);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
     /**
      * Método que devuelve una lista de empleados según los responsables técnicos seleccionados
@@ -1391,28 +1335,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     }
 
-    /**
-     * Busca todos los ids de proyectos en los que el empleado es responsable comercial y obtiene los empleados
-     * asignados a esos proyectos.
-     *
-     * @param idCiaRC id cia del empleado RC
-     * @return una lista con los empleados encontrados
-     * @throws IntranetException si el usuario no tiene los roles necesarios
-     */
-    @Override
-    public List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        this.checkRCPermissions();
-        try {
-            List<Integer> idsProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
-            List<EmEmpleados> empleados = empleadosRepository.findEmpleadosfromWorkTeamByIdProject(idsProyectos);
-            return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
     ///////////////////////////////////////////////CHECKS DE MANAGERS ////////////////////////////////////////////////////////
 

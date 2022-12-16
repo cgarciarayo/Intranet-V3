@@ -17,9 +17,6 @@ public interface EmpleadosService {
     List<EmEmpleados> getAllEmployees(boolean active, String originView);
 
 
-    List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
-                                                       String userLoggedIn);
-
     EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado);
 
     List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
@@ -44,33 +41,23 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager);
 
-    List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException;
-
-    List<EmEmpleados> getEmployeesByManagers(List<Integer> idManagersList);
 
     List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList);
 
-    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager(Date fechaInicio, Date fechaFin,
-                                                                List<Integer> idsCiaManagers);
+
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response) throws IntranetException;
 
-    List<Integer> getEmpleadosByManager(Integer idCiaManager) throws IntranetException;
+
 
     List<EmEmpleados> findEmpleadosWithIdRol(Integer idRol);
 
-    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(List<Integer> idsCiaEmpleados, Date fechaInicio, Date fechaFin);
 
-    List<Integer> findIdsCiaEmpleadoManagerByIdCiaManager(List<Integer> idsCiaManagers);
 
     Integer getIdEmpleadoByTarjeta(String tarjeta);
 
     EmEmpleados getManagerUser();
 
-
-    List<EmpleadosDTO> findEmpleadosByIdCiaValidador(Integer idCiaValidaor) throws IntranetException;
-
-    List<EmpleadosDTO> findEmpleadosByIdCiaRC(Integer idCiaRC) throws IntranetException;
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException;

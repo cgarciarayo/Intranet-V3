@@ -10,7 +10,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
-import org.jcp.xml.dsig.internal.dom.Utils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -25,13 +24,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-public class EmpleadosControllerTest{
+public class EmpleadosControllerTest {
 
     @InjectMocks
     EmpleadosController empleadosController;
@@ -40,7 +41,7 @@ public class EmpleadosControllerTest{
     EmpleadosService empleadosService;
 
     @Before
-    public void setUp(){
+    public void setUp() {
         MockitoAnnotations.initMocks(this);
         List<EmEmpleados> empleadosList = new ArrayList<>();
         EmEmpleados empleado = new EmEmpleados();
@@ -58,7 +59,8 @@ public class EmpleadosControllerTest{
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<Page<EmpleadoManagerSelectorDTO>> result = null;
-        Pageable pageable = PageRequest.of(0, 8);;
+        Pageable pageable = PageRequest.of(0, 1);
+        ;
 
         EmpleadoManagerSelectorDTO empleadoManagerSelectorDTO = new EmpleadoManagerSelectorDTO();
         empleadoManagerSelectorDTO.setIdCiaEmpleado(0);
@@ -67,7 +69,7 @@ public class EmpleadosControllerTest{
 
 
         try {
-            Mockito.when(empleadosService.getEmpleados(Mockito.anyBoolean(),Mockito.anyString(),
+            Mockito.when(empleadosService.getEmpleados(Mockito.anyBoolean(), Mockito.anyString(),
                             Mockito.any(Pageable.class), Mockito.anyString(), Mockito.anyInt()))
                     .thenReturn(empleadoManagerSelectorDTOPage);
 
@@ -101,51 +103,6 @@ public class EmpleadosControllerTest{
         Assert.assertTrue(result != null);
     }
 
-    @Test
-    public void testGetEmpleadosByIdsCia() {
-        MockSecurityTest.mockSecurity();
-
-        ResponseEntity<List<EmEmpleados>> result = null;
-        EmEmpleados empleado = new EmEmpleados();
-
-        Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
-                .thenReturn(empleado);
-        try {
-            result = empleadosController.getEmpleadosByIdsCia(Arrays.asList(0));
-        } catch (IntranetException e) {
-            throw new RuntimeException(e);
-        }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
-    }
-
-
-/*
-    public void testGetAllActivesEmployeesOnDateRange() {
-        MockSecurityTest.mockSecurity();
-
-        Date date1 =  new Date();
-        Date date2 =  new Date();
-
-        ResponseEntity<List<EmEmpleados>> result = null;
-        List<EmEmpleados> empleadosList = new ArrayList<>();
-        EmEmpleados empleado = new EmEmpleados();
-
-        Mockito.when(empleadosService.getAllActiveEmployeesOnDateRange(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
-                .thenReturn(empleadosList);
-
-        try {
-            result = empleadosController.getAllActivesEmployeesOnDateRange(date1,date2);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
-
-    }
-
- */
 
     @Test
     public void testNewEmployee() {
@@ -197,7 +154,7 @@ public class EmpleadosControllerTest{
 
         try {
             Mockito.when(empleadosService.updateIdCiaManagerEmployee(Mockito.anyInt(), Mockito.anyInt(),
-                    Mockito.anyInt(), Mockito.any()))
+                            Mockito.anyInt(), Mockito.any()))
                     .thenReturn(empleados);
 
             result = empleadosController.updateIdCiaManagerEmployee(0, 1);
@@ -310,30 +267,6 @@ public class EmpleadosControllerTest{
     }
 
     @Test
-    public void testGetEmployeesManagerCanAssign() {
-        MockSecurityTest.mockSecurity();
-
-        ResponseEntity<List<EmpleadoManagerSelectorDTO>> result = null;
-        EmpleadoManagerSelectorDTO empleadoManagerSelectorDTO = new EmpleadoManagerSelectorDTO();
-        empleadoManagerSelectorDTO.setIdCiaManager(0);
-        List<EmpleadoManagerSelectorDTO> empleadoManagerSelectorDTOList =
-                Arrays.asList(empleadoManagerSelectorDTO);
-
-        try {
-            Mockito.when(empleadosService.getAllActiveEmpleadosCanBeAssigned2ThisManager(Mockito.anyInt()))
-                    .thenReturn(empleadoManagerSelectorDTOList);
-
-            result = empleadosController.getEmployeesManagerCanAssign(0);
-        } catch (IntranetException e) {
-            throw new RuntimeException(e);
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
-
-    }
-
-    @Test
     public void testGetCountEmpleadosAssigned2Manager() {
 
         MockSecurityTest.mockSecurity();
@@ -397,27 +330,6 @@ public class EmpleadosControllerTest{
 
     }
 
-    @Test
-    public void testGetEmployeesByManagerList() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmEmpleados>> result = null;
-        EmEmpleados empleado = new EmEmpleados();
-        empleado.setIdCiaManager(0);
-        List<EmEmpleados> empleadoList = Arrays.asList(empleado);
-        List<Integer> idManagers = Arrays.asList(0, 1, 2);
-
-        Mockito.when(empleadosService.getEmployeesByManagers(Mockito.anyList()))
-                .thenReturn(empleadoList);
-
-        try {
-            result = empleadosController.getEmployeesByManagerList(idManagers);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
-    }
 
     @Test
     public void testGetEmployeesByRTList() {
@@ -446,18 +358,47 @@ public class EmpleadosControllerTest{
 
     }
 
+    @Test
     public void testGetEmpleadosIdDeManagerExcelView() {
+
+        MockSecurityTest.mockSecurity();
+        ModelAndView excel = new ModelAndView();
+        ModelAndView result = new ModelAndView();
+        List<Integer> idsEmpleados = Arrays.asList(0, 1, 2, 3);
+        HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
+
+
+        try {
+            Mockito.when(empleadosService.getEmpleadosIdDeManagerExcelView(Mockito.anyList(),
+                            Mockito.any(HttpServletResponse.class)))
+                    .thenReturn(excel);
+            result = empleadosController.getEmpleadosIdDeManagerExcelView(idsEmpleados,
+                    response);
+
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatus());
     }
 
+    @Test
     public void testGetRts() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<EmEmpleados>> result = empleadosController.getRts();
+
+        Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
+        Assert.assertTrue(result.getBody() != null);
+
     }
 
+    @Test
     public void testGetRcs() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<EmEmpleados>> result = empleadosController.getRcs();
+
+        Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
+        Assert.assertTrue(result.getBody() != null);
     }
 
-    public void testGetEmpleadosByIdCiaValidador() {
-    }
-
-    public void testGetEmpleadosByIdCiaRC() {
-    }
 }
