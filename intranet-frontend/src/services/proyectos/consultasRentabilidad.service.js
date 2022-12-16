@@ -1,10 +1,6 @@
 import { AXIOS } from '@/plugins/axios'
 
 export const consultasRentabilidadService = {
-  // getRentabilidadAdmin,
-  // getRentabilidadDirector,
-  // getRentabilidadRC,
-  // getRentabilidadRT,
   getRentabilidad,
   getEjecucionesByIdProyecto,
   getDistribucionMensualIngresos,
@@ -14,9 +10,6 @@ export const consultasRentabilidadService = {
   saveEjecuciones,
   getCostePuestos,
   getEstadosProyecto,
-  // exportRentabilidadAdminYDirectorExcel,
-  // exportRentabilidadRTExcel,
-  // exportRentabilidadRCExcel,
   exportRentabilidadExcel,
   exportCalidadExcel,
   exportDistribucionMensualIngresos,
@@ -96,83 +89,6 @@ function getRentabilidad(originView, fechaInicio, fechaFin, idCiaEmpleado, idsPr
     }
   })
 }
-
-// function getRentabilidadAdmin(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/rentabilidad/proyectos/admin',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idsProjects:  idsProjects.toString(),
-//       idsUnits: idsUnits.toString(),
-//       idsRT: idsRT.toString(),
-//       idsRC: idsRC.toString(),
-//       idsCliente: idsCliente.toString(),
-//     },
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function getRentabilidadDirector(fechaInicio, fechaFin,  idsProjects, idsUnits, idsRT, idsRC, idsCliente){
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/rentabilidad/proyectos/director',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idsProjects:  idsProjects.toString(),
-//       idsUnits: idsUnits.toString(),
-//       idsRT: idsRT.toString(),
-//       idsRC: idsRC.toString(),
-//       idsCliente: idsCliente.toString(),
-//     },
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function getRentabilidadRC(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes){
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/rentabilidad/proyectos/rc',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idCiaEmpleado: idCiaEmpleado,
-//       idsProjects:  idsProjects.toString(),
-//       idsClientes: idsClientes.toString(),
-//     },
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function getRentabilidadRT(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsClientes){
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/rentabilidad/proyectos/rt',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idCiaEmpleado: idCiaEmpleado,
-//       idsProjects:  idsProjects.toString(),
-//       idsClientes: idsClientes.toString(),
-//     },
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
 
 function getEjecucionesByIdProyecto(idProyecto){
   return AXIOS({
@@ -272,65 +188,6 @@ function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmplead
     }
   })
 }
-
-// function exportRentabilidadAdminYDirectorExcel(fechaInicio, fechaFin, idsProjects, idsUnits, idsRT, idsRC, idsCliente) {
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/rentabilidad/proyectos/adminYDirector/exportarInforme',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idsProjects: idsProjects.toString(),
-//       idsUnits: idsUnits.toString(),
-//       idsRT: idsRT.toString(),
-//       idsRC: idsRC.toString(),
-//       idsCliente: idsCliente.toString()
-//     },
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportRentabilidadRTExcel(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente){
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/rentabilidad/proyectos/Rt/exportarInforme',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idCiaEmpleado: idCiaEmpleado,
-//       idsProjects: idsProjects.toString(),
-//       idsCliente: idsCliente.toString()
-//     },
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportRentabilidadRCExcel(fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsCliente){
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/rentabilidad/proyectos/Rc/exportarInforme',
-//     params: {
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idCiaEmpleado: idCiaEmpleado,
-//       idsProjects: idsProjects.toString(),
-//       idsCliente: idsCliente.toString()
-//     },
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
 
 function exportCalidadExcel(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames){
   return AXIOS({

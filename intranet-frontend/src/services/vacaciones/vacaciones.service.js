@@ -15,18 +15,10 @@ export const vacacionesService = {
     rejectValidationVacation,
     getVacationRequestQuery,
     exportConsulta,
-    //getVacationRequestQueryAdmin,
     responseValidationRequestFormPL,
     responseValidationRequestFormManager,
-    //exportConsultaAdmin,
-    //getVacationRequestQueryDirector,
-    //exportConsultaDirector,
-    //getVacationRequestQueryManager,
-    //exportConsultaManager,
     getPastVacationDays,
     exportConsultaDiasVacacionesPasadas,
-    //getVacationRequestQueryRT,
-    //exportConsultaRT,
     getOverlaps,
 }
 function saveVacationRequests (fechasSeleccionadas, idCiaEmpleado) {
@@ -250,117 +242,6 @@ function exportConsulta(originView, idEmpleadosList, idProyectos, idManagersList
         }
     })
 }
-// function getVacationRequestQueryAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'get',
-//         url: '/api/vacaciones/consultaVacacionesAdmin',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             idRTsList: idRTsList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-
-// function exportConsultaAdmin(idEmpleadosList, idRTsList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'post',
-//         url: '/api/vacaciones/consultaVacacionesAdmin/exportarInforme',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             idRTsList: idRTsList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         responseType: 'blob',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-// function getVacationRequestQueryDirector(idEmpleadosList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'get',
-//         url: '/api/vacaciones/consultaVacacionesDirector',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-
-// function exportConsultaDirector(idEmpleadosList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'post',
-//         url: '/api/vacaciones/consultaVacacionesDirector/exportarInforme',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         responseType: 'blob',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-
-// function getVacationRequestQueryManager(idEmpleadosList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'get',
-//         url: '/api/vacaciones/consultaVacacionesManager',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-
-// function exportConsultaManager(idEmpleadosList, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'post',
-//         url: '/api/vacaciones/consultaVacacionesManager/exportarInforme',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         responseType: 'blob',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
 
 function getPastVacationDays(idCiaEmpleado, idEmpleadosList, idRTsList){
     return AXIOS({
@@ -396,45 +277,6 @@ function exportConsultaDiasVacacionesPasadas(idCiaEmpleado, idEmpleadosList, idR
         }
     })
 }
-
-// function getVacationRequestQueryRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado){
-//     return AXIOS({
-//         method: 'get',
-//         url: '/api/vacaciones/consultaVacacionesRT',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             idProyectos: idProyectos,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//         },
-
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
-// function exportConsultaRT(idEmpleadosList, idProyectos, fechaInicio, fechaFin, estado, proyectos){
-//     return AXIOS({
-//         method: 'post',
-//         url: '/api/vacaciones/consultaVacacionesRT/exportarInforme',
-//         params: {
-//             idEmpleadosList: idEmpleadosList,
-//             idProyectos: idProyectos,
-//             fechaInicio: fechaInicio,
-//             fechaFin: fechaFin,
-//             estado: estado,
-//             proyectos: proyectos
-//         },
-
-//         responseType: 'blob',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             Authorization: sessionStorage.getItem('token')
-//         }
-//     })
-// }
 
 function getOverlaps(idSolicitud){
     return AXIOS({
