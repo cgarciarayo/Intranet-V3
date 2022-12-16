@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -52,7 +53,7 @@ public class ProbabilidadesVentaController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info(LOG_INFO + " - create probabilidadesVenta", userLoggedIn, RequestMethod.POST);
+        log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.POST);
         try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
             if (idCiaUserLogged == null) {
@@ -92,7 +93,7 @@ public class ProbabilidadesVentaController {
         // We measure the execution time of this petition
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        log.info(LOG_INFO + " get probabilidadesVenta", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
 
         // We call the service that will get us the filtered sell probabilities
         List<CtProbabilidadesVenta> results = probabilidadesVentaService.getAllProbabilidadesVenta(userLoggedIn, filterActive);
@@ -118,7 +119,7 @@ public class ProbabilidadesVentaController {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + " update probabilidadesVenta", userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -157,7 +158,7 @@ public class ProbabilidadesVentaController {
     public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LOG_INFO + " get probabilidadesVenta", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -194,7 +195,7 @@ public class ProbabilidadesVentaController {
     public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LOG_INFO + " delete probabilidadesVenta", userLoggedIn, RequestMethod.DELETE);
+        log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.DELETE);
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();

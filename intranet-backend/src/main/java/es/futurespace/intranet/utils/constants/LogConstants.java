@@ -127,6 +127,15 @@ public class LogConstants {
     public static final String LOG_ALARMA_INT_HILOS = "[{}] Interrumpiendo el hilo {} ...";
 
 
+
+
+
+
+
+
+
+
+
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
@@ -254,8 +263,28 @@ public class LogConstants {
     public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR= "[{}] {} -  get employees by idCiaValidador:{}";
     public static final String LOG_GET_EMPLOYEESBYIDCIARC= "[{}] {} -  get employees by idCiaRC:{}";
 
+    //////////////////////EstadosOferta controller//////////////////////
+    public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA= "[{}] {} -  create compromiso";
+    public static final String LOG_GET_ALLESTADOSOFERTA= "[{}] {} -  getAll estadosOferta";
+    public static final String LOG_UPDATE_ESTADOOFERTA= "[{}] {} -  update estadoOferta";
+    public static final String LOG_GET_ESTADOOFERTA= "[{}] {} -  get estadoOferta";
 
+    //////////////////////EstadosProyecto controller//////////////////////
+    public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER= "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
+    //////////////////////ProbabilidadesVenta controller//////////////////////
+    public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  create probabilidadesVenta";
+    public static final String LOG_GET_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  get probabilidadesVenta";
+    public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  update probabilidadesVenta";
+    public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER= "[{}] {} -  delete probabilidadesVenta";
+
+    //////////////////////Puestos controller//////////////////////
+
+    public static final String LOG_CREATE_PUESTO= "[{}] {} -  create puestos";
+    public static final String LOG_UPDATE_PUESTOS= "[{}] {} -  update puestos";
+    public static final String LOG_GET_ALLPUESTOS= "[{}] {} -  all puestos";
+    public static final String LOG_GET_PUESTOS= "[{}] {} -  puestos [{}]";
+    public static final String LOG_DELETE_PUESTOS= "[{}] {} -  baja puestos id[{}]";
 
 
 
