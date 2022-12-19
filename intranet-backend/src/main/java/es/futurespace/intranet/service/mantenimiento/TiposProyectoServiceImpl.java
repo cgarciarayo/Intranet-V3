@@ -48,7 +48,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
             List<CtTiposProyecto> ctTiposProyectoList = tipoProyectoOnStartupCache.getAllTipoProyecto(soloActivos);
             log.debug("[{}] ctTiposProyectoList.size = {}", userLoggedIn, ctTiposProyectoList.size());
             if (log.isTraceEnabled()) {
-                ctTiposProyectoList.forEach(e -> log.trace(LogConstants.STRING_DEFAULT_DEBUG, userLoggedIn, e));
+                ctTiposProyectoList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
             return ctTiposProyectoList;
         } catch (Exception e) {
@@ -94,7 +94,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
     @Override
     public CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException {
 
-        log.debug(LogConstants.STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
+        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposProyecto);
         TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
         //validation of the name given
         String nombre = ctTiposProyecto.getNombre();
@@ -131,7 +131,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
     @Override
     public CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException {
 
-        log.debug(LogConstants.STRING_DEFAULT_DEBUG, userLoggedIn, ctTiposProyecto);
+        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposProyecto);
         TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
         int idTipoProyecto = ctTiposProyecto.getIdTipoProyecto();
         String nombre = ctTiposProyecto.getNombre();
