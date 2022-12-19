@@ -195,6 +195,10 @@ public class LogConstants {
 
     public static final String LOG_CREATE_EXTERNALUSERCARD = "[{}] {} - create ExternalUserCard";
     public static final String LOG_UPDATE_EXTERNALUSERCARD = "[{}] {} - update ExternalUserCard";
+    public static final String LOG_GET_ALLACTIVEEMPLOYEECARD = "[{}] {} - get all active employee cards";
+    public static final String LOG_GET_ALLCARDSFROMRASPBERRYS = "[{}] {} - get all cards from raspberrys";
+    public static final String LOG_GET_ALLACTIVEEXTERNALUSERSCARDS = "[{}] {} - get all active external users cards.";
+    public static final String LOG_CREATE_TEMPORARYEMPLOYEECARD = "[{}] {} - create TemporaryEmployeeCard ";
 
     public static final String LOG_DELETE_TARJETAID = "[{}] {} - baja tarjeta id[{}]";
 
@@ -221,6 +225,7 @@ public class LogConstants {
     public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN = "[{}] {} - Get activity allocation excel request query admin";
     public static final String LOG_ERROR_CONSULTAIA = "[{}] {} - Sólo puede consultar su propia IA semanal {}";
     public static final String LOG_ERROR_IMPUTACIONLARGOPLAZO = "[{}] {} - No se ha podido imputar a Largo Plazo";
+    public static final String LOG_GET_V2IAMIGRATION = "[{}] {} -  V2 IA migration called";
 
     //////////////////////Comunicacion controller//////////////////////
     public static final String LOG_NEW_DOCUMENT = "[{}] {} - new document: {}";

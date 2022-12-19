@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -35,7 +36,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 public class ClientesController {
 
     private static final Logger log = LogManager.getLogger(ClientesController.class);
-    private static final String ENTITY_NAME = "ClClientes";
+
     private static final String URI_BASE = "/api/clientes/";
 
     @Autowired
@@ -69,7 +70,7 @@ public class ClientesController {
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(clientes, ENTITY_NAME);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(clientes, Constants.ENTITY_NAME_CLIENTES);
 
             return ResponseEntity.ok().headers(headers).body(clientes);
         } catch (IntranetException e) {
@@ -270,7 +271,7 @@ public class ClientesController {
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_CLIENTES,
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
         } catch (IntranetException e) {
@@ -315,7 +316,7 @@ public class ClientesController {
 
             return ResponseEntity.created(new URI(URI_BASE + clienteCreated.getIdCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_CLIENTES,
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
         } catch (IntranetException e) {

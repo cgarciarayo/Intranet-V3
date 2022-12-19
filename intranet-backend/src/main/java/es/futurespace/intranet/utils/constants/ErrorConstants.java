@@ -10,4 +10,14 @@ public class ErrorConstants {
 
     public static final String MSGERROR_NO_EXISTE_LOGIN = "No existe usuario logeado";
 
+    //////////////////////////////CONTROLADORES/////////////////////////
+
+    //////////////////////ImputacionesActividad controller//////////////////////
+    public static final String MSGERROR_NO_PUEDE_CONSULTAR_IA = "No puede consultar la ia semanal de otro empleado";
+    //////////////////////DomiciliosEmpleadoController controller//////////////////////
+    public static final String MSGERROR_SOLO_PUEDE_LISTAR_DOMICILIOS = "Solo listar los domicilios el dueño del los mismos o un ADMIN";
+    public static final String MSGERROR_SOLO_CREAR_PUEDE_CAMBIAR_DOMICILIO = "Solo crear cambiar el domicilio el dueño del mismo o un ADMIN ";
+    public static final String MSGERROR_SOLO_PUEDE_CAMBIAR_DOMICILIO = "Solo puede cambiar el domicilio el dueño del mismo o un ADMIN ";
+
 }
+

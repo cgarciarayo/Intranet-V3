@@ -6,7 +6,7 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.*;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -19,8 +19,6 @@ import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,8 +44,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 public class ImputacionesActividadController {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadController.class);
-
-    private static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
 
     private final ImputacionesActividadService imputacionesActividadService;
 
@@ -105,7 +101,7 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
-            throw new IntranetException("No puede consultar la ia semanal de otro empleado" + ErroresEnum.UNAUTHORIZED);
+            throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
         }
         log.info(LogConstants.LOG_GET_WEEKLYIAONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), idCiaEmpleado);
@@ -508,7 +504,7 @@ public class ImputacionesActividadController {
             checkCurrentUser(userLoggedIn);
             Map<String, List<ImputacionesProyectoDTO>> result = imputacionesActividadService.getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME_IMPUTACIONES)).body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_IMPUTACIONES)).body(result);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
@@ -793,7 +789,7 @@ public class ImputacionesActividadController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - V2 IA migration called", userLogin, RequestMethod.GET);
+            log.info(LOG_GET_V2IAMIGRATION, userLogin, RequestMethod.GET);
             Integer result = imputacionesActividadService.migrarDatosV2();
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {

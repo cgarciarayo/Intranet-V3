@@ -54,7 +54,7 @@ public class GestionTarjetasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all active employee cards", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
 
         try {
             List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
@@ -86,7 +86,7 @@ public class GestionTarjetasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all cards from raspberrys", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLCARDSFROMRASPBERRYS, userLoggedIn, RequestMethod.GET);
 
         try {
             List<TarjetasControlAccesoDTO> tarjetasRaspberrys = gestionTarjetasService.getAllCardsFromRaspberrys();
@@ -118,7 +118,7 @@ public class GestionTarjetasController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info(LOG_INFO + " get all active external users cards.", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLACTIVEEXTERNALUSERSCARDS, userLoggedIn, RequestMethod.GET);
 
         try {
             List<AcTarjetasDTO> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
@@ -146,7 +146,7 @@ public class GestionTarjetasController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info(LOG_INFO + " create TemporaryEmployeeCard ", userLogin, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_TEMPORARYEMPLOYEECARD, userLogin, RequestMethod.POST);
 
             //* Check current user *//*
             if (userLogin == null) {

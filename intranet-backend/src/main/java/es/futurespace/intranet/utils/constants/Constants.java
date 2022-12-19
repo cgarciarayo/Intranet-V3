@@ -312,5 +312,23 @@ public final class Constants {
     public static final int FILTER_OPTION_EU = 3;
     public static final int FILTER_OPTION_ALL = 4;
 
+    //////////////////////////////CONTROLADORES/////////////////////////
+
+    //////////////////////Comunicacion controller//////////////////////
+    public static final String DOCUMENTS_COM = "CmDocumentos";
+    public static final String VIDEOS_COM = "CmVideos";
+    //////////////////////ImputacionesActividad controller//////////////////////
+    public static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
+    //////////////////////Alarma controller//////////////////////
+    public static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";
+    //////////////////////Calendario controller//////////////////////
+    public static final String ENTITY_NAME_CALENDARIO = "CA_CALENDARIOS";
+    public static final String ENTITY_NAME_TIPOS_JORNADAS = "CA_TIPOS_JORNADAS";
+    public static final String ENTITY_NAME_CALENDARIO_VACACIONES = "CA_CALENDARIOS_VACACIONES";
+    //////////////////////Clientes controller//////////////////////
+    public static final String ENTITY_NAME_CLIENTES = "ClClientes";
+    //////////////////////Compania controller//////////////////////
+    public static final String ENTITY_NAME_COMPANIA = "ClClientes";
+
 
 }

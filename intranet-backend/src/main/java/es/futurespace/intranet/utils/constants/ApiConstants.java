@@ -89,6 +89,7 @@ public class ApiConstants {
      */
     public static final String COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH = "/videos/tiposVideo";
 
+
     /////////////////////////////FEED READER///////////////////////////////
 
     /**
