@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -43,7 +44,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 @RequestMapping(ApiConstants.VACACIONESCONTROLLER_PATH)
 public class VacacionesController {
     private static final Logger log = FsLogManager.getLogger(VacacionesController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
     private static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
     private static final String URI_BASE = "/vacaciones/";
@@ -93,7 +93,7 @@ public class VacacionesController {
         }
 
         try {
-            log.info("[{}] {} - Get vacation calendar", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_CALENDARIOVACACIONES, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
@@ -131,7 +131,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -164,7 +164,7 @@ public class VacacionesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede solicitar vacaiones el mismo empleado o un ADMIN, Lanzando {}",
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -175,7 +175,7 @@ public class VacacionesController {
         }
 
         try {
-            log.info("[{}] {} - Get vacation Requests", userLoggedIn, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
 
             checkCurrentUser(userLoggedIn);
 
@@ -196,7 +196,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -226,7 +226,7 @@ public class VacacionesController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
-            log.error("Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}",
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
                     VacacionesController.class.getSimpleName());
             throw new IntranetException(
                     "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
@@ -237,7 +237,7 @@ public class VacacionesController {
         }
 
         try {
-            log.info("[{}] {} - Create vacation requests", userLoggedIn, RequestMethod.POST);
+            log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST, userLoggedIn, RequestMethod.POST);
 
             checkCurrentUser(userLoggedIn);
             List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
@@ -259,7 +259,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -290,7 +290,7 @@ public class VacacionesController {
         }
 
         try {
-            log.info("[{}] {} - Canceling vacation request with id: {}",
+            log.info(LogConstants.LOG_CANCEL_VACACIONESREQUESTID,
                     userLogin,
                     RequestMethod.PUT,
                     idSolicitudVacaciones);
@@ -317,7 +317,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -344,7 +344,7 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
         try {
-            log.info("[{}] {} - Get PL vacations pending of validation", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PLVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService
                     .getSolicitudesVacacionesPendienteValidarPL(userUidCia);
@@ -360,7 +360,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -382,7 +382,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get team work vacations ", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_TEAMWORKVACATIONS, userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             List<ValidacionesVacacionesGroupByEmpleadoDTO> result = vacacionesService.getSolicitudesTeamWork();
 
@@ -398,7 +398,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -420,7 +420,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get overlaps", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_OVERLAPS, userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             List<ValidacionesVacacionesConflictoDTO> result = vacacionesService.findConflictos(idSolicitud);
 
@@ -438,7 +438,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -460,7 +460,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get vacation validation ", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
@@ -482,7 +482,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -503,7 +503,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get vacation validation", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACATIONVALIDATION, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
@@ -524,7 +524,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -545,7 +545,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get manager vacations pending of validation", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
 
@@ -566,7 +566,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -590,7 +590,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Put PL response to validation", userLogin, RequestMethod.PUT);
+            log.info(LogConstants.LOG_PUT_PLRESPONSETOVALIDATION, userLogin, RequestMethod.PUT);
 
             checkCurrentUser(userLogin);
             Integer response = vacacionesService.checkResponseValidationSolicitudByPL(
@@ -612,7 +612,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -634,7 +634,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Put manager response to validation", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_PUT_MANAGERRESPONSETOVALIDATION, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
             vacacionesService.checkResponseValidationSolicitudByManager(
@@ -656,7 +656,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -680,7 +680,7 @@ public class VacacionesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info(LOG_INFO + "vacation request with vacation status id:{}", userLoggedIn, RequestMethod.GET,
+        log.info(LogConstants.LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID, userLoggedIn, RequestMethod.GET,
                 idEstadoVacaciones);
 
         try {
@@ -692,7 +692,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -715,7 +715,7 @@ public class VacacionesController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} - update Validation Vacation - {} ", idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
 
         try {
             return new ResponseEntity<>(vacacionesService.updateValidationDTOByRRHH(validacionesVacacionesDTO),
@@ -732,7 +732,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -775,7 +775,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get vacation request query", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_VACATIONREQUESTQUERY, userLogin, RequestMethod.GET);
             checkCurrentUser(userLogin);
             List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> result = vacacionesService
                     .getVacationRequestQuery(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado);
@@ -794,7 +794,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -805,7 +805,7 @@ public class VacacionesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] {} - Get past vacations days query admin", userLogin, RequestMethod.GET);
+            log.info(LogConstants.LOG_GET_PASTVACATIONSDAYSQUERYADMIN, userLogin, RequestMethod.GET);
 
             checkCurrentUser(userLogin);
             checkUserCia(idCiaEmpleado);
@@ -827,7 +827,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
     /**
@@ -865,7 +865,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -885,7 +885,7 @@ public class VacacionesController {
             httpStatus = HttpStatus.UNAUTHORIZED;
             return null;
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 

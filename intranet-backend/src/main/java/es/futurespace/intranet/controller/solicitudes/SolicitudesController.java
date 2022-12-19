@@ -11,6 +11,7 @@ import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Page;
@@ -201,7 +202,7 @@ public class SolicitudesController {
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error("", e);
+            log.error(StringUtils.EMPTY, e);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);

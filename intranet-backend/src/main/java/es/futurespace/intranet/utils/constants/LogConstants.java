@@ -458,7 +458,23 @@ public static final String LOG_UPDATE_CUENTABANCARIA = "[{}] {} - updateCuentaBa
 public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Get overexertion request for validation";
 public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Set overexertion request validation";
 
-
+//////////////////////Vacaciones controller//////////////////////
+public static final String LOG_GET_CALENDARIOVACACIONES = "[{}] {} -  Get vacation calendar";
+public static final String LOG_ERROR_SOLICITUDVACACIONES = "[{}] {} : {} -  Solo puede solicitar vacaciones el mismo empleado o un ADMIN, Lanzando {}";
+public static final String LOG_GET_VACACIONESREQUEST = "[{}] {} -  Get vacation Requests";
+public static final String LOG_CREATE_VACACIONESREQUEST = "[{}] {} -  Create vacation requests";
+public static final String LOG_CANCEL_VACACIONESREQUESTID = "[{}] {} - Canceling vacation request with id: {}";
+public static final String LOG_GET_PLVACATIONSPENDINGOFVALIDATION = "[{}] {} - Get PL vacations pending of validation";
+public static final String LOG_GET_TEAMWORKVACATIONS = "[{}] {} - Get team work vacations";
+public static final String LOG_GET_OVERLAPS = "[{}] {} - Get overlaps";
+public static final String LOG_GET_VACATIONVALIDATION = "[{}] {} - Get vacation validation";
+public static final String LOG_GET_MANAGERVACATIONSPENDINGOFVALIDATION = "[{}] {} - Get manager vacations pending of validation";
+public static final String LOG_PUT_PLRESPONSETOVALIDATION = "[{}] {} - Put PL response to validation";
+public static final String LOG_PUT_MANAGERRESPONSETOVALIDATION = "[{}] {} - Put manager response to validation";
+public static final String LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID = "[{}] {} - vacation request with vacation status id:{}";
+public static final String LOG_UPDATE_VALIDATIONVACATION = "[{}] {} - update Validation Vacation - {}";
+public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Get vacation request query";
+public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
 
 
 
