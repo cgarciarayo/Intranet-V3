@@ -426,13 +426,37 @@ public static final String LOG_GET_PROYECTOBYIDCIARC = "[{}] - Controller trying
 public static final String LOG_GET_PROYECTOBYIDCIAVALIDADOR = "[{}] - Controller trying to get projects by idCiaValidador: {}";
 public static final String LOG_GET_PROYECTOBYIDCIAMANAGER = "[{}] - Controller trying to get projects by idCiaManager: {}";
 
+//////////////////////Ofertas controller//////////////////////
+public static final String LOG_GET_OFERTASPROYECTO = "[{}] {} - ofertas del proyecto [{}]";
+public static final String LOG_GET_PROYECTOSCONOFERTA = "[{}] {} - proyectos con ofertas";
+public static final String LOG_GET_OFERTASBYIDPROYECTO = "[{}] {} - getOfertasByIdProyecto del proyecto: [{}]";
+public static final String LOG_DELETE_OFERTASBYID = "[{}] {} - Dar de baja ofertas con id: [{}]";
+public static final String LOG_CREATE_OFERTAS = "[{}] {} - Dar de alta ofertas: [{}]";
+public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: [{}]";
+public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
+public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
 
+//////////////////////Rentabilidad controller//////////////////////
+public static final String LOG_GET_EXCELRENTABILIDADQUERY = "[{}] {} - Get rent projects excel request query";
+public static final String LOG_GET_EXCELRENTABILIDADQUERYQUALITY = "[{}] {} - Get rent projects excel request query Quality";
+public static final String LOG_GET_EJECUCIONES = "[{}] {} - Get ejecuciones";
+public static final String LOG_DELETE_FECHADEEJECUCION = "[{}] {} : {} - delete execution date:{}";
+public static final String LOG_CREATE_EJECUCION = "[{}] {} - Post ejecuciones";
+public static final String LOG_GET_COSTEPUESTO = "[{}] {} - Get Coste Puestos";
+public static final String LOG_UPDATE_ESTADOSRENTABILIDAD = "[{}] {} - Put estados rentabilidad";
+public static final String LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL = "[{}] {} - Get rent mensual incomes distribution excel request query";
+public static final String LOG_GET_INTEGRARIASRENTABILIDAD = "[{}] {} - integrarIAsRentabilidad";
+public static final String LOG_GET_INTEGRARIASRENTABILIDADCRON = "[{}] {} - integrarIAsRentabilidadCron";
+public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRE = "[{}] {} - actualizarRentabilidadProyectosPadre";
+public static final String LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON = "[{}] {} - actualizarRentabilidadProyectosPadreCron";
 
+//////////////////////SolicitudCambioCuentaBancaria controller//////////////////////
+public static final String LOG_GET_CUENTABANCARIA = "[{}] {} - showCuentaBancaria";
+public static final String LOG_UPDATE_CUENTABANCARIA = "[{}] {} - updateCuentaBancaria";
 
-
-
-
-
+//////////////////////Solicitudes controller//////////////////////
+public static final String LOG_GET_OVEREXERTIONREQUESTFORVALIDATION = "[{}] {} -  Get overexertion request for validation";
+public static final String LOG_CREATE_OVEREXERTIONREQUESTVALIDATION = "[{}] {} -  Set overexertion request validation";
 
 
 

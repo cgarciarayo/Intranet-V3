@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -57,7 +58,7 @@ public class SolicitudCambioCuentaBancariaController {
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
-        log.info(LOG_INFO + " showCuentaBancaria",
+        log.info(LogConstants.LOG_GET_CUENTABANCARIA,
                 SecurityUtils.getCurrentUserLogin(),
                 RequestMethod.GET);
         try {
@@ -106,7 +107,7 @@ public class SolicitudCambioCuentaBancariaController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
 
-        log.info(LOG_INFO + " updateCuentaBancaria ", SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
+        log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
         try {
             // llamamos al servicio de actualizacion de cuenta bancaria
