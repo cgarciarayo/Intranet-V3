@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
@@ -236,7 +237,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @param nCuenta Número de cuenta a validar
      */
     public void validarCuentaBancaria(String nCuenta) throws IntranetException {
-        log.info("[{}] - validarCuentaBancaria ", SecurityUtils.getCurrentUserLogin());
+        log.info(LogConstants.LOG_VALID_CUENTABAN, SecurityUtils.getCurrentUserLogin());
         try {
             nCuenta = desencriptarCuentaBancariaFront(nCuenta);
         } catch (Exception e) {

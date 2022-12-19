@@ -89,6 +89,7 @@ public class ApiConstants {
      */
     public static final String COMUNICACIONCONTROLLER_OBTENERTIPOSVIDEOS_PATH = "/videos/tiposVideo";
 
+
     /////////////////////////////FEED READER///////////////////////////////
 
     /**
@@ -482,15 +483,6 @@ public class ApiConstants {
     public static final String SOLICITUDESCONTROLLER_OBTENERVALIDACION_PATH = "/validacion";
 
     /**
-     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH.
-     */
-    public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH = "/consultaManager";
-
-    /**
-     * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
-     */
-    public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH = "/consultaAdmin";
-    /**
      * The constant SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH.
      */
     public static final String SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH = "/consulta/{originView}";
@@ -577,10 +569,6 @@ public class ApiConstants {
     public static final String VACACIONESCONTROLLER_SOLICITUDACTUALIZADA_PATH = "/{idSolicitudVacaciones}";
 
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAADMIN_PATH = "/consultaVacacionesAdmin";
-    /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH="/consulta/{originView}";
@@ -591,44 +579,9 @@ public class ApiConstants {
     public static final String VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH = "/consultaDiasVacacionesPasadas";
 
     /**
-     * The constant VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTADIRECTOR_PATH = "/consultaVacacionesDirector";
-
-    /**
-     * The constant VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTAMANAGER_PATH = "/consultaVacacionesManager";
-
-    /**
-     * The constant VACACIONESCONTROLLER_OBTENERCONSULTART_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTART_PATH = "/consultaVacacionesRT";
-
-    /**
-     * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAADMIN_PATH = "/consultaVacacionesAdmin/exportarInforme";
-    /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
     public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH="/consulta/{originView}/exportarInforme";
-
-    /**
-     * The constant VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTADIRECTOR_PATH = "/consultaVacacionesDirector/exportarInforme";
-
-    /**
-     * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTAMANAGER_PATH = "/consultaVacacionesManager/exportarInforme";
-
-    /**
-     * The constant VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH.
-     */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTART_PATH = "/consultaVacacionesRT/exportarInforme";
-
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
@@ -636,42 +589,9 @@ public class ApiConstants {
 
     /////////////////////////////RENTABILIDAD CONTROLLER///////////////////////////////
     /**
-     * The constant RENTABILIDADCONTROLLER_EERPROYECTOSADMIN_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERPROYECTOSADMIN_PATH = "/rentabilidad/proyectos/admin";
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERDIRECTOR_PATH = "/rentabilidad/proyectos/director";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERRC_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERRC_PATH = "/rentabilidad/proyectos/rc";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_OBTENERRT_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_OBTENERRT_PATH = "/rentabilidad/proyectos/rt";
-    /**
      * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
      */
     public static final String RENTABILIDADCONTROLLER_OBTENER_PATH = "/rentabilidad/proyectos/{originView}";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSADMIN_PATH = "/rentabilidad/proyectos/adminYDirector/exportarInforme";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRT_PATH = "/rentabilidad/proyectos/Rt/exportarInforme";
-
-    /**
-     * The constant RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH.
-     */
-    public static final String RENTABILIDADCONTROLLER_EXPORTARPROYECTOSRC_PATH = "/rentabilidad/proyectos/Rc/exportarInforme";
     /**
      * The constant RENTABILIDADCONTROLLER_EERPROYECTOSADMIN_PATH.
      */

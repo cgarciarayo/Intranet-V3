@@ -4,7 +4,7 @@
                          :page-title="pageTitle"
                          :export-function="exportResult"
                          :search-function="searchEmployeesAssigned2Manager"
-                         :filter-active-function="toggleFilterCheckbox"
+                         :filter-active-function="getAllManagerList"
                          :flag-filter-active="true"
                          @dialogSelector="dialogSelector"
                          :flag-employees-managers="true">
@@ -26,7 +26,7 @@
             :dialogLoadSpinner="dialogLoadSpinner"
             :message="message"
             />
-    <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false; $refs.form[0].resetValidation()" persistent width="fit-content">
+    <v-dialog v-model="dialogEditManager" @click:outside="dialogEditManager = false" persistent width="fit-content">
         <v-card class="pa-8" color="background3">
           <v-row class="pb-4"><h3 class="ml-3">{{ itemDialogTitle }}</h3></v-row>
           <v-row>
@@ -49,7 +49,7 @@
             <v-row class="justify-start">
                 <v-btn class="mr-5 ml-3" color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
                 <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" 
-                      @click="dialogEditManager = false; $refs.form[0].resetValidation()"
+                      @click="dialogEditManager = false"
                 >{{ $t('bCancel') }}</v-btn>
             </v-row>
         </v-card>
@@ -211,6 +211,7 @@ export default {
      * Obtiene todos los managers para seleccionar
      **/
     getAllManagerList () {
+      this.filterActive = this.$refs.componenteCabecera.filterActive
       empleadosService.getAllManagers(this.filterActive)
           .then((response) => {
             this.managersList=response.data
@@ -240,21 +241,16 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
       this.show=true
       let managerSelectedAux = []
       this.managerExist = true
       this.empleadosForEachManager = []
       this.menu=[]
-      
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
-
-
       if(this.idCiaSelectedManagersList.length!==0){
         for(let todos of this.managersList){
           for(let manager of this.idCiaSelectedManagersList){
             if(todos.idCiaEmpleado===manager){
-
               this.menu.push(todos)
               managerSelectedAux.push(todos.idCiaEmpleado)
             }
@@ -267,7 +263,6 @@ export default {
             managerSelectedAux.push(manager.idCiaEmpleado)
           }
         }
-
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.dialogLoadSpinner = false
@@ -305,26 +300,10 @@ export default {
       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lAssignAlert'), false, false)
     },
     getEmployeesCanBeAssigned2Manager(idCiaManager){
-
-      console.log(idCiaManager)
       this.$refs.selectorEmpleados.idCiaEmpleado = idCiaManager
       this.$refs.selectorEmpleados.reset()
       this.dialogAssignEmployee2ManagerActive = true
-      /*
-      empleadosService.getEmpleadosCanBeAssigned2Manager(idCiaManager)
-          .then((response) => {
-            this.assignEmpleados = response.data
-
-          })
-          .catch((error) => {
-            this.dialogAssignEmployee2ManagerActive = false
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-          })
-
-       */
     },
-
     exportResult(){
       //establecemos el valor de la variables accediendo al componente hijo
       this.idCiaSelectedManagersList = this.$refs.componenteCabecera.managerSelectedIds
@@ -336,33 +315,26 @@ export default {
       }else{
         this.managers2Export = this.idCiaSelectedManagersList
       }
-
-        empleadosService.exportEmpleadosManager(this.managers2Export)
-            .then((response) => {
-              const url = window.URL.createObjectURL(new Blob([response.data]));
-              const link = document.createElement('a');
-              link.href = url;
-              link.setAttribute('download', 'EmpleadosDeManager.xlsx');
-              document.body.appendChild(link);
-              link.click();
-            })
-            .catch((error) => {
-              this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-            })
+      empleadosService.exportEmpleadosManager(this.managers2Export)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', 'EmpleadosDeManager.xlsx');
+            document.body.appendChild(link);
+            link.click();
+          })
+          .catch((error) => {
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+          })
     },
     actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialogEditManager = false
-        if (editedItem.idEmpleado != null) {
-          this.updateEmployee(editedItem.idCiaEmpleado, editedItem.idCiaManager)
-        }
+      this.dialogEditManager = false
+      if (editedItem.idEmpleado != null) {
+        this.updateEmployee(editedItem.idCiaEmpleado, editedItem.idCiaManager)
       }
     },
-     toggleFilterCheckbox () {
-       this.filterActive=this.$refs.componenteCabecera.filterActive
-       this.getAllManagerList()
-     },
     editItem (item) {
       this.setAssignableManagersForEmpleado(item)
       this.editedIndex = this.employees.indexOf(item)
@@ -381,7 +353,6 @@ export default {
                 if(Date.parse(manager.fechaBajaCia) < Date.now()) {
                   this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
                   this.cancelSelectedManager()
-
                 }
               }
             }
@@ -414,14 +385,11 @@ export default {
     setAssignableManagersForEmpleado(empleado){
       //Copy the content of the array
       this.allAssignableManagers = JSON.parse(JSON.stringify(this.managersList))
-
       let i = this.allAssignableManagers.indexOf(this.allAssignableManagers
           .find(manager => manager.idCiaEmpleado === empleado.idCiaEmpleado));
-
       if ( i !== -1 ) {
         this.allAssignableManagers.splice( i, 1 );
       }
-
       for(let manager of this.managersList){
         if(manager.roles.find(role => role.idRol === 6)===undefined){
           i = this.allAssignableManagers.indexOf(
@@ -439,14 +407,12 @@ export default {
           }
         }
       }
-
       if (empleado.roles.find(role => role.idRol === 6)!==undefined){
         let idCiaEmpleadoList = []
         let i2 = 0
         //Search idCiaEmpleado of all managers that can not be assigned to this employee to avoid that a manager can be manager of his manager
         i = this.allAssignableManagers.findIndex(empleadoInList => empleadoInList.idCiaManager === empleado.idCiaEmpleado)
         while (true){
-
           if(i!==-1){
             idCiaEmpleadoList.push(this.allAssignableManagers[i].idCiaEmpleado)
             this.allAssignableManagers.splice(i,1)
@@ -461,7 +427,6 @@ export default {
             }
           }
         }
-
       }
       if (this.allAssignableManagers.find(manager2 => manager2.idCiaEmpleado === empleado.idCiaManager)===undefined){
         empleado.idCiaManager = null
@@ -477,23 +442,19 @@ export default {
       this.dialogManagerSelector = false
     },
     removeTab(manager){
-
       let iMenu = this.menu.indexOf(manager)
       let iSelectedIds = this.idCiaSelectedManagersList.indexOf(manager.idCiaEmpleado)
       let iManagerSelected = this.managerSelected.indexOf(manager)
       if(iMenu !== -1){
         this.menu.splice(iMenu,1);
         this.empleadosForEachManager.splice(iMenu,1);
-
       }
-
       if ( iSelectedIds !== -1 ) {
         this.idCiaSelectedManagersList.splice( iSelectedIds, 1 );
       }
       if ( iManagerSelected !== -1 ) {
         this.managerSelected.splice( iManagerSelected , 1 );
       }
-
     },
   },
   computed: {
@@ -509,7 +470,6 @@ export default {
   },
   mounted () {
     this.getAllManagerList()
-
   },
 }
 </script>

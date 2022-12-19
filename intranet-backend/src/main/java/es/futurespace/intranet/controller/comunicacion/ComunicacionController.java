@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -29,8 +30,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 public class ComunicacionController {
 
     private static final Logger log = LogManager.getLogger(ComunicacionController.class);
-    private static final String DOCUMENTS = "CmDocumentos";
-    private static final String VIDEOS = "CmVideos";
 
     private final ComunicacionService comunicacionService;
 
@@ -97,7 +96,7 @@ public class ComunicacionController {
             CmDocumentos result = comunicacionService.newDocument(documento, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/api/communication/documents/new" + result.getIdDocumento()))
-                    .headers(HeaderUtil.createEntityCreationAlert(DOCUMENTS, result.getIdDocumento().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -143,7 +142,7 @@ public class ComunicacionController {
 
             return ResponseEntity.created(new URI("/api/communication/documents/update" + result.getIdDocumento()))
                     .headers(HeaderUtil.createEntityUpdateAlert
-                            (DOCUMENTS, result.getIdDocumento().toString()))
+                            (Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -186,7 +185,7 @@ public class ComunicacionController {
             CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
-                    (DOCUMENTS, result.toString())).build();
+                    (Constants.DOCUMENTS_COM, result.toString())).build();
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -276,7 +275,7 @@ public class ComunicacionController {
             CmVideos result = comunicacionService.newVideo(video, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/communication/videos/new" + result.getIdVideo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(VIDEOS, result.getIdVideo().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(Constants.VIDEOS_COM, result.getIdVideo().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -323,7 +322,7 @@ public class ComunicacionController {
 
             return ResponseEntity.created(new URI("/api/communication/videos/update" + result.getIdVideo()))
                     .headers(HeaderUtil.createEntityUpdateAlert
-                            (VIDEOS, result.getIdVideo().toString()))
+                            (Constants.VIDEOS_COM, result.getIdVideo().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -366,7 +365,7 @@ public class ComunicacionController {
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
-                    (VIDEOS, result.toString())).build();
+                    (Constants.VIDEOS_COM, result.toString())).build();
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

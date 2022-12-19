@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -24,7 +25,6 @@ import java.util.List;
 @RequestMapping(ApiConstants.API_PATH)
 public class AlarmaController {
     private static final Logger log = LogManager.getLogger(AlarmaController.class);
-    private static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";
 
     @Autowired
     private AlarmaService alarmaService;
@@ -50,7 +50,7 @@ public class AlarmaController {
             }
             AlAlarmas result = alarmaService.createAlarma(userLoggedIn, alAlarmas);
             return ResponseEntity.created(new URI("/api/alarmas/" + result.getIdAlarma()))
-                    .headers(HeaderUtil.createEntityCreationAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
             ResponseEntity<AlAlarmas> response = handleException(e);
@@ -115,7 +115,7 @@ public class AlarmaController {
             AlAlarmas result = alarmaService.updateAlarma(userLoggedIn, alAlarmas);
             // In case everything went ok, we return ok
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -194,7 +194,7 @@ public class AlarmaController {
             // The service will do the comprobations of the object
             AlAlarmas result = alarmaService.deleteAlarma(userLoggedIn, idAlarma);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(ALARMA_CONTROLLER_ENTITY_NAME, result.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
             // Necesario refactorizar tambien el status
             ResponseEntity<AlAlarmas> response = handleException(e);

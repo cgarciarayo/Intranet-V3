@@ -140,14 +140,13 @@ export default {
       // Activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-      
       solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions)
           .then((response) => {
             this.validacion = response.data.content
             this.totalPages = response.data.totalPages
             this.totalItems = response.data.totalElements
+            this.dialogLoadSpinner = false
             if (this.validacion.length === 0) {
-              this.dialogLoadSpinner = false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             } else{

@@ -21,8 +21,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
     //////////////////////////////////////////////// Empleados \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    @Query()
-    EmEmpleados findByIdEmpleado(@Param("idEmpleado") Integer idEmpleado);
 
     // Obtiene la lista de empleados activos en el momento de la consulta
     @Query("SELECT e FROM EmEmpleados e WHERE e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
@@ -216,12 +214,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     Page<EmEmpleados> getManagers(Pageable pageable);
 
 
-
-
-
-
-
-
     // Obtiene la lista de empleados activos en el momento de la consulta filtrando por idCiaEmpleado
     @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE")
     List<EmEmpleados> getAllActiveEmployeesByIdCia(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados);
@@ -266,12 +258,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     List<EmEmpleados> getAllActiveEmployeesOnDateRangeLimited(@Param("fechaInicio") Date fechaInicio,
                                                               @Param("fechaFin") Date fechaFin);
 
-    // Obtiene una lista de empleados activos en un rango de fechas a partir del idCia
-    @Query("SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (:idsCiaEmpleados) AND e.fechaAltaCia <= :fechaFin " +
-            "AND (e.fechaBajaCia IS NULL OR (e.fechaBajaCia BETWEEN :fechaInicio AND :fechaFin))")
-    List<EmEmpleados> getAllActiveEmployeesOnDateRangeByIdCIa(@Param("idsCiaEmpleados") List<Integer> idsCiaEmpleados,
-                                                              @Param("fechaInicio") Date fechaInicio,
-                                                              @Param("fechaFin") Date fechaFin);
 
     // Obtiene un empleado por su idCia
     EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
@@ -281,9 +267,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "from EmEmpleados e where e.idCiaManager = :idCiaManager")
     List<EmEmpleados> getEmployeeByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
-    //Obtiene una lista de empleados desde una lista de Managers
-    @Query(value = "Select e from EmEmpleados e where e.idCiaManager in (:idManagersList)")
-    List<EmEmpleados> getEmployeesByManagers(@Param("idManagersList") List<Integer> idManagersList);
 
     //Obtiene una lista de empleados por su idCiaManager
     @Query(value = "Select e.idCiaEmpleado from EmEmpleados e where e.idCiaManager = :idCiaManager")
@@ -553,9 +536,7 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
 
     ///////////////////////////////////////////// Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
-            "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idEquipoTrabajo IN(:idEquipostrabajo))")
-    List<EmEmpleados> findEmpleadosfromWorkTeam(@Param("idEquipostrabajo") List<Integer> idEquipostrabajo);
+
 
     @Query(value = "SELECT e.idCiaEmpleado FROM EmEmpleados e WHERE e.idCiaEmpleado IN " +
             "(SELECT et.empleado.idCiaEmpleado FROM PrEquiposTrabajo et WHERE et.idProyecto IN(:idProyectos))")
@@ -569,15 +550,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "OR (e.fechaBajaCia IS NOT NULL AND e.fechaBajaCia >=current_date)")
     List<Integer> findIdCiaEmpleadoByIdCiaManager(@Param("idCiaManager") Integer idCiaManager);
 
-    @Query(value = "SELECT e FROM EmEmpleados e " +
-            "WHERE e.idCiaEmpleado IN (SELECT DISTINCT cli.idCiaEmpleadoTamSdm FROM ClClientes cli " +
-            "WHERE cli.idCliente IN (SELECT DISTINCT p.idCliente FROM PrProyectos p WHERE p.idProyecto= :idProyecto ) )")
-    List<EmEmpleados> getTAMProyecto(@Param("idProyecto") Integer idProyecto);
-
-    @Query(value = "SELECT e FROM EmEmpleados e " +
-            "WHERE e.idCiaEmpleado IN (SELECT DISTINCT ue.idCiaPM  FROM  CtUnidadesEjecucion ue WHERE ue.idUnidadEjecucion IN" +
-            " (SELECT DISTINCT p.idUnidadEjecucion FROM PrProyectos p WHERE p.idProyecto = :idProyecto))")
-    List<EmEmpleados> getPMProyecto(@Param("idProyecto") Integer idProyecto);
 
     /**
      * Esta query busca aquellos empleados activos que ocupen un puésto dentro de la lista
@@ -595,22 +567,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.tarjeta = :tarjeta AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >=current_date)")
     List<EmEmpleados> findEmpleadoByTarjeta(@Param("tarjeta") String tarjeta);
 
-    //Obtiene una lista de empleados activos con tarjeta de empleado en el momento de la consulta
-    @Query("SELECT e FROM EmEmpleados e WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia > CURRENT_DATE AND e.tarjeta IS NOT NULL)")
-    List<EmEmpleados> getAllActiveEmployeesWithCard();
 
     //////////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
 
-    //Devuelve una lista con todos los responsables técnicos de los proyectos que hay activos
-    @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p WHERE " +
-            "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
-    List<EmEmpleados> getAllRtsFromActiveProjects();
-
-    //Devuelve una lista con todos los responsables técnicos de todos los proyectos
-    @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRT FROM PrProyectos as p)")
-    List<EmEmpleados> getAllRtsFromAllProjects();
 
     //Devuelve una lista de empleados de los proyectos que se es responsable técnico
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaEmpleado IN (SELECT ep.idCiaEmpleado FROM PrEquiposTrabajo ep WHERE ep.proyecto.idCiaRT IN (:idRTList) )")
@@ -622,10 +581,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "(p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6))")
     List<EmEmpleados> getAllRcsFromActiveProjects();
 
-    //Devuelve una lista con todos los responsables comerciales de todos los proyectos
-    @Query("SELECT NEW EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +
-            "FROM EmEmpleados as e WHERE e.idCiaEmpleado IN (SELECT p.idCiaRC FROM PrProyectos as p)")
-    List<EmEmpleados> getAllRcsFromAllProjects();
 
     /**
      * Busca el idCiaEmpleado a partir del email del empleado

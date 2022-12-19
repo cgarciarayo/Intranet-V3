@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -10,6 +11,7 @@ import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Page;
@@ -29,7 +31,6 @@ import java.util.List;
 public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
     private static final String ADMINISTRACION = "administraciónRRHH";
     private static final String MANAGER = "mánager";
 
@@ -48,7 +49,7 @@ public class SolicitudesController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  Get overexertion request for validation",
+        log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
                 userLoggedIn, RequestMethod.GET);
 
         try {
@@ -59,7 +60,7 @@ public class SolicitudesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
@@ -73,7 +74,7 @@ public class SolicitudesController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  Get overexertion request for validation",
+        log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
                 userLoggedIn, RequestMethod.GET);
         try {
             switch (originView){
@@ -92,7 +93,7 @@ public class SolicitudesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 //    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
@@ -160,7 +161,7 @@ public class SolicitudesController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  Set overexertion request validation",
+        log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
                 userLoggedIn, RequestMethod.PUT);
         if (motivoRechazo == null) {
             motivoRechazo = "";
@@ -172,7 +173,7 @@ public class SolicitudesController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -194,17 +195,17 @@ public class SolicitudesController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        log.info("[{}] {} -  Set overexertion request validation",
+        log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
                 userLoggedIn, RequestMethod.POST);
         try {
             solicitudesService.save(solicitudSobreesfuerzo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error("", e);
+            log.error(StringUtils.EMPTY, e);
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 

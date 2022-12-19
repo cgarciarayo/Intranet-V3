@@ -1,4 +1,4 @@
-package es.futurespace.intranet.controller;
+package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.controller.comunicacion.ComunicacionController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;

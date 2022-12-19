@@ -13,22 +13,12 @@ export const imputacionesActividadService = {
   getStatusValidationsManagers,
   getStatusValidationsRT,
   getPeriodosValidations,
-  // getActivityAllocationRequestQueryAdmin,
   getActivityAllocationRequestQuery,
   exportIAsConsulta,
-  // exportIAsConsultaAdmin,
-  // getActivityAllocationRequestQueryManager,
-  // exportIAsConsultaManager,
   getEstadoIas,
   getIAsEmpleadosEstados,
   getAllIAsEmpleadosEstados,
-  // getActivityAllocationRequestQueryRT,
-  // exportIAsConsultaRT,
-  // getActivityAllocationRequestQueryRC,
-  // exportIAsConsultaRC,
   exportIAsConsultaEstadoValidaciones,
-  // exportIAsConsultaValidador,
-  // getActivityAllocationRequestQueryValidador,
   getEstadosImputacionesEmpleados,
   getEstadosImputacionesEmpleadosManager,
   getEstadosImputacionesEmpleadosRT,
@@ -186,26 +176,6 @@ function getProductivityReports(consult) {
   })
 }
 
-// function getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/ia/consultas/admin',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idManagerList: idManagerList,
-//       idRTList: idRTList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
 function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList){
   return AXIOS({
     method: 'get',
@@ -225,29 +195,6 @@ function getActivityAllocationRequestQuery(originView, idEmpleadoList, fechaInic
     }
   })
 }
-// function exportIAsConsultaAdmin(idEmpleadosList, fechaInicio, fechaFin, idManagerList, managersNames, idRTList, rTsNames, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/ia/consultas/admin/exportarInforme',
-//     params: {
-//       idEmpleadosList: idEmpleadosList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idManagerList: idManagerList,
-//       idRTList: idRTList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-//     data: [
-//       managersNames,
-//       rTsNames,
-//     ],
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
 function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, idManagerList, managersNames, idRTList, rTsNames, idProyectoList, idUnidadEjecucionList){
   return AXIOS({
     method: 'post',
@@ -272,43 +219,6 @@ function exportIAsConsulta(originView, idEmpleadosList, fechaInicio, fechaFin, i
     }
   })
 }
-// function getActivityAllocationRequestQueryManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/ia/consultas/manager',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportIAsConsultaManager(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/ia/consultas/manager/exportarInforme',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
 
 function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, idRT) {
   return AXIOS({
@@ -327,84 +237,6 @@ function exportIAsConsultaEstadoValidaciones( fechaInicio, fechaFin, idManager, 
     }
   })
 }
-
-// function getActivityAllocationRequestQueryRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/ia/consultas/RT',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportIAsConsultaRT(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/ia/consultas/RT/exportarInforme',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function getActivityAllocationRequestQueryRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/ia/consultas/RC',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportIAsConsultaRC(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'post',
-//     url: '/api/ia/consultas/RC/exportarInforme',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     responseType: 'blob',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
 
 function getEmployeeIas(idCiaEmpleado, fechaInicio, fechaFin, idsProyectos, idsUnidadesEjecucion) {
   return AXIOS({
@@ -635,44 +467,6 @@ function validateIA(ia, estado, comentario) {
     }
   })
 }
-
-// function getActivityAllocationRequestQueryValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//   return AXIOS({
-//     method: 'get',
-//     url: '/api/ia/consultas/validador',
-//     params: {
-//       idEmpleadoList: idEmpleadoList,
-//       fechaInicio: fechaInicio,
-//       fechaFin: fechaFin,
-//       idProyectoList: idProyectoList,
-//       idUnidadEjecucionList: idUnidadEjecucionList,
-//     },
-
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Authorization: sessionStorage.getItem('token')
-//     }
-//   })
-// }
-
-// function exportIAsConsultaValidador(idEmpleadoList, fechaInicio, fechaFin, idProyectoList, idUnidadEjecucionList) {
-//     return AXIOS({
-//       method: 'post',
-//       url: '/api/ia/consultas/validador/exportarInforme',
-//       params: {
-//         idEmpleadoList: idEmpleadoList.toString(),
-//         fechaInicio: fechaInicio,
-//         fechaFin: fechaFin,
-//         idProyectoList: idProyectoList.toString(),
-//         idUnidadEjecucionList: idUnidadEjecucionList.toString()
-//       },
-//       responseType: 'blob',
-//       headers: {
-//         'Content-Type': 'application/json',
-//         Authorization: sessionStorage.getItem('token')
-//       }
-//     })
-// }
 
 function getEmployeesWithoutIA(idProyecto, fechaInicio, fechaFin) {
   return AXIOS({

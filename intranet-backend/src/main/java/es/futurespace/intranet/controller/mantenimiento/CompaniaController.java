@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -33,7 +34,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 public class CompaniaController {
 
     private static final Logger log = LogManager.getLogger(CompaniaController.class);
-    private static final String ENTITY_NAME = "ClClientes";
+
 
     private static final String URI_BASE = "/api/compania/";
 
@@ -68,7 +69,7 @@ public class CompaniaController {
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<CoCompania> compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, ENTITY_NAME);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
 
             return ResponseEntity.ok().headers(headers).body(compania);
         } catch (IntranetException e) {
@@ -116,7 +117,7 @@ public class CompaniaController {
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<CompaniaDTO> companiaDTOs = companiaService.getCompaniaDTOPageable(pageable, userTextFilter);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(companiaDTOs, ENTITY_NAME);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(companiaDTOs, Constants.ENTITY_NAME_COMPANIA);
 
             return ResponseEntity.ok().headers(headers).body(companiaDTOs);
         } catch (IntranetException e) {
@@ -190,7 +191,7 @@ public class CompaniaController {
 
             return ResponseEntity.created(new URI(URI_BASE + companiaUpdated.getIdCompania()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_COMPANIA,
                             companiaUpdated.getIdCompania().toString()))
                     .body(companiaUpdated);
         } catch (IntranetException e) {
@@ -235,7 +236,7 @@ public class CompaniaController {
 
             return ResponseEntity.created(new URI(URI_BASE + companiaCreated.getIdCompania()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_COMPANIA,
                             companiaCreated.getIdCompania().toString()))
                     .body(companiaCreated);
         } catch (IntranetException e) {
