@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -172,21 +173,21 @@ public class ClientesServiceImpl implements ClientesService {
         try {
             if (empleado.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-                log.info("[{}] - Employee has admin role and can see all projects and clients", userLoggedIn);
+                log.info(LogConstants.LOG_ADMIN_NOT_PROJECTCLIENTS, userLoggedIn);
                 if (fromActiveProjects) {
-                    log.info("[{}] - Getting clients from active projects", userLoggedIn);
+                    log.info(LogConstants.LOG_GET_ACTIVE_PROJECTS, userLoggedIn);
                     return clienteRepository.getAllClientesLimitedFromActiveProjects();
                 } else {
-                    log.info("[{}] - Getting clients from all projects", userLoggedIn);
+                    log.info(LogConstants.LOG_GET_ALL_PROJECTS, userLoggedIn);
                     return clienteRepository.getAllClientesLimitedFromAllProjects();
                 }
             }
 
             if (fromActiveProjects) {
-                log.info("[{}] - Getting clients from active projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_GET_ACTIVE_PROJECTS2, userLoggedIn);
                 return clienteRepository.getAllClientsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
             } else {
-                log.info("[{}] - Getting clients from all projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_GET_ALL_PROJECTS2, userLoggedIn);
                 return clienteRepository.getAllClientsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
             }
 
@@ -282,7 +283,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         //Validación Pais
         if (pais==null){
-            log.error("[{}] El campo pais no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_PAIS_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
@@ -290,7 +291,7 @@ public class ClientesServiceImpl implements ClientesService {
         else{
             //Validación Provincia, el numero 79 es la valor asignado a spain
             if(pais.getIdPais() == 79 && provincia == null){
-                log.error("[{}] El campo provincia no puede ser null. Lanzando {}",
+                log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
@@ -299,7 +300,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         // Validación idCliente
         if (idCliente == null || idCliente < -1) {
-            log.error("[{}] El id del cliente no es válido [id={}]. Lanzando {}",
+            log.error(LogConstants.LOG_ID_NOT_VALID,
                     SecurityUtils.getCurrentUserLogin(),
                     idCliente,
                     IntranetException.class.getSimpleName());
@@ -308,14 +309,14 @@ public class ClientesServiceImpl implements ClientesService {
 
         // Validación nombre
         if (nombre == null) {
-            log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_CLIENTE_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else {   // Check nombre not exist already
             clienteAux = clienteRepository.findByNombreLike(nombre);
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error("[{}] Cliente con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_CLIENTE_EXIST,
                         SecurityUtils.getCurrentUserLogin(),
                         clienteAux.getNombre(),
                         clienteAux.getIdCliente(),
@@ -338,7 +339,7 @@ public class ClientesServiceImpl implements ClientesService {
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
-                log.error("[{}] Cliente con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_CLIENTE_EXIST,
                         SecurityUtils.getCurrentUserLogin(),
                         clienteAux.getNombre(),
                         clienteAux.getIdCliente(),
@@ -354,7 +355,7 @@ public class ClientesServiceImpl implements ClientesService {
             // Check that client exist
             clienteAux = clienteRepository.findByIdCliente(idCliente);
             if (clienteAux == null) {
-                log.error("[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_CLIENTE_NOT_EXIST,
                         SecurityUtils.getCurrentUserLogin(),
                         nombre,
                         idCliente,
@@ -375,35 +376,35 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void validateParamsLength(ClClientes cliente) throws IntranetException {
         if (cliente.getNombre() != null && cliente.getNombre().length() > 100) {
-            log.error("[{}] El campo nombre del cliente no puede exceder 100 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_NOMBRE_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getCif() != null && cliente.getCif().length() > 9) {
-            log.error("[{}] El campo cif del cliente no puede exceder 9 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_CIF_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getDireccion() != null && cliente.getDireccion().length() > 100) {
-            log.error("[{}] El campo direccion del cliente no puede exceder 100 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_DIRECCION_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getLocalidad() != null && cliente.getLocalidad().length() > 30) {
-            log.error("[{}] El campo localidad del cliente no puede exceder 30 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_LOCALIDAD_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getCodigoPostal() != null && cliente.getCodigoPostal().length() > 5) {
-            log.error("[{}] El campo codigo postal del cliente no puede exceder 5 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_CODPOST_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
@@ -411,28 +412,28 @@ public class ClientesServiceImpl implements ClientesService {
         }
 
         if (cliente.getTelefono1() != null && cliente.getTelefono1().length() > 12) {
-            log.error("[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_TEL1_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getTelefono2() != null && cliente.getTelefono2().length() > 12) {
-            log.error("[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_TEL2_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getFax() != null && cliente.getFax().length() > 12) {
-            log.error("[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_FAX_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (cliente.getWeb() != null && cliente.getWeb().length() > 100) {
-            log.error("[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_WEB_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
@@ -450,7 +451,7 @@ public class ClientesServiceImpl implements ClientesService {
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -467,7 +468,7 @@ public class ClientesServiceImpl implements ClientesService {
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RT role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -480,7 +481,7 @@ public class ClientesServiceImpl implements ClientesService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RC role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

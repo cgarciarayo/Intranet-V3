@@ -56,7 +56,6 @@ public class LogConstants {
 
     public static final String LOG_DEBUG_OUT = "[{}] CtUnidadesEjecucion = {}";
 
-    public static final String LOG_TRACE_RESPONSE = "[{}] {}";
 
     //ComunicacionService
 
@@ -67,6 +66,7 @@ public class LogConstants {
     public static final String LOG_NULL_FECHA = "[{}] fechaPublicacion is null. Throwing {}";
     public static final String LOG_NULL_NOMBRE = "[{}] nombre is null. Throwing {}";
     public static final String LOG_NULL_URL = "[{}] url is null. Throwing {}";
+    public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of documents for {}";
 
     //
     public static final String LOG_HORAS_TOTAL = "[{}] Inicio cálculo de horas totales";
@@ -89,7 +89,6 @@ public class LogConstants {
 
     public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
 
-    //public static final String LOG_ERROR_DOCUMENT =  "[{}] Error getting list of documents for {} ";
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
@@ -97,6 +96,8 @@ public class LogConstants {
     public static final String LOG_SET_MESSAGE = "[{}] CRON - setMessageToManagersOfFirstDayValidation";
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE ="[{}] - User has not PL role or validator role or admin role";
+    public static final String LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
+
     //ImputacionActividadServiceImp
     public static final String LOG_MIGRATION ="[{}] - Started migration of ias from V2";
     public static final String LOG_NOT_MIGRATION ="[{}] - Imputed period can not be migrated. Employee {}, date {} - {}";
@@ -111,13 +112,12 @@ public class LogConstants {
     public static final String LOG_IMP_PROJECT="[{}] - {} imputed projects";
     public static final String LOG_IMP_HOURS="[{}] - {} imputed hours";
 
-//AlarmaPeriodicaManager
+    //AlarmaPeriodicaManager
 
     public static final String LOG_ALARMA_PERIODICA = "[{}] Lista de alarmas periodicas activas encendidas con size: {}" ;
     public static final String LOG_NOT_ALARMA = "[{}] No hay alarmas activas";
 
     //AlarmaServiceImp
-
     public static final String LOG_ALARMA_NULOS = "[{}] Alarma tiene campos nulos, lanzando {}";
     public static final String LOG_ALARMA_FINICIO = "[{}] Alarma tiene la fechaInicio {} que es anterior a la actual, lanzando {}";
     public static final String LOG_ALARMA_NOMBRE = "[{}] Alarma con nombre {} ya existe, lanzando {}";
@@ -170,6 +170,100 @@ public class LogConstants {
     public static final String LOG_OFFICE_ID_NULL= "[{}] Office id is null. Throwing {}";
     public static final String LOG_OFFICE_ID_NOT_FOUND= "[{}] Office id not found. Throwing {}";
     public static final String LOG_DATE_NOT_AFTER= "[{}] Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
+    //EmpleadosServiceImp
+    public static final String LOG_EJECUACION_SIZE= "[{}] unidadEjecucionActiveList.size = {}";
+    public static final String LOG_EMPLOYEE_SIZE= "[{}] empleados.size = {}";
+    public static final String LOG_VACATION_DAYS_IDCIA= "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
+    public static final String LOG_NOT_FOUND_IDCIA= "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
+    public static final String LOG_EMPLOYEE_ID_NULL= "[{}] employee id is null. Throwing {}";
+    public static final String LOG_EMPLOYEE_NOT_MANAGER= "[{}] Employee can't be his own manager. Throwing {}";
+    public static final String LOG_HOURS_PER_WEER_NULL= "[{}] hours per week is null. Throwing {}";
+    public static final String LOG_JOIN_DATE_NULL= "[{}] joining date is null. Throwing {}";
+    public static final String LOG_LEAVED_BEFORE_JOIND= "[{}] company leaving date is before company joining date. Throwing {}";
+    public static final String LOG_NAME_NULL= "[{}] name is null. Throwing {}";
+    public static final String LOG_SURNAME_NULL= "[{}] surname is null. Throwing {}";
+    public static final String LOG_EMAIL_NULL= "[{}] email is null. Throwing {}";
+    public static final String LOG_EMAIL_EXIST= "[{}] email already exists. Throwing {}";
+    public static final String LOG_ID_POSITION_NULL= "[{}] position id is null. Throwing {}";
+    public static final String LOG_ID_OFFICE_NULL= "[{}] office id is null. Throwing {}";
+    public static final String LOG_ID_MANAGER_NULL= "[{}] manager id is null. Throwing {}";
+    public static final String LOG_CALCULE_VD= "[{}] Error calculatign vacacation days. Throwing {}";
+    public static final String LOG_GET_RT= "[{}] - Getting RTs";
+    public static final String LOG_GET_RC= "[{}] - Getting RCs";
+    public static final String LOG_NOT_M_OF_M= "[{}] - You can not be the manager of your manager";
+    public static final String LOG_MANID_NOT_VALID= "[{}] manager id is not valid. Throwing {}";
+    public static final String LOG_NOT_ROLE= "[{}] - User has not PL role or validator role or admin role";
+    public static final String LOG_EXT_CORREO_FUTURE = "[{}] Correo debe ser extension @futurespace.com/es. Lanzando{}";
+
+    //ClientesServiceImpl
+
+    public static final String LOG_ADMIN_NOT_PROJECTCLIENTS  = "[{}] - Employee has admin role and can see all projects and clients";
+    public static final String LOG_GET_ACTIVE_PROJECTS  = "[{}] - Getting clients from active projects";
+    public static final String LOG_GET_ALL_PROJECTS  = "[{}] - Getting clients from all projects";
+    public static final String LOG_GET_ACTIVE_PROJECTS2  = "[{}] - Getting clients from active projects for this user";
+    public static final String LOG_GET_ALL_PROJECTS2  = "[{}] - Getting clients from all projects for this user";
+    public static final String LOG_CLIENTE_NOT_NULL  = "[{}] El campo nombre del cliente no puede ser null. Lanzando {}";
+    public static final String LOG_PAIS_NOT_NULL  = "[{}] El campo pais no puede ser null. Lanzando {}";
+    public static final String LOG_PROVINCIA_NOT_NULL  = "[{}] El campo provincia no puede ser null. Lanzando {}";
+    public static final String LOG_ID_NOT_VALID  = "[{}] El id del cliente no es válido [id={}]. Lanzando {}";
+    public static final String LOG_CLIENTE_EXIST  = "[{}] Cliente con nombre {} ya existe. Id [{}] encontrado. Lanzando {}";
+    public static final String LOG_CLIENTE_NOT_EXIST  = "[{}] Cliente con nombre {} no existe existe. Id [{}] no encontrado. Lanzando {}";
+    public static final String LOG_NOMBRE_LESS  = "[{}] El campo nombre del cliente no puede exceder 100 caracteres. Lanzando {}";
+    public static final String LOG_CIF_LESS  = "[{}] El campo cif del cliente no puede exceder 9 caracteres. Lanzando {}";
+    public static final String LOG_DIRECCION_LESS  = "[{}] El campo direccion del cliente no puede exceder 100 caracteres. Lanzando {}";
+    public static final String LOG_LOCALIDAD_LESS  = "[{}] El campo localidad del cliente no puede exceder 30 caracteres. Lanzando {}";
+    public static final String LOG_CODPOST_LESS  = "[{}] El campo codigo postal del cliente no puede exceder 5 caracteres. Lanzando {}";
+    public static final String LOG_TEL1_LESS  = "[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}";
+    public static final String LOG_TEL2_LESS  = "[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}";
+    public static final String LOG_FAX_LESS  = "[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}";
+    public static final String LOG_WEB_LESS  = "[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}";
+
+    //CompañiaServiceImpl
+    public static final String LOG_NOMBRE_COMPANIA_NOTNULL  = "[{}] El campo nombre de la compañia no puede ser null. Lanzando {}";
+    public static final String LOG_COMPANIA_EXIST  = "[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}";
+
+    //CompromisosServiceImpl
+    public static final String LOG_COMPROMISOS_SIZE  = "[{}] allCompromisos.size = {}";
+    public static final String LOG_COMPROMISOS_ACTIVOS_SIZE  = "[{}] compromisosActivosList.size = {}";
+    public static final String LOG_COMPROMISOS_SEARCH  = "[{}] Buscando compromiso con nombre=[{}]";
+    public static final String LOG_COMPROMISOS_NOMBRE_EXIST  = "[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_CT_COMPROMISOS  = "[{}] CtCompromisos = {}";
+    public static final String LOG_UPDATE_ID_COMPROMISOS  = "[{}] Actualizando compromiso con id[{}]";
+    public static final String LOG_CTCOMPROMISOS_NOT_EXIST  = "[{}] Trying to update non existent CtCompromisos. Throwing {}";
+    public static final String LOG_CTCOMPROMISOS_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}";
+    public static final String LOG_CTCOMPROMISOS_BAJA_ID  = "[{}] Dando de baja CtCompromisos con id[{}]";
+    public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+
+    public static final String LOG_COMPROMISOS  = "[{}] compromiso = ";
+    public static final String LOG_COMPROMISOS_ID_NULL  = "[{}] compromiso con id[{}] = null. Lanzando {}";
+    public static final String LOG_NOMBRE_VALID  = "[{}] Validando nombre [{}]";
+    public static final String LOG_NOMBRE_NOT_ESPECIFICADO  = "[{}] El campo nombre no esta especificado. Lanzando {}";
+    public static final String LOG_NOMBRE_MORE_EXT  = "[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}";
+    public static final String LOG_ID_VALID  = "[{}] Validando id [{}]";
+    public static final String LOG_ID_LESS  = "[{}] El campo id no puede ser menor que 0. Lanzando {}";
+
+    //ContactosServiceImp
+    public static final String LOG_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
+    public static final String LOG_ALL_CONTACTS = "[{}] getAll Contactos";
+    public static final String LOG_CT_CONTACTS = "[{}] get CtContactos";
+    public static final String LOG_CT_CONTACTS_ID = "[{}] CtContactos con id[{}] = null. Lanzando {}";
+    public static final String LOG_CREATE_CONTACT = "[{}] createContacto";
+    public static final String LOG_CT_CONTACTS2 = "[{}] CtContactos. Lanzando {}";
+    public static final String LOG_UPDATE_CONTACT = "[{}] updateContacto";
+    public static final String LOG_DELETE_ID_CONTACT = "[{}] Se va a eliminar definitivamente el contacto con idContacto {} y idCliente {}";
+    public static final String LOG_VALID_CONTACT = "[{}] Validando id de contacto [{}]";
+    public static final String LOG_ID_NOT_NULL = "[{}] El campo id no puede ser null o menor que 0. Lanzando {}";
+    public static final String LOG_VALID_CLIENTE= "[{}] Validando id de Cliente [{}]";
+    public static final String LOG_VALID_CT_CONTACT= "[{}] Validando CtContactos [{}]";
+    public static final String LOG_EXIST_CONTACT= "[{}] Ya existe un contacto con el mismo email {}";
+    public static final String LOG_CT_CONTACT_NOTNULL= "[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}";
+    public static final String LOG_ID_CLIENTE_NOT_NULL = "[{}] El campo id de cliente no puede ser null o menor que 0. Lanzando {}";
+    public static final String LOG_VALID_LENGTH_CLIENTE= "[{}] validate Length Contacto [{}]";
+
+    //CuetaBancariaServiceImpl
+    public static final String LOG_VALID_CUENTABAN= "[{}] - validarCuentaBancaria ";
+
+
 
 
 

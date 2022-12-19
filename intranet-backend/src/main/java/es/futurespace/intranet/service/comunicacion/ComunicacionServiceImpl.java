@@ -69,7 +69,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return listDocumentos;
 
         } catch (Exception e) {
-            log.error("Error getting list of documents for {}", vistaOrigen, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST, vistaOrigen, e);
             throw e;
         }
 
@@ -92,7 +92,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             documento.setIdCiaUsuarioAlta(userUidCia);
             documentosRepository.save(documento);
 
-            log.info("Document Created");
+            log.info(Constants.DOCUMENTO_CREADO);
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -126,7 +126,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 String url = documento.getUrl();
                 documentosRepository.updateDocument(idDocumento, nombre, idOficina, url, fechaPublicacion, userUidCia);
 
-                log.info("Document updated");
+                log.info(Constants.DOCUMENTO_UPDATE);
             }
             return documento;
         } catch (Exception e) {
@@ -150,7 +150,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             if (idDocumento == null) {
-                log.error("ID Document is null");
+                log.error(Constants.DOCUMENTO_ID_NULL);
                 throw new IntranetException(ErroresEnum.DOCUMENT_ID_NULL);
             } else {
                 documentToDelete = getDocumentToUpdateOrDelete(idDocumento);
@@ -161,7 +161,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 }
             }
 
-            log.info("Document deleted");
+            log.info(Constants.DOCUMENTO_DELETE);
             return documentToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

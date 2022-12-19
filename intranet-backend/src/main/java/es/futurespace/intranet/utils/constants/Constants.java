@@ -83,6 +83,12 @@ public final class Constants {
 
     public static final String DOMINIO_FUTURE = "@futurespace.es";
 
+    public static final String DOCUMENTO_CREADO = "Document Created";
+    public static final String DOCUMENTO_UPDATE = "Document updated";
+    public static final String DOCUMENTO_ID_NULL = "ID Document is null";
+
+    public static final String DOCUMENTO_DELETE = "Document deleted";
+
     public static final String TIPO_DOCUMENTO = "Cheque";
     public static final String TIPO_DOCUMENTO2 = "Solicitud";
     public static final String TIPO_DOCUMENTO3 = "Conciliación";
@@ -194,7 +200,6 @@ public final class Constants {
     public static final Integer RECHAZADA = 4;
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
-    public static final String WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
 
     public static final String ROLE_EMPLEADO = "ROLE_MANAGER";
 
@@ -272,7 +277,6 @@ public final class Constants {
     public static final String PERIODO = "&lt;PERIODO&gt;";
     public static final String DATE_FORMAT = "dd-MM-yyyy";
 
-    public static final String STRING_DEFAULT_DEBUG = "[{}] {}";
 
     public static final String EVENTO_IA = "IA Rechazado";
     public static final String EVENTO_IA2 = "Proyecto Modificado";
@@ -303,14 +307,13 @@ public final class Constants {
 
     public static final Integer COMPANIA_DEF = 1;
 
-    public static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
-
     public static final String KEY_CIFRADO_BBDD = "cuentabancaria";
 
     public static final int FILTER_OPTION_RESP_TECNICO = 1;
     public static final int FILTER_OPTION_RESP_COMERCIAL = 2;
     public static final int FILTER_OPTION_EU = 3;
     public static final int FILTER_OPTION_ALL = 4;
+    public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
     //////////////////////////////CONTROLADORES/////////////////////////
 

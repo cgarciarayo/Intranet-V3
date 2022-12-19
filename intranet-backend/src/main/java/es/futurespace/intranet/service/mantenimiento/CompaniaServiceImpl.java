@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
@@ -175,14 +176,14 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         // Validación nombre
         if (StringUtils.isBlank(nombre)) {
-            log.error("[{}] El campo nombre de la compañia no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_NOMBRE_COMPANIA_NOTNULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         } else { // Check nombre not exist already
             companiaAux = companiaRepository.findByNombreLike(nombre);
             if (companiaAux != null && !compania.getIdCompania().equals(companiaAux.getIdCompania())) {
-                log.error("[{}] Compañía con nombre {} ya existe. Id [{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_COMPANIA_EXIST,
                         SecurityUtils.getCurrentUserLogin(),
                         companiaAux.getNombre(),
                         companiaAux.getIdCompania(),
