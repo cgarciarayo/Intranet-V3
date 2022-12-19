@@ -50,7 +50,7 @@ public class ValoresServiceImpl implements ValoresService {
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
+                valoresList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
             }
 
             return valoresList;
@@ -71,7 +71,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores createValores(CtValores valores) throws Exception {
         try {
-            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -112,7 +112,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores updateValores(CtValores valores) throws Exception {
         try {
-            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -159,7 +159,7 @@ public class ValoresServiceImpl implements ValoresService {
     @Override
     public CtValores bajaValores(CtValores valores) throws Exception {
         try {
-            log.debug(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
 
             ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
 
@@ -200,7 +200,7 @@ public class ValoresServiceImpl implements ValoresService {
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LogConstants.LOG_TRACE_RESPONSE, SecurityUtils.getCurrentUserLogin(), e));
+                valoresList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
             }
             return valoresList;
         } catch (Exception e) {
