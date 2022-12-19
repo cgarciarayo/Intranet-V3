@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
@@ -43,14 +44,34 @@ public class EmpleadosControllerTest {
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
-        List<EmEmpleados> empleadosList = new ArrayList<>();
-        EmEmpleados empleado = new EmEmpleados();
     }
 
+    @Test
     public void testGetLoggedInEmployee() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<EmpleadosLoginDTO> result = null;
+
+        result = empleadosController.getLoggedInEmployee();
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
+    @Test
     public void testGetAllEmployees() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<EmEmpleados>> result = null;
+        List<EmEmpleados> empleados = new ArrayList<>();
+
+
+        Mockito.when(empleadosService.getAllEmployees(Mockito.anyBoolean(), Mockito.anyString()))
+                .thenReturn(empleados);
+
+        try {
+            result = empleadosController.getAllEmployees(true, StringUtils.EMPTY);
+        } catch (IntranetException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Test
