@@ -519,8 +519,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputationDisabled.set(true);
                         }
                     }else{
-                        if(today.after(proyecto.getFechaFin())){
-                            imputationDisabled.set(true);
+                        if(proyecto.getFechaFin() != null){
+                            if(today.after(proyecto.getFechaFin())){
+                                imputationDisabled.set(true);
+                            }
                         }
                     }
                 });
