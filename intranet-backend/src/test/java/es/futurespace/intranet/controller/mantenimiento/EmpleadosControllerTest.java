@@ -61,17 +61,21 @@ public class EmpleadosControllerTest {
     public void testGetAllEmployees() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
-        List<EmEmpleados> empleados = new ArrayList<>();
+        EmEmpleados empleados = new EmEmpleados();
+        empleados.setIdCiaEmpleado(0);
+        List<EmEmpleados> empleadosList = Arrays.asList(empleados);
 
 
         Mockito.when(empleadosService.getAllEmployees(Mockito.anyBoolean(), Mockito.anyString()))
-                .thenReturn(empleados);
+                .thenReturn(empleadosList);
 
         try {
             result = empleadosController.getAllEmployees(true, StringUtils.EMPTY);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
         }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
