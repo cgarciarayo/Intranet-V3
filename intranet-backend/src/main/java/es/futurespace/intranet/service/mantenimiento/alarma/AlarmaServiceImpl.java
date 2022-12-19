@@ -33,7 +33,7 @@ public class AlarmaServiceImpl implements AlarmaService {
      */
     @Override
     public AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
-        log.debug(Constants.STRING_DEFAULT_DEBUG, userLoggedIn, alarma);
+        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, alarma);
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         alarma.setEstado(false);
         if (camposNoNulos(alarma)) {
