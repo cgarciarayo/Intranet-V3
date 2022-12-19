@@ -576,6 +576,6 @@ public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Get vacatio
 public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
 
 
-
-
+    public static final String STRING_DEFAULT_DEBUG = "";
+    public static final String LOG_TRACE_RESPONSE = "";
 }

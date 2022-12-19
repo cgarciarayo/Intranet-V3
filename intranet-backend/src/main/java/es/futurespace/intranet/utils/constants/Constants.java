@@ -334,4 +334,5 @@ public final class Constants {
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
 
 
+    public static final String STRING_DEFAULT_DEBUG = "";
 }
