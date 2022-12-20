@@ -3,8 +3,6 @@ import {AXIOS} from "@/plugins/axios";
 export const solicitudesService = {
     retrieveSolicitudesSobreesfuerzoValidacion,
     retrieveSolicitudesSobreesfuerzoConsulta,
-    // retrieveSolicitudesSobreesfuerzoConsultaManager,
-    // retrieveSolicitudesSobreesfuerzoConsultaAdminPageable,
     validarSolicitudSobreesfuerzo,
     solicitudDiasSobreesfuerzoSave,
 }
@@ -33,30 +31,6 @@ function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions) {
         }
     })
   }
-// function retrieveSolicitudesSobreesfuerzoConsultaManager() {
-//   return AXIOS({
-//       method: 'get',
-//       url: '/api/solicitudes/sobreesfuerzo/consultaManager',
-//       headers: {
-//           'Content-Type': 'application/x-www-form-urlencoded',
-//           Authorization: sessionStorage.getItem('token')
-//       }
-//   })
-// }
-// function retrieveSolicitudesSobreesfuerzoConsultaAdminPageable (pageOptions) {
-//   return AXIOS({
-//       method: 'get',
-//       url: '/api/solicitudes/sobreesfuerzo/consultaAdmin',
-//       params: {
-//           page:pageOptions.page,
-//           size:pageOptions.itemsPerPage,
-//           sort:pageOptions.sorting,
-//       },
-//       headers: {
-//           Authorization: sessionStorage.getItem('token')
-//       }
-//   })
-// }
 function solicitudDiasSobreesfuerzoSave(sobreesfuezo, idEstado) {
     return AXIOS({
         method: 'post',
