@@ -389,6 +389,8 @@ public class LogConstants {
     public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
     public static final String LOG_GET_EMPLOYEEIDCIA = "[{}] {} -  get employee with idCia:{}";
     public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE = "[{}] {} - get all active employees on date range: {} - {}";
+    public static final String LOG_GET_ALLEMPLOYEESTOSETINFO = "[{}] - Getting all employees to set information into employee selector";
+
     public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
     public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID = "[{}] {} - get all employees with position id:{}";
@@ -425,6 +427,7 @@ public class LogConstants {
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
     public static final String LOG_GET_PUESTOS = "[{}] {} -  puestos [{}]";
     public static final String LOG_DELETE_PUESTOS = "[{}] {} -  baja puestos id[{}]";
+    public static final String LOG_DEBUG_ELAPSEDTIMEPUESTOS = "[{}] Elapsed time = {}ms";
 
     //////////////////////Roles controller//////////////////////
     public static final String LOG_ASSIGN_ROLETOSEVERALEMPLEADOS = "[{}] {} -  assign a role to several Empleados";

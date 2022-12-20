@@ -332,6 +332,17 @@ public final class Constants {
     public static final String ENTITY_NAME_CLIENTES = "ClClientes";
     //////////////////////Compania controller//////////////////////
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
+    //////////////////////Empleados controller//////////////////////
+    public static final String EMPLOYEES = "EmEmpleados";
+    //////////////////////EstadosOferta controller//////////////////////
+    public static final String ENTITY_NAME_ESTADOSOFERTA = "CtEstadosOferta";
+    //////////////////////ProbabilidadesVenta controller//////////////////////
+    public static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidades Venta Controller";
+    //////////////////////Sectores controller//////////////////////
+    public static final String SECTORES_CONTROLLER_ENTITY = "sectores";
+    public static final String CTSECTORES_CONTROLLER_ENTITY = "CtSectores";
+    //////////////////////TipoCliente controller//////////////////////
+    public static final String TIPOCLIENTE_ENTITY_NAME = "CtTiposCliente";
 
 
     public static final String STRING_DEFAULT_DEBUG = "";

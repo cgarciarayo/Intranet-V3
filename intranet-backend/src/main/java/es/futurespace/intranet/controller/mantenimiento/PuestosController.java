@@ -130,7 +130,7 @@ public class PuestosController {
                 resultList = puestosService.getAllPuestos(userLoggedIn);
             }
             httpStatus = HttpStatus.OK;
-            log.debug("[{}] Elapsed time = {}ms", userLoggedIn, System.currentTimeMillis() - startTime);
+            log.debug(LogConstants.LOG_DEBUG_ELAPSEDTIMEPUESTOS, userLoggedIn, System.currentTimeMillis() - startTime);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
