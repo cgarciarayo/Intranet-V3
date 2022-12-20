@@ -37,6 +37,7 @@ public class MockSecurityTest {
 
         EmEmpleados emEmpleados = new EmEmpleados();
         emEmpleados.setOficina(ctOficinas);
+        emEmpleados.setIdCiaEmpleado(0);
         return emEmpleados;
     }
 

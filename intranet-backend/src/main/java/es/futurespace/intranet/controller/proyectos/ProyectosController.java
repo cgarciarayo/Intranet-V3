@@ -491,36 +491,6 @@ public class ProyectosController {
     }
 
     /**
-     * Método para saber si el usuario tiene el rol de ADMIN
-     *
-     * @return un empleado
-     */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_USER')")
-    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getAdminUser() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            log.info(LogConstants.LOG_GET_ADMINUSUARIO, userLoggedIn, RequestMethod.GET);
-            return new ResponseEntity<>(proyectoService.getAdminUser(), HttpStatus.OK);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
-    /**
      * método para obtener los proyectos hijos del proyecto
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
@@ -619,7 +589,6 @@ public class ProyectosController {
         log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdsUE(idsUE), HttpStatus.OK);
-
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -639,12 +608,14 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
+
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
+
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);
