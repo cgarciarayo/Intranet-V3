@@ -382,5 +382,10 @@ public final class Constants {
     public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
     public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
     ///////////////////////UTILS////////////////////////////
-    ////////////////////Logging/////////////////////////
+    ////////////////////Mail>SmtpMailSender/////////////////////////
+    public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
+    public static final String SPRING_PROFILE_DES = "INTRANET DES -";
+    public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
+    public static final String MONTAREMAIL_CID = "cid:";
+
 }

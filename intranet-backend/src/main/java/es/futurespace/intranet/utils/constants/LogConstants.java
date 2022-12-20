@@ -627,5 +627,21 @@ public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get 
 
     ///////////////////////UTILS////////////////////////////
     ////////////////////Logging/////////////////////////
+public static final String ERRORLOG = "error";
+public static final String ACCESSLOG = "access";
+public static final String LOG_GENERATETRID = "[{}] {} - Get past vacations days query admin";
+    ////////////////////Mail/////////////////////////
+public static final String LOG_SENDEMAIL = "Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}";
+public static final String LOG_SENDEMAILTOUSER = "Sent e-mail to User '{}'";
+public static final String LOG_SENDEMAILWARN = "E-mail could not be sent to user '{}', exception is: {}";
+public static final String LOG_MOCKMAILSENDER_BODY = "Body: ";
+public static final String LOG_MOCKMAILSENDER_MAILTO = "Sending mail to ";
+public static final String LOG_MOCKMAILSENDER_SUBJECT = "Subject: ";
+public static final String LOG_MOCKMAILSENDER_CC = "CC ";
+public static final String LOG_SEND_ERROR1 = "Ha ocurrido un error al mandar el mensaje. Excepción: {}";
+public static final String LOG_SEND_ERROR2 = "Error  al mandar el mensaje a {}. Excepción: {}";
+
+
+
 
 }

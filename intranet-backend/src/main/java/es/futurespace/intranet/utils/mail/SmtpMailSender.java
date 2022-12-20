@@ -1,6 +1,7 @@
 package es.futurespace.intranet.utils.mail;
 
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +21,8 @@ public class SmtpMailSender implements MailSender {
 
     private static final Logger log = LogManager.getLogger(SmtpMailSender.class);
     private JavaMailSender javaMailSender;
-    public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
-    public static final String SPRING_PROFILE_DES = "INTRANET DES -";
     private static final String CID_LOGO_FUTURE = java.util.UUID.randomUUID().toString();
-    private static final String ENV_MAIL_ASESORIA = "mail.asesoria";
 
-    private static final String ENV_MAIL_RRHH = "mail.rrhh";
 
 
     @Value("${spring.profiles.active}")
@@ -48,10 +45,10 @@ public class SmtpMailSender implements MailSender {
             //body = getBodyConcatUrl(body);
             javaMailSender.send(montarEmail(to, cc, bcc, subject, body));
         } catch (MessagingException me) {
-            log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
+            log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
             throw me;
         } catch (Exception e) {
-            log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
+            log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
             throw e;
         }
     }
@@ -60,7 +57,7 @@ public class SmtpMailSender implements MailSender {
         MimeMessage message = javaMailSender.createMimeMessage();
         MimeMessageHelper helper;
 
-        body = body.replace("cid:", "cid:" + CID_LOGO_FUTURE);
+        body = body.replace(Constants.MONTAREMAIL_CID, Constants.MONTAREMAIL_CID + CID_LOGO_FUTURE);
 
         helper = new MimeMessageHelper(message, true); // true indicates
 
@@ -74,8 +71,8 @@ public class SmtpMailSender implements MailSender {
             helper.setTo(to.toArray(new String[0]));
             helper.setText(body, true); // true indicates html
             helper.addInline(CID_LOGO_FUTURE, new URLDataSource(SmtpMailSender.class.getClassLoader().getResource("Future_Space_logo.png")));
-            if (to.contains(env.getProperty(ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
-                helper.setFrom(env.getProperty(ENV_MAIL_ASESORIA));
+            if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
+                helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {
                 helper.setFrom(env.getProperty("spring.mail.username"));//Mail de la intranet
             }
@@ -94,10 +91,10 @@ public class SmtpMailSender implements MailSender {
             body = getBodyConcatUrl(body);
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
-            log.error("Ha ocurrido un error al mandar el mensaje. Excepción: {}", me.getMessage());
+            log.error(LogConstants.LOG_SEND_ERROR1, me.getMessage());
             throw me;
         } catch (Exception e) {
-            log.error("Error  al mandar el mensaje a {}. Excepción: {}", to, e.getMessage());
+            log.error(LogConstants.LOG_SEND_ERROR2, to, e.getMessage());
             throw e;
         }
     }
@@ -229,9 +226,9 @@ public class SmtpMailSender implements MailSender {
         String subjectPrefix = "";
 
         if (Constants.SPRING_PROFILE_PREPRODUCTION.equals(activeProfile)) {
-            subjectPrefix = SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
+            subjectPrefix = Constants.SPRING_PROFILE_PREPRODUCTIONMAIL + " " + subject;
         } else if (Constants.SPRING_PROFILE_DEVELOPMENT.equals(activeProfile)) {
-            subjectPrefix = SPRING_PROFILE_DES + " " + subject;
+            subjectPrefix = Constants.SPRING_PROFILE_DES + " " + subject;
         } else if (Constants.SPRING_PROFILE_PRODUCTION.equals(activeProfile)) {
             subjectPrefix = subject;
         }
