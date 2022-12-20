@@ -22,7 +22,6 @@ import java.util.List;
 public class OficinasController {
 
     private static final Logger log = LogManager.getLogger(OficinasController.class);
-    private static final String FINALLY_RESPONSE = "[{}] Response {}";
 
     @Autowired
     private OficinasService oficinasService;
@@ -47,7 +46,7 @@ public class OficinasController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }
@@ -72,7 +71,7 @@ public class OficinasController {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
 
     }

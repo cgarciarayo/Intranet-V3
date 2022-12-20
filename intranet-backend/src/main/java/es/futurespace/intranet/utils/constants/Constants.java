@@ -360,6 +360,13 @@ public final class Constants {
 
     //////////////////////Valores controller//////////////////////
     public static final String VALORES_ENTITY_NAME = "CtValores";
+    //////////////////////Pedido controller//////////////////////
+    public static final String FICHERO_GUARDADO_CORRECTAMENTE = "Fichero %s guardado correctamente";
+    public static final String MINE_TYPE_OFFICE_SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public static final String MINE_TYPEMSWORD = "application/msword";
+    public static final String DOWNLOAD_FILE_NAME = "DownloadFileName";
+    //////////////////////Proyectos controller//////////////////////
+    public static final String PROYECTOS_ENTITY_NAME = "PrProyectos";
 
 
 
