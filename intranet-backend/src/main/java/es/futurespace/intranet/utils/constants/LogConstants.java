@@ -263,9 +263,54 @@ public class LogConstants {
     //CuetaBancariaServiceImpl
     public static final String LOG_VALID_CUENTABAN= "[{}] - validarCuentaBancaria ";
 
+    //EstadoOfertaServiceImpl
+    public static final String LOG_ESTADOS_NOMBRE_EXIST  = "[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
+    public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
+    public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
+            " Lanzando {}";
+    public static final String LOG_BAJA_CTESTADOOFERTA= "[{}] Dando de baja CtEstadosOferta con id[{}]";
+    public static final String LOG_BAJA_CTESTADOPROYECTO= "[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+    public static final String LOG_CTESTADOOFERTA_ID_NOTNULL= "[{}] El id del estado de oferta no puede ser null. Lanzando {}";
+    public static final String LOG_CTESTADOOFERTA_NOMBRE_NOTNULL= "[{}] El nombre del estado de oferta no puede ser null. Lanzando {}";
+    public static final String LOG_CTESTADOOFERTA_NOMBRE_LESS= "[{}] El nombre del estado de oferta no puede exceder 50 caracteres. Lanzando {}";
+    public static final String LOG_ESTADOOFERTA_NOT_EXIST= "[{}] Estado de oferta con id[{}] no existe. Lanzando {}";
+    public static final String LOG_ESTADOOFERTA_EXIST= "[{}] Estado de oferta con nombre {} ya existe. Lanzando {}";
 
+    //EstadosProyectoServiceImpl
+    public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
+    public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
+    public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
+    public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
+            " Lanzando {}";
+    public static final String LOG_BAJA_CTESTADOPROYECTO2= "[{}] Dando de baja CtEstadosProyecto con id[{}]";
+    public static final String LOG_CTESTADOPROYECTO_LESS= "[{}] EstadosProyecto con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_CTESTADOPROYECTO_EXIST= "[{}] estadosProyecto con nombre[{}] ya existe. Lanzando {}";
 
+    //ProbabilidadesVentaServiceImpl
+    public static final String LOG_PROBVENTA_IDNULL= "[{}] probabilidades venta con id[{}] = null. Lanzando {}";
+    public static final String LOG_PROBVENTA_PROBEXIST= "[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_TRY_BAJA_TIPOPROYECTO= "[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}";
+    public static final String LOG_PROB_NOT_ESPECIFICADO  = "[{}] El campo probabilidad no esta especificado. Lanzando {}";
+    public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
 
+    //PuestosServiceImpl
+
+    public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
+    public static final String LOG_PUESTO  = "[{}] puestos = ";
+    public static final String LOG_PUESTO_IDNULL  = "[{}] puestos con id[{}] = null. Lanzando {}";
+    public static final String LOG_PUESTO_SEARCH  = "[{}] Buscando puestos con nombre=[{}]";
+    public static final String LOG_CTPUESTO  = "[{}] CtPuestos = {}";
+    public static final String LOG_UPDATE_PUESTO  = "[{}] Actualizando puestos con id[{}]";
+    public static final String LOG_IDCIA_MODIF  = "[{}] idCia Usuario Modificacion[{}]";
+    public static final String LOG_ID = "[{}] id[{}]";
+    public static final String LOG_TRY_BAJA_CTPUESTO= "[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}";
+    public static final String LOG_BAJA_CTPUESTO= "[{}] Dando de baja CtPuestos con id[{}]";
+    public static final String LOG_BAJA_CTPUESTO2= "[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
+
+    //RolesServiceImpl
 
 
 

@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.ProbabilidadesVentaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -65,7 +66,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
 
             if (ctProbabilidadesVenta == null) {
-                log.error("[{}] probabilidades venta con id[{}] = null. Lanzando {}", userLoggedIn, idProbabilidadesVenta,
+                log.error(LogConstants.LOG_PROBVENTA_IDNULL, userLoggedIn, idProbabilidadesVenta,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND);
             }
@@ -99,7 +100,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             // We cant add another probability with the same number
             CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaOnStartUpCache.getProbabilidadesVentaByProbabilidad(probabilidad);
             if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
-                log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_PROBVENTA_PROBEXIST,
                         userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
             }
@@ -149,7 +150,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             //If there is another register with the same probability throw an exception
             CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaOnStartupCache.getProbabilidadesVentaByProbabilidad(probabilidad);
             if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
-                log.error("[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_PROBVENTA_PROBEXIST,
                         userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
             }
@@ -197,7 +198,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
         CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
         try {
             if (ctProbabilidadesVenta == null) {
-                log.error("[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}",
+                log.error(LogConstants.LOG_TRY_BAJA_TIPOPROYECTO,
                         userLoggedIn, idProbabilidadesVenta, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND);
             }
@@ -236,11 +237,11 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException {
 
         if (probabilidad == null) {
-            log.error("[{}] El campo probabilidad no esta especificado. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_PROB_NOT_ESPECIFICADO, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL);
         } else if (probabilidad > 100) {
-            log.error("[{}] El campo probabilidad esta por encima de 100. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_PROB_MORE, userLoggedIn,
                     IntranetException.class.getSimpleName());
             throw new IntranetException((ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED));
         }
@@ -256,7 +257,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     private void validateId(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
 
         if (idProbabilidadesVenta == null || idProbabilidadesVenta < 0) {
-            log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_NOT_NULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PROBABILIDAD_VENTAS);
         }
