@@ -2148,8 +2148,6 @@ export default {
     deleteOffer(item) {
       for(let i=0; i< this.offers.length;i++){
         if(this.offers[i].idOferta === item.idOferta){
-
-
           this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
               this.$refs.modalDialog.popUpPromise()
@@ -2160,8 +2158,7 @@ export default {
                           .then(() =>
                           {
                             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                            this.offers.splice(i,1)
-                            this.offers.push()
+                            this.getProjectInfo()
                           }).catch((error) =>
                       {
                         this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -2169,10 +2166,8 @@ export default {
                       })
                     }
                   })
-            
         }
       }
-      this.proyectoDTO.ofertas=this.offers
     },
     getOffers(){
       return this.offers
@@ -2204,7 +2199,6 @@ export default {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
         })
-
         this.setChanges=false
         this.getProjectInfo()
         this.closeOrder()
@@ -2298,8 +2292,7 @@ export default {
                     if (result.isConfirmed) {
                       pedidosService.deleteOrder(idToDelete).then(() =>{
                         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-                          this.orders.splice(i,1)
-                          this.orders.push()
+                          this.getProjectInfo()
                       }).catch((error) => {
                         this.gestionAvisos('error',this.$t('tErrorAlert'),
                             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
@@ -2308,7 +2301,6 @@ export default {
           })
         }
       }
-      this.proyectoDTO.pedidos=this.orders
     },
     save() {
       this.message = this.$t("lSavingProfitability");
