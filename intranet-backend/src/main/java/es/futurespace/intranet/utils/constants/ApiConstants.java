@@ -652,6 +652,11 @@ public class ApiConstants {
      */
     public static final String RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH = "/batchIntegracionIAsRentabilidad";
 
+    /**
+     * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
+     */
+    public static final String RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH = "/batchRentabilidadProyectosPadre";
+
     /////////////////////////////PEDIDO CONTROLLER///////////////////////////////
     /**
      * The constant PEDIDOCONTROLLER_PATH.

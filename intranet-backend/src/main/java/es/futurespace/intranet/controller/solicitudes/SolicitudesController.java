@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -25,15 +26,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static es.futurespace.intranet.utils.constants.Constants.ADMINISTRACION;
+
 
 @RestController
 @RequestMapping(ApiConstants.SOLICITUDESCONTROLLER_PATH)
 public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
-    private static final String ADMINISTRACION = "administraciónRRHH";
-    private static final String MANAGER = "mánager";
-
     private final SolicitudesService solicitudesService;
 
     public SolicitudesController(SolicitudesService solicitudesService) {
@@ -78,10 +78,10 @@ public class SolicitudesController {
                 userLoggedIn, RequestMethod.GET);
         try {
             switch (originView){
-                case ADMINISTRACION:
+                case Constants.ADMINISTRACION_CONTROLLER:
                     solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
                     break;
-                case MANAGER:
+                case Constants.MANAGER_CONTROLLER:
                     solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager(pageable);
                     break;
                 default: break;

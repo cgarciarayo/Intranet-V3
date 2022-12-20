@@ -367,9 +367,20 @@ public final class Constants {
     public static final String DOWNLOAD_FILE_NAME = "DownloadFileName";
     //////////////////////Proyectos controller//////////////////////
     public static final String PROYECTOS_ENTITY_NAME = "PrProyectos";
-
-
-
+    //////////////////////Ofertas controller//////////////////////
+    public static final String FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS = "Fichero %s guardado correctamente";
+    public static final String MINE_TYPE_OFFICE_SHEET_OFERTAS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public static final String MINE_TYPEMSWORD_OFERTAS = "application/msword";
+    public static final String DOWNLOAD_FILE_NAME_OFERTAS = "DownloadFileName";
+    //////////////////////Solicitudes controller//////////////////////
+    public static final String ADMINISTRACION_CONTROLLER = "administraciónRRHH";
+    public static final String MANAGER_CONTROLLER = "mánager";
+    //////////////////////Vacaciones controller//////////////////////
+    public static final String ENTITY_NAME_SOLICITUDES_VACACIONES = "VC_SOLICITUDES_VACACIONES";
+    public static final String ENTITY_NAME_VALIDACIONES_VACACIONES = "VC_VALIDACIONES";
+    public static final String NOMBRE_DIA_FUTURE_VACACIONES = "Dia Future";
+    public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
+    public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
     ///////////////////////UTILS////////////////////////////
     ////////////////////Logging/////////////////////////
 }

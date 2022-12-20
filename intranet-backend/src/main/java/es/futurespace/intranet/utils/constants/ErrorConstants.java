@@ -20,6 +20,8 @@ public class ErrorConstants {
     public static final String MSGERROR_SOLO_PUEDE_CAMBIAR_DOMICILIO = "Solo puede cambiar el domicilio el dueño del mismo o un ADMIN ";
     //////////////////////Empleados controller//////////////////////
     public static final String MSGERROR_USUARIO_SIN_PRIVILEGIOS_NO_PUEDE_ACCEDER = "Un usuario sin privilegios no puede acceder a la informacion de otro empleado ";
+    //////////////////////Vacaciones controller//////////////////////
+    public static final String MSGERROR_SOLO_PUEDE_SOLICITAR_VACACIONES = "Solo puede solicitar vacaciones el mismo empleado o un ADMIN ";
 
 }
 
