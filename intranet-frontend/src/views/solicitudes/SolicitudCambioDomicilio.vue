@@ -22,10 +22,10 @@
                   active-class="active-tab"
                   class="rounded-lg"
                   >
-            <v-tab  class="tab-all ml-4">
+            <v-tab @click="showDomHabitual" class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
             </v-tab>
-            <v-tab  class="tab-all">
+            <v-tab @click="showDomProvisional" class="tab-all">
               {{ $t("tProvisionalAddress") }}
             </v-tab>
           </v-tabs>
@@ -339,7 +339,7 @@ export default {
         idPais: null,
         fechaInicio: null,
         fechaFin: null,
-        idTipoDomicilio: null,
+        idTipoDomicilio: 1,
       },
       domHabitual: {
         idDomicilio: null,
@@ -364,7 +364,7 @@ export default {
         idPais: null,
         fechaInicio: "",
         fechaFin: "",
-        idTipoDomicilio: null,
+        idTipoDomicilio: 2,
       },
       domProvisional: {
         idDomicilio: null,
@@ -408,8 +408,6 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
     },
-
-    /*
     showDomHabitual(){
       this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -423,7 +421,6 @@ export default {
         })
       Object.assign(this.editedHabitual,this.domHabitual)
     },
-
     showDomProvisional(){
       this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
       this.$refs.modalDialog.popUpPromise()
@@ -437,16 +434,11 @@ export default {
         })
       Object.assign(this.editedProvisonal,this.domProvisional)
     },
-
-     */
-
     getDomicilios() {
       solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado)
         .then((response) => {
           if(response.data !== "") {
             this.domHabitual = response.data
-          }
-          if(this.tabs === DOMICILIO_HABITUAL){
             Object.assign(this.editedHabitual,this.domHabitual)
           }
         })
@@ -459,8 +451,6 @@ export default {
         .then((response) => {
           if(response.data !== "") {
             this.domProvisional = response.data
-          }
-          if(this.tabs === DOMICILIO_PROVISIONAL){
             Object.assign(this.editedProvisonal,this.domProvisional)
           }
         })
@@ -469,8 +459,6 @@ export default {
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
         })
     },
-
-
     validateForm (){
       if(this.tabs == 0 && this.$refs.formDomHabitual.validate()){
         this.saveDomicilio(this.editedHabitual)
