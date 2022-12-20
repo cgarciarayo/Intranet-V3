@@ -311,6 +311,61 @@ public class LogConstants {
     public static final String LOG_BAJA_CTPUESTO2= "[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
 
     //RolesServiceImpl
+    public static final String LOG_VALID_IDROL= "[{}] Validando idRol [{}]";
+    public static final String LOG_IDROL_LESS= "[{}] El campo idRol no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_IDCIA= "[{}] Validando idCiaEmpleado [{}]";
+    public static final String LOG_IDCIA_LESS= "[{}] El campo idCiaEmpleado no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_IDROLES= "[{}] Validando idRoles [{}]";
+    public static final String LOG_IDROLES_NOTNULL= "[{}] El campo idRoles no puede ser nulo. Lanzando {}";
+    public static final String LOG_VALID_IDCIAS= "[{}] Validando idCiasEmpleado [{}]";
+    public static final String LOG_IDCIA_NOTNULL= "[{}] El campo idCiasEmpleado no puede ser nulo. Lanzando {}";
+    public static final String LOG_IDCIAS_LESS= "[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_EXIST_IDROLES= "[{}] Validando existencia de idRoles en tablas [{}]";
+
+    //SectoresServiceImpl
+    public static final String LOG_CTSECTORES_IDNULL= "[{}] ctSectores con id[{}] = null. Lanzando {}";
+    public static final String LOG_TRY_BAJA_SECTORES= "[{}] Intentando dar de baja un Sector con id[{}] no existente. Lanzando {}";
+    public static final String LOG_SECTOR_NOMBRE_LESS= "[{}] sector con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_SECTOR_NOMBRE_EXIST= "[{}] sector con nombre[{}] ya existe. Lanzando {}";
+
+    //TipoClienteServiceImpl
+    public static final String LOG_TIPOCLIENTE_SIZE= "[{}] tipoClienteList.size = {}";
+    public static final String LOG_TIPOCLIENTE= "[{}] tipoCliente = ";
+    public static final String LOG_TIPOCLIENTE_IDNULL= "[{}] tipoCliente con id[{}] = null. Lanzando {}";
+    public static final String LOG_CT_TIPOCLIENTE= "[{}] CtTiposCliente = {}";
+    public static final String LOG_NOMBRE_EX_TAM= "[{}] El campo nombre excede el máximo permitido. Lanzando {}";
+    public static final String LOG_TIPOCLIENTE_NOT_EXIST= "[{}] TipoCliente no existe. Lanzando {}";
+    public static final String LOG_VALORES_NOT_EXIST= "[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}";
+    public static final String LOG_VALORES_EXIST= "[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}";
+
+    //TipoDesarrolloServiceImpl
+    public static final String LOG_TIPODESAROLLO_SIZE= "[{}] tipoDesarrolloList.size = {}";
+    public static final String LOG_TIPODESAROLLO= "[{}] tipoDesarrollo = ";
+    public static final String LOG_TIPODESAROLLO_IDNULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
+    public static final String LOG_TIPODESAROLLO_NOMBRENULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST= "[{}] tipo de desarollo con nombre[{}] no existe. nombre no puede ser null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_LESS= "[{}] tipo de desarrollo con nombre[{}] demasiado largo. nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST2= "[{}] tipo de desarrollo con nombre[{}] no existe. id no puede ser null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST3= "[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_EXIST= "[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}";
+
+    //TipoGestorDocumentacionServiceImpl
+    public static final String LOG_TGESTDOC_SIZE= "[{}] tiposGestorDocumentacionList.size = {}";
+
+    //TiposActividadServiceImpl
+    public static final String LOG_TACTIV_SEARCH= "[{}] Buscando ctTiposActividad con nombre=[{}]";
+    public static final String LOG_TACTIV_EXIST= "[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_CT_TACTIV= "[{}] CtTiposActividad = {}";
+    public static final String LOG_UPDATE_TACTIV_ID= "[{}] Actualizando ctTiposActividad con id[{}]";
+    public static final String LOG_TRY_BAJA_TACTIV= "[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}";
+    public static final String LOG_BAJA_TACTIV= "[{}] Dando de baja ctTiposActividad con id[{}]";
+    public static final String LOG_BAJA_TACTIV_MOD= "[{}] ctTiposActividad con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
+    public static final String LOG_CT_TACTIV_SIZE= "[{}] ctTiposActividadList.size = {}";
+    public static final String LOG_CT_TACTIV_IDNULL= "[{}] ctTiposActividad con id[{}] = null. Lanzando {}";
+    public static final String LOG_CT_TACTIV_EXIST= "[{}] ctTiposActividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+
+    //TiposProyectoServiceImpl
+
 
 
 
