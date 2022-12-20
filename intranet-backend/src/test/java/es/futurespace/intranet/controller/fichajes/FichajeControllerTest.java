@@ -7,6 +7,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -15,6 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -40,12 +42,27 @@ public class FichajeControllerTest {
 
     @Test
     public void newAcFichajesRegisterTest(){
+
         MockSecurityTest.mockSecurity();
+        String tipoFichaje = StringUtils.EMPTY;
+        AcFichajes acFichajes = new AcFichajes();
         ResponseEntity<AcFichajes> result = null;
+
+
+        try {
+            Mockito.when(fichajeOnlineService.setNewFichajeOnline(Mockito.any(), Mockito.anyString())).thenReturn(acFichajes);
+            result = fichajesController.newAcFichajesRegister(tipoFichaje);
+        } catch (IntranetException e){
+            Assert.fail();
+        } catch (Exception e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
+
 
     }
     @Test
-    @Ignore
     public void checkConnectionStateTest(){
 
 
@@ -53,8 +70,8 @@ public class FichajeControllerTest {
         ResponseEntity<AcFichajes> result = null;
 
         try{
-            AcFichajes acFichajes = new AcFichajes();
-            Mockito.when(fichajeOnlineService.getLastConnexion(Mockito.any(),Mockito.any())).thenReturn(acFichajes);
+            AcFichajes acFichajes = Mockito.mock(AcFichajes.class);
+            Mockito.when(fichajeOnlineService.getLastConnexion(Mockito.any(),Mockito.anyInt())).thenReturn(new AcFichajes());
             result = fichajesController.checkConnectionState();
         } catch (IntranetException e) {
             Assert.fail();
@@ -80,7 +97,7 @@ public class FichajeControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-
+        Assert.assertTrue(result.getBody() != null);
     }
 
     @Test
@@ -89,11 +106,13 @@ public class FichajeControllerTest {
         ResponseEntity<Date> result = null;
         Date lastfichaje = new Date();
         try{
-            Mockito.when(fichajeOnlineService.getLastConnectionDateByType(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(lastfichaje);
+            Mockito.when(fichajeOnlineService.getLastConnectionDateByType(Mockito.any(),Mockito.anyInt(),Mockito.any())).thenReturn(lastfichaje);
             result = fichajesController.lastSignInByType(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();
         }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
     @Test
@@ -115,6 +134,12 @@ public class FichajeControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
+
+    }
+
+    @Test
+    public void getAllFichajesByIdCiaTest(){
+        MockSecurityTest.mockSecurity();
 
     }
 }

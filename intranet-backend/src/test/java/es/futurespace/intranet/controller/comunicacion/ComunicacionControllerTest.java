@@ -57,6 +57,26 @@ public class ComunicacionControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
     }
+    @Test
+    public void newDocumentTest() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CmDocumentos> result = null;
+        try {
+            CmDocumentos documento = new CmDocumentos();
+            documento.setIdDocumento(0);
+
+            Mockito.when(comunicacionService.newDocument(Mockito.any(), Mockito.any(), Mockito.anyString())).
+                    thenReturn(documento);
+
+            result = comunicacionController.newDocument(new CmDocumentos());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
+    }
 
 
     @Test
@@ -196,6 +216,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody()==null);
     }
 
     @Test

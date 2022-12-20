@@ -188,10 +188,16 @@ public class CalendarioTest {
     @Ignore
     public void getCalendarsByEmployeeAndDatesTest(){
         MockSecurityTest.mockSecurity();
+
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
+
         List<CaCalendarios> calendariosList = new ArrayList<>();
         calendariosList.add(new CaCalendarios());
-        java.sql.Date fecha1 = new java.sql.Date(0);
-        java.sql.Date fecha2 = new java.sql.Date(0);
+
 
         ResponseEntity<List<CaCalendarios>> result = null;
 
@@ -210,8 +216,12 @@ public class CalendarioTest {
     public void findWorkingDaysBetweenDatesTest(){
         MockSecurityTest.mockSecurity();
 
-        java.sql.Date fecha1 = new java.sql.Date(0);
-        java.sql.Date fecha2 = new java.sql.Date(0);
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
+
         ResponseEntity<Integer> result = null;
 
         try{
