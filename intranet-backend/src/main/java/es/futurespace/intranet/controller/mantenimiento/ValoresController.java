@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -32,7 +33,6 @@ public class ValoresController {
     Integer valoresTipo = 001;
 
     private static final Logger log = LogManager.getLogger(ValoresController.class);
-    private static final String ENTITY_NAME = "CtValores";
     private static final String URI_BASE = "/api/valores/";
 
 
@@ -81,7 +81,7 @@ public class ValoresController {
 
             return ResponseEntity.created(new URI(URI_BASE + valoresCreated.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.VALORES_ENTITY_NAME,
                             valoresCreated.getIdValor().toString()))
                     .body(valoresCreated);
         } catch (IntranetException e) {
@@ -129,7 +129,7 @@ public class ValoresController {
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
-                            ENTITY_NAME))
+                            Constants.VALORES_ENTITY_NAME))
                     .body(valoresList);
 
         } catch (IntranetException e) {
@@ -180,7 +180,7 @@ public class ValoresController {
 
             return ResponseEntity.created(new URI(URI_BASE + valoresDischarged.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.VALORES_ENTITY_NAME,
                             valoresDischarged.getIdValor().toString()))
                     .body(valoresDischarged);
 
@@ -240,7 +240,7 @@ public class ValoresController {
 
             return ResponseEntity.created(new URI(URI_BASE + valoresUpdated.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.VALORES_ENTITY_NAME,
                             valoresUpdated.getIdValor().toString()))
                     .body(valoresUpdated);
 
@@ -287,7 +287,7 @@ public class ValoresController {
 
             return ResponseEntity.created(new URI(URI_BASE + valoresFind.getIdValor()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.VALORES_ENTITY_NAME,
                             valoresFind.getIdValor().toString()))
                     .body(valoresFind);
 

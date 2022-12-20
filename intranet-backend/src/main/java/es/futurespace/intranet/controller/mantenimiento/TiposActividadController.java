@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -87,7 +88,7 @@ public class TiposActividadController {
         try {
             CtTiposActividad result = tiposActividadService.updateTipoActividad(ctTiposActividad, userLoggedIn);
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert("CtTiposActividad", ctTiposActividad.getIdTipoActividad().toString()))
+                    .headers(HeaderUtil.createEntityUpdateAlert(Constants.CTTIPOSACTIVIDAD_ENTITY_NAME, ctTiposActividad.getIdTipoActividad().toString()))
                     .body(result);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -117,7 +118,7 @@ public class TiposActividadController {
         log.info(LogConstants.LOG_DELETE_TIPOACTIVIDADID, userLoggedIn, RequestMethod.DELETE, idTipoActividad);
         try {
             CtTiposActividad result = tiposActividadService.bajaTipoActividad(idTipoActividad, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("tipoActividad", result.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.TIPOSACTIVIDAD_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -143,7 +144,7 @@ public class TiposActividadController {
     public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LOG_INFO + "all tipoActividad", userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLTIPOACTIVIDAD, userLoggedIn, RequestMethod.GET);
         List<CtTiposActividad> resultList;
         if (filterActive) {
             resultList = tiposActividadService.getTipoActividadActivas(userLoggedIn, filterActive);

@@ -344,8 +344,22 @@ public final class Constants {
     //////////////////////TipoCliente controller//////////////////////
     public static final String TIPOCLIENTE_ENTITY_NAME = "CtTiposCliente";
 
-
+    //////////////////////TipoDesarrollo controller//////////////////////
+    public static final String TIPODESARROLLO_ENTITY_NAME = "CtTiposDesarrollo";
+    //////////////////////TipoGestorDocumentacion controller//////////////////////
+    public static final String TIPOGESTORDOCUMENTACION_ENTITY_NAME = "CtTiposGestorDocumentacion";
     public static final String STRING_DEFAULT_DEBUG = "";
+    //////////////////////TiposActividad controller//////////////////////
+    public static final String CTTIPOSACTIVIDAD_ENTITY_NAME = "CtTiposActividad";
+    public static final String TIPOSACTIVIDAD_ENTITY_NAME = "tipoActividad";
+    //////////////////////TiposProyecto controller//////////////////////
+    public static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
+    //////////////////////Ubicaciones controller//////////////////////
+    public static final String ENTITY_NAME_COUNTRY = "CtPaises";
+    public static final String ENTITY_NAME_PROVINCE = "CtPaises";
+
+    //////////////////////Valores controller//////////////////////
+    public static final String VALORES_ENTITY_NAME = "CtValores";
 
 
 

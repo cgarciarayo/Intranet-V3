@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoGestorDocumentacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -28,7 +29,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 @RequestMapping(ApiConstants.API_PATH)
 public class TipoGestorDocumentacionController {
     private static final Logger log = LogManager.getLogger(TipoGestorDocumentacionController.class);
-    private static final String ENTITY_NAME = "CtTiposGestorDocumentacion";
+
 
     private final TipoGestorDocumentacionService tipoGestorDocumentacionService;
 
@@ -56,7 +57,7 @@ public class TipoGestorDocumentacionController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
             List<CtTiposGestorDocumentacion> tiposGestorDocumentacionList = tipoGestorDocumentacionService.getAllTipoGestorDocumentacion();
-            return ResponseEntity.ok().headers(HeaderUtil.createAlert(ENTITY_NAME)).body(tiposGestorDocumentacionList);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.TIPOGESTORDOCUMENTACION_ENTITY_NAME)).body(tiposGestorDocumentacionList);
         } catch (IntranetException e) {
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
         } catch (Exception e) {
