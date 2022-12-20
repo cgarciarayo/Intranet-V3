@@ -48,4 +48,15 @@ public class EmpleadosDTO {
         this.oficina = oficina;
         this.puesto = puesto;
     }
+    public EmpleadosDTO(Integer idCiaEmpleado, String nombre, String primerApellido, String segundoApellido, String email, List<CtRoles> roles, CtOficinas oficina, CtPuestos puesto, String nombreCompletoManager) {
+        this.idCiaEmpleado = idCiaEmpleado;
+        this.nombre = nombre;
+        this.primerApellido = primerApellido;
+        this.segundoApellido = segundoApellido;
+        this.email = email;
+        this.roles = roles;
+        this.oficina = oficina;
+        this.puesto = puesto;
+        this.nombreCompletoManager = nombreCompletoManager;
+    }
 }
