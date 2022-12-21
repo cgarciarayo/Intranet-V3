@@ -99,7 +99,7 @@ public final class Constants {
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
-    public static final int INICIOS_FALLIDOS_PERMITIDOS =3;
+    public static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
 
     public static final String DOCUMENTS = "cmDocumentos";
 
@@ -295,15 +295,15 @@ public final class Constants {
 
     public static final String EMPLEADOS = "empleados";
 
-    public static final String EMPLEADOS_INFO ="Employee updated";
+    public static final String EMPLEADOS_INFO = "Employee updated";
 
-    public static final String EMPLEADOS_INFO2 ="employee found";
+    public static final String EMPLEADOS_INFO2 = "employee found";
 
-    public static final String SELECTOR_RESPONSABLE ="getResponsablesComerciales";
+    public static final String SELECTOR_RESPONSABLE = "getResponsablesComerciales";
 
-    public static final String SELECTOR_RESPONSABLE2 ="getResponsablesTecnicos";
+    public static final String SELECTOR_RESPONSABLE2 = "getResponsablesTecnicos";
 
-    public static final String SELECTOR_RESPONSABLE3 ="getManagers";
+    public static final String SELECTOR_RESPONSABLE3 = "getManagers";
 
     public static final Integer COMPANIA_DEF = 1;
 
@@ -387,5 +387,24 @@ public final class Constants {
     public static final String SPRING_PROFILE_DES = "INTRANET DES -";
     public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
     public static final String MONTAREMAIL_CID = "cid:";
+    public static final String HELPER_MAILSENDER = "spring.mail.username";
+    public static final String EXCEPTION_MAILSENDER = "No se ha encontrado ningún destinatario a quien mandar el correo.";
+    ////////////////////Tarjetas>TarjetasUtil/////////////////////////
+    public static final String SIMPLEDATEFORMAT = "yyyy-MM-dd";
+    ////////////////////Vacaciones>PeticionesVacaciones/////////////////////////
+    public static final String CREAREXCELVACIO = "No existen peticiones de vacaciones para la consulta seleccionada";
+    public static final String TOTAL = "Total";
+    public static final String PETICIONESVACACIONES_CODIGOEMPLEADO = "Codigo Empleado";
+    public static final String PETICIONESVACACIONES_NOMBRE = "Nombre";
+    public static final String PETICIONESVACACIONES_APELLIDOS = "Apellidos";
+    public static final String PETICIONESVACACIONES_MANAGER = "Manager";
+    public static final String PETICIONESVACACIONES_CODIGOPROYECTO = "Codigo Proyecto";
+    public static final String PETICIONESVACACIONES_ACTIVIDAD = "Actividad";
+    public static final String PETICIONESVACACIONES_VACACIONES = "Vacaciones";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPASADO = "Dias de vacaciones pendientes del año pasado";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
+
 
 }
+

@@ -695,6 +695,16 @@ public static final String LOG_MOCKMAILSENDER_SUBJECT = "Subject: ";
 public static final String LOG_MOCKMAILSENDER_CC = "CC ";
 public static final String LOG_SEND_ERROR1 = "Ha ocurrido un error al mandar el mensaje. Excepción: {}";
 public static final String LOG_SEND_ERROR2 = "Error  al mandar el mensaje a {}. Excepción: {}";
+public static final String LOG_MAILSENDER_ERROR1 = "Ha ocurrido un error al mandar el mensaje.\t";
+public static final String LOG_MAILSENDER_ERROR2 = "Error  al mandar el mensaje.\t";
+public static final String LOG_INFO_MAILSENDER1 = "email enviado en masa a ";
+public static final String LOG_INFO_MAILSENDER2 = " direcciones";
+public static final String LOG_MAILSENDER_ERRORMASA = "Error  al mandar el mensaje en masa.\t";
+////////////////////Vacaciones/////////////////////////
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELINICIO = "Iniciada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "Finalizada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONESVACIO = "Generación vacia.";
+
 
 
 

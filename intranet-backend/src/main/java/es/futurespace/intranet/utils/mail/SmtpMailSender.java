@@ -74,12 +74,12 @@ public class SmtpMailSender implements MailSender {
             if (to.contains(env.getProperty(Constants.ENV_MAIL_ASESORIA))) {//En el caso de que el destino sea la asesoria el remitente será rrhh
                 helper.setFrom(env.getProperty(Constants.ENV_MAIL_ASESORIA));
             } else {
-                helper.setFrom(env.getProperty("spring.mail.username"));//Mail de la intranet
+                helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));//Mail de la intranet
             }
 
 
         } else {
-            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -106,10 +106,10 @@ public class SmtpMailSender implements MailSender {
             body = getBodyConcatUrl(body);
             javaMailSender.send(montarEmail(to, cc, subject, body));
         } catch (MessagingException me) {
-            log.error("Ha ocurrido un error al mandar el mensaje.\t".concat(me.getMessage() + "\n"), me);
+            log.error(LogConstants.LOG_MAILSENDER_ERROR1.concat(me.getMessage() + "\n"), me);
             throw me;
         } catch (Exception e) {
-            log.error("Error  al mandar el mensaje.\t".concat(e.getMessage() + "\n"), e);
+            log.error(LogConstants.LOG_MAILSENDER_ERROR2.concat(e.getMessage() + "\n"), e);
             throw e;
         }
     }
@@ -126,9 +126,9 @@ public class SmtpMailSender implements MailSender {
             body = getBodyConcatUrl(body);
             mMsgMontado = montarEmailLote(cc, subject, body, bccArrayList);
             javaMailSender.send(mMsgMontado);
-            log.info("email enviado en masa a " + listTo.size() + " direcciones");
+            log.info(LogConstants.LOG_INFO_MAILSENDER1 + listTo.size() + LogConstants.LOG_INFO_MAILSENDER2);
         } catch (Exception e) {
-            log.error("Error  al mandar el mensaje en masa.\t".concat(e.getMessage() + "\n"), e);
+            log.error(LogConstants.LOG_MAILSENDER_ERRORMASA.concat(e.getMessage() + "\n"), e);
             throw e;
         }
     }
@@ -164,10 +164,10 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true); // true indicates html
-            helper.setFrom(env.getProperty("spring.mail.username"));
+            helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));
 
         } else {
-            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -186,9 +186,9 @@ public class SmtpMailSender implements MailSender {
             // multipart message
             helper.setSubject(subject);
             helper.setText(body, true); // true indicates html
-            helper.setFrom(env.getProperty("spring.mail.username"));
+            helper.setFrom(env.getProperty(Constants.HELPER_MAILSENDER));
         } else {
-            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
         }
         return message;
     }
@@ -207,10 +207,10 @@ public class SmtpMailSender implements MailSender {
             helper.setSubject(subject);
             helper.setTo(to);
             helper.setText(body, true);
-            helper.setFrom(env.getProperty("spring.mail.username"));
+            helper.setFrom(env.getProperty((Constants.HELPER_MAILSENDER)));
 
         } else {
-            throw new MessagingException("No se ha encontrado ningún destinatario a quien mandar el correo.");
+            throw new MessagingException(Constants.EXCEPTION_MAILSENDER);
         }
         return message;
     }

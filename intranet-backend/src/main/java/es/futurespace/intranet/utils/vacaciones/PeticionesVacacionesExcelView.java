@@ -7,11 +7,14 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
+import org.yaml.snakeyaml.scanner.Constant;
 
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
@@ -33,7 +36,6 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
     private static final Logger log = LogManager.getLogger(PeticionesVacacionesExcelView.class);
     private float[] arrayTotalColumnas;
 
-    private static final String TOTAL = "Total";
 
     public PeticionesVacacionesExcelView(SolicitudesVacacionesRepository solicitudesVacacionesRepository, EmpleadosService empleadosService) {
         this.solicitudesVacacionesRepository = solicitudesVacacionesRepository;
@@ -44,7 +46,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
     protected void buildExcelDocument(Map<String, Object> mapa, Workbook workbook,
                                       HttpServletRequest request, HttpServletResponse response) {
 
-        log.debug("Iniciada generación de la hoja excel.");
+        log.debug(LogConstants.LOG_PETICIONESVACACIONES_BUILDEXCELINICIO);
 
 
         char estado = (char) mapa.get("estado");
@@ -67,7 +69,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             setExcelRows(sheet, fechaInicio, fechaFin, listaPeticiones, workbook, empleados);
         }
 
-        log.debug("Finalizada generación de la hoja excel.");
+        log.debug(LogConstants.LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA);
     }
 
     private String getEstado(char estado) {
@@ -90,14 +92,14 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
     private void setExcelHeader(Sheet excelSheet, Date fechaInicio, Date fechaFin) {
         int totalDias = 0;
         Row excelHeader = excelSheet.createRow(0);
-        excelHeader.createCell(0).setCellValue("Codigo Empleado");
-        excelHeader.createCell(1).setCellValue("Nombre");
-        excelHeader.createCell(2).setCellValue("Apellidos");
-        excelHeader.createCell(3).setCellValue("Manager");
-        excelHeader.createCell(4).setCellValue("Codigo Proyecto");
-        excelHeader.createCell(5).setCellValue("Actividad");
+        excelHeader.createCell(0).setCellValue(Constants.PETICIONESVACACIONES_CODIGOEMPLEADO);
+        excelHeader.createCell(1).setCellValue(Constants.PETICIONESVACACIONES_NOMBRE);
+        excelHeader.createCell(2).setCellValue(Constants.PETICIONESVACACIONES_APELLIDOS);
+        excelHeader.createCell(3).setCellValue(Constants.PETICIONESVACACIONES_MANAGER);
+        excelHeader.createCell(4).setCellValue(Constants.PETICIONESVACACIONES_CODIGOPROYECTO);
+        excelHeader.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_ACTIVIDAD);
 
-        excelHeader.createCell(6).setCellValue(TOTAL);
+        excelHeader.createCell(6).setCellValue(Constants.TOTAL);
         LocalDate fInicioLocalD = fechaInicio.toLocalDate();
         LocalDate fFinLocalD = fechaFin.toLocalDate();
         int numCelda = 7;
@@ -106,7 +108,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
             excelHeader.createCell(numCelda).setCellValue(dia.toString());
             numCelda++;
         }
-        excelHeader.createCell(numCelda).setCellValue(TOTAL);
+        excelHeader.createCell(numCelda).setCellValue(Constants.TOTAL);
         arrayTotalColumnas = new float[totalDias + 7];
     }
 
@@ -160,7 +162,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                 // excelRow.createCell(3).setCellValue(empleado.getKey().getEmpleadoResponsable().getNombre() + " " + empleado.getKey().getEmpleadoResponsable().getPrimerApellido());
 
                 excelRow.createCell(4).setCellValue(proyecto0.getIdProyecto()); /* Codigo Proyecto */
-                excelRow.createCell(5).setCellValue("Vacaciones"); /* Actividad */
+                excelRow.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_VACACIONES); /* Actividad */
 
                 int cont = 0;
                 List<String> arrayAux = new ArrayList<>();
@@ -240,13 +242,13 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         hojaExcel.createRow(fila);
         fila++;
         Row header = hojaExcel.createRow(fila);
-        header.createCell(0).setCellValue("Codigo Empleado");
-        header.createCell(1).setCellValue("Nombre");
-        header.createCell(2).setCellValue("Apellidos");
-        header.createCell(3).setCellValue("Manager");
-        header.createCell(4).setCellValue("Dias de vacaciones pendientes del año pasado");
-        header.createCell(5).setCellValue("Dias de vacaciones pendientes del año en curso");
-        header.createCell(6).setCellValue("Dias de vacaciones pendientes del proximo año");
+        header.createCell(0).setCellValue(Constants.PETICIONESVACACIONES_CODIGOEMPLEADO);
+        header.createCell(1).setCellValue(Constants.PETICIONESVACACIONES_NOMBRE);
+        header.createCell(2).setCellValue(Constants.PETICIONESVACACIONES_APELLIDOS);
+        header.createCell(3).setCellValue(Constants.PETICIONESVACACIONES_MANAGER);
+        header.createCell(4).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESPASADO);
+        header.createCell(5).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESPRESENTE);
+        header.createCell(6).setCellValue(Constants.PETICIONESVACACIONES_DIASPENDIENTESFUTURO);
         fila++;
         for (EmEmpleados empleado : empleados) {
             Row excelRow = hojaExcel.createRow(fila);
@@ -265,8 +267,8 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
     private void pintarExcelVacio(Sheet hojaExcel) {
         Row filaH = hojaExcel.createRow(0);
-        filaH.createCell(0).setCellValue("No existen peticiones de vacaciones para la consulta seleccionada");
-        log.debug("Generación vacia.");
+        filaH.createCell(0).setCellValue(Constants.CREAREXCELVACIO);
+        log.debug(LogConstants.LOG_PETICIONESVACACIONESVACIO);
     }
 }
 
