@@ -32,7 +32,7 @@ public class TarjetasUtil {
         acTarjetasDTOGenerada.setAccesoCPD(tarjeta.getAccesoCPD());
         acTarjetasDTOGenerada.setAccesoAlmacen(tarjeta.getAccesoAlmacen());
         acTarjetasDTOGenerada.setProcedencia(tarjeta.getProcedencia());
-        SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat df = new SimpleDateFormat(Constants.SIMPLEDATEFORMAT);
         acTarjetasDTOGenerada.setFechaAltaTarjeta(df.format(tarjeta.getFechaAltaTarjeta()));
         if (tarjeta.getFechaBajaTarjeta() != null) {
             acTarjetasDTOGenerada.setFechaBajaTarjeta(df.format(tarjeta.getFechaBajaTarjeta()));

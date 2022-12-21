@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -117,7 +118,7 @@ public class SectoresController {
 
             CtSectores retrievedSector = sectoresService.createSector(ctSectores, userLoggedIn);
             return ResponseEntity.created(new URI("/api/sectores/" + retrievedSector.getIdSector()))
-                    .headers(HeaderUtil.createEntityCreationAlert("sectores",
+                    .headers(HeaderUtil.createEntityCreationAlert(Constants.SECTORES_CONTROLLER_ENTITY,
                             retrievedSector.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -155,7 +156,7 @@ public class SectoresController {
             log.info(LogConstants.LOG_UPDATE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSectorUpdate);
 
             CtSectores retrievedSector = sectoresService.updateSector(ctSectores, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("CtSectores",
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(Constants.CTSECTORES_CONTROLLER_ENTITY,
                     ctSectores.getIdSector().toString())).body(retrievedSector);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -193,7 +194,7 @@ public class SectoresController {
 
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("sector", ctSectores.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.SECTORES_CONTROLLER_ENTITY, ctSectores.toString())).build();
 
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

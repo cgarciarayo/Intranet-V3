@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils.logging;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.Logger;
 
 import java.io.PrintWriter;
@@ -27,7 +28,7 @@ public class Utilities {
     public static String generateTrid(String username) {
         UUID randomUUID = UUID.randomUUID();
         String trid = randomUUID.toString().replace("-", "").substring(0, 8);
-        log.debug("[{}] trid=[{}] generado para username=[{}]", trid, trid, username);
+        log.debug(LogConstants.LOG_GENERATETRID, trid, trid, username);
         return trid;
     }
 }

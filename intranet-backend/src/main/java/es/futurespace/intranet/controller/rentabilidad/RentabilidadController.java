@@ -481,7 +481,7 @@ public class RentabilidadController {
     /**
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
-    @GetMapping(value = "/batchRentabilidadProyectosPadre")
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH)
     public void actualizarRentabilidadProyectosPadre() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRE, userLoggedIn, RequestMethod.GET);

@@ -7,6 +7,7 @@ import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -41,7 +42,6 @@ public class ProyectosController {
 
     private final Logger log = FsLogManager.getLogger(ProyectosController.class);
 
-    private static final String ENTITY_NAME = "PrProyectos";
 
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
@@ -441,7 +441,7 @@ public class ProyectosController {
 
             Page<SelectorProyectosDTO> selectorProyectosDTOS =
                     gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(selectorProyectosDTOS, ENTITY_NAME);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(selectorProyectosDTOS, Constants.PROYECTOS_ENTITY_NAME);
 
             return ResponseEntity.ok().headers(headers).body(selectorProyectosDTOS);
         } catch (IntranetException e) {

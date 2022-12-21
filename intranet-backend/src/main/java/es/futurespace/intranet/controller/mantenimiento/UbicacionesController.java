@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -30,8 +31,7 @@ import java.util.List;
 public class UbicacionesController {
 
     private static final Logger log = LogManager.getLogger(UbicacionesController.class);
-    private static final String ENTITY_NAME_COUNTRY = "CtPaises";
-    private static final String ENTITY_NAME_PROVINCE = "CtPaises";
+
 
     @Autowired
     private UbicacionesService ubicacionesService;
@@ -61,7 +61,7 @@ public class UbicacionesController {
             UbicacionesDTO ubicaciones = ubicacionesService.getUbicaciones();
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_COUNTRY + ", " + ENTITY_NAME_PROVINCE))
+                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_COUNTRY + ", " + Constants.ENTITY_NAME_PROVINCE))
                     .body(ubicaciones);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -104,7 +104,7 @@ public class UbicacionesController {
             List<CtPaises> paisesList = ubicacionesService.getPaises();
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_COUNTRY))
+                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_COUNTRY))
                     .body(paisesList);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
@@ -147,7 +147,7 @@ public class UbicacionesController {
             List<CtProvincias> provinciasList = ubicacionesService.getProvincias();
 
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_PROVINCE))
+                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_PROVINCE))
                     .body(provinciasList);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;

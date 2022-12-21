@@ -6,6 +6,7 @@ import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
@@ -25,7 +26,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 @RequestMapping(ApiConstants.API_PATH)
 public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
-    private static final String ENTITY_NAME = "CtEstadosOferta";
     private static final String URI_BASE = "/api/estadoOferta/";
 
     @Autowired
@@ -57,7 +57,7 @@ public class EstadosOfertaController {
             CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_ESTADOSOFERTA,
                             estadoOfertaCreated.getIdEstadoOferta().toString()))
                     .body(estadoOfertaCreated);
 
@@ -108,7 +108,7 @@ public class EstadosOfertaController {
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
-                            ENTITY_NAME))
+                            Constants.ENTITY_NAME_ESTADOSOFERTA))
                     .body(estadosOfertaList);
 
         } catch (IntranetException e) {
@@ -159,7 +159,7 @@ public class EstadosOfertaController {
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaUpdated.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                           Constants.ENTITY_NAME_ESTADOSOFERTA,
                             estadoOfertaUpdated.getIdEstadoOferta().toString()))
                     .body(estadoOfertaUpdated);
 
@@ -208,7 +208,7 @@ public class EstadosOfertaController {
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaFind.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_ESTADOSOFERTA,
                             estadoOfertaFind.getIdEstadoOferta().toString()))
                     .body(estadoOfertaFind);
 
@@ -258,7 +258,7 @@ public class EstadosOfertaController {
 
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaFind.getIdEstadoOferta()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.ENTITY_NAME_ESTADOSOFERTA,
                             estadoOfertaFind.getIdEstadoOferta().toString()))
                     .body(estadoOfertaFind);
 

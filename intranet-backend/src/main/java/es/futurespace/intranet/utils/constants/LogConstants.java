@@ -263,8 +263,108 @@ public class LogConstants {
     //CuetaBancariaServiceImpl
     public static final String LOG_VALID_CUENTABAN= "[{}] - validarCuentaBancaria ";
 
+    //EstadoOfertaServiceImpl
+    public static final String LOG_ESTADOS_NOMBRE_EXIST  = "[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
+    public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
+    public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
+            " Lanzando {}";
+    public static final String LOG_BAJA_CTESTADOOFERTA= "[{}] Dando de baja CtEstadosOferta con id[{}]";
+    public static final String LOG_BAJA_CTESTADOPROYECTO= "[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+    public static final String LOG_CTESTADOOFERTA_ID_NOTNULL= "[{}] El id del estado de oferta no puede ser null. Lanzando {}";
+    public static final String LOG_CTESTADOOFERTA_NOMBRE_NOTNULL= "[{}] El nombre del estado de oferta no puede ser null. Lanzando {}";
+    public static final String LOG_CTESTADOOFERTA_NOMBRE_LESS= "[{}] El nombre del estado de oferta no puede exceder 50 caracteres. Lanzando {}";
+    public static final String LOG_ESTADOOFERTA_NOT_EXIST= "[{}] Estado de oferta con id[{}] no existe. Lanzando {}";
+    public static final String LOG_ESTADOOFERTA_EXIST= "[{}] Estado de oferta con nombre {} ya existe. Lanzando {}";
 
+    //EstadosProyectoServiceImpl
+    public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
+    public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
+    public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
+    public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
+            " Lanzando {}";
+    public static final String LOG_BAJA_CTESTADOPROYECTO2= "[{}] Dando de baja CtEstadosProyecto con id[{}]";
+    public static final String LOG_CTESTADOPROYECTO_LESS= "[{}] EstadosProyecto con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_CTESTADOPROYECTO_EXIST= "[{}] estadosProyecto con nombre[{}] ya existe. Lanzando {}";
 
+    //ProbabilidadesVentaServiceImpl
+    public static final String LOG_PROBVENTA_IDNULL= "[{}] probabilidades venta con id[{}] = null. Lanzando {}";
+    public static final String LOG_PROBVENTA_PROBEXIST= "[{}] probabilidad venta con probabilidad[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_TRY_BAJA_TIPOPROYECTO= "[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}";
+    public static final String LOG_PROB_NOT_ESPECIFICADO  = "[{}] El campo probabilidad no esta especificado. Lanzando {}";
+    public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
+
+    //PuestosServiceImpl
+
+    public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
+    public static final String LOG_PUESTO  = "[{}] puestos = ";
+    public static final String LOG_PUESTO_IDNULL  = "[{}] puestos con id[{}] = null. Lanzando {}";
+    public static final String LOG_PUESTO_SEARCH  = "[{}] Buscando puestos con nombre=[{}]";
+    public static final String LOG_CTPUESTO  = "[{}] CtPuestos = {}";
+    public static final String LOG_UPDATE_PUESTO  = "[{}] Actualizando puestos con id[{}]";
+    public static final String LOG_IDCIA_MODIF  = "[{}] idCia Usuario Modificacion[{}]";
+    public static final String LOG_ID = "[{}] id[{}]";
+    public static final String LOG_TRY_BAJA_CTPUESTO= "[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}";
+    public static final String LOG_BAJA_CTPUESTO= "[{}] Dando de baja CtPuestos con id[{}]";
+    public static final String LOG_BAJA_CTPUESTO2= "[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
+
+    //RolesServiceImpl
+    public static final String LOG_VALID_IDROL= "[{}] Validando idRol [{}]";
+    public static final String LOG_IDROL_LESS= "[{}] El campo idRol no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_IDCIA= "[{}] Validando idCiaEmpleado [{}]";
+    public static final String LOG_IDCIA_LESS= "[{}] El campo idCiaEmpleado no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_IDROLES= "[{}] Validando idRoles [{}]";
+    public static final String LOG_IDROLES_NOTNULL= "[{}] El campo idRoles no puede ser nulo. Lanzando {}";
+    public static final String LOG_VALID_IDCIAS= "[{}] Validando idCiasEmpleado [{}]";
+    public static final String LOG_IDCIA_NOTNULL= "[{}] El campo idCiasEmpleado no puede ser nulo. Lanzando {}";
+    public static final String LOG_IDCIAS_LESS= "[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}";
+    public static final String LOG_VALID_EXIST_IDROLES= "[{}] Validando existencia de idRoles en tablas [{}]";
+
+    //SectoresServiceImpl
+    public static final String LOG_CTSECTORES_IDNULL= "[{}] ctSectores con id[{}] = null. Lanzando {}";
+    public static final String LOG_TRY_BAJA_SECTORES= "[{}] Intentando dar de baja un Sector con id[{}] no existente. Lanzando {}";
+    public static final String LOG_SECTOR_NOMBRE_LESS= "[{}] sector con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_SECTOR_NOMBRE_EXIST= "[{}] sector con nombre[{}] ya existe. Lanzando {}";
+
+    //TipoClienteServiceImpl
+    public static final String LOG_TIPOCLIENTE_SIZE= "[{}] tipoClienteList.size = {}";
+    public static final String LOG_TIPOCLIENTE= "[{}] tipoCliente = ";
+    public static final String LOG_TIPOCLIENTE_IDNULL= "[{}] tipoCliente con id[{}] = null. Lanzando {}";
+    public static final String LOG_CT_TIPOCLIENTE= "[{}] CtTiposCliente = {}";
+    public static final String LOG_NOMBRE_EX_TAM= "[{}] El campo nombre excede el máximo permitido. Lanzando {}";
+    public static final String LOG_TIPOCLIENTE_NOT_EXIST= "[{}] TipoCliente no existe. Lanzando {}";
+    public static final String LOG_VALORES_NOT_EXIST= "[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}";
+    public static final String LOG_VALORES_EXIST= "[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}";
+
+    //TipoDesarrolloServiceImpl
+    public static final String LOG_TIPODESAROLLO_SIZE= "[{}] tipoDesarrolloList.size = {}";
+    public static final String LOG_TIPODESAROLLO= "[{}] tipoDesarrollo = ";
+    public static final String LOG_TIPODESAROLLO_IDNULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
+    public static final String LOG_TIPODESAROLLO_NOMBRENULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST= "[{}] tipo de desarollo con nombre[{}] no existe. nombre no puede ser null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_LESS= "[{}] tipo de desarrollo con nombre[{}] demasiado largo. nombre no puede conetener mas de 50 caracteres. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST2= "[{}] tipo de desarrollo con nombre[{}] no existe. id no puede ser null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST3= "[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_EXIST= "[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}";
+
+    //TipoGestorDocumentacionServiceImpl
+    public static final String LOG_TGESTDOC_SIZE= "[{}] tiposGestorDocumentacionList.size = {}";
+
+    //TiposActividadServiceImpl
+    public static final String LOG_TACTIV_SEARCH= "[{}] Buscando ctTiposActividad con nombre=[{}]";
+    public static final String LOG_TACTIV_EXIST= "[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_CT_TACTIV= "[{}] CtTiposActividad = {}";
+    public static final String LOG_UPDATE_TACTIV_ID= "[{}] Actualizando ctTiposActividad con id[{}]";
+    public static final String LOG_TRY_BAJA_TACTIV= "[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}";
+    public static final String LOG_BAJA_TACTIV= "[{}] Dando de baja ctTiposActividad con id[{}]";
+    public static final String LOG_BAJA_TACTIV_MOD= "[{}] ctTiposActividad con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
+    public static final String LOG_CT_TACTIV_SIZE= "[{}] ctTiposActividadList.size = {}";
+    public static final String LOG_CT_TACTIV_IDNULL= "[{}] ctTiposActividad con id[{}] = null. Lanzando {}";
+    public static final String LOG_CT_TACTIV_EXIST= "[{}] ctTiposActividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+
+    //TiposProyectoServiceImpl
 
 
 
@@ -389,6 +489,8 @@ public class LogConstants {
     public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
     public static final String LOG_GET_EMPLOYEEIDCIA = "[{}] {} -  get employee with idCia:{}";
     public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE = "[{}] {} - get all active employees on date range: {} - {}";
+    public static final String LOG_GET_ALLEMPLOYEESTOSETINFO = "[{}] - Getting all employees to set information into employee selector";
+
     public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
     public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID = "[{}] {} - get all employees with position id:{}";
@@ -425,6 +527,7 @@ public class LogConstants {
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
     public static final String LOG_GET_PUESTOS = "[{}] {} -  puestos [{}]";
     public static final String LOG_DELETE_PUESTOS = "[{}] {} -  baja puestos id[{}]";
+    public static final String LOG_DEBUG_ELAPSEDTIMEPUESTOS = "[{}] Elapsed time = {}ms";
 
     //////////////////////Roles controller//////////////////////
     public static final String LOG_ASSIGN_ROLETOSEVERALEMPLEADOS = "[{}] {} -  assign a role to several Empleados";
@@ -574,6 +677,35 @@ public static final String LOG_GET_VACATIONREQUESTWITHVACATIONSTATUSID = "[{}] {
 public static final String LOG_UPDATE_VALIDATIONVACATION = "[{}] {} - update Validation Vacation - {}";
 public static final String LOG_GET_VACATIONREQUESTQUERY = "[{}] {} - Get vacation request query";
 public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get past vacations days query admin";
+
+
+
+    ///////////////////////UTILS////////////////////////////
+    ////////////////////Logging/////////////////////////
+public static final String ERRORLOG = "error";
+public static final String ACCESSLOG = "access";
+public static final String LOG_GENERATETRID = "[{}] {} - Get past vacations days query admin";
+    ////////////////////Mail/////////////////////////
+public static final String LOG_SENDEMAIL = "Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}";
+public static final String LOG_SENDEMAILTOUSER = "Sent e-mail to User '{}'";
+public static final String LOG_SENDEMAILWARN = "E-mail could not be sent to user '{}', exception is: {}";
+public static final String LOG_MOCKMAILSENDER_BODY = "Body: ";
+public static final String LOG_MOCKMAILSENDER_MAILTO = "Sending mail to ";
+public static final String LOG_MOCKMAILSENDER_SUBJECT = "Subject: ";
+public static final String LOG_MOCKMAILSENDER_CC = "CC ";
+public static final String LOG_SEND_ERROR1 = "Ha ocurrido un error al mandar el mensaje. Excepción: {}";
+public static final String LOG_SEND_ERROR2 = "Error  al mandar el mensaje a {}. Excepción: {}";
+public static final String LOG_MAILSENDER_ERROR1 = "Ha ocurrido un error al mandar el mensaje.\t";
+public static final String LOG_MAILSENDER_ERROR2 = "Error  al mandar el mensaje.\t";
+public static final String LOG_INFO_MAILSENDER1 = "email enviado en masa a ";
+public static final String LOG_INFO_MAILSENDER2 = " direcciones";
+public static final String LOG_MAILSENDER_ERRORMASA = "Error  al mandar el mensaje en masa.\t";
+////////////////////Vacaciones/////////////////////////
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELINICIO = "Iniciada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "Finalizada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONESVACIO = "Generación vacia.";
+
+
 
 
 

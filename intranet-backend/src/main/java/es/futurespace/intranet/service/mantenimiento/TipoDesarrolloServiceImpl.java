@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository;
@@ -41,7 +42,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = TipoDesarrolloOnStartupCache.getInstance();
             List<CtTiposDesarrollo> tipoDesarrolloList = tipoDesarrolloOnStartupCache.getAllTipoDesarrollo();
 
-            log.debug("[{}] tipoDesarrolloList.size = {}",
+            log.debug(LogConstants.LOG_TIPODESAROLLO_SIZE,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrolloList.size());
             if (log.isTraceEnabled()) {
@@ -67,7 +68,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
             TipoDesarrolloOnStartupCache tipoDesarrolloOnStartupCache = TipoDesarrolloOnStartupCache.getInstance();
             List<CtTiposDesarrollo> tipoDesarrolloList = tipoDesarrolloOnStartupCache.getAllTipoDesarrolloFilterActive();
 
-            log.debug("[{}] tipoDesarrolloList.size = {}",
+            log.debug(LogConstants.LOG_TIPODESAROLLO_SIZE,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrolloList.size());
             if (log.isTraceEnabled()) {
@@ -101,9 +102,9 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
             CtTiposDesarrollo tipoDesarrolloObtenido = tipoDesarrolloCache.getTipoDesarrolloById(idTipoDesarrollo);
 
-            log.debug("[{}] tipoDesarrollo = ", tipoDesarrolloObtenido);
+            log.debug(LogConstants.LOG_TIPODESAROLLO, tipoDesarrolloObtenido);
             if (tipoDesarrolloObtenido == null) {
-                log.error("[{}] tipoDesarrollo con id[{}] = null. Lanzando {}",
+                log.error(LogConstants.LOG_TIPODESAROLLO_IDNULL,
                         SecurityUtils.getCurrentUserLogin(),
                         idTipoDesarrollo,
                         IntranetException.class.getSimpleName());
@@ -137,9 +138,9 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
             CtTiposDesarrollo tipoDesarrolloObtenido = tipoDesarrolloCache.getTipoDesarrolloByName(nombre);
 
-            log.debug("[{}] tipoDesarrollo = ", tipoDesarrolloObtenido);
+            log.debug(LogConstants.LOG_TIPODESAROLLO, tipoDesarrolloObtenido);
             if (tipoDesarrolloObtenido == null) {
-                log.error("[{}] tipoDesarrollo con nombre[{}] = null. Lanzando {}",
+                log.error(LogConstants.LOG_TIPODESAROLLO_NOMBRENULL,
                         SecurityUtils.getCurrentUserLogin(),
                         nombre,
                         IntranetException.class.getSimpleName());
@@ -278,14 +279,14 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
      */
     private void validateNombreTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         if (tipoDesarrollo.getNombre() == null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] no existe. nombre no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_TDESAROLLO_NOMBRE_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (tipoDesarrollo.getNombre().length() >= 50) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] demasiado largo. nombre no puede conetener mas de 50 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_TDESAROLLO_NOMBRE_LESS,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
                     IntranetException.class.getSimpleName());
@@ -301,7 +302,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
      */
     private void validateIdTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         if (tipoDesarrollo.getIdTipoDesarrollo() == null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] no existe. id no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_TDESAROLLO_NOMBRE_NOT_EXIST2,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
                     IntranetException.class.getSimpleName());
@@ -322,7 +323,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
         CtTiposDesarrollo tiposDesarrolloAux2 = tipoDesarrolloCache.getTipoDesarrolloByName(tipoDesarrollo.getNombre());
 
         if (tiposDesarrolloAux1 == null && tiposDesarrolloAux2 == null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_TDESAROLLO_NOMBRE_NOT_EXIST3,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
                     tipoDesarrollo.getIdTipoDesarrollo(),
@@ -342,7 +343,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
         CtTiposDesarrollo tiposDesarrolloAux2 = tipoDesarrolloCache.getTipoDesarrolloByName(tipoDesarrollo.getNombre());
 
         if (tiposDesarrolloAux1 != null || tiposDesarrolloAux2 != null) {
-            log.error("[{}] tipo de desarrollo con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_TDESAROLLO_NOMBRE_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     tipoDesarrollo.getNombre(),
                     tiposDesarrolloAux2.getIdTipoDesarrollo(),

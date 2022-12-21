@@ -99,7 +99,7 @@ public final class Constants {
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
-    public static final int INICIOS_FALLIDOS_PERMITIDOS =3;
+    public static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
 
     public static final String DOCUMENTS = "cmDocumentos";
 
@@ -295,15 +295,15 @@ public final class Constants {
 
     public static final String EMPLEADOS = "empleados";
 
-    public static final String EMPLEADOS_INFO ="Employee updated";
+    public static final String EMPLEADOS_INFO = "Employee updated";
 
-    public static final String EMPLEADOS_INFO2 ="employee found";
+    public static final String EMPLEADOS_INFO2 = "employee found";
 
-    public static final String SELECTOR_RESPONSABLE ="getResponsablesComerciales";
+    public static final String SELECTOR_RESPONSABLE = "getResponsablesComerciales";
 
-    public static final String SELECTOR_RESPONSABLE2 ="getResponsablesTecnicos";
+    public static final String SELECTOR_RESPONSABLE2 = "getResponsablesTecnicos";
 
-    public static final String SELECTOR_RESPONSABLE3 ="getManagers";
+    public static final String SELECTOR_RESPONSABLE3 = "getManagers";
 
     public static final Integer COMPANIA_DEF = 1;
 
@@ -332,7 +332,79 @@ public final class Constants {
     public static final String ENTITY_NAME_CLIENTES = "ClClientes";
     //////////////////////Compania controller//////////////////////
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
+    //////////////////////Empleados controller//////////////////////
+    public static final String EMPLOYEES = "EmEmpleados";
+    //////////////////////EstadosOferta controller//////////////////////
+    public static final String ENTITY_NAME_ESTADOSOFERTA = "CtEstadosOferta";
+    //////////////////////ProbabilidadesVenta controller//////////////////////
+    public static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidades Venta Controller";
+    //////////////////////Sectores controller//////////////////////
+    public static final String SECTORES_CONTROLLER_ENTITY = "sectores";
+    public static final String CTSECTORES_CONTROLLER_ENTITY = "CtSectores";
+    //////////////////////TipoCliente controller//////////////////////
+    public static final String TIPOCLIENTE_ENTITY_NAME = "CtTiposCliente";
 
-
+    //////////////////////TipoDesarrollo controller//////////////////////
+    public static final String TIPODESARROLLO_ENTITY_NAME = "CtTiposDesarrollo";
+    //////////////////////TipoGestorDocumentacion controller//////////////////////
+    public static final String TIPOGESTORDOCUMENTACION_ENTITY_NAME = "CtTiposGestorDocumentacion";
     public static final String STRING_DEFAULT_DEBUG = "";
+    //////////////////////TiposActividad controller//////////////////////
+    public static final String CTTIPOSACTIVIDAD_ENTITY_NAME = "CtTiposActividad";
+    public static final String TIPOSACTIVIDAD_ENTITY_NAME = "tipoActividad";
+    //////////////////////TiposProyecto controller//////////////////////
+    public static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
+    //////////////////////Ubicaciones controller//////////////////////
+    public static final String ENTITY_NAME_COUNTRY = "CtPaises";
+    public static final String ENTITY_NAME_PROVINCE = "CtPaises";
+
+    //////////////////////Valores controller//////////////////////
+    public static final String VALORES_ENTITY_NAME = "CtValores";
+    //////////////////////Pedido controller//////////////////////
+    public static final String FICHERO_GUARDADO_CORRECTAMENTE = "Fichero %s guardado correctamente";
+    public static final String MINE_TYPE_OFFICE_SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public static final String MINE_TYPEMSWORD = "application/msword";
+    public static final String DOWNLOAD_FILE_NAME = "DownloadFileName";
+    //////////////////////Proyectos controller//////////////////////
+    public static final String PROYECTOS_ENTITY_NAME = "PrProyectos";
+    //////////////////////Ofertas controller//////////////////////
+    public static final String FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS = "Fichero %s guardado correctamente";
+    public static final String MINE_TYPE_OFFICE_SHEET_OFERTAS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public static final String MINE_TYPEMSWORD_OFERTAS = "application/msword";
+    public static final String DOWNLOAD_FILE_NAME_OFERTAS = "DownloadFileName";
+    //////////////////////Solicitudes controller//////////////////////
+    public static final String ADMINISTRACION_CONTROLLER = "administraciónRRHH";
+    public static final String MANAGER_CONTROLLER = "mánager";
+    //////////////////////Vacaciones controller//////////////////////
+    public static final String ENTITY_NAME_SOLICITUDES_VACACIONES = "VC_SOLICITUDES_VACACIONES";
+    public static final String ENTITY_NAME_VALIDACIONES_VACACIONES = "VC_VALIDACIONES";
+    public static final String NOMBRE_DIA_FUTURE_VACACIONES = "Dia Future";
+    public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
+    public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
+    ///////////////////////UTILS////////////////////////////
+    ////////////////////Mail>SmtpMailSender/////////////////////////
+    public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
+    public static final String SPRING_PROFILE_DES = "INTRANET DES -";
+    public static final String ENV_MAIL_ASESORIA = "mail.asesoria";
+    public static final String MONTAREMAIL_CID = "cid:";
+    public static final String HELPER_MAILSENDER = "spring.mail.username";
+    public static final String EXCEPTION_MAILSENDER = "No se ha encontrado ningún destinatario a quien mandar el correo.";
+    ////////////////////Tarjetas>TarjetasUtil/////////////////////////
+    public static final String SIMPLEDATEFORMAT = "yyyy-MM-dd";
+    ////////////////////Vacaciones>PeticionesVacaciones/////////////////////////
+    public static final String CREAREXCELVACIO = "No existen peticiones de vacaciones para la consulta seleccionada";
+    public static final String TOTAL = "Total";
+    public static final String PETICIONESVACACIONES_CODIGOEMPLEADO = "Codigo Empleado";
+    public static final String PETICIONESVACACIONES_NOMBRE = "Nombre";
+    public static final String PETICIONESVACACIONES_APELLIDOS = "Apellidos";
+    public static final String PETICIONESVACACIONES_MANAGER = "Manager";
+    public static final String PETICIONESVACACIONES_CODIGOPROYECTO = "Codigo Proyecto";
+    public static final String PETICIONESVACACIONES_ACTIVIDAD = "Actividad";
+    public static final String PETICIONESVACACIONES_VACACIONES = "Vacaciones";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPASADO = "Dias de vacaciones pendientes del año pasado";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
+    public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
+
+
 }
+

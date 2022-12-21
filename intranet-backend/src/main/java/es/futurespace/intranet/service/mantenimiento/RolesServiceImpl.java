@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -284,9 +285,9 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id no existe
      */
     private void validateIdRol(Integer idRol, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idRol [{}]", userLoggedIn, idRol);
+        log.debug(LOG_VALID_IDROL, userLoggedIn, idRol);
         if (idRol == null || idRol < 0) {
-            log.error("[{}] El campo idRol no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDROL_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ROLE_ID);
         }
@@ -300,9 +301,9 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id no existe
      */
     private void validateIdCiaEmpleado(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idCiaEmpleado [{}]", userLoggedIn, idCiaEmpleado);
+        log.debug(LogConstants.LOG_VALID_IDCIA, userLoggedIn, idCiaEmpleado);
         if (idCiaEmpleado == null || idCiaEmpleado < 0) {
-            log.error("[{}] El campo idCiaEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDCIA_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_EMPLOYEE_CODE);
         }
@@ -316,9 +317,9 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id no existe
      */
     private void validateIdRolesList(List<Integer> idRoles, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idRoles [{}]", userLoggedIn, idRoles);
+        log.debug(LogConstants.LOG_VALID_IDROLES, userLoggedIn, idRoles);
         if (idRoles == null) {
-            log.error("[{}] El campo idRoles no puede ser nulo. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDROLES_NOTNULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ROLE_ID_LIST);
         }
@@ -337,9 +338,9 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id no existe
      */
     private void validateidCiasEmpleadoList(List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idCiasEmpleado [{}]", userLoggedIn, idCiasEmpleado);
+        log.debug(LogConstants.LOG_VALID_IDCIAS, userLoggedIn, idCiasEmpleado);
         if (idCiasEmpleado == null) {
-            log.error("[{}] El campo idCiasEmpleado no puede ser nulo. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDCIA_NOTNULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_EMPLOYEE_CODE_LIST);
         }
@@ -358,12 +359,12 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id no existe
      */
     private void validateRoleAlreadyExists(Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idCiaEmpleado [{}]", userLoggedIn, idCiaEmpleado);
+        log.debug(LogConstants.LOG_VALID_IDCIA, userLoggedIn, idCiaEmpleado);
 
         List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
 
         if (null != rolesEmpleados && !rolesEmpleados.isEmpty()) {
-            log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDCIAS_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EM_ROLES_EMPLEADO_ALREADY_EXISTS);
         }
@@ -378,7 +379,7 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si la relacion ya existe
      */
     private void validateRoleAlreadyExistsInRoleList(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idRoles [{}]", userLoggedIn, idCiaEmpleado);
+        log.debug(LOG_VALID_IDROLES, userLoggedIn, idCiaEmpleado);
         for (Integer idRol : idRoles) {
             validateRoleAlreadyExists(idRol, idCiaEmpleado, userLoggedIn);
         }
@@ -393,7 +394,7 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si la relacion ya existe
      */
     private void validateRoleAlreadyExistsInIdCiasEmpleadoList(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idCiasEmpleado [{}]", userLoggedIn, idRol);
+        log.debug(LogConstants.LOG_VALID_IDCIAS, userLoggedIn, idRol);
         for (Integer idCiaEmpleado : idCiasEmpleado) {
             validateRoleAlreadyExists(idRol, idCiaEmpleado, userLoggedIn);
         }
@@ -408,12 +409,12 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si el id del rol no existe para ese usuario
      */
     private void validateRoleIsFound(Integer idRol, Integer idCiaEmpleado, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando idRol [{}]", userLoggedIn, idRol);
+        log.debug(LogConstants.LOG_VALID_IDROL, userLoggedIn, idRol);
 
         List<EmRolesEmpleado> rolesEmpleados = rolesEmpleadoRepository.findByIdRolAndIdCiaEmpleado(idRol, idCiaEmpleado);
 
         if (null == rolesEmpleados || rolesEmpleados.size() != 1) {
-            log.error("[{}] El campo idCiasEmpleado no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_IDCIAS_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EM_ROLES_EMPLEADO_NOT_FOUND);
         }
@@ -428,7 +429,7 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException si alguno de los ids no existen para el empleado
      */
     private void validateRoleIsNotFoundInRoleList(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando existencia de idRoles en tablas [{}]", userLoggedIn, idRoles);
+        log.debug(LogConstants.LOG_VALID_EXIST_IDROLES, userLoggedIn, idRoles);
         for (Integer idRol : idRoles) {
             validateRoleIsFound(idRol, idCiaEmpleado, userLoggedIn);
         }
@@ -444,7 +445,7 @@ public class RolesServiceImpl implements RolesService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

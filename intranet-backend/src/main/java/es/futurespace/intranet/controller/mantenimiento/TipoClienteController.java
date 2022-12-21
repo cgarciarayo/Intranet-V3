@@ -6,6 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,7 +30,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 @RequestMapping(ApiConstants.API_PATH)
 public class TipoClienteController {
     private static final Logger log = LogManager.getLogger(TipoClienteController.class);
-    private static final String ENTITY_NAME = "CtTiposCliente";
     private static final String URI_BASE = "/api/tiposCliente/";
 
     private final TipoClienteService tipoClienteService;
@@ -67,7 +67,7 @@ public class TipoClienteController {
             CtTiposCliente tipoClienteCreated = tipoClienteService.getTipoClienteByName(tipoCliente.getNombre());
             return ResponseEntity.created(new URI(URI_BASE + tipoClienteCreated.getIdTipoCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPOCLIENTE_ENTITY_NAME,
                             tipoClienteCreated.getIdTipoCliente().toString()))
                     .body(tipoClienteCreated);
         } catch (IntranetException e) {
@@ -113,7 +113,7 @@ public class TipoClienteController {
             CtTiposCliente result = tipoClienteService.getTipoClienteById(tipoCliente.getIdTipoCliente());
             return ResponseEntity.created(new URI(URI_BASE + result.getIdTipoCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPOCLIENTE_ENTITY_NAME,
                             result.getIdTipoCliente().toString()))
                     .body(result);
         } catch (IntranetException e) {
@@ -155,7 +155,7 @@ public class TipoClienteController {
                     tipoClienteService.getAllTipoCliente();
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
-                            ENTITY_NAME))
+                            Constants.TIPOCLIENTE_ENTITY_NAME))
                     .body(tipoClienteList);
 
         } catch (IntranetException e) {
@@ -201,7 +201,7 @@ public class TipoClienteController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoClienteFind.getIdTipoCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPOCLIENTE_ENTITY_NAME,
                             tipoClienteFind.getIdTipoCliente().toString()))
                     .body(tipoClienteFind);
 
@@ -252,7 +252,7 @@ public class TipoClienteController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoClienteDischarged.getIdTipoCliente()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPOCLIENTE_ENTITY_NAME,
                             tipoClienteDischarged.getIdTipoCliente().toString()))
                     .body(tipoClienteDischarged);
 
