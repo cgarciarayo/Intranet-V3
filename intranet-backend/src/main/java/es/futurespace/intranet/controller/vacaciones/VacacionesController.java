@@ -219,21 +219,9 @@ public class VacacionesController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre())
-                .collect(Collectors.toList());
 
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
-                && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
-                    VacacionesController.class.getSimpleName());
-            throw new IntranetException(
-                    "Solo puede solicitar vacaciones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
-        } else {
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-            userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
-            userUidCia = idCiaEmpleado;
         }
 
         try {
