@@ -375,10 +375,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado(newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
                 } else {
                     if (validDay > 5 || validDay < 2) {
-                        log.error("El periodo de validación de IAs se ha acabado.");
+                        log.error(LogConstants.LOG_ERROR_IA_PERIOD_END);
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     } else {
-                        log.error("La petición se encuentra dentro del periodo de validación.");
+                        log.error(LogConstants.LOG_ERROR_IA_VALIDACION);
                     }
                 }
             } catch (Exception e) {
@@ -465,10 +465,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                         if (item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FUTURE) || item.getTipoDia().getNombre().equals(Constants.NOMBRE_DIA_FESTIVO)) {
                             contador.getAndIncrement();
                         } else {
-                            log.error("No es día festivo o future.");
+                            log.error(LogConstants.LOG_ERROR_NOT_FESTIVE);
                         }
                     } else {
-                        log.error("No existe.");
+                        log.error(LogConstants.LOG_ERROR_NOT_EXIST);
                     }
                 });
             } else {
@@ -705,9 +705,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
                     iaPeriodoImputacionesRepository.postIdEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
                     Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
-                    log.info("Número de imputaciones que pasan a pendiente de validación: {} ", numeroRegistrosPendientes);
+                    log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
                 }
-                log.info("Número de registros actualizados: {} ", numeroRegistros);
+                log.info(LogConstants.LOG_INFO_ACT_REGISTROS, numeroRegistros);
             }
 //           Heemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
 //            en el caso de que todas estén validadas, ese periodo se valide automáticamente o que si se
@@ -760,7 +760,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

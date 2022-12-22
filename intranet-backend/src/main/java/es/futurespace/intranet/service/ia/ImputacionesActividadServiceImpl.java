@@ -434,7 +434,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
             if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
                 throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
-                        " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
+                        LogConstants.LOG_NOT_IMP_ID + imputacionActividadDTO.getIdCiaEmpleado());
             }
             // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
             // Get calendar set to current date and time
@@ -717,7 +717,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
-                    log.info("Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}", imputacionesProyectos.getIdProyecto(),
+                    log.info(LogConstants.LOG_UPDATE_IMP_PROJECT, imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
                     imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
 
@@ -1490,7 +1490,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             int mesesDiferencia = 0;
             mesesDiferencia = endMes - startMes;
 
-            log.info("Número de meses de diferencia: {}", mesesDiferencia);
+            log.info(LogConstants.LOG_CONTADOR_MESES, mesesDiferencia);
             return mesesDiferencia;
         } catch (Exception e) {
             log.error("", e);
@@ -1514,7 +1514,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             mesesConsultar.add(mesSiguiente);
         }
 
-        log.info("fechas de consulta: {}", mesesConsultar);
+        log.info(LogConstants.LOG_FECHAS_CONSULTA, mesesConsultar);
         return mesesConsultar;
     }
 
@@ -1565,7 +1565,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             case VIERNES:
                 break;
             default:
-                log.error("invalid start week day: {}", diaInicio);
+                log.error(LogConstants.LOG_INVALID_START, diaInicio);
                 //TODO: lanzar excepción
                 break;
 
@@ -2005,7 +2005,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -2022,7 +2022,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role ", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

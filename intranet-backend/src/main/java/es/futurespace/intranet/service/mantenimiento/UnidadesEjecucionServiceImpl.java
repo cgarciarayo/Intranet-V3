@@ -65,16 +65,16 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
             // validacion
             String nombre = unidadEjecucion.getNombre().toLowerCase();
-            log.debug("[{}] Buscando unidadEjecucion con nombre=[{}]", userLoggedIn, nombre);
+            log.debug(LogConstants.LOG_UNEJEC_SEARCH, userLoggedIn, nombre);
             List<String> uEVerification = unidadEjecucionRepository.verification(nombre);
             validateNombre(nombre, userLoggedIn);
             if (uEVerification.contains(nombre)) {
-                log.error("[{}] Unidad de Ejecucion con nombre[{}] ya existe. Lanzando {}",
+                log.error(LogConstants.LOG_UNEJEC_EXIST,
                         userLoggedIn, nombre, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
 
             } else if (unidadEjecucion.getIdCiaDirector() == null) {
-                log.error("[{}] La unidad de ejecucion [{}] debe incluir un director. Lanzando {}",
+                log.error(LogConstants.LOG_UNEJEC_DIRECTOR,
                         userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion());
                 throw new IntranetException(ErroresEnum.ID_CIA_DIRECTOR_NULL);
             }
@@ -108,11 +108,11 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
             CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion());
             if (result == null) {
-                log.error("[{}] Trying to update non existent CtUnidadesEjecucion. Throwing {}", userLoggedIn,
+                log.error(LogConstants.LOG_UNEJEC_TRY_UPDATE, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND_TO_UPDATE);
             }
-            log.debug("[{}] Actualizando unidadEjecucion con id[{}]", userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
+            log.debug(LogConstants.LOG_UNEJEC_UPDATE, userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
 
             if (!unidadEjecucion.getNombre().equals(result.getNombre())) {
                 result.setNombre(unidadEjecucion.getNombre());
@@ -156,7 +156,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     public List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn) {
         try {
             List<CtUnidadesEjecucion> unidadEjecucionActiveList = unidadEjecucionRepository.searchActives();
-            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, unidadEjecucionActiveList.size());
+            log.debug(LogConstants.LOG_EJECUACION_SIZE, userLoggedIn, unidadEjecucionActiveList.size());
 
             return unidadEjecucionActiveList;
 
@@ -183,7 +183,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             List<CtUnidadesEjecucion> unidadesEjecucion;
 
             unidadesEjecucion = unidadEjecucionRepository.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin);
-            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, unidadesEjecucion.size());
+            log.debug(LogConstants.LOG_EJECUACION_SIZE, userLoggedIn, unidadesEjecucion.size());
 
             return unidadesEjecucion;
 
@@ -209,7 +209,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
             List<CtUnidadesEjecucion> unidadEjecucionNoPage = unidadesEjecucionCache.getAllUnidadEjecucion();
-            log.debug("[{}] unidadEjecucion.size = {}", userLoggedIn, unidadEjecucionNoPage.size());
+            log.debug(LogConstants.LOG_UNEJEC_SIZE, userLoggedIn, unidadEjecucionNoPage.size());
             if (unidadEjecucionNoPage == null) {
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
@@ -234,9 +234,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
-            log.debug("[{}] Comprobando si el usuario tiene rol ADMIN [{}]", userLoggedIn, empleado);
+            log.debug(LogConstants.LOG_COMPROBAR_ROL, userLoggedIn, empleado);
             List<CtUnidadesEjecucion> returnList;
-            log.info("[{}] {} - unidadesEjecucion [{}]", userLoggedIn, RequestMethod.GET, empleado);
+            log.info(LogConstants.LOG_UNEJEC, userLoggedIn, RequestMethod.GET, empleado);
             returnList = unidadesEjecucionCache.getAllUnidadEjecucion();
 
             if (returnList == null) {
@@ -267,9 +267,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             //validacion
             validateId(id, userLoggedIn);
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionById(id);
-            log.debug("[{}] unidadEjecucion = ", unidadEjecucion);
+            log.debug(LogConstants.LOG_UNEJEC2, unidadEjecucion);
             if (unidadEjecucion == null) {
-                log.error("[{}] unidadEjecucion con id[{}] = null. Lanzando {}", userLoggedIn, id,
+                log.error(LogConstants.LOG_UNEJEC_IDNULL, userLoggedIn, id,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
@@ -294,7 +294,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
 
             List<Integer> idsUnidadEjecucion = unidadesEjecucionCache.getAllUnidadEjecucionIdList();
-            log.debug("[{}] idsUnidadEjecucion.size = {}", userLoggedIn, idsUnidadEjecucion.size());
+            log.debug(LogConstants.LOG_ID_UNEJEC_SIZE, userLoggedIn, idsUnidadEjecucion.size());
             if (idsUnidadEjecucion == null) {
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
@@ -345,9 +345,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
             List<CtUnidadesEjecucion> unidadesEjecucion = unidadesEjecucionCache.unidadEjecucionNotPosibles(idsUnidadesEjecucionConDirector);
-            log.debug("[{}] unidadesEjecucion.size = {}", userLoggedIn, unidadesEjecucion.size());
+            log.debug(LogConstants.LOG_UNDS_EJEC_SIZE, userLoggedIn, unidadesEjecucion.size());
             if (unidadesEjecucion.isEmpty()) {
-                log.error("[{}] unidadesEjecucion con id[{}] = null. Lanzando {}", idsUnidadesEjecucionConDirector, userLoggedIn,
+                log.error(LogConstants.LOG_UNDS_EJEC_IDNULL, idsUnidadesEjecucionConDirector, userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
@@ -394,17 +394,17 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
             CtUnidadesEjecucion deleteUnidadEjecucion = unidadesEjecucionCache.getUnidadEjecucionById(idUnidadEjecucion);
             if (deleteUnidadEjecucion == null) {
-                log.error("[{}] Intentando dar de baja una CtUnidadesEjecucion con id[{}] no existente. Lanzando {}",
+                log.error(LogConstants.LOG_UNDS_EJEC_TRY_BAJA,
                         userLoggedIn, idUnidadEjecucion, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja CtUnidadesEjecucion con id[{}]", userLoggedIn, idUnidadEjecucion);
+            log.debug(LogConstants.LOG_UNDS_EJEC_BAJA, userLoggedIn, idUnidadEjecucion);
 
             deleteUnidadEjecucion.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             deleteUnidadEjecucion.setFechaBaja(new Date(System.currentTimeMillis()));
             deleteUnidadEjecucion = unidadEjecucionRepository.saveAndFlush(deleteUnidadEjecucion);
             unidadesEjecucionCache.reconfigure();
-            log.debug("[{}] CtUnidadesEjecucion con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]", userLoggedIn,
+            log.debug(LogConstants.LOG_UNDS_EJEC_BAJA_MOD, userLoggedIn,
                     idUnidadEjecucion, deleteUnidadEjecucion.getIdCiaUsuarioBaja(), deleteUnidadEjecucion.getFechaBaja());
             return deleteUnidadEjecucion;
         } catch (Exception e) {
@@ -474,14 +474,14 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      * @throws IntranetException error de validacion si la longitud supera el maximo establecido
      */
     private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
+        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (nombre.length() > 60) {
-            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -495,9 +495,9 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      * @throws IntranetException excepcion si no pasa validacion
      */
     private void validateId(Integer id, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando id [{}]", userLoggedIn, id);
+        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, id);
         if (id <= 0) {
-            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+            log.error(LogConstants.LOG_ID_LESS, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
         }
     }
@@ -527,21 +527,21 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             if (empleado.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-                log.info("[{}] - Employee has admin role and can see all projects and RCs", userLoggedIn);
+                log.info(LogConstants.LOG_EMPLOYEE_ADMIN_RCS, userLoggedIn);
                 if (fromActiveProjects) {
-                    log.info("[{}] - Getting RCs from active projects", userLoggedIn);
+                    log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT, userLoggedIn);
                     return unidadEjecucionRepository.getAllEUFromActiveProjects();
                 } else {
-                    log.info("[{}] - Getting RCs from all projects", userLoggedIn);
+                    log.info(LogConstants.LOG_GET_RC_ALL_PROJECT, userLoggedIn);
                     return unidadEjecucionRepository.getAllEUFromAllProjects();
                 }
             }
 
             if (fromActiveProjects) {
-                log.info("[{}] - Getting RCs from active projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT_USER, userLoggedIn);
                 return unidadEjecucionRepository.getAllEUFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
             } else {
-                log.info("[{}] - Getting RCs from all projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_GET_RC_ALL_PROJECT_USER, userLoggedIn);
                 return unidadEjecucionRepository.getAllEUFromAllProjectsByUser(empleado.getIdCiaEmpleado());
             }
 

@@ -96,6 +96,11 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO5 = "Comunicación";
     public static final String TIPO_DOCUMENTO6 = "Permisos";
 
+    public static final String VIDEO_CREATED = "Video created";
+    public static final String VIDEO_UPDATED = "Video updated";
+    public static final String VIDEO_ELIMINATED = "Video eliminated";
+
+
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
@@ -180,6 +185,10 @@ public final class Constants {
     public static final String CONTROL_ACCESO = "AccessControll.madrid";
     public static final String CONTROL_ACCESO2 = "AccessControll.CPD";
     public static final String CONTROL_ACCESO3 = "AccessControll.Almacen";
+    public static final String FALLO_PROCEDENCIA = "<br/>-Madrid";
+    public static final String FALLO_PROCEDENCIA2 = "<br/>-Cuenca";
+    public static final String FALLO_PROCEDENCIA3 = "<br/>-CPD";
+    public static final String FALLO_PROCEDENCIA4 = "<br/>-Almacén";
 
     public static final String ESTADO_FICHAJE = "Conexion";
 

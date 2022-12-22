@@ -66,11 +66,51 @@ public class LogConstants {
     public static final String LOG_NULL_FECHA = "[{}] fechaPublicacion is null. Throwing {}";
     public static final String LOG_NULL_NOMBRE = "[{}] nombre is null. Throwing {}";
     public static final String LOG_NULL_URL = "[{}] url is null. Throwing {}";
-    public static final String LOG_ERROR_GET_LIST = "[{}] Error getting list of documents for {}";
+    public static final String LOG_ERROR_GET_LIST_DOCS = "[{}] Error getting list of documents for {}";
+    public static final String LOG_ERROR_GET_LIST_VIDEOS = "Error getting list of videos for {}";
 
-    //
+    public static final String LOG_DOCUMENT_NOT_FOUND = "[{}] Document not found. Send ID:{}";
+    public static final String LOG_ERROR_GET_URL = "[{}] Error getting url{}";
+
+    public static final String LOG_ERROR_IDVIDEO_NULL = "[{}] ID Video is null{}";
+    public static final String LOG_ERROR_VIDEO_NOT_FOUND = "[{}] Video to delete not found. Send ID:{}";
+
+    //EmDatosServiceImpl
+    public static final String LOG_ERROR_INICIO_FALLIDO = "*****  [{}]Numero de inicios de sesion fallidos: {}  *****";
+    public static final String LOG_ERROR_BLOQUEO_CUENTA = "***** [{}] Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
+            "por superar el numero de inicios de sesion permitidos *****";
+    public static final String LOG_ERROR_CONTADOR_FALLOS = "***** [{}] El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}";
+    public static final String LOG_ERROR_USER_NOT_EXIST = "[{}] El usuario {} no existe en la base de datos: {}";
+    public static final String LOG_ERROR_CRED_FALLO = "[{}] Credenciales incorrectas {} ****";
+    public static final String LOG_INFO_CUENTA = "***** [{}] El usuario {} tiene la cuenta habilitada {} *****";
+
+
+    //FichajeOnlineServiceImpl
+    public static final String LOG_ERROR_UNRECOGNIZED = " [{}] Unrecognized check out type {}";
+    public static final String LOG_EMPLOYEE_IDCIA_CONNECT = "[{}] Employee with idCia:{} is already connected";
+    public static final String LOG_EMPLOYEE_IDCIA_DISCONNECT = "[{}] Employee with idCia:{} is already disconnected";
+    public static final String LOG_EMPLOYEE_IDCIA_PAUSED = "[{}] Employee with idCia:{} is already paused";
+    public static final String LOG_IDCIA_LAST_CHECK ="[{}] Getting last check out of employee with idCia: {}";
+    public static final String LOG_IDCIA_CHECKOUT ="[{}] Getting check out of employee with idCia: {}";
+    public static final String LOG_IDCIA_FIRST_CONNECT ="[{}] - No previous online check out, first connection";
+    public static final String LOG_TIME_PAUSED ="[{}] getTimesPause";
+    public static final String LOG_FICHAJES_ID ="[{}] Poniendo fichajes de id {}";
+    public static final String LOG_PUT_HORAS_TOTALES ="[{}] Poniendo Horas Totales de id {}";
+    public static final String LOG_LIST_REPEAT_ITEMS ="[{}]The list has repeated items. Throwing {}";
+    public static final String LOG_DATE_NOT_NULL ="[{}]Date can't be null: startDate {}; endDate {}. Throwing {}";
+    public static final String LOG_START_DATE ="[{}]Start date cannot be after or equal end date: startDate {}; endDate {}. Throwing {}";
+    public static final String LOG_START_DATE2 ="[{}]Start date cannot be after end date: startDate {}; endDate {}. Throwing {}";
+
+    //FichajesCron
     public static final String LOG_HORAS_TOTAL = "[{}] Inicio cálculo de horas totales";
+    public static final String LOG_CRON_DELETE = "[{}] Started cron for delete expired temporal cards";
+    public static final String LOG_CRON_DELETE2 = "[{}] Started cron for delete discharged employees cards";
+    public static final String LOG_CRON_CHECK = "[{}] Started cron for check that the cards are correctly registered in the rapsberrys";
+    public static final String LOG_CRON_ACCESS = "[{}] Started cron for get access logs registered in the raspberries";
+    public static final String LOG_CRON_CHECK_LOG = "[{}] Started cron to check employee login time";
+    public static final String LOG_CRON_FINISH = "[{}] Finished cron to check employee login time";
 
+    //GestionTarjetasServiceImpl
     public static final String LOG_CONTROL_ACCESS = "[{}] The access control module {} has not completed the operation correctly. Error {}";
     public static final String LOG_EXTERNAL_CARD = "[{}] createExternalCard";
     public static final String LOG_EMPLOYEE_CARD = "[{}] createTemporaryEmployeeCard";
@@ -79,6 +119,7 @@ public class LogConstants {
     public static final String LOG_CARD_REMOVE = "[{}] Card removed successfully";
     public static final String LOG_CARD_NOT_NULL = "[{}] El campo tarjeta  no puede ser null. Lanzando {}";
     public static final String LOG_EXTERNAL_UDER_EXIST = "[{}] Usuario Externo con tarjeta {} ya existe. Lanzando {}";
+    public static final String LOG_EXTERNAL_UDER_NOT_EXIST = "[{}] Usuario externo con tarjeta {} no existe. Id [{}] no encontrado. Lanzando {}";
     public static final String LOG_SERVER_NOT_DELETE = "[{}] The server could not delete the user's card, status code : {}";
     public static final String LOG_CARD_FAILED_DELETE = "[{}] Failure to connect to the server to delete the card";
     public static final String LOG_COMMUNICATION = "[{}] The status code of the communication has been the : {}";
@@ -86,9 +127,39 @@ public class LogConstants {
     public static final String LOG_SERVER_NOT_DATA = "[{}] The server could not get log data, status code : {}";
     public static final String LOG_FAILED = "[{}] Failure complete the operation";
     public static final String LOG_EMPLOYEE_DISCHARGED= "[{}] The employee with code {} has been discharged and has an active card.";
-
     public static final String LOG_CARD_USER =  "[{}] The employee with code {} has been discharged and has an active card.";
+    public static final String LOG_INFO_STATUS_CODE =  "[{}] The status code of the communication with the access control in {} was {}";
+    public static final String LOG_ERROR_JSON =  "[{}] Error when parsing JSON to AcessCard";
+    public static final String LOG_ERROR_GET_LIST_CARD =  "[{}] Error getting list of cards";
+    public static final String LOG_ERROR_GET_LIST_CARD2 =  "[{}] Error getting list of cards from Raspberry";
+    public static final String LOG_ERROR_LIST_EXTERNAL_USER =  "[{}] Error getting list of external users";
+    public static final String LOG_INFO_DELETE_EMPLOYEE =  "[{}] Deleting permanent employee card while the temporary card is active for employee with id: {}";
+    public static final String LOG_INFO_DELETE_EXTERNAL_USER =  "[{}] Deleting external user card for employee with id: {}";
+    public static final String LOG_INFO_DELETE_EXTERNAL_USER2 =  "[{}] Deleting external user card with user code: {}";
+    public static final String LOG_INFO_DELETE_EXTERNAL_USER_ERROR =  "[{}] Error deleting external user card";
+    public static final String LOG_INFO_UPDATE_TARJETAS =  "[{}] - updated acTarjetas ";
+    public static final String LOG_INFO_REGISTER_CARD =  "[{}] Registering permanent user card with id: {} for employee with code: {}";
+    public static final String LOG_INFO_REMOVE_CARD =  "[{}] Request to remove card from Raspberry: {} with user: {} and card: {}";
+    public static final String LOG_INFO_STATUS_CODE2 =  "[{}] The status code of the communication has been the : {}";
+    public static final String LOG_CARD_REGISTER = "[{}] Card registered successfully";
+    public static final String LOG_CARD_NOT_USER = "[{}] The server could not register the user's card, status code: {}";
+    public static final String LOG_FAILURE_CONNECT = "[{}] Failure to connect to the server to register the card";
+    public static final String LOG_INFO_CARD_MODIFY = "[{}] Request to modify card from Raspberry: {} with user: {} and card: {}";
+    public static final String LOG_CARD_MODIFY = "[{}] Card modified successfully";
+    public static final String LOG_FAILURE_CONNECT2 = "[{}] Failure to connect to the server to modify the card";
+    public static final String LOG_INFO_GET_ACCESS = "[{}] Request to get access log from: {}";
+    public static final String LOG_ERROR_JSON2 =  "[{}] Error when parsing JSON to AcessLog";
+    public static final String LOG_INFO_CARD_NOT_EXPIRED =  "[{}] There is not expired card to delete";
+    public static final String LOG_ERROR_MOD_TEMPORAL_CARD =  " [{}] ERROR when modifying the temporal card of the user with code: {} in {} access control";
+    public static final String LOG_ERROR_DEL_TEMPORAL_CARD =  " [{}] ERROR when deleting the temporal card of the user with code: {} in {} access control";
+    public static final String LOG_INFO_CARD_DISABLE =  " [{}] Card with code {} will be disabled";
+    public static final String LOG_INFO_DATABASE =  "[{}] There is no information about last signs dump date in database";
+    public static final String LOG_FBAJA_ANTERIOR =  "[{}] La fecha de baja no puede ser anterior a la fecha actual. Lanzando {}";
+    public static final String LOG_CARD_TEMPORAL =  "[{}] La tarjeta temporal {} ya existe. Lanzando {}";
+    public static final String LOG_CARD_INV_LESS =  "[{}] El campo tarjeta de la tarjeta invitado no puede exceder 50 caracteres. Lanzando {}";
+    public static final String LOG_CARD_DESC_LESS =  "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
 
+    //IaPeriodoImputacionesServiceImpl
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
@@ -97,6 +168,13 @@ public class LogConstants {
     public static final String LOG_NOT_RC_ROLE = "[{}] - User has not RC role";
     public static final String LOG_NOT_PL_ROLE ="[{}] - User has not PL role or validator role or admin role";
     public static final String LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE = "[{}] - User has not manager role or admin role ";
+    public static final String LOG_ERROR_IA_PERIOD_END = "[{}] El periodo de validación de IAs se ha acabado.";
+    public static final String LOG_ERROR_IA_VALIDACION = "[{}] La petición se encuentra dentro del periodo de validación.";
+    public static final String LOG_ERROR_NOT_EXIST = "[{}] No existe.";
+    public static final String LOG_ERROR_NOT_FESTIVE = "[{}] No es día festivo o future.";
+    public static final String LOG_INFO_COONTADOR_IMP = "[{}] Número de imputaciones que pasan a pendiente de validación: {} ";
+    public static final String LOG_INFO_ACT_REGISTROS = "[{}] Número de registros actualizados: {} ";
+
 
     //ImputacionActividadServiceImp
     public static final String LOG_MIGRATION ="[{}] - Started migration of ias from V2";
@@ -111,6 +189,11 @@ public class LogConstants {
     public static final String LOG_ELAPSED_TIME ="[{}] - Total elapsed time - {} ms";
     public static final String LOG_IMP_PROJECT="[{}] - {} imputed projects";
     public static final String LOG_IMP_HOURS="[{}] - {} imputed hours";
+    public static final String LOG_NOT_IMP_ID="[{}] no puede imputar al usuario con id ";
+    public static final String LOG_UPDATE_IMP_PROJECT="[{}] Actualizando el estado de la imputación al proyecto [{}] con id=[{}]. Lanzando {}";
+    public static final String LOG_CONTADOR_MESES="[{}] Número de meses de diferencia: {}";
+    public static final String LOG_FECHAS_CONSULTA="[{}] fechas de consulta: {}";
+    public static final String LOG_INVALID_START="[{}] invalid start week day: {}";
 
     //AlarmaPeriodicaManager
 
@@ -365,8 +448,61 @@ public class LogConstants {
     public static final String LOG_CT_TACTIV_EXIST= "[{}] ctTiposActividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
 
     //TiposProyectoServiceImpl
+    public static final String LOG_CT_TPROYECTO_SIZE= "[{}] ctTiposProyectoList.size = {}";
+    public static final String LOG_TPROYECTO= "[{}] tipo proyectos = ";
+    public static final String LOG_TPROYECTO2= "[{}] Tipo Proyecto = {}";
+    public static final String LOG_TPROYECTO_IDNULL= "[{}] tipos de proyectos con id[{}] = null. Lanzando {}";
+    public static final String LOG_TPROYECTO_SEARCH= "[{}] Buscando tipos de proyectos con nombre=[{}]";
+    public static final String LOG_TPROYECTO_EXIST= "[{}] tipo proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
+    public static final String LOG_TPROYECTO_UPDATE= "[{}] Actualizando Tipo de Proyecto con id[{}]";
+    public static final String LOG_TPROYECTO_TRY_BAJA= "[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}";
+    public static final String LOG_TPROYECTO_BAJA= "[{}] Dando de baja Tipo Proyecto con id[{}]";
+    public static final String LOG_TPROYECTO_BAJA_MOD= "[{}] tipos de proyectos con id[{}] dada de baja. Usuario_modificacion=[{}]";
 
+    //UbicacionesServiceImpl
+    public static final String LOG_GET_UBICACION= "[{}] getAll Paises y Provincias";
+    public static final String LOG_UBICACION= "[{}] ubicaciones = {}";
+    public static final String LOG_GET_PAISES= "[{}] getAll Paises";
+    public static final String LOG_PAISES= "[{}] paisesList = {}";
+    public static final String LOG_GET_PROVINCIAS= "[{}] getAll Provincias";
+    public static final String LOG_PROVINCIAS= "[{}] provinciasList = {}";
 
+    //UnidadesEjecicionServiceImpl
+    public static final String LOG_UNEJEC_SEARCH= "[{}] Buscando unidadEjecucion con nombre=[{}]";
+    public static final String LOG_UNEJEC_EXIST= "[{}] Unidad de Ejecucion con nombre[{}] ya existe. Lanzando {}";
+    public static final String LOG_UNEJEC_DIRECTOR= "[{}] La unidad de ejecucion [{}] debe incluir un director. Lanzando {}";
+    public static final String LOG_UNEJEC_TRY_UPDATE= "[{}] Trying to update non existent CtUnidadesEjecucion. Throwing {}";
+    public static final String LOG_UNEJEC_UPDATE= "[{}] Actualizando unidadEjecucion con id[{}]";
+    public static final String LOG_UNEJEC_SIZE= "[{}] unidadEjecucion.size = {}";
+    public static final String LOG_COMPROBAR_ROL= "[{}] Comprobando si el usuario tiene rol ADMIN [{}]";
+    public static final String LOG_UNEJEC= "[{}] {} - unidadesEjecucion [{}]";
+    public static final String LOG_UNEJEC2= "[{}] unidadEjecucion = ";
+    public static final String LOG_UNEJEC_IDNULL= "[{}] unidadEjecucion con id[{}] = null. Lanzando {}";
+    public static final String LOG_ID_UNEJEC_SIZE= "[{}] idsUnidadEjecucion.size = {}";
+    public static final String LOG_UNDS_EJEC_SIZE= "[{}] unidadesEjecucion.size = {}";
+    public static final String LOG_UNDS_EJEC_IDNULL= "[{}] unidadesEjecucion con id[{}] = null. Lanzando {}";
+    public static final String LOG_UNDS_EJEC_TRY_BAJA= "[{}] Intentando dar de baja una CtUnidadesEjecucion con id[{}] no existente. Lanzando {}";
+    public static final String LOG_UNDS_EJEC_BAJA= "[{}] Dando de baja CtUnidadesEjecucion con id[{}]";
+    public static final String LOG_UNDS_EJEC_BAJA_MOD= "[{}] CtUnidadesEjecucion con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
+    public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
+    public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
+    public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
+
+    //ValoresServiceImpl
+    public static final String LOG_VALORES_SIZE= "[{}] valores.size = {}";
+    public static final String LOG_CT_VALORES= "[{}] CtValores = {}";
+    public static final String LOG_VALORES= "[{}] valores = ";
+    public static final String LOG_VALORES_NULL= "[{}] valores con nombre[{}] = null. Lanzando {}";
+    public static final String LOG_VALORES_IDNULL= "[{}] valores con id[{}] = null. Lanzando {}";
+    public static final String LOG_VALORES_CLAVE= "[{}] valores con clave:{} y tipo:{} = null. Lanzando {}";
+    public static final String LOG_VALORES_TIPO_NOT_EXIST= "[{}] valores con tipo[{}] no existe. tipo no puede ser null. Lanzando {}";
+    public static final String LOG_VALORES_CLAVE_NOT_EXIST= "[{}] valores con clave[{}] no existe. clave no puede ser null. Lanzando {}";
+    public static final String LOG_VALORES_VALOR_NOT_EXIST= "[{}] valores con valor[{}] no existe. Valor no puede ser null. Lanzando {}";
+    public static final String LOG_VALORES_DESC_NOT_EXIST= "[{}] valores con descripcion[{}] no existe. descripcion no puede ser null. Lanzando {}";
+    public static final String LOG_VALORES_ID_NOT_EXIST= "[{}] valores con id[{}] no existe. id no puede ser null. Lanzando {}";
+    public static final String LOG_VALORES_DESC_EXIST= "[{}] Valor con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}";
 
 
 

@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.fichajes;
 import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,25 +71,24 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
             if (numeroIniciosFallidos <= Constants.INICIOS_FALLIDOS_PERMITIDOS && habilitada == Constants.CUENTA_HABILITADA) {
                 numeroIniciosFallidos++;
                 emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
-                log.error("*****  Numero de inicios de sesion fallidos: {}  *****", numeroIniciosFallidos);
+                log.error(LogConstants.LOG_ERROR_INICIO_FALLIDO, numeroIniciosFallidos);
             }
             if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_HABILITADA) {
                 fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
                 emDatosSesionRepository.updateFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
                 emDatosSesionRepository.updateHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
-                log.error("*****  Se le ha bloqueado la cuenta al usuario {} hasta el {} " +
-                        "por superar el numero de inicios de sesion permitidos *****", username, fechaDesbloqueo);
+                log.error(LogConstants.LOG_ERROR_BLOQUEO_CUENTA, username, fechaDesbloqueo);
 
             } else if (numeroIniciosFallidos >= (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_DESHABILITADA) {
                 numeroIniciosFallidos++;
                 emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
-                log.error("*****  El usuario {} tiene la cuenta bloqueada, numero de inicios de sesion fallidos: {}", username, numeroIniciosFallidos);
+                log.error(LogConstants.LOG_ERROR_CONTADOR_FALLOS, username, numeroIniciosFallidos);
             }
         } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-            log.error("El usuario {} no existe en la base de datos: {}", username, indexOutOfBoundsException.getMessage());
+            log.error(LogConstants.LOG_ERROR_USER_NOT_EXIST, username, indexOutOfBoundsException.getMessage());
             return false;
         } catch (BadCredentialsException badCredentialsException) {
-            log.error("Credenciales incorrectas ****");
+            log.error(LogConstants.LOG_ERROR_CRED_FALLO);
             return false;
         }
         return true;
@@ -111,7 +111,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
             // Inicio de sesion correcto con la cuenta bloqueada posterior a la fecha de desbloqueo
             emDatosSesionRepository.updateHabilitada(Constants.CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
             emDatosSesionRepository.updateInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
-            log.info("*****  El usuario {} tiene la cuenta habilitada  *****", username);
+            log.info(LogConstants.LOG_INFO_CUENTA, username);
             return true;
         } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
             // Inicio de sesion correcto con la cuenta desbloqueada
