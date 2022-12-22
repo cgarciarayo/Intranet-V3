@@ -268,7 +268,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 20 y 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) {
-        log.debug("REST request to get all IQA");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 20L);
         idProNoSeleccionables.add((int) 21L);
@@ -289,7 +289,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 1 y 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) {
-        log.debug("REST request to get all IQA Future");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 1L);
         idProNoSeleccionables.add((int) 21L);
@@ -310,7 +310,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) {
-        log.debug("REST request to get all IQA Future Largo Plazo");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE2);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 21L);
         try {

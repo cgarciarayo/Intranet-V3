@@ -86,6 +86,11 @@ public final class Constants {
     public static final String DOCUMENTO_CREADO = "Document Created";
     public static final String DOCUMENTO_UPDATE = "Document updated";
     public static final String DOCUMENTO_ID_NULL = "ID Document is null";
+    public static final String NULL = " NULL,";
+    public static final String APPEND = "'";
+    public static final String APPEND2 = ",'";
+    public static final String APPEND3 = "',";
+    public static final String P_C = ";";
 
     public static final String DOCUMENTO_DELETE = "Document deleted";
 
@@ -105,6 +110,10 @@ public final class Constants {
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
     public static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
+
+    public static final String CONFIRMACION = "si";
+    public static final String NEGACION = "no";
+
 
     public static final String DOCUMENTS = "cmDocumentos";
 
@@ -131,6 +140,14 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
 
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
+    public static final String CONSULTA_PL = "consultaPL";
+    public static final String CONSULTA_VACACIONES_RT = "consultaVacacionesRT";
+    public static final String CONSULTA_VACACIONES_MAN = "consultasVacacionesManager";
+    public static final String CONSULTA_MANAGER = "consultaManager";
+    public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
+    public static final String CONSULTA_VALIDADOR = "consultaValidador";
+    public static final String CONSULTA_RC ="consultaRC";
+    public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
 
     public static final String FECHA_INPUT = "fechas";
 
@@ -189,6 +206,11 @@ public final class Constants {
     public static final String FALLO_PROCEDENCIA2 = "<br/>-Cuenca";
     public static final String FALLO_PROCEDENCIA3 = "<br/>-CPD";
     public static final String FALLO_PROCEDENCIA4 = "<br/>-Almacén";
+    public static final String FALLO_PROCEDENCIA5 = "<br>";
+    public static final String SEND_MASS = "sendMass";
+    public static final String REPLACE_PROYECTO = "&lt;PROYECTO&gt;";
+    public static final String REPLACE_EMPLEADO = "&lt;EMPLEADO&gt;";
+    public static final String REPLACE_PERIODO = "&lt;PERIODO&gt;";
 
     public static final String ESTADO_FICHAJE = "Conexion";
 

@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -304,12 +305,12 @@ public class PuestosServiceImpl implements PuestosService {
     private boolean comprobarUsoPuesto(Integer idPuesto) {
 
         boolean encontrado = false;
-        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
+        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, Constants.EMPLEADOS);
         try {
             if (idPuesto != null) {
                 for (EmEmpleados e : empleados) {
                     if (idPuesto.equals(e.getIdPuesto())) {
-                        log.debug("El id del empleado con este puesto asignado es: {}", e.getIdEmpleado());
+                        log.debug(LogConstants.LOG_EMPLEADO_PUESTO, e.getIdEmpleado());
                         encontrado = true;
                     }
                 }
