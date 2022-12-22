@@ -24,8 +24,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.ModelAndView;
 
 import javax.mail.MessagingException;
+import javax.servlet.http.HttpServletResponse;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -322,6 +324,20 @@ public class ProyectosControllerTest {
     @Test
     public void testGetConsultaExcel() {
         MockSecurityTest.mockSecurity();
+        ModelAndView response = new ModelAndView();
+        ModelAndView excel = new ModelAndView();
+        HttpServletResponse responseHttp = Mockito.mock(HttpServletResponse.class);
+
+        try {
+            Mockito.when(gestionProyectosService.getProyectosExcelView(Mockito.any(),
+                    Mockito.any(), Mockito.any()))
+                    .thenReturn(excel);
+            response = proyectosController.getConsultaExcel(new SolicitudListaProyectosDTO(),
+                    responseHttp, StringUtils.EMPTY);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatus());
     }
 
     @Test
