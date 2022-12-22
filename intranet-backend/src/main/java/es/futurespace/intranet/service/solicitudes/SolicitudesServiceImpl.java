@@ -15,6 +15,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.mail.MessagingException;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -144,13 +145,19 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
+    public void saveSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
                 emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado(), emDiasSobreesfuerzo.getIdProyecto());
-
+        try {
+            emailService.avisoSolicitudSobreesfuerzo(SecurityUtils.getCurrentUserLogin(), emDiasSobreesfuerzo,
+                    empleadosRepository.getEmployeeByidCia(emDiasSobreesfuerzo.getIdCiaEmpleado()),
+                    empleadosRepository.getEmployeeByidCia(emDiasSobreesfuerzo.getIdCiaSolicitor()),
+                    emDiasSobreesfuerzo.getJustificacion());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
-
 
     /**
      * Método para comprobar si el empleado tiene rol de administrador

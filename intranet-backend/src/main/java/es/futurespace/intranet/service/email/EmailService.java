@@ -602,6 +602,27 @@ public class EmailService {
     }
 
     /**
+     * Envia correos correspondientes al rechazo de solitudes de sobreesfuerzo
+     *
+     * @param trId identificador de la operacion
+     * @param ss   solicitud de sobresfuerzo
+     * @param emp  empleado que ha solicitado las vacaciones
+     * @param man  manager del empleado solicitante
+     * @throws MessagingException Si falla el envio de correos
+     */
+    public void avisoSolicitudSobreesfuerzo(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man, String motivo) throws MessagingException {
+        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail(), env.getProperty(MailConstants.ENV_MAIL_RRHH));
+        String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
+        String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
+
+        log.debug(LogConstants.LOG_MAIL_OVEREXERTION_DAYS_SOLICITUD, trId, to);
+        MailBean mailBean = MailTemplateLoader.generateBody(trId, new TagSolicitudSobreesfuerzo(manager, empleado, ss.getNumeroDias().toString(), motivo));
+        log.debug(LogConstants.LOG_MAIL_BODY_GENERATED, trId);
+        mailSender.send(to, null, null, mailBean.getSubject(), mailBean.getBody());
+        log.debug(LogConstants.LOG_MAIL_SENT, trId);
+    }
+
+    /**
      * Envia correos correspondientes a la validacion de solicitudes de sobreesfuerzo
      *
      * @param trId identificador de la operacion
@@ -611,7 +632,7 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void solicitudSobreesfuerzoValidada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man) throws MessagingException {
-        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail());
+        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail(), env.getProperty(MailConstants.ENV_MAIL_RRHH));
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
@@ -632,7 +653,7 @@ public class EmailService {
      * @throws MessagingException Si falla el envio de correos
      */
     public void solicitudSobreesfuerzoRechazada(String trId, EmDiasSobreesfuerzo ss, EmEmpleados emp, EmEmpleados man, String motivoRechazo) throws MessagingException {
-        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail());
+        List<String> to = Arrays.asList(man.getEmail(), emp.getEmail(), env.getProperty(MailConstants.ENV_MAIL_RRHH));
         String manager = man.getNombre() + " " + man.getPrimerApellido() + " " + man.getSegundoApellido();
         String empleado = emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido();
 
