@@ -12,6 +12,7 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -28,6 +29,7 @@ public class EstadosOfertaControllerTest {
 
     @Before
     public void setUp(){
+        MockitoAnnotations.initMocks(this);
     }
 
     @Test
@@ -35,6 +37,7 @@ public class EstadosOfertaControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosOferta> result = null;
         CtEstadosOferta ctEstadosOferta = new CtEstadosOferta();
+        ctEstadosOferta.setIdEstadoOferta(0);
 
         try{
             Mockito.when(estadosOfertaService.createEstadoOferta(Mockito.any()))
@@ -55,7 +58,6 @@ public class EstadosOfertaControllerTest {
         ResponseEntity<List<CtEstadosOferta>> result1 = null, result2 = null;
         CtEstadosOferta ctEstadosOferta = new CtEstadosOferta();
         List<CtEstadosOferta> ctEstadosOfertaList = Arrays.asList(ctEstadosOferta);
-        ctEstadosOfertaList.add(ctEstadosOferta);
 
         try{
             Mockito.when(estadosOfertaService.getAllEstadosOferta())
@@ -100,17 +102,17 @@ public class EstadosOfertaControllerTest {
         ResponseEntity<CtEstadosOferta> result = null;
 
         try{
-            Integer idEstadoOferta = Integer.valueOf(0);
             CtEstadosOferta ctEstadosOferta = new CtEstadosOferta();
+            ctEstadosOferta.setIdEstadoOferta(0);
 
-            Mockito.when(estadosOfertaService.getEstadoOfertaById(idEstadoOferta))
+            Mockito.when(estadosOfertaService.getEstadoOfertaById(Mockito.any()))
                     .thenReturn(ctEstadosOferta);
 
             result = estadosOfertaController.getEstadoOferta(Integer.valueOf(0));
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -119,9 +121,9 @@ public class EstadosOfertaControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosOferta> result = null;
 
-        try{
-            Integer idEstadoOferta = Integer.valueOf(0);
+        try{;
             CtEstadosOferta ctEstadosOferta = new CtEstadosOferta();
+            ctEstadosOferta.setIdEstadoOferta(0);
 
             Mockito.when(estadosOfertaService.getEstadoOfertaByName(Mockito.anyString()))
                     .thenReturn(ctEstadosOferta);
@@ -130,7 +132,7 @@ public class EstadosOfertaControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -142,6 +144,7 @@ public class EstadosOfertaControllerTest {
 
         try{
             Integer idEstadoOferta = Integer.valueOf(0);
+            ctEstadosOferta.setIdEstadoOferta(idEstadoOferta);
             Mockito.when(estadosOfertaService.bajaEstadosOferta(Mockito.anyInt()))
                     .thenReturn(ctEstadosOferta);
 
@@ -149,7 +152,7 @@ public class EstadosOfertaControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result != null);

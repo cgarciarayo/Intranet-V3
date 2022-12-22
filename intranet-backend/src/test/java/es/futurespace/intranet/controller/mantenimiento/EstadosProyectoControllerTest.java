@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -27,6 +28,7 @@ public class EstadosProyectoControllerTest {
 
     @Before
     public void setUp() {
+        MockitoAnnotations.initMocks(this);
     }
 
     @Test
@@ -36,7 +38,7 @@ public class EstadosProyectoControllerTest {
         List<CtEstadosProyecto> result2 = null;
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
         List<CtEstadosProyecto> ctEstadosProyectoList = Arrays.asList(ctEstadosProyecto);
-        ctEstadosProyectoList.add(ctEstadosProyecto);
+
 
         try {
             Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.any(),Mockito.any()))
@@ -57,7 +59,6 @@ public class EstadosProyectoControllerTest {
         ResponseEntity<List<CtEstadosProyecto>> result1 = null, result2 = null;
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
         List<CtEstadosProyecto> ctEstadosProyectoList = Arrays.asList(ctEstadosProyecto);
-        ctEstadosProyectoList.add(ctEstadosProyecto);
 
         try {
             Mockito.when(estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(Mockito.any(),Mockito.any()))
@@ -89,7 +90,7 @@ public class EstadosProyectoControllerTest {
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
@@ -109,7 +110,7 @@ public class EstadosProyectoControllerTest {
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);

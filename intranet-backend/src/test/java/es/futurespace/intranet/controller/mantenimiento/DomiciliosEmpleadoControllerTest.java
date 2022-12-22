@@ -13,6 +13,7 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -29,6 +30,7 @@ public class DomiciliosEmpleadoControllerTest{
 
     @Before
     public void setUp(){
+        MockitoAnnotations.initMocks(this);
     }
 
     @Test
@@ -46,7 +48,7 @@ public class DomiciliosEmpleadoControllerTest{
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assert.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -93,9 +95,7 @@ public class DomiciliosEmpleadoControllerTest{
         ResponseEntity<List<EmDomiciliosEmpleado>> result = null;
 
         try {
-            Integer idCiaEmpleado = Integer.valueOf(0);
-            DomicilioDTO domicilioDTO = new DomicilioDTO();
-            Mockito.when(domicilioEmpleadoService.getAllAdress(idCiaEmpleado)).thenReturn(emDomiciliosEmpleadoList);
+            Mockito.when(domicilioEmpleadoService.getAllAdress(Mockito.any())).thenReturn(emDomiciliosEmpleadoList);
             result = domiciliosEmpleadoController.getAllAdress(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();

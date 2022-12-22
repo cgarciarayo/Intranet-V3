@@ -18,7 +18,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Arrays;
 import java.util.List;
 
-public class PuestosControllerTest extends TestCase {
+public class PuestosControllerTest{
 
     @InjectMocks
     private PuestosController puestosController;
@@ -27,23 +27,24 @@ public class PuestosControllerTest extends TestCase {
     private PuestosService puestosService;
 
     @Before
-    public void setUp() { MockitoAnnotations.initMocks(this); }
+    public void setUp() {
+        MockitoAnnotations.initMocks(this); }
 
     @Test
     public void testCreatePuestos() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtPuestos> result = null;
         CtPuestos ctPuestos = new CtPuestos();
-
+        ctPuestos.setIdPuesto(0);
         try {
-            Mockito.when(puestosService.createPuestos(ctPuestos,Mockito.any()))
+            Mockito.when(puestosService.createPuestos(Mockito.any(),Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.createPuestos(ctPuestos);
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
@@ -54,18 +55,19 @@ public class PuestosControllerTest extends TestCase {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtPuestos> result = null;
         CtPuestos ctPuestos = new CtPuestos();
+        ctPuestos.setIdPuesto(0);
 
         try {
-            Mockito.when(puestosService.updatePuestos(ctPuestos,Mockito.any()))
+            Mockito.when(puestosService.updatePuestos(Mockito.any(),Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.updatePuestos(ctPuestos);
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
     }
 
@@ -74,8 +76,8 @@ public class PuestosControllerTest extends TestCase {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<CtPuestos>> result1 = null, result2 = null;
         CtPuestos ctPuestos = new CtPuestos();
+        ctPuestos.setIdPuesto(0);
         List<CtPuestos> ctPuestosList = Arrays.asList(ctPuestos);
-        ctPuestosList.add(ctPuestos);
 
         try {
             Mockito.when(puestosService.getPuestosActivosList(Mockito.any()))
@@ -101,10 +103,10 @@ public class PuestosControllerTest extends TestCase {
         ResponseEntity<CtPuestos> result = null;
 
         try{
-            Integer id = Integer.valueOf(0);
             CtPuestos ctPuestos = new CtPuestos();
+            ctPuestos.setIdPuesto(0);
 
-            Mockito.when(puestosService.getPuestos(id,Mockito.any()))
+            Mockito.when(puestosService.getPuestos(Mockito.any(),Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.getPuestos(Integer.valueOf(0));
@@ -121,20 +123,20 @@ public class PuestosControllerTest extends TestCase {
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
         CtPuestos ctPuestos = new CtPuestos();
+        ctPuestos.setIdPuesto(0);
 
         try{
             Integer id = Integer.valueOf(0);
 
-            Mockito.when(puestosService.bajaPuestos(id,Mockito.any()))
+            Mockito.when(puestosService.bajaPuestos(Mockito.any(),Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.bajaPuestos(id);
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
     }
 }

@@ -11,6 +11,7 @@ import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -27,6 +28,7 @@ public class ContactoControllerTest{
 
     @Before
     public void setUp(){
+        MockitoAnnotations.initMocks(this);
     }
 
     @Test
@@ -118,6 +120,5 @@ public class ContactoControllerTest{
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
     }
 }
