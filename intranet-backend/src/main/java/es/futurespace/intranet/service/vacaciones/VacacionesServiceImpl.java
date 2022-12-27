@@ -374,48 +374,26 @@ public class VacacionesServiceImpl implements VacacionesService {
     /**
      * Actualiza el estado de una solicitud de vacaciones a disfrutada
      *
-     * @param idPeriodoVacaciones id de la solicitud de vacaciones a actualizar
+     * @param idSolicitudVacaciones id de la solicitud de vacaciones a actualizar
      * @param userUidCia          idCia del usuario que realiza la operacion
      */
     @Override
-    public void enjoyVacationPeriod(Integer idPeriodoVacaciones, Integer userUidCia) throws IntranetException {
+    public void enjoyVacationPeriod(Integer idSolicitudVacaciones, Integer userUidCia) throws IntranetException {
         String userLoggedIn = userUidCia == 0 ?
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
         log.info("[{}] Updating state of vacation request with id {} to [{}]",
-                userLoggedIn, idPeriodoVacaciones, EstadoVacacionesEnum.DISFRUTADA);
+                userLoggedIn, idSolicitudVacaciones, EstadoVacacionesEnum.DISFRUTADA);
 
         try {
-            VcPeriodosVacaciones enjoyedvacationPeriod;
-
             /* Validations */
-            if (idPeriodoVacaciones == null) {
+            if (idSolicitudVacaciones == null) {
                 log.error("[{}] Id vacation request must not be null. Throwing {}",
                         userLoggedIn, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NULL_ID);
             }
-
-            Optional<VcPeriodosVacaciones> response = periodosVacacionesRepository.findById(idPeriodoVacaciones);
-
-            if (!response.isPresent()) {
-                log.error("[{}] Vacation request with id: {} not found. Throwing {}",
-                        userLoggedIn, idPeriodoVacaciones, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.NULL_ID);
-            } else {
-                enjoyedvacationPeriod = response.get();
-                VcSolicitudesVacaciones vcSolicitudesVacaciones;
-                vcSolicitudesVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(enjoyedvacationPeriod.getIdSolicitudVacaciones());
-
-                if (!vcSolicitudesVacaciones.getIdEstadoVacaciones().equals(EstadoVacacionesEnum.VALIDADA.getIdEstadoVacaciones())) {
-                    log.error("[{}] Only vacation request with \"Validated\" can be enjoyed: Current state [{}]. Throwing {}",
-                            userLoggedIn, vcSolicitudesVacaciones.getEstadoVacaciones().getEstado(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);
-                }
-
-            }
-
-
+            solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudVacaciones, DISFRUTADA.getIdEstadoVacaciones(), 0, "Disfrutada");
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
