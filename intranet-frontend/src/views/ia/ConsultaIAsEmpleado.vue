@@ -227,7 +227,7 @@ export default {
         this.projectSelectedIds = this.$refs.componenteCabecera.selectedProyectoId
         this.executionUnitSelectedIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
         
-        imputacionesActividadService.exportIAsConsultaEmpleado( this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds )
+        imputacionesActividadService.exportIAsConsultaEmpleado(this.idCiaEmpleado, this.fechaInicio, this.fechaFin, this.projectSelectedIds, this.executionUnitSelectedIds)
           .then((response) => {
             const url = window.URL.createObjectURL(new Blob([response.data]))
             const link = document.createElement("a")
