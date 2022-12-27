@@ -898,6 +898,73 @@ public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "Fina
 public static final String LOG_PETICIONESVACACIONESVACIO = "Generación vacia.";
 
 
+////////////////////Rentabilidad/////////////////////////
+public static final String LOG_EMPLOYEE_NOT_ALLOWED = "[{}] - Employee is not allowed to see execution data for project {}";
+public static final String LOG_STARTED_UPDATE = "[{}] - Started update of executions for project {}";
+public static final String LOG_EXECUTION_DATA_NEGATIVE = "[{}] - An execution data for hours is negative. Type {}, date {}, value {}";
+public static final String LOG_UPDATED_EXECUTION = "[{}] - Updated execution data for project {}, type {}, month {} and new value {}";
+public static final String LOG_NOT_ALLOWED = "[{}] - Not allowed to modify past execution data. Project {}, type {} and date {}";
+public static final String LOG_EXECUTION_EXISTS= "[{}] - Just exits execution data for project {}, type {}, month {} and value {}, " + "register not updated";
+public static final String LOG_EXECUTION_SAVED= "[{}] - New execution data saved for project {}, type {}, month {} and value {}";
+public static final String LOG_NULL_EXCEPTION= "[{}] - Null execution data for project {}, type {} and month {} will be deleted";
+public static final String LOG_NOT_ALLOWED_SAVE= "[{}] - Not allowed to save past execution data. Project {}, type {} and ";
+public static final String LOG_ERROR_SAVE= "[{}] - Error when try to save execution data for project {}, type {}, month {} and value {}";
+public static final String LOG_POSITION_NOT_FOUND= "[{}] - Position can not be found or its cost is null";
+public static final String LOG_DELETED_EXECUTION= "[{}] - Deleted execution data for project {}, type {}, month {} and value {}";
+public static final String LOG_DELETED_EXECUTION2= "[{}] - Not allowed to delete past execution data. Project {}, type {} and " + "date {}";
+public static final String LOG_ERROR_DELETE= "[{}] - Error when try to delete execution data for project {}, type {}, month {} and value {}";
+public static final String LOG_SUM_PERCENTAGE= "[{}] - The total sum of the percentage of progress is not equal to 100, total progress = {}";
+public static final String LOG_COST_NEGATIVE= "[{}] - An execution data for costs is negative. Type {}, date {}, value {}";
+public static final String LOG_START_DATE_NULL= "[{}] - Start date for project {} is null";
+public static final String LOG_END_DATE_NULL= "[{}] - End date for project {} is null";
+public static final String LOG_OFFER_VALUE= "[{}] - Offer value for project {} is null";
+public static final String LOG_NEW_DISTRIBUTION= "[{}] - New distribution data saved for project {}, month {} and value {}";
+public static final String LOG_UPDATED_DISTRIBUTION= "[{}] - Updated distribution data for project {}, month {} and value {}";
+public static final String LOG_DELETED_DISTRIBUTION= "[{}] - Deleted distribution data for project {}, month {} and value {}";
+public static final String LOG_DELETED_COST= "[{}] - Deleted total cost data for project {}, month {} and new value {}";
+public static final String LOG_UPDATED_COST= "[{}] - Updated total cost data for project {}, month {} and new value {}";
+public static final String LOG_NEW_COST= "[{}] - New total cost data saved for project {}, month {} and value {}";
+public static final String LOG_DUPLICATED_COST= "[{}] - There is duplicated total cost register in one month for the project {}, it must be revised";
+public static final String LOG_CTPUESTO_NULL= "[{}] - CtPuesto for rentability type {} can not be found or its cost is null";
+public static final String LOG_EMPLOYEE_ADMIN= "[{}] - Employee has admin role and can see all execution data";
+public static final String LOG_EMPLOYEE_RT= "[{}] - Employee is RT of the project and can see all execution data";
+public static final String LOG_EMPLOYEE_DIRECTOR= "[{}] - Employee is director of execution unit of the project and can see all execution data";
+public static final String LOG_EMPLOYEE_RC= "[{}] - Employee is RC of the project and can see all execution data";
+public static final String LOG_EMPLOYEE_ADMIN_UPDATE= "[{}] - Employee has admin role and can update all execution data";
+public static final String LOG_EMPLOYEE_RT_UPDATE= "[{}] - Employee is RT of the project and can update all execution data";
+public static final String LOG_PRIMER_VIERNES= "[{}] - primerViernesMes";
+public static final String LOG_CALCULAR_RENTABILIDAD= "[{}] - Calcular rentabilidad actual-final para el proyecto {}";
+public static final String LOG_COSTES_HORAS= "[{}] - Proyecto {}, costes de horas otros total = {} €";
+public static final String LOG_COSTES_HORAS_PL= "[{}] - Proyecto {}, costes de project leader total = {} €";
+public static final String LOG_COSTES_HORAS_DESIGNER= "[{}] - Proyecto {}, costes de designer total = {} €";
+public static final String LOG_COSTES_HORAS_DEVELOPER= "[{}] - Proyecto {}, costes de developer total = {} €";
+public static final String LOG_COSTES_HORAS_BECARIOS= "[{}] - Proyecto {}, costes de becarios total = {} €";
+public static final String LOG_COSTES_HORAS_ANALISTAS= "[{}] - Proyecto {}, costes de analistas de inteligencia total = {} €";
+public static final String LOG_COSTES_HORAS_ANALISTAS_JUNIOR= "[{}] - Proyecto {}, costes de analistas junior de inteligencia total = {} €";
+public static final String LOG_COSTES_HORAS_ANALISTAS_DATOS= "[{}] - Proyecto {}, costes de analistas de datos total = {} €";
+public static final String LOG_COSTES_HORAS_ANALISTAS_DATOS_JUNIOR= "[{}] - Proyecto {}, costes de analistas junior de datos total = {} €";
+public static final String LOG_DISTRIBUCION_INGRESOS= "[{}] - Proyecto {}, distribución de ingresos total = {} €";
+public static final String LOG_DISTRIBUCION_INGRESOS_CERO= "[{}] - Distribución de ingresos es igual a 0 en el proyecto {}, no se puede calcular " + "la rentabilidad actual-final";
+public static final String LOG_RENTABILIDAD_PROYECTO= "[{}] - Proyecto {}, rentabilidad Actual-Final = {} %";
+public static final String LOG_RENTABILIDAD_NO_GUARDAR= "[{}] - Rentabilidad es igual a {} en el proyecto {}, no se puede guardar";
+public static final String LOG_RENTABILIDAD_CORRECTA= "[{}] - Rentabilidad actual-final calculada correctamente para el proyecto {}";
+public static final String LOG_VOLCADO= "[{}] - [CRON] RENTABILIDAD - Inicio del volcado de IAs en Rentabilidad";
+public static final String LOG_REINICIAR_CAMPOS= "[{}] - [CRON] RENTABILIDAD - Hoy es primer viernes de mes, se procede a reiniciar campos de horas de la tabla ejecución";
+public static final String LOG_HORAS_TABLA= "[{}] - [CRON] RENTABILIDAD - Horas de la tabla de ejecución del proyecto {} para el mes de {} reiniciadas";
+public static final String LOG_ERROR_VOLCADO= "[{}] - [CRON] RENTABILIDAD - Error durante el volcado de IAs en rentabilidad {}";
+public static final String LOG_ERROR_RENTABILIDAD= "[{}] - [CRON] RENTABILIDAD - Error: {}";
+public static final String LOG_INICIO_CRON= "[{}] HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD";
+public static final String LOG_INICIO_RANGO= "[{}] Fecha Inicio Rango: {}, Fecha Fin Rango: {}";
+public static final String LOG_CRON_FIN= "[{}] - [CRON VOLCADO DE DATOS IAS] FIN OBTENCION IAS";
+public static final String LOG_CRON_ANALIZAR= "[{}] - [CRON VOLCADO DE DATOS IAS] NUMERO IAS A ANALIZAR: [{}]";
+public static final String LOG_ERROR_IAS= "[{}] Error al obtener las IA's a analizar [{}]";
+public static final String LOG_NUMERO_IA= "[{}] IA numero: [{}] idCiaEmpleado: [{}] idProyecto: [{}] Fecha Imputacion: [{}]";
+public static final String LOG_ERROR_INSERTAR_IA= "[{}] Error al insertar la IA [{}]";
+public static final String LOG_ERROR_DEBUG_UPDATE= "[{}] Error al hacer update de la IA [{}]";
+public static final String LOG_ERROR_DATOS_IA= "[{}] Error al obtener los datos de la IA [{}]";
+public static final String LOG_ERROR_CRON= "[{}] Error en cron Integración IA's con Rentabilidad {}";
+public static final String LOG_CRON_FIN2= "[{}] HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD";
+public static final String LOG_TRY_EXECUTION= "[{}] - Trying to modify execution data but state is not 'agreement' or 'order' and user is not admin." + " Project {}, state {}";
 
 
 
