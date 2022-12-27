@@ -27,7 +27,7 @@ public class ContactoControllerTest{
     private ContactosService contactosService;
 
     @Before
-    public void setUp(){
+    public void init(){
         MockitoAnnotations.initMocks(this);
     }
 
@@ -96,7 +96,7 @@ public class ContactoControllerTest{
         try {
             Integer id = Integer.valueOf(0);
             CtContactos ctContactos = new CtContactos();
-            Mockito.when(contactosService.getContacto(id)).thenReturn(ctContactos);
+            Mockito.when(contactosService.getContacto(Mockito.anyInt())).thenReturn(ctContactos);
             result = contactoController.getAllContacto();
         } catch (IntranetException e){
             Assert.fail();
