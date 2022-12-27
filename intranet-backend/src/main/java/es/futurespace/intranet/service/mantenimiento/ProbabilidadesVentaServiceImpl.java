@@ -113,7 +113,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
             probabilidadesVentaOnStartUpCache.reconfigure();
 
-            log.info(LOG_INFO + " - created probabilidad",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_PROB,
                     userLoggedIn,
                     RequestMethod.POST);
 
@@ -171,7 +171,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
             // We reset the cacha to have the modified
             probabilidadesVentaOnStartupCache.reconfigure();
 
-            log.info(LOG_INFO + " - updated probabilidad",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_PROB,
                     userLoggedIn,
                     RequestMethod.POST);
 
@@ -214,7 +214,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
 
             probabilidadesVentaOnStartupCache.reconfigure();
 
-            log.info(LOG_INFO + " - discharged probabilidad",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_DISCHARGE_PROB,
                     userLoggedIn,
                     RequestMethod.POST);
 

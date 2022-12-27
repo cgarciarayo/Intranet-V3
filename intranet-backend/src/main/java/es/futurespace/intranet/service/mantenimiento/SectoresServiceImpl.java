@@ -104,7 +104,7 @@ public class SectoresServiceImpl implements SectoresService {
             ctSectores = sectoresRepository.save(ctSectores);
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - created sector with nombre:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     nombre);
@@ -147,7 +147,7 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdCiaUsuarioModi());
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - updated sector with idSector:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     idSector);
@@ -191,7 +191,7 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdCiaUsuarioBaja());
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - deleted sector with idSector:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_DELETE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     idSector);

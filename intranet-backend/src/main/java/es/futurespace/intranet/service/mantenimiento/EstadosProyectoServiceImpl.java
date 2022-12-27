@@ -118,7 +118,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             if (estadosProyecto != null) {
 
                 if (estadosProyecto.getFechaBaja() != null || estadosProyecto.getIdCiaUsuarioBaja() != null) {
-                    log.debug("Creando estado proyecto...");
+                    log.debug(LogConstants.LOG_DEBUG_CREATE_ESTADOPROYECTO);
                     estadosProyecto.setFechaBaja(null);
                     estadosProyecto.setIdCiaUsuarioBaja(null);
                 } else {

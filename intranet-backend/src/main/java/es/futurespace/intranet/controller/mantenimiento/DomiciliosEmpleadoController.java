@@ -176,7 +176,7 @@ public class DomiciliosEmpleadoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @PostMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_CREARNUEVODOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<DomicilioDTO> newAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> newAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -209,7 +209,7 @@ public class DomiciliosEmpleadoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @PutMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_ACTUALIZARDOMICILIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<DomicilioDTO> updateAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
+    public ResponseEntity<Void> updateAdress(@RequestBody DomicilioDTO domicilio) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -227,7 +227,6 @@ public class DomiciliosEmpleadoController {
 
         try {
             domicilioEmpleadoService.update(domicilio, userUidCia);
-
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;

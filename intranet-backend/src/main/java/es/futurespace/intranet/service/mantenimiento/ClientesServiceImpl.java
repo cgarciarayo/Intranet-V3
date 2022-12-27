@@ -218,7 +218,7 @@ public class ClientesServiceImpl implements ClientesService {
 
             clienteRepository.save(cliente);
 
-            log.info(LOG_INFO + " - created cliente with idCliente:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLIENT,
                     userLoggedIn,
                     RequestMethod.POST,
                     idCliente);
@@ -254,7 +254,7 @@ public class ClientesServiceImpl implements ClientesService {
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
-            log.info(LOG_INFO + " - updated cliente ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CLIENT,
                     userLoggedIn,
                     RequestMethod.POST);
             ClClientes cl = clienteRepository.getOne(cliente.getIdCliente());

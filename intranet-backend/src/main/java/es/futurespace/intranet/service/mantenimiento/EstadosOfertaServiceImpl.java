@@ -140,7 +140,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 //En el caso de que exista compruebo que si tiene fecha de baja o id del usuario que la haya dado de baja
                 //Este método se usa cuando esta dado de baja y se recupera
                 if (ctEstadosOferta.getFechaBaja() != null || ctEstadosOferta.getIdCiaUsuarioBaja() != null) {
-                    log.debug("Creando estado oferta...");
+                    log.debug(LogConstants.LOG_BUG_CREATE_ESTADOOFERTA);
                     ctEstadosOferta.setFechaBaja(null);
                     ctEstadosOferta.setIdCiaUsuarioBaja(null);
                 } else {
@@ -159,7 +159,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             estadoOferta = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
-            log.info(LOG_INFO + " - created estado oferta",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_ESTADOOFERTA,
                     SecurityUtils.getCurrentUserLogin(),
                     RequestMethod.POST);
 

@@ -2288,23 +2288,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         usuarioAlta = periodo.getId().getIdEmpleado();
                     }
 
-                    queryBuilder.append("((SELECT @idPeriodo)").append(",'")
+                    queryBuilder.append("((SELECT @idPeriodo)").append(Constants.APPEND2)
                             .append(proyectoImputado.getId().getIdProyecto()).append(SEPARADOR)
                             .append(tipoActividad).append(SEPARADOR).append(this.getIdEstadoIa(proyectoImputado.getEstado()))
-                            .append("',");
+                            .append(Constants.APPEND3);
 
                     if (proyectoImputado.getObservaciones() == null) {
-                        queryBuilder.append(" NULL,");
+                        queryBuilder.append(Constants.NULL);
                     } else {
-                        queryBuilder.append("'").append(proyectoImputado.getObservaciones()).append("',");
+                        queryBuilder.append(Constants.APPEND).append(proyectoImputado.getObservaciones()).append("',");
                     }
 
                     if (proyectoImputado.getIdEmpleadoValidador() == null) {
-                        queryBuilder.append(" NULL,");
+                        queryBuilder.append(Constants.NULL);
                     } else {
-                        queryBuilder.append("'").append(proyectoImputado.getIdEmpleadoValidador()).append("',");
+                        queryBuilder.append(Constants.APPEND).append(proyectoImputado.getIdEmpleadoValidador()).append("',");
                     }
-                    queryBuilder.append("'").append(df.format(proyectoImputado.getFechaAlta())).append(SEPARADOR)
+                    queryBuilder.append(Constants.APPEND).append(df.format(proyectoImputado.getFechaAlta())).append(SEPARADOR)
                             .append(usuarioAlta).append(SEPARADOR)
                             .append(FUTURE_SPACE_ID_CIA).append(CURRENT_TIMESTAMP).append(",");
 
@@ -2324,7 +2324,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             return;
         }
 
-        queryBuilder.replace(queryBuilder.length() - 1, queryBuilder.length(), ";");
+        queryBuilder.replace(queryBuilder.length() - 1, queryBuilder.length(), Constants.P_C);
         pw.println(queryBuilder);
 
     }
