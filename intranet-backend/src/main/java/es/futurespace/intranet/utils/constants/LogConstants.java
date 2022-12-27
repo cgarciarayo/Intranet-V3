@@ -504,9 +504,21 @@ public class LogConstants {
     public static final String LOG_VALORES_ID_NOT_EXIST= "[{}] valores con id[{}] no existe. id no puede ser null. Lanzando {}";
     public static final String LOG_VALORES_DESC_EXIST= "[{}] Valor con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}";
 
+    //OficinasService
+    public static final String LOG_OFICINA_GETALL= "[{}] Error getting list of offices {}";
+    public static final String LOG_OFICINA_GETOFFICEID ="[{}] Error getting list of offices {}";
 
-
-
+    //ProyectosService
+    public static final String LOG_SAVE_EQUIPOTRABAJO = "[{}] - Saving list of employees assigned as workteam in project {}";
+    public static final String LOG_SAVE_EMPLEADOSEQUIPOTRABAJO =  "[{}] - Saving list of employees assigned as workteam in project {}";
+    public static final String LOG_UPDATE_EQUIPOTRABAJO = "[{}] - Updating list of employees assigned as workteam in project {}";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO = "[{}] - Validation of workteam for project {} has been started";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO2 = "[{}] any date is null. Throwing {}";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO3 = "[{}] - Employee with code {} has been discharged an can not be validator for project {}";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO4 = "[{}] - Validation of workteam for project {} has not been passed correctly";
+    public static final String LOG_VALIDATEEQUIPOSTRABAJO5 = "[{}] - The RT does not appear in the workteam of the project {}";
+    public static final String LOG_VALIDATEIDCIAEMPLEADO = "[{}] idCiaEmpleado is null. Throwing {}";
+    public static final String LOG_VALIDATEIDCIAEMPLEADO2 = "[{}] idCiaEmpleado is not valid. Throwing {}";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
@@ -840,6 +852,7 @@ public static final String LOG_MAILSENDER_ERRORMASA = "Error  al mandar el mensa
 public static final String LOG_PETICIONESVACACIONES_BUILDEXCELINICIO = "Iniciada generación de la hoja excel.";
 public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "Finalizada generación de la hoja excel.";
 public static final String LOG_PETICIONESVACACIONESVACIO = "Generación vacia.";
+
 
 
 
