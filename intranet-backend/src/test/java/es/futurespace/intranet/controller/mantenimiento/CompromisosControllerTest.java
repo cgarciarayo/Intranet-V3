@@ -29,7 +29,7 @@ public class CompromisosControllerTest{
     private CompromisosService compromisosService;
 
     @Before
-    public void setUp(){
+    public void init(){
         MockitoAnnotations.initMocks(this);
     }
 
