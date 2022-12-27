@@ -412,6 +412,9 @@ public final class Constants {
     public static final String NOMBRE_DIA_FUTURE_VACACIONES = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
     public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
+
+    ///////////////////////PROYECTOS////////////////////////////
+    public static final String FORMAT_STRING = "dd/MM/yyyy";
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";

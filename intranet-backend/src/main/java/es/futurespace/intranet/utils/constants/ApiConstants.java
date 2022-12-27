@@ -225,7 +225,7 @@ public class ApiConstants {
     /**
      * The constant IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH.
      */
-    public static final String IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH = "/informes/empleado/exportarInforme\"";
+    public static final String IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH = "/informes/empleado/exportarInforme";
 
     /////////////////////////////IMPUTACIONES ACTIVIDAD CONTROLLER///////////////////////////////
 
