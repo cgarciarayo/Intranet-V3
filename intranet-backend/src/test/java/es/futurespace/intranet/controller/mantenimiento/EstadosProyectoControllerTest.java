@@ -15,6 +15,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class EstadosProyectoControllerTest {
     private EstadosProyectoService estadosProyectoService;
 
     @Before
-    public void setUp() {
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
@@ -41,7 +42,7 @@ public class EstadosProyectoControllerTest {
 
 
         try {
-            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.any(),Mockito.any()))
+            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.anyString(),Mockito.anyBoolean()))
                     .thenReturn(ctEstadosProyectoList);
 
             result1 = estadosProyectoController.getAllEstadosProyecto(true);
@@ -61,7 +62,7 @@ public class EstadosProyectoControllerTest {
         List<CtEstadosProyecto> ctEstadosProyectoList = Arrays.asList(ctEstadosProyecto);
 
         try {
-            Mockito.when(estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(Mockito.any(),Mockito.any()))
+            Mockito.when(estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(Mockito.anyString(),Mockito.anyBoolean()))
                     .thenReturn(ctEstadosProyectoList);
 
             result1 = estadosProyectoController.getEstadosProyectoForActiveProjectsOrAllProjects(true);
@@ -80,9 +81,11 @@ public class EstadosProyectoControllerTest {
     public void testCreateEstadosProyecto() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosProyecto> result = null;
-        CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
+
 
         try {
+            CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
+            ctEstadosProyecto.setIdEstadoProyecto(0);
             Mockito.when(estadosProyectoService.createEstadosProyecto(Mockito.any(),Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
 
@@ -100,11 +103,12 @@ public class EstadosProyectoControllerTest {
     public void testUpdateEstadoOferta() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosProyecto> result = null;
-        CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
 
         try {
+            CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
+            ctEstadosProyecto.setIdEstadoProyecto(0);
             Mockito.when(estadosProyectoService.updateEstadosProyecto(Mockito.any(),Mockito.any()))
-                    .thenReturn(ctEstadosProyecto);
+                    .thenReturn(new CtEstadosProyecto());
 
             result = estadosProyectoController.updateEstadoOferta(ctEstadosProyecto);
         } catch (IntranetException e){
@@ -112,7 +116,7 @@ public class EstadosProyectoControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
     }
 

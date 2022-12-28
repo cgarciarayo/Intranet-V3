@@ -28,7 +28,7 @@ public class EstadosOfertaControllerTest {
     private EstadosOfertaService estadosOfertaService;
 
     @Before
-    public void setUp(){
+    public void init(){
         MockitoAnnotations.initMocks(this);
     }
 

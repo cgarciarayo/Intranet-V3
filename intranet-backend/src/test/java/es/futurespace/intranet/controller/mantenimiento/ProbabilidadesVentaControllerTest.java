@@ -15,6 +15,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class ProbabilidadesVentaControllerTest {
     private ProbabilidadesVentaService probabilidadesVentaService;
 
     @Before
-    public void setUp() {
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
@@ -59,8 +60,7 @@ public class ProbabilidadesVentaControllerTest {
         CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
         List<CtProbabilidadesVenta> ctProbabilidadesVentaList = Arrays.asList(ctProbabilidadesVenta);
 
-
-        Mockito.when(probabilidadesVentaService.getAllProbabilidadesVenta(Mockito.any(),Mockito.any()))
+        Mockito.when(probabilidadesVentaService.getAllProbabilidadesVenta(Mockito.anyString(),Mockito.anyBoolean()))
                 .thenReturn(ctProbabilidadesVentaList);
 
         result1 = probabilidadesVentaController.getAllProbabilidadesVenta(true);
@@ -74,9 +74,10 @@ public class ProbabilidadesVentaControllerTest {
     public void testUpdateProbabilidadesVenta() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtProbabilidadesVenta> result = null;
-        CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
 
         try {
+            CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
+            ctProbabilidadesVenta.setIdProbabilidadesVenta(0);
             Mockito.when(probabilidadesVentaService.updateProbabilidadesVenta(Mockito.any(),Mockito.any()))
                     .thenReturn(ctProbabilidadesVenta);
 
@@ -86,7 +87,7 @@ public class ProbabilidadesVentaControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
     }
 
@@ -132,6 +133,6 @@ public class ProbabilidadesVentaControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assert.assertTrue(result != null);
     }
 }

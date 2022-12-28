@@ -27,7 +27,7 @@ public class PuestosControllerTest{
     private PuestosService puestosService;
 
     @Before
-    public void setUp() {
+    public void init() {
         MockitoAnnotations.initMocks(this); }
 
     @Test
