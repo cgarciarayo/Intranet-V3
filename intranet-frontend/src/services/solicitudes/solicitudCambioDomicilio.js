@@ -69,10 +69,6 @@ function updateDomicilio (domicilio) {
       fechaInicio: domicilio.fechaInicio,
       fechaFin: domicilio.fechaFin,
       idTipoDomicilio: domicilio.idTipoDomicilio,
-      fechaAlta: domicilio.fechaAlta,
-      idCiaUsuarioAlta: domicilio.idCiaUsuarioAlta,
-      fechaModi: domicilio.fechaModi,
-      idCiaUsuarioModi: domicilio.idCiaUsuarioModi,
     }),
     headers: {
       'Content-Type': 'application/json',
