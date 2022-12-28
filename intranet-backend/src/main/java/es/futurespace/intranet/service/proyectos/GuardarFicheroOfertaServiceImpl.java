@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -51,9 +52,9 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
 
         try {
             userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info("[{}] - conexion", userLoggedIn);
+            log.info(LogConstants.LOG_CONEXION , userLoggedIn);
         } catch (Exception e) {
-            log.error("Error al obtener el usuario logado: \t{}", e.getMessage());
+            log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
         }
 
         HttpHeaders responseHeaders = new HttpHeaders();
@@ -66,7 +67,7 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         MultipartHttpServletRequest mRequest;
         InputStream input;
 
-        log.debug("[{}] Tratamos de guardar el fichero", userLoggedIn);
+        log.debug(LogConstants.LOG_GUARDARFICHERO, userLoggedIn);
 
         String filePathString = "filePath";
         String estadoString = "Estado";
@@ -80,12 +81,12 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
             while (itr.hasNext()) {
                 MultipartFile mFile = mRequest.getFile(itr.next());
 
-                log.info("[{}] Intentando guardar el fichero:\t{}", userLoggedIn, mFile.getName());
+                log.info(LogConstants.LOG_INTENTARGUARDAR, userLoggedIn, mFile.getName());
 
                 input = mFile.getInputStream();
                 String filePath = PathCreator.guardarFichero(mFile.getName(), getBytes(input));
                 input.close();
-                log.info("[{}] Fichero creado correctamente", userLoggedIn);
+                log.info(LogConstants.LOG_FICHEROCORRECTO, userLoggedIn);
                 response.addHeader(HttpHeaders.CONNECTION, HttpStatus.OK.toString());
                 response.setStatus(HttpServletResponse.SC_OK);
                 responseHeaders.set(HttpHeaders.ACCEPT, "Conexión a SFTP correcta");
@@ -95,14 +96,14 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
                 resultado = new ResponseEntity<>(respuesta.toString(), responseHeaders, HttpStatus.OK);
             }
         } catch (IOException ioe) {
-            log.error("[{}] Error al guardar un fichero. \t{}", userLoggedIn, ioe.getMessage());
+            log.error(LogConstants.LOG_ERRORGUARDAR, userLoggedIn, ioe.getMessage());
             response.sendError(HttpServletResponse.SC_EXPECTATION_FAILED, ioe.getMessage());//417
             responseHeaders.set(ESTADO_SUBIDA, errorString);
             respuesta.put(filePathString, "");
             respuesta.put(estadoString, ioe);
             resultado = new ResponseEntity<>(respuesta.toString(), responseHeaders, HttpStatus.NOT_MODIFIED);//304
         } catch (SecurityException se) {
-            log.error("[{}] Error al guardar un fichero. \t{}", userLoggedIn, se.getMessage());
+            log.error(LogConstants.LOG_ERRORGUARDAR, userLoggedIn, se.getMessage());
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, se.getMessage());//401
             responseHeaders.set(ESTADO_SUBIDA, errorString);
             respuesta.put(filePathString, "");
@@ -143,26 +144,26 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         String userLoggedIn = null;
         try {
             userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info("[{}] - saveOfertaFromProyecto", userLoggedIn);
+            log.info(LogConstants.LOG_SAVEOFERTAPROYECTO, userLoggedIn);
         } catch (Exception e) {
-            log.error("Error al obtener el usuario logado: \t{}", e.getMessage());
-            logError.error("Error al obtener el usuario logado: \t{}", e.getMessage());
+            log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
+            logError.error(LogConstants.LOG_ERRORUSU, e.getMessage());
             throw new IntranetException(ErroresEnum.PROJECT_OFERTA_LOGGED_USER_ERROR);
         }
 
         InputStream input;
 
-        log.debug("[{}] Tratamos de guardar el fichero", userLoggedIn);
+        log.debug(LogConstants.LOG_GUARDARFICHERO, userLoggedIn);
 
         for (Map.Entry<String, MultipartFile> fileEntry : files.entrySet()) {
             MultipartFile mFile = fileEntry.getValue();
 
-            log.info("[{}] Intentando guardar el fichero:\t{}", userLoggedIn, mFile.getName());
+            log.info(LogConstants.LOG_INTENTARGUARDAR, userLoggedIn, mFile.getName());
 
             input = mFile.getInputStream();
             String filePath = PathCreator.guardarFichero(fileEntry.getKey(), getBytes(input));
             input.close();
-            log.info("[{}] Fichero creado correctamente", userLoggedIn);
+            log.info(LogConstants.LOG_FICHEROCORRECTO, userLoggedIn);
         }
     }
 
@@ -178,10 +179,10 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         String userLoggedIn = null;
         try {
             userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info("[{}] - getFicheroOferta", userLoggedIn);
+            log.info(LogConstants.LOG_GETFICHEROOFERTA, userLoggedIn);
         } catch (
                 Exception e) {
-            log.error("Error al obtener el usuario logado: \t{}", e.getMessage());
+            log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
         }
 
         ResponseEntity<byte[]> resultado;
@@ -191,26 +192,25 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
         ruta = request.getParameter("ruta");//Si la ruta es null, saltará el error NullPointerException
         try (InputStream is = new FileInputStream(ruta)) {
             datos = getBytes(is);
-            log.debug("[{}]  fichero recuperado tiene {}KB", userLoggedIn, datos.length / (1024));
+            log.debug(LogConstants.LOG_FICHERORECUPERADO, userLoggedIn, datos.length / (1024));
             response.setStatus(HttpServletResponse.SC_OK);
             resultado = new ResponseEntity<>(datos, HttpStatus.OK);
-            log.info("[{}] La descarga del fichero {} ha sido correcta", userLoggedIn, ruta);
+            log.info(LogConstants.LOG_FICHERODESCARGADO, userLoggedIn, ruta);
 
         } catch (NullPointerException npe) {
-            String msg = "No se puede descargar el fichero.\tNo se ha guardado nada aún.";
-            resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
-            log.error(msg);
-            logError.error(msg);
+            resultado = new ResponseEntity<>(LogConstants.LOG_FICHERONODESCARGADO.getBytes(), HttpStatus.NOT_MODIFIED);
+            log.error(LogConstants.LOG_FICHERONODESCARGADO);
+            logError.error(LogConstants.LOG_FICHERONODESCARGADO);
         } catch (FileNotFoundException fnfe) {
-            String msg = ("No se puede descargar el fichero.\tNo se ha encontrado el fichero especificado.\n"
-                    .concat(fnfe.getMessage()));
-            response.addHeader("Error", msg);
+            String msg = LogConstants.LOG_FICHERONODESCARGADO2
+                    .concat(fnfe.getMessage());
+            response.addHeader(LogConstants.ERRORLOG, msg);
 
             resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NO_CONTENT);
             log.error(msg);
         } catch (IOException ioe) {
-            String msg = ("No se puede descargar el fichero.\tHa ocurrido un error inesperado.\n"
-                    .concat(ioe.getMessage()));
+            String msg = LogConstants.LOG_FICHERONODESCARGADO3
+                    .concat(ioe.getMessage());
             resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
             log.error(msg);
             logError.error(msg);

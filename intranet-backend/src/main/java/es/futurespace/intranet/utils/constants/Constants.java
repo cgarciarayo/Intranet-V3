@@ -346,6 +346,8 @@ public final class Constants {
     public static final int FILTER_OPTION_ALL = 4;
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
+    public static final String OFERTAS = "Ofertas";
+    public  static final String BARRA = "file.separator";
     //////////////////////////////CONTROLADORES/////////////////////////
 
     //////////////////////Comunicacion controller//////////////////////
@@ -415,6 +417,12 @@ public final class Constants {
 
     ///////////////////////PROYECTOS////////////////////////////
     public static final String FORMAT_STRING = "dd/MM/yyyy";
+    public static final String WHERE_STRING = " WHERE";
+    public static final String AND_STRING = " AND";
+    public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";
+    public static final String FECHA_FIN_PROYECTOS = "p.fechaFin";
+    public static final String FECHA_GARANTIA = "p.fechaGarantia";
+    public static final String FECHA_KICKOFF = "p.fechaKickOff";
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
