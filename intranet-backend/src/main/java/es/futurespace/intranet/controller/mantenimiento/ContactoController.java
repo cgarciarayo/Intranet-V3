@@ -3,13 +3,13 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,6 @@ import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 /**
  * Controller que recibe las peticiones relacionadas con Mantenimiento > Contactos

@@ -4,7 +4,6 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.oficinas.OficinasService;
-import junit.framework.TestCase;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;

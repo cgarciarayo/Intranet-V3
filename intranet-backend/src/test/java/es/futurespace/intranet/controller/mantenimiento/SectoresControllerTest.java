@@ -1,10 +1,9 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.*;
+import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,40 +14,52 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 public class SectoresControllerTest{
 
     @InjectMocks
     private SectoresController sectoresController;
+
     @Mock
     private SectoresService sectoresService;
+
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
     }
+
+    /**
+     * Mock CtSectores
+     * @return CtSectores
+     */
+    private CtSectores mockCtSectores() {
+        CtSectores ctSectores = new CtSectores();
+        ctSectores.setIdSector(0);
+        return ctSectores;
+    }
+
     @Test
     public void testGetAllSectores() {
         MockSecurityTest.mockSecurity();
-        List<CtSectores> result1 = null;
-        List<CtSectores> result2 = null;
-        CtSectores ctSectores = new CtSectores();
-        List<CtSectores> ctSectoresList = Arrays.asList(ctSectores);
+        List<CtSectores> result = null;
 
+        List<CtSectores> ctSectoresList = new ArrayList<>();
+        ctSectoresList.add(mockCtSectores());
 
         try {
-            Mockito.when(sectoresService.getAllSectores(Mockito.any(),Mockito.any()))
+            Mockito.when(sectoresService.getAllSectores(Mockito.anyString(), Mockito.anyBoolean()))
                     .thenReturn(ctSectoresList);
 
-            result1 = sectoresController.getAllSectores(true);
-            result2 = sectoresController.getAllSectores(false);
+            result = sectoresController.getAllSectores(true);
         } catch (IntranetException e){
             Assert.fail();
         }
-        Assert.assertTrue(!result1.isEmpty());
-        Assert.assertTrue(!result2.isEmpty());
+
+        Assert.assertTrue(!result.isEmpty());
     }
+
     @Test
     public void testGetSector() {
         MockSecurityTest.mockSecurity();
@@ -95,20 +106,18 @@ public class SectoresControllerTest{
     @Test
     public void testUpdateSector() {
         MockSecurityTest.mockSecurity();
-
         ResponseEntity<CtSectores> result = null;
-        CtSectores sectores = new CtSectores();
 
         try {
-            sectores.setIdSector(0);
             Mockito.when(sectoresService.updateSector(Mockito.any(),Mockito.any()))
-                    .thenReturn(sectores);
-            result = sectoresController.updateSector(sectores);
+                    .thenReturn(mockCtSectores());
+            result = sectoresController.updateSector(mockCtSectores());
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
 

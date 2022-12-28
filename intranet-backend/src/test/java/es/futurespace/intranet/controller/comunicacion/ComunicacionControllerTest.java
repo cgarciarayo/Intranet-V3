@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.comunicacion;
 
-import es.futurespace.intranet.controller.comunicacion.ComunicacionController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
@@ -17,7 +16,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 
 import java.util.ArrayList;
 import java.util.List;

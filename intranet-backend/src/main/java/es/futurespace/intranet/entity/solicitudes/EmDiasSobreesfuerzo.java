@@ -1,7 +1,6 @@
 package es.futurespace.intranet.entity.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import lombok.Data;
 
 import javax.persistence.*;

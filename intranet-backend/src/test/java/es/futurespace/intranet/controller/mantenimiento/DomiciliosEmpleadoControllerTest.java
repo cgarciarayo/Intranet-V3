@@ -5,7 +5,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -88,7 +87,7 @@ public class DomiciliosEmpleadoControllerTest{
     }
 
     @Test
-    public void testGetAllAdress() {
+    public void testGetAllAddress() {
         MockSecurityTest.mockSecurity();
         EmDomiciliosEmpleado emDomiciliosEmpleado = new EmDomiciliosEmpleado();
         List<EmDomiciliosEmpleado> emDomiciliosEmpleadoList = Arrays.asList(emDomiciliosEmpleado);
@@ -107,7 +106,7 @@ public class DomiciliosEmpleadoControllerTest{
 
     @Test
     @Ignore
-    public void testNewAdress() {
+    public void testNewAddress() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<DomicilioDTO> result = null;
@@ -128,7 +127,7 @@ public class DomiciliosEmpleadoControllerTest{
 
     @Test
     @Ignore
-    public void testUpdateAdress() {
+    public void testUpdateAddress() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<DomicilioDTO> result = null;

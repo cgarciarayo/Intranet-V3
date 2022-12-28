@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.proyectos;
 
-import es.futurespace.intranet.controller.proyectos.PedidoController;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import org.apache.commons.lang3.StringUtils;
@@ -15,16 +13,10 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.core.io.InputStreamSource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.URI;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
