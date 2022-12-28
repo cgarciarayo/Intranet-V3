@@ -1471,7 +1471,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     }
                 } catch (Exception e) {
                     log.error(LogConstants.LOG_ERROR_DATOS_IA, IA_CRON, e);
-                    logError.error("[CRON VOLCADO DE DATOS IAS] [{}]", Utilities.printStackTrace(e));
+                    logError.error(LogConstants.LOG_CRON_VOLCADO, Utilities.printStackTrace(e));
                     throw e;
                 }
             }
