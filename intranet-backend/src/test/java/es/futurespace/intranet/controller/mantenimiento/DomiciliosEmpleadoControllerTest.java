@@ -116,7 +116,7 @@ public class DomiciliosEmpleadoControllerTest{
         domicilioDTO.setIdDomicilio(0);
 
         try {
-            Mockito.when(domicilioEmpleadoService.newAdress(Mockito.any(),Mockito.any()));
+            Mockito.doNothing().when(domicilioEmpleadoService).newAdress(Mockito.any(),Mockito.any());
             result = domiciliosEmpleadoController.newAdress(new DomicilioDTO());
         } catch (IntranetException e){
             Assert.fail();
@@ -136,8 +136,7 @@ public class DomiciliosEmpleadoControllerTest{
         domicilioDTO.setIdDomicilio(0);
 
         try {
-            Mockito.when(domicilioEmpleadoService.update(Mockito.any(),Mockito.anyInt()));
-
+            Mockito.doNothing().when(domicilioEmpleadoService).update(Mockito.any(), Mockito.any());
             result = domiciliosEmpleadoController.updateAdress(domicilioDTO);
         } catch (IntranetException e){
             Assert.fail();
