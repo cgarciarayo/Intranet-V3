@@ -447,6 +447,21 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
 
+    ////////////////////Rentabilidad/////////////////////////
+    public static final String INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
+    public static final String INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
+    public static final String RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";
+    public static final String OFERTAPADREHIJO = "[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]";
+    public static final String HIJOIGUALPADRE = "[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]";
+    public static final String INGRESOSMENOSGASTOSHIJO = "[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]";
+    public static final String RENTABILIDADPADRE2 = "[rentabilidadPadre] Rentabilidad del padre: [{}]";
+    public static final String RENTABILIDADFIN = "Fin Calculo Rentabilidad Final: [{}]";
+    public static final String DELETEEJECUTION = "[{}] - deleteEjectuion";
+
+    ///////////////////Solicitudes/////////////////////////
+    public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
+    public static final String NOPAGINATION = "Reading posts without pagination";
+    public static final String PAGINATION = "Reading posts with pagination";
 
 }
 

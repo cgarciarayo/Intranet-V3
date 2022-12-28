@@ -162,6 +162,8 @@ public class LogConstants {
 
     //IaPeriodoImputacionesServiceImpl
     public static final String LOG_NOT_ADMIN_ROLE = "[{}] - User has not admin role";
+
+    public static final String LOG_NOT_MANAGER_ROLE = "[{}] - User has not manager role";
     public static final String LOG_NOT_RT_ROLE = "[{}] - User has not rt role or admin role";
     public static final String LOG_NOT_ADMIN_MAN_ROLE = "[{}] - User has not manager role or admin role";
     public static final String LOG_NOT_VALIDATOR_ROLE = "[{}] - User has not validator role or admin role";
@@ -1041,6 +1043,29 @@ public static final String LOG_ERROR_DATOS_IA= "[{}] Error al obtener los datos 
 public static final String LOG_ERROR_CRON= "[{}] Error en cron Integración IA's con Rentabilidad {}";
 public static final String LOG_CRON_FIN2= "[{}] HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD";
 public static final String LOG_TRY_EXECUTION= "[{}] - Trying to modify execution data but state is not 'agreement' or 'order' and user is not admin." + " Project {}, state {}";
+public static final String LOG_CRON_VOLCADO= "[{}] - [CRON VOLCADO DE DATOS IAS] [{}]";
+public static final String LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY= "[{}] - Employee is not allowed to see rentability state for project {}";
+public static final String LOG_EMPLOYEE_EDIT_OFFER= "[{}] - Employee is not allowed to edit offer state for project {}";
+public static final String LOG_INICIAL_RENTABILITY= "[{}] - Inicial rentability value for project {} is null";
+public static final String LOG_STATE_IS_NOT= "[{}] - Employee is not allowed to edit offer state for project {} because state is not " + "'Propuesta', state is {}";
+public static final String LOG_UPDATED_OFFER= "[{}] - Project {}, updated offer value to {}, minimum rentability to {} and initial rentability to {}";
+public static final String LOG_SAVED_OFFER= "[{}] - Project {}, saved offer value {}, minimum rentability {} and initial rentability {}";
+public static final String LOG_ERROR_SAVE_OFFER= "[{}] - Error when try to save offer state for project {}";
+public static final String LOG_CALCULATING= "[{}] - Calculating current/final rentability for project {}";
+public static final String LOG_TOTAL_COST= "[{}] - Total cost {} and total distribution {} for project {}";
+public static final String LOG_NOT_CALCULATED= "[{}] - Current/final rentability for project {} can not be calculated because total distribution = 0";
+public static final String LOG_CURRENT_RENTABILITY= "[{}] - Current/final rentability = {} for project {}";
+public static final String LOG_EMPLOYEE_OFFER_STATE= "[{}] - Employee has admin role and can update offer state";
+public static final String LOG_EMPLOYEE_RC_OFFER_STATE= "[{}] - Employee is RC of the project and can update offer state";
+public static final String LOG_TO_UPDATE= "[{}] - getProyectosHijosToUpdateProyectoPadre";
+public static final String LOG_MENOS_RENTABILIDAD_PADRE= "[{}] {} - rentabilidadPadre";
+public static final String LOG_RENTABILIDAD_PADRE= "[{}] {} - [rentabilidadPadre] {}";
+public static final String LOG_READING_POST_ERROR= "[{}] {} - feedreader reading posts error";
+public static final String LOG_EXTRACTING_ERROR= "[{}] {} - feedreader images extracting error";
+public static final String LOG_GETTING_ERROR= "[{}] {} - feedreader getting posts error";
+public static final String LOG_ERROR_PETICION= "[{}] {} - Error al hacer peticion en feedreader";
+public static final String LOG_PAGEABLE_NULL= "[{}] {} - Pageable object is null, can not get List of objects if null";
+
 
 
 
