@@ -53,7 +53,6 @@ public class DomiciliosEmpleadoController {
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 

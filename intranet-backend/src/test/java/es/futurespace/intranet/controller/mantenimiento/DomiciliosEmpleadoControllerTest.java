@@ -35,22 +35,35 @@ public class DomiciliosEmpleadoControllerTest{
     public void setUp(){
         MockitoAnnotations.initMocks(this);
     }
+
+    /**
+     * Mock DomicilioDTO
+     * @return DomicilioDTO
+     */
+    private DomicilioDTO mockDomicilioDTO() {
+        DomicilioDTO domicilioDTO = new DomicilioDTO();
+        domicilioDTO.setIdDomicilio(0);
+        domicilioDTO.setIdCiaEmpleado(0);
+        return domicilioDTO;
+    }
+
     @Test
     public void testGetAll() {
         MockSecurityTest.mockSecurity();
-        EmDomiciliosEmpleado emDomiciliosEmpleado = new EmDomiciliosEmpleado();
-        List<EmDomiciliosEmpleado> emDomiciliosEmpleadoList = Arrays.asList(emDomiciliosEmpleado);
         ResponseEntity<List<EmDomiciliosEmpleado>> result = null;
 
         try {
+            List<EmDomiciliosEmpleado> emDomiciliosEmpleadoList = new ArrayList<>();
+            emDomiciliosEmpleadoList.add(new EmDomiciliosEmpleado());
             Mockito.when(domicilioEmpleadoService.getAll()).thenReturn(emDomiciliosEmpleadoList);
+
             result = domiciliosEmpleadoController.getAll();
         } catch (IntranetException e){
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().isEmpty());
+        Assert.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
@@ -92,58 +105,48 @@ public class DomiciliosEmpleadoControllerTest{
     @Test
     public void testGetAllAddress() {
         MockSecurityTest.mockSecurity();
-        EmDomiciliosEmpleado emDomiciliosEmpleado = new EmDomiciliosEmpleado();
-        List<EmDomiciliosEmpleado> emDomiciliosEmpleadoList = Arrays.asList(emDomiciliosEmpleado);
         ResponseEntity<List<EmDomiciliosEmpleado>> result = null;
 
         try {
+            List<EmDomiciliosEmpleado> emDomiciliosEmpleadoList = new ArrayList<>();
+            emDomiciliosEmpleadoList.add(new EmDomiciliosEmpleado());
             Mockito.when(domiciliosEmpleadoRepository.getAllAdress(Mockito.any())).thenReturn(emDomiciliosEmpleadoList);
-            result = domiciliosEmpleadoController.getAllAdress(Integer.valueOf(0));
+
+            result = domiciliosEmpleadoController.getAllAdress(0);
         } catch (IntranetException e){
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assert.assertTrue(!result.getBody().isEmpty());
     }
 
     @Test
     public void testNewAddress() {
         MockSecurityTest.mockSecurity();
-
         ResponseEntity<DomicilioDTO> result = null;
-        DomicilioDTO domicilioDTO = new DomicilioDTO();
-        domicilioDTO.setIdDomicilio(0);
-
         try {
-            Mockito.doNothing().when(domicilioEmpleadoService).newAdress(Mockito.any(),Mockito.any());
-            result = domiciliosEmpleadoController.newAdress(new DomicilioDTO());
+            Mockito.doNothing().when(domicilioEmpleadoService).newAdress(Mockito.any(),Mockito.anyInt());
+            result = domiciliosEmpleadoController.newAdress(mockDomicilioDTO());
         } catch (IntranetException e){
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
-
     }
 
     @Test
     public void testUpdateAddress() {
         MockSecurityTest.mockSecurity();
-
         ResponseEntity<DomicilioDTO> result = null;
-        DomicilioDTO domicilioDTO = new DomicilioDTO();
-        domicilioDTO.setIdDomicilio(0);
 
         try {
             Mockito.doNothing().when(domicilioEmpleadoService).update(Mockito.any(), Mockito.any());
-            result = domiciliosEmpleadoController.updateAdress(domicilioDTO);
+            result = domiciliosEmpleadoController.updateAdress(mockDomicilioDTO());
         } catch (IntranetException e){
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
-
     }
 }

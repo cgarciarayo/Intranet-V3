@@ -88,7 +88,7 @@ public class EstadosProyectoControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosProyecto> result = null;
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-
+        ctEstadosProyecto.setIdEstadoProyecto(0);
         try {
             Mockito.when(estadosProyectoService.createEstadosProyecto(Mockito.any(),Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
@@ -108,7 +108,7 @@ public class EstadosProyectoControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosProyecto> result = null;
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
-
+        ctEstadosProyecto.setIdEstadoProyecto(0);
         try {
             Mockito.when(estadosProyectoService.updateEstadosProyecto(Mockito.any(),Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
@@ -120,7 +120,7 @@ public class EstadosProyectoControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
     }
 
