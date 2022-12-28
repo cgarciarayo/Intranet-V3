@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import org.junit.Assert;
@@ -54,21 +56,19 @@ public class TiposActividadControllerTest  {
     }
 
     @Test
-    @Ignore
     public void testUpdateTipoActividad() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposActividad> result = null;
-        try {
 
+        try {
             Mockito.when(tiposActividadService.updateTipoActividad(Mockito.any(),Mockito.anyString()))
                     .thenReturn(mockCtTiposActividad());
-
             result = tiposActividadController.updateTipoActividad(new CtTiposActividad());
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertNotNull(HttpStatus.OK);
-       // Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
     @Test
@@ -126,18 +126,74 @@ public class TiposActividadControllerTest  {
 
     }
 
-    public void testGetTipoActividad() {
+    @Test
+    public void testGetTipoActividad()  {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtTiposActividad> result = null;
+
+        try{
+            Integer idTipoActividad = Integer.valueOf(0);
+            CtTiposActividad ctTiposActividad = new CtTiposActividad();
+
+            Mockito.when(tiposActividadService.getTipoActividad(Mockito.any(),Mockito.any()))
+                    .thenReturn(ctTiposActividad);
+
+            result= tiposActividadController.getTipoActividad(idTipoActividad);
+        }catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
+    @Test
     public void testGetAllTipoActividadIQA() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        Mockito.when(tiposActividadService.getAllTipoActividadIQA(Mockito.anyString()))
+                .thenReturn(ctTiposActividadList);
+
+        result=tiposActividadController.getAllTipoActividadIQA();
+        Assert.assertTrue(!result.isEmpty());
+
     }
 
+    @Test
     public void testGetAllTipoActividadIQAFuture() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        Mockito.when(tiposActividadService.getAllTipoActividadIQAFuture(Mockito.anyString()))
+                .thenReturn(ctTiposActividadList);
+
+        result=tiposActividadController.getAllTipoActividadIQAFuture();
+        Assert.assertTrue(!result.isEmpty());
+
     }
 
+    @Test
     public void testGetAllTipoActividadIQAFutureLargoPlazo() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        Mockito.when(tiposActividadService.getAllTipoActividadIQAFutureLargoPlazo(Mockito.anyString()))
+                .thenReturn(ctTiposActividadList);
+
+        result=tiposActividadController.getAllTipoActividadIQAFutureLargoPlazo();
+        Assert.assertTrue(!result.isEmpty());
+
     }
 
     public void testGetAllActiveActivityTypesOnDateRange() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtTiposActividad> result = null;
+
     }
 }
