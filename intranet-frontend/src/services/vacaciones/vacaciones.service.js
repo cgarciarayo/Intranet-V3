@@ -46,17 +46,6 @@ function cancelVacationRequest(idSolicitudVacationes, idCiaEmpleado){
     })
 }
 
-function getAdminUser() {
-    return AXIOS({
-        method: 'get',
-        url: '/api/proyecto/adminUser',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: sessionStorage.getItem('token')
-        }
-    })
-}
-
 function getVacationRequest (idCiaEmpleado) {
     return AXIOS({
         method: 'get',

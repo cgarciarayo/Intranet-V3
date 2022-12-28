@@ -298,10 +298,10 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
      **/
     @Query(value = "SELECT ia.idImputacionProyecto FROM IaImputacionesProyectos ia WHERE ia.idPeriodoImputacion = :idPeriodoImputacion " +
             "AND ia.idProyecto >= :idProyecto AND ia.idTipoActividad <= :idTipoActividad AND ia.idEstadoImputacion = :idEstadoImputacion")
-    Integer getIdImputacionProyecto(@Param("idPeriodoImputacion") int idPeriodoImputacion,
-                                    @Param("idProyecto") int idProyecto,
-                                    @Param("idTipoActividad") int idTipoActividad,
-                                    @Param("idEstadoImputacion") int idEstadoImputacion);
+    Integer getIdImputacionProyecto(@Param("idPeriodoImputacion") Integer idPeriodoImputacion,
+                                    @Param("idProyecto") Integer idProyecto,
+                                    @Param("idTipoActividad") Integer idTipoActividad,
+                                    @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
     /**
      * Query para eliminar datos de la tabla de ia imputacion proyecto una vez se ha cancelado una solicitud ya validada

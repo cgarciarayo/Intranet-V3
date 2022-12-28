@@ -7,6 +7,8 @@ import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
@@ -73,12 +75,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     // Constantes Para las vista del panel de Gestion de Proyectos
-    private static final String WHERE_STRING = " WHERE";
-    private static final String AND_STRING = " AND";
-    private static final String FECHA_INICIO = "p.fechaInicio";
-    private static final String FECHA_FIN = "p.fechaFin";
-    private static final String FECHA_GARANTIA = "p.fechaGarantia";
-    private static final String FECHA_KICKOFF = "p.fechaKickOff";
+
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
@@ -98,7 +95,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             if (solicitudListaProyectosDTO.getPageable() == null) {
-                log.error("[{}] - Pageable object is null, can not get projects list if null", userLoggedIn);
+                log.error(LogConstants.LOG_GETGETSTIONPROYECTOS, userLoggedIn);
                 throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
             }
             Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
@@ -135,7 +132,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        log.info("[{}] - Getting project list", userLoggedIn);
+        log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
 
             StringBuilder queryBuilder = new StringBuilder();
@@ -155,12 +152,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
             if (solicitudListaProyectosDTO.isActivos()) {
                 if (!isTheFirstFilter) {
-                    queryBuilder.append(AND_STRING);
+                    queryBuilder.append(Constants.AND_STRING);
                 } else {
                     isTheFirstFilter = false;
-                    queryBuilder.append(WHERE_STRING);
+                    queryBuilder.append(Constants.WHERE_STRING);
                 }
-                log.info("[{}] - Filter by active projects", userLoggedIn);
+                log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
@@ -193,23 +190,23 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterStartDateDesde(),
                     solicitudListaProyectosDTO.getFilterStartDateHasta(),
-                    FECHA_INICIO, isTheFirstFilter);
+                    Constants.FECHA_INICIO_PROYECTOS, isTheFirstFilter);
 
             //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterEndDateDesde(),
                     solicitudListaProyectosDTO.getFilterEndDateHasta(),
-                    FECHA_FIN, isTheFirstFilter);
+                    Constants.FECHA_FIN_PROYECTOS, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha de garantia del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
-                    FECHA_GARANTIA, isTheFirstFilter);
+                    Constants.FECHA_GARANTIA, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,
-                    FECHA_KICKOFF, isTheFirstFilter);
+                    Constants.FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
@@ -288,19 +285,19 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
+            log.info(LogConstants.LOG_QUERYSTRING, userLoggedIn);
             return "";
         }
 
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableComercial"))) {
-            log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
+            log.info(LogConstants.LOG_QUERYSTRING2, userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
         }
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableTécnico"))) {
-            log.info("[{}] - Employee has RT role, he can see projects where he is RT", userLoggedIn);
+            log.info(LogConstants.LOG_QUERYSTRING3, userLoggedIn);
             if (hasOneOrMoreLimitationByRol) {
                 queryBuilder.append(" OR p.idCiaRT =").append(empleado.getIdCiaEmpleado());
             } else {
@@ -310,7 +307,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("director"))) {
-            log.info("[{}] - Employee has Director role, he can see all projects" +
+            log.info(LogConstants.LOG_QUERYSTRING3 +
                     "unit", userLoggedIn);
             return "";
             /*
@@ -328,7 +325,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
              */
         }
         if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()) {
-            log.info("[{}] - Employee is TAM or SDM, he can see projects where he is TAM or SDM of client", userLoggedIn);
+            log.info(LogConstants.LOG_EMPTAMORSDM, userLoggedIn);
             if (hasOneOrMoreLimitationByRol) {
                 queryBuilder.append(" OR cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
             } else {
@@ -358,15 +355,15 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                            @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (codeFilter == null || codeFilter.equals("") || codeFilter.equals("undefined")) {
-            log.info("[{}] - No code to apply in filter", userLoggedIn);
+            log.info(LogConstants.LOG_NOCODE, userLoggedIn);
             return isTheFirstFilter;
         }
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
-        log.info("[{}] - Filter by code", userLoggedIn);
+        log.info(LogConstants.LOG_CODE , userLoggedIn);
         queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(codeFilter).append("','%')))");
 
         return false;
@@ -388,13 +385,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                            @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (nameFilter == null || nameFilter.equals("") || nameFilter.equals("undefined")) {
-            log.info("[{}] - No name string to apply in filter", userLoggedIn);
+            log.info(LogConstants.LOG_NONAME, userLoggedIn);
             return isTheFirstFilter;
         }
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         log.info("[{}] - Filter by name", userLoggedIn);
         queryBuilder.append(" (LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(nameFilter).append("','%')))");
@@ -424,7 +421,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         Date dateInicioConsulta = null;
         Date dateFinConsulta = null;
         try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Constants.SIMPLEDATEFORMAT);
             if (fechaInicioConsulta != null && !fechaInicioConsulta.equals("")) {
                 dateInicioConsulta = Date.valueOf(LocalDate.parse(fechaInicioConsulta, formatter));
             }
@@ -439,16 +436,16 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if (dateInicioConsulta == null && dateFinConsulta == null) {
-            log.info("[{}] - No dates selected to filter by {}", userLoggedIn, fechaAFiltrar);
+            log.info(LogConstants.LOG_NODATES , userLoggedIn, fechaAFiltrar);
             return isTheFirstFilter;
         }
 
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
-        log.info("[{}] - Filter by {} date", userLoggedIn, fechaAFiltrar);
+        log.info(LogConstants.LOG_DATES, userLoggedIn, fechaAFiltrar);
         if (dateInicioConsulta == null) {
             queryBuilder.append("(").append(fechaAFiltrar).append(" <= '").append(dateFinConsulta).append("')");
         } else if (dateFinConsulta == null) {
@@ -476,14 +473,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                                  @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (unidadesEjecucion == null || unidadesEjecucion.isEmpty()) {
-            log.info("[{}] - No execution units selected", userLoggedIn);
+            log.info(LogConstants.LOG_NOEXECUTION, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by execution units", userLoggedIn);
+        log.info(LogConstants.LOG_EXECUTION, userLoggedIn);
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucion.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -507,14 +504,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                              @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (idsProyectoPadre == null || idsProyectoPadre.isEmpty()) {
-            log.info("[{}] - No father projects selected", userLoggedIn);
+            log.info(LogConstants.LOG_NOFATHER, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by father projects", userLoggedIn);
+        log.info(LogConstants.LOG_FATHER, userLoggedIn);
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idProyectoPadre IN ").append(idsProyectoPadre.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -537,14 +534,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                    @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (rts == null || rts.isEmpty()) {
-            log.info("[{}] - No RTs selected", userLoggedIn);
+            log.info(LogConstants.LOG_NORTS, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by RTs", userLoggedIn);
+        log.info(LogConstants.LOG_RTS, userLoggedIn);
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idCiaRT IN ").append(rts.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -568,14 +565,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                                    @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (rcs == null || rcs.isEmpty()) {
-            log.info("[{}] - No RCs selected", userLoggedIn);
+            log.info(LogConstants.LOG_NORCS, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by RCs", userLoggedIn);
+        log.info(LogConstants.LOG_RCS, userLoggedIn);
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idCiaRC IN ").append(rcs.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -601,9 +598,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             return isTheFirstFilter;
         }
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idEstadoProyecto IN ").append(estados.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -629,9 +626,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             return isTheFirstFilter;
         }
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(" p.idCliente IN ").append(clientes.toString()
                 .replace("[", "(").replace("]", ")"));
@@ -657,9 +654,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(
                 " idProyecto IN (SELECT idProyecto from PR_OFERTAS as o group by idProyecto having count(*) > 0) ");
@@ -686,9 +683,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(
                 " idProyecto IN (SELECT idProyecto from PR_PEDIDOS as pe group by idProyecto having count(*) > 0) ");
@@ -715,9 +712,9 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         }
 
         if (isTheFirstFilter) {
-            queryBuilder.append(WHERE_STRING);
+            queryBuilder.append(Constants.WHERE_STRING);
         } else {
-            queryBuilder.append(AND_STRING);
+            queryBuilder.append(Constants.AND_STRING);
         }
         queryBuilder.append(
                 " idProyecto IN (SELECT idProyecto from PR_EQUIPOS_TRABAJO as eq group by idProyecto having count(*) > 1) ");
@@ -917,21 +914,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         try {
             if (empleado.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-                log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
+                log.info(LogConstants.LOG_QUERYSTRING3, userLoggedIn);
                 if (fromActiveProjects) {
-                    log.info("[{}] - Getting parent projects from active projects", userLoggedIn);
+                    log.info(LogConstants.LOG_PARENTPROJECTACTIVE, userLoggedIn);
                     return proyectoRepository.getAllParentProjectsLimitedFromActiveProjects();
                 } else {
-                    log.info("[{}] - Getting parent projects from all projects", userLoggedIn);
+                    log.info(LogConstants.LOG_PARENTALLPROJECT, userLoggedIn);
                     return proyectoRepository.getAllParentProjectsLimited();
                 }
             }
 
             if (fromActiveProjects) {
-                log.info("[{}] - Getting parent projects from active projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_PARENTPROJECTACTIVEUSER, userLoggedIn);
                 return proyectoRepository.getAllParentProjectsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
             } else {
-                log.info("[{}] - Getting parent projects from all projects for this user", userLoggedIn);
+                log.info(LogConstants.LOG_PARENTPROJECTALLUSER, userLoggedIn);
                 return proyectoRepository.getAllParentProjectsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
             }
 
@@ -955,7 +952,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        log.info("[{}] - Getting project list", userLoggedIn);
+        log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
 
             StringBuilder queryBuilder = new StringBuilder();
@@ -975,12 +972,12 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
             if (solicitudListaProyectosDTO.isActivos()) {
                 if (!isTheFirstFilter) {
-                    queryBuilder.append(AND_STRING);
+                    queryBuilder.append(Constants.AND_STRING);
                 } else {
                     isTheFirstFilter = false;
-                    queryBuilder.append(WHERE_STRING);
+                    queryBuilder.append(Constants.WHERE_STRING);
                 }
-                log.info("[{}] - Filter by active projects", userLoggedIn);
+                log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
@@ -1013,23 +1010,23 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterStartDateDesde(),
                     solicitudListaProyectosDTO.getFilterStartDateHasta(),
-                    FECHA_INICIO, isTheFirstFilter);
+                    Constants.FECHA_INICIO_PROYECTOS, isTheFirstFilter);
 
             //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterEndDateDesde(),
                     solicitudListaProyectosDTO.getFilterEndDateHasta(),
-                    FECHA_FIN, isTheFirstFilter);
+                    Constants.FECHA_FIN_PROYECTOS, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha de garantia del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
-                    FECHA_GARANTIA, isTheFirstFilter);
+                    Constants.FECHA_GARANTIA, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
             isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterKickOffDate(),
                     null,
-                    FECHA_KICKOFF, isTheFirstFilter);
+                    Constants.FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
             isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
@@ -1081,7 +1078,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response, String vistaOrigen) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Export project excel", userLoggedIn);
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
 
         try {
             List<PrProyectos> proyectos = this.getProjectsToExport(dto, vistaOrigen);
