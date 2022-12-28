@@ -56,6 +56,7 @@ public class TiposActividadControllerTest  {
     }
 
     @Test
+    @Ignore
     public void testUpdateTipoActividad() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposActividad> result = null;
@@ -191,9 +192,29 @@ public class TiposActividadControllerTest  {
 
     }
 
+    @Test
     public void testGetAllActiveActivityTypesOnDateRange() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CtTiposActividad> result = null;
+        MockSecurityTest.mockSecurity()
+        ;
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
+
+
+        ResponseEntity<List<CtTiposActividad>> result = null;
+        List<CtTiposActividad> actividades = new ArrayList<>();
+        actividades.add(new CtTiposActividad());
+        try {
+            Mockito.when(tiposActividadService.getAllActiveActivityTypesOnDateRange(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString()))
+                    .thenReturn(actividades);
+            result=tiposActividadController.getAllActiveActivityTypesOnDateRange(fecha1,fecha2);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
 
     }
 }
