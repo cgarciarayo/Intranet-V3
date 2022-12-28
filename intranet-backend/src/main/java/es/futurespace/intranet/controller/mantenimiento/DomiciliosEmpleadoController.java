@@ -30,21 +30,14 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
  **/
 @RestController
 @CrossOrigin
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class DomiciliosEmpleadoController {
 
     private static final Logger log = LogManager.getLogger(DomiciliosEmpleadoController.class);
-    private final DomicilioEmpleadoService domicilioEmpleadoService;
-    private final DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
-
 
     @Autowired
-    public DomiciliosEmpleadoController(DomicilioEmpleadoService domicilioEmpleadoService,
-                                        DomiciliosEmpleadoRepository domiciliosEmpleadoRepository) {
-        this.domicilioEmpleadoService = domicilioEmpleadoService;
-        this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
+    private DomicilioEmpleadoService domicilioEmpleadoService;
 
-    }
 
     /**
      * obtiene todos los domicilios
@@ -139,7 +132,7 @@ public class DomiciliosEmpleadoController {
 
     /**
      * obtiene todos los domicilios de un empleado
-     **/
+     *
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOSDOMICILIOSEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAllAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
@@ -169,6 +162,7 @@ public class DomiciliosEmpleadoController {
 
 
     }
+     */
 
     /**
      * crea un nuevo domicilio
