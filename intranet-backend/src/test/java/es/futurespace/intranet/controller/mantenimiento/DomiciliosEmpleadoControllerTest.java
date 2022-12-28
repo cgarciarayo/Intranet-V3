@@ -47,7 +47,7 @@ public class DomiciliosEmpleadoControllerTest{
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertTrue(result.getBody().isEmpty());
     }
 
     @Test

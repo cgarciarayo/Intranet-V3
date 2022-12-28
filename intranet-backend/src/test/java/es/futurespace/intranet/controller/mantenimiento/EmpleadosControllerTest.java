@@ -61,7 +61,6 @@ public class EmpleadosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
         EmEmpleados empleados = new EmEmpleados();
-        empleados.setIdCiaEmpleado(0);
         List<EmEmpleados> empleadosList = Arrays.asList(empleados);
 
 
