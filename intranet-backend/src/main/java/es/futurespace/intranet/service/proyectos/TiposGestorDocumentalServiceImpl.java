@@ -26,7 +26,7 @@ public class TiposGestorDocumentalServiceImpl implements TiposGestorDocumentalSe
         try {
             TiposGestorDocumentalOnStartupCache tiposGestorDocumentalCache = TiposGestorDocumentalOnStartupCache.getInstance();
             List<CtTiposGestorDocumental> tiposGestorDocumentalList = tiposGestorDocumentalCache.getAllTiposGestorDocumental();
-            log.debug("[{}] tiposGestorDocumentalList.size = {}", trid, tiposGestorDocumentalList.size());
+            log.debug(LogConstants.LOG_GESTORDOCUMENTAL, trid, tiposGestorDocumentalList.size());
             if (log.isTraceEnabled()) {
                 tiposGestorDocumentalList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, trid, e.toString()));
             }

@@ -11,6 +11,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -37,10 +38,8 @@ public class ValidadoresServiceImpl implements ValidadoresService {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(ValidadoresServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
-            "its validators";
-    private static final String VALIDATION_NOT_PASSED_CORRECTLY = "[{}] - Validation of validators for project {} " +
-            "has not been passed correctly";
+    private static final String PROJECT_NOT_EXIST = LogConstants.PROJECT_NOT_EXIST;
+    private static final String VALIDATION_NOT_PASSED_CORRECTLY = LogConstants.VALIDATION_NOT_PASSED_CORRECTLY;
 
     private final ValidadoresRepository validadoresRepository;
 
@@ -79,7 +78,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             log.error(PROJECT_NOT_EXIST, userLogged, idProyecto);
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
-        log.info("[{}] - Getting validators for project {}", userLogged, idProyecto);
+        log.info(LogConstants.VALIDATIONPROJECT, userLogged, idProyecto);
         List<PrValidadores> validadoresList;
         try {
             validadoresList = validadoresRepository.findActiveValidadoresByIdProyecto(idProyecto);
@@ -88,7 +87,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
-        log.info("[{}] - Validators gotten correctly for project {}", userLogged, idProyecto);
+        log.info(LogConstants.VALIDATIONPROJECT2, userLogged, idProyecto);
         return validadoresList;
     }
 
@@ -109,13 +108,13 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
         if (empleadosList.isEmpty()) {
-            log.info("[{}] - List of validators to save for project {} is empty, any validator will be register",
+            log.info(LogConstants.VALIDATIONPROJECT3,
                     userLogged, idProyecto);
             return;
         }
         PrValidadores validador;
         try {
-            log.info("[{}] - Saving list of employees assigned as validators in project {}", userLogged, idProyecto);
+            log.info(LogConstants.VALIDATIONPROJECT4, userLogged, idProyecto);
             for (EmEmpleados empleado : empleadosList) {
                 validador = new PrValidadores();
                 validador.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
@@ -125,10 +124,10 @@ public class ValidadoresServiceImpl implements ValidadoresService {
                 validadoresRepository.save(validador);
                 PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
                 emailService.avisoAsignacionValidador(userLogged, empleado, proyecto);
-                log.info("[{}] - Register employee with code {} as validator for project with code {}", userLogged, empleado.getIdCiaEmpleado(), idProyecto);
+                log.info(LogConstants.VALIDATIONPROJECT5, userLogged, empleado.getIdCiaEmpleado(), idProyecto);
             }
 
-            log.info("[{}] - List of validators saved for project {}", userLogged, idProyecto);
+            log.info(LogConstants.VALIDATIONPROJECT6, userLogged, idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
@@ -155,7 +154,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             throw new IntranetException(PROJECT_NOT_EXIST_WHEN_SEARCH_FOR_VALIDATORS);
         }
         if (empleadosList.isEmpty()) {
-            log.info("[{}] - List of validators to save for project {} is empty, all validator will be removed",
+            log.info(LogConstants.VALIDATIONPROJECT7,
                     userLogged, idProyecto);
         }
         //Se obtienen los validadores actualmente asignados a este proyecto
@@ -164,7 +163,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         PrValidadores validador;
 
         try {
-            log.info("[{}] - Saving list of employees assigned as validators in project {}", userLogged, idProyecto);
+            log.info(LogConstants.VALIDATIONPROJECT4, userLogged, idProyecto);
 
             for (EmEmpleados empleado : empleadosList) {
                 validador = validadoresAssigned2Project.stream().filter(
@@ -184,7 +183,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
                 validadoresRepository.save(validador);
                 PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
                 emailService.avisoAsignacionValidador(userLogged, empleado, proyecto);
-                log.info("[{}] - Register employee with code {} as validator for project with code {}", userLogged, empleado.getIdCiaEmpleado(), idProyecto);
+                log.info(LogConstants.VALIDATIONPROJECT5, userLogged, empleado.getIdCiaEmpleado(), idProyecto);
             }
             //Los validadores restantes que han quedado en esta lista, son los que estaban antes de la operación de
             //guardado, pero se han eliminado o no han sido seleccionados en el nuevo guardado de los datos del proyecto
@@ -192,11 +191,11 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             for (PrValidadores validador2Delete : validadoresAssigned2Project) {
                 validadoresRepository.dischargeValidadorByIdProyectoAndIdCia(idProyecto,
                         validador2Delete.getIdCiaEmpleado());
-                log.info("[{}] - Discharged employee with code {} from project {}", userLogged,
+                log.info(LogConstants.VALIDATIONPROJECT8, userLogged,
                         validador2Delete.getIdCiaEmpleado(), idProyecto);
             }
 
-            log.info("[{}] - List of validators saved for project {}", userLogged, idProyecto);
+            log.info(LogConstants.VALIDATIONPROJECT6, userLogged, idProyecto);
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
@@ -236,38 +235,38 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         boolean empleadoDischarged = false;
         boolean empleadoHasNoValidPuesto = false;
         boolean empleadoNotFound = false;
-        log.info("[{}] - Validation of validators for project {} has been started", userLogged, idProyecto);
+        log.info(LogConstants.VALIDATIONPROJECT9, userLogged, idProyecto);
         //Como solo se envían y reciben los datos de los empleados justos y necesarios hay que buscarlos todos para hacer
         //las comprobaciones
         for (EmEmpleados empleado : empleadosList) {
             empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
             if (empleadoAValidar == null) {
-                log.error("[{}] - Employee with code {} not found", userLogged, empleado.getIdCiaEmpleado());
+                log.error(LogConstants.NOEMPLOYEE, userLogged, empleado.getIdCiaEmpleado());
                 empleadoNotFound = true;
             } else if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
-                log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
+                log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
                         userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
                 empleadoDischarged = true;
 
             } else if (empleadoAValidar.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                     && !puestosAcceptedToBeValidator.contains(empleadoAValidar.getIdPuesto())) {
-                log.info("[{}] - Employee with code {} has no validator role an can not be validator for project {}",
+                log.info(LogConstants.EMPLOYEEWITHCODE,
                         userLogged, empleadoAValidar.getIdCiaEmpleado(), idProyecto);
                 empleadoHasNoValidPuesto = true;
             } else if (empleadoAValidar.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                     && puestosAcceptedToBeValidator.contains(empleadoAValidar.getIdPuesto())) {
                 //Si el empleado tiene un puesto valido, pero no tiene el rol de validador, se le asigna rol de validador
-                log.info("[{}] - Setting role validator to employee with code {}", userLogged,
+                log.info(LogConstants.EMPLOYEEWITHCODEROLE, userLogged,
                         empleadoAValidar.getIdCiaEmpleado());
                 newRol = new EmRolesEmpleado();
                 newRol.setIdCiaEmpleado(empleadoAValidar.getIdCiaEmpleado());
                 newRol.setIdRol(ROLE_VALIDADOR.getIdRol());
                 newRol.setIdCiaUsuarioAlta(empleadoAValidar.getIdCiaEmpleado());
                 rolesEmpleadoRepository.save(newRol);
-                log.info("[{}] - Role validator set correctly to employee with code {}", userLogged,
+                log.info(LogConstants.EMPLOYEEWITHCODEROLE2, userLogged,
                         empleadoAValidar.getIdCiaEmpleado());
             }
         }
@@ -284,7 +283,7 @@ public class ValidadoresServiceImpl implements ValidadoresService {
                     idProyecto);
             throw new IntranetException(PROJECT_VALIDATOR_HAS_NO_ROLE);
         } else {
-            log.info("[{}] - Validation of validators for project {} has been passed correctly", userLogged, idProyecto);
+            log.info(LogConstants.EMPLOYEEWITHCODEROLE3, userLogged, idProyecto);
         }
     }
 }

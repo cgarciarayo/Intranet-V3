@@ -618,6 +618,27 @@ public class LogConstants {
     public static final String LOG_PROYECTOSAVE3 =" {} - saveAllProyecto - controlOfertas - Fin Control de PrOfertas";
     public static final String LOG_PROYECTOSAVE4 ="Número de ofertas asociadas al proyecto: {}";
     public static final String LOG_PROYECTOSOFERTAS="Número de proyectos con ofertas: {}";
+    public static final String LOG_CRON="[{}] CRON - FechaFin updated";
+    public static final String LOG_CRON2="[{}] CRON - setProjectFinalState";
+    public static final String LOG_GESTORDOCUMENTAL="[{}] tiposGestorDocumentalList.size = {}";
+    public static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist. Can not get " +
+            "its validators";
+    public static final String VALIDATION_NOT_PASSED_CORRECTLY = "[{}] - Validation of validators for project {} " +
+            "has not been passed correctly";
+    public static final String VALIDATIONPROJECT="[{}] - Getting validators for project {}";
+    public static final String VALIDATIONPROJECT2="[{}] - Validators gotten correctly for project {}";
+    public static final String VALIDATIONPROJECT3="[{}] - List of validators to save for project {} is empty, any validator will be register";
+    public static final String VALIDATIONPROJECT4="[{}] - Saving list of employees assigned as validators in project {}";
+    public static final String VALIDATIONPROJECT5="[{}] - Register employee with code {} as validator for project with code {}";
+    public static final String VALIDATIONPROJECT6="[{}] - List of validators saved for project {}";
+    public static final String VALIDATIONPROJECT7="[{}] - List of validators to save for project {} is empty, all validator will be removed";
+    public static final String VALIDATIONPROJECT8="[{}] - Discharged employee with code {} from project {}";
+    public static final String VALIDATIONPROJECT9="[{}] - Validation of validators for project {} has been started";
+    public static final String NOEMPLOYEE="[{}] - Employee with code {} not found";
+    public static final String EMPLOYEEWITHCODE= "[{}] - Employee with code {} has no validator role an can not be validator for project {}";
+    public static final String EMPLOYEEWITHCODEROLE="[{}] - Setting role validator to employee with code {}";
+    public static final String EMPLOYEEWITHCODEROLE2="[{}] - Role validator set correctly to employee with code {}";
+    public static final String EMPLOYEEWITHCODEROLE3="[{}] - Validation of validators for project {} has been passed correctly";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
