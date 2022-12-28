@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
+import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
 import org.junit.Assert;
 import org.junit.Before;
@@ -16,6 +17,7 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -26,12 +28,13 @@ public class DomiciliosEmpleadoControllerTest{
 
     @Mock
     private DomicilioEmpleadoService domicilioEmpleadoService;
+    @Mock
+    private DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
 
     @Before
     public void setUp(){
         MockitoAnnotations.initMocks(this);
     }
-
     @Test
     public void testGetAll() {
         MockSecurityTest.mockSecurity();
@@ -58,7 +61,7 @@ public class DomiciliosEmpleadoControllerTest{
         try {
             Integer idCiaEmpleado = Integer.valueOf(0);
             DomicilioDTO domicilioDTO = new DomicilioDTO();
-            Mockito.when(domicilioEmpleadoService.getHabitual(idCiaEmpleado)).thenReturn(domicilioDTO);
+            Mockito.when(domicilioEmpleadoService.getHabitual(Mockito.any())).thenReturn(domicilioDTO);
             result = domiciliosEmpleadoController.getHabitual(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();
@@ -76,7 +79,7 @@ public class DomiciliosEmpleadoControllerTest{
         try {
             Integer idCiaEmpleado = Integer.valueOf(0);
             DomicilioDTO domicilioDTO = new DomicilioDTO();
-            Mockito.when(domicilioEmpleadoService.getProvisional(idCiaEmpleado)).thenReturn(domicilioDTO);
+            Mockito.when(domicilioEmpleadoService.getProvisional(Mockito.any())).thenReturn(domicilioDTO);
             result = domiciliosEmpleadoController.getProvisional(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();
@@ -94,7 +97,7 @@ public class DomiciliosEmpleadoControllerTest{
         ResponseEntity<List<EmDomiciliosEmpleado>> result = null;
 
         try {
-            Mockito.when(domicilioEmpleadoService.getAllAdress(Mockito.any())).thenReturn(emDomiciliosEmpleadoList);
+            Mockito.when(domiciliosEmpleadoRepository.getAllAdress(Mockito.any())).thenReturn(emDomiciliosEmpleadoList);
             result = domiciliosEmpleadoController.getAllAdress(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();
@@ -105,7 +108,6 @@ public class DomiciliosEmpleadoControllerTest{
     }
 
     @Test
-    @Ignore
     public void testNewAddress() {
         MockSecurityTest.mockSecurity();
 
@@ -114,7 +116,7 @@ public class DomiciliosEmpleadoControllerTest{
         domicilioDTO.setIdDomicilio(0);
 
         try {
-           // Mockito.when(domicilioEmpleadoService.newAdress(Mockito.any(),Mockito.any()));
+            Mockito.doNothing().when(domicilioEmpleadoService).newAdress(Mockito.any(),Mockito.any());
             result = domiciliosEmpleadoController.newAdress(new DomicilioDTO());
         } catch (IntranetException e){
             Assert.fail();
@@ -126,7 +128,6 @@ public class DomiciliosEmpleadoControllerTest{
     }
 
     @Test
-    @Ignore
     public void testUpdateAddress() {
         MockSecurityTest.mockSecurity();
 
@@ -135,8 +136,7 @@ public class DomiciliosEmpleadoControllerTest{
         domicilioDTO.setIdDomicilio(0);
 
         try {
-            // Mockito.when(domicilioEmpleadoService.update(Mockito.any(),Mockito.anyInt()));
-
+            Mockito.doNothing().when(domicilioEmpleadoService).update(Mockito.any(), Mockito.any());
             result = domiciliosEmpleadoController.updateAdress(domicilioDTO);
         } catch (IntranetException e){
             Assert.fail();
