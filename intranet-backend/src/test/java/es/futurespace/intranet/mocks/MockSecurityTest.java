@@ -5,10 +5,13 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.entity.security.CurrentUser;
 import org.mockito.Mockito;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class MockSecurityTest {
 
@@ -17,8 +20,12 @@ public class MockSecurityTest {
      */
     public static void mockSecurity() {
         //Mock de la autenticación del usuario
-        CurrentUser user = new CurrentUser("user", "pass", new ArrayList<>(), 0);
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        CurrentUser user = new CurrentUser("user", "pass", authorities, 0);
         user.setEmpleado(mockEmEmpleados());
+
         Authentication authentication = Mockito.mock(Authentication.class);
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
