@@ -19,7 +19,8 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_GET_ESTADOOFERTA;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)

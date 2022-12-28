@@ -45,9 +45,9 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.ACUERDO;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PEDIDO;
 import static es.futurespace.intranet.utils.enums.PuestosEnum.*;

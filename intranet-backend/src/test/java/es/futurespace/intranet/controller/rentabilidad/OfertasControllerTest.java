@@ -1,11 +1,7 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.controller.proyectos.ProyectosController;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.OfertasService;
-import es.futurespace.intranet.service.proyectos.ProyectoService;
-import junit.framework.TestCase;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.InjectMocks;

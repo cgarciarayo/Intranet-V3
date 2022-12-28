@@ -1,24 +1,19 @@
 package es.futurespace.intranet.controller.fichajes;
 
-import es.futurespace.intranet.controller.fichajes.FichajesController;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -187,12 +182,10 @@ public class FichajeControllerTest {
 
         java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
         java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
-        Boolean a = new Boolean(true);
-        Boolean b = new Boolean(false);
 
         try{
             Mockito.when(fichajeOnlineService.getAllHorasTotalesByFechasAndId(Mockito.any(),Mockito.any(),Mockito.anyList(),Mockito.any(),Mockito.any())).thenReturn(acFichajesHorasTotalesDTOS);
-            result = fichajesController.getAllHorasTotalesByIdCia(data1,fecha1,fecha2,a);
+            result = fichajesController.getAllHorasTotalesByIdCia(data1,fecha1,fecha2,true);
         }catch (IntranetException e){
             Assert.fail();
         }

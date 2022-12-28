@@ -2,8 +2,8 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.MailConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

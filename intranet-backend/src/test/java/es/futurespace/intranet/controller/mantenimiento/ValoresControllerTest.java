@@ -4,7 +4,6 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.service.mantenimiento.ValoresService;
 import org.junit.Assert;
 import org.junit.Before;
