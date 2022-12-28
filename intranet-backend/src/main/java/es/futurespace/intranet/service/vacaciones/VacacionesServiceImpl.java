@@ -294,13 +294,11 @@ public class VacacionesServiceImpl implements VacacionesService {
                 empleadosService.findEmpleadoByIdCia(0).getNombre() :
                 SecurityUtils.getCurrentUserLogin();
 
-
+        VcSolicitudesVacaciones cancelledVacationRequest;
         log.info("[{}] Canceling vacation request with id: {}",
                 userLoggedIn, idSolicitudVacaciones);
 
         try {
-            VcSolicitudesVacaciones cancelledVacationRequest;
-
             /* Validations */
             if (idSolicitudVacaciones == null) {
                 log.error("[{}] Id vacation request must not be null. Throwing {}",
@@ -351,10 +349,12 @@ public class VacacionesServiceImpl implements VacacionesService {
                     Integer idImputacionProyecto = imputacionesProyectosRepository.getIdImputacionProyecto(idPeriodoImputacion,
                             0, 1, 3);
 
-                    //Borrado de filas en IAs de la solicitud de vacaciones rechazada
-                    imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
-                    imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
-                    periodoImputacionesRepository.deleteById(idPeriodoImputacion);
+                    if(idPeriodoImputacion != null && idImputacionProyecto != null){
+                        //Borrado de filas en IAs de la solicitud de vacaciones cancelada
+                        imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
+                        imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
+                        periodoImputacionesRepository.deleteById(idPeriodoImputacion);
+                    }
                 }
             }
 
