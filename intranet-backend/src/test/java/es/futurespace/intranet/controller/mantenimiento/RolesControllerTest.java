@@ -159,6 +159,18 @@ public class RolesControllerTest{
         }
     @Test
     public void testDeleteRolesFromAnEmpleado() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<EmRolesEmpleado>> result = null;
+        List<Integer> idRolesList =Arrays.asList(0);
+        try{
+            Mockito.doNothing().when(rolesService).deleteRolesFromAnEmpleado(Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any());
+            result=rolesController.deleteRolesFromAnEmpleado(8,idRolesList);
+    }catch(IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test
     public void testGetFilterOptions() {
