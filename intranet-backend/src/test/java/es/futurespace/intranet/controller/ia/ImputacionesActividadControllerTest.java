@@ -23,6 +23,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 public class ImputacionesActividadControllerTest{
@@ -54,12 +55,12 @@ public class ImputacionesActividadControllerTest{
 
         Mockito.when(imputacionesActividadService.getIAPorSemana(Mockito.any(),Mockito.any(),Mockito.anyInt())).thenReturn(iaPorSemanaDTO);
         try {
-            result =imputacionesActividadController.getIAPorSemana(fecha1,fecha2,Integer.valueOf(0));
+            result =imputacionesActividadController.getIAPorSemana(fecha1,fecha2,0);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -79,39 +80,39 @@ public class ImputacionesActividadControllerTest{
         Mockito.when(imputacionesActividadService.getIARechazada(Mockito.anyInt(),Mockito.any(),Mockito.any())).thenReturn(iaPorSemanaDTO);
 
         try{
-            result= imputacionesActividadController.getIARechazada(fecha1,fecha2,Integer.valueOf(0));
+            result= imputacionesActividadController.getIARechazada(fecha1,fecha2,0);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
     public void testSaveIA() {
         MockSecurityTest.mockSecurity();
-        Boolean a = new Boolean(true);
-        Boolean b = new Boolean(false);
+        Boolean a = true;
+        Boolean b = false;
         ResponseEntity<Boolean> result = null;
         ImputacionActividadDTO imputaciones = new ImputacionActividadDTO();
 
         try {
             Mockito.when(imputacionesActividadService.saveIA(Mockito.any(),Mockito.anyInt())).thenReturn(a);
             Mockito.when(imputacionesActividadService.saveIA(Mockito.any(),Mockito.anyInt())).thenReturn(b);
-            result=imputacionesActividadController.saveIA(imputaciones,Integer.valueOf(0));
+            result=imputacionesActividadController.saveIA(imputaciones,0);
         } catch (IntranetException e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
 
     }
 
     @Test
     public void testSaveIALargoPlazo() {
         MockSecurityTest.mockSecurity();
-        Boolean a = new Boolean(true);
-        Boolean b = new Boolean(false);
+        Boolean a = true;
+        Boolean b = false;
         ResponseEntity<Boolean> result = null;
         ImputacionLargoPlazoDTO imputacionLargoPlazo = new ImputacionLargoPlazoDTO();
 
@@ -123,7 +124,7 @@ public class ImputacionesActividadControllerTest{
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -143,12 +144,12 @@ public class ImputacionesActividadControllerTest{
         Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any())).thenReturn(consultaEstadoDTOS);
 
         try{
-        result=imputacionesActividadController.getEstadosImputacionesEmpleados(fecha1,fecha2,Integer.valueOf(0),data);
+        result=imputacionesActividadController.getEstadosImputacionesEmpleados(fecha1,fecha2,0,data);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -171,12 +172,12 @@ public class ImputacionesActividadControllerTest{
         try{
             Mockito.when(empleadosService.getAllEmpleadoPorManager(Mockito.any())).thenReturn(empleadosPorManager);
             Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any())).thenReturn(consultaEstadoDTOS);
-            result=imputacionesActividadController.getEstadosImputacionesManager(fecha1,fecha2,Integer.valueOf(0),data);
+            result=imputacionesActividadController.getEstadosImputacionesManager(fecha1,fecha2,0,data);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -199,12 +200,12 @@ public class ImputacionesActividadControllerTest{
             Mockito.when(empleadosService.getAllEmpleadoPorRt(Mockito.any())).thenReturn(empleadosPorRt);
             Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(Mockito.any(),Mockito.any(),Mockito.anyInt(),Mockito.any())).
                     thenReturn(consultaEstadoDTOS);
-            result = imputacionesActividadController.getEstadosImputacionesRt(fecha1,fecha2,Integer.valueOf(0),data);
+            result = imputacionesActividadController.getEstadosImputacionesRt(fecha1,fecha2,0,data);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -227,10 +228,9 @@ public class ImputacionesActividadControllerTest{
         List<Integer> data3 = Arrays.asList(0, 1, 2, 3);
         List<Integer> data4 = Arrays.asList(0, 1, 2, 3);
 
-        Boolean a = new Boolean(true);
-        Boolean b = new Boolean(false);
+        boolean a = true;
+        boolean b = false;
 
-        HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
 
         try{
             Mockito.when(imputacionesActividadService.getProductivityReportOnDateRange(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(informesProductividadDTOS);
@@ -240,10 +240,10 @@ public class ImputacionesActividadControllerTest{
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(result1.getBody() != null);
+        Assert.assertNotNull(result1.getBody());
 
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(result2.getBody() != null);
+        Assert.assertNotNull(result2.getBody());
     }
 
 
@@ -265,8 +265,8 @@ public class ImputacionesActividadControllerTest{
         List<Integer> idP = Arrays.asList(0, 1, 2, 3);
         List<Integer> idU = Arrays.asList(0, 1, 2, 3);
         List<Integer> idT = Arrays.asList(0, 1, 2, 3);
-        Boolean a = new Boolean(true);
-        Boolean b = new Boolean(false);
+        boolean a = true;
+        boolean b = false;
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
 
 
@@ -286,12 +286,15 @@ public class ImputacionesActividadControllerTest{
 
 
     @Test
-    @Ignore
     public void testExportConsultaEstado() {
         MockSecurityTest.mockSecurity();
         ModelAndView result = new ModelAndView();
         result.setStatus(HttpStatus.OK);
-        List<ConsultaEstadoDTO> consultaEstado = new ArrayList<>();
+        ConsultaEstadoDTO consultaEstadoDTO = new ConsultaEstadoDTO();
+        consultaEstadoDTO.setIdEstadoImputacion(Collections.singletonList(0));
+        List<ConsultaEstadoDTO> consultaEstadoList = new ArrayList<>();
+        consultaEstadoList.add(consultaEstadoDTO);
+
         Date fechaInicio = new Date(System.currentTimeMillis());
         Date fechaFin = new Date(System.currentTimeMillis());
 
@@ -300,9 +303,21 @@ public class ImputacionesActividadControllerTest{
                 Mockito.any(Date.class),
                 Mockito.anyInt(),
                 Mockito.anyList()
-        )).thenReturn(consultaEstado);
+        )).thenReturn(consultaEstadoList);
+
 
         try {
+            Mockito.when(imputacionesActividadService.exportConsultaEstado(
+                    Mockito.anyList(),
+                    Mockito.any(Date.class),
+                    Mockito.any(Date.class),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyString(),
+                    Mockito.any(HttpServletResponse.class)
+
+            )).thenReturn(result);
+
             result = imputacionesActividadController.exportConsultaEstado(
                     new ArrayList<>(),
                     new ArrayList<>(),
@@ -317,8 +332,6 @@ public class ImputacionesActividadControllerTest{
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatus());
-        Assert.assertFalse(result.isEmpty());
-
 
     }
 
