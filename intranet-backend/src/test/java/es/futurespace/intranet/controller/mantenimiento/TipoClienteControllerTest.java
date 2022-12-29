@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -29,22 +30,21 @@ public class TipoClienteControllerTest {
         MockitoAnnotations.initMocks(this);
     }
 
-
+    private CtTiposCliente mockCtTiposCliente() {
+        CtTiposCliente ctTiposCliente = new CtTiposCliente();
+        ctTiposCliente.setIdTipoCliente(0);
+        return ctTiposCliente;
+    }
     @Test
-    @Ignore
     public void testCreateTipoCliente() {
 
         MockSecurityTest.mockSecurity();
-
         ResponseEntity<CtTiposCliente> response = null;
 
         try {
-            CtTiposCliente tipoClientes = new CtTiposCliente();
-            //CtTiposCliente tipoClienteMock = Mock(new CtTiposCliente());
-            tipoClientes.setIdTipoCliente(0);
-            Mockito.when(tipoClienteService.createTipoCliente(Mockito.any())).thenReturn(tipoClientes);
+            Mockito.when(tipoClienteService.createTipoCliente(Mockito.any())).thenReturn(mockCtTiposCliente());
             Mockito.when(tipoClienteService.getTipoClienteByName(Mockito.any()))
-                    .thenReturn(tipoClientes);
+                    .thenReturn(mockCtTiposCliente());
 
             response = tipoClienteController.createTipoCliente(new CtTiposCliente());
         } catch (IntranetException e) {
@@ -52,7 +52,6 @@ public class TipoClienteControllerTest {
         }  catch (Exception e) {
             Assert.fail();
         }
-
         Assert.assertTrue(response != null);
         Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
     }
