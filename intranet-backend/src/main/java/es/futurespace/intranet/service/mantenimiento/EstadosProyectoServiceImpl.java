@@ -2,12 +2,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosProyectoOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -106,23 +105,23 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         try {
 
             Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctEstadosProyecto);
+            log.debug("[{}] {}", userLoggedIn, ctEstadosProyecto);
 
             validateNameEstadosProyecto(ctEstadosProyecto.getNombre(), userLoggedIn);
 
             CtEstadosProyecto estadosProyecto = null;
-            log.debug(LogConstants.LOG_ESTADOPROYECTO_SEARCH, userLoggedIn, ctEstadosProyecto.getNombre());
+            log.debug("[{}] Buscando estado proyecto  con nombre=[{}]", userLoggedIn, ctEstadosProyecto.getNombre());
             estadosProyecto = estadosProyectoRepository.findByNombre(ctEstadosProyecto.getNombre());
 
 
             if (estadosProyecto != null) {
 
                 if (estadosProyecto.getFechaBaja() != null || estadosProyecto.getIdCiaUsuarioBaja() != null) {
-                    log.debug(LogConstants.LOG_DEBUG_CREATE_ESTADOPROYECTO);
+                    log.debug("Creando estado proyecto...");
                     estadosProyecto.setFechaBaja(null);
                     estadosProyecto.setIdCiaUsuarioBaja(null);
                 } else {
-                    log.error(LogConstants.LOG_ESTADOPROYECTO_EXIST, userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
+                    log.error("[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
                 }
                 estadosProyecto.setIdCiaUsuarioAlta(idCiaEmpleado);
@@ -136,7 +135,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             ctEstadosProyecto = estadosProyectoRepository.findByNombre(ctEstadosProyecto.getNombre());
 
 
-            log.debug(LogConstants.LOG_CTESTADOPROYECTO, userLoggedIn, ctEstadosProyecto);
+            log.debug("[{}] CtEstadosProyecto = {}", userLoggedIn, ctEstadosProyecto);
             return ctEstadosProyecto;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -162,7 +161,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             CtEstadosProyecto oldEstadosProyecto = estadosProyectoRepository.findByNombre(estadosProyecto.getNombre());
 
             if(oldEstadosProyecto != null){
-                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, estadosProyecto);
+                log.debug("[{}] {}", userLoggedIn, estadosProyecto);
 
                 validateidEstadoProyecto(estadosProyecto.getIdEstadoProyecto(), userLoggedIn);
                 validateNameEstadosProyecto(estadosProyecto.getNombre(), userLoggedIn);
@@ -172,7 +171,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                 existeConOtroNombre = estadosProyectoRepository.findByNombre(estadosProyecto.getNombre());
 
                 if(existeConOtroNombre != null){
-                    log.error(LogConstants.LOG_ESTADOS_NOMBRE_EXIST, userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
+                    log.error("[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadosProyecto.getNombre(), estadosProyecto.getIdEstadoProyecto(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
                 }
 
@@ -187,13 +186,13 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                         estadosProyecto.getIdCiaUsuarioModi());
 
             }else{
-                log.error(LogConstants.LOG_UPDATE_CTESTADOPROYECTO, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                log.error("[{}] Trying to update non existent CtEstadosProyecto. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE);
             }
 
             CtEstadosProyecto estadosProyectoReturn = estadosProyectoRepository.findById(oldEstadosProyecto.getIdEstadoProyecto()).get();
 
-            log.debug(LogConstants.LOG_CTESTADOPROYECTO, userLoggedIn, oldEstadosProyecto);
+            log.debug("[{}] CtEstadosProyecto = {}", userLoggedIn, oldEstadosProyecto);
 
             return estadosProyectoReturn;
         } catch (Exception e) {
@@ -218,17 +217,18 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             CtEstadosProyecto estadosProyecto = estadosProyectoRepository.findById(idEstadoProyecto).get();
 
             if (estadosProyecto == null) {
-                log.error(LogConstants.LOG_TRY_BAJA_CTESTADOPROYECTO, userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
+                log.error("[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
+                        " Lanzando {}", userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
 
-            log.debug(LogConstants.LOG_BAJA_CTESTADOPROYECTO2, userLoggedIn, idEstadoProyecto);
+            log.debug("[{}] Dando de baja CtEstadosProyecto con id[{}]", userLoggedIn, idEstadoProyecto);
 
             estadosProyecto.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             estadosProyecto.setFechaBaja(new Date(System.currentTimeMillis()));
             estadosProyectoRepository.save(estadosProyecto);
 
-            log.debug(LogConstants.LOG_BAJA_CTESTADOPROYECTO, userLoggedIn, idEstadoProyecto,
+            log.debug("[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn, idEstadoProyecto,
                     estadosProyecto.getIdCiaUsuarioBaja(), estadosProyecto.getFechaBaja());
             return estadosProyecto;
 
@@ -248,12 +248,12 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      */
     private void validateNameEstadosProyecto(String nombre, String userLoggedIn) throws IntranetException {
         if (nombre == null) {
-            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NAME_NULL);
         }
         if (nombre.length() >= 50) {
-            log.error(LogConstants.LOG_CTESTADOPROYECTO_LESS,
+            log.error("[{}] EstadosProyecto con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -268,7 +268,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      */
     private void validateidEstadoProyecto(Integer idEstadoProyecto, String userLoggedIn) throws IntranetException {
         if (idEstadoProyecto == null) {
-            log.error(LogConstants.LOG_ID_LESS, userLoggedIn,
+            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_ESTADOS_PROYECTO);
         }
@@ -286,7 +286,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
                                                       String userLoggedIn) throws IntranetException {
         CtEstadosProyecto ctEstadosProyecto = estadosProyectoCache.getEstadosProyectoByName(nombre);
         if (ctEstadosProyecto != null && ctEstadosProyecto.getFechaBaja() == null) {
-            log.error(LogConstants.LOG_CTESTADOPROYECTO_EXIST,
+            log.error("[{}] estadosProyecto con nombre[{}] ya existe. Lanzando {}",
                     userLoggedIn, nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
         }

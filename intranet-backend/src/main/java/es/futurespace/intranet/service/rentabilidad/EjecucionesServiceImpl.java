@@ -46,9 +46,9 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.ACUERDO;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PEDIDO;
 import static es.futurespace.intranet.utils.enums.PuestosEnum.*;
@@ -1471,7 +1471,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     }
                 } catch (Exception e) {
                     log.error(LogConstants.LOG_ERROR_DATOS_IA, IA_CRON, e);
-                    logError.error("[CRON VOLCADO DE DATOS IAS] [{}]", Utilities.printStackTrace(e));
+                    logError.error(LogConstants.LOG_CRON_VOLCADO, Utilities.printStackTrace(e));
                     throw e;
                 }
             }

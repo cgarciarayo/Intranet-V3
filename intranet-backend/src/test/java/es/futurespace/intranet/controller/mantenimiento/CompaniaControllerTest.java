@@ -31,7 +31,7 @@ public class CompaniaControllerTest {
     private CompaniaService companiaService;
 
     @Before
-    public void setUp() {
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 

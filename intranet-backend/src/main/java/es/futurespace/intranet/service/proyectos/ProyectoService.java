@@ -43,8 +43,6 @@ public interface ProyectoService {
 
     List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException;
 
-    EmEmpleados getAdminUser();
-
     List<PrProyectos> getHijos(Integer idProyecto);
 
     List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;

@@ -2,14 +2,14 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
+import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
-import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,21 +30,14 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
  **/
 @RestController
 @CrossOrigin
-@RequestMapping("/api")
+@RequestMapping(ApiConstants.API_PATH)
 public class DomiciliosEmpleadoController {
 
     private static final Logger log = LogManager.getLogger(DomiciliosEmpleadoController.class);
-    private final DomicilioEmpleadoService domicilioEmpleadoService;
-    private final DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
-
 
     @Autowired
-    public DomiciliosEmpleadoController(DomicilioEmpleadoService domicilioEmpleadoService,
-                                        DomiciliosEmpleadoRepository domiciliosEmpleadoRepository) {
-        this.domicilioEmpleadoService = domicilioEmpleadoService;
-        this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
+    private DomicilioEmpleadoService domicilioEmpleadoService;
 
-    }
 
     /**
      * obtiene todos los domicilios
@@ -53,7 +46,6 @@ public class DomiciliosEmpleadoController {
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -139,7 +131,7 @@ public class DomiciliosEmpleadoController {
 
     /**
      * obtiene todos los domicilios de un empleado
-     **/
+     *
     @PreAuthorize("hasRole('ROLE_ADMIN')  OR hasRole('ROLE_USER')")
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOSDOMICILIOSEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAllAdress(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
@@ -169,6 +161,7 @@ public class DomiciliosEmpleadoController {
 
 
     }
+     */
 
     /**
      * crea un nuevo domicilio

@@ -1,13 +1,12 @@
 package es.futurespace.intranet.service.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +14,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import javax.mail.MessagingException;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -144,20 +142,15 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         }
     }
 
+
     @Override
-    public void saveSobreesfuerzo(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
+    public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
                 emDiasSobreesfuerzo.getIdCiaSolicitor(), emDiasSobreesfuerzo.getNumeroDias(),
                 emDiasSobreesfuerzo.getJustificacion(), emDiasSobreesfuerzo.getIdEstado(), emDiasSobreesfuerzo.getIdProyecto());
-        try {
-            emailService.avisoSolicitudSobreesfuerzo(SecurityUtils.getCurrentUserLogin(), emDiasSobreesfuerzo,
-                    empleadosRepository.getEmployeeByidCia(emDiasSobreesfuerzo.getIdCiaEmpleado()),
-                    empleadosRepository.getEmployeeByidCia(emDiasSobreesfuerzo.getIdCiaSolicitor()),
-                    emDiasSobreesfuerzo.getJustificacion());
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
     }
+
 
     /**
      * Método para comprobar si el empleado tiene rol de administrador

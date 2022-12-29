@@ -6,15 +6,14 @@ import es.futurespace.intranet.dto.fichajes.FichajesControlAccesoDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
 import es.futurespace.intranet.entity.fichajes.*;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.tarjetas.TarjetasUtil;
@@ -50,10 +49,9 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.Constants.FALLO_PROCEDENCIA4;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.Constants.ACCESS_CONTROL;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 @Service
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {
@@ -112,10 +110,10 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
-            uri = env.getProperty(ACCESS_CONTROL + procedencia) + ApiConstants.GESTIONTARJETASSERVICE_OBTENERTARJETAS;
+            uri = env.getProperty(ACCESS_CONTROL + procedencia) + "/obtenerTarjetas";
             ResponseEntity<String> tarjetasResponse = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
-            log.info(LogConstants.LOG_INFO_STATUS_CODE, procedencia,
+            log.info("The status code of the communication with the access control in {} was {}", procedencia,
                     tarjetasResponse.getStatusCode().value());
 
             if (tarjetasResponse.getStatusCode().value() == 200) {
@@ -162,7 +160,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 jsonObject = (JSONObject) jsonParser.parse(tarjetasJson);
                 arrayTarjetasJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
-                log.error(LogConstants.LOG_ERROR_JSON);
+                log.error("Error when parsing JSON to AcessCard");
                 throw e;
             }
 
@@ -265,7 +263,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST_CARD, e);
+            log.error("Error getting list of cards", e);
             throw e;
         }
         return tarjetasEmpleados;
@@ -293,7 +291,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             listaTarjetas.addAll(listaTarjetasMadrid);
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST_CARD2, e);
+            log.error("Error getting list of cards from Raspberry", e);
             throw e;
         }
         return listaTarjetas;
@@ -315,7 +313,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             listaDTO = tarjetasInvitados.stream().map(t -> TarjetasUtil.generarAcTarjetasDTO(t)).collect(Collectors.toList());
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_LIST_EXTERNAL_USER, e);
+            log.error("Error getting list of external users", e);
             throw e;
         }
         return listaDTO;
@@ -427,7 +425,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 deleteCardFromRaspBerry(idCiaEmpleadoRaspberry, deleteTarjeta.getTarjeta(), deleteTarjeta.getProcedencia(), userLoggedIn);
 
                 gestionTarjetasRepository.delete(deleteTarjeta);
-                log.info(LogConstants.LOG_INFO_DELETE_EMPLOYEE, acTarjetas.getIdCiaEmpleado());
+                log.info("Deleting permanent employee card while the temporary card is active for employee with id: {}", acTarjetas.getIdCiaEmpleado());
 
             }
             //Añade la tarjeta temporal a la raspberry indicada
@@ -481,7 +479,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     acTarjetas.getFechaBajaTarjeta(),
                     acTarjetas.getIdCiaUsuarioModi()
             );
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_TARJETAS,
+            log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
                     RequestMethod.POST);
 
@@ -549,7 +547,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     empleado.getEmail(), empleado.getIdPuesto(), empleado.getIdOficina(), empleado.isExcluidoNotificaciones(),
                     empleado.getIdCiaManager(), empleado.getDiasVacacionesPasado(), empleado.isVacacionesPasadoNoCaducan(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesFuturo(), empleado.getDiasVacacionesTotal(), acTarjetas.getIdCiaUsuarioModi());
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_TARJETAS,
+            log.info(LOG_INFO + " - updated acTarjetas ",
                     userLoggedIn,
                     RequestMethod.POST);
 
@@ -579,7 +577,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             if (deleteTarjeta == null) {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
-            log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER, idCiaEmpleado);
+            log.info("Deleting external user card for employee with id: {}", idCiaEmpleado);
 
             deleteTarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
@@ -623,7 +621,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             if (tarjeta == null) {
                 throw new IntranetException(EXTERNAL_USER_CARD_NOT_FOUND);
             }
-            log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER2, idUsuario);
+            log.info("Deleting external user card with user code: {}", idUsuario);
             tarjeta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             //Borra la tarjeta de la raspberry
             this.deleteCardFromRaspBerry(Integer.toString(tarjeta.getIdUsuario()), tarjeta.getTarjeta(), tarjeta.getProcedencia(), userLoggedIn);
@@ -631,7 +629,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             gestionTarjetasRepository.delete(tarjeta);
             return tarjeta;
         } catch (Exception e) {
-            log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER_ERROR);
+            log.info("Error deleting external user card");
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -663,7 +661,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             if (deleteTarjeta != null) {
                 throw new IntranetException(CARD_ALREADY_REGISTER_FOR_EMPLOYEE);
             }
-            log.info(LogConstants.LOG_INFO_REGISTER_CARD,
+            log.info("Registering permanent user card with id: {} for employee with code: {}",
                     empleado.getTarjeta(), empleado.getIdCiaEmpleado());
 
             AcTarjetas newTarjeta = new AcTarjetas();
@@ -676,7 +674,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
 
 
-            newTarjeta.setTipoTarjeta(Constants.ONE_STRING);
+            newTarjeta.setTipoTarjeta("1");
             newTarjeta.setIdCiaUsuarioAlta(userLoggedIdCia);
             newTarjeta.setDescripcion(empleado.getNombre() + " " + empleado.getPrimerApellido() + " " +
                     empleado.getSegundoApellido());
@@ -719,7 +717,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public ResponseEntity<String> addCard2RaspBerry(String idEmpleado, String numTarjeta, String procedencia,
                                                     String usserLogged) throws IntranetException {
-        log.info(LogConstants.LOG_INFO_REMOVE_CARD, procedencia, idEmpleado,
+        log.info("Request to remove card from Raspberry: {} with user: {} and card: {}", procedencia, idEmpleado,
                 numTarjeta);
         String uri;
         String params = String.format("{ \"idEmpleado\" : \"{%s}\", \"numTarjeta\" : \"{%s}\"}", idEmpleado, numTarjeta);
@@ -731,12 +729,12 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
-            log.info(LogConstants.LOG_INFO_STATUS_CODE2, response.getStatusCode().value());
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
-                log.info(LOG_CARD_REGISTER);
+                log.info("Card registered successfully");
                 return new ResponseEntity<>(HttpStatus.OK);
             } else {
-                log.info(LogConstants.LOG_CARD_NOT_USER,
+                log.info("The server could not register the user's card, status code: {}",
                         response.getStatusCode().value());
             }
         } catch (ResourceAccessException e) {
@@ -744,7 +742,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
-            log.info(LogConstants.LOG_FAILURE_CONNECT);
+            log.info("Failure to connect to the server to register the card");
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
@@ -763,7 +761,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public ResponseEntity<String> modifyCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
                                                           String usserLogged) throws IntranetException {
-        log.info(LogConstants.LOG_INFO_CARD_MODIFY, procedencia, idEmpleado,
+        log.info("Request to modify card from Raspberry: {} with user: {} and card: {}", procedencia, idEmpleado,
                 numTarjeta);
         String uri;
         String params = "{ \"idEmpleado\" : " + "\"" + idEmpleado + "\"" + " , \"numTarjeta\" : " +
@@ -771,16 +769,16 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + ApiConstants.GESTIONTARJETASSERVICE_MODIFICARTARJETAS;
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/modificarTarjeta";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt, HttpMethod.POST,
                     new HttpEntity<>(params), String.class);
-            log.info(LogConstants.LOG_INFO_STATUS_CODE2, response.getStatusCode().value());
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
-                log.info(LogConstants.LOG_CARD_MODIFY);
+                log.info("Card modified successfully");
                 return new ResponseEntity<>(HttpStatus.OK);
             } else {
-                log.info(LogConstants.LOG_SERVER_NOT_DELETE,
+                log.info("The server could not delete the user's card, status code : {}",
                         response.getStatusCode().value());
             }
         } catch (ResourceAccessException e) {
@@ -788,7 +786,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     SecurityUtils.getCurrentUserLogin(), procedencia, IntranetException.class.getSimpleName());
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
-            log.info(LogConstants.LOG_FAILURE_CONNECT2);
+            log.info("Failure to connect to the server to modify the card");
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
@@ -806,7 +804,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public ResponseEntity<String> deleteCardFromRaspBerry(String idEmpleado, String numTarjeta, String procedencia,
                                                           String usserLogged) throws IntranetException {
-        log.info(LogConstants.LOG_INFO_REMOVE_CARD, procedencia, idEmpleado,
+        log.info("Request to remove card from Raspberry: {} with user: {} and card: {}", procedencia, idEmpleado,
                 numTarjeta);
         String uri;
         String params = "{ \"idEmpleado\" : " + "\"" + idEmpleado + "\"" + " , \"numTarjeta\" : " +
@@ -815,11 +813,11 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String paramsMD5 = getMd5(params);
 
         try {
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + ApiConstants.GESTIONTARJETASSERVICE_ELIMINARTARJETAS;
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/eliminarTarjetas";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
-            log.info(LogConstants.LOG_INFO_STATUS_CODE2, response.getStatusCode().value());
+            log.info("The status code of the communication has been the : {}", response.getStatusCode().value());
             if (response.getStatusCode().value() == 200) {
                 log.info(LogConstants.LOG_CARD_REMOVE, usserLogged);
                 return new ResponseEntity<>(HttpStatus.OK);
@@ -853,7 +851,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public List<FichajesControlAccesoDTO> getSignsFromRapsBerry(Date dateTimeInicio, String procedencia,
                                                                 String usserLogged) throws IntranetException, ParseException {
-        log.info(LogConstants.LOG_INFO_GET_ACCESS, procedencia);
+        log.info("Request to get access log from: {}", procedencia);
         String uri;
         List<FichajesControlAccesoDTO> listaTarjetas = null;
         //La base de datos de la raspberry guarda los timestamp como un entero que representa los segundos que han
@@ -866,7 +864,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             listaTarjetas = new ArrayList<>();
-            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + ApiConstants.GESTIONTARJETASSERVICE_ACCESSNOTDELETE;
+            uri = env.getProperty(Constants.ACCESS_CONTROL + procedencia) + "/logAccesoNoDelete";
             String intracrypt = encryptSign(paramsMD5);
             ResponseEntity<String> response = restTemplate.exchange(uri + "?s=" + intracrypt + "&h=" + "",
                     HttpMethod.POST, new HttpEntity<>(params), String.class);
@@ -912,7 +910,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 jsonObject = (JSONObject) jsonParser.parse(logJson);
                 arrayLogsJson = (JSONArray) jsonObject.get(Constants.OBJETO_OBTENIDO);
             } catch (ParseException e) {
-                log.error(LogConstants.LOG_ERROR_JSON2);
+                log.error("Error when parsing JSON to AcessLog");
                 throw e;
             }
 
@@ -965,7 +963,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         String modulosErrorDelete = "";
 
         if (expiredCards.isEmpty()) {
-            log.info(LogConstants.LOG_INFO_CARD_NOT_EXPIRED);
+            log.info("There is not expired card to delete");
             return;
         }
 
@@ -1000,7 +998,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             tarjetaRegistered.getIdCiaEmpleado().toString(),
                             tarjetaRegistered.getTarjeta(), tarjetaRegistered.getProcedencia(), userLogged);
                     if ((response.getStatusCode().value() == 400)) {
-                        log.info(LogConstants.LOG_ERROR_MOD_TEMPORAL_CARD, expiredCard.getIdUsuario(), expiredCard.getProcedencia());
+                        log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control", expiredCard.getIdUsuario(), expiredCard.getProcedencia());
                         modulosErrorDelete = modulosErrorDelete.concat(expiredCard.getProcedencia() + ",");
 
                     }
@@ -1013,7 +1011,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
                                 tarjetaRegistered.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
                         if ((response.getStatusCode().value() == 400)) {
-                            log.info(LogConstants.LOG_ERROR_MOD_TEMPORAL_CARD,
+                            log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
                                     expiredCard.getIdUsuario(), ProcedenciaEnum.ALMACEN.getNombreOficina());
                             modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.ALMACEN.getNombreOficina() + ",");
                         }
@@ -1026,7 +1024,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                 tarjetaRegistered.getIdCiaEmpleado().toString(),
                                 tarjetaRegistered.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
                         if ((response.getStatusCode().value() == 400)) {
-                            log.info(LogConstants.LOG_ERROR_MOD_TEMPORAL_CARD,
+                            log.info("ERROR when modifying the temporal card of the user with code: {} in {} access control",
                                     expiredCard.getIdUsuario(), ProcedenciaEnum.CPD.getNombreOficina());
                             modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.CPD.getNombreOficina() + ",");
                         }
@@ -1045,7 +1043,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                     Integer.toString(expiredCard.getIdCiaEmpleado()),
                                     expiredCard.getTarjeta(), ProcedenciaEnum.ALMACEN.getNombreOficina(), userLogged);
                             if ((response.getStatusCode().value() == 400)) {
-                                log.info(LogConstants.LOG_ERROR_DEL_TEMPORAL_CARD,
+                                log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
                                         expiredCard.getIdUsuario(), ProcedenciaEnum.ALMACEN.getNombreOficina());
                                 modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.ALMACEN.getNombreOficina() + ",");
                             }
@@ -1055,7 +1053,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                                     Integer.toString(expiredCard.getIdCiaEmpleado()),
                                     expiredCard.getTarjeta(), ProcedenciaEnum.CPD.getNombreOficina(), userLogged);
                             if ((response.getStatusCode().value() == 400)) {
-                                log.info(LogConstants.LOG_ERROR_DEL_TEMPORAL_CARD,
+                                log.info("ERROR when deleting the temporal card of the user with code: {} in {} access control",
                                         expiredCard.getIdUsuario(), ProcedenciaEnum.CPD.getNombreOficina());
                                 modulosErrorDelete = modulosErrorDelete.concat(ProcedenciaEnum.CPD.getNombreOficina() + ",");
                             }
@@ -1090,7 +1088,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado());
 
                 log.info(LOG_EMPLOYEE_DISCHARGED +
-                                LogConstants.LOG_INFO_CARD_DISABLE, userLogged, empleado.getIdCiaEmpleado(),
+                                "Card with code {} will be disabled", userLogged, empleado.getIdCiaEmpleado(),
                         tarjetaDDBB.getTarjeta());
                 this.deleteCardForEmployee(tarjetaDDBB.getIdCiaEmpleado(), userLogged);
 
@@ -1248,7 +1246,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         if (ultimoVolcado != null) {
             ultimaFechaFichajesCorrectos = ultimoVolcado.getFechaRegistro();
         } else {
-            log.error(LogConstants.LOG_INFO_DATABASE, userLogged);
+            log.error("[{}] There is no information about last signs dump date in database", userLogged);
             throw new IntranetException(LAST_SIGNS_DUMP_DATE_NOT_FOUND);
         }
 
@@ -1428,16 +1426,16 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             idProcedencia++;
         }
         if (madridFailed) {
-            raspDondeHaFallado = raspDondeHaFallado.concat(Constants.FALLO_PROCEDENCIA);
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Madrid");
         }
         if (cuencaFailed) {
-            raspDondeHaFallado = raspDondeHaFallado.concat(Constants.FALLO_PROCEDENCIA2);
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Cuenca");
         }
         if (cpdFailed) {
-            raspDondeHaFallado = raspDondeHaFallado.concat(Constants.FALLO_PROCEDENCIA3);
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-CPD");
         }
         if (almacenFailed) {
-            raspDondeHaFallado = raspDondeHaFallado.concat(Constants.FALLO_PROCEDENCIA4);
+            raspDondeHaFallado = raspDondeHaFallado.concat("<br/>-Almacén");
         }
 
         if (raspDondeHaFallado.length() > 0) {
@@ -1486,7 +1484,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         //* Update validations *//
         else {
             if (tarjeta == null) {
-                log.error(LogConstants.LOG_CARD_NOT_NULL,
+                log.error("[{}] El campo tarjeta  no puede ser null. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NAME_NULL);
@@ -1494,7 +1492,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             tarjetaAux = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
 
             if (tarjetaAux == null) {
-                log.error(LogConstants.LOG_EXTERNAL_UDER_NOT_EXIST,
+                log.error("[{}] Usuario externo con tarjeta {} no existe. Id [{}] no encontrado. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(), tarjeta, idUsuario, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EXTERNAL_USER_CARD_NOT_FOUND);
             }
@@ -1502,13 +1500,13 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         //Validación fechas
         if (fechaBaja != null) {
             if (fechaBaja.getTime() < date.getTime()) {
-                log.error(LogConstants.LOG_FBAJA_ANTERIOR,
+                log.error("[{}] La fecha de baja no puede ser anterior a la fecha actual. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
             }
             if (fechaBaja.getTime() < fechaAlta.getTime()) {
-                log.error(LogConstants.LOG_FBAJA_ANTERIOR,
+                log.error("[{}] La fecha de baja no puede ser anterior a la fecha de alta. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.INVALID_DATES);
@@ -1532,7 +1530,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         //* Create validations *//
         // Validación tarjeta
         if (tarjeta == null) {
-            log.error(LogConstants.LOG_CARD_NOT_NULL,
+            log.error("[{}] El campo tarjeta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
@@ -1540,7 +1538,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } else {   // Check tarjeta not exists already
             tarjetaAux = gestionTarjetasRepository.findByTarjetaLike(tarjeta);
             if ((tarjetaAux != null) && (!acTarjetas.getIdCiaEmpleado().equals(tarjetaAux.getIdCiaEmpleado()))) {
-                log.error(LogConstants.LOG_CARD_TEMPORAL,
+                log.error("[{}] La tarjeta temporal {} ya existe. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(), tarjetaAux.getTarjeta(),
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TEMPORARY_EMPLOYEE_CARD_ALREADY_EXISTS);
@@ -1559,14 +1557,14 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     private void validateParamsLength(AcTarjetas acTarjetas) throws IntranetException {
         if (acTarjetas.getTarjeta() != null && acTarjetas.getTarjeta().length() > 50) {
-            log.error(LogConstants.LOG_CARD_INV_LESS,
+            log.error("[{}] El campo tarjeta de la tajeta invitado no puede exceder 50 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if (acTarjetas.getDescripcion() != null && acTarjetas.getDescripcion().length() > 100) {
-            log.error(LogConstants.LOG_CARD_DESC_LESS,
+            log.error("[{}] El campo descripción de la tajeta invitado no puede exceder 100 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);

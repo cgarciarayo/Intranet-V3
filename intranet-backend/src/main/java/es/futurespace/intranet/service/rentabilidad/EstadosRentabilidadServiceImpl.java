@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -36,9 +37,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadosProyectoEnum.PROPUESTA;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.COSTES_TOTAL;
 import static es.futurespace.intranet.utils.enums.RentabilidadEnum.DISTRIBUCION_INGRESOS;
@@ -478,7 +479,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RT role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -577,7 +578,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userPermissions.equals(-1)) {
-            log.error("[{}] - Employee is not allowed to see rentability state for project {}", userLoggedIn,
+            log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED_RENTABILITY, userLoggedIn,
                     idProyecto);
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_RENTABILITY_STATE);
         }
@@ -615,17 +616,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has admin role and can see all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_ADMIN, userLoggedIn);
             return ROLE_ADMIN.getIdRol();
         } else if (proyecto.getIdCiaRT().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is RT of the project and can see all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_RT, userLoggedIn);
             return ROLE_JEFE_PROYECTO.getIdRol();
         } else if (proyecto.getUnidadEjecucion().getIdCiaDirector().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
+            log.info(LogConstants.LOG_EMPLOYEE_DIRECTOR,
                     userLoggedIn);
             return ROLE_DIRECTOR.getIdRol();
         } else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
+            log.info(LogConstants.LOG_EMPLOYEE_DIRECTOR,
                     userLoggedIn);
             return ROLE_RESP_COMERCIAL.getIdRol();
         }
@@ -654,26 +655,25 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         Integer userPermissions = this.checkPermissions2SaveData(idProyecto);
 
         if (userPermissions.equals(-1)) {
-            log.error("[{}] - Employee is not allowed to edit offer state for project {}", userLoggedIn,
+            log.error(LogConstants.LOG_EMPLOYEE_EDIT_OFFER, userLoggedIn,
                     idProyecto);
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE);
         }
 
         if (valorOferta == null) {
-            log.error("[{}] - Offer value for project {} is null", userLoggedIn, idProyecto);
+            log.error(LogConstants.LOG_OFFER_VALUE, userLoggedIn, idProyecto);
             throw new IntranetException(OFFER_VALUE_NOT_FOUND);
         }
 
         if (rentabilidadInicial == null) {
-            log.error("[{}] - Inicial rentability value for project {} is null", userLoggedIn, idProyecto);
+            log.error(LogConstants.LOG_INICIAL_RENTABILITY, userLoggedIn, idProyecto);
             throw new IntranetException(INICIAL_RENTABILITY_CANNOT_BE_NULL);
         }
 
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
         if (proyecto.getIdEstadoProyecto() != PROPUESTA.getIdEstadoProyecto() && userPermissions != ROLE_ADMIN.getIdRol()) {
-            log.error("[{}] - Employee is not allowed to edit offer state for project {} because state is not " +
-                    "'Propuesta', state is {}", userLoggedIn, idProyecto, proyecto.getEstadoProyecto().getNombre());
+            log.error(LogConstants.LOG_STATE_IS_NOT, userLoggedIn, idProyecto, proyecto.getEstadoProyecto().getNombre());
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_OFFER_STATE_IF_STATE_IS_NOT_PROPUESTA);
         }
 
@@ -696,7 +696,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                 rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, BigDecimal.valueOf(valorOferta),
                         BigDecimal.valueOf(rentabilidadMinimaObjetivoCalculada), BigDecimal.valueOf(rentabilidadInicial),
                         estadosRentabilidad.getRentabilidadActualFinal(), userLoggedIdCia);
-                log.info("[{}] - Project {}, updated offer value to {}, minimum rentability to {} and initial rentability to {}",
+                log.info(LogConstants.LOG_UPDATED_OFFER,
                         userLoggedIn, idProyecto, valorOferta, rentabilidadMinimaObjetivoCalculada, rentabilidadInicial);
             } else {
                 RtEstadosRentabilidad nuevoEstadoRentabilidad = new RtEstadosRentabilidad();
@@ -707,11 +707,11 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                 nuevoEstadoRentabilidad.setRentabilidadActualFinal(BigDecimal.valueOf(0));
                 nuevoEstadoRentabilidad.setIdCiaUsuarioAlta(userLoggedIdCia);
                 rtEstadosRentabilidadRepository.save(nuevoEstadoRentabilidad);
-                log.info("[{}] - Project {}, saved offer value {}, minimum rentability {} and initial rentability {}",
+                log.info(LogConstants.LOG_SAVED_OFFER,
                         userLoggedIn, idProyecto, valorOferta, rentabilidadMinimaObjetivoCalculada, rentabilidadInicial);
             }
         } catch (Exception e) {
-            log.error("[{}] - Error when try to save offer state for project {}", userLoggedIn, idProyecto);
+            log.error(LogConstants.LOG_ERROR_SAVE_OFFER, userLoggedIn, idProyecto);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -730,7 +730,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     public void updateRentabilidadActualFinal(Integer idProyecto) {
         Integer userLoggedIdCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Calculating current/final rentability for project {}", userLoggedIn, idProyecto);
+        log.info(LogConstants.LOG_CALCULATING, userLoggedIn, idProyecto);
         //Se obtienen los datos de distribución de ingresos y costes totales para calcular la rentabilidad actual/final
         List<RtEjecuciones> distribucionIngresos = ejecucionesRepository.getEjecucionesByIdProyectoAndIdTipoRentabilidad(
                 idProyecto, DISTRIBUCION_INGRESOS.getIdTipoCal());
@@ -740,7 +740,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         double costeTotalProyecto = costesTotales.stream().mapToDouble(RtEjecuciones::getValor).sum();
         double distribucionTotal = distribucionIngresos.stream().mapToDouble(RtEjecuciones::getValor).sum();
 
-        log.info("[{}] - Total cost {} and total distribution {} for project {}", userLoggedIn,
+        log.info(LogConstants.LOG_TOTAL_COST, userLoggedIn,
                 costeTotalProyecto, distribucionTotal, idProyecto);
 
         RtEstadosRentabilidad estadosRentabilidad = rtEstadosRentabilidadRepository.getEstadosRentabilidadByIDProyecto(idProyecto);
@@ -750,7 +750,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
             rtEstadosRentabilidadRepository.updateEstadosRent(idProyecto, estadosRentabilidad.getValorOferta(),
                     estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
                     null, userLoggedIdCia);
-            log.info("[{}] - Current/final rentability for project {} can not be calculated because total distribution = 0",
+            log.info(LogConstants.LOG_NOT_CALCULATED,
                     userLoggedIn, idProyecto);
         } else {
             double rentabilidadActualFinal = ((distribucionTotal - costeTotalProyecto) / distribucionTotal) * 100;
@@ -761,7 +761,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
 
                     estadosRentabilidad.getRentabilidadMinimaObjetivo(), estadosRentabilidad.getRentabilidadInicial(),
                     BigDecimal.valueOf(rentabilidadActualFinal), userLoggedIdCia);
-            log.info("[{}] - Current/final rentability = {} for project {}", userLoggedIn, rentabilidadActualFinal, idProyecto);
+            log.info(LogConstants.LOG_CURRENT_RENTABILITY, userLoggedIn, rentabilidadActualFinal, idProyecto);
         }
 
 
@@ -780,10 +780,10 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has admin role and can update offer state", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_OFFER_STATE, userLoggedIn);
             return ROLE_ADMIN.getIdRol();
         } else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is RC of the project and can update offer state", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_RC_OFFER_STATE, userLoggedIn);
             return ROLE_RESP_COMERCIAL.getIdRol();
         }
         return -1;

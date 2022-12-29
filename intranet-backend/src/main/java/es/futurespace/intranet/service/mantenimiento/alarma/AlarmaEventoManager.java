@@ -2,9 +2,8 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.MailConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -83,9 +82,9 @@ public class AlarmaEventoManager {
             for (AlAlarmas alarma : listAlarmas) {
                 String cuerpo = alarma.getPlantilla();
                 //We substitute the <EMPLEADO>, <PROYECTO> and <PERIODO>
-                cuerpo = cuerpo.replace(Constants.REPLACE_EMPLEADO, user);
-                cuerpo = cuerpo.replace(Constants.REPLACE_PROYECTO, proyecto.getIdProyecto() + " - " + proyecto.getNombre());
-                cuerpo = cuerpo.replace(Constants.REPLACE_PERIODO, fechaInicioPeriodo + " - " + fechaFinPeriodo);
+                cuerpo = cuerpo.replace("&lt;EMPLEADO&gt;", user);
+                cuerpo = cuerpo.replace("&lt;PROYECTO&gt;", proyecto.getIdProyecto() + " - " + proyecto.getNombre());
+                cuerpo = cuerpo.replace("&lt;PERIODO&gt;", fechaInicioPeriodo + " - " + fechaFinPeriodo);
                 emailService.alarmaProyecto(userLoggedIn, emails, alarma.getAsunto(), cuerpo);
             }
         }

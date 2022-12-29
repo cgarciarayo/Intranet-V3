@@ -3,14 +3,12 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -54,7 +52,7 @@ public class PuestosServiceImpl implements PuestosService {
         try {
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             List<CtPuestos> puestosList = puestosCache.getAllPuestos();
-            log.debug(LogConstants.LOG_PUESTO_SIZE, userLoggedIn, puestosList.size());
+            log.debug("[{}] puestosList.size = {}", userLoggedIn, puestosList.size());
             if (log.isTraceEnabled()) {
                 puestosList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
@@ -81,9 +79,9 @@ public class PuestosServiceImpl implements PuestosService {
             //validacion
             validateId(idPuesto, userLoggedIn);
             CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_PUESTO, puestos);
+            log.debug("[{}] puestos = ", puestos);
             if (puestos == null) {
-                log.error(LogConstants.LOG_PUESTO_IDNULL, userLoggedIn, idPuesto,
+                log.error("[{}] puestos con id[{}] = null. Lanzando {}", userLoggedIn, idPuesto,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
             }
@@ -112,16 +110,16 @@ public class PuestosServiceImpl implements PuestosService {
 
             String nombre = puestos.getNombre();
             validateNombre(nombre, userLoggedIn);
-            log.debug(LogConstants.LOG_PUESTO_SEARCH, userLoggedIn, nombre);
+            log.debug("[{}] Buscando puestos con nombre=[{}]", userLoggedIn, nombre);
             if (puestosCache.getPuestosByDesc(nombre) != null) {
-                log.error(LogConstants.LOG_PUESTO_EXIST,
+                log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                         userLoggedIn, nombre, puestos.getIdPuesto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
             }
             puestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
             puestos = puestosRepository.save(puestos);
-            log.debug(LogConstants.LOG_CTPUESTO, userLoggedIn, puestos);
+            log.debug("[{}] CtPuestos = {}", userLoggedIn, puestos);
             puestosCache.reconfigure();
 
             return puestos;
@@ -155,18 +153,18 @@ public class PuestosServiceImpl implements PuestosService {
             //validacion
             validateNombre(nombre, userLoggedIn);
             validateNombreExists(puestosCache, idPuesto, nombre, userLoggedIn);
-            log.debug(LogConstants.LOG_UPDATE_PUESTO, userLoggedIn, puestos.getIdPuesto());
+            log.debug("[{}] Actualizando puestos con id[{}]", userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            log.debug(LogConstants.LOG_IDCIA_MODIF, userLoggedIn, puestos.getIdCiaUsuarioModi());
+            log.debug("[{}] idCia Usuario Modificacion[{}]", userLoggedIn, puestos.getIdCiaUsuarioModi());
             puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(), puestos.getConRentabilidad(),
                     puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
 
             puestosCache.reconfigure();
             Optional<CtPuestos> puestosReturn = puestosRepository.findById(result.getIdPuesto());
 
-            log.debug(LOG_CTPUESTO, userLoggedIn, puestos);
+            log.debug("[{}] CtPuestos = {}", userLoggedIn, puestos);
             return puestosReturn.orElseGet(CtPuestos::new);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -188,20 +186,20 @@ public class PuestosServiceImpl implements PuestosService {
         try {
             PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
             CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_ID, userLoggedIn, idPuesto);
+            log.debug("[{}] id[{}]", userLoggedIn, idPuesto);
             if (!comprobarUsoPuesto(idPuesto)) {
                 if (puestos == null) {
-                    log.error(LogConstants.LOG_TRY_BAJA_CTPUESTO,
+                    log.error("[{}] Intentando dar de baja un CtPuestos con id[{}] no existente. Lanzando {}",
                             userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
                 }
-                log.debug(LogConstants.LOG_BAJA_CTPUESTO, userLoggedIn, idPuesto);
+                log.debug("[{}] Dando de baja CtPuestos con id[{}]", userLoggedIn, idPuesto);
 
                 puestos.setFechaBaja(new Date(System.currentTimeMillis()));
                 puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
                 puestos.setConRentabilidad(false);
                 puestosRepository.save(puestos);
-                log.debug(LogConstants.LOG_BAJA_CTPUESTO2,
+                log.debug("[{}] CtPuestos con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
                         userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
 
                 puestosCache.reconfigure();
@@ -224,14 +222,14 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si el nombre es nulo o su tamaño es superior al permitido
      */
     private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
+        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
         if (nombre == null) {
-            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (nombre.length() > 60) {
-            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
+            log.error("[{}] El campo nombre supera la longitud maxima establecida. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -245,9 +243,9 @@ public class PuestosServiceImpl implements PuestosService {
      * @throws IntranetException si el id no existe
      */
     private void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, idPuesto);
+        log.debug("[{}] Validando id [{}]", userLoggedIn, idPuesto);
         if (idPuesto == null || idPuesto < 0) {
-            log.error(LogConstants.LOG_ID_LESS, userLoggedIn,
+            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PUESTOS);
         }
@@ -265,7 +263,7 @@ public class PuestosServiceImpl implements PuestosService {
     private void validateNombreExists(PuestosOnStartupCache puestosCache, int idPuesto, String nombre, String userLoggedIn) throws IntranetException {
         CtPuestos puestos = puestosCache.getPuestosByDesc(nombre);
         if (puestos != null && nombreExists(puestos, nombre, idPuesto)) {
-            log.error(LogConstants.LOG_PUESTO_EXIST,
+            log.error("[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                     userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
         }
@@ -281,7 +279,7 @@ public class PuestosServiceImpl implements PuestosService {
     public List<CtPuestos> getPuestosActivosList(String userLoggedIn) {
         try {
             List<CtPuestos> puestosActiveList = puestosRepository.searchActives();
-            log.debug(LogConstants.LOG_EJECUACION_SIZE, userLoggedIn, puestosActiveList.size());
+            log.debug("[{}] unidadEjecucionActiveList.size = {}", userLoggedIn, puestosActiveList.size());
             return puestosActiveList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -305,12 +303,12 @@ public class PuestosServiceImpl implements PuestosService {
     private boolean comprobarUsoPuesto(Integer idPuesto) {
 
         boolean encontrado = false;
-        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, Constants.EMPLEADOS);
+        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
         try {
             if (idPuesto != null) {
                 for (EmEmpleados e : empleados) {
                     if (idPuesto.equals(e.getIdPuesto())) {
-                        log.debug(LogConstants.LOG_EMPLEADO_PUESTO, e.getIdEmpleado());
+                        log.debug("El id del empleado con este puesto asignado es: {}", e.getIdEmpleado());
                         encontrado = true;
                     }
                 }

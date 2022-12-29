@@ -1,15 +1,14 @@
 package es.futurespace.intranet.controller.fichajes;
 
-import es.futurespace.intranet.controller.fichajes.FichajesController;
+import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -19,6 +18,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -40,21 +40,36 @@ public class FichajeControllerTest {
 
     @Test
     public void newAcFichajesRegisterTest(){
+
         MockSecurityTest.mockSecurity();
+        String tipoFichaje = StringUtils.EMPTY;
+        AcFichajes acFichajes = new AcFichajes();
         ResponseEntity<AcFichajes> result = null;
+
+
+        try {
+            Mockito.when(fichajeOnlineService.setNewFichajeOnline(Mockito.any(), Mockito.anyString())).thenReturn(acFichajes);
+            result = fichajesController.newAcFichajesRegister(tipoFichaje);
+        } catch (IntranetException e){
+            Assert.fail();
+        } catch (Exception e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
+
 
     }
     @Test
-    @Ignore
     public void checkConnectionStateTest(){
-
 
         MockSecurityTest.mockSecurity();
         ResponseEntity<AcFichajes> result = null;
+        AcFichajes acFichajes = new AcFichajes();
 
         try{
-            AcFichajes acFichajes = new AcFichajes();
-            Mockito.when(fichajeOnlineService.getLastConnexion(Mockito.any(),Mockito.any())).thenReturn(acFichajes);
+
+            Mockito.when(fichajeOnlineService.getLastConnexion(Mockito.any(),Mockito.anyInt())).thenReturn(acFichajes);
             result = fichajesController.checkConnectionState();
         } catch (IntranetException e) {
             Assert.fail();
@@ -80,7 +95,7 @@ public class FichajeControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-
+        Assert.assertTrue(result.getBody() != null);
     }
 
     @Test
@@ -89,11 +104,13 @@ public class FichajeControllerTest {
         ResponseEntity<Date> result = null;
         Date lastfichaje = new Date();
         try{
-            Mockito.when(fichajeOnlineService.getLastConnectionDateByType(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(lastfichaje);
+            Mockito.when(fichajeOnlineService.getLastConnectionDateByType(Mockito.any(),Mockito.anyInt(),Mockito.any())).thenReturn(lastfichaje);
             result = fichajesController.lastSignInByType(Integer.valueOf(0));
         } catch (IntranetException e){
             Assert.fail();
         }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
     @Test
@@ -115,6 +132,69 @@ public class FichajeControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
+
+    }
+
+    @Test
+    public void getAllFichajesByIdCiaTest(){
+        MockSecurityTest.mockSecurity();
+
+    }
+
+    @Test
+    public void getAllFichajesErroneosTest(){
+        MockSecurityTest.mockSecurity();
+
+        List<AcFichajesErroneos> acFichajesErroneos=new ArrayList<>();
+        acFichajesErroneos.add(new AcFichajesErroneos());
+        ResponseEntity<List<AcFichajesErroneos>> result = null;
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
+        try{
+            Mockito.when(fichajeOnlineService.getAllFichajesErroneosByFechas(Mockito.any(),Mockito.any(),Mockito.anyString())).thenReturn(acFichajesErroneos);
+            result =fichajesController.getAllFichajesErroneos(fecha1,fecha2);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(!result.getBody().isEmpty());
+
+    }
+
+    @Test
+    public void getConsultaExcelTest(){
+
+    }
+
+    @Test
+    public void getAllHorasTotalesByIdCiaTest(){
+        MockSecurityTest.mockSecurity();
+
+        List<AcFichajesHorasTotalesDTO> acFichajesHorasTotalesDTOS=new ArrayList<>();
+        acFichajesHorasTotalesDTOS.add(new AcFichajesHorasTotalesDTO());
+        ResponseEntity<List<AcFichajesHorasTotalesDTO>> result = null;
+        List<Integer> data1 = Arrays.asList(0, 1, 2, 3);
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
+
+        try{
+            Mockito.when(fichajeOnlineService.getAllHorasTotalesByFechasAndId(Mockito.any(),Mockito.any(),Mockito.anyList(),Mockito.any(),Mockito.any())).thenReturn(acFichajesHorasTotalesDTOS);
+            result = fichajesController.getAllHorasTotalesByIdCia(data1,fecha1,fecha2,true);
+        }catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(!result.getBody().isEmpty());
+    }
+
+    @Test
+    public void getConsultaHorasTotalesExcelTest(){
 
     }
 }
