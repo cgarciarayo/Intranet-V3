@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -127,7 +128,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
         }
-        log.info("[{}] - Getting proyecto with code {}", usserLogged,
+        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged,
                 idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
@@ -210,7 +211,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException {
         if (idProyecto == null)
             throw new IntranetException(PROJECT_ID_IS_NULL);
-        log.info("[{}] - Getting proyecto with code {}", usserLogged, idProyecto);
+        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
@@ -220,7 +221,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] createProyecto", userLoggedIn);
+        log.info(LogConstants.LOG_PROYECTO_CREADO, userLoggedIn);
 
         try {
 
@@ -255,7 +256,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
             } else {
-                log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
+                log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -298,7 +299,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Crea Proyectos", userLoggedIn);
+        log.info(LogConstants.LOG_PROYECTOS_CREADOS, userLoggedIn);
 
         for (ProyectosDTO proyectosDTO : proyectosDTOList) {
             try {
@@ -334,7 +335,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
 
                 } else {
-                    log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
+                    log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
                     throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
                 }
 
@@ -381,7 +382,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         //Lista de roles del empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
 
-        log.info("[{}] updateProyecto", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         try {
             validateProject(proyectosDTO);
             if (idProyecto == null) {
@@ -423,7 +424,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
             } else {
-                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_VALIDAR_LIST2, userLoggedIn, idProyecto);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -432,18 +433,18 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
             if (estadoRentabilidad == null) {
                 if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
-                    log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
             } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
-                log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
                 if (proyectoBeforeUpdate.getIdEstadoProyecto() > proyecto.getIdEstadoProyecto()) {
-                    log.error("[{}] - Project state can not move back if the user logged is not an admin {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO2, userLoggedIn, idProyecto);
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
@@ -509,7 +510,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateProyectos", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         for (ProyectosDTO proyectosDTO : proyectosDTOList) {
             try {
                 Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
@@ -554,7 +555,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
                     equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
                 } else {
-                    log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_LIST2, userLoggedIn, idProyecto);
                     throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
                 }
 
@@ -563,11 +564,11 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
                 if (estadoRentabilidad == null) {
                     if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
-                        log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                         throw new IntranetException(OFFER_VALUE_IS_NULL);
                     }
                 } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
-                    log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
 
@@ -611,7 +612,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getEmpleadosCanBeValidators() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees that can be validators", userLoggedIn);
+        log.info(LogConstants.LOG_VALIDAR_LIST_EMPLOYEE, userLoggedIn);
         try {
             return empleadosRepository.findEmpleadosCanBeValidators();
         } catch (Exception e) {
@@ -653,7 +654,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects ids where idCiaRT is: {}", userLoggedIn, idCiaRT);
+        log.info(LogConstants.LOG_LIST_PROYECTOS, userLoggedIn, idCiaRT);
         this.checkRTPermissions();
         try {
             return proyectoRepository.findIdsProyectoByRT(idCiaRT);
@@ -671,7 +672,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees ids assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
@@ -689,7 +690,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees ids assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
@@ -707,7 +708,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of RTs assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
         this.checkDirectorPermissions();
         try {
             return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
@@ -725,7 +726,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of RTs assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
         this.checkDirectorPermissions();
         try {
             return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
@@ -744,7 +745,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRT is: {}", userLoggedIn, idCiaRT);
+        log.info(LogConstants.LOG_LIST_PROYECTOS4, userLoggedIn, idCiaRT);
         this.checkRTPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectoByRT(idCiaRT);
@@ -765,7 +766,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRC is: {}", userLoggedIn, idCiaRC);
+        log.info(LogConstants.LOG_LIST_PROYECTOS5, userLoggedIn, idCiaRC);
         this.checkRCPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProjectByRC(idCiaRC);
@@ -786,7 +787,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idUEs are: {}", userLoggedIn, idsUE);
+        log.info(LogConstants.LOG_LIST_PROYECTOS6, userLoggedIn, idsUE);
         this.checkDirectorPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectoByUE(idsUE);
@@ -807,7 +808,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaValidador is: {}", userLoggedIn, idCiaValidador);
+        log.info(LogConstants.LOG_LIST_PROYECTOS7, userLoggedIn, idCiaValidador);
         this.checkValidatorPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectosByValidator(idCiaValidador);
@@ -822,7 +823,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaManager is: {}", userLoggedIn, idCiaManager);
+        log.info(LogConstants.LOG_LIST_PROYECTOS8, userLoggedIn, idCiaManager);
         this.checkManagerPermissions();
 
         try {
@@ -846,7 +847,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private void validateResponsableTecnico(@NotNull PrProyectos proyecto)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Started validation of RT for project with code {}", userLoggedIn, proyecto.getIdProyecto());
+        log.info(LogConstants.LOG_VALIDAR_LISTA, userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableTecnico;
         Date currentDate = Date.valueOf(LocalDate.now());
 

@@ -348,6 +348,17 @@ public final class Constants {
 
     public static final String OFERTAS = "Ofertas";
     public  static final String BARRA = "file.separator";
+    public  static final String URI_OFERTA = "/ofertasProyecto";
+    public  static final String HEADER_OFERTA = "Crear_ofertas";
+    public  static final String HEADER_OFERTA2 = "Creando ofertas";
+    public  static final String OFERTA="/oferta";
+    public  static final String BORRAR_OFERTA="Borrado de ofertas";
+    public  static final String BORRAR_OFERTA2="Borrando ofertas";
+    public  static final String UPDATE_OFERTA="PrOfertas actualizadas";
+    public  static final String BARRA1="20 Confeccion de la Oferta";
+    public  static final String BARRA2="21 Propuesta Tecnica-Oferta";
+
+
     //////////////////////////////CONTROLADORES/////////////////////////
 
     //////////////////////Comunicacion controller//////////////////////
