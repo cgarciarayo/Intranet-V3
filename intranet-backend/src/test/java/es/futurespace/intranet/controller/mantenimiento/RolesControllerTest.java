@@ -174,5 +174,18 @@ public class RolesControllerTest{
     }
     @Test
     public void testGetFilterOptions() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<Integer>> result = null;
+        List<Integer> filterOptionsByIdRolList = Arrays.asList(0);
+       try {
+           Mockito.when(rolesService.getFilterOptionsByIdCia(Mockito.any()))
+                   .thenReturn(filterOptionsByIdRolList);
+           result = rolesController.getFilterOptions();
+       }catch (Exception e){
+           Assert.fail();
+       }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(!result.getBody().isEmpty());
+
     }
 }
