@@ -142,6 +142,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         }
     }
 
+
     @Override
     public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {
         solicitudesSobreesfuerzoRepository.saveSobreesfuerzo(emDiasSobreesfuerzo.getIdCiaEmpleado(),
