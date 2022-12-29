@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -19,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.sql.Date;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -284,9 +286,38 @@ public class ImputacionesActividadControllerTest{
 
 
     @Test
+    @Ignore
     public void testExportConsultaEstado() {
         MockSecurityTest.mockSecurity();
         ModelAndView result = new ModelAndView();
+        result.setStatus(HttpStatus.OK);
+        List<ConsultaEstadoDTO> consultaEstado = new ArrayList<>();
+        Date fechaInicio = new Date(System.currentTimeMillis());
+        Date fechaFin = new Date(System.currentTimeMillis());
+
+        Mockito.when(imputacionesActividadService.getEstadosImputacionesEmpleados(
+                Mockito.any(Date.class),
+                Mockito.any(Date.class),
+                Mockito.anyInt(),
+                Mockito.anyList()
+        )).thenReturn(consultaEstado);
+
+        try {
+            result = imputacionesActividadController.exportConsultaEstado(
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    fechaInicio,
+                    fechaFin,
+                    0,
+                    StringUtils.EMPTY,
+                    Mockito.mock(HttpServletResponse.class)
+            );
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatus());
+        Assert.assertFalse(result.isEmpty());
 
 
     }
@@ -337,6 +368,7 @@ public class ImputacionesActividadControllerTest{
     }
 
     public void testGetEmpleadosSinImputacion() {
+
     }
 
     public void testEnviarEmailRecordatorio() {
@@ -345,6 +377,8 @@ public class ImputacionesActividadControllerTest{
     public void testEnviarEmailAvisoRechazo() {
     }
 
+
     public void testEnviarEmailAvisoIARechazadaEditada() {
+
     }
 }

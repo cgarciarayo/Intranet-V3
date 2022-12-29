@@ -35,8 +35,8 @@ public class RolesControllerTest{
         MockitoAnnotations.initMocks(this); }
 
     /**
-     * Mock CtSectores
-     * @return CtSectores
+     * Mock EmpleadosDTO
+     * @return EmpleadosDTO
      */
     private EmpleadosDTO mockEmpleadosDTO() {
         EmpleadosDTO empleadosDTO = new EmpleadosDTO();

@@ -7,6 +7,7 @@ import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import junit.framework.TestCase;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -48,9 +49,9 @@ public class SolicitudCambioCuentaBancariaControllerTest{
             Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
                     .thenReturn(empleado);
             Mockito.when(cuentaBancariaService.desencriptarCuentaBancariaBBDD(Mockito.anyString()))
-                    .thenReturn("");
+                    .thenReturn(StringUtils.EMPTY);
             Mockito.when(cuentaBancariaService.encriptarCuentaBancariaFront(Mockito.anyString()))
-                    .thenReturn("");
+                    .thenReturn(StringUtils.EMPTY);
             result = solicitudCambioCuentaBancariaController.showCuentaBancaria(Mockito.anyInt());
         } catch (IntranetException e) {
             Assert.fail();
@@ -63,16 +64,15 @@ public class SolicitudCambioCuentaBancariaControllerTest{
     @Ignore
     public void testUpdateCuentaBancaria() {
         MockSecurityTest.mockSecurity();
-        String cuenta = null;
         ResponseEntity<?> result  = null;
 
         try {
-            Mockito.doNothing().when(cuentaBancariaService.updateCuentaBancaria(cuenta));
-            result = solicitudCambioCuentaBancariaController.updateCuentaBancaria(cuenta);
+            Mockito.doNothing().when(cuentaBancariaService).updateCuentaBancaria(Mockito.anyString());
+            result = solicitudCambioCuentaBancariaController.updateCuentaBancaria(StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());

@@ -25,10 +25,10 @@ import java.util.List;
 public class FeedReaderControllerTest{
 
     @InjectMocks
-    FeedReaderController feedReaderController;
+    private FeedReaderController feedReaderController;
 
     @Mock
-    FeedReaderService feedReaderService;
+    private FeedReaderService feedReaderService;
 
     @Before
     public void init(){
@@ -36,7 +36,6 @@ public class FeedReaderControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetInternalBlogPosts2() {
 
         MockSecurityTest.mockSecurity();
@@ -52,11 +51,6 @@ public class FeedReaderControllerTest{
             Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
             Assert.assertNotNull(result.getBody().getContent());
 
-            pageable = PageRequest.of(1, 1);
-            Mockito.when(feedReaderService.readWithCategory(Mockito.any(), Mockito.anyString(), Mockito.any(Pageable.class))).thenReturn(posts);
-            result = feedReaderController.getInternalBlogPosts2(pageable, StringUtils.EMPTY);
-            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-            Assert.assertNotNull(result.getBody().getContent());
 
         } catch (Exception e){
             Assert.fail();

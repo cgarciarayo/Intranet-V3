@@ -32,11 +32,17 @@ public class TiposProyectoControllerTest {
     public void init()  {
         MockitoAnnotations.initMocks(this);
     }
+
+    /**
+     * Mock CtTiposProyecto
+     * @return CtTiposProyecto
+     */
     private CtTiposProyecto mockCtTiposProyecto(){
         CtTiposProyecto ctTiposProyecto = new CtTiposProyecto();
         ctTiposProyecto.setIdTipoProyecto(0);
         return ctTiposProyecto;
     }
+
     @Test
     public void testCreateTipoProyecto() {
         MockSecurityTest.mockSecurity();
@@ -56,14 +62,13 @@ public class TiposProyectoControllerTest {
     }
 
    @Test
-   @Ignore
     public void testGetAllTiposProyecto() {
         MockSecurityTest.mockSecurity();
         List<CtTiposProyecto> result;
         List<CtTiposProyecto> ctTiposProyectoList = new ArrayList<>();
         ctTiposProyectoList.add(mockCtTiposProyecto());
 
-        Mockito.when(tiposProyectoService.getAllTipoProyectos(Mockito.any(),Mockito.any()))
+        Mockito.when(tiposProyectoService.getAllTipoProyectos(Mockito.any(),Mockito.anyBoolean()))
                 .thenReturn(ctTiposProyectoList);
 
         result=tiposProyectoController.getAllTiposProyecto(true);
