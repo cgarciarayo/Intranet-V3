@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import junit.framework.TestCase;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Ignore;
@@ -16,6 +17,9 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class TipoClienteControllerTest {
 
@@ -56,30 +60,49 @@ public class TipoClienteControllerTest {
         Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
     }
 
+
     @Test
-    @Ignore
     public void testUpdateTipoCliente() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<CtTiposCliente> result = null;
-        CtTiposCliente ctTiposCliente = new CtTiposCliente();
 
         try {
-            Mockito.when(tipoClienteService.updateTipoCliente(Mockito.any()))
-                    .thenReturn(ctTiposCliente);
+            Mockito.when(tipoClienteService.getTipoClienteById(Mockito.any()))
+                    .thenReturn(mockCtTiposCliente());
 
-            result = tipoClienteController.updateTipoCliente(ctTiposCliente);
+            result = tipoClienteController.updateTipoCliente(new CtTiposCliente());
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
     }
 
+    @Test
+    @Ignore
     public void testGetAlltipoCliente() {
+      /*  MockSecurityTest.mockSecurity();
+
+        ResponseEntity<List<CtTiposCliente>> result = null;
+
+        List<CtTiposCliente> ctTiposClienteList = new ArrayList<>();
+        ctTiposClienteList.add(mockCtTiposCliente());
+
+        try {
+            Mockito.when(tipoClienteService.getAllTipoCliente(StringUtils.EMPTY)
+                    .thenReturn(ctTiposClienteList);
+
+            result = tipoClienteController.getTipoClienteFiltereActive(true);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+
+        Assert.assertTrue(!result.isEmpty());*/
     }
+
 
     public void testGetTipoCliente() {
     }
