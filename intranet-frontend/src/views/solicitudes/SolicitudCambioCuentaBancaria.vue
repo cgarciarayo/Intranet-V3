@@ -69,7 +69,7 @@
       </v-form>
       <!-- Form  para introducir la nueva Cuenta Bancaria-->
       <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
-        <v-row><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p></v-row>
+        <v-row v-if="encryptedActualBankAccount.length>0"><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p></v-row>
         <v-row>
           <v-col cols="12" lg="1" md="1" sm="6">
             <v-text-field
