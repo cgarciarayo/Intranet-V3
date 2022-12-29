@@ -6,17 +6,22 @@ import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
+import io.swagger.models.Model;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -138,6 +143,29 @@ public class FichajeControllerTest {
     @Test
     public void getAllFichajesByIdCiaTest(){
         MockSecurityTest.mockSecurity();
+        ResponseEntity<List<Pair<Pair<Integer, String>, List<AcFichajes>>>> response = null;
+        List<Pair<Pair<Integer, String>, List<AcFichajes>>> result = new ArrayList<>();
+        List<Integer> integerList = Arrays.asList(0,1,2);
+        java.sql.Date fechaInicio = new java.sql.Date(System.currentTimeMillis());
+        java.sql.Date fechaFin = new java.sql.Date(System.currentTimeMillis());
+        try {
+            Mockito.when(fichajeOnlineService.getAllFichajesByFechasAndId(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).thenReturn(result);
+            response = fichajesController.getAllFichajesByIdCia(
+                    integerList,
+                    fechaInicio,
+                    fechaFin
+            );
+
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
 
     }
 
@@ -165,8 +193,38 @@ public class FichajeControllerTest {
     }
 
     @Test
+    @Ignore
     public void getConsultaExcelTest(){
+        MockSecurityTest.mockSecurity();
+        ModelAndView response = new ModelAndView();
+        java.sql.Date fechaInicio = new java.sql.Date(System.currentTimeMillis());
+        java.sql.Date fechaFin = new java.sql.Date(System.currentTimeMillis());
+        List<Integer> integerList = Arrays.asList(0,1);
+        List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = new ArrayList<>();
 
+        try {
+            Mockito.when(fichajeOnlineService.getAllFichajesByFechasAndId(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).thenReturn(fichajesPorEmpleado);
+            Mockito.when(fichajeOnlineService.getConsultaExcel(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).thenReturn(new ModelAndView());
+            response = fichajesController.getConsultaExcel(
+                    integerList,
+                    fechaInicio,
+                    fechaFin,
+                    Mockito.mock(HttpServletResponse.class)
+            );
+            Assert.assertEquals(HttpStatus.OK, response.getStatus());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
     }
 
     @Test
@@ -195,6 +253,33 @@ public class FichajeControllerTest {
 
     @Test
     public void getConsultaHorasTotalesExcelTest(){
+
+        java.sql.Date fechaInicio = new java.sql.Date(System.currentTimeMillis());
+        java.sql.Date fechaFin = new java.sql.Date(System.currentTimeMillis());
+        List<Integer> idCiaList = new ArrayList<>();
+        HttpServletResponse mockResponse = Mockito.mock(HttpServletResponse.class);
+
+        ModelAndView response = new ModelAndView();
+
+
+        Mockito.when(fichajeOnlineService.getHorasTotalesExcel(
+                Mockito.anyList(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any()
+                )).thenReturn(new ModelAndView());
+
+        response = fichajesController.getConsultaHorasTotalesExcel(
+                idCiaList,
+                fechaInicio,
+                fechaFin,
+                true,
+                mockResponse
+        );
+
+        Assert.assertTrue(response != null);
 
     }
 }
