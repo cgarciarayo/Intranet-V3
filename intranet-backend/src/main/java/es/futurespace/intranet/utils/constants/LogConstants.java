@@ -687,6 +687,20 @@ public class LogConstants {
     public static final String LOG_LIST_PROYECTOS7="[{}] - Getting list of projects where idCiaValidador is: {}";
     public static final String LOG_LIST_PROYECTOS8="[{}] - Getting list of projects where idCiaManager is: {}";
     public static final String LOG_VALIDAR_LISTA="[{}] - Started validation of RT for project with code {}";
+    public static final String LOG_EMPLOYEE_CODE="[{}] - Employee with code {} assigned as RT has not project leader role";
+    public static final String LOG_EMPLOYEE_CODE2="[{}] - Employee with code {} has been discharged an can not be RT for project {}";
+    public static final String LOG_RT_NULL="[{}] - RT can not be null";
+    public static final String LOG_VALIDAR_RC= "[{}] - Started validation of RC for project with code {}";
+    public static final String LOG_VALIDAR_RC2="[{}] - Employee with code {} assigned as RC has not commercial manager role";
+    public static final String LOG_VALIDAR_RC3="[{}] - Employee with code {} has been discharged an can not be RC for project {}";
+    public static final String LOG_RC_NULL="[{}] - RC can not be null";
+    public static final String LOG_NOMBRE_NULL="[{}] El campo nombre no puede ser null. Lanzando {}";
+    public static final String LOG_NOMBRE_PROYECTO="[{}] Proyecto con nombre {} ya existe. Lanzando {}";
+    public static final String LOG_IDCLIENTE_NULL="[{}] idClient null. Throwing {}";
+    public static final String LOG_FATHER_PROJECT="[{}] Father project cannot be itself. Throwing {}";
+    public static final String LOG_IDCLIENTE_NOTVALIDE="[{}] idCliente not valid. Throwing {}";
+    public static final String LOG_STATEPROYECTO_NULL="[{}] StateProyect null. Throwing {}";
+    public static final String LOG_PLACE_NULL="[{}]  Place null. Throwing {}";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";

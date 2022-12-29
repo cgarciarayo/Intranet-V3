@@ -856,17 +856,17 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     proyecto.getIdCiaRT());
             if (responsableTecnico.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
-                log.error("[{}] - Employee with code {} assigned as RT has not project leader role", userLoggedIn,
+                log.error(LogConstants.LOG_EMPLOYEE_CODE, userLoggedIn,
                         responsableTecnico.getIdCiaEmpleado());
                 throw new IntranetException(PROJECT_RT_HAS_NO_ROLE);
             } else if (responsableTecnico.getFechaBajaCia() != null && responsableTecnico.getFechaBajaCia().getTime()
                     < currentDate.getTime()) {
-                log.error("[{}] - Employee with code {} has been discharged an can not be RT for project {}",
+                log.error(LogConstants.LOG_EMPLOYEE_CODE2,
                         userLoggedIn, responsableTecnico.getIdCiaEmpleado(), proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_RT_IS_DISCHARGED);
             }
         } else {
-            log.error("[{}] - RT can not be null", userLoggedIn);
+            log.error(LogConstants.LOG_RT_NULL, userLoggedIn);
             throw new IntranetException(PROJECT_RT_IS_NULL);
         }
     }
@@ -879,7 +879,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     private void validateResponsableComercial(@NotNull PrProyectos proyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Started validation of RC for project with code {}", userLoggedIn, proyecto.getIdProyecto());
+        log.info(LogConstants.LOG_VALIDAR_RC, userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableComercial;
         Date currentDate = Date.valueOf(LocalDate.now());
 
@@ -888,17 +888,17 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     proyecto.getIdCiaRC());
             if (responsableComercial.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-                log.error("[{}] - Employee with code {} assigned as RC has not commercial manager role", userLoggedIn,
+                log.error(LogConstants.LOG_VALIDAR_RC2, userLoggedIn,
                         responsableComercial.getIdCiaEmpleado());
                 throw new IntranetException(PROJECT_RC_HAS_NO_ROLE);
             } else if (responsableComercial.getFechaBajaCia() != null && responsableComercial.getFechaBajaCia().getTime()
                     < currentDate.getTime()) {
-                log.error("[{}] - Employee with code {} has been discharged an can not be RC for project {}",
+                log.error(LogConstants.LOG_VALIDAR_RC3,
                         userLoggedIn, responsableComercial.getIdCiaEmpleado(), proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_RC_IS_DISCHARGED);
             }
         } else {
-            log.error("[{}] - RC can not be null", userLoggedIn);
+            log.error(LogConstants.LOG_RC_NULL, userLoggedIn);
             throw new IntranetException(PROJECT_RC_IS_NULL);
         }
     }
@@ -919,13 +919,13 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
         if (idProyecto == null) {
             if (nombre == null) {
-                log.error("[{}] El campo nombre no puede ser null. Lanzando {}",
+                log.error(LogConstants.LOG_NOMBRE_NULL,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(NAME_NULL);
             } else {   // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
-                    log.error("[{}] Proyecto con nombre {} ya existe. Lanzando {}",
+                    log.error(LogConstants.LOG_NOMBRE_PROYECTO,
                             SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
@@ -933,27 +933,27 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         }
 
         if (proyectosDTO.getProyecto().getIdCliente() == null) {
-            log.error("[{}] idClient null. Throwing {}",
+            log.error(LogConstants.LOG_IDCLIENTE_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(CLIENT_NULL);
         }
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
-            log.error("[{}] Father project cannot be itself. Throwing {}",
+            log.error(LogConstants.LOG_FATHER_PROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.FATHER_PROJECT_NULL);
         }
         if (clienteRepository.findByIdCliente(proyectosDTO.getProyecto().getIdCliente()) == null) {
-            log.error("[{}] idCliente not valid. Throwing {}",
+            log.error(LogConstants.LOG_IDCLIENTE_NOTVALIDE,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_ID_CLIENT);
         }
         if (proyectosDTO.getProyecto().getIdEstadoProyecto() == null) {
-            log.error("[{}] StateProyect null. Throwing {}",
+            log.error(LogConstants.LOG_STATEPROYECTO_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ESTADOS_PROYECTO_NOT_FOUND);
         }
         if (proyectosDTO.getProyecto().getLugar() == null) {
-            log.error("[{}]  Place null. Throwing {}",
+            log.error(LogConstants.LOG_PLACE_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(PLACE_NULL);
         }
