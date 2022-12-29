@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -229,7 +230,7 @@ public class OfertasController {
             log.info(LogConstants.LOG_CREATE_NUEVAOFERTA, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
             httpStatus = HttpStatus.OK;
             String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
-            return new ResponseEntity<>(String.format("Fichero %s guardado correctamente",
+            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
                     nombreFichero), httpStatus);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -268,9 +269,9 @@ public class OfertasController {
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
         if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
-            mineType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+            mineType = Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
         } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
-            mineType = "application/msword";
+            mineType = Constants.MINE_TYPEMSWORD_OFERTAS;
         } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
             mineType = this.servletContext.getMimeType(urlFichero);
         } else {
@@ -283,7 +284,7 @@ public class OfertasController {
         // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
-        headers.add("DownloadFileName", resource.getFilename());
+        headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
 
         return ResponseEntity.ok()
                 .headers(headers)

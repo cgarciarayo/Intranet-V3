@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils.logging;
 
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -18,16 +19,13 @@ import org.apache.logging.log4j.Logger;
  */
 public class FsLogManager {
 
-    public static final String ACCESSLOG = "access";
-    public static final String ERRORLOG = "error";
-
 
     public static Logger getErrorLog() {
-        return getLogger(ERRORLOG);
+        return getLogger(LogConstants.ERRORLOG);
     }
 
     public static Logger getAccessLog() {
-        return getLogger(ACCESSLOG);
+        return getLogger(LogConstants.ACCESSLOG);
     }
 
     public static Logger getLogger(String logName) {

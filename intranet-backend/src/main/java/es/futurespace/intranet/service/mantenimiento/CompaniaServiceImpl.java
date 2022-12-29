@@ -109,7 +109,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             // Valida los campos de compañia
             validateCompania(compania);
             compania = companiaRepository.save(compania);
-            log.info(LOG_INFO + " - created compania with nombreCompania:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST,
                     nombreCompania);
@@ -158,7 +158,7 @@ public class CompaniaServiceImpl implements CompaniaService {
                     compania.getWeb(), compania.getSector(), new Date(System.currentTimeMillis()),
                     compania.getIdCiaUsuarioAlta(),
                     compania.getIdCiaUsuarioModi());
-            log.info(LOG_INFO + " - updated company ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST);
             CoCompania cl = companiaRepository.getOne(compania.getIdCompania());

@@ -46,7 +46,7 @@ public class ValoresServiceImpl implements ValoresService {
             ValoresOnStartupCache valoresStartupCache = ValoresOnStartupCache.getInstance();
             List<CtValores> valoresList = valoresStartupCache.getAllValores();
 
-            log.debug("[{}] valores.size = {}",
+            log.debug(LogConstants.LOG_VALORES_SIZE,
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
@@ -139,7 +139,7 @@ public class ValoresServiceImpl implements ValoresService {
             valoresCache.reconfigure();
             CtValores valoresReturn = valoresRepository.findCtValoresById(valoresAux.getIdValor());
 
-            log.debug("[{}] CtValores = {}", SecurityUtils.getCurrentUserLogin(), valores);
+            log.debug(LogConstants.LOG_CT_VALORES, SecurityUtils.getCurrentUserLogin(), valores);
             return valoresReturn;
 
         } catch (Exception e) {
@@ -196,7 +196,7 @@ public class ValoresServiceImpl implements ValoresService {
             ValoresOnStartupCache valoresOnStartupCache = ValoresOnStartupCache.getInstance();
             List<CtValores> valoresList = valoresOnStartupCache.getAllValoresFilterActive();
 
-            log.debug("[{}] valores.size = {}",
+            log.debug(LogConstants.LOG_VALORES_SIZE,
                     SecurityUtils.getCurrentUserLogin(),
                     valoresList.size());
             if (log.isTraceEnabled()) {
@@ -229,9 +229,9 @@ public class ValoresServiceImpl implements ValoresService {
 
             CtValores valoresObtenido = valoresCache.getValoresByDesc(descripcion);
 
-            log.debug("[{}] valores = ", valoresObtenido);
+            log.debug(LogConstants.LOG_VALORES, valoresObtenido);
             if (valoresObtenido == null) {
-                log.error("[{}] valores con nombre[{}] = null. Lanzando {}",
+                log.error(LogConstants.LOG_VALORES_NULL,
                         SecurityUtils.getCurrentUserLogin(),
                         descripcion,
                         IntranetException.class.getSimpleName());
@@ -265,9 +265,9 @@ public class ValoresServiceImpl implements ValoresService {
 
             CtValores valoresObtenido = valoresCache.getValoresById(idValores);
 
-            log.debug("[{}] tipoDesarrollo = ", valoresObtenido);
+            log.debug(LogConstants.LOG_TIPODESAROLLO, valoresObtenido);
             if (valoresObtenido == null) {
-                log.error("[{}] valores con id[{}] = null. Lanzando {}",
+                log.error(LogConstants.LOG_VALORES_IDNULL,
                         SecurityUtils.getCurrentUserLogin(),
                         idValores,
                         IntranetException.class.getSimpleName());
@@ -295,7 +295,7 @@ public class ValoresServiceImpl implements ValoresService {
         ValoresOnStartupCache valoresOnStartupCache = ValoresOnStartupCache.getInstance();
         CtValores resultado = valoresOnStartupCache.getByClaveByTipo(clave, tipo);
         if (resultado == null) {
-            log.error("[{}] valores con clave:{} y tipo:{} = null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_CLAVE,
                     SecurityUtils.getCurrentUserLogin(),
                     clave,
                     tipo,
@@ -313,7 +313,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     private void validateType(Integer type) throws IntranetException {
         if (type == null) {
-            log.error("[{}] valores con tipo[{}] no existe. tipo no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_TIPO_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     type,
                     IntranetException.class.getSimpleName());
@@ -329,7 +329,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     private void validateKey(String key) throws IntranetException {
         if (key == null) {
-            log.error("[{}] valores con clave[{}] no existe. clave no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_CLAVE_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     key,
                     IntranetException.class.getSimpleName());
@@ -345,7 +345,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     private void validateValue(Integer value) throws IntranetException {
         if (value == null) {
-            log.error("[{}] valores con valor[{}] no existe. Valor no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_VALOR_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     value,
                     IntranetException.class.getSimpleName());
@@ -361,7 +361,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     private void validateDescripcion(String descripcion) throws IntranetException {
         if (descripcion == null) {
-            log.error("[{}] valores con descripcion[{}] no existe. descripcion no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_DESC_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     descripcion,
                     IntranetException.class.getSimpleName());
@@ -377,7 +377,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     private void validateIdValores(Integer idValores) throws IntranetException {
         if (idValores == null) {
-            log.error("[{}] valores con id[{}] no existe. id no puede ser null. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_ID_NOT_EXIST,
                     SecurityUtils.getCurrentUserLogin(),
                     idValores,
                     IntranetException.class.getSimpleName());
@@ -396,7 +396,7 @@ public class ValoresServiceImpl implements ValoresService {
     private void validateNameExists(ValoresOnStartupCache valores, Integer idValores, String descripcion, Integer userLoggedIn) throws IntranetException {
         CtValores valoresAux = valores.getValoresByDesc(descripcion);
         if (valoresAux != null && descripcionExists(valoresAux, descripcion, idValores)) {
-            log.error("[{}] Valor con descripcion[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_VALORES_DESC_EXIST,
                     userLoggedIn, descripcion, idValores, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
         }

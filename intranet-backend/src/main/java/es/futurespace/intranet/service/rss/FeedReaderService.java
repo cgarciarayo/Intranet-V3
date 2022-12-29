@@ -4,6 +4,8 @@ import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.http.HttpEntity;
@@ -76,7 +78,7 @@ public class FeedReaderService {
             SyndFeed syndFeed = input.build(new XmlReader(stream));
             for (int i = 0; i < numPosts; ++i) {
                 if (syndFeed.getEntries().size() > i) {
-                    log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(i).getTitle());
+                    log.debug(Constants.MOSTRANDOARTICULOS, syndFeed.getEntries().get(i).getTitle());
                     rssPost = new RssPosts();
                     rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
                     rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
@@ -103,8 +105,8 @@ public class FeedReaderService {
                 }
             }
         } catch (Exception e) {
-            log.error("feedreader reading posts error", e);
-            logError.error("feedreader reading posts error", e);
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         return posts;
     }
@@ -119,7 +121,7 @@ public class FeedReaderService {
      */
     public Page<RssPosts> readWithCategory(String url, String category) {
 
-        log.info("Reading posts without pagination");
+        log.info(Constants.NOPAGINATION);
 
         List<RssPosts> posts = new ArrayList<>();
         String decodedDescription;
@@ -146,7 +148,7 @@ public class FeedReaderService {
             for (int i = 0; i < 4; i++) {
 
                 entry = entries.get(i);
-                log.debug("Mostrando artículo: \t{}", entry.getTitle());
+                log.debug(Constants.MOSTRANDOARTICULOS, entry.getTitle());
 
                 rssPost = new RssPosts();
                 rssPost.setTitle(entry.getTitle());
@@ -172,8 +174,8 @@ public class FeedReaderService {
                 posts.add(rssPost);
             }
         } catch (Exception e) {
-            log.error("feedreader reading posts error", e);
-            logError.error("feedreader reading posts error", e);
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         return new PageImpl<>(posts, PageRequest.of(1, 4), 4);
     }
@@ -190,7 +192,7 @@ public class FeedReaderService {
      */
     public Page<RssPosts> readWithCategory(String url, String category, Pageable pageable) {
 
-        log.info("Reading posts with pagination");
+        log.info(Constants.PAGINATION);
 
         List<RssPosts> posts = new ArrayList<>();
         String decodedDescription;
@@ -235,7 +237,7 @@ public class FeedReaderService {
                     for (nPosts = 0; nPosts < pageable.getPageSize(); nPosts++) {
 
                         entry = entries.get(nPosts);
-                        log.debug("Mostrando artículo: \t{}", entry.getTitle());
+                        log.debug(Constants.MOSTRANDOARTICULOS, entry.getTitle());
 
                         rssPost = new RssPosts();
                         rssPost.setTitle(entry.getTitle());
@@ -264,8 +266,8 @@ public class FeedReaderService {
                 i++;
             }
         } catch (Exception e) {
-            log.error("feedreader reading posts error", e);
-            logError.error("feedreader reading posts error", e);
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         log.debug(totalEntries);
         return new PageImpl<>(posts, pageable, totalEntries);
@@ -305,7 +307,7 @@ public class FeedReaderService {
                         i++;
                         continue;
                     }
-                    log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(i).getTitle());
+                    log.debug(Constants.MOSTRANDOARTICULOS, syndFeed.getEntries().get(i).getTitle());
                     rssPost = new RssPosts();
                     rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
                     rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
@@ -333,8 +335,8 @@ public class FeedReaderService {
                 page++;
             }
         } catch (Exception e) {
-            log.error("feedreader reading posts error", e);
-            logError.error("feedreader reading posts error", e);
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         return posts;
     }
@@ -367,8 +369,8 @@ public class FeedReaderService {
                 }
             }
         } catch (Exception e) {
-            log.error("feedreader images extracting error", e);
-            logError.error("feedreader images extracting error", e);
+            log.error(LogConstants.LOG_EXTRACTING_ERROR, e);
+            logError.error(LogConstants.LOG_EXTRACTING_ERROR, e);
         }
         return line;
     }
@@ -413,8 +415,8 @@ public class FeedReaderService {
                 }
             }
         } catch (Exception e) {
-            log.error("feedreader getting posts error", e);
-            logError.error("feedreader getting posts error", e);
+            log.error(LogConstants.LOG_GETTING_ERROR, e);
+            logError.error(LogConstants.LOG_GETTING_ERROR, e);
         }
 
         return line;
@@ -467,8 +469,8 @@ public class FeedReaderService {
             HttpUriRequest request = new HttpGet(url);
             response = client.execute(request);
         } catch (Exception e) {
-            log.error("Error al hacer peticion en feedreader", e);
-            logError.error("Error al hacer peticion en feedreader", e);
+            log.error(LogConstants.LOG_ERROR_PETICION, e);
+            logError.error(LogConstants.LOG_ERROR_PETICION, e);
         }
         return response;
     }

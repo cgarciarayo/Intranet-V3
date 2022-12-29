@@ -208,7 +208,7 @@
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
-                       v-on="on" @click="removeRow()">
+                       v-on="on" @click="removeRow()" :disabled="rowsToDelete.length === 0">
                   <v-icon>mdi-trash-can</v-icon>
                 </v-btn>
               </template>
@@ -243,7 +243,6 @@
 
 
 import {proyectoService} from "@/services/proyectos/proyecto.service"
-import {empleadosService} from "../../services/mantenimiento/empleados.service"
 import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service"
 import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"

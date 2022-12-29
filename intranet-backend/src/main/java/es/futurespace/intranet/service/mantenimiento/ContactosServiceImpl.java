@@ -139,9 +139,8 @@ public class ContactosServiceImpl implements ContactosService {
             ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
             java.util.Date fechaAlta = ctContactos.getFechaAlta();
             ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
-            //contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
+            contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
 
-            contactosRepository.save(ctContactos);
             CtContactos contactoReturn = contactosRepository.getContactoById(ctContactos.getIdContacto());
             return contactoReturn;
         } catch (Exception e){

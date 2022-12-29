@@ -56,9 +56,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             // validacion
             String nombre = ctTiposActividad.getNombre();
             validateName(nombre, userLoggedIn);
-            log.debug("[{}] Buscando ctTiposActividad con nombre=[{}]", userLoggedIn, nombre);
+            log.debug(LogConstants.LOG_TACTIV_SEARCH, userLoggedIn, nombre);
             if (tipoActividadCache.getTipoActividadByName(nombre) != null) {
-                log.error("[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+                log.error(LogConstants.LOG_TACTIV_EXIST,
                         userLoggedIn, nombre, ctTiposActividad.getIdTipoActividad(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
             }
@@ -67,7 +67,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             ctTiposActividad.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
             ctTiposActividad = tiposActividadRepository.save(ctTiposActividad);
-            log.debug("[{}] CtTiposActividad = {}", userLoggedIn, ctTiposActividad);
+            log.debug(LogConstants.LOG_CT_TACTIV, userLoggedIn, ctTiposActividad);
             tipoActividadCache.reconfigure();
 
             return ctTiposActividad;
@@ -100,7 +100,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             //validacion
             validateName(nombre, userLoggedIn);
             validateNameExists(tipoActividadCache, idTipoActividad, nombre, userLoggedIn);
-            log.debug("[{}] Actualizando ctTiposActividad con id[{}]", userLoggedIn, ctTiposActividad.getIdTipoActividad());
+            log.debug(LogConstants.LOG_UPDATE_TACTIV_ID, userLoggedIn, ctTiposActividad.getIdTipoActividad());
 
             if (!ctTiposActividad.getNombre().equals(result.getNombre())) {
                 result.setNombre(nombre);
@@ -113,7 +113,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
                     ctTiposActividad.getNombre(),
                     usuarioModificacion
             );
-            log.debug("[{}] ctTiposActividad = {}", userLoggedIn, ctTiposActividad);
+            log.debug(LogConstants.LOG_CT_TACTIV, userLoggedIn, ctTiposActividad);
 
             tipoActividadCache.reconfigure();
 
@@ -141,16 +141,16 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             TipoActividadOnStartupCache tipoActividadOnStartupCache = TipoActividadOnStartupCache.getInstance();
             CtTiposActividad ctTiposActividad = tipoActividadOnStartupCache.getTipoActividadById(idTipoActividad);
             if (ctTiposActividad == null) {
-                log.error("[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}",
+                log.error(LogConstants.LOG_TRY_BAJA_TACTIV,
                         userLoggedIn, idTipoActividad, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND);
             }
-            log.debug("[{}] Dando de baja ctTiposActividad con id[{}]", userLoggedIn, idTipoActividad);
+            log.debug(LogConstants.LOG_BAJA_TACTIV, userLoggedIn, idTipoActividad);
 
             ctTiposActividad.setFechaBaja(new Date(System.currentTimeMillis()));
             ctTiposActividad.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             tiposActividadRepository.save(ctTiposActividad);
-            log.debug("[{}] ctTiposActividad con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]",
+            log.debug(LogConstants.LOG_BAJA_TACTIV_MOD,
                     userLoggedIn, idTipoActividad, ctTiposActividad.getIdCiaUsuarioModi(), ctTiposActividad.getFechaBaja());
 
             tipoActividadOnStartupCache.reconfigure();
@@ -175,7 +175,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             List<CtTiposActividad> ctTiposActividadList = tipoActividadCache.getAllTipoActividad();
-            log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
+            log.debug(LogConstants.LOG_CT_TACTIV_SIZE, userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
@@ -197,7 +197,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     public List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadIA();
-            log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
+            log.debug(LogConstants.LOG_CT_TACTIV_SIZE, userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
@@ -220,7 +220,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     public List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
-            log.debug("[{}] ctTiposActividadList.size = {}", userLoggedIn, ctTiposActividadList.size());
+            log.debug(LogConstants.LOG_CT_TACTIV_SIZE, userLoggedIn, ctTiposActividadList.size());
             if (log.isTraceEnabled()) {
                 ctTiposActividadList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
@@ -247,9 +247,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
             //validacion
             validateId(idTipoActividad, userLoggedIn);
             CtTiposActividad ctTiposActividad = tipoActividadCache.getTipoActividadById(idTipoActividad);
-            log.debug("[{}] ctTiposActividad = ", ctTiposActividad);
+            log.debug(LogConstants.LOG_CT_TACTIV, ctTiposActividad);
             if (ctTiposActividad == null) {
-                log.error("[{}] ctTiposActividad con id[{}] = null. Lanzando {}", userLoggedIn, idTipoActividad,
+                log.error(LogConstants.LOG_CT_TACTIV_IDNULL, userLoggedIn, idTipoActividad,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND);
             }
@@ -268,7 +268,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 20 y 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) {
-        log.debug("REST request to get all IQA");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 20L);
         idProNoSeleccionables.add((int) 21L);
@@ -289,7 +289,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 1 y 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) {
-        log.debug("REST request to get all IQA Future");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 1L);
         idProNoSeleccionables.add((int) 21L);
@@ -310,7 +310,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad con id 21
      */
     public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) {
-        log.debug("REST request to get all IQA Future Largo Plazo");
+        log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE2);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 21L);
         try {
@@ -354,9 +354,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @throws IntranetException si el nombre es nulo
      */
     public void validateName(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
+        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
@@ -375,7 +375,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
                                    String userLoggedIn) throws IntranetException {
         CtTiposActividad ctTiposActividad = tipoActividadCache.getTipoActividadByName(nombre);
         if (ctTiposActividad != null && nameExists(ctTiposActividad, nombre, idTipoActividad)) {
-            log.error("[{}] ctTiposActividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_CT_TACTIV_EXIST,
                     userLoggedIn, nombre, idTipoActividad, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
         }
@@ -401,9 +401,9 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @throws IntranetException si el idTipoActividad no existe
      */
     public void validateId(Integer idtipoActividad, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando id [{}]", userLoggedIn, idtipoActividad);
+        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, idtipoActividad);
         if (idtipoActividad == null) {
-            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPO_ACTIVIDAD);
         }

@@ -206,6 +206,7 @@ export default {
           this.contacts = response.data
           if (this.contacts != 0){
             this.loadingData = false
+            this.dialogLoadSpinner = false
           }
         })
         .catch((error) => {
@@ -218,10 +219,8 @@ export default {
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
-            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
           })
@@ -240,7 +239,6 @@ export default {
     sendContact (editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idContacto === null) {
-        console.log(this.editedItem)
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()

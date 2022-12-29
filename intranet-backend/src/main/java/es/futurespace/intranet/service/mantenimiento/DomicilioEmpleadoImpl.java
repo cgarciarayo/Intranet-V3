@@ -59,7 +59,7 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
     @Override
     public void update(DomicilioDTO domicilio, Integer userUidCia) {
 
-        EmDomiciliosEmpleado updatedAdress = domiciliosEmpleadoRepository.getOne(domicilio.getIdDomicilio());
+        EmDomiciliosEmpleado updatedAdress = domiciliosEmpleadoRepository.findById(domicilio.getIdDomicilio()).get();
         updatedAdress.setIdPais(domicilio.getIdPais());
         updatedAdress.setIdProvincia(domicilio.getIdProvincia());
         updatedAdress.setLocalidad(domicilio.getLocalidad());
@@ -70,6 +70,7 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
         updatedAdress.setFechaModi(new Date(System.currentTimeMillis()));
         updatedAdress.setIdCiaUsuarioModi(userUidCia);
 
+        /*
         domiciliosEmpleadoRepository.updateAdress(updatedAdress.getIdDomicilio(),
                 updatedAdress.getIdCiaEmpleado(),
                 updatedAdress.getIdPais(),
@@ -84,6 +85,9 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
                 updatedAdress.getIdCiaUsuarioAlta(),
                 updatedAdress.getFechaModi(),
                 updatedAdress.getIdCiaUsuarioModi());
+
+         */
+        domiciliosEmpleadoRepository.save(updatedAdress);
 
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia);
         if (emp != null) {

@@ -69,7 +69,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return listDocumentos;
 
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST, vistaOrigen, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST_DOCS, vistaOrigen, e);
             throw e;
         }
 
@@ -186,7 +186,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 documentToDelete = documentAux.get();
             }
         } catch (Exception e) {
-            log.error("Document not found. Send ID:{}", idDocumento, e);
+            log.error(LogConstants.LOG_DOCUMENT_NOT_FOUND, idDocumento, e);
             throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
         }
         return documentToDelete;
@@ -212,7 +212,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                     return null;
             }
         } catch (Exception e) {
-            log.error("Error getting url", e);
+            log.error(LogConstants.LOG_ERROR_GET_URL, e);
             return null;
         }
     }
@@ -236,7 +236,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 listVideos = videosRepository.getAllVideosHome(idTipoVideo);
             }
         } catch (Exception e) {
-            log.error("Error getting list of videos for {}", vistaOrigen, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST_VIDEOS, vistaOrigen, e);
             throw e;
         }
         return listVideos;
@@ -258,7 +258,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             validateVideo(video, userLoggedIn);
             video.setIdCiaUsuarioAlta(userUidCia);
             videosRepository.save(video);
-            log.info("Video created");
+            log.info(Constants.VIDEO_CREATED);
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -292,7 +292,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
                 videosRepository.updateVideo(idVideo, nombre, descripcion, url, fechaPublicacion, idTipoVideo, userUidCia);
 
-                log.info("video updated");
+                log.info(Constants.VIDEO_UPDATED);
             }
             return video;
         } catch (Exception e) {
@@ -315,7 +315,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         try {
             if (idVideo == null) {
-                log.error("ID Video is null");
+                log.error(LogConstants.LOG_ERROR_IDVIDEO_NULL);
                 throw new IntranetException(ErroresEnum.VIDEO_ID_NULL);
             } else {
                 videoToDelete = getVideoByID(idVideo);
@@ -326,7 +326,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 }
             }
 
-            log.info("Video eliminated");
+            log.info(Constants.VIDEO_ELIMINATED);
             return videoToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -351,7 +351,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 videoToDelete = videoAux.get();
             }
         } catch (Exception e) {
-            log.error("Video to delete not found. Send ID:{}", idVideo, e);
+            log.error(LogConstants.LOG_ERROR_VIDEO_NOT_FOUND, idVideo, e);
             throw new IntranetException(ErroresEnum.VIDEO_NOT_FOUND);
         }
         return videoToDelete;

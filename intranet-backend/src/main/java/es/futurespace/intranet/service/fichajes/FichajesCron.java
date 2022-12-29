@@ -428,7 +428,7 @@ public class FichajesCron {
      */
     @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasTemporales}")
     public void deleteExpiredTemporalCards() {
-        log.info("Started cron for delete expired temporal cards");
+        log.info(LogConstants.LOG_CRON_DELETE);
         try {
             gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
@@ -442,7 +442,7 @@ public class FichajesCron {
      */
     @Scheduled(cron = "${fichajes.gestionTarjetas.eliminarTarjetasEmpleadosBaja}")
     public void deleteDischargedEmployeeCards() {
-        log.info("Started cron for delete discharged employees cards");
+        log.info(LogConstants.LOG_CRON_DELETE2);
         try {
             gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
@@ -457,7 +457,7 @@ public class FichajesCron {
      */
     @Scheduled(cron = "${fichajes.gestionTarjetas.comprobacionTarjetasCoincidenV3yRasp}")
     public void checkRegisteredCards() {
-        log.info("Started cron for check that the cards are correctly registered in the rapsberrys");
+        log.info(LogConstants.LOG_CRON_CHECK);
         try {
             gestionTarjetasService.checkRegisteredCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
@@ -469,7 +469,7 @@ public class FichajesCron {
     ////////////////////////////////////////Crons gestion de fichajes///////////////////////////////////////////////////
     @Scheduled(cron = "${fichajes.volcadoDeFichajes}")
     public void getAccessLogsFromRaspberries() {
-        log.info("Started cron for get access logs registered in the raspberries");
+        log.info(LogConstants.LOG_CRON_ACCESS);
         try {
             gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA, USER_LOGGED);
         } catch (Exception e) {
@@ -480,7 +480,7 @@ public class FichajesCron {
 
     @Scheduled(cron = "${fichajes.comprobacionTiempoConexion}")
     public void checkConnectionTimeOfEmployees() {
-        log.info("Started cron to check employee login time");
+        log.info(LogConstants.LOG_CRON_CHECK_LOG);
 
         List<EmEmpleados> listEmpleadosActivos = empleadosRepository.getAllActiveEmployees();
         AcFichajes lastFichajeOficina;
@@ -521,7 +521,7 @@ public class FichajesCron {
             errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
 
-        log.info("Finished cron to check employee login time");
+        log.info(LogConstants.LOG_CRON_FINISH);
     }
 
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) throws MessagingException {

@@ -161,7 +161,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
             }
         } catch (Exception e) {
-            log.error("Error getting list of employees", e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST, e);
             throw e;
         }
         return empleado;
@@ -182,7 +182,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleados = empleadosRepository.getAllEmployeesByIdCia(empleadosIds);
             }
         } catch (Exception e) {
-            log.error("Error getting list of employees", e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST, e);
             throw e;
         }
         return empleados;
@@ -253,7 +253,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
                 }
 
-                log.info("Employee created");
+                log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE);
             }
             // Comprueba que el nuevo empleado ya se ha guardado
             boolean empleadoCreado = employeeExists(idCiaNuevoEmpleado, Constants.CONFIRM);
@@ -422,7 +422,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 empleadoExiste = true;
                 log.info(Constants.EMPLEADOS_INFO2);
             } else if (empleadoExistente == null && operation.equals(Constants.CREATE)) {
-                log.info("the company id: {} is free", idCiaEmpleado);
+                log.info(LogConstants.LOG_ERROR_COMPANY_ID_FREE, idCiaEmpleado);
             } else if (empleadoExistente != null && operation.equals(Constants.CREATE)) {
                 throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
             } else {
@@ -430,9 +430,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } catch (Exception e) {
             if (operation.equals(Constants.UPDATE)) {
-                log.error("employee not found. Send ID:{}", idCiaEmpleado, e);
+                log.error(LogConstants.LOG_ERROR_EMPLOYEE_NOT_FOUND, idCiaEmpleado, e);
             } else {
-                log.error("employee company id:{} already exists", idCiaEmpleado, e);
+                log.error(LogConstants.LOG_ERROR_COMPANY_EXIST, idCiaEmpleado, e);
             }
             throw e;
         }
@@ -455,7 +455,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleados = empleadosRepository.findEmpleadoByIdPuesto(idPuesto);
 
         } catch (Exception e) {
-            log.error("Error getting list of employees with position id:{}", idPuesto, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST2, idPuesto, e);
             throw e;
         }
 
@@ -475,7 +475,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleados = empleadosRepository.findEmpleadoByIdPuestoTamSdm();
 
         } catch (Exception e) {
-            log.error("Error getting list of employees with position id: ", e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST2, e);
             throw e;
         }
 
@@ -498,7 +498,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleados = empleadosRepository.findEmpleadosWithIdRol(idRol);
 
         } catch (Exception e) {
-            log.error("Error getting list of employees with role id: [{}]", idRol, e);
+            log.error(LogConstants.LOG_ERROR_GET_LIST3, idRol, e);
             throw e;
         }
 
@@ -808,7 +808,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             mapa.put(Constants.MANAGER, idMan);
             mapa.put(Constants.EMPLEADOS, listaEmpleados);
 
-            response.setHeader("Content-Disposition", "attachment; filename=\"empleadosPorManager.xlsx\"");
+            response.setHeader(Constants.CONTENT_DISPOSITION, "attachment; filename=\"empleadosPorManager.xlsx\"");
             return new ModelAndView(empleadosDeManagerExcelView, mapa);
 
         } catch (Exception e) {
@@ -886,7 +886,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             listaEmpleados = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(idCiaManager);
         } catch (Exception e) {
-            log.error("Error getting idCiaEmpleado by idCiaManager");
+            log.error(LogConstants.LOG_ERROR_GET_IDCIA);
             throw e;
         }
         return listaEmpleados;
@@ -1106,7 +1106,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
 
                     //Solo Rol de Jefe de proyecto
-                    if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals("consultaPL") || originView.equals("consultaVacacionesRT")) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
+                    if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.CONSULTA_PL) || originView.equals(Constants.CONSULTA_VACACIONES_RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
@@ -1123,7 +1123,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
 
                         //Rol de Manager
-                    } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals("consultasVacacionesManager") || originView.equals("consultaManager") || originView.equals("solicitudSobreesfurzo"))) {
+                    } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.CONSULTA_VACACIONES_MAN) || originView.equals(Constants.CONSULTA_MANAGER) || originView.equals(Constants.SOLIC_SOBREESFUERZO))) {
 
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
@@ -1139,7 +1139,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             }
                         }
                         //Rol de Validador
-                    } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals("consultaValidador"))) {
+                    } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.CONSULTA_VALIDADOR))) {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
@@ -1155,7 +1155,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
 
                         //Rol de Resp comercial
-                    } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals("consultaRC")) {
+                    } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.CONSULTA_RC)) {
                         if (activos) {
                             if (userTextFilter.isEmpty()) {
                                 emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);
@@ -1218,7 +1218,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             }
                         }
                         //Obtener los empleados que pueden ser asignados al manager seleccionado
-                    }else if(originView.equals("empleadosDeManager") && idCiaEmpleado != null){
+                    }else if(originView.equals(Constants.EMPLEADOS_MANAGER) && idCiaEmpleado != null){
 
                         List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
 
@@ -1247,7 +1247,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                 return new PageImpl<>(emEmpleados.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
             } else {
-                log.error("Usuario no logueado");
+                log.error(LogConstants.LOG_ERROR_USER_NOT_LOQ);
                 return null;
             }
         } catch (Exception e) {

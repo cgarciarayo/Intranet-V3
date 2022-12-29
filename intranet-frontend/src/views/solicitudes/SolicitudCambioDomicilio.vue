@@ -1,5 +1,8 @@
 <template>
   <div>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <dialog-avisos
       ref="modalDialog"
       :string="stringAviso"
@@ -22,10 +25,10 @@
                   active-class="active-tab"
                   class="rounded-lg"
                   >
-            <v-tab  class="tab-all ml-4">
+            <v-tab @click="showDomHabitual" class="tab-all ml-4">
               {{ $t("tCurrentAddress") }}
             </v-tab>
-            <v-tab  class="tab-all">
+            <v-tab @click="showDomProvisional" class="tab-all">
               {{ $t("tProvisionalAddress") }}
             </v-tab>
           </v-tabs>
@@ -290,6 +293,7 @@ import { ubicacionesService } from "@/services/mantenimiento/ubicaciones.service
 import { solicitudCambioDomicilio } from "@/services/solicitudes/solicitudCambioDomicilio";
 import dateFormatting from "../../mixins/dateFormatting";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
 const DOMICILIO_HABITUAL = 0
 const DOMICILIO_PROVISIONAL = 1
@@ -297,6 +301,7 @@ const DOMICILIO_PROVISIONAL = 1
 export default {
   mixins:[dateFormatting],
   components:{
+    LoadSpinner,
     dialogAvisos
   },
   data () {
@@ -334,24 +339,24 @@ export default {
         idCiaEmpleado: null,
         direccion: null,
         codigoPostal: null,
-        localidad: null,
-        idProvincia: null,
-        idPais: null,
         fechaInicio: null,
         fechaFin: null,
-        idTipoDomicilio: null,
+        idPais: null,
+        idProvincia: null,
+        idTipoDomicilio: 1,
+        localidad: null,
       },
       domHabitual: {
         idDomicilio: null,
         idCiaEmpleado: null,
         direccion: null,
         codigoPostal: null,
-        localidad: null,
-        idProvincia: null,
-        idPais: null,
         fechaInicio: null,
         fechaFin: null,
+        idPais: null,
+        idProvincia: null,
         idTipoDomicilio: 1,
+        localidad: null,
       },
 
       editedProvisonal: {
@@ -359,25 +364,27 @@ export default {
         idCiaEmpleado: null,
         direccion: null,
         codigoPostal: null,
-        localidad: null,
-        idProvincia: null,
+        fechaInicio: null,
+        fechaFin: null,
         idPais: null,
-        fechaInicio: "",
-        fechaFin: "",
-        idTipoDomicilio: null,
+        idProvincia: null,
+        idTipoDomicilio: 2,
+        localidad: null,
       },
       domProvisional: {
         idDomicilio: null,
         idCiaEmpleado: null,
         direccion: null,
         codigoPostal: null,
-        localidad: null,
-        idProvincia: null,
-        idPais: null,
         fechaInicio: null,
         fechaFin: null,
+        idPais: null,
+        idProvincia: null,
         idTipoDomicilio: 2,
+        localidad: null,
       },
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
 
@@ -408,45 +415,42 @@ export default {
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
           })
     },
-
-    /*
     showDomHabitual(){
-      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
-      this.$refs.modalDialog.popUpPromise()
-        .then((result) => {
-          if(result.isConfirmed && this.$refs.formDomProvisional.validate()){
-            this.saveDomicilio(this.editedProvisonal)
-          }
-          else if (result.isDenied){
-            Object.assign(this.editedProvisonal,this.domProvisional)
-          }
-        })
-      Object.assign(this.editedHabitual,this.domHabitual)
+      if(JSON.stringify(this.editedProvisonal) !== JSON.stringify(this.domProvisional)){
+        this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if(result.isConfirmed && this.$refs.formDomProvisional.validate()){
+                this.saveDomicilio(this.editedProvisonal)
+              }
+              else if (result.isDenied){
+                Object.assign(this.editedProvisonal,this.domProvisional)
+              }
+            })
+        Object.assign(this.editedHabitual,this.domHabitual)
+      }
     },
-
     showDomProvisional(){
-      this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
-      this.$refs.modalDialog.popUpPromise()
-        .then((result) => {
-          if(result.isConfirmed && this.$refs.formDomHabitual.validate()){
-            this.saveDomicilio(this.editedHabitual)
-          }
-          else if (result.isDenied){
-            Object.assign(this.editedHabitual,this.domHabitual)
-          }
-        })
-      Object.assign(this.editedProvisonal,this.domProvisional)
+
+      if(JSON.stringify(this.editedHabitual) !== JSON.stringify(this.domHabitual)){
+        this.gestionAvisos('question',this.$t('tSaveChanges') ,this.$t('lSaveChanges'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if(result.isConfirmed && this.$refs.formDomHabitual.validate()){
+                this.saveDomicilio(this.editedHabitual)
+              }
+              else if (result.isDenied){
+                Object.assign(this.editedHabitual,this.domHabitual)
+              }
+            })
+        Object.assign(this.editedProvisonal,this.domProvisional)
+      }
     },
-
-     */
-
     getDomicilios() {
       solicitudCambioDomicilio.retrieveDomicilioHabitual(this.idCiaEmpleado)
         .then((response) => {
           if(response.data !== "") {
             this.domHabitual = response.data
-          }
-          if(this.tabs === DOMICILIO_HABITUAL){
             Object.assign(this.editedHabitual,this.domHabitual)
           }
         })
@@ -459,8 +463,6 @@ export default {
         .then((response) => {
           if(response.data !== "") {
             this.domProvisional = response.data
-          }
-          if(this.tabs === DOMICILIO_PROVISIONAL){
             Object.assign(this.editedProvisonal,this.domProvisional)
           }
         })
@@ -468,23 +470,34 @@ export default {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
         })
+
+      this.dialogLoadSpinner = false
     },
-
-
     validateForm (){
-      if(this.tabs == 0 && this.$refs.formDomHabitual.validate()){
-        this.saveDomicilio(this.editedHabitual)
+      if(this.tabs == DOMICILIO_HABITUAL && this.$refs.formDomHabitual.validate()){
+        if(JSON.stringify(this.editedHabitual) === JSON.stringify(this.domHabitual)){
+          this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
+        }else{
+          this.dialogLoadSpinner = true
+          this.saveDomicilio(this.editedHabitual)
+        }
       }
-      else if(this.tabs == 1 && this.$refs.formDomProvisional.validate()){
-        this.saveDomicilio(this.editedProvisonal)
+      else if(this.tabs == DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()){
+        if(JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)){
+          this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
+        }else{
+          this.dialogLoadSpinner = true
+          this.saveDomicilio(this.editedProvisonal)
+        }
       }
     },
 
     saveDomicilio(domicilio) {
+      this.message = 'Guardando'
+      this.dialogLoadSpinner = true
         if(domicilio.idCiaEmpleado === null){
           domicilio.idCiaEmpleado = this.idCiaEmpleado
           domicilio.idCiaUsuarioAlta = this.idCiaEmpleado
-          domicilio.fechaAlta = new Date()
           solicitudCambioDomicilio.createDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
@@ -495,8 +508,6 @@ export default {
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
               })
         } else {
-          domicilio.idCiaUsuarioModi = this.idCiaEmpleado
-          domicilio.fechaModi = new Date()
           solicitudCambioDomicilio.updateDomicilio(domicilio)
               .then(() => {
                 this.getDomicilios()
@@ -507,6 +518,7 @@ export default {
                     this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
               })
         }
+        this.dialogLoadSpinner = false
     },
   },
 

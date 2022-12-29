@@ -6,6 +6,7 @@ import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -26,7 +27,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @RequestMapping(ApiConstants.API_PATH)
 public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
-    private static final String ENTITY_NAME = "CtTiposDesarrollo";
     private static final String URI_BASE = "/api/tiposDesarrollo/";
 
 
@@ -73,7 +73,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloCreated.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPODESARROLLO_ENTITY_NAME,
                             tipoDesarrolloCreated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloCreated);
 
@@ -123,7 +123,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(
-                            ENTITY_NAME))
+                            Constants.TIPODESARROLLO_ENTITY_NAME))
                     .body(tipoDesarrolloList);
 
         } catch (IntranetException e) {
@@ -171,7 +171,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloUpdated.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPODESARROLLO_ENTITY_NAME,
                             tipoDesarrolloUpdated.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloUpdated);
 
@@ -217,7 +217,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloFind.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPODESARROLLO_ENTITY_NAME,
                             tipoDesarrolloFind.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloFind);
 
@@ -269,7 +269,7 @@ public class TipoDesarrolloController {
 
             return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloDischarged.getIdTipoDesarrollo()))
                     .headers(HeaderUtil.createEntityCreationAlert(
-                            ENTITY_NAME,
+                            Constants.TIPODESARROLLO_ENTITY_NAME,
                             tipoDesarrolloDischarged.getIdTipoDesarrollo().toString()))
                     .body(tipoDesarrolloDischarged);
 

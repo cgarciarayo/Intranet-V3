@@ -156,7 +156,7 @@ public class AlarmaServiceImpl implements AlarmaService {
                 }
             }
             // In case the thread of given
-            log.error("[{}] Thread con nombre {} no existe, lanzando {}", userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_THREAD_NOT_EXIST, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_THREAD_NOT_FOUND);
         }
         //If the alarm is event
@@ -174,7 +174,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         AlAlarmas result = alarmasOnStartUpCache.getAlarmaById(idAlarma);
         if (result == null) { // If the alarm doesnt exist we throw an exception
-            log.error("[{}] Alarma con id {} no encontrada, lanzando {}", userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NOT_FOUND, userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND);
         }
         return result;
@@ -185,7 +185,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
         AlAlarmas alarma = alarmasOnStartUpCache.getAlarmaById(idAlarma);
         if (alarma == null) {
-            log.error("[{}] Alarma con id {} no encontrada, Lanando {}", userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ALARMA_NOT_FOUND, userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_DELETE);
         }
         //We set the date and idCiaBaja to put it into the database
@@ -195,12 +195,12 @@ public class AlarmaServiceImpl implements AlarmaService {
         if (alarma.getTipoAlarma()) { //If the alarm is periodic
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
-            log.info("[{}] Buscando hilos por la alarma {} ...", userLoggedIn, alarma.getIdAlarma());
+            log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
             for (Thread thread : listThread) {
                 if (thread.getName().equals(alarma.getIdAlarma().toString())) {
-                    log.info("[{}] Interrumpiendo el hilo {} ...", userLoggedIn, alarma.getIdAlarma());
+                    log.info(LogConstants.LOG_ALARMA_INT_HILOS, userLoggedIn, alarma.getIdAlarma());
                     thread.stop();
-                    log.info("[{}] Eliminando alarma con id {}", userLoggedIn, idAlarma);
+                    log.info(LogConstants.LOG_ALARMA_DELETE, userLoggedIn, idAlarma);
                     alarmasRepository.dischargeAlarma(alarma.getFechaBaja(),
                             alarma.getIdCiaUsuarioBaja(), alarma.getIdAlarma());
                     alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
@@ -208,11 +208,11 @@ public class AlarmaServiceImpl implements AlarmaService {
                 }
             }
             // In case the thread of given
-            log.error("[{}] Thread con nombre {} no existe, lanzando {}", userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_ERROR_THREAD_NOT_EXIST, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ALARM_THREAD_NOT_FOUND);
         }
         //If the alarm is event
-        log.info("[{}] Eliminando alarma con id {}", userLoggedIn, idAlarma);
+        log.info(LogConstants.LOG_ALARMA_DELETE, userLoggedIn, idAlarma);
         alarmasRepository.dischargeAlarma(alarma.getFechaBaja(),
                 alarma.getIdCiaUsuarioBaja(), alarma.getIdAlarma());
         alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data

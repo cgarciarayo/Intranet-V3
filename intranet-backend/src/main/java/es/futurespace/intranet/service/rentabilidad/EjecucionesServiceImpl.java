@@ -18,6 +18,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.rentabilidad.RentabilidadUtil;
@@ -111,7 +112,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         if (userPermissions.equals(-1)) {
-            log.error("[{}] - Employee is not allowed to see execution data for project {}", userLoggedIn,
+            log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED, userLoggedIn,
                     idProyecto);
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_SEE_EXECUTION_DATA);
         }
@@ -208,7 +209,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         Integer userPermissions = this.checkPermissions2SaveData(ejecucionesProyectoDTO.getIdProyecto());
 
         if (userPermissions.equals(-1)) {
-            log.error("[{}] - Employee is not allowed to edit execution data for project {}", userLoggedIn,
+            log.error(LogConstants.LOG_EMPLOYEE_NOT_ALLOWED, userLoggedIn,
                     ejecucionesProyectoDTO.getIdProyecto());
             throw new IntranetException(EMPLOYEE_NOT_ALLOWED_TO_EDIT_EXECUTION_DATA);
         }
@@ -219,12 +220,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         if (!proyecto.getIdEstadoProyecto().equals(ACUERDO.getIdEstadoProyecto())
                 && !proyecto.getIdEstadoProyecto().equals(PEDIDO.getIdEstadoProyecto())
                 && !userPermissions.equals(ROLE_ADMIN.getIdRol())) {
-            log.error("[{}] - Trying to modify execution data but state is not 'agreement' or 'order' and user is not admin." +
-                    " Project {}, state {}", userLoggedIn, proyecto.getIdProyecto(), proyecto.getEstadoProyecto().getNombre());
+            log.error(LogConstants.LOG_TRY_EXECUTION, userLoggedIn, proyecto.getIdProyecto(), proyecto.getEstadoProyecto().getNombre());
             throw new IntranetException(STATE_OF_PROJECT_NOT_ALLOW_EXECUTION_MODIFICATION);
         }
 
-        log.info("[{}] - Started update of executions for project {}", userLoggedIn,
+        log.info(LogConstants.LOG_STARTED_UPDATE, userLoggedIn,
                 ejecucionesProyectoDTO.getIdProyecto());
 
         this.validateGradoAvance(ejecucionesProyectoDTO.getGradoAvance());
@@ -295,7 +295,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         for (Map.Entry<String, Double> ejecucion : ejecuciones.entrySet()) {
             if (ejecucion.getValue() != null && ejecucion.getValue() < 0) {
-                log.error("[{}] - An execution data for hours is negative. Type {}, date {}, value {}",
+                log.error(LogConstants.LOG_EXECUTION_DATA_NEGATIVE,
                         userLoggedIn, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                         ejecucion.getKey(), ejecucion.getValue());
                 throw new IntranetException(EXECUTION_VALUE_FOR_HOURS_CAN_NOT_BE_NEGATIVE);
@@ -344,8 +344,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
                 //Si el registro ya existe en base de datos y tiene el mismo valor no se hace nada
                 if (ejecucion2Update != null && ejecucion.getValue() != null && ejecucion2Update.getValor().equals(ejecucion.getValue())) {
-                    log.info("[{}] - Just exits execution data for project {}, type {}, month {} and value {}, " +
-                                    "register not updated",
+                    log.info(LogConstants.LOG_EXECUTION_EXISTS,
                             userLoggedIn, idProyecto,
                             tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             dateEjecucion, ejecucion.getValue());
@@ -363,7 +362,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             ejecucion.getValue(), userLoggedIdCia);
                     //Se elimina de la lista para saber que no se tiene que eliminar este registro
                     ejecucionesList.remove(ejecucion2Update);
-                    log.info("[{}] - Updated execution data for project {}, type {}, month {} and new value {}",
+                    log.info(LogConstants.LOG_UPDATED_EXECUTION,
                             userLoggedIn, idProyecto,
                             tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             dateEjecucion, ejecucion.getValue());
@@ -371,7 +370,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 //Si se intenta editar a pasado cuando no está permitido se lanza una excepcion
                 else if (ejecucion2Update != null && ejecucion.getValue() != null) {
-                    log.error("[{}] - Not allowed to modify past execution data. Project {}, type {} and date {}",
+                    log.error(LogConstants.LOG_NOT_ALLOWED,
                             userLoggedIn, idProyecto,
                             tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             ejecucion.getKey());
@@ -390,25 +389,25 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     newEjecucion.setValor(ejecucion.getValue());
                     newEjecucion.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(newEjecucion);
-                    log.info("[{}] - New execution data saved for project {}, type {}, month {} and value {}",
+                    log.info(LogConstants.LOG_EXECUTION_SAVED,
                             userLoggedIn, idProyecto, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             dateEjecucion, ejecucion.getValue());
                 }
                 //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
                 else if (ejecucion.getValue() == null && (!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
                         (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))) {
-                    log.info("[{}] - Null execution data for project {}, type {} and month {} will be deleted",
+                    log.info(LogConstants.LOG_NULL_EXCEPTION,
                             userLoggedIn, idProyecto, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             dateEjecucion);
                 } else {
-                    log.error("[{}] - Not allowed to save past execution data. Project {}, type {} and " +
+                    log.error(LogConstants.LOG_NOT_ALLOWED_SAVE +
                                     "date {}", userLoggedIdCia, idProyecto,
                             tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             ejecucion.getKey());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
             } catch (Exception e) {
-                log.error("[{}] - Error when try to save execution data for project {}, type {}, month {} and value {}",
+                log.error(LogConstants.LOG_ERROR_SAVE,
                         userLoggedIn, idProyecto, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion()
                         , ejecucion.getKey(), ejecucion.getValue());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -442,7 +441,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             costePuestosDTO.setHorasAnalistaDatos(puestosCache.getCosteHoraByIdAux(ANALISTA_DATOS.getIdPuesto()).doubleValue());
             costePuestosDTO.setHorasAnalistaDatosJunior(puestosCache.getCosteHoraByIdAux(ANALISTA_JUNIOR_DATOS.getIdPuesto()).doubleValue());
         } catch (NullPointerException e) {
-            log.error("[{}] - Position can not be found or its cost is null", userLoggedIn);
+            log.error(LogConstants.LOG_POSITION_NOT_FOUND, userLoggedIn);
             throw e;
         }
 
@@ -634,20 +633,19 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 if (!ejecucion2Delete.getMes().toLocalDate().isBefore(limitDate2Update) ||
                         (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin)) {
                     ejecucionesRepository.deleteById(ejecucion2Delete.getIdEjecucion());
-                    log.info("[{}] - Deleted execution data for project {}, type {}, month {} and value {}",
+                    log.info(LogConstants.LOG_DELETED_EXECUTION,
                             userLoggedIn, ejecucion2Delete.getIdProyecto(), ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                             ejecucion2Delete.getMes(), ejecucion2Delete.getValor());
                 } else {
                     //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                    log.error("[{}] - Not allowed to delete past execution data. Project {}, type {} and " +
-                                    "date {}", userLoggedIdCia, ejecucion2Delete.getIdProyecto(),
+                    log.error(LogConstants.LOG_DELETED_EXECUTION2, userLoggedIdCia, ejecucion2Delete.getIdProyecto(),
                             ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                             ejecucion2Delete.getMes());
                     throw new IntranetException(EXECUTION_PAST_DATA_MODIFICATION_DENIED);
                 }
 
             } catch (Exception e) {
-                log.error("[{}] - Error when try to delete execution data for project {}, type {}, month {} and value {}",
+                log.error(LogConstants.LOG_ERROR_DELETE,
                         userLoggedIn, ejecucion2Delete.getIdProyecto(), ejecucion2Delete.getTipoCalculoRentabilidad().getDescripcion(),
                         ejecucion2Delete.getMes(), ejecucion2Delete.getValor());
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -676,7 +674,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             gradoAvanceTotal += ejecucion.getValue();
         }
         if (!gradoAvanceTotal.equals((double) 100)) {
-            log.error("[{}] - The total sum of the percentage of progress is not equal to 100, total progress = {}",
+            log.error(LogConstants.LOG_SUM_PERCENTAGE,
                     userLoggedIn, gradoAvanceTotal);
             throw new IntranetException(TOTAL_PERCENTAGE_OF_PROGRESS_NOT_100);
         }
@@ -696,7 +694,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         for (Map.Entry<String, Double> ejecucion : ejecuciones.entrySet()) {
             if (ejecucion.getValue() < 0) {
-                log.error("[{}] - An execution data for costs is negative. Type {}, date {}, value {}",
+                log.error(LogConstants.LOG_COST_NEGATIVE,
                         userLoggedIn, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                         ejecucion.getKey(), ejecucion.getValue());
                 throw new IntranetException(EXECUTION_VALUE_FOR_COSTS_CAN_NOT_BE_NEGATIVE);
@@ -721,7 +719,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             if (proyecto.getFechaInicio() == null) {
-                log.error("[{}] - Start date for project {} is null", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_START_DATE_NULL, userLoggedIn, idProyecto);
                 throw new IntranetException(FECHA_INICIO_NULL);
             }
 
@@ -732,7 +730,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             } else if (proyecto.getFechaFin() != null) {
                 mesFin = proyecto.getFechaFin().toLocalDate().withDayOfMonth(1);
             } else {
-                log.error("[{}] - End date for project {} is null", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_END_DATE_NULL, userLoggedIn, idProyecto);
                 throw new IntranetException(FECHA_FIN_NULL);
             }
 
@@ -746,7 +744,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             BigDecimal valorOfertaAux = estadosRentabilidadRepository.getValorOferta(idProyecto);
             if (valorOfertaAux == null) {
-                log.error("[{}] - Offer value for project {} is null", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_OFFER_VALUE, userLoggedIn, idProyecto);
                 throw new IntranetException(OFFER_VALUE_NOT_FOUND);
             }
             double valorOferta = valorOfertaAux.doubleValue();
@@ -769,20 +767,20 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     nuevaDistribucion.setIdCiaUsuarioAlta(userLoggedIdCia);
                     nuevaDistribucion.setValor(valorOferta * (gradoAvanceMes.getValor() / 100));
                     ejecucionesRepository.save(nuevaDistribucion);
-                    log.info("[{}] - New distribution data saved for project {}, month {} and value {}",
+                    log.info(LogConstants.LOG_NEW_DISTRIBUTION ,
                             userLoggedIn, idProyecto, nuevaDistribucion.getMes(), nuevaDistribucion.getValor());
 
                 } else if (gradoAvanceMes != null && gradoAvanceMes.getValor() == (valorOferta * (gradoAvanceMes.getValor() / 100))) {
                     //Si el grado de avance existe para el mes y ya hay distribución, se actualiza la distribución
                     ejecucionesRepository.updateValorRtEjecucion(distribucionMes.getIdEjecucion(),
                             valorOferta * (gradoAvanceMes.getValor() / 100), userLoggedIdCia);
-                    log.info("[{}] - Updated distribution data for project {}, month {} and value {}",
+                    log.info(LogConstants.LOG_UPDATED_DISTRIBUTION,
                             userLoggedIn, idProyecto, distribucionMes.getMes(), distribucionMes.getValor());
 
                 } else if (distribucionMes != null && gradoAvanceMes == null) {
                     //Si ya no hay grado de avance pero si distribución de ingresos, se elimina la antigua distribución
                     ejecucionesRepository.deleteById(distribucionMes.getIdEjecucion());
-                    log.info("[{}] - Deleted distribution data for project {}, month {} and value {}",
+                    log.info(LogConstants.LOG_DELETED_DISTRIBUTION,
                             userLoggedIn, idProyecto, distribucionMes.getMes(), distribucionMes.getValor());
                 }
                 mesActualRevision = mesActualRevision.plusMonths(1);
@@ -811,7 +809,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
             if (proyecto.getFechaInicio() == null) {
-                log.error("[{}] - Start date for project {} is null", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_START_DATE_NULL, userLoggedIn, idProyecto);
                 throw new IntranetException(FECHA_INICIO_NULL);
             }
 
@@ -824,7 +822,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             } else if (proyecto.getFechaFin() != null) {
                 mesFin = proyecto.getFechaFin().toLocalDate().withDayOfMonth(1);
             } else {
-                log.error("[{}] - End date for project {} is null ", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_END_DATE_NULL, userLoggedIn, idProyecto);
                 throw new IntranetException(FECHA_FIN_NULL);
             }
 
@@ -857,14 +855,14 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 if (nuevosCostesCalculados == 0 && costes2Update != null) {
                     //Si los costes del mes actual son 0 pero hay un registro antiguo, se elimina
                     ejecucionesRepository.deleteById(costes2Update.getIdEjecucion());
-                    log.info("[{}] - Deleted total cost data for project {}, month {} and new value {}",
+                    log.info(LogConstants.LOG_DELETED_COST,
                             userLoggedIn, idProyecto, costes2Update.getMes(), costes2Update.getValor());
 
                 } else if (costes2Update != null && (costes2Update.getValor() != nuevosCostesCalculados)) {
                     //Si el registro ya existe en base de datos y el valor es diferente, se actualiza
                     ejecucionesRepository.updateValorRtEjecucion(costes2Update.getIdEjecucion(),
                             nuevosCostesCalculados, userLoggedIdCia);
-                    log.info("[{}] - Updated total cost data for project {}, month {} and new value {}",
+                    log.info(LogConstants.LOG_UPDATED_COST,
                             userLoggedIn, idProyecto, costes2Update.getMes(), nuevosCostesCalculados);
                 } else if (costes2Update == null && nuevosCostesCalculados > 0) {
                     //Si el registro no existe en base de datos y los costes son mayor que 0 se crea uno nuevo
@@ -875,7 +873,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     costesMes.setValor(nuevosCostesCalculados);
                     costesMes.setIdCiaUsuarioAlta(userLoggedIdCia);
                     ejecucionesRepository.save(costesMes);
-                    log.info("[{}] - New total cost data saved for project {}, month {} and value {}",
+                    log.info(LogConstants.LOG_NEW_COST,
                             userLoggedIn, idProyecto, costesMes.getMes(), nuevosCostesCalculados);
                 }
                 mesActualRevision = mesActualRevision.plusMonths(1);
@@ -883,7 +881,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         } catch (IntranetException e) {
             throw e;
         } catch (IncorrectResultSizeDataAccessException e) {
-            log.error("[{}] - There is duplicated total cost register in one month for the project {}, it must be revised",
+            log.error(LogConstants.LOG_DUPLICATED_COST,
                     userLoggedIn, idProyecto);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -941,7 +939,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             ANALISTA_DATOS.getIdPuesto()).doubleValue();
                 }
             } catch (NullPointerException e) {
-                log.error("[{}] - CtPuesto for rentability type {} can not be found or its cost is null",
+                log.error(LogConstants.LOG_CTPUESTO_NULL,
                         userLoggedIn, ejecucion.getTipoCalculoRentabilidad().getDescripcion());
                 throw e;
             }
@@ -964,17 +962,17 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has admin role and can see all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_ADMIN, userLoggedIn);
             return ROLE_ADMIN.getIdRol();
         } else if (proyecto.getIdCiaRT().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is RT of the project and can see all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_RT, userLoggedIn);
             return ROLE_JEFE_PROYECTO.getIdRol();
         } else if (proyecto.getUnidadEjecucion().getIdCiaDirector().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is director of execution unit of the project and can see all execution data",
+            log.info(LogConstants.LOG_EMPLOYEE_DIRECTOR,
                     userLoggedIn);
             return ROLE_DIRECTOR.getIdRol();
         } else if (proyecto.getIdCiaRC().equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is RC of the project and can see all execution data",
+            log.info(LogConstants.LOG_EMPLOYEE_RC,
                     userLoggedIn);
             return ROLE_RESP_COMERCIAL.getIdRol();
         }
@@ -995,10 +993,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         Integer idCiaRT = proyectoRepository.findIdCiaRTByidProyecto(idProyecto);
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has admin role and can update all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_ADMIN_UPDATE, userLoggedIn);
             return ROLE_ADMIN.getIdRol();
         } else if (idCiaRT.equals(empleadoLogged.getIdCiaEmpleado())) {
-            log.info("[{}] - Employee is RT of the project and can update all execution data", userLoggedIn);
+            log.info(LogConstants.LOG_EMPLOYEE_RT_UPDATE, userLoggedIn);
             return ROLE_JEFE_PROYECTO.getIdRol();
         }
         return -1;
@@ -1006,7 +1004,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
     public Calendar primerViernesMes() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - primerViernesMes", userLoggedIn);
+        log.info(LogConstants.LOG_PRIMER_VIERNES, userLoggedIn);
 
         //Obtenemos el primer viernes del mes en curso
         Calendar cActual = Calendar.getInstance();
@@ -1153,7 +1151,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             double distribucionIngresos = 0.0;
             double rentabilidadActualFinal = 0.0;
             try {
-                log.info("[{}] - Calcular rentabilidad actual-final para el proyecto {}",
+                log.info(LogConstants.LOG_CALCULAR_RENTABILIDAD,
                         userLogged, idProyecto2Update);
                 // Revisar horas otros y calcular el coste
                 ejecucionesList = ejecucionesRepository.getDatosEjecucionByIdProyectoAndIdTipoCal(idProyecto2Update, HORAS_OTROS.getIdTipoCal());
@@ -1163,7 +1161,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(SPECIALIST.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de horas otros total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1175,7 +1173,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(PROJECT_LEADER.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de project leader total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_PL, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1187,7 +1185,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(DESIGNER.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de designer total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_DESIGNER, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1199,7 +1197,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(DEVELOPER.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de developer total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_DEVELOPER, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1211,7 +1209,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(BECARIO.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de becarios total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_BECARIOS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1223,7 +1221,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(ANALISTA_INTELIGENCIA.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de analistas de inteligencia total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_ANALISTAS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1235,7 +1233,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(ANALISTA_JUNIOR.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de analistas junior de inteligencia total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_ANALISTAS_JUNIOR, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1247,7 +1245,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(ANALISTA_DATOS.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de analistas de datos total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_ANALISTAS_DATOS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1259,7 +1257,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
                 costePuesto = puestosRepository.getOne(ANALISTA_JUNIOR_DATOS.getIdPuesto()).getCosteHora().doubleValue();
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
-                log.info("[{}] - Proyecto {}, costes de analistas junior de datos total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS_ANALISTAS_DATOS_JUNIOR, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
                 sumatorioAuxHorasPuesto = 0.0;
 
@@ -1270,7 +1268,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     sumatorioAuxHorasPuesto = sumatorioAuxHorasPuesto + ejecucion.getValor();
                 }
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto;
-                log.info("[{}] - Proyecto {}, costes otros total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_COSTES_HORAS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto);
 
                 // Distribución de ingresos
@@ -1279,20 +1277,19 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 for (RtEjecuciones ejecucion : ejecucionesList) {
                     distribucionIngresos = distribucionIngresos + ejecucion.getValor();
                 }
-                log.info("[{}] - Proyecto {}, distribución de ingresos total = {} €", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_DISTRIBUCION_INGRESOS, userLogged, idProyecto2Update,
                         distribucionIngresos);
                 if (distribucionIngresos == 0.0) {
-                    log.info("[{}] - Distribución de ingresos es igual a 0 en el proyecto {}, no se puede calcular " +
-                            "la rentabilidad actual-final", userLogged, idProyecto2Update);
+                    log.info(LogConstants.LOG_DISTRIBUCION_INGRESOS_CERO, userLogged, idProyecto2Update);
                     continue;
                 }
                 rentabilidadActualFinal = ((distribucionIngresos - costeTotalProyecto) / distribucionIngresos) * 100;
 
-                log.info("[{}] - Proyecto {}, rentabilidad Actual-Final = {} %", userLogged, idProyecto2Update,
+                log.info(LogConstants.LOG_RENTABILIDAD_PROYECTO, userLogged, idProyecto2Update,
                         rentabilidadActualFinal);
 
                 if (rentabilidadActualFinal < -900.0 || rentabilidadActualFinal > 900.0) {
-                    log.info("[{}] - Rentabilidad es igual a {} en el proyecto {}, no se puede guardar", userLogged,
+                    log.info(LogConstants.LOG_RENTABILIDAD_NO_GUARDAR, userLogged,
                             rentabilidadActualFinal, idProyecto2Update);
                     continue;
                 }
@@ -1300,12 +1297,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 ejecucionesRepository.updateEstadosRentabilidadRentActualFinal(idProyecto2Update,
                         BigDecimal.valueOf(rentabilidadActualFinal), SecurityUtils.getCurrentUserUidCia());
 
-                log.info("[{}] - Rentabilidad actual-final calculada correctamente para el proyecto {}",
+                log.info(LogConstants.LOG_RENTABILIDAD_CORRECTA,
                         userLogged, idProyecto2Update);
 
             } catch (Exception e) {
-                log.error("[{}] {} : {}", userLogged, e.getClass().getSimpleName(), e.getMessage());
-                logError.error("[{}] - {}", userLogged, Utilities.printStackTrace(e));
+                log.error(LogConstants.LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
+                logError.error(LogConstants.ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 throw e;
             }
 
@@ -1317,7 +1314,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
     @Transactional(rollbackFor = Exception.class)
     public void integrarIAsRentabilidadCron() {
-        log.info("[CRON] RENTABILIDAD - Inicio del volcado de IAs en Rentabilidad");
+        log.info(LogConstants.LOG_VOLCADO);
         try {
             LocalDate inicioMesAnterior = LocalDate.now().minusMonths(1).withDayOfMonth(1);
             LocalDate inicioMesActual = LocalDate.now().withDayOfMonth(1);
@@ -1329,19 +1326,19 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             //Si es primer viernes del mes actual, borramos las horas volcadas en rentabilidad
             LocalDate primerViernesMes = LocalDate.now().with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY));
             if (LocalDate.now().equals(primerViernesMes)) {
-                log.info("[CRON] RENTABILIDAD - Hoy es primer viernes de mes, se procede a reiniciar campos de horas de la tabla ejecución");
+                log.info(LogConstants.LOG_REINICIAR_CAMPOS);
                 List<Integer> idsProyectos = ejecucionesRepository.findIds();
                 for (int idProject : idsProyectos) {
                     this.resetGradoAvance(idProject, Date.valueOf(inicioMesActual));
-                    log.info("[CRON] RENTABILIDAD - Horas de la tabla de ejecución del proyecto {} para el mes de {} reiniciadas",
+                    log.info(LogConstants.LOG_HORAS_TABLA,
                             idProject, inicioMesActual.getMonth().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es")));
                 }
             }
 
             this.integrarIAsRentabilidad(Date.valueOf(inicioMesAnterior).toString(), Date.valueOf(fechaFinIAs.toLocalDate()).toString(), null);
         } catch (Exception e) {
-            log.error("[CRON] RENTABILIDAD - Error durante el volcado de IAs en rentabilidad {}", e.getMessage());
-            logError.error("[CRON] RENTABILIDAD - Error: {}", Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_VOLCADO, e.getMessage());
+            logError.error(LogConstants.LOG_ERROR_RENTABILIDAD, Utilities.printStackTrace(e));
         }
     }
 
@@ -1351,8 +1348,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                                         @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
         //ID del usuario de alta o modificadión: 0
         int idCiaSistema = 0;
-        log.info("[{}] HA COMENZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD", IA_CRON);
-        log.info("[{}] Fecha Inicio Rango: {}, Fecha Fin Rango: {}", IA_CRON, fechaInicioRango, fechaFinRango);
+        log.info(LogConstants.LOG_INICIO_CRON, IA_CRON);
+        log.info(LogConstants.LOG_INICIO_RANGO, IA_CRON, fechaInicioRango, fechaFinRango);
         SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
         List<Integer> idProyectosActualizados = new ArrayList<>();
         try {
@@ -1386,7 +1383,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             Calendar cActual = java.util.Calendar.getInstance();
             //Obtenemos el primer viernes del mes en curso
             Calendar primerViernesMes = primerViernesMes();
-            log.info("[{}] PRIMER VIERNES MES: [{}]", IA_CRON, primerViernesMes.get(Calendar.DATE));
+            log.info(LogConstants.LOG_PRIMER_VIERNES, IA_CRON, primerViernesMes.get(Calendar.DATE));
             //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
             if (primerViernesMes.get(Calendar.YEAR) == cActual.get(Calendar.YEAR) && primerViernesMes.get(Calendar.MONTH) == cActual.get(Calendar.MONTH)
                     && primerViernesMes.get(Calendar.DAY_OF_MONTH) == cActual.get(Calendar.DAY_OF_MONTH)) {
@@ -1416,10 +1413,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     ias = iaImputacionesHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
 
-                log.info("[CRON VOLCADO DE DATOS IAS] FIN OBTENCION IAS");
-                log.info("[CRON VOLCADO DE DATOS IAS] NUMERO IAS A ANALIZAR: [{}]", ias.size());
+                log.info(LogConstants.LOG_CRON_FIN);
+                log.info(LogConstants.LOG_CRON_ANALIZAR, ias.size());
             } catch (Exception e) {
-                log.error("[{}] Error al obtener las IA's a analizar [{}]", IA_CRON, e);
+                log.error(LogConstants.LOG_ERROR_IAS, IA_CRON, e);
             }
 
             for (IaImputacionesHoras ia : ias) {
@@ -1438,7 +1435,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     java.sql.Date mes = new Date(fechaIACalendar.getTimeInMillis());
 
                     Integer puesto = this.getCategoriaEnFechaIAS(idCiaEmpleado, fechaIA);
-                    log.info("[{}] IA numero: [{}] idCiaEmpleado: [{}] idProyecto: [{}] Fecha Imputacion: [{}]", IA_CRON,
+                    log.info(LogConstants.LOG_NUMERO_IA, IA_CRON,
                             ias.indexOf(ia), ia.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado(), idProyectoImputacion, fechaIA);
 
                     int idTipocal = RentabilidadUtil.obtenerTipoCalPorPuesto(puesto);
@@ -1456,8 +1453,8 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             log.info(ejecucion);
                             ejecucionesRepository.save(ejecucion);
                         } catch (Exception e) {
-                            log.error("[{}] Error al insertar la IA [{}]", IA_CRON, ias.indexOf(ia));
-                            logError.error("[{}] [{}]", IA_CRON, Utilities.printStackTrace(e));
+                            log.error(LogConstants.LOG_ERROR_INSERTAR_IA, IA_CRON, ias.indexOf(ia));
+                            logError.error(LogConstants.LOG_DEBUG_IN, IA_CRON, Utilities.printStackTrace(e));
                             throw e;
                         }
                     } else {
@@ -1467,27 +1464,27 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                         try {
                             ejecucionesRepository.updateEjecucionesByidProyectoAndidTipoCal(idProyectoImputacion, idTipocal, mes, valorAuxDouble, idCiaSistema);
                         } catch (Exception e) {
-                            log.error("[{}] Error al hacer update de la IA [{}]", IA_CRON, ias.indexOf(ia));
-                            logError.error("[{}] [{}]", IA_CRON, Utilities.printStackTrace(e));
+                            log.error(LogConstants.LOG_ERROR_DEBUG_UPDATE, IA_CRON, ias.indexOf(ia));
+                            logError.error(LogConstants.LOG_DEBUG_IN, IA_CRON, Utilities.printStackTrace(e));
                             throw e;
                         }
                     }
                 } catch (Exception e) {
-                    log.error("[{}] Error al obtener los datos de la IA [{}]", IA_CRON, e);
-                    logError.error("[CRON VOLCADO DE DATOS IAS] [{}]", Utilities.printStackTrace(e));
+                    log.error(LogConstants.LOG_ERROR_DATOS_IA, IA_CRON, e);
+                    logError.error(LogConstants.LOG_CRON_VOLCADO, Utilities.printStackTrace(e));
                     throw e;
                 }
             }
 
         } catch (Exception e) {
-            log.error("[{}] Error en cron Integración IA's con Rentabilidad {}", IA_CRON, e);
-            logError.error("[{}] {} ", IA_CRON, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_CRON, IA_CRON, e);
+            logError.error(LogConstants.LOG_DEBUG_IN, IA_CRON, Utilities.printStackTrace(e));
             throw e;
         }
 
         this.recalcularEstadosRentabilidad(idProyectosActualizados);
 
-        log.info("[{}] HA FINALIZADO EL CRON DE LA INTEGRACION DE IA'S CON RENTABILIDAD", IA_CRON);
+        log.info(LogConstants.LOG_CRON_FIN2, IA_CRON);
     }
 
 

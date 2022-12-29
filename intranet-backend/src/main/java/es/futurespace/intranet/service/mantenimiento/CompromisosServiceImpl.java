@@ -105,7 +105,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             if (ctCompromisos != null) {
 
                 if (ctCompromisos.getFechaBaja() != null || ctCompromisos.getIdCiaUsuarioBaja() != null) {
-                    log.debug("Creando compromiso");
+                    log.debug(LogConstants.LOG_INFO_CREATE_COMP);
                     ctCompromisos.setFechaBaja(null);
                     ctCompromisos.setIdCiaUsuarioBaja(null);
                 } else {
