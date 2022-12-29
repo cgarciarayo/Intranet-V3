@@ -10,7 +10,6 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -21,9 +20,10 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -49,9 +49,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -619,31 +619,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Método para saber si el usuario tiene el rol de ADMIN
-     *
-     * @return un empleado
-     */
-    public EmEmpleados getAdminUser() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            //Guarda el usuario si es ADMIN o DIRECTOR
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-            if (rolesUser.contains(ROLE_ADMIN.getIdRol())) {
-                return empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-
-            } else {
-                return null;
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
     }
 
     /**

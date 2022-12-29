@@ -2,15 +2,15 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +26,6 @@ import org.springframework.web.bind.annotation.*;
 import java.net.URI;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)

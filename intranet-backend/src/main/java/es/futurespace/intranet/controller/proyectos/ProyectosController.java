@@ -7,16 +7,15 @@ import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +41,7 @@ public class ProyectosController {
 
     private final Logger log = FsLogManager.getLogger(ProyectosController.class);
 
+    private static final String ENTITY_NAME = "PrProyectos";
 
     private final ProyectoService proyectoService;
     private final GestionProyectosService gestionProyectosService;
@@ -441,7 +441,7 @@ public class ProyectosController {
 
             Page<SelectorProyectosDTO> selectorProyectosDTOS =
                     gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(selectorProyectosDTOS, Constants.PROYECTOS_ENTITY_NAME);
+            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(selectorProyectosDTOS, ENTITY_NAME);
 
             return ResponseEntity.ok().headers(headers).body(selectorProyectosDTOS);
         } catch (IntranetException e) {
@@ -481,36 +481,6 @@ public class ProyectosController {
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
-    /**
-     * Método para saber si el usuario tiene el rol de ADMIN
-     *
-     * @return un empleado
-     */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_USER')")
-    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getAdminUser() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            log.info(LogConstants.LOG_GET_ADMINUSUARIO, userLoggedIn, RequestMethod.GET);
-            return new ResponseEntity<>(proyectoService.getAdminUser(), HttpStatus.OK);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -619,7 +589,6 @@ public class ProyectosController {
         log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdsUE(idsUE), HttpStatus.OK);
-
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
             return new ResponseEntity<>(httpStatus);
@@ -639,12 +608,14 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
+
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
         if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
             throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
+
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDCIART, userLogged, idCiaRT);

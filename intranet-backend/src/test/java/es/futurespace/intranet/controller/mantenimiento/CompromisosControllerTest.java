@@ -5,7 +5,6 @@ import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
-import org.json.HTTP;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -16,7 +15,6 @@ import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import javax.xml.ws.Response;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,7 +27,7 @@ public class CompromisosControllerTest{
     private CompromisosService compromisosService;
 
     @Before
-    public void setUp(){
+    public void init(){
         MockitoAnnotations.initMocks(this);
     }
 

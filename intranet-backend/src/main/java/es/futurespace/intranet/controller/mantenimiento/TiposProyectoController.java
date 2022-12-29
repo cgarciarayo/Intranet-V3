@@ -1,14 +1,13 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +28,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 @CrossOrigin
 public class TiposProyectoController {
     private static final Logger log = LogManager.getLogger(TiposProyectoController.class);
+    private static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
 
 
     private final TiposProyectoService tiposProyectoService;
@@ -63,7 +63,7 @@ public class TiposProyectoController {
             CtTiposProyecto result = tiposProyectoService.createTipoProyectos(tiposProyecto, userLoggedIn);
             // If evrything went good, we return the new object and a 201 response
             return ResponseEntity.created(new URI("/api/tiposProyecto/" + result.getIdTipoProyecto()))
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -129,7 +129,7 @@ public class TiposProyectoController {
             CtTiposProyecto result = tiposProyectoService.updateTipoProyectos(tiposProyecto, userLoggedIn);
             // In case evrything went ok, we return ok
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
                     .body(result);
         } catch (IntranetException e) {
             ResponseEntity<CtTiposProyecto> response = handleException(e);
@@ -204,7 +204,7 @@ public class TiposProyectoController {
             // The service will do the comprobations of the object
             CtTiposProyecto result = tiposProyectoService.bajaTipoProyectos(idTipoProyecto, userLoggedIn);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
             ResponseEntity<CtTiposProyecto> response = handleException(e);
             httpStatus = response.getStatusCode();

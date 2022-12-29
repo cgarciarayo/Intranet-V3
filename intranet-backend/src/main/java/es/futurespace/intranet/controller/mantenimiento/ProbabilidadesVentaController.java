@@ -1,14 +1,13 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,13 +21,13 @@ import java.net.URISyntaxException;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
 public class ProbabilidadesVentaController {
     private static final Logger log = LogManager.getLogger(ProbabilidadesVentaController.class);
+    private static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidades Venta Controller";
 
     private final ProbabilidadesVentaService probabilidadesVentaService;
 
@@ -63,7 +62,7 @@ public class ProbabilidadesVentaController {
             CtProbabilidadesVenta result = probabilidadesVentaService.createProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
             // If everything went good, we return the new object and a 201 response
             return ResponseEntity.created(new URI("/api/probabilidadesVenta/" + result.getIdProbabilidadesVenta()))
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -130,7 +129,7 @@ public class ProbabilidadesVentaController {
             CtProbabilidadesVenta result = probabilidadesVentaService.updateProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
             // In case everything went ok, we return ok
             return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
                     .body(result);
         } catch (IntranetException e) {
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
@@ -205,7 +204,7 @@ public class ProbabilidadesVentaController {
             // The service will do the comprobations of the object
             CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
             // Necesario refactorizar tambien el status
             ResponseEntity<CtProbabilidadesVenta> response = handleException(e);

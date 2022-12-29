@@ -4,13 +4,11 @@ import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.rentabilidad.RentabilidadUtil;
@@ -125,7 +123,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             if (ingresos == null) {
                 ingresos = new BigDecimal(0);
             }
-            log.info(Constants.INGRESOSMENOSGASTOS, idProyecto, ingresos);
+            log.info("[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]", idProyecto, ingresos);
 
             gastos = obtenerGastos(idProyecto, costesPuesto);
         } catch (Exception e) {
@@ -135,7 +133,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             throw e;
         }
 
-        log.info(Constants.INGRESOSGASTOSFINALES, idProyecto, gastos);
+        log.info("[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]", idProyecto, gastos);
         return ingresos.subtract(gastos);
     }
 
@@ -169,7 +167,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             } else {
                 gastos = gastos.add(BigDecimal.valueOf(gasto.getValor()).multiply(costesPuesto.get(4)));
             }
-            log.info(Constants.INGRESOSGASTOSFINALES, idProyecto, gastos);
+            log.info("[ingresosMenosGastos]" + "Gastos parciales del hijo: [{}] son: [{}]", idProyecto, gastos);
         }
 
         return gastos;
@@ -181,7 +179,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     @Transactional(rollbackFor = Exception.class)
     public void getProyectosHijosToUpdateProyectoPadre() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_TO_UPDATE, userLoggedIn);
+        log.info("[{}] - getProyectosHijosToUpdateProyectoPadre", userLoggedIn);
         List<PrProyectos> proyectosActualizarPadre;
         List<Integer> proyectosActualizarRent;
         BigDecimal cero = new BigDecimal(0);
@@ -226,9 +224,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      * @param userUidCia - idCia del usuario
      */
     private void calcularRentabilidadPadre(PrProyectos p, Integer userUidCia) {
-        log.info(Constants.RENTABILIDADPADRE, p.getIdProyecto());
+        log.info("[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]", p.getIdProyecto());
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_MENOS_RENTABILIDAD_PADRE, userLoggedIn, RequestMethod.GET);
+        log.info("[{}] {} - rentabilidadPadre", userLoggedIn, RequestMethod.GET);
         try {
             int idPadre = p.getIdProyectoPadre();
 
@@ -252,7 +250,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                         ofertaHijosTotal = ofertaHijosTotal.add(r.getValorOferta());
                     }
                 }
-                log.info(Constants.OFERTAPADREHIJO, ofertaPadre, ofertaHijosTotal);
+                log.info("[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]", ofertaPadre, ofertaHijosTotal);
 
                 //Si no es igual la suma de ofertas de hijos a la del padre y además el padre tiene rentabilidad final en BDD, se elimina dato
                 if (!ofertaHijosTotal.equals(ofertaPadre) && rentabilidadPadre != null) {
@@ -264,16 +262,16 @@ public class RentabilidadServiceImpl implements RentabilidadService {
 
                 //Si la suma de ofertas de hijos es igual a la del padre se realiza el cálculo de la rentabilidad del padre
                 if (ofertaHijosTotal.equals(ofertaPadre)) {
-                    log.info(Constants.HIJOIGUALPADRE, ofertaPadre);
+                    log.info("[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]", ofertaPadre);
                     //Recorro la lista de hijos para obtener (ingresos - gastos) y sumarlo a la rentabilidad del padre
                     for (RtEstadosRentabilidad hijo : hijos) {
                         BigDecimal rentabilidadHijo = this.ingresosMenosGastos(hijo.getIdProyecto());
-                        log.info(Constants.INGRESOSMENOSGASTOSHIJO, hijo.getProyecto(), rentabilidadHijo);
+                        log.info("[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]", hijo.getProyecto(), rentabilidadHijo);
                         rentFinalPadre = rentFinalPadre.add(rentabilidadHijo);
                     }
                     rentFinalPadre = rentFinalPadre.divide(ofertaPadre, 4, RoundingMode.HALF_UP);
                     rentFinalPadre = rentFinalPadre.multiply(new BigDecimal(100));
-                    log.info(Constants.RENTABILIDADPADRE2, padre.getIdProyecto());
+                    log.info("[rentabilidadPadre] Rentabilidad del padre: [{}]", padre.getIdProyecto());
                     //Guardo la rentabilidad Actual-Final del padre en BDD
                     if (rentFinalPadre.compareTo(new BigDecimal(1000)) < 0 && rentFinalPadre.compareTo(new BigDecimal(-1000)) > 0) {
                         padre.setRentabilidadActualFinal(rentFinalPadre);
@@ -285,17 +283,17 @@ public class RentabilidadServiceImpl implements RentabilidadService {
             }
         } catch (Exception e) {
             log.error(e);
-            errorLog.error(LogConstants.LOG_RENTABILIDAD_PADRE, Utilities.printStackTrace(e));
+            errorLog.error("[rentabilidadPadre] {}", Utilities.printStackTrace(e));
             throw e;
 
         }
-        log.info(Constants.RENTABILIDADFIN, p.getIdProyecto());
+        log.info("Fin Calculo Rentabilidad Final: [{}]", p.getIdProyecto());
     }
 
     @Override
     public void deleteEjecution(List<Date> meses, Integer idProyecto) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(Constants.DELETEEJECUTION, userLoggedIn);
+        log.info("[{}] - deleteEjectuion", userLoggedIn);
         ejecucionesRepository.deleteEjecucionesByIdProyectoAndMonth(idProyecto, meses);
     }
 

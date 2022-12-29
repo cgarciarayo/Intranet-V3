@@ -2,12 +2,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -43,7 +42,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         try {
             TipoClienteOnStartupCache tipoClienteCache = TipoClienteOnStartupCache.getInstance();
             List<CtTiposCliente> tipoClientesList = tipoClienteCache.getAllTipoCliente();
-            log.debug(LOG_TIPOCLIENTE_SIZE,
+            log.debug("[{}] tipoClienteList.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoClientesList.size());
             if (log.isTraceEnabled()) {
@@ -77,9 +76,9 @@ public class TipoClienteServiceImpl implements TipoClienteService {
 
             CtTiposCliente tipoClienteObtenido = tipoClienteCache.getTipoClienteById(idTipoCliente);
 
-            log.debug(LogConstants.LOG_TIPOCLIENTE, tipoClienteObtenido);
+            log.debug("[{}] tipoCliente = ", tipoClienteObtenido);
             if (tipoClienteObtenido == null) {
-                log.error(LogConstants.LOG_TIPOCLIENTE_IDNULL,
+                log.error("[{}] tipoCliente con id[{}] = null. Lanzando {}",
                         SecurityUtils.getCurrentUserLogin(),
                         idTipoCliente,
                         IntranetException.class.getSimpleName());
@@ -146,7 +145,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
             tipoClienteCache.reconfigure();
             Optional<CtTiposCliente> tipoClienteReturn = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente());
 
-            log.debug(LogConstants.LOG_CT_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), tipoCliente);
+            log.debug("[{}] CtTiposCliente = {}", SecurityUtils.getCurrentUserLogin(), tipoCliente);
             return tipoClienteReturn.orElseGet(CtTiposCliente::new);
 
         } catch (Exception e) {
@@ -226,7 +225,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
             TipoClienteOnStartupCache tipoClienteOnStartupCache = TipoClienteOnStartupCache.getInstance();
             List<CtTiposCliente> tipoClienteList = tipoClienteOnStartupCache.getAllTipoClienteFilterActive();
 
-            log.debug(LogConstants.LOG_TIPOCLIENTE_SIZE,
+            log.debug("[{}] tipoClienteList.size = {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoClienteList.size());
             if (log.isTraceEnabled()) {
@@ -248,14 +247,14 @@ public class TipoClienteServiceImpl implements TipoClienteService {
      * @throws IntranetException si el nombre del tipoCLiente está vacío o tiene más de 50 caracteres
      */
     private void validateName(CtTiposCliente tipoCliente) throws IntranetException {
-        log.debug(LogConstants.LOG_NOMBRE_VALID, SecurityUtils.getCurrentUserLogin(), tipoCliente.getNombre());
+        log.debug("[{}] Validando el nombre [{}]", SecurityUtils.getCurrentUserLogin(), tipoCliente.getNombre());
         if (tipoCliente.getNombre() == null) {
-            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, SecurityUtils.getCurrentUserLogin(),
+            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.TIPOCLIENTE_NAME_NULL);
         }
         if (tipoCliente.getNombre().length() >= 50) {
-            log.error(LogConstants.LOG_NOMBRE_EX_TAM, SecurityUtils.getCurrentUserLogin(),
+            log.error("[{}] El campo nombre excede el máximo permitido. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -269,9 +268,9 @@ public class TipoClienteServiceImpl implements TipoClienteService {
      * @throws IntranetException si la id del tipoCliente está vacía
      */
     private void validateId(CtTiposCliente tipoCliente) throws IntranetException {
-        log.debug(LogConstants.LOG_ID_VALID, SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTipoCliente());
+        log.debug("[{}] Validando id [{}]", SecurityUtils.getCurrentUserLogin(), tipoCliente.getIdTipoCliente());
         if (tipoCliente.getIdTipoCliente() == null) {
-            log.error(LogConstants.LOG_TIPOCLIENTE_NOT_EXIST, SecurityUtils.getCurrentUserLogin(),
+            log.error("[{}] TipoCliente no existe. Lanzando {}", SecurityUtils.getCurrentUserLogin(),
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_TIPOCLIENTE);
         }
@@ -289,7 +288,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         CtTiposCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 == null && tiposClienteAux2 == null) {
-            log.error(LogConstants.LOG_VALORES_NOT_EXIST,
+            log.error("[{}] valores con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
                     tipoCliente.getIdTipoCliente(),
@@ -310,7 +309,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         CtTiposCliente tiposClienteAux2 = tipoClienteCache.getTipoClienteByName(tipoCliente.getNombre());
 
         if (tiposClienteAux1 != null || tiposClienteAux2 != null) {
-            log.error(LogConstants.LOG_VALORES_EXIST,
+            log.error("[{}] valores con nombre[{}] ya existe. id[{}] Encontrado. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     tipoCliente.getNombre(),
                     tiposClienteAux2.getIdTipoCliente(),
