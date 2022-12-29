@@ -133,7 +133,30 @@ public class RolesControllerTest{
     }
     @Test
     public void testAssignRolesToEmpleado() {
-    }
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<EmRolesEmpleado>> result = null;
+        EmRolesEmpleado rolesEmpleado=new EmRolesEmpleado();
+        rolesEmpleado.setIdCiaEmpleado(0);
+        CtRoles rol=new CtRoles();
+        rol.setIdRol(8);
+        rol.setNombre("ROLE_USER");
+        rolesEmpleado.setCtRoles(rol);
+        List<Integer> idRolesList =Arrays.asList(0);
+        List<EmRolesEmpleado> rolesEmpleadoList =Arrays.asList(rolesEmpleado);
+            try {
+                Mockito.when(rolesService.addRolesToAnEmpleado(
+                        Mockito.any(),
+                        Mockito.any(),
+                        Mockito.any()))
+                        .thenReturn(rolesEmpleadoList);
+                result=rolesController.assignRolesToEmpleado(8,idRolesList);
+
+            } catch (IntranetException e) {
+                throw new RuntimeException(e);
+            }
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+            Assert.assertTrue(!result.getBody().isEmpty());
+        }
     @Test
     public void testDeleteRolesFromAnEmpleado() {
     }
