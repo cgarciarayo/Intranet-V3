@@ -29,6 +29,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static org.springframework.http.HttpStatus.OK;
+
 public class RentabilidadControllerTest{
 
     @InjectMocks
@@ -90,11 +92,11 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetExcelRentabilidad() {
+        MockSecurityTest.mockSecurity();
         ModelAndView response = new ModelAndView();
         ModelAndView result = new ModelAndView();
-        MockSecurityTest.mockSecurity();
+
 
         Date fechaInicio = new Date();
         java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
@@ -106,7 +108,7 @@ public class RentabilidadControllerTest{
 
         try {
             Mockito.when(estadosRentabilidadService.exportConsultaRent(
-                    Mockito.any(),
+                    Mockito.anyString(),
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any(),
@@ -116,7 +118,8 @@ public class RentabilidadControllerTest{
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any()
-            )).then((Answer<?>) result);
+            )).thenReturn(result);
+            result.setStatus(OK);
         } catch (IntranetException e) {
             Assert.fail();
         }
@@ -134,11 +137,44 @@ public class RentabilidadControllerTest{
                 httpServletResponse
         );
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatus());
+        Assert.assertEquals(OK, response.getStatus());
     }
 
+    @Test
     public void testGetExcelCalidadProyecto() {
         MockSecurityTest.mockSecurity();
+        ModelAndView response = new ModelAndView();
+        ModelAndView result = new ModelAndView();
+        Date fechaInicio = new Date();
+
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+
+        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+
+        try {
+            Mockito.when(estadosRentabilidadService.exportConsultaCalidad(Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any())).thenReturn(result);
+            result.setStatus(OK);
+            response=rentabilidadController.getExcelCalidadProyecto(fechaInicioSql,
+                    fechaFinSql,
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<String>(),
+                    new ArrayList<String >(),
+                    httpServletResponse);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(OK, response.getStatus());
+
     }
 
     @Test
@@ -156,7 +192,7 @@ public class RentabilidadControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
@@ -172,7 +208,7 @@ public class RentabilidadControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
@@ -183,7 +219,7 @@ public class RentabilidadControllerTest{
         response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
                 Double.valueOf(1000));
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
@@ -195,7 +231,7 @@ public class RentabilidadControllerTest{
         Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
         result = rentabilidadController.getCostePuestos();
 
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertEquals(OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -213,7 +249,7 @@ public class RentabilidadControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
@@ -231,7 +267,7 @@ public class RentabilidadControllerTest{
     }catch(IntranetException e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertEquals(OK, result.getStatusCode());
     }
 
     @Test
@@ -260,10 +296,47 @@ public class RentabilidadControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
+    @Test
     public void testGetAllDistributionExcel() {
+        MockSecurityTest.mockSecurity();
+        ModelAndView response = new ModelAndView();
+        ModelAndView result = new ModelAndView();
+
+
+        Date fechaInicio = new Date();
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+
+        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+
+        try {
+            Mockito.when(estadosRentabilidadService.getMensualIncomesDistributionExcel(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).thenReturn(result);
+            result.setStatus(OK);
+            response = rentabilidadController.getAllDistributionExcel(
+                    fechaInicioSql,
+                    fechaFinSql,
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    httpServletResponse
+            );
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(OK, response.getStatus());
     }
 
     @Test
@@ -290,7 +363,7 @@ public class RentabilidadControllerTest{
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(OK, response.getStatusCode());
     }
 
     @Test
