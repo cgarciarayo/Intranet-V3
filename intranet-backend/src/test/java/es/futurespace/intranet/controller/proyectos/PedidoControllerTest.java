@@ -89,11 +89,10 @@ public class PedidoControllerTest {
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> result=null;
-        String urlFichero=StringUtils.EMPTY;
 
         try{
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero)).thenReturn(null);
-            result =pedidoController.descargaPedido(urlFichero);
+            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).thenReturn(null);
+            result =pedidoController.descargaPedido(StringUtils.EMPTY);
 
         } catch (IOException e){
             Assert.fail();
