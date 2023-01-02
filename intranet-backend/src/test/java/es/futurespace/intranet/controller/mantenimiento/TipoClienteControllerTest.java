@@ -84,7 +84,7 @@ public class TipoClienteControllerTest {
     @Test
     @Ignore
     public void testGetAlltipoCliente() {
-      /*  MockSecurityTest.mockSecurity();
+      MockSecurityTest.mockSecurity();
 
         ResponseEntity<List<CtTiposCliente>> result = null;
 
@@ -92,19 +92,19 @@ public class TipoClienteControllerTest {
         ctTiposClienteList.add(mockCtTiposCliente());
 
         try {
-            Mockito.when(tipoClienteService.getAllTipoCliente(StringUtils.EMPTY)
+            Mockito.when(tipoClienteService.getAllTipoCliente())
                     .thenReturn(ctTiposClienteList);
 
-            result = tipoClienteController.getTipoClienteFiltereActive(true);
+            result = tipoClienteController.getAlltipoCliente(true);
         } catch (IntranetException e){
             Assert.fail();
         }
-
-        Assert.assertTrue(!result.isEmpty());*/
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
 
     public void testGetTipoCliente() {
+
     }
 
     public void testBajaTipoCliente() {
