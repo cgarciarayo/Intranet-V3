@@ -24,6 +24,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -262,17 +263,35 @@ public class RentabilidadControllerTest{
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+    @Test
     public void testIntegrarIAsRentabilidad() {
+        MockSecurityTest.mockSecurity();
+        try {
+            Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidad(Mockito.anyString(),
+                    Mockito.anyString(),
+                    Mockito.any());
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-
+    @Test
     public void testIntegrarIAsRentabilidadCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
 
     }
 
+    @Test
     public void testActualizarRentabilidadProyectosPadre() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
+
     }
 
+    @Test
     public void testActualizarRentabilidadProyectosPadreCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
     }
 }
