@@ -803,7 +803,7 @@ export default {
       if(calendarItem !== undefined && !isDateWeekend) {
         if (calendarItem.tipoDia == null) {
           if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-            element.parentElement.style.backgroundColor = '#CDAFFF'
+            element.parentElement.style.backgroundColor = '#efe6ff'
           }
           if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
             element.parentElement.style.backgroundColor= '#E6FBFE'
@@ -842,7 +842,7 @@ export default {
         if(calendarItem !== undefined && !isDateWeekend) {
           if (calendarItem.tipoDia == null) {
             if (calendarItem.tipoJornada.nombre === JORNADA_REDUCIDA) {
-              element.parentElement.style.backgroundColor = '#CDAFFF'
+              element.parentElement.style.backgroundColor = '#efe6ff'
             }
             if (calendarItem.tipoJornada.nombre === JORNADA_INTENSIVA) {
               element.parentElement.style.backgroundColor= '#E6FBFE'
