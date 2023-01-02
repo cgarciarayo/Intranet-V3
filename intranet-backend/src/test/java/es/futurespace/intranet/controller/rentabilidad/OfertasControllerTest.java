@@ -13,11 +13,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.portlet.MockResourceResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
@@ -185,6 +188,7 @@ public class OfertasControllerTest{
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> response = null;
         Resource resource = null;
+        //UrlResource prueba = new UrlResource();
 
         try {
             Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString()))
