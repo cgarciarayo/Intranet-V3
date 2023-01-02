@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -91,17 +90,28 @@ public class TiposActividadControllerTest  {
     }
 
     @Test
-    @Ignore
-    public void testGetAllTipoActividad1() {
-
+    public void testGetAllTipoActividadTrue() {
         MockSecurityTest.mockSecurity();
-        List<CtTiposActividad> result;
+        List<CtTiposActividad> result = null;
+        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
+        ctTiposActividadList.add(mockCtTiposActividad());
+
+        Mockito.when(tiposActividadService.getTipoActividadActivas(Mockito.anyString(),Mockito.anyBoolean()))
+                .thenReturn(ctTiposActividadList);
+        result = tiposActividadController.getAllTipoActividad(true);
+
+        Assert.assertTrue(!result.isEmpty());
+    }
+    @Test
+    public void testGetAllTipoActividadFalse() {
+        MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result = null;
         List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
         ctTiposActividadList.add(mockCtTiposActividad());
 
         Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.any(),Mockito.anyBoolean()))
                 .thenReturn(ctTiposActividadList);
-        result = tiposActividadController.getAllTipoActividad(true);
+        result = tiposActividadController.getAllTipoActividad(false);
 
         Assert.assertTrue(!result.isEmpty());
     }
