@@ -3,7 +3,8 @@
     <componente-cabecera  :page-title="pageTitle"
                           :search="search" 
                           :filter-search-function="filterSearchFunction"
-                          :flag-search="true">
+                          :flag-search="true"
+                          class="pb-20 mb-40">
     </componente-cabecera>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -21,12 +22,12 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
-    <div class="pt-20">
-    <v-card elevation="0" color="background3" class=" pa-4 mx-3 mb-n10 rounded-xl" tile>
+    <div style="margin-top: 30px !important;">
+    <v-card elevation="0" color="background3" class=" pa-4 mx-3 mb-n12 rounded-xl" tile>
         <v-tabs v-model="tab"
                 show-arrows
                 hide-slider
-                class="pb-2 mb-2 rounded-lg"
+                class="pb-5 mb-2 rounded-lg"
                 background-color="background1"
                 active-class="active-tab"
                 >
