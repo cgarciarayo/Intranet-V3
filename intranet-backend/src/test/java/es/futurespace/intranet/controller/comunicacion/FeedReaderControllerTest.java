@@ -1,20 +1,35 @@
 package es.futurespace.intranet.controller.comunicacion;
 
+import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.rss.FeedReaderService;
+import es.futurespace.intranet.utils.rss.RssPosts;
+import org.apache.commons.lang3.StringUtils;
+import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class FeedReaderControllerTest{
 
     @InjectMocks
-    FeedReaderController feedReaderController;
+    private FeedReaderController feedReaderController;
 
     @Mock
-    FeedReaderService feedReaderService;
+    private FeedReaderService feedReaderService;
 
     @Before
     public void init(){
@@ -22,30 +37,48 @@ public class FeedReaderControllerTest{
     }
 
     @Test
+    @Ignore
     public void testGetInternalBlogPosts2() {
-        /*
+
         MockSecurityTest.mockSecurity();
-        Page<RssPosts> posts=Mockito.mock(Page.class);
+        Page<RssPosts> posts = (Page<RssPosts>) PageRequest.of(0,1);
         ResponseEntity<Page<RssPosts>> result = null;
-        Pageable pageable= PageRequest.of(0, 1);
+        Pageable pageable = PageRequest.of(0, 1);
         try{
-            if(pageable.getPageNumber()==0) {
-                Mockito.when(feedReaderService.readWithCategory(Mockito.any(), Mockito.anyString())).thenReturn(posts);
-            }
-            else{
-                Mockito.when(feedReaderService.readWithCategory(Mockito.any(), Mockito.anyString(),Mockito.any())).thenReturn(posts);
-            }
-            result = feedReaderController.getInternalBlogPosts2(pageable, StringUtils.EMPTY);
+
+            Mockito.when(feedReaderService.readWithCategory(
+                    Mockito.anyString(),
+                    Mockito.anyString()
+                    )).thenReturn(posts);
+            result = feedReaderController.getInternalBlogPosts2(
+                    pageable,
+                    StringUtils.EMPTY);
+
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+            Assert.assertNotNull(result.getBody().getContent());
+
         } catch (Exception e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
-         */
+
+
     }
 
     @Test
+    @Ignore
     public void testGetPublicBlogPosts(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<RssPosts>> response = null;
+        List<RssPosts> rssPostsList = new ArrayList<>();
+
+        Mockito.when(feedReaderService.readEventosYNoticias(
+                Mockito.any(),
+                Mockito.anyInt()
+        )).thenReturn(rssPostsList);
+
+        response = feedReaderController.getPublicBlogPosts();
+
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
 
     }
 

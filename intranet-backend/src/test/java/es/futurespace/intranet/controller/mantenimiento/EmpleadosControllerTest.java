@@ -100,7 +100,7 @@ public class EmpleadosControllerTest {
                     StringUtils.EMPTY, 0);
 
         } catch (IntranetException e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
