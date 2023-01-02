@@ -258,7 +258,7 @@ public class RentabilidadControllerTest{
                     new ArrayList<Integer>()
                     );
         } catch (IntranetException e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
