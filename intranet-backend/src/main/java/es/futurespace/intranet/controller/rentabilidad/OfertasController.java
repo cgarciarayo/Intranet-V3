@@ -218,7 +218,6 @@ public class OfertasController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             if (!multipartFile.isEmpty()) {

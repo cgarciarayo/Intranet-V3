@@ -466,6 +466,7 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
     /**
      * GET  /ia/consultas/{originView}
      * Devuelve las imputaciones de los empleados para que sean consultadas
@@ -544,7 +545,7 @@ public class ImputacionesActividadController {
                                             @RequestParam java.sql.Date fechaFin,
                                             @RequestParam(required = false) List<Integer> idManagerList,
                                             @RequestParam(required = false) List<Integer> idRTList,
-                                            @RequestParam(required = false) List <Integer> idProyectoList,
+                                            @RequestParam(required = false) List<Integer> idProyectoList,
                                             @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
                                             @RequestBody(required = false) List<String> managerAndRTNames,
                                             HttpServletResponse response) {
@@ -702,7 +703,6 @@ public class ImputacionesActividadController {
                                                                       @RequestParam List<Integer> idsManagers) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {
@@ -721,11 +721,10 @@ public class ImputacionesActividadController {
     }
 
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
-                                                             @RequestParam Date fechaFin) throws IntranetException {
+    ResponseEntity<LinkedHashSet<String>> getFechasManagers(@RequestParam Date fechaInicio,
+                                                            @RequestParam Date fechaFin) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {
@@ -757,7 +756,6 @@ public class ImputacionesActividadController {
                                                            @RequestParam List<Integer> idsRT) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {

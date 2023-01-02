@@ -72,7 +72,6 @@ public class VacacionesControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
 
-
     }
 
 

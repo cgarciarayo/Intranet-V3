@@ -100,7 +100,6 @@ public class SolicitudCambioCuentaBancariaController {
     public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -112,7 +111,6 @@ public class SolicitudCambioCuentaBancariaController {
             // llamamos al servicio de actualizacion de cuenta bancaria
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);

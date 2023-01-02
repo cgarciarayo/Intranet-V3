@@ -60,22 +60,17 @@ public class IaImputacionesHorasControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetConsultaIAsEmpleadoExcel() {
         MockSecurityTest.mockSecurity();
-        ModelAndView modelAndView = Mockito.mock(ModelAndView.class);
-        ModelAndView result = Mockito.mock(ModelAndView.class);
-        java.util.Date date1 = new java.util.Date();
-        java.util.Date date2 = new java.util.Date();
-        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
-        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
-        List<Integer> idProyecto =  Arrays.asList(0, 1, 2, 3);
-        List<Integer> idunidad = Arrays.asList(0, 1, 2, 3);
+        ModelAndView result = new ModelAndView();
+        result.setStatus(HttpStatus.OK);
+        java.sql.Date fecha1 = new java.sql.Date(System.currentTimeMillis());
+        java.sql.Date fecha2 = new java.sql.Date(System.currentTimeMillis());
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
 
         try{
-            Mockito.when(imputacionesHorasService.getIAConsultaEmpleadoExcel(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(HttpServletResponse.class),Mockito.any())).thenReturn(modelAndView);
-            result = iaImputacionesHorasController.getConsultaIAsEmpleadoExcel(Integer.valueOf(0),fecha1,fecha2,idProyecto,idunidad,response);
+            Mockito.when(imputacionesHorasService.getIAConsultaEmpleadoExcel(Mockito.anyInt(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(),Mockito.any(HttpServletResponse.class),Mockito.any())).thenReturn(result);
+            result = iaImputacionesHorasController.getConsultaIAsEmpleadoExcel(0,fecha1,fecha2,new ArrayList<>(),new ArrayList<>(),response);
         } catch (IntranetException e){
             Assert.fail();
         }
