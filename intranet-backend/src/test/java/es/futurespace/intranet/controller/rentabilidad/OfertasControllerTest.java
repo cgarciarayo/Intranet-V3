@@ -23,6 +23,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.mock.web.portlet.MockResourceResponse;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -184,11 +185,10 @@ public class OfertasControllerTest{
 
     @Test
     @Ignore
-    public void testDescargaOferta() {
+    public void testDescargaOferta() throws MalformedURLException {
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> response = null;
-        Resource resource = null;
-        //UrlResource prueba = new UrlResource();
+        Resource resource = new UrlResource("test.pdf");
 
         try {
             Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString()))
