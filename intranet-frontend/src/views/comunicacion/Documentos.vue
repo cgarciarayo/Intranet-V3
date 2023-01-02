@@ -169,12 +169,10 @@ export default {
     },
     editItem (item) {
       if(!this.nuevo){
-        this.editedIndex = this.elements.indexOf(item)
+        this.editedIndex = this.documents.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogEdit = true
