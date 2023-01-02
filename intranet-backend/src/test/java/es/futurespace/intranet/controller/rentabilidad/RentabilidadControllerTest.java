@@ -24,6 +24,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -186,16 +187,16 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetCostePuestos() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<CostePuestosDTO> response = null;
-        //CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
+        ResponseEntity<CostePuestosDTO> result = null;
+        CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-        Mockito.when(ejecucionesService.getCostePuestos());
-        response = rentabilidadController.getCostePuestos();
+        Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
+        result = rentabilidadController.getCostePuestos();
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -216,13 +217,21 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testSaveEstadosRentabilidad() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> response = null;
+        ResponseEntity<Integer> result = null;
 
-        response = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        try{
+        Mockito.doNothing().when(rentabilidadService).saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any());
+        result = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
+
+    }catch(IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -262,17 +271,35 @@ public class RentabilidadControllerTest{
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+    @Test
     public void testIntegrarIAsRentabilidad() {
+        MockSecurityTest.mockSecurity();
+        try {
+            Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidad(Mockito.anyString(),
+                    Mockito.anyString(),
+                    Mockito.any());
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-
+    @Test
     public void testIntegrarIAsRentabilidadCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
 
     }
 
+    @Test
     public void testActualizarRentabilidadProyectosPadre() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
+
     }
 
+    @Test
     public void testActualizarRentabilidadProyectosPadreCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
     }
 }
