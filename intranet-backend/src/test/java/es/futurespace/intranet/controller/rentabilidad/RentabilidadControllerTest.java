@@ -187,16 +187,16 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetCostePuestos() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<CostePuestosDTO> response = null;
-        //CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
+        ResponseEntity<CostePuestosDTO> result = null;
+        CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-        Mockito.when(ejecucionesService.getCostePuestos());
-        response = rentabilidadController.getCostePuestos();
+        Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
+        result = rentabilidadController.getCostePuestos();
 
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
