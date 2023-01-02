@@ -481,7 +481,7 @@ const messages = {
     lWeb: 'Web',
     lWeekDays: 'Días de la semana',
     lWithActivity: 'Con Actividad',
-    lWithProfitability: 'Se tiene en cuenta para Rentabilidad',
+    lWithProfitability: 'Se tiene en cuenta para rentabilidad',
     lWithoutProfitability: 'Va a realizar un cambio en el puesto que afectará a los cálculos en rentabilidad. ¿Está seguro?',
     lWorkingScheduleNormal: 'Jornada Normal',
     lWorkingScheduleIntensive: 'Jornada Intensiva',

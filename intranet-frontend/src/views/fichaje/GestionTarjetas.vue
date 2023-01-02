@@ -64,13 +64,13 @@
     cambiar muchas más cosas que en el estado actual del proyecto no se valoran,
     por tanto se valorará en próximos evolutivos -->
 
-    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n10 rounded-xl" tile>
+    <v-card elevation="0" color="background3" class="pa-4 mx-3 mb-n12 rounded-xl" tile>
       <v-tabs v-model="tab"
               show-arrows
               hide-slider
               background-color="background1"
               active-class="active-tab"
-              class="pb-2 mb-2 rounded-lg">
+              class="pb-5 mb-2 rounded-lg">
         <v-tabs-slider></v-tabs-slider>
         <v-tab class="tab-all ml-2 mb-1">{{ $t('lEmployees') }}</v-tab>
         <v-tab class="tab-all ml-2 mb-1">{{ $t('lGuests') }}</v-tab>
