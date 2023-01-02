@@ -1,14 +1,14 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -68,8 +68,8 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             // Mandamos el email a rrhh de actualizacion de cuenta bancaria
             emailService.solicitudCambioCuentaBancaria(userLoggedIn, empleadoLogeado);
 
-            log.info(LOG_INFO + " CuentaBancariaServiceImpl-updateCuentaBancaria - " +
-                            "REST request to update an employees nCuenta : ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_CUENTABAN +
+                            LogConstants.LOG_INFO_UPDATE_EMPLOYEES,
                     userLoggedIn,
                     RequestMethod.POST);
 
@@ -96,21 +96,21 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         try {
             SecretKeySpec secretKey = this.crearClaveCifradoBBDD();
-            Cipher cipher = Cipher.getInstance("AES");
+            Cipher cipher = Cipher.getInstance(Constants.CIFRADO_BYTES);
             cipher.init(Cipher.ENCRYPT_MODE, secretKey);
             byte[] datosEncriptar = datos.getBytes(StandardCharsets.UTF_8);
             byte[] bytesEncriptados = cipher.doFinal(datosEncriptar);
             encriptado = Base64.getEncoder().encodeToString(bytesEncriptados);
 
-            log.info(LOG_INFO + " encriptarCuentaBancariaBBDD ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_ENCRYPT_CUENTABAN,
                     userLoggedIn,
                     RequestMethod.POST);
 
             return encriptado;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + " error al encriptar ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + " error al encriptar ", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT);
         }
     }
@@ -127,21 +127,21 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         String datos = "";
         try {
             SecretKeySpec secretKey = this.crearClaveCifradoBBDD();
-            Cipher cipher = Cipher.getInstance("AES");
+            Cipher cipher = Cipher.getInstance(Constants.CIFRADO_BYTES);
             cipher.init(Cipher.DECRYPT_MODE, secretKey);
             byte[] bytesEncriptados = Base64.getDecoder().decode(datosEncriptados);
             byte[] datosDesencriptados = cipher.doFinal(bytesEncriptados);
             datos = new String(datosDesencriptados);
 
-            log.info(LOG_INFO + " desencriptarCuentaBancariaBBDD ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_DESENCRYPT_CUENTABAN,
                     userLoggedIn,
                     RequestMethod.POST);
 
             return datos;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + " error al desencriptarCuentaBancariaBBDD", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT);
         }
     }
@@ -162,15 +162,15 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             claveEncriptacion = sha.digest(claveEncriptacion);
             claveEncriptacion = Arrays.copyOf(claveEncriptacion, 16);
             secretKey = new SecretKeySpec(claveEncriptacion, Constants.CIFRADO_BYTES);
-            log.info(LOG_INFO + " crearClaveCifradoBBDD ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLAVE,
                     userLoggedIn,
                     RequestMethod.POST);
 
             return secretKey;
 
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY);
         }
     }
@@ -192,14 +192,14 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             CryptographyUtils crypto = new CryptographyUtils();
             String cuentaEncriptadaFront = crypto.encrypt(CryptographyUtils.salt, CryptographyUtils.iv, CryptographyUtils.password, CryptographyUtils.iterationCountFront, CryptographyUtils.keySizeFront, nCuenta);
 
-            log.info(LOG_INFO + " crearClaveCifradoBBDD ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLAVE,
                     userLoggedIn,
                     RequestMethod.POST);
 
             return cuentaEncriptadaFront;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -219,14 +219,14 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             CryptographyUtils crypto = new CryptographyUtils();
             String desencriptadaFront = crypto.decrypt(CryptographyUtils.salt, CryptographyUtils.iv, CryptographyUtils.password, CryptographyUtils.iterationCountFront, CryptographyUtils.keySizeFront, nCuentaCifrado);
 
-            log.info(LOG_INFO + " encriptarCuentaBancariaFront ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_ENCRYPT_CUENTABAN_FRONT,
                     userLoggedIn,
                     RequestMethod.POST);
 
             return desencriptadaFront;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE + " error al crear clave de encriptación ", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + " error al crear clave de encriptación", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

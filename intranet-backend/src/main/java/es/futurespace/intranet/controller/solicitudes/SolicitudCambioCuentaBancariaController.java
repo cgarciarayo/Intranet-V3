@@ -1,14 +1,14 @@
 package es.futurespace.intranet.controller.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 
 /**
@@ -101,7 +100,6 @@ public class SolicitudCambioCuentaBancariaController {
     public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -113,7 +111,6 @@ public class SolicitudCambioCuentaBancariaController {
             // llamamos al servicio de actualizacion de cuenta bancaria
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
 
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);

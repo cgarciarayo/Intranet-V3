@@ -1,13 +1,12 @@
 package es.futurespace.intranet.service.solicitudes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -142,6 +141,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
             e.printStackTrace();
         }
     }
+
 
     @Override
     public void save(EmDiasSobreesfuerzo emDiasSobreesfuerzo) throws IntranetException {

@@ -97,9 +97,11 @@
 
 import {fichajesOnlineService} from "@/services/fichaje/fichajesOnline.service";
 import dialogAvisos from "@/components/Avisos/Dialog";
+import dateFormatting from "@/mixins/dateFormatting";
 
 export default {
-  name: "FichajeMenu.vue",
+  name: "FichajeMenu",
+  mixins:[dateFormatting],
   components:{
     dialogAvisos
   },
@@ -164,12 +166,7 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     getExtraHours(){
-      if(this.user.horasSemanales/5 > this.tiempoConexionString){
-        this.extraHours=false
-      }
-      else{
-        this.extraHours=true
-      }
+      this.extraHours = this.user.horasSemanales / 5 <= this.tiempoConexionString;
     },
     pollData(){
       this.polling = setInterval(()=>{
@@ -266,7 +263,8 @@ export default {
       if (daysElapsed >= 1){
         this.tiempoPausaString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
             tiempoAux.getSeconds() + "s"
-        this.horaPausaString = this.horaPausa.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+        this.horaPausaString = this.setSeparatorToDatePickerDays(
+            this.horaPausa.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
             this.horaPausa.toLocaleTimeString(this.$t('lTimeStringFormat'))
       }else {
         this.tiempoPausaString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
@@ -292,8 +290,11 @@ export default {
       if (daysElapsed >= 1){
         this.tiempoConexionString = daysElapsed + "d " + tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
             tiempoAux.getSeconds() + "s"
-        this.horaConexionString = this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat')) + " " +
+        this.horaConexionString = this.setSeparatorToDatePickerDays(
+            this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
             this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
+        console.log(this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat')))
+
       }else {
         this.tiempoConexionString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +
             tiempoAux.getSeconds() + "s"
@@ -427,9 +428,3 @@ export default {
   }
 }
 </script>
-
-<style lang="scss">
-
-
-
-</style>

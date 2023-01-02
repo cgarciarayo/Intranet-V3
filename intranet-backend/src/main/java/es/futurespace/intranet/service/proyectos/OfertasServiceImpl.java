@@ -4,14 +4,16 @@ import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.commons.io.FileUtils;
@@ -54,11 +56,11 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final String OFERTAS = "Ofertas";
+    private static final String OFERTAS = Constants.OFERTAS;
 
     private Path ficheroEncontrado;
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String BARRA = System.getProperty("file.separator");
+    private static final String BARRA = System.getProperty(Constants.BARRA);
     //private static final String ROOTDIRECTORY ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
     private static final String ROOTDIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
     //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
@@ -93,7 +95,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception {
-        log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas", RequestMethod.POST);
+        log.info(LogConstants.LOG_PROYECTOSAVE, RequestMethod.POST);
         List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
         ResponseEntity response = new ResponseEntity(HttpStatus.OK);
@@ -108,8 +110,8 @@ public class OfertasServiceImpl implements OfertasService {
             if (!updateOfertas.isEmpty()) {
                 response = editarOfertas(updateOfertas, userLoggedIn);
             }
-            log.info(" {} - saveAllProyecto - controlOfertas - Respuesta Control de PrOfertas {}", RequestMethod.POST, response.getStatusCode().value());
-            log.info(" {} - saveAllProyecto - controlOfertas - Fin Control de PrOfertas", RequestMethod.POST);
+            log.info(LogConstants.LOG_PROYECTOSAVE2, RequestMethod.POST, response.getStatusCode().value());
+            log.info(LogConstants.LOG_PROYECTOSAVE3, RequestMethod.POST);
         } catch (Exception e) {
             logError.error(e.getMessage());
             log.error(e.getMessage());
@@ -134,11 +136,11 @@ public class OfertasServiceImpl implements OfertasService {
                 throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
             List<PrOfertas> ofertas = ofertasRepository.findByProyecto(id);
-            log.debug("Número de ofertas asociadas al proyecto: {}", ofertas.size());
+            log.debug(LogConstants.LOG_PROYECTOSAVE4, ofertas.size());
             return ofertas;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -150,11 +152,11 @@ public class OfertasServiceImpl implements OfertasService {
     public List<Long> getOfertasProyectoIdOnly(String userLoggedIn) {
         try {
             List<Long> listaId = ofertasRepository.getOfertasProyectoIdOnly();
-            log.debug("Número de proyectos con ofertas: {}", listaId.size());
+            log.debug(LogConstants.LOG_PROYECTOSOFERTAS, listaId.size());
             return listaId;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -171,9 +173,9 @@ public class OfertasServiceImpl implements OfertasService {
                                                   String userLoggedIn) throws Exception {
         try {
             HttpHeaders responseHeaders = new HttpHeaders();
-            String uri = "/ofertasProyecto";
+            String uri = Constants.URI_OFERTA;
             responseHeaders.setLocation(new URI(uri));
-            responseHeaders.add("Crear_ofertas", "Creando ofertas");
+            responseHeaders.add(Constants.HEADER_OFERTA, Constants.HEADER_OFERTA2);
 
             ResponseEntity<PrOfertas> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
 
@@ -182,7 +184,7 @@ public class OfertasServiceImpl implements OfertasService {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            log.debug("REST request to create Oferta's list: {} by {}", listaOfertas.size(), userLoggedIn);
+            log.debug(LogConstants.LOG_RESET_OFERTA, listaOfertas.size(), userLoggedIn);
             //String ROOTDIRECTORY = "C:";
             /*boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
 
@@ -191,7 +193,7 @@ public class OfertasServiceImpl implements OfertasService {
             }*/
 
             for (PrOfertas oferta : listaOfertas) {
-                log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
+                log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
                 oferta = validateNOferta(oferta, userLoggedIn);
                 oferta = validateNVersion(oferta, userLoggedIn);
                 oferta = validateNRevision(oferta, userLoggedIn);
@@ -213,14 +215,14 @@ public class OfertasServiceImpl implements OfertasService {
                     ofertasRepository.save(oferta);
                     resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.OK);
                 } catch (DataAccessException e) {
-                    log.error("No se ha podido encontrar la oferta {}: \t{}", oferta.getIdOferta(), e.getMessage());
+                    log.error(LogConstants.LOG_NOOFERTA, oferta.getIdOferta(), e.getMessage());
                     resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.BAD_GATEWAY);
                 }
             }
             return resultado;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -235,15 +237,15 @@ public class OfertasServiceImpl implements OfertasService {
     public List<PrOfertas> altaOferta(PrOfertas oferta, String userLoggedIn) throws Exception {
         try {
             HttpHeaders responseHeaders = new HttpHeaders();
-            String uri = "/ofertasProyecto";
+            String uri = Constants.URI_OFERTA;
             responseHeaders.setLocation(new URI(uri));
-            responseHeaders.add("Crear_ofertas", "Creando ofertas");
+            responseHeaders.add(Constants.HEADER_OFERTA, Constants.HEADER_OFERTA2);
             List<PrOfertas> resultado = new ArrayList<>();
 
-            log.debug("REST request to create Oferta: {} by {}", oferta.getIdOferta(), userLoggedIn);
+            log.debug(LogConstants.LOG_CREAEROFERTA, oferta.getIdOferta(), userLoggedIn);
 
             if (oferta != null) {
-                log.debug("Oferta a crearse: {}", oferta.getNumeroOferta());
+                log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
 
                 oferta = validateNOferta(oferta, userLoggedIn);
                 oferta = validateNVersion(oferta, userLoggedIn);
@@ -283,14 +285,14 @@ public class OfertasServiceImpl implements OfertasService {
                     ofertasRepository.save(nuevaOferta);
                     resultado.add(nuevaOferta);
                 } catch (DataAccessException e) {
-                    log.error("No se ha podido encontrar la oferta {}: \t{}", oferta.getIdOferta(), e.getMessage());
-                    throw new IntranetException("Error durante el guardado, No se ha podido crear la oferta. Error Interno");
+                    log.error(LogConstants.LOG_NOOFERTA, oferta.getIdOferta(), e.getMessage());
+                    throw new IntranetException(LogConstants. LOG_ERROR_OFERTA);
                 }
             }
             return resultado;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -312,7 +314,7 @@ public class OfertasServiceImpl implements OfertasService {
                 ROOTDIRECTORY = "C:";
             }*/
 
-            log.debug("REST request to edit Offer: {} by {}", oferta.getIdOferta(), userLoggedIn);
+            log.debug(LogConstants.LOG_EDITAR_OFERTA, oferta.getIdOferta(), userLoggedIn);
 
             if (oferta != null) {
                 oferta = validateNOferta(oferta, userLoggedIn);
@@ -345,15 +347,15 @@ public class OfertasServiceImpl implements OfertasService {
                             idEstadoOferta, idResponsableComercial, oferta.getAutor());
                     urlOfertaNew = oferta.getUrl();
                 } catch (Exception e) {
-                    log.error("Error al editar la oferta : {}: \t{}", oferta.getIdOferta(), e.getMessage());
+                    log.error(LogConstants.LOG_ERROR_EDITAR, oferta.getIdOferta(), e.getMessage());
                     e.printStackTrace();
-                    throw new IntranetException("Error durante el guardado, No se ha podido crear la oferta. Error Interno");
+                    throw new IntranetException(LogConstants.LOG_ERROR_OFERTA);
                 }
             }
             return oferta;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -369,41 +371,41 @@ public class OfertasServiceImpl implements OfertasService {
     public Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception {
         List<PrOfertas> ofertaList = new ArrayList<>();
         HttpHeaders responseHeaders = new HttpHeaders();
-        String uri = "/oferta";
+        String uri = Constants.OFERTA;
         responseHeaders.setLocation(new URI(uri));
-        responseHeaders.add("Borrado de ofertas", "Borrando ofertas");
+        responseHeaders.add(Constants.BORRAR_OFERTA, Constants.BORRAR_OFERTA2);
 
 
-        log.debug("REST request to ususcribe Oferta with id: {}", idOferta);
+        log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
         if (idOferta != null) {
             // Recuperamos una oferta
             PrOfertas oferta = ofertasRepository.getOne(idOferta);
             if (oferta == null) {
-                log.error("[{}] Intentando dar de baja una Oferta con id[{}] no existente. Lanzando {}",
+                log.error(LogConstants.LOG_DARBAJA_OFERTA,
                         userLoggedIn, idOferta, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
             }
-            log.debug("\n\tId Oferta: {}\n\tFechaBaja: {}", idOferta, oferta.getFechaBaja());
+            log.debug(LogConstants.LOG_ID_FECHA_OFERTA, idOferta, oferta.getFechaBaja());
 
             try {
-                log.info("\n{} va a borrar la oferta {}", userLoggedIn, oferta.getUrl());
+                log.info(LogConstants.LOG_BORRAR_OFERTA, userLoggedIn, oferta.getUrl());
                 ofertasRepository.actualizarFechaBajaOfertaPorIdOferta(idOferta, fechaBaja);
-                log.info("\n{} Oferta {} borrada correctamente", userLoggedIn, oferta.getUrl());
+                log.info(LogConstants.LOG_BORRAR_OFERTA2, userLoggedIn, oferta.getUrl());
                 ofertaList.add(oferta);
             } catch (Exception e) {
-                log.error("No se ha podido borrar la oferta {}: \n\t{}", oferta.getIdOferta(), e.getMessage());
-                logError.error("No se ha podido borrar la oferta {}: \n\t{}", oferta.getIdOferta(), e.getMessage());
-                throw new IntranetException("Error durante el guardado, No se ha podido borrar la oferta. Error Interno");
+                log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
+                logError.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
+                throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
             }
 
             // Al dar de baja la oferta en BBDD, se elimina también el fichero guardado en la URL de la ruta determinada
             try {
                 String rutaOferta = oferta.getUrl();
                 FileUtils.forceDelete(FileUtils.getFile(rutaOferta));
-                log.info("\n{} ha eliminado la oferta correctamente: {}", userLoggedIn, oferta.getUrl());
+                log.info(LogConstants.LOG_BORRAR_OFERTA5, userLoggedIn, oferta.getUrl());
             } catch (IOException e) {
-                log.error("Excepcion al intentar eliminar la ruta del fichero: {}", e.getMessage());
+                log.error(LogConstants.LOG_BORRAR_OFERTA6, e.getMessage());
             }
         }
 
@@ -432,10 +434,10 @@ public class OfertasServiceImpl implements OfertasService {
             ROOTDIRECTORY = "C:";
         }*/
 
-        log.debug("REST request to update Oferta's list: {}", listaOfertas.size());
+        log.debug(LogConstants.LOG_BORRAR_OFERTA7, listaOfertas.size());
 
         for (PrOfertas oferta : listaOfertas) {
-            log.debug("Oferta a actualizar: {}", oferta.getIdOferta());
+            log.debug(LogConstants.LOG_ACTUALIZAR_OFERTA, oferta.getIdOferta());
             oferta = validateNOferta(oferta, userLoggedIn);
             oferta = validateNVersion(oferta, userLoggedIn);
             oferta = validateNRevision(oferta, userLoggedIn);
@@ -448,10 +450,10 @@ public class OfertasServiceImpl implements OfertasService {
             oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             String urlFinal = parseUrl(oferta);
             oferta.setUrl(ROOTDIRECTORY + urlFinal);
-            log.debug("Oferta actualizada en URL {} por el usuario {}", urlFinal, userLoggedIn);
+            log.debug(LogConstants.LOG_ACTUALIZAR_OFERTA2, urlFinal, userLoggedIn);
             ofertasRepository.save(oferta);
         }
-        return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("PrOfertas actualizadas")).build();
+        return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.UPDATE_OFERTA)).build();
     }
 
     /**
@@ -477,7 +479,7 @@ public class OfertasServiceImpl implements OfertasService {
         // Se obtiene el nombre del documento
         if (!oferta.getUrl().contains(OFERTAS)) {
             return OFERTAS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "21 Propuesta Tecnica-Oferta" + BARRA + fileName;
+                    projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA2 + BARRA + fileName;
         }
         return "";
         /*return "/" + OFERTAS + "/" + firstCharRoot + "/" + nombreCliente + "/" + projectID + "-" +
@@ -498,7 +500,7 @@ public class OfertasServiceImpl implements OfertasService {
                 multipartFile.getOriginalFilename());*/ // Pruebas en localhost
         File path = new File(ROOTDIRECTORY + urlOfertaNew);   // Pruebas en DEV/PRE
         if (!path.exists()) {
-            log.info("\nSe crea un nuevo directorio");
+            log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlOfertaNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
             path2.mkdirs();
@@ -558,14 +560,14 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroVersion() == null) {
-                log.error("[{}] El campo numeroVersion no puede ser nulo", userLoggedIn);
+                log.error(LogConstants.LOG_NUMEROVERSION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_VERSION_NOT_NULL);
             } else {
                 return oferta;
             }
         } catch (IntranetException e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -574,14 +576,14 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroOferta() == null) {
-                log.error("[{}] El campo numeroOferta no puede ser nulo", userLoggedIn);
+                log.error(LogConstants.LOG_NUMEROOFERTA, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_OFERTA_NOT_NULL);
             } else {
                 return oferta;
             }
         } catch (IntranetException e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -590,14 +592,14 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateNRevision(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getNumeroRevision() == null) {
-                log.error("[{}] El campo numeroRevision no puede ser nulo", userLoggedIn);
+                log.error(LogConstants.LOG_NUMEROREVISION, userLoggedIn);
                 throw new IntranetException(ErroresEnum.N_REVISION_NOT_NULL);
             } else {
                 return oferta;
             }
         } catch (IntranetException e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -606,14 +608,14 @@ public class OfertasServiceImpl implements OfertasService {
     public PrOfertas validateidResponsableComercial(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         try {
             if (oferta.getIdResponsableComercial() == null) {
-                log.error("[{}] El campo idResponsableComercial no puede ser nulo", userLoggedIn);
+                log.error(LogConstants.LOG_IDRESPONSABLECOMERCIAL, userLoggedIn);
                 throw new IntranetException(ErroresEnum.ID_RESPONSABLE_COMERCIAL_NOT_NULL);
             } else {
                 return oferta;
             }
         } catch (IntranetException e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -626,7 +628,7 @@ public class OfertasServiceImpl implements OfertasService {
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
+            log.error(LogConstants.LOG_CARACTER,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);
         }
@@ -640,7 +642,7 @@ public class OfertasServiceImpl implements OfertasService {
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (MATCHER.find()) {
-            log.error("[{}] El nombre del archivo no puede tener un nombre reservado. Lanzando {}",
+            log.error(LogConstants.LOG_RESERVADO,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);
         }
@@ -648,7 +650,7 @@ public class OfertasServiceImpl implements OfertasService {
 
     private void validateFilenameLength(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         if (oferta.getUrl() != null && oferta.getUrl().length() > 100) {
-            log.error("[{}] El nombre del archivo no puede exceder 100 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_CARACTER2,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -662,7 +664,7 @@ public class OfertasServiceImpl implements OfertasService {
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] Extensión de archivo inválida. Lanzando {}",
+            log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }

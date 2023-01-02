@@ -1,7 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import com.fasterxml.jackson.databind.introspect.TypeResolutionContext;
-import es.futurespace.intranet.controller.mantenimiento.AlarmaController;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -46,7 +44,7 @@ public class AlarmaControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test

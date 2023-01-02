@@ -3,13 +3,12 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoProyectoOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -46,7 +45,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         try {
             TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
             List<CtTiposProyecto> ctTiposProyectoList = tipoProyectoOnStartupCache.getAllTipoProyecto(soloActivos);
-            log.debug("[{}] ctTiposProyectoList.size = {}", userLoggedIn, ctTiposProyectoList.size());
+            log.debug(LogConstants.LOG_CT_TPROYECTO_SIZE, userLoggedIn, ctTiposProyectoList.size());
             if (log.isTraceEnabled()) {
                 ctTiposProyectoList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
@@ -72,9 +71,9 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         //validacion
         validateId(idTipoProyecto, userLoggedIn);
         CtTiposProyecto ctTiposProyecto = tipoProyectoOnStartupCache.getTipoProyectoById(idTipoProyecto);
-        log.debug("[{}] tipo proyectos = ", ctTiposProyecto);
+        log.debug(LogConstants.LOG_TPROYECTO, ctTiposProyecto);
         if (ctTiposProyecto == null) {
-            log.error("[{}] tipos de proyectos con id[{}] = null. Lanzando {}", userLoggedIn, idTipoProyecto,
+            log.error(LogConstants.LOG_TPROYECTO_IDNULL, userLoggedIn, idTipoProyecto,
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND);
         }
@@ -99,11 +98,11 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         //validation of the name given
         String nombre = ctTiposProyecto.getNombre();
         validateNombre(nombre, userLoggedIn);
-        log.debug("[{}] Buscando tipos de proyectos con nombre=[{}]", userLoggedIn, nombre);
+        log.debug(LogConstants.LOG_TPROYECTO_SEARCH, userLoggedIn, nombre);
         // if the tupe already exists in the cache we throw an exception
         CtTiposProyecto ctTiposProyectoAux = tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre);
         if (ctTiposProyectoAux != null && ctTiposProyectoAux.getFechaBaja() == null) {
-            log.error("[{}] tipo proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_TPROYECTO_EXIST,
                     userLoggedIn, nombre, ctTiposProyecto.getIdTipoProyecto(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
         }
@@ -112,7 +111,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
 
         // we save the new type in the repository and reconfigure the cache to have the new type in it
         ctTiposProyecto = tipoProyectoRepository.save(ctTiposProyecto);
-        log.debug("[{}] Tipo Proyecto = {}", userLoggedIn, ctTiposProyecto);
+        log.debug(LogConstants.LOG_TPROYECTO2, userLoggedIn, ctTiposProyecto);
         tipoProyectoOnStartupCache.reconfigure();
 
         return ctTiposProyecto;
@@ -143,14 +142,14 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         //If there is a project type with the same name already, we throw an exception
         CtTiposProyecto ctTiposProyectoAux = tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre);
         if (ctTiposProyectoAux != null && ctTiposProyectoAux.getFechaBaja() == null) {
-            log.error("[{}] tipo proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_TPROYECTO_EXIST,
                     userLoggedIn, nombre, ctTiposProyecto.getIdTipoProyecto(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
         }
         //Validation of the name
         validateNombre(nombre, userLoggedIn);
         validateNombreExists(tipoProyectoOnStartupCache, idTipoProyecto, nombre, userLoggedIn);
-        log.debug("[{}] Actualizando Tipo de Proyecto con id[{}]", userLoggedIn, ctTiposProyecto.getIdTipoProyecto());
+        log.debug(LogConstants.LOG_TPROYECTO_UPDATE, userLoggedIn, ctTiposProyecto.getIdTipoProyecto());
 
         // We set the id cia of the user who modified this type
         Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
@@ -161,7 +160,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
                 ctTiposProyecto.getNombre(),
                 ctTiposProyecto.getIdCiaUsuarioModi()
         );
-        log.debug("[{}] Tipo de Proyecto = {}", userLoggedIn, ctTiposProyecto);
+        log.debug(LogConstants.LOG_TPROYECTO2, userLoggedIn, ctTiposProyecto);
 
         // We reset the cacha to have the modified
         tipoProyectoOnStartupCache.reconfigure();
@@ -183,11 +182,11 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
         TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
         CtTiposProyecto ctTiposProyecto = tipoProyectoOnStartupCache.getTipoProyectoById(idTipoProyecto);
         if (ctTiposProyecto == null) {
-            log.error("[{}] Intentando dar de baja un Tipo Proyecto con id[{}] no existente. Lanzando {}",
+            log.error(LogConstants.LOG_TPROYECTO_TRY_BAJA,
                     userLoggedIn, idTipoProyecto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND);
         }
-        log.debug("[{}] Dando de baja Tipo Proyecto con id[{}]", userLoggedIn, idTipoProyecto);
+        log.debug(LogConstants.LOG_TPROYECTO_BAJA, userLoggedIn, idTipoProyecto);
 
 
         ctTiposProyecto.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
@@ -197,7 +196,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
                 ctTiposProyecto.getFechaBaja(),
                 ctTiposProyecto.getIdCiaUsuarioBaja()
         );
-        log.debug("[{}] tipos de proyectos con id[{}] dada de baja. Usuario_modificacion=[{}]",
+        log.debug(LogConstants.LOG_TPROYECTO_BAJA_MOD,
                 userLoggedIn, idTipoProyecto, ctTiposProyecto.getIdCiaUsuarioModi());
         tipoProyectoOnStartupCache.reconfigure();
 
@@ -213,13 +212,13 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      * @throws IntranetException si el nombre es nulo
      */
     private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando nombre [{}]", userLoggedIn, nombre);
+        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL);
         } else if (nombre.length() > 50) {
-            log.error("[{}] El campo nombre supera la longitud maxima. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -234,9 +233,9 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      * @throws IntranetException si el id no existe
      */
     private void validateId(Integer idTipoProyecto, String userLoggedIn) throws IntranetException {
-        log.debug("[{}] Validando id [{}]", userLoggedIn, idTipoProyecto);
+        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, idTipoProyecto);
         if (idTipoProyecto == null || idTipoProyecto < 0) {
-            log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_NOT_NULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_PROJECT_TYPE);
         }
@@ -255,7 +254,7 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
                                       String userLoggedIn) throws IntranetException {
         CtTiposProyecto ctTiposProyecto = tipoProyectosCache.getTipoProyectoByNombre(nombre);
         if (ctTiposProyecto != null && nombreExists(ctTiposProyecto, nombre, idTipoProyecto)) {
-            log.error("[{}] tipo de proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
+            log.error(LogConstants.LOG_TPROYECTO_EXIST,
                     userLoggedIn, nombre, idTipoProyecto, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
         }

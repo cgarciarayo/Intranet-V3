@@ -30,7 +30,6 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 
 public class EmpleadosControllerTest {
@@ -62,7 +61,6 @@ public class EmpleadosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
         EmEmpleados empleados = new EmEmpleados();
-        empleados.setIdCiaEmpleado(0);
         List<EmEmpleados> empleadosList = Arrays.asList(empleados);
 
 
@@ -102,7 +100,7 @@ public class EmpleadosControllerTest {
                     StringUtils.EMPTY, 0);
 
         } catch (IntranetException e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());

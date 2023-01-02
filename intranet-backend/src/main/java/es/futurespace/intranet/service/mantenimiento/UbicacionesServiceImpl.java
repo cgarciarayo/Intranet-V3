@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -35,7 +36,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
     @Override
     public UbicacionesDTO getUbicaciones() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Paises y Provincias", userLoggedIn);
+        log.info(LogConstants.LOG_GET_UBICACION, userLoggedIn);
 
         try {
             UbicacionesDTO ubicaciones = new UbicacionesDTO();
@@ -46,17 +47,17 @@ public class UbicacionesServiceImpl implements UbicacionesService {
             ubicaciones.setPaisesList(paisesList);
             ubicaciones.setProvinciasList(provinciasList);
 
-            log.debug("[{}] ubicaciones = {}",
+            log.debug(LogConstants.LOG_UBICACION,
                     SecurityUtils.getCurrentUserLogin(),
                     ubicaciones);
             if (log.isTraceEnabled()) {
-                paisesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+                paisesList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
 
             return ubicaciones;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -69,19 +70,19 @@ public class UbicacionesServiceImpl implements UbicacionesService {
     @Override
     public List<CtPaises> getPaises() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Paises", userLoggedIn);
+        log.info(LogConstants.LOG_GET_PAISES, userLoggedIn);
 
         try {
             List<CtPaises> paisesList = paisRepository.findAll();
 
-            log.debug("[{}] paisesList = {}",
+            log.debug(LogConstants.LOG_PAISES,
                     SecurityUtils.getCurrentUserLogin(),
                     paisesList);
 
             return paisesList;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -94,19 +95,19 @@ public class UbicacionesServiceImpl implements UbicacionesService {
     @Override
     public List<CtProvincias> getProvincias() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Provincias", userLoggedIn);
+        log.info(LogConstants.LOG_GET_PROVINCIAS, userLoggedIn);
 
         try {
             List<CtProvincias> provinciasList = provinciaRepository.findAll();
 
-            log.debug("[{}] provinciasList = {}",
+            log.debug(LogConstants.LOG_PROVINCIAS,
                     SecurityUtils.getCurrentUserLogin(),
                     provinciasList);
 
             return provinciasList;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

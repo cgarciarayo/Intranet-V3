@@ -4,6 +4,8 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -21,12 +23,12 @@ public class ProyectosCron {
 
     private static final Logger log = FsLogManager.getLogger(ProyectosCron.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
+    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
 
-    private static final String MAIL_DATE_FORMAT = "dd/MM/yyyy";
+    private static final String MAIL_DATE_FORMAT = Constants.FORMAT_STRING;
 
-    private static final String USER_LOGGED = "FUTURE SPACE";
+    private static final String USER_LOGGED = Constants.USER_LOGGED;
     private static final Integer USER_UIDCIA = 0;
 
     //private final EmailService emailService;
@@ -36,7 +38,7 @@ public class ProyectosCron {
 
     private final ProyectoRepository proyectoRepository;
 
-    private static final Integer FINALIZADA = 351;
+    private static final Integer FINALIZADA =Constants.FINALIZADA;
 
 
     public ProyectosCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
@@ -50,7 +52,7 @@ public class ProyectosCron {
      */
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
     private void setProjectFinalState() {
-        log.info("[{}] CRON - setProjectFinalState", USER_LOGGED);
+        log.info(LogConstants.LOG_CRON2, USER_LOGGED);
 
         try { //Acceder a todos los proyectos y actualizar
             LocalDate today = LocalDate.now();
@@ -62,7 +64,7 @@ public class ProyectosCron {
                 if (proyecto.getFechaFin() != null) {
                     if (proyecto.getFechaFin().before(SQLToday)) {
                         proyectoRepository.projectFinished(proyecto.getIdProyecto(), FINALIZADA);
-                        log.info("[{}] CRON - FechaFin updated", USER_LOGGED);
+                        log.info(LogConstants.LOG_CRON, USER_LOGGED);
                     }
                 }
             }

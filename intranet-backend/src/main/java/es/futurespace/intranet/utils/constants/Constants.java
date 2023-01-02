@@ -86,6 +86,11 @@ public final class Constants {
     public static final String DOCUMENTO_CREADO = "Document Created";
     public static final String DOCUMENTO_UPDATE = "Document updated";
     public static final String DOCUMENTO_ID_NULL = "ID Document is null";
+    public static final String NULL = " NULL,";
+    public static final String APPEND = "'";
+    public static final String APPEND2 = ",'";
+    public static final String APPEND3 = "',";
+    public static final String P_C = ";";
 
     public static final String DOCUMENTO_DELETE = "Document deleted";
 
@@ -96,10 +101,20 @@ public final class Constants {
     public static final String TIPO_DOCUMENTO5 = "Comunicación";
     public static final String TIPO_DOCUMENTO6 = "Permisos";
 
+    public static final String VIDEO_CREATED = "Video created";
+    public static final String VIDEO_UPDATED = "Video updated";
+    public static final String VIDEO_ELIMINATED = "Video eliminated";
+
+
     public static final long TIEMPO_BLOQUEO = 60;
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
     public static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
+    public static final Integer PEDIDO = 6;
+
+    public static final String CONFIRMACION = "si";
+    public static final String NEGACION = "no";
+
 
     public static final String DOCUMENTS = "cmDocumentos";
 
@@ -126,6 +141,14 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
 
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
+    public static final String CONSULTA_PL = "consultaPL";
+    public static final String CONSULTA_VACACIONES_RT = "consultaVacacionesRT";
+    public static final String CONSULTA_VACACIONES_MAN = "consultasVacacionesManager";
+    public static final String CONSULTA_MANAGER = "consultaManager";
+    public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
+    public static final String CONSULTA_VALIDADOR = "consultaValidador";
+    public static final String CONSULTA_RC ="consultaRC";
+    public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
 
     public static final String FECHA_INPUT = "fechas";
 
@@ -180,7 +203,18 @@ public final class Constants {
     public static final String CONTROL_ACCESO = "AccessControll.madrid";
     public static final String CONTROL_ACCESO2 = "AccessControll.CPD";
     public static final String CONTROL_ACCESO3 = "AccessControll.Almacen";
-
+    public static final String FALLO_PROCEDENCIA = "<br/>-Madrid";
+    public static final String FALLO_PROCEDENCIA2 = "<br/>-Cuenca";
+    public static final String FALLO_PROCEDENCIA3 = "<br/>-CPD";
+    public static final String FALLO_PROCEDENCIA4 = "<br/>-Almacén";
+    public static final String FALLO_PROCEDENCIA5 = "<br>";
+    public static final String SEND_MASS = "sendMass";
+    public static final String REPLACE_PROYECTO = "&lt;PROYECTO&gt;";
+    public static final String REPLACE_EMPLEADO = "&lt;EMPLEADO&gt;";
+    public static final String REPLACE_PERIODO = "&lt;PERIODO&gt;";
+    public static final String ESTADO_SUBIDA = "Estado_Subida";
+    public static final String API_URL ="/GestorArchivosOfertas";
+    public static final String FILE_PATH="filePath";
     public static final String ESTADO_FICHAJE = "Conexion";
 
     public static final String ESTADO_FICHAJE2 = "Desconexion";
@@ -222,6 +256,9 @@ public final class Constants {
     public static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
     public static final String NOMBRE_EMPLEADO = "nombreEmpleado";
     public static final String ESTADO = "estado";
+    public static final String ERROR_STRING= "Error";
+    public static final String OK_STRING="OK";
+    public static final String OK_RUTA="ruta";
     public static final String ACTIVIDAD = "conActividad";
     public static final String MANAGER_NAMES = "managerNames";
     public static final String RT_NAMES = "rTNames";
@@ -245,6 +282,7 @@ public final class Constants {
     public static final String VALIDADOR = "validador";
 
     public static final Integer MODIFICADA = 5;
+    public static final Integer PERDIDA = 5;
 
     public static final int ID_ESTADO_VALIDADO = 3;
     public static final int ID_ESTADO_COMPLETADO = 2;
@@ -315,6 +353,22 @@ public final class Constants {
     public static final int FILTER_OPTION_ALL = 4;
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
+    public static final String OFERTAS = "Ofertas";
+    public static final Integer FINALIZADA= 351;
+    public static final Integer CIERRE = 7;
+    public  static final String BARRA = "file.separator";
+    public  static final String URI_OFERTA = "/ofertasProyecto";
+    public  static final String HEADER_OFERTA = "Crear_ofertas";
+    public  static final String HEADER_OFERTA2 = "Creando ofertas";
+    public  static final String OFERTA="/oferta";
+    public  static final String BORRAR_OFERTA="Borrado de ofertas";
+    public  static final String BORRAR_OFERTA2="Borrando ofertas";
+    public  static final String UPDATE_OFERTA="PrOfertas actualizadas";
+    public  static final String BARRA1="20 Confeccion de la Oferta";
+    public  static final String BARRA2="21 Propuesta Tecnica-Oferta";
+    public  static final String BARRA3="25 Pedido de Cliente";
+
+
     //////////////////////////////CONTROLADORES/////////////////////////
 
     //////////////////////Comunicacion controller//////////////////////
@@ -381,6 +435,15 @@ public final class Constants {
     public static final String NOMBRE_DIA_FUTURE_VACACIONES = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
     public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
+
+    ///////////////////////PROYECTOS////////////////////////////
+    public static final String FORMAT_STRING = "dd/MM/yyyy";
+    public static final String WHERE_STRING = " WHERE";
+    public static final String AND_STRING = " AND";
+    public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";
+    public static final String FECHA_FIN_PROYECTOS = "p.fechaFin";
+    public static final String FECHA_GARANTIA = "p.fechaGarantia";
+    public static final String FECHA_KICKOFF = "p.fechaKickOff";
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
@@ -405,6 +468,21 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
 
+    ////////////////////Rentabilidad/////////////////////////
+    public static final String INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
+    public static final String INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
+    public static final String RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";
+    public static final String OFERTAPADREHIJO = "[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]";
+    public static final String HIJOIGUALPADRE = "[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]";
+    public static final String INGRESOSMENOSGASTOSHIJO = "[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]";
+    public static final String RENTABILIDADPADRE2 = "[rentabilidadPadre] Rentabilidad del padre: [{}]";
+    public static final String RENTABILIDADFIN = "Fin Calculo Rentabilidad Final: [{}]";
+    public static final String DELETEEJECUTION = "[{}] - deleteEjectuion";
+
+    ///////////////////Solicitudes/////////////////////////
+    public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
+    public static final String NOPAGINATION = "Reading posts without pagination";
+    public static final String PAGINATION = "Reading posts with pagination";
 
 }
 

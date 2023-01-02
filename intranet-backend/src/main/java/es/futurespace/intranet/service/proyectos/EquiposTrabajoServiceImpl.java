@@ -4,14 +4,16 @@ import es.futurespace.intranet.dto.EmpleadoEquipoDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrEquiposTrabajo;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.EquiposTrabajoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.mail.MessagingException;
+import javax.validation.Configuration;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
 import java.text.DateFormat;
@@ -28,10 +31,10 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
 
 
 /**
@@ -43,7 +46,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EquiposTrabajoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String PROJECT_NOT_EXIST = "[{}] - Project with code {} does not exist.";
+    private static final String PROJECT_NOT_EXIST = LogConstants.PROJECTCODE_NOT_EXIST;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -75,7 +78,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] - Saving list of employees assigned as workteam in project {}", userLogged, idProyecto);
+            log.info(LogConstants.LOG_SAVE_EMPLEADOSEQUIPOTRABAJO, userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
@@ -100,7 +103,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] - Saving list of employees assigned as workteam in project {}", userLogged, idProyecto);
+            log.info(LogConstants.LOG_SAVE_EMPLEADOSEQUIPOTRABAJO, userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
 
@@ -125,7 +128,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
-            log.info("[{}] - Updating list of employees assigned as workteam in project {}", userLogged, idProyecto);
+            log.info(LogConstants.LOG_UPDATE_EQUIPOTRABAJO, userLogged, idProyecto);
 
             PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
             List<Integer> idEmpleadosViejosEquipoTrabajo = equiposTrabajoRepository.getIdCiaEmpleadosById(idProyecto);
@@ -218,7 +221,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         if (fecha == null || fecha.isEmpty()) {
             return null;
         } else {
-            DateFormat sourceFormat = new SimpleDateFormat("dd/MM/yyyy");
+            DateFormat sourceFormat = new SimpleDateFormat(Constants.FORMAT_STRING);
             try {
                 return new Date(sourceFormat.parse(fecha).getTime());
             } catch (ParseException e) {
@@ -242,7 +245,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         EmEmpleados empleadoAValidar;
         Date currentDate = Date.valueOf(LocalDate.now());
 
-        log.info("[{}] - Validation of workteam for project {} has been started", userLogged, proyecto.getIdProyecto());
+        log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO, userLogged, proyecto.getIdProyecto());
 
         // Para evitar conflictos a la hora de crear un proyecto
         if (proyecto.getIdProyecto() != null) {
@@ -251,7 +254,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
 
         if (proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null) {
-            log.error("[{}] any date is null. Throwing {}",
+            log.error(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_DATES);
         }
@@ -267,27 +270,27 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
                 if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
-                    log.info("[{}] - Employee with code {} has been discharged an can not be validator for project {}",
+                    log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
                             userLogged, empleadoAValidar.getIdCiaEmpleado(), proyecto.getIdProyecto());
 
-                    log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                    log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
                             proyecto.getIdProyecto());
                     throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
                 }
             }
             if (!encontrado) {
-                log.info("[{}] - The RT does not appear in the workteam of the project {}",
+                log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,
                         userLogged, proyecto.getIdProyecto());
 
-                log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+                log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
                         proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
         } else {
-            log.info("[{}] - The RT does not appear in the workteam of the project {}",
+            log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,
                     userLogged, proyecto.getIdProyecto());
 
-            log.info("[{}] - Validation of workteam for project {} has not been passed correctly", userLogged,
+            log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
                     proyecto.getIdProyecto());
             throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
         }
@@ -295,12 +298,12 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
     private void validateIdCiaEmpleado(Integer idCiaEmpleado, String userLogged) throws IntranetException {
         if (idCiaEmpleado == null) {
-            log.error("[{}] idCiaEmpleado is null. Throwing {}",
+            log.error(LogConstants.LOG_VALIDATEIDCIAEMPLEADO,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_CIA_EMPLOYEE_NULL);
         }
         if (empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado) == null) {
-            log.error("[{}] idCiaEmpleado is not valid. Throwing {}",
+            log.error(LogConstants.LOG_VALIDATEIDCIAEMPLEADO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_EMPLOYEE);
         }

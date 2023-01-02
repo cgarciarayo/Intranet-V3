@@ -1,0 +1,327 @@
+package es.futurespace.intranet.controller.rentabilidad;
+
+import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.mocks.MockSecurityTest;
+import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
+import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
+import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+import org.apache.commons.lang3.StringUtils;
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Ignore;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+import org.mockito.stubbing.Answer;
+import org.mockito.stubbing.VoidAnswer1;
+import org.springframework.data.util.Pair;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.web.servlet.ModelAndView;
+
+import javax.servlet.http.HttpServletResponse;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+public class RentabilidadControllerTest{
+
+    @InjectMocks
+    RentabilidadController rentabilidadController;
+
+    @Mock
+    RentabilidadService rentabilidadService;
+    @Mock
+    EjecucionesService ejecucionesService;
+    @Mock
+    EstadosRentabilidadService estadosRentabilidadService;
+
+    @Before
+    public void setUp(){
+        MockitoAnnotations.initMocks(this);
+    }
+
+    @Ignore
+    @Test
+    public void testGetByDinamicQuery() {
+        ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> response = null;
+        MockSecurityTest.mockSecurity();
+
+
+        Date fechaInicio = new Date();
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+
+        /*
+        Mockito.when(estadosRentabilidadService.getRentProject(
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+        )).thenReturn(null);
+
+         */
+
+        try {
+            response = rentabilidadController.getByDinamicQuery(
+                    StringUtils.EMPTY,
+                    fechaInicioSql,
+                    fechaFinSql,
+                    new Integer(0),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>()
+            );
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+
+    }
+
+    @Test
+    @Ignore
+    public void testGetExcelRentabilidad() {
+        ModelAndView response = new ModelAndView();
+        ModelAndView result = new ModelAndView();
+        MockSecurityTest.mockSecurity();
+
+        Date fechaInicio = new Date();
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+
+        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+
+        try {
+            Mockito.when(estadosRentabilidadService.exportConsultaRent(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).then((Answer<?>) result);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        response = rentabilidadController.getExcelRentabilidad(
+                StringUtils.EMPTY,
+                fechaInicioSql,
+                fechaFinSql,
+                new Integer(0),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                httpServletResponse
+        );
+
+        Assert.assertEquals(HttpStatus.OK, response.getStatus());
+    }
+
+    public void testGetExcelCalidadProyecto() {
+        MockSecurityTest.mockSecurity();
+    }
+
+    @Test
+    public void testGetEjecucionesByIdProyecto() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<EjecucionesProyectoDTO> response = null;
+        EjecucionesProyectoDTO result = new EjecucionesProyectoDTO();
+        result.setIdProyecto(0);
+
+        try {
+            Mockito.when(ejecucionesService.getEjecucionesByIdProyecto(Mockito.anyInt()))
+                    .thenReturn(result);
+            response = rentabilidadController.getEjecucionesByIdProyecto(0);
+
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void testDeleteEjecution() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Void> response = null;
+        List<java.sql.Date> dateList = new ArrayList<>();
+        Integer idProyecto = new Integer(0);
+
+        try {
+            Mockito.doNothing().when(rentabilidadService).deleteEjecution(Mockito.any(),Mockito.any());
+            response = rentabilidadController.deleteEjecution(dateList, idProyecto);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void testSaveEjecuciones() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> response = null;
+
+        response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
+                Double.valueOf(1000));
+
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void testGetCostePuestos() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CostePuestosDTO> result = null;
+        CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
+
+        Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
+        result = rentabilidadController.getCostePuestos();
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
+
+    @Test
+    public void testGetEstadosRentabilidadByIdProyecto() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<EstadoRentabilidadDTO> response = null;
+        EstadoRentabilidadDTO result = new EstadoRentabilidadDTO();
+        result.setIdProyecto(0);
+
+        try {
+            Mockito.when(estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(Mockito.any()))
+                    .thenReturn(result);
+            response = rentabilidadController.getEstadosRentabilidadByIdProyecto(0);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void testSaveEstadosRentabilidad() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> result = null;
+
+        try{
+        Mockito.doNothing().when(rentabilidadService).saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any());
+        result = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
+
+    }catch(IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
+
+    @Test
+    public void testGetAllDistribution() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<DistribucionRentabilidadDTO>> response=null;
+        List<DistribucionRentabilidadDTO> results=new ArrayList<>();
+        Date fechaInicio = new Date();
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
+
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+        try {
+            Mockito.when(ejecucionesService.getAllProjectsExecution(Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any())).thenReturn(results);
+            response=rentabilidadController.getAllDistribution(fechaInicioSql,
+                    fechaFinSql,
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>()
+                    );
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    public void testGetAllDistributionExcel() {
+    }
+
+    @Test
+    public void testGetCalidad() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<CalidadDTO>> response = null;
+        List<CalidadDTO> result = new ArrayList<>();
+        Date date1 = new Date();
+        Date date2 = new Date();
+        java.sql.Date date1Sql = new java.sql.Date(date1.getTime());
+        java.sql.Date date2Sql = new java.sql.Date(date2.getTime());
+
+        Mockito.when(estadosRentabilidadService.getCalidadProject(
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any()
+        )).thenReturn(result);
+
+        try {
+            response = rentabilidadController.getCalidad(date1Sql,
+                    date2Sql, new ArrayList<>(), new ArrayList<>());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+    }
+
+    @Test
+    public void testIntegrarIAsRentabilidad() {
+        MockSecurityTest.mockSecurity();
+        try {
+            Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidad(Mockito.anyString(),
+                    Mockito.anyString(),
+                    Mockito.any());
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Test
+    public void testIntegrarIAsRentabilidadCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
+
+    }
+
+    @Test
+    public void testActualizarRentabilidadProyectosPadre() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
+
+    }
+
+    @Test
+    public void testActualizarRentabilidadProyectosPadreCron() {
+        MockSecurityTest.mockSecurity();
+        Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
+    }
+}

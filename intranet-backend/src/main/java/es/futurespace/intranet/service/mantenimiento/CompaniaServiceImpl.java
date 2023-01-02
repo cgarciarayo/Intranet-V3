@@ -2,13 +2,13 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.companias.CompaniasUtil;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -109,7 +109,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             // Valida los campos de compañia
             validateCompania(compania);
             compania = companiaRepository.save(compania);
-            log.info(LOG_INFO + " - created compania with nombreCompania:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST,
                     nombreCompania);
@@ -158,7 +158,7 @@ public class CompaniaServiceImpl implements CompaniaService {
                     compania.getWeb(), compania.getSector(), new Date(System.currentTimeMillis()),
                     compania.getIdCiaUsuarioAlta(),
                     compania.getIdCiaUsuarioModi());
-            log.info(LOG_INFO + " - updated company ",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST);
             CoCompania cl = companiaRepository.getOne(compania.getIdCompania());

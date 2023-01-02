@@ -1,15 +1,18 @@
 package es.futurespace.intranet.controller.mantenimiento;
+
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.utils.constants.*;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,13 +28,11 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.net.URI;
-import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 import static org.hibernate.id.IdentifierGenerator.ENTITY_NAME;
 
 
@@ -44,7 +45,7 @@ public class EmpleadosController {
 
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
-
+    private static final String EMPLOYEES = "EmEmpleados";
 
     private final EmpleadosService empleadosService;
 
@@ -150,7 +151,7 @@ public class EmpleadosController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_GET_ALLPROYECTOSTOSETINFO, userLogged);
+        log.info("[{}] - Getting all employees to set information into employee selector", userLogged);
 
 
         try {
@@ -205,7 +206,7 @@ public class EmpleadosController {
                 && userUidCia != idCia.intValue()) {
             log.error(LogConstants.LOG_ERROR_ACCESOSINPRIVILEGIO,
                     EmpleadosController.class.getSimpleName());
-            throw new IntranetException(ErrorConstants.MSGERROR_USUARIO_SIN_PRIVILEGIOS_NO_PUEDE_ACCEDER + ErroresEnum.UNAUTHORIZED);
+            throw new IntranetException("Un usuario sin privilegios no puede acceder a la informacion de otro empleado " + ErroresEnum.UNAUTHORIZED);
         }
 
         log.info(LogConstants.LOG_GET_EMPLOYEEWITHPOSITIONIDCIA, userLoggedIn, RequestMethod.GET, userUidCia);
@@ -248,7 +249,7 @@ public class EmpleadosController {
             EmEmpleados result = empleadosService.newEmployee(empleado, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/api/empleados/new" + result.getIdCiaEmpleado()))
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                    .headers(HeaderUtil.createEntityCreationAlert(EMPLOYEES, result.getIdCiaEmpleado().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -294,7 +295,7 @@ public class EmpleadosController {
 
             return ResponseEntity.created(new URI("/api/empleado/update" + result.getIdCiaEmpleado()))
                     .headers(HeaderUtil.createEntityUpdateAlert
-                            (Constants.EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                            (EMPLOYEES, result.getIdCiaEmpleado().toString()))
                     .body(result);
 
         } catch (IntranetException e) {
@@ -340,7 +341,7 @@ public class EmpleadosController {
 
             return ResponseEntity.created(new URI("/api/empleado/update" + result.getIdCiaEmpleado()))
                     .headers(HeaderUtil.createEntityUpdateAlert
-                            (Constants.EMPLOYEES, result.getIdCiaEmpleado().toString()))
+                            (EMPLOYEES, result.getIdCiaEmpleado().toString()))
                     .body(result);
 
         } catch (IntranetException e) {

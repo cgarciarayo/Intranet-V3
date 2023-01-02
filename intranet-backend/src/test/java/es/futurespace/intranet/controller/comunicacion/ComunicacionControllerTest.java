@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.comunicacion;
 
-import es.futurespace.intranet.controller.comunicacion.ComunicacionController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
@@ -17,7 +16,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +54,26 @@ public class ComunicacionControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
+    }
+    @Test
+    public void newDocumentTest() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CmDocumentos> result = null;
+        try {
+            CmDocumentos documento = new CmDocumentos();
+            documento.setIdDocumento(0);
+
+            Mockito.when(comunicacionService.newDocument(Mockito.any(), Mockito.any(), Mockito.anyString())).
+                    thenReturn(documento);
+
+            result = comunicacionController.newDocument(new CmDocumentos());
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertTrue(result.getBody() != null);
     }
 
 
@@ -196,6 +214,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertTrue(result.getBody()==null);
     }
 
     @Test

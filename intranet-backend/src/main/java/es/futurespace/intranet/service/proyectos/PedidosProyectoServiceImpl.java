@@ -6,15 +6,17 @@ import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.PathCreator;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -50,13 +52,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
+    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
     private Path ficheroEncontrado;
 
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String BARRA = System.getProperty("file.separator");
-    private static final String PEDIDOS = "Ofertas";
+    private static final String BARRA = System.getProperty(Constants.BARRA);
+    private static final String PEDIDOS = Constants.OFERTAS;
     private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "/";
     private static String urlPedidoNew;
 
@@ -93,7 +95,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                                List<Integer> pedidosEliminados, Integer idProyecto) throws Exception {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            log.info("[{}] - controlPedidos", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDOS, userLoggedIn);
             if (!pedidosNuevos.isEmpty()) {
                 savePedido(pedidosNuevos, idProyecto, userLoggedIn);
             }
@@ -103,7 +105,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 //            if(!pedidosModificados.isEmpty()){
 //                updatePedido(pedidosModificados, userLoggedIn);
 //            }
-            log.info("[{}] - controlPedidos - Fin Control de Pedidos", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDOS2, userLoggedIn);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -126,14 +128,14 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             final EmEmpleados empleadoLogado;
             empleadoLogado = validarUsuario();
 
-            log.info("[{}] - savePedido", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO, userLoggedIn);
             InputStream input;
 
             for (PedidoDTO pedido : pedidosNuevos) {
 
                 MultipartFile multipartFile = pedido.getFile();
                 String fileName = multipartFile.getOriginalFilename();
-                log.debug("[{}] - savePedido. Intento de guardado del fichero:\t{}", userLoggedIn, fileName);
+                log.debug(LogConstants.LOG_PEDIDO2, userLoggedIn, fileName);
                 validateSpecialCharactersFilename(fileName, userLoggedIn);
                 validateReservedFilenames(fileName, userLoggedIn);
                 validateFilenameLength(fileName, userLoggedIn);
@@ -181,7 +183,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     input = multipartFile.getInputStream();
                     String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
                     input.close();
-                    log.info("Fichero creado correctamente.");
+                    log.info(LogConstants.LOG_FICHERO);
                     prPedidosAGuardar.setUri(Paths.get(filePath).toString());
                     saveAndFlush(prPedidosAGuardar);
                 } else {
@@ -207,7 +209,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         try {
 
             PrPedidos nuevoPedido = null;
-            log.debug("REST request to create new order by {}", userLoggedIn);
+            log.debug(LogConstants.LOG_ORDER, userLoggedIn);
             if (pedido != null) {
 
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
@@ -243,13 +245,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
                     pedidoRepository.save(nuevoPedido);
                 } catch (DataAccessException e) {
-                    log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
-                    throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
+                    log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
+                    throw new IntranetException(LogConstants.LOG_NOPEDIDO);
                 }
             }
             return nuevoPedido;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -266,7 +268,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         //El fichero se va a guardar en este directorio
         File path = new File(rootDirectory + urlPedidoNew);   // Pruebas en DEV/PRE
         if (!path.exists()) {
-            log.info("\nSe crea un nuevo directorio");
+            log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
             File path2 = new File(nuevo);
             path2.mkdirs();
@@ -332,7 +334,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
             for (PrPedidos pedido : pedidosList) {
                 PrPedidos pedidoNuevo = null;
-                log.debug("REST request to create new order by {}", userLoggedIn);
+                log.debug(LogConstants.LOG_ORDER, userLoggedIn);
                 if (pedido != null) {
 
                     validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
@@ -372,14 +374,14 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                         pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
                         nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
                     } catch (DataAccessException e) {
-                        log.error("No se ha podido crear el pedido {}: \t{}", pedido.getId(), e.getMessage());
-                        throw new IntranetException("Error durante el guardado, No se ha podido crear el pedido. Error Interno");
+                        log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
+                        throw new IntranetException(LogConstants.LOG_NOPEDIDO2);
                     }
                 }
             }
             return nuevosPedidos;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -395,8 +397,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception {
         try {
             if (userLoggedIn != null) {
-                log.error("El empleado {}, o no tiene los roles necesarios\n " +
-                        "o está subiendo un pedido fuera de fecha al proyecto {}", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_EMPLEADO +
+                        LogConstants.LOG_EMPLEADO2, userLoggedIn, idProyecto);
 
                 if (!proyectoRepository.isProyectActive(idProyecto)) {
                     throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
@@ -422,9 +424,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception {
         try {
-            log.info("[{}] - updatePedido", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
             //Extraemos los datos recibidos
-            log.debug("Intento de guardado del pedido:\t{}", pedido.getId());
+            log.debug(LogConstants.LOG_PEDIDO4, pedido.getId());
             //Guardado del documento del prPedidos
             if (pedido != null) {
 
@@ -467,7 +469,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception {
         try {
-            log.info("[{}] - deleteAllPedidos", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO5, userLoggedIn);
             if (!listaIds.isEmpty()) {
                 for (Integer listaId : listaIds) {
                     deletePedido(listaId, userLoggedIn);
@@ -490,7 +492,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public void deletePedido(int idPedido, String userLoggedIn) throws Exception {
         try {
-            log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
+            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
             try {
                 pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
 
@@ -517,7 +519,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
         try {
             for (Integer idPedido : idPedidosList) {
-                log.info("[{}] - deletePedido {}", userLoggedIn, idPedido);
+                log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
                 try {
                     super.deleteById(idPedido);
                 } catch (NullPointerException npe) {
@@ -541,9 +543,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception {
         try {
-            log.info("PrPedidos guardado correctamente.");
+            log.info(LogConstants.LOG_PRPEDIDOS);
         } catch (Exception e) {
-            log.warn("Se ha encontrado un error durante el guardado.\n\t{}", e.getMessage(), e);
+            log.warn(LogConstants.LOG_PRPEDIDO2, e.getMessage(), e);
             throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
         }
     }
@@ -589,7 +591,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public PrPedidos getPedido(Integer id, String userLoggedIn) {
         try {
-            log.info("[{}] - getPedido", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO7, userLoggedIn);
             PrPedidos prPedidos;
 
             prPedidos = pedidoRepository.getOne(id);
@@ -612,7 +614,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn) {
         try {
-            log.info("[{}] - getAllPedidos", userLoggedIn);
+            log.info(LogConstants.LOG_PEDIDO8, userLoggedIn);
             List<PrPedidos> prPedidosList = pedidoRepository.findActiveByIdPro(idProyecto);
             return prPedidosList;
         } catch (Exception e) {
@@ -661,12 +663,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             Integer index = projectDescription.indexOf('/');
             String projectDescriptionCut = projectDescription.substring(0, index);
             return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescriptionCut + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
+                    projectDescriptionCut + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA3 + BARRA + fileName;
         }
         // Se obtiene el nombre del documento
         if (!pedido.getUri().contains(PEDIDOS)) {
             return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
-                    projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
+                    projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA3 + BARRA + fileName;
         }
         return "";
    /*     return BARRA + PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
@@ -683,7 +685,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] El nombre del archivo no puede contener caracteres especiales. Lanzando {}",
+            log.error(LogConstants.LOG_CARACTER,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);
         }
@@ -696,7 +698,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (MATCHER.find()) {
-            log.error("[{}] El nombre del archivo no puede tener un nombre reservado. Lanzando {}",
+            log.error(LogConstants.LOG_RESERVADO,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);
         }
@@ -704,7 +706,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateFilenameLength(String nombre, String userLoggedIn) throws IntranetException {
         if (nombre != null && nombre.length() > 100) {
-            log.error("[{}] El nombre del archivo no puede exceder 100 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_CARACTER2,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -717,7 +719,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] Extensión de archivo inválida. Lanzando {}",
+            log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }

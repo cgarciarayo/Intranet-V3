@@ -5,7 +5,6 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.service.mantenimiento.CompaniaService;
 import es.futurespace.intranet.service.mantenimiento.UbicacionesService;
 import org.junit.Assert;
 import org.junit.Before;

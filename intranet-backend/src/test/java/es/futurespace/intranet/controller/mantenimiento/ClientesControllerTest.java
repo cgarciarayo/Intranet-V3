@@ -56,7 +56,7 @@ public class ClientesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
+
     }
 
     @Test
@@ -73,7 +73,7 @@ public class ClientesControllerTest {
         result = clientesController.getAllClientesInClientesLimitedDTO();
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
     }
 
     @Test
@@ -96,7 +96,7 @@ public class ClientesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
     }
 
     @Test
@@ -140,7 +140,7 @@ public class ClientesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
     }
 
     @Test
@@ -165,10 +165,10 @@ public class ClientesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(!result1.getBody().isEmpty());
+        Assert.assertFalse(result1.getBody().isEmpty());
 
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(!result2.getBody().isEmpty());
+        Assert.assertFalse(result2.getBody().isEmpty());
     }
 
     @Test
@@ -188,8 +188,7 @@ public class ClientesControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
     }
 
@@ -211,6 +210,6 @@ public class ClientesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 }

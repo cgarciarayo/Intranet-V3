@@ -6,12 +6,9 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.utils.constants.*;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
@@ -19,6 +16,9 @@ import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
 import es.futurespace.intranet.service.ia.ImputacionesActividadService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.*;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -466,6 +466,7 @@ public class ImputacionesActividadController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+
     /**
      * GET  /ia/consultas/{originView}
      * Devuelve las imputaciones de los empleados para que sean consultadas
@@ -544,7 +545,7 @@ public class ImputacionesActividadController {
                                             @RequestParam java.sql.Date fechaFin,
                                             @RequestParam(required = false) List<Integer> idManagerList,
                                             @RequestParam(required = false) List<Integer> idRTList,
-                                            @RequestParam(required = false) List <Integer> idProyectoList,
+                                            @RequestParam(required = false) List<Integer> idProyectoList,
                                             @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
                                             @RequestBody(required = false) List<String> managerAndRTNames,
                                             HttpServletResponse response) {
@@ -702,7 +703,6 @@ public class ImputacionesActividadController {
                                                                       @RequestParam List<Integer> idsManagers) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {
@@ -721,11 +721,10 @@ public class ImputacionesActividadController {
     }
 
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<LinkedHashSet<String>> getFechassManagers(@RequestParam Date fechaInicio,
-                                                             @RequestParam Date fechaFin) throws IntranetException {
+    ResponseEntity<LinkedHashSet<String>> getFechasManagers(@RequestParam Date fechaInicio,
+                                                            @RequestParam Date fechaFin) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {
@@ -757,7 +756,6 @@ public class ImputacionesActividadController {
                                                            @RequestParam List<Integer> idsRT) throws IntranetException {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
         if (empleadoLogeado == null) {

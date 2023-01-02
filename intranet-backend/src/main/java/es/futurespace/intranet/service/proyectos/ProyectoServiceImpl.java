@@ -10,6 +10,8 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -61,12 +63,12 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     // Constant class
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final Integer PEDIDO = 6;
-    private static final Integer PROPUESTA = 3;
-    private static final Integer ACUERDO = 4;
-    private static final Integer PERDIDA = 5;
-    private static final Integer CIERRE = 7;
-    private static final Integer FINALIZADA = 351;
+    private static final Integer PEDIDO = Constants.PEDIDO;
+    private static final Integer PROPUESTA = Constants.INICIOS_FALLIDOS_PERMITIDOS ;
+    private static final Integer ACUERDO = Constants.FILTER_OPTION_ALL;
+    private static final Integer PERDIDA = Constants.PERDIDA;;
+    private static final Integer CIERRE = Constants.CIERRE;
+    private static final Integer FINALIZADA =Constants.FINALIZADA;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -127,7 +129,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
         }
-        log.info("[{}] - Getting proyecto with code {}", usserLogged,
+        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged,
                 idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
@@ -210,7 +212,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException {
         if (idProyecto == null)
             throw new IntranetException(PROJECT_ID_IS_NULL);
-        log.info("[{}] - Getting proyecto with code {}", usserLogged, idProyecto);
+        log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
@@ -220,7 +222,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] createProyecto", userLoggedIn);
+        log.info(LogConstants.LOG_PROYECTO_CREADO, userLoggedIn);
 
         try {
 
@@ -255,7 +257,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
             } else {
-                log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
+                log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -298,7 +300,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     public List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Crea Proyectos", userLoggedIn);
+        log.info(LogConstants.LOG_PROYECTOS_CREADOS, userLoggedIn);
 
         for (ProyectosDTO proyectosDTO : proyectosDTOList) {
             try {
@@ -334,7 +336,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
 
                 } else {
-                    log.error("[{}] - Validators list can not be null for new project", userLoggedIn);
+                    log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
                     throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
                 }
 
@@ -381,7 +383,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         //Lista de roles del empleado
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
 
-        log.info("[{}] updateProyecto", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         try {
             validateProject(proyectosDTO);
             if (idProyecto == null) {
@@ -423,7 +425,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
             } else {
-                log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_VALIDAR_LIST2, userLoggedIn, idProyecto);
                 throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
@@ -432,18 +434,18 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
             if (estadoRentabilidad == null) {
                 if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
-                    log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
             } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
-                log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                 throw new IntranetException(OFFER_VALUE_IS_NULL);
             }
 
             //Verificación de que el proyecto no lo puede mover a un estado anterior un empleado que no sea Admin
             if (!rolesUser.contains(ROLE_ADMIN.getIdRol())) {//En el caso de que no sea Admin
                 if (proyectoBeforeUpdate.getIdEstadoProyecto() > proyecto.getIdEstadoProyecto()) {
-                    log.error("[{}] - Project state can not move back if the user logged is not an admin {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO2, userLoggedIn, idProyecto);
                     throw new IntranetException(USER_HAVE_NOT_PERMISSION);
                 }
                 if (//Validación de posibles cambios de estado anterior y actual
@@ -509,7 +511,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateProyectos", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         for (ProyectosDTO proyectosDTO : proyectosDTOList) {
             try {
                 Integer idProyecto = proyectosDTO.getProyecto().getIdProyecto();
@@ -554,7 +556,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     validadoresService.validateValidadores(proyectosDTO.getValidadores(), idProyecto);
                     equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
                 } else {
-                    log.error("[{}] - Validators list can not be null for project with code {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_LIST2, userLoggedIn, idProyecto);
                     throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
                 }
 
@@ -563,11 +565,11 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 // Si el estado del proyecto se cambia a acuerdo compruebo si el valor de la oferta es nulo
                 if (estadoRentabilidad == null) {
                     if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO)) {
-                        log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                        log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                         throw new IntranetException(OFFER_VALUE_IS_NULL);
                     }
                 } else if (proyectosDTO.getProyecto().getIdEstadoProyecto().equals(ACUERDO) && estadoRentabilidad.getValorOferta() == null) {
-                    log.error("[{}] - Project state can not be agreement if offer value is null {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO, userLoggedIn, idProyecto);
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
 
@@ -611,7 +613,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getEmpleadosCanBeValidators() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees that can be validators", userLoggedIn);
+        log.info(LogConstants.LOG_VALIDAR_LIST_EMPLOYEE, userLoggedIn);
         try {
             return empleadosRepository.findEmpleadosCanBeValidators();
         } catch (Exception e) {
@@ -653,7 +655,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects ids where idCiaRT is: {}", userLoggedIn, idCiaRT);
+        log.info(LogConstants.LOG_LIST_PROYECTOS, userLoggedIn, idCiaRT);
         this.checkRTPermissions();
         try {
             return proyectoRepository.findIdsProyectoByRT(idCiaRT);
@@ -671,7 +673,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<Integer> getAllEmployeesIdsByProjectsIds(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees ids assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesIdsByProjectsIds(projectsIds);
@@ -689,7 +691,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of employees ids assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS2, userLoggedIn, projectsIds);
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
@@ -707,7 +709,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of RTs assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
         this.checkDirectorPermissions();
         try {
             return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
@@ -725,7 +727,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of RTs assigned to projects: {}", userLoggedIn, projectsIds);
+        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
         this.checkDirectorPermissions();
         try {
             return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
@@ -744,7 +746,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRT is: {}", userLoggedIn, idCiaRT);
+        log.info(LogConstants.LOG_LIST_PROYECTOS4, userLoggedIn, idCiaRT);
         this.checkRTPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectoByRT(idCiaRT);
@@ -765,7 +767,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaRC is: {}", userLoggedIn, idCiaRC);
+        log.info(LogConstants.LOG_LIST_PROYECTOS5, userLoggedIn, idCiaRC);
         this.checkRCPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProjectByRC(idCiaRC);
@@ -786,7 +788,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idUEs are: {}", userLoggedIn, idsUE);
+        log.info(LogConstants.LOG_LIST_PROYECTOS6, userLoggedIn, idsUE);
         this.checkDirectorPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectoByUE(idsUE);
@@ -807,7 +809,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     public List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaValidador is: {}", userLoggedIn, idCiaValidador);
+        log.info(LogConstants.LOG_LIST_PROYECTOS7, userLoggedIn, idCiaValidador);
         this.checkValidatorPermissions();
         try {
             List<PrProyectos> proyectos = proyectoRepository.findProyectosByValidator(idCiaValidador);
@@ -822,7 +824,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     @Override
     public List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Getting list of projects where idCiaManager is: {}", userLoggedIn, idCiaManager);
+        log.info(LogConstants.LOG_LIST_PROYECTOS8, userLoggedIn, idCiaManager);
         this.checkManagerPermissions();
 
         try {
@@ -846,7 +848,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private void validateResponsableTecnico(@NotNull PrProyectos proyecto)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Started validation of RT for project with code {}", userLoggedIn, proyecto.getIdProyecto());
+        log.info(LogConstants.LOG_VALIDAR_LISTA, userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableTecnico;
         Date currentDate = Date.valueOf(LocalDate.now());
 
@@ -855,17 +857,17 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     proyecto.getIdCiaRT());
             if (responsableTecnico.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
-                log.error("[{}] - Employee with code {} assigned as RT has not project leader role", userLoggedIn,
+                log.error(LogConstants.LOG_EMPLOYEE_CODE, userLoggedIn,
                         responsableTecnico.getIdCiaEmpleado());
                 throw new IntranetException(PROJECT_RT_HAS_NO_ROLE);
             } else if (responsableTecnico.getFechaBajaCia() != null && responsableTecnico.getFechaBajaCia().getTime()
                     < currentDate.getTime()) {
-                log.error("[{}] - Employee with code {} has been discharged an can not be RT for project {}",
+                log.error(LogConstants.LOG_EMPLOYEE_CODE2,
                         userLoggedIn, responsableTecnico.getIdCiaEmpleado(), proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_RT_IS_DISCHARGED);
             }
         } else {
-            log.error("[{}] - RT can not be null", userLoggedIn);
+            log.error(LogConstants.LOG_RT_NULL, userLoggedIn);
             throw new IntranetException(PROJECT_RT_IS_NULL);
         }
     }
@@ -878,7 +880,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     private void validateResponsableComercial(@NotNull PrProyectos proyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Started validation of RC for project with code {}", userLoggedIn, proyecto.getIdProyecto());
+        log.info(LogConstants.LOG_VALIDAR_RC, userLoggedIn, proyecto.getIdProyecto());
         EmEmpleados responsableComercial;
         Date currentDate = Date.valueOf(LocalDate.now());
 
@@ -887,17 +889,17 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     proyecto.getIdCiaRC());
             if (responsableComercial.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-                log.error("[{}] - Employee with code {} assigned as RC has not commercial manager role", userLoggedIn,
+                log.error(LogConstants.LOG_VALIDAR_RC2, userLoggedIn,
                         responsableComercial.getIdCiaEmpleado());
                 throw new IntranetException(PROJECT_RC_HAS_NO_ROLE);
             } else if (responsableComercial.getFechaBajaCia() != null && responsableComercial.getFechaBajaCia().getTime()
                     < currentDate.getTime()) {
-                log.error("[{}] - Employee with code {} has been discharged an can not be RC for project {}",
+                log.error(LogConstants.LOG_VALIDAR_RC3,
                         userLoggedIn, responsableComercial.getIdCiaEmpleado(), proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_RC_IS_DISCHARGED);
             }
         } else {
-            log.error("[{}] - RC can not be null", userLoggedIn);
+            log.error(LogConstants.LOG_RC_NULL, userLoggedIn);
             throw new IntranetException(PROJECT_RC_IS_NULL);
         }
     }
@@ -918,13 +920,13 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
 
         if (idProyecto == null) {
             if (nombre == null) {
-                log.error("[{}] El campo nombre no puede ser null. Lanzando {}",
+                log.error(LogConstants.LOG_NOMBRE_NULL,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(NAME_NULL);
             } else {   // Check project not exist already
                 proyectoAux = proyectoRepository.findProyectoByNombre(nombre);
                 if (proyectoAux != null) {
-                    log.error("[{}] Proyecto con nombre {} ya existe. Lanzando {}",
+                    log.error(LogConstants.LOG_NOMBRE_PROYECTO,
                             SecurityUtils.getCurrentUserLogin(), proyectoAux.getNombre(), IntranetException.class.getSimpleName());
                     throw new IntranetException(PROJECT_ALREADY_EXISTS);
                 }
@@ -932,47 +934,47 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         }
 
         if (proyectosDTO.getProyecto().getIdCliente() == null) {
-            log.error("[{}] idClient null. Throwing {}",
+            log.error(LogConstants.LOG_IDCLIENTE_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(CLIENT_NULL);
         }
         if (idProyecto != null && idProyecto.equals(idProyectoPadre)) {
-            log.error("[{}] Father project cannot be itself. Throwing {}",
+            log.error(LogConstants.LOG_FATHER_PROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.FATHER_PROJECT_NULL);
         }
         if (clienteRepository.findByIdCliente(proyectosDTO.getProyecto().getIdCliente()) == null) {
-            log.error("[{}] idCliente not valid. Throwing {}",
+            log.error(LogConstants.LOG_IDCLIENTE_NOTVALIDE,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_ID_CLIENT);
         }
         if (proyectosDTO.getProyecto().getIdEstadoProyecto() == null) {
-            log.error("[{}] StateProyect null. Throwing {}",
+            log.error(LogConstants.LOG_STATEPROYECTO_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ESTADOS_PROYECTO_NOT_FOUND);
         }
         if (proyectosDTO.getProyecto().getLugar() == null) {
-            log.error("[{}]  Place null. Throwing {}",
+            log.error(LogConstants.LOG_PLACE_NULL,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(PLACE_NULL);
         }
         if (proyectosDTO.getProyecto().getIdTipoProyecto() == null) {
-            log.error("[{}] Id project not valid. Throwing {}",
+            log.error(LogConstants.LOG_VALID_IDPROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_ID_PROJECT_TYPE);
         }
         if (proyectosDTO.getProyecto().getIdTipoDesarrollo() == null) {
-            log.error("[{}] Id Develop type null. Throwing {}",
+            log.error(LogConstants.LOG_IDDEVELOP,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ID_TIPO_DESARROLLO_NULL);
         }
         if (proyectosDTO.getProyecto().getIdUnidadEjecucion() == null) {
-            log.error("[{}] Invalid ejecution unit. Throwing {}",
+            log.error(LogConstants.LOG_VALID_EJECUTION,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_EXECUTION_UNIT);
         }
         if (proyectosDTO.getProyecto().getIdTipoGestorDocumental() == null) {
-            log.error("[{}] Documentation null. Throwing {}",
+            log.error(LogConstants.LOG_VALID_DOCUMENTATION,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(DOCUMENTAL_GESTOR_TYPE_NULL);
         }
@@ -980,25 +982,25 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         //Validación fechas
         if (fechaFin != null) {
             if ((fechaFin.before(now)) && (fechaInicio.getTime() >= now.getTime())) {
-                log.error("[{}] La fecha fin no puede ser anterior a la fecha actual. Lanzando {}",
+                log.error(LogConstants.LOG_VALID_FECHAFIN,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(INVALID_END_DATENOW);
             }
             if (fechaFin.before(fechaInicio)) {
-                log.error("[{}] La fecha fin no puede ser anterior a la fecha de inicio. Lanzando {}",
+                log.error(LogConstants.LOG_VALID_FECHAFIN2,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(INVALID_END_DATE);
             }
         }
         if ((fechaInicio != null && idProyecto == null && fechaFin != null) && fechaInicio.after(fechaFin)) {
-            log.error("[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_FECHAINICIO,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_INITIAL_DATE);
 
 
         }
         if (fechaGarantia != null && fechaFin != null && fechaGarantia.before(fechaFin)) {
-            log.error("[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_FECHAGARANTIA,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FINAL_DATE);
         }
@@ -1011,12 +1013,12 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private void validateParamLength(ProyectosDTO proyectosDTO) throws IntranetException {
 
         if (proyectosDTO.getProyecto().getNombre() != null && proyectosDTO.getProyecto().getNombre().length() > 125) {
-            log.error("[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
         if (proyectosDTO.getProyecto().getObservaciones() != null && proyectosDTO.getProyecto().getObservaciones().length() > 300) {
-            log.error("[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_OBSERVACIONES,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -1030,7 +1032,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE2,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);
         }
@@ -1044,7 +1046,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (MATCHER.find()) {
-            log.error("[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE3,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);
         }
@@ -1055,7 +1057,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     @Override
     public List<PrProyectos> getHijos(Integer idProyecto) {
-        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ({})", SecurityUtils.getCurrentUserLogin(), idProyecto);
+        log.info(LogConstants.LOG_VALID_PROYECTOSHIJOS, SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
     }
 
@@ -1071,7 +1073,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RT role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1084,7 +1086,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RC role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1101,7 +1103,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1111,7 +1113,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1128,7 +1130,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role ", userLoggedIn);
+            log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1137,7 +1139,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.FORMAT_STRING);
         String result = formato.format(fecha);
         return result;
     }

@@ -175,6 +175,10 @@ public class ApiConstants {
      * The constant GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH.
      */
     public static final String GESTIONTARJETASCONTROLLER_OBTENERTARJETASINVITADOS_PATH = "/gestionTarjetas/tarjetasInvitados";
+    public static final String GESTIONTARJETASSERVICE_OBTENERTARJETAS = "/obtenerTarjetas";
+    public static final String GESTIONTARJETASSERVICE_MODIFICARTARJETAS = "/modificarTarjeta";
+    public static final String GESTIONTARJETASSERVICE_ELIMINARTARJETAS = "/eliminarTarjetas";
+    public static final String GESTIONTARJETASSERVICE_ACCESSNOTDELETE = "/logAccesoNoDelete";
 
     /**
      * The constant GESTIONTARJETASCONTROLLER_CREARTARJETASTEMPORALES_PATH.
@@ -221,7 +225,7 @@ public class ApiConstants {
     /**
      * The constant IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH.
      */
-    public static final String IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH = "/informes/empleado/exportarInforme\"";
+    public static final String IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH = "/informes/empleado/exportarInforme";
 
     /////////////////////////////IMPUTACIONES ACTIVIDAD CONTROLLER///////////////////////////////
 

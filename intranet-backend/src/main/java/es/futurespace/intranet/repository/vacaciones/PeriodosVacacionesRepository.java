@@ -57,7 +57,8 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
             "AND vc.idCiaEmpleado = :idCiaEmpleado")
     List<VcPeriodosVacaciones> findPendingVacationRequestOfEmployee(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Query("SELECT vc FROM VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones sv " +
+    @Query("SELECT vc FROM VcPeriodosVacaciones as vc JOIN VcSolicitudesVacaciones as sv " +
+            "ON vc.idSolicitudVacaciones = sv.idSolicitudVacaciones " +
             "WHERE sv.idEstadoVacaciones = 16 " +
             "AND vc.fechaFin < :fechaLimite")
     List<VcPeriodosVacaciones> findValidatedVacationRequestBeforeDate(@Param("fechaLimite") java.sql.Date fechaLimite);

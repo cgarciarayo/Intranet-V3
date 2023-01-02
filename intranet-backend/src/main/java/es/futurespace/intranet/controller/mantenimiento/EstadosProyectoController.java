@@ -1,13 +1,13 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.EstadosProyectoService;
 import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +30,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 public class EstadosProyectoController {
 
     private static final Logger log = LogManager.getLogger(EstadosProyectoController.class);
-
 
     private final EstadosProyectoService estadosProyectoService;
 
@@ -88,7 +87,6 @@ public class EstadosProyectoController {
 
     }
 
-
     /**
      * POST  /estadosProyecto :Crear un nuevo estado de proyecto
      *
@@ -106,7 +104,7 @@ public class EstadosProyectoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        HttpStatus httpStatus = HttpStatus.OK;
+        HttpStatus httpStatus;
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadoProyecto()))
@@ -133,19 +131,18 @@ public class EstadosProyectoController {
      */
     @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_ACTUALIZARESTADOPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosProyecto> updateEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
+    public ResponseEntity<CtEstadosProyecto> actualizarEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        HttpStatus httpStatus = HttpStatus.OK;
+        HttpStatus httpStatus;
         log.debug(LogConstants.LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER, userLoggedIn, RequestMethod.PUT);
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto",
                     estadosProyecto.getIdEstadoProyecto().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(),
                             e.getDefaultMessage())).body(null);
@@ -168,19 +165,16 @@ public class EstadosProyectoController {
     @DeleteMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
-    public ResponseEntity<Void> BajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {
+    public ResponseEntity<Void> darDeBajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        HttpStatus httpStatus = HttpStatus.OK;
+        HttpStatus httpStatus;
         try {
             CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto, userLoggedIn);
-            httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosProyecto.toString())).build();
-
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
         } catch (Exception e) {

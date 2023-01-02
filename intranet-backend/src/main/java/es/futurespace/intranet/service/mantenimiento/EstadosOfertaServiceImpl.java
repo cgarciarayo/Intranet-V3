@@ -2,12 +2,11 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -144,7 +143,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                     ctEstadosOferta.setFechaBaja(null);
                     ctEstadosOferta.setIdCiaUsuarioBaja(null);
                 } else {
-                    log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST,
+                    log.error("[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}",
                             idCiaEmpleado, ctEstadosOferta.getNombre(), ctEstadosOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
                 }
@@ -188,7 +187,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
             CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta()).get();
 
             if(oldEstadosOferta != null){
-                log.debug(LOG_DEBUG_IN, userLoggedIn, estadoOferta);
+                log.debug("[{}] {}", userLoggedIn, estadoOferta);
                 validateIdEstadoOferta(estadoOferta);
                 validateNombreEstadoOferta(estadoOferta);
 
@@ -197,7 +196,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 existeConOtroNombre = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
 
                 if(existeConOtroNombre != null){
-                    log.error(LogConstants.LOG_ESTADOS_NOMBRE_EXIST, userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
+                    log.error("[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}", userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
                     throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
                 }
 
@@ -214,13 +213,13 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
             }
             else{
-                log.error(LogConstants.LOG_UPDATE_CTESTADO, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                log.error("[{}] Trying to update non existent CtEstadoOferta. Throwing {}", userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
             }
 
             CtEstadosOferta estadosOfertaReturn = estadoOfertaRepository.findById(oldEstadosOferta.getIdEstadoOferta()).get();
 
-            log.debug(LogConstants.LOG_CTESTADOOFERTA, userLoggedIn, estadoOferta);
+            log.debug("[{}] CtEstadosOferta = {}", userLoggedIn, estadoOferta);
 
             return  estadosOfertaReturn;
 
@@ -249,17 +248,18 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
 
             if (estadosOferta == null) {
-                log.error(LogConstants.LOG_TRY_BAJA_CTESTADOOFERTA, userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
+                log.error("[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
+                        " Lanzando {}", userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
             }
 
-            log.debug(LogConstants.LOG_BAJA_CTESTADOOFERTA, userLoggedIn, idEstadoProyecto);
+            log.debug("[{}] Dando de baja CtEstadosOferta con id[{}]", userLoggedIn, idEstadoProyecto);
 
             estadosOferta.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
             estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
             estadoOfertaRepository.save(estadosOferta);
 
-            log.debug(LogConstants.LOG_BAJA_CTESTADOPROYECTO, userLoggedIn, idEstadoProyecto,
+            log.debug("[{}] CtEstadosProyecto con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]", userLoggedIn, idEstadoProyecto,
                     estadosOferta.getIdCiaUsuarioBaja(), estadosOferta.getFechaBaja());
             return estadosOferta;
 
@@ -278,7 +278,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     private void validateIdEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         if (estadoOferta.getIdEstadoOferta() == null) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_ID_NOTNULL,
+            log.error("[{}] El id del estado de oferta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.ID_ESTADO_OFERTA_NULL);
@@ -293,13 +293,13 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     private void validateNombreEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         if (estadoOferta.getNombre() == null) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_NOMBRE_NOTNULL,
+            log.error("[{}] El nombre del estado de oferta no puede ser null. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (estadoOferta.getNombre().length() >= 50) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_NOMBRE_LESS,
+            log.error("[{}] El nombre del estado de oferta no puede exceder 50 caracteres. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
@@ -317,7 +317,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
 
         if (estadoOfertaAux == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_NOT_EXIST,
+            log.error("[{}] Estado de oferta con id[{}] no existe. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     estadoOferta.getIdEstadoOferta(),
                     IntranetException.class.getSimpleName());
@@ -335,7 +335,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
 
         if (estadoOfertaAux == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_NOT_EXIST,
+            log.error("[{}] Estado de oferta con id[{}] no existe. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     estadoOferta.getIdEstadoOferta(),
                     IntranetException.class.getSimpleName());
@@ -353,7 +353,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
 
         if (estadoOfertaAux != null && estadoOfertaAux.getFechaBaja() == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_EXIST,
+            log.error("[{}] Estado de oferta con nombre {} ya existe. Lanzando {}",
                     SecurityUtils.getCurrentUserLogin(),
                     estadoOferta.getNombre(),
                     IntranetException.class.getSimpleName());
