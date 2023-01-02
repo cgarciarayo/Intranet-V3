@@ -167,7 +167,7 @@ public class RentabilidadControllerTest{
         Integer idProyecto = new Integer(0);
 
         try {
-            //Falta mockear el servicio
+            Mockito.doNothing().when(rentabilidadService).deleteEjecution(Mockito.any(),Mockito.any());
             response = rentabilidadController.deleteEjecution(dateList, idProyecto);
         } catch (IntranetException e) {
             Assert.fail();
@@ -235,10 +235,32 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetAllDistribution() {
         MockSecurityTest.mockSecurity();
+        ResponseEntity<List<DistribucionRentabilidadDTO>> response=null;
+        List<DistribucionRentabilidadDTO> results=new ArrayList<>();
+        Date fechaInicio = new Date();
+        java.sql.Date fechaInicioSql = new java.sql.Date(fechaInicio.getTime());
 
+        Date fechaFin = new Date();
+        java.sql.Date fechaFinSql = new java.sql.Date(fechaFin.getTime());
+        HttpServletResponse httpServletResponse = new MockHttpServletResponse();
+        try {
+            Mockito.when(ejecucionesService.getAllProjectsExecution(Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any())).thenReturn(results);
+            response=rentabilidadController.getAllDistribution(fechaInicioSql,
+                    fechaFinSql,
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>(),
+                    new ArrayList<Integer>()
+                    );
+        } catch (IntranetException e) {
+            throw new RuntimeException(e);
+        }
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     public void testGetAllDistributionExcel() {
