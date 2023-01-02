@@ -103,6 +103,7 @@ const messages = {
     lDeleteCalendarItem: '¿Desea eliminar el tipo de día "%1" de las fechas seleccionadas?',
     lDeleteDocument: '¿Desea eliminar este documento?',
     lDeactivateItem: '¿Desea dar de baja el registro?',
+    lDeleteEmployeeWorkTeam: '¿Desea eliminar a este empleado del equipo de trabajo?',
     lDeleteImputation: '¿Está seguro que desea eliminar esta imputación?',
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',

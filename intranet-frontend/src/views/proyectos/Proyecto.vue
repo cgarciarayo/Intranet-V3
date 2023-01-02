@@ -883,7 +883,7 @@
               <v-card flat class="rounded-xl" color="background3">
                     <v-row class="mx-3 my-3 d-flex justify-space-between">
                       <h3 class="ml-3">{{ $t("tOffers") }}</h3>
-                      <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto == 6" class="mr-3" right color="primary" @click="altaOferta"
+                      <v-btn :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6" class="mr-3" right color="primary" @click="altaOferta"
                         >{{ $t("bAddOffert") }}
                       </v-btn>
                     </v-row>
@@ -1036,7 +1036,7 @@
                         right
                         color="primary"
                         @click="altaPedido"
-                        :disabled="proyectoDTO.proyecto.idEstadoProyecto == 6 || getOffers() <= 0 || employeeIsOnlyRT "
+                        :disabled="proyectoDTO.proyecto.idEstadoProyecto === 6 || getOffers() <= 0 || employeeIsOnlyRT "
                         >{{ $t("bAddOrder") }}
                       </v-btn>
                     </v-row>
@@ -1471,7 +1471,7 @@ export default {
   methods: {
     addPresupuesto(plusBudget, newFinalDate){
 
-      if(newFinalDate != undefined && plusBudget != undefined){
+      if(newFinalDate !== undefined && plusBudget !== undefined){
         if(newFinalDate < this.proyectoDTO.proyecto.fechaFin){
           this.gestionAvisos('warning', this.$t('tWarning'), this.$t('lWarningNewProjectEndDate'), true, true)
           this.$refs.modalDialog.popUpPromise()
@@ -1559,7 +1559,7 @@ export default {
         let mes = newFinalDateFormat.getMonth()+counter
         let year = newFinalDateFormat.getFullYear()
         //En el caso de que se sumen meses y pasen de diciembre se resetea la variable del mes y se suma un año
-        if(mes == 12){
+        if(mes === 12){
           mes = 0
           year++
         }
@@ -1568,7 +1568,7 @@ export default {
         counter ++
         dateList.push(date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + '01')
         diffMonths --
-      }while (diffMonths != 0)
+      }while (diffMonths !== 0)
 
       return dateList
     },
@@ -1588,17 +1588,10 @@ export default {
         return Number(element)
       })
       const progress = progressDegreeNumbers ? progressDegreeNumbers.reduce((a, b) => a + b, 0) : null
-      if(progress == 100){
-        return true
-      }else{
-        return false
-      }
+      return progress === 100;
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount !== 1;
     },
     getDefaultCompany(){
       companiaService.getCompaniaDefault()
@@ -1625,16 +1618,12 @@ export default {
       });
     },
     isOnlyRT(){
-      if(this.roles != undefined){
+      if(this.roles !== undefined){
         //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
-        if(this.roles.includes("ROLE_JEFE_PROYECTO") &&
+        this.employeeIsOnlyRT = this.roles.includes("ROLE_JEFE_PROYECTO") &&
             !this.roles.includes("ROLE_ADMIN") &&
             !this.roles.includes("ROLE_RESP_COMERCIAL") &&
-            !this.roles.includes("ROLE_DIRECTOR")){
-          this.employeeIsOnlyRT = true
-        }else{
-          this.employeeIsOnlyRT = false
-        }
+            !this.roles.includes("ROLE_DIRECTOR");
       }else{
         this.employeeIsOnlyRT = false
       }
@@ -1681,7 +1670,7 @@ export default {
       this.dialogEmpleadoSelector = false
     },
     saveProyectoSelector(proyectoPadre){
-      if(proyectoPadre[0].idProyecto != this.proyectoDTO.proyecto.idProyecto && proyectoPadre[0].idProyecto != undefined){
+      if(proyectoPadre[0].idProyecto !== this.proyectoDTO.proyecto.idProyecto && proyectoPadre[0].idProyecto !== undefined){
       this.dialogProyectoSelector = false
       this.selectProyectoPadre = proyectoPadre != null ? proyectoPadre[0] : null
       this.nombreProyectoPadreCompuesto = this.selectProyectoPadre.idProyecto + ' - ' + this.selectProyectoPadre.nombre
@@ -1966,10 +1955,16 @@ export default {
       this.dialogEditEmployeeWorkTeam = true
     },
     deleteWorkTeam(item) {
-      this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
-      this.proyectoDTO.empleadosEquipo.splice(this.editedIndex,1)
-      this.workTeamSelected = this.proyectoDTO.empleadosEquipo
-      this.resetEditedItem()
+      this.gestionAvisos('question',this.$t("tInfoAlert"), this.$t("lDeleteEmployeeWorkTeam"), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if(result.isConfirmed){
+              this.editedIndex = this.proyectoDTO.empleadosEquipo.indexOf(item)
+              this.proyectoDTO.empleadosEquipo.splice(this.editedIndex,1)
+              this.workTeamSelected = this.proyectoDTO.empleadosEquipo
+              this.resetEditedItem()
+            }
+          })
     },
     closeSaveEquipoTrabajo(){
       this.workTeamDialog = false
@@ -2034,10 +2029,10 @@ export default {
                   this.offerSelected.empleadoResponsableComercial = response.data
                   this.offerSelected.idEstadoOferta=this.offerSelected.estadoOferta.idEstadoOferta
                   // Se crea la oferta
-                  ofertasService.createOffers(this.offerSelected).then((response) =>{
+                  ofertasService.createOffers(this.offerSelected).then(() =>{
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                     // Se llama al endpoint y guarda el archivo con el nombre de la oferta
-                    ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                    ofertasService.uploadOffer(this.offerFile).then(() =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
                       this.getProjectInfo()
                     }).catch((error) => {
@@ -2119,7 +2114,7 @@ export default {
                     this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
                     // Primero se actualiza la oferta y luego el fichero
                     // Subida del fichero adjunto a la oferta
-                    ofertasService.uploadOffer(this.offerFile).then((response) =>{
+                    ofertasService.uploadOffer(this.offerFile).then(() =>{
                       this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
                     }).catch((error) => {
                       this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -2191,9 +2186,9 @@ export default {
     createOrder(){
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
-        pedidosService.createOrder(this.orderSelected).then((response) =>{
+        pedidosService.createOrder(this.orderSelected).then(() =>{
         // Se llama al endpoint y guarda el archivo con el nombre del pedido
-        pedidosService.uploadOrder(this.orderFile).then((response) =>{
+        pedidosService.uploadOrder(this.orderFile).then(() =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -2248,7 +2243,7 @@ export default {
         this.getProjectInfo()
         this.closeOrder()
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-        pedidosService.uploadOrder(this.orderFile).then((response) =>{
+        pedidosService.uploadOrder(this.orderFile).then(() =>{
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
@@ -2424,7 +2419,7 @@ export default {
     },
     sinRentabilidad(idTipoProyecto){
 
-      if(idTipoProyecto != 1){
+      if(idTipoProyecto !== 1){
         //Se inicializa aquí tabitems porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [this.$t("tProyectData"),
           this.$t("tResponsible"),
