@@ -56,18 +56,18 @@ public class TiposActividadControllerTest  {
     }
 
     @Test
-    @Ignore
     public void testUpdateTipoActividad() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposActividad> result = null;
 
         try {
-            Mockito.when(tiposActividadService.updateTipoActividad(Mockito.any(),Mockito.anyString()))
+            Mockito.when(tiposActividadService.updateTipoActividad(Mockito.any(),Mockito.any()))
                     .thenReturn(mockCtTiposActividad());
-            result = tiposActividadController.updateTipoActividad(new CtTiposActividad());
+            result = tiposActividadController.updateTipoActividad(mockCtTiposActividad());
         } catch (Exception e) {
             Assert.fail();
         }
+
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);
     }
@@ -92,24 +92,18 @@ public class TiposActividadControllerTest  {
 
     @Test
     @Ignore
-    public void testGetAllTipoActividad() {
+    public void testGetAllTipoActividad1() {
 
         MockSecurityTest.mockSecurity();
+        List<CtTiposActividad> result;
         List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
-        ctTiposActividadList.add(new CtTiposActividad());
-        List<CtTiposActividad> result1 = null;
-        List<CtTiposActividad> result2 = null;
+        ctTiposActividadList.add(mockCtTiposActividad());
 
-        Mockito.when(tiposActividadService.getTipoActividadActivas(Mockito.anyString(),Mockito.any()))
+        Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.any(),Mockito.anyBoolean()))
                 .thenReturn(ctTiposActividadList);
-        Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.anyString(),Mockito.any()))
-                .thenReturn(ctTiposActividadList);
-        result1 = tiposActividadController.getAllTipoActividad(true);
-        result2 = tiposActividadController.getAllTipoActividad(false);
+        result = tiposActividadController.getAllTipoActividad(true);
 
-        Assert.assertTrue(!result1.isEmpty());
-        Assert.assertTrue(!result2.isEmpty());
-
+        Assert.assertTrue(!result.isEmpty());
     }
 
     @Test

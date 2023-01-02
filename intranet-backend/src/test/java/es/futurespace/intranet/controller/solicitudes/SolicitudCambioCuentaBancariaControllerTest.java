@@ -38,7 +38,6 @@ public class SolicitudCambioCuentaBancariaControllerTest{
     }
 
     @Test
-    @Ignore
     public void testShowCuentaBancaria() {
         MockSecurityTest.mockSecurity();
 
@@ -52,7 +51,7 @@ public class SolicitudCambioCuentaBancariaControllerTest{
                     .thenReturn(StringUtils.EMPTY);
             Mockito.when(cuentaBancariaService.encriptarCuentaBancariaFront(Mockito.anyString()))
                     .thenReturn(StringUtils.EMPTY);
-            result = solicitudCambioCuentaBancariaController.showCuentaBancaria(Mockito.anyInt());
+            result = solicitudCambioCuentaBancariaController.showCuentaBancaria(1);
         } catch (IntranetException e) {
             Assert.fail();
         }

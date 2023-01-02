@@ -76,14 +76,14 @@ public class TiposProyectoControllerTest {
     }
 
     @Test
-    @Ignore
     public void testUpdateTipoProyecto() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposProyecto> result=null;
 
         try{
-            Mockito.when(tiposProyectoService.updateTipoProyectos(Mockito.any(),Mockito.anyString()))
+            Mockito.when(tiposProyectoService.updateTipoProyectos(Mockito.any(),Mockito.any()))
                     .thenReturn(mockCtTiposProyecto());
+            result=tiposProyectoController.updateTipoProyecto(mockCtTiposProyecto());
         }catch(Exception e){
             Assert.fail();
         }

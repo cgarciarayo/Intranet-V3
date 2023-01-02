@@ -13,10 +13,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.mock.web.portlet.MockResourceResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.ArrayList;
@@ -159,19 +163,21 @@ public class OfertasControllerTest{
     }
 
     @Test
-    @Ignore
     public void testAltaOferta() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<String> response = null;
-        MultipartFile multipartFile = null;
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
+        String result = "test.pdf";
 
         try {
-            Mockito.when(ofertasService.subidaNombreFicheroGuardado(Mockito.any()))
-                    .thenReturn(StringUtils.EMPTY);
-            response = ofertasController.altaOferta(multipartFile);
+            Mockito.when(ofertasService.subidaNombreFicheroGuardado(
+                    Mockito.any(MultipartFile.class)
+                    )).thenReturn(result);
+            response = ofertasController.altaOferta(
+                    multipartFile);
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -182,6 +188,7 @@ public class OfertasControllerTest{
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> response = null;
         Resource resource = null;
+        //UrlResource prueba = new UrlResource();
 
         try {
             Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString()))
