@@ -19,8 +19,8 @@ public class OficinasServiceImpl implements OficinasService {
 
     private static final Logger log = LogManager.getLogger(OficinasServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
-    private static final String ERROR_LOG_RESPONSE = "[{}] - {}";
+    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
+    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
 
     @Autowired
     private OficinasRepository oficinasRepository;

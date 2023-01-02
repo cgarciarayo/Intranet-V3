@@ -56,11 +56,11 @@ public class OfertasServiceImpl implements OfertasService {
 
     private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
     private final Logger logError = FsLogManager.getErrorLog();
-    private static final String OFERTAS = "Ofertas";
+    private static final String OFERTAS = Constants.OFERTAS;
 
     private Path ficheroEncontrado;
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
-    private static final String BARRA = System.getProperty("file.separator");
+    private static final String BARRA = System.getProperty(Constants.BARRA);
     //private static final String ROOTDIRECTORY ="C:\\Users\\palvarez\\Documents\\Intranet\\UploadDownloadFiles";     // Para pruebas en local
     private static final String ROOTDIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";                  // Para pruebas en dev/pre
     //private static final String OFERTAS = (BARRA.equals("\\")) ? "C:\\Ofertas" : "/Ofertas";
@@ -95,7 +95,7 @@ public class OfertasServiceImpl implements OfertasService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception {
-        log.info(" {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas", RequestMethod.POST);
+        log.info(LogConstants.LOG_PROYECTOSAVE, RequestMethod.POST);
         List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
         List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
         ResponseEntity response = new ResponseEntity(HttpStatus.OK);
@@ -110,8 +110,8 @@ public class OfertasServiceImpl implements OfertasService {
             if (!updateOfertas.isEmpty()) {
                 response = editarOfertas(updateOfertas, userLoggedIn);
             }
-            log.info(" {} - saveAllProyecto - controlOfertas - Respuesta Control de PrOfertas {}", RequestMethod.POST, response.getStatusCode().value());
-            log.info(" {} - saveAllProyecto - controlOfertas - Fin Control de PrOfertas", RequestMethod.POST);
+            log.info(LogConstants.LOG_PROYECTOSAVE2, RequestMethod.POST, response.getStatusCode().value());
+            log.info(LogConstants.LOG_PROYECTOSAVE3, RequestMethod.POST);
         } catch (Exception e) {
             logError.error(e.getMessage());
             log.error(e.getMessage());
@@ -136,11 +136,11 @@ public class OfertasServiceImpl implements OfertasService {
                 throw new IntranetException(ErroresEnum.ID_PROYECT_NULL);
             }
             List<PrOfertas> ofertas = ofertasRepository.findByProyecto(id);
-            log.debug("Número de ofertas asociadas al proyecto: {}", ofertas.size());
+            log.debug(LogConstants.LOG_PROYECTOSAVE4, ofertas.size());
             return ofertas;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -152,11 +152,11 @@ public class OfertasServiceImpl implements OfertasService {
     public List<Long> getOfertasProyectoIdOnly(String userLoggedIn) {
         try {
             List<Long> listaId = ofertasRepository.getOfertasProyectoIdOnly();
-            log.debug("Número de proyectos con ofertas: {}", listaId.size());
+            log.debug(LogConstants.LOG_PROYECTOSOFERTAS, listaId.size());
             return listaId;
         } catch (Exception e) {
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

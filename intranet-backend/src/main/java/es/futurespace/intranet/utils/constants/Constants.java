@@ -110,6 +110,7 @@ public final class Constants {
     public static final int CUENTA_HABILITADA = 1;
     public static final int CUENTA_DESHABILITADA = 0;
     public static final int INICIOS_FALLIDOS_PERMITIDOS = 3;
+    public static final Integer PEDIDO = 6;
 
     public static final String CONFIRMACION = "si";
     public static final String NEGACION = "no";
@@ -281,6 +282,7 @@ public final class Constants {
     public static final String VALIDADOR = "validador";
 
     public static final Integer MODIFICADA = 5;
+    public static final Integer PERDIDA = 5;
 
     public static final int ID_ESTADO_VALIDADO = 3;
     public static final int ID_ESTADO_COMPLETADO = 2;
@@ -352,6 +354,8 @@ public final class Constants {
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
     public static final String OFERTAS = "Ofertas";
+    public static final Integer FINALIZADA= 351;
+    public static final Integer CIERRE = 7;
     public  static final String BARRA = "file.separator";
     public  static final String URI_OFERTA = "/ofertasProyecto";
     public  static final String HEADER_OFERTA = "Crear_ofertas";

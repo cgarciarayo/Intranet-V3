@@ -63,12 +63,12 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     // Constant class
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final Integer PEDIDO = 6;
-    private static final Integer PROPUESTA = 3;
-    private static final Integer ACUERDO = 4;
-    private static final Integer PERDIDA = 5;
-    private static final Integer CIERRE = 7;
-    private static final Integer FINALIZADA = 351;
+    private static final Integer PEDIDO = Constants.PEDIDO;
+    private static final Integer PROPUESTA = Constants.INICIOS_FALLIDOS_PERMITIDOS ;
+    private static final Integer ACUERDO = Constants.FILTER_OPTION_ALL;
+    private static final Integer PERDIDA = Constants.PERDIDA;;
+    private static final Integer CIERRE = Constants.CIERRE;
+    private static final Integer FINALIZADA =Constants.FINALIZADA;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 

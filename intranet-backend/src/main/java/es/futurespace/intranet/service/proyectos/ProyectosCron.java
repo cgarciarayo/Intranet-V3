@@ -38,7 +38,7 @@ public class ProyectosCron {
 
     private final ProyectoRepository proyectoRepository;
 
-    private static final Integer FINALIZADA = 351;
+    private static final Integer FINALIZADA =Constants.FINALIZADA;
 
 
     public ProyectosCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
