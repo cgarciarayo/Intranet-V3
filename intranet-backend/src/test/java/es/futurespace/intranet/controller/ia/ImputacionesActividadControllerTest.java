@@ -4,8 +4,12 @@ import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.ia.CtEstadosImputacionesService;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.service.ia.IaPeriodoImputacionesService;
@@ -46,6 +50,13 @@ public class ImputacionesActividadControllerTest {
 
     @Mock
     private IaImputacionesHorasService iaImputacionesHorasService;
+    @Mock
+    private EmailService emailService;
+    @Mock
+    private EmpleadosRepository empleadosRepository;
+    @Mock
+    private ProyectoRepository proyectoRepository;
+
 
     private final Date fechaInicio = new Date(System.currentTimeMillis());
     private final Date fechaFin = new Date(System.currentTimeMillis());
@@ -597,14 +608,57 @@ public class ImputacionesActividadControllerTest {
 
     }
 
+    @Test
     public void testEnviarEmailRecordatorio() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<HttpStatus> response;
+        EmEmpleados empleados=new EmEmpleados();
+        PrProyectos proyectos=new PrProyectos();
+        try{
+            Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
+            Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
+            Mockito.doNothing().when(emailService).emailRecordatorioRellenarIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString());
+            response=imputacionesActividadController.enviarEmailRecordatorio(0,0, StringUtils.EMPTY, StringUtils.EMPTY);
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        }  catch (Exception e){
+            Assert.fail();
+        }
     }
 
+    @Test
     public void testEnviarEmailAvisoRechazo() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<HttpStatus> response;
+        EmEmpleados empleados=new EmEmpleados();
+        PrProyectos proyectos=new PrProyectos();
+        try{
+            Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
+            Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
+            Mockito.doNothing().when(emailService).emailAvisoRechazoIA(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString(),Mockito.anyString());
+            response=imputacionesActividadController.enviarEmailAvisoRechazo(0,0,StringUtils.EMPTY,StringUtils.EMPTY,StringUtils.EMPTY);
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+
     }
 
 
-    public void testEnviarEmailAvisoIARechazadaEditada() {
 
+    @Test
+    public void testEnviarEmailAvisoIARechazadaEditada() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<HttpStatus> response;
+        EmEmpleados empleados=new EmEmpleados();
+        PrProyectos proyectos=new PrProyectos();
+        try{
+            Mockito.doNothing().when(emailService).emailAvisoManagerRtIARechazadaEditada(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString());
+            Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
+            Mockito.when(proyectoRepository.findProyectoById(Mockito.anyInt())).thenReturn(proyectos);
+            response=imputacionesActividadController.enviarEmailAvisoIARechazadaEditada(0,new ArrayList<>(),StringUtils.EMPTY,StringUtils.EMPTY);
+            Assert.assertEquals(HttpStatus.OK,response.getStatusCode());
+        } catch (Exception e){
+            Assert.fail();
+        }
     }
 }
