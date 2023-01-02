@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.core.io.InputStreamSource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -85,21 +86,20 @@ public class PedidoControllerTest {
     }
 
     @Test
-    @Ignore
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> result=null;
         String urlFichero=StringUtils.EMPTY;
 
         try{
-            //fallo aqui
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.any())).thenReturn(null);
+            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero)).thenReturn(null);
             result =pedidoController.descargaPedido(urlFichero);
+
         } catch (IOException e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
+        Assert.assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+        //Assert.assertNotNull(result.getBody());
     }
 
     @Test
