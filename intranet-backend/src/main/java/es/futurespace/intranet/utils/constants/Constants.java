@@ -357,6 +357,7 @@ public final class Constants {
     public  static final String UPDATE_OFERTA="PrOfertas actualizadas";
     public  static final String BARRA1="20 Confeccion de la Oferta";
     public  static final String BARRA2="21 Propuesta Tecnica-Oferta";
+    public  static final String BARRA3="25 Pedido de Cliente";
 
 
     //////////////////////////////CONTROLADORES/////////////////////////

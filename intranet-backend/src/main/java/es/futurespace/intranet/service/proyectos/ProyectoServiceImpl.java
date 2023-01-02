@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
@@ -958,22 +959,22 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
             throw new IntranetException(PLACE_NULL);
         }
         if (proyectosDTO.getProyecto().getIdTipoProyecto() == null) {
-            log.error("[{}] Id project not valid. Throwing {}",
+            log.error(LogConstants.LOG_VALID_IDPROJECT,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_ID_PROJECT_TYPE);
         }
         if (proyectosDTO.getProyecto().getIdTipoDesarrollo() == null) {
-            log.error("[{}] Id Develop type null. Throwing {}",
+            log.error(LogConstants.LOG_IDDEVELOP,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ID_TIPO_DESARROLLO_NULL);
         }
         if (proyectosDTO.getProyecto().getIdUnidadEjecucion() == null) {
-            log.error("[{}] Invalid ejecution unit. Throwing {}",
+            log.error(LogConstants.LOG_VALID_EJECUTION,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(INVALID_EXECUTION_UNIT);
         }
         if (proyectosDTO.getProyecto().getIdTipoGestorDocumental() == null) {
-            log.error("[{}] Documentation null. Throwing {}",
+            log.error(LogConstants.LOG_VALID_DOCUMENTATION,
                     SecurityUtils.getCurrentUserLogin(), IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(DOCUMENTAL_GESTOR_TYPE_NULL);
         }
@@ -981,25 +982,25 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         //Validación fechas
         if (fechaFin != null) {
             if ((fechaFin.before(now)) && (fechaInicio.getTime() >= now.getTime())) {
-                log.error("[{}] La fecha fin no puede ser anterior a la fecha actual. Lanzando {}",
+                log.error(LogConstants.LOG_VALID_FECHAFIN,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(INVALID_END_DATENOW);
             }
             if (fechaFin.before(fechaInicio)) {
-                log.error("[{}] La fecha fin no puede ser anterior a la fecha de inicio. Lanzando {}",
+                log.error(LogConstants.LOG_VALID_FECHAFIN2,
                         SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
                 throw new IntranetException(INVALID_END_DATE);
             }
         }
         if ((fechaInicio != null && idProyecto == null && fechaFin != null) && fechaInicio.after(fechaFin)) {
-            log.error("[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_FECHAINICIO,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_INITIAL_DATE);
 
 
         }
         if (fechaGarantia != null && fechaFin != null && fechaGarantia.before(fechaFin)) {
-            log.error("[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_FECHAGARANTIA,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FINAL_DATE);
         }
@@ -1012,12 +1013,12 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private void validateParamLength(ProyectosDTO proyectosDTO) throws IntranetException {
 
         if (proyectosDTO.getProyecto().getNombre() != null && proyectosDTO.getProyecto().getNombre().length() > 125) {
-            log.error("[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
         if (proyectosDTO.getProyecto().getObservaciones() != null && proyectosDTO.getProyecto().getObservaciones().length() > 300) {
-            log.error("[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_OBSERVACIONES,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -1031,7 +1032,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (!MATCHER.find()) {
-            log.error("[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE2,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(SPECIAL_CHARACTERS);
         }
@@ -1045,7 +1046,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         final Matcher MATCHER = PATTERN.matcher(nombre);
 
         if (MATCHER.find()) {
-            log.error("[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}",
+            log.error(LogConstants.LOG_VALID_NOMBRE3,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);
         }
@@ -1056,7 +1057,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      */
     @Override
     public List<PrProyectos> getHijos(Integer idProyecto) {
-        log.info("[{}] se están obteniendo los proyectos hijos del proyecto ({})", SecurityUtils.getCurrentUserLogin(), idProyecto);
+        log.info(LogConstants.LOG_VALID_PROYECTOSHIJOS, SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
     }
 
@@ -1072,7 +1073,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RT role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1085,7 +1086,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RC role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1102,7 +1103,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1112,7 +1113,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not PL role or validator role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1129,7 +1130,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role ", userLoggedIn);
+            log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -1138,7 +1139,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.FORMAT_STRING);
         String result = formato.format(fecha);
         return result;
     }

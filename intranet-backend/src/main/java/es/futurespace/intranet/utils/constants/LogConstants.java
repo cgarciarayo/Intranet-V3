@@ -701,6 +701,37 @@ public class LogConstants {
     public static final String LOG_IDCLIENTE_NOTVALIDE="[{}] idCliente not valid. Throwing {}";
     public static final String LOG_STATEPROYECTO_NULL="[{}] StateProyect null. Throwing {}";
     public static final String LOG_PLACE_NULL="[{}]  Place null. Throwing {}";
+    public static final String LOG_VALID_IDPROJECT="[{}] Id project not valid. Throwing {}";
+    public static final String LOG_IDDEVELOP="[{}] Id Develop type null. Throwing {}";
+    public static final String LOG_VALID_EJECUTION="[{}] Invalid ejecution unit. Throwing {}";
+    public static final String LOG_VALID_DOCUMENTATION="[{}] Documentation null. Throwing {}";
+    public static final String LOG_VALID_FECHAFIN="[{}] La fecha fin no puede ser anterior a la fecha actual. Lanzando {}";
+    public static final String LOG_VALID_FECHAFIN2="[{}] La fecha fin no puede ser anterior a la fecha de inicio. Lanzando {}";
+    public static final String LOG_VALID_FECHAINICIO="[{}] La fecha de inicio no puede ser posterior a la fecha fin. Lanzando {}";
+    public static final String LOG_VALID_FECHAGARANTIA="[{}] La fecha de garantía no puede ser anterior a la fecha fin. Lanzando {}";
+    public static final String LOG_VALID_NOMBRE="[{}] El campo nombre del proyecto no puede exceder 125 caracteres. Lanzando {}";
+    public static final String LOG_VALID_OBSERVACIONES="[{}] El campo observaciones del proyecto no puede exceder 300 caracteres. Lanzando {}";
+    public static final String LOG_VALID_NOMBRE2="[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}";
+    public static final String LOG_VALID_NOMBRE3="[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}";
+    public static final String LOG_VALID_PROYECTOSHIJOS="[{}] se están obteniendo los proyectos hijos del proyecto ({})";
+    public static final String LOG_PEDIDOS="[{}] - controlPedidos";
+    public static final String LOG_PEDIDOS2="[{}] - controlPedidos - Fin Control de Pedidos";
+    public static final String LOG_PEDIDO="[{}] - savePedido";
+    public static final String LOG_PEDIDO2="[{}] - savePedido. Intento de guardado del fichero:\t{}";
+    public static final String LOG_FICHERO="Fichero creado correctamente.";
+    public static final String LOG_ORDER="REST request to create new order by {}";
+    public static final String LOG_NOPEDIDO="No se ha podido crear el pedido {}: \t{}";
+    public static final String LOG_NOPEDIDO2="Error durante el guardado, No se ha podido crear el pedido. Error Interno";
+    public static final String LOG_EMPLEADO="El empleado {}, o no tiene los roles necesarios\n ";
+    public static final String LOG_EMPLEADO2="o está subiendo un pedido fuera de fecha al proyecto {}";
+    public static final String LOG_PEDIDO3="[{}] - updatePedido";
+    public static final String LOG_PEDIDO4="Intento de guardado del pedido:\t{}";
+    public static final String LOG_PEDIDO5= "[{}] - deleteAllPedidos";
+    public static final String LOG_PEDIDO6="[{}] - deletePedido {}";
+    public static final String LOG_PRPEDIDOS="PrPedidos guardado correctamente.";
+    public static final String LOG_PRPEDIDO2="Se ha encontrado un error durante el guardado.\n\t{}";
+    public static final String LOG_PEDIDO7="[{}] - getPedido";
+    public static final String LOG_PEDIDO8="[{}] - getAllPedidos";
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
