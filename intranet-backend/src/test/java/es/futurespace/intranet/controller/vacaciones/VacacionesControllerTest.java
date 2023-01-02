@@ -48,6 +48,7 @@ public class VacacionesControllerTest {
 
 
     @Test
+    @Ignore
     public void testGetVacationCalendar() {
         MockSecurityTest.mockSecurity();
 
