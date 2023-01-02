@@ -217,13 +217,21 @@ public class RentabilidadControllerTest{
     }
 
     @Test
-    @Ignore
     public void testSaveEstadosRentabilidad() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> response = null;
+        ResponseEntity<Integer> result = null;
 
-        response = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        try{
+        Mockito.doNothing().when(rentabilidadService).saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Mockito.any(),
+                Mockito.any(),
+                Mockito.any(),
+                Mockito.any());
+        result = rentabilidadController.saveEstadosRentabilidad(new EstadoRentabilidadDTO());
+
+    }catch(IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
