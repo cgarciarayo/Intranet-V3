@@ -567,7 +567,7 @@ public class LogConstants {
     public static final String LOG_OFICINA_GETOFFICEID ="[{}] Error getting list of offices {}";
 
     //ProyectosService
-    public static final String LOG_SAVE_EQUIPOTRABAJO = "[{}] - Saving list of employees assigned as workteam in project {}";
+    public static final String PROJECTCODE_NOT_EXIST="[{}] - Project with code {} does not exist.";
     public static final String LOG_SAVE_EMPLEADOSEQUIPOTRABAJO =  "[{}] - Saving list of employees assigned as workteam in project {}";
     public static final String LOG_UPDATE_EQUIPOTRABAJO = "[{}] - Updating list of employees assigned as workteam in project {}";
     public static final String LOG_VALIDATEEQUIPOSTRABAJO = "[{}] - Validation of workteam for project {} has been started";
@@ -582,10 +582,12 @@ public class LogConstants {
     public static final String LOG_QUERYSTRING2 = "[{}] - Employee has RC role, he can see projects where he is RC";
     public static final String LOG_QUERYSTRING3 = "[{}] - Employee has RT role, he can see projects where he is RT";
     public static final String LOG_QUERYSTRING4 = "[{}] - Getting project list";
+    public static final String LOG_QUERYSTRING5 ="[{}] - Employee has Director role, he can see all projects";
     public static final String LOG_FILTERACTIVE = "[{}] - Filter by active projects";
     public static final String LOG_EMPTAMORSDM = "[{}] - Employee is TAM or SDM, he can see projects where he is TAM or SDM of client";
     public static final String LOG_NOCODE = "[{}] - No code to apply in filter";
     public static final String LOG_CODE = "[{}] - Filter by code";
+    public static final String LOG_FILTER_NAME="[{}] - Filter by name";
     public static final String LOG_NONAME = "[{}] - No name string to apply in filter";
     public static final String LOG_NODATES = "[{}] - No dates selected to filter by {}";
     public static final String LOG_DATES = "[{}] - Filter by {} date";
@@ -607,6 +609,8 @@ public class LogConstants {
     public static final String LOG_GUARDARFICHERO="[{}] Tratamos de guardar el fichero";
     public static final String LOG_INTENTARGUARDAR= "[{}] Intentando guardar el fichero:\t{}";
     public static final String LOG_FICHEROCORRECTO="[{}] Fichero creado correctamente";
+    public static final String LOG_SFTP="Conexión a SFTP correcta";
+    public static final String LOG_SATISFACTORIA="Satisfactoria";
     public static final String LOG_ERRORGUARDAR="[{}] Error al guardar un fichero. \t{}";
     public static final String LOG_SAVEOFERTAPROYECTO="[{}] - saveOfertaFromProyecto";
     public static final String LOG_GETFICHEROOFERTA="[{}] - getFicheroOferta";

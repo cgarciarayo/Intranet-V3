@@ -211,7 +211,9 @@ public final class Constants {
     public static final String REPLACE_PROYECTO = "&lt;PROYECTO&gt;";
     public static final String REPLACE_EMPLEADO = "&lt;EMPLEADO&gt;";
     public static final String REPLACE_PERIODO = "&lt;PERIODO&gt;";
-
+    public static final String ESTADO_SUBIDA = "Estado_Subida";
+    public static final String API_URL ="/GestorArchivosOfertas";
+    public static final String FILE_PATH="filePath";
     public static final String ESTADO_FICHAJE = "Conexion";
 
     public static final String ESTADO_FICHAJE2 = "Desconexion";
@@ -253,6 +255,9 @@ public final class Constants {
     public static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
     public static final String NOMBRE_EMPLEADO = "nombreEmpleado";
     public static final String ESTADO = "estado";
+    public static final String ERROR_STRING= "Error";
+    public static final String OK_STRING="OK";
+    public static final String OK_RUTA="ruta";
     public static final String ACTIVIDAD = "conActividad";
     public static final String MANAGER_NAMES = "managerNames";
     public static final String RT_NAMES = "rTNames";
