@@ -205,68 +205,74 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetInformeProductividad() {
         MockSecurityTest.mockSecurity();
         List<InformesProductividadDTO> informesProductividadDTOS = new ArrayList<>();
         informesProductividadDTOS.add(new InformesProductividadDTO());
-        ResponseEntity<List<InformesProductividadDTO>> result1 = null;
-        ResponseEntity<List<InformesProductividadDTO>> result2 = null;
-
-
-        List<Integer> data1 = Arrays.asList(0, 1, 2, 3);
-        List<Integer> data2 = Arrays.asList(0, 1, 2, 3);
-        List<Integer> data3 = Arrays.asList(0, 1, 2, 3);
-        List<Integer> data4 = Arrays.asList(0, 1, 2, 3);
-
-        boolean a = true;
-        boolean b = false;
-
+        ResponseEntity<List<InformesProductividadDTO>> result = null;
 
         try {
-            Mockito.when(imputacionesActividadService.getProductivityReportOnDateRange(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(informesProductividadDTOS);
-            result1 = imputacionesActividadController.getInformeProductividad(fechaInicio, fechaFin, data1, data2, data3, a, data4);
-            result2 = imputacionesActividadController.getInformeProductividad(fechaInicio, fechaFin, data1, data2, data3, b, data4);
+            Mockito.when(imputacionesActividadService.getProductivityReportOnDateRange(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyBoolean(),
+                    Mockito.anyList())).thenReturn(informesProductividadDTOS);
+
+            result = imputacionesActividadController.getInformeProductividad(
+                    fechaInicio,
+                    fechaFin,
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    true,
+                    new ArrayList<>()
+                    );
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertNotNull(result1.getBody());
-
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertNotNull(result2.getBody());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
 
     @Test
-    @Ignore
     public void testExportInformesProductividad() {
         MockSecurityTest.mockSecurity();
-        ModelAndView result1 = new ModelAndView();
-        ModelAndView result2 = new ModelAndView();
+        ModelAndView result = new ModelAndView();
+        result.setStatus(HttpStatus.OK);
         List<InformesProductividadDTO> informesProductividadDTOS = new ArrayList<>();
         informesProductividadDTOS.add(new InformesProductividadDTO());
-
-        List<Integer> idC = Arrays.asList(0, 1, 2, 3);
-        List<Integer> idP = Arrays.asList(0, 1, 2, 3);
-        List<Integer> idU = Arrays.asList(0, 1, 2, 3);
-        List<Integer> idT = Arrays.asList(0, 1, 2, 3);
-        boolean a = true;
-        boolean b = false;
         HttpServletResponse response = Mockito.mock(HttpServletResponse.class);
 
 
         try {
             Mockito.when(imputacionesActividadService.getProductivityReportOnDateRange(Mockito.any(), Mockito.any(), Mockito.anyList(), Mockito.anyList(), Mockito.anyList(), Mockito.anyBoolean(), Mockito.anyList())).thenReturn(informesProductividadDTOS);
-            result1 = imputacionesActividadController.exportInformesProductividad(fechaInicio, fechaFin, idC, idP, idU, a, idT, response);
-            result2 = imputacionesActividadController.exportInformesProductividad(fechaInicio, fechaFin, idC, idP, idU, b, idT, response);
+            Mockito.when(imputacionesActividadService.exportInformesProductividad(
+                    Mockito.anyList(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.anyBoolean(),
+                    Mockito.any()
+            )).thenReturn(result);
+
+            result = imputacionesActividadController.exportInformesProductividad(
+                    fechaInicio,
+                    fechaFin,
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    true
+                    , new ArrayList<>()
+                    , response);
+
         } catch (Exception e) {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK, result1.getStatus());
-        Assert.assertEquals(HttpStatus.OK, result2.getStatus());
-
+        Assert.assertEquals(HttpStatus.OK, result.getStatus());
     }
 
 
@@ -316,16 +322,35 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetConsultaIAsExcel() {
         MockSecurityTest.mockSecurity();
-        ModelAndView excel = new ModelAndView();
         ModelAndView response = new ModelAndView();
         response.setStatus(HttpStatus.OK);
         try {
-            Mockito.when(imputacionesActividadService.getConsultaExcel(Mockito.anyString(), Mockito.anyList(), Mockito.any(Date.class), Mockito.any(Date.class), Mockito.anyList(), Mockito.anyList(), Mockito.anyList(), Mockito.anyList(), Mockito.anyList(), Mockito.any(), Mockito.anyString())).thenReturn(excel);
+            Mockito.when(imputacionesActividadService.getConsultaExcel(
+                    Mockito.anyString(),
+                    Mockito.anyList(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.anyList(),
+                    Mockito.any(HttpServletResponse.class),
+                    Mockito.anyString())).thenReturn(response);
 
-            response = imputacionesActividadController.getConsultaIAsExcel(StringUtils.EMPTY, new ArrayList<>(), fechaInicio, fechaFin, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), Mockito.mock(HttpServletResponse.class));
+            response = imputacionesActividadController.getConsultaIAsExcel(
+                    StringUtils.EMPTY,
+                    new ArrayList<>(),
+                    fechaInicio,
+                    fechaFin,
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    Mockito.mock(HttpServletResponse.class));
 
             Assert.assertEquals(HttpStatus.OK, response.getStatus());
         } catch (IntranetException e) {
@@ -415,7 +440,6 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetSatusManagers() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EstadoValidacionManagerDTO>> response = null;
@@ -423,7 +447,11 @@ public class ImputacionesActividadControllerTest {
         List<EstadoValidacionManagerDTO> estadoRentabilidadDTOList = Arrays.asList(estadoValidacionManagerDTO);
 
         try {
-            Mockito.when(imputacionesActividadService.getValidationsManagers(Mockito.any(Date.class), Mockito.any(Date.class), Mockito.any())).thenReturn(estadoRentabilidadDTOList);
+            Mockito.when(imputacionesActividadService.getValidationsManagers(
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.anyList()
+            )).thenReturn(estadoRentabilidadDTOList);
 
         } catch (IntranetException e) {
             Assert.fail();
