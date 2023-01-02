@@ -193,10 +193,10 @@ public class FichajeControllerTest {
     }
 
     @Test
-    @Ignore
     public void getConsultaExcelTest(){
         MockSecurityTest.mockSecurity();
         ModelAndView response = new ModelAndView();
+        response.setStatus(HttpStatus.OK);
         java.sql.Date fechaInicio = new java.sql.Date(System.currentTimeMillis());
         java.sql.Date fechaFin = new java.sql.Date(System.currentTimeMillis());
         List<Integer> integerList = Arrays.asList(0,1);
@@ -214,7 +214,7 @@ public class FichajeControllerTest {
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.any()
-            )).thenReturn(new ModelAndView());
+            )).thenReturn(response);
             response = fichajesController.getConsultaExcel(
                     integerList,
                     fechaInicio,
