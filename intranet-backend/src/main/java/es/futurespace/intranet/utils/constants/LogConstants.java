@@ -736,6 +736,79 @@ public class LogConstants {
     public static final String LOG_PRPEDIDO2="Se ha encontrado un error durante el guardado.\n\t{}";
     public static final String LOG_PEDIDO7="[{}] - getPedido";
     public static final String LOG_PEDIDO8="[{}] - getAllPedidos";
+
+    //////////////////////VacacionesCron service//////////////////////
+    public static final String LOG_CRON_RESET_VACACIONES="[{}] CRON - ResetPastVacationDaysCounter";
+    public static final String LOG_RESET_VACACIONES_WITH_EXPIRATION="[{}] Resetting vacation past days of all employees with expiration past vacation days";
+    public static final String LOG_CRON_RECORDATORIO_VALIDACION_VACACIONES="[{}] CRON - SendReminderToVacationValidators";
+    public static final String LOG_RECORDATORIO_VALIDACION_VACACIONES="[{}] Sending vacation validation reminder mails to corresponding validators (RRHH, Manager or PL)";
+    public static final String LOG_CRON_RECORDATORIO_RRHH_VACACIONES="[{}] CRON - sendReminderRRHHSetVacationDaysAndExpirationDate";
+    public static final String LOG_RECORDATORIO_RRHH_VACACIONES="[{}] Sending mail to RRHH on {} to remind setting the vacation days and expiration date for the next year";
+    public static final String LOG_CRON_CONTADORES_VACACIONES="[{}] CRON - updateVacationDaysCounterAllEmployee";
+    public static final String LOG_ACTUALIZAR_CONTADORES_VACACIONES="[{}] Updating all vacation days counters of all employees on {} ";
+    public static final String LOG_CONFIRMACION_RRHH_ERROR="[{}] Unable to send confirmation mail to RRHH";
+    public static final String LOG_ACTUALIZAR_CONTADORES_ERROR="[{}] Error updating vacation days counters of all employees. Sending mail to RRHH";
+    public static final String LOG_MAIL_RRHH_ERROR="[{}] Unable to send error mail to RRHH";
+    public static final String LOG_CRON_CANCEL_SOLICITUD_VACACIONES="[{}] CRON - cancelVacationRequestOfDischargedEmployees";
+    public static final String LOG_CANCEL_SOLICITUD_VACACIONES="[{}] Canceling {} vacation request/s of employee with: idCiaEmpleado {}, idEmpleado {} .";
+    public static final String LOG_CRON_ESTADO_VACACIONES_DISFRUTADA="[{}] CRON - changeVacationRequestStateToEnjoyed";
+    public static final String LOG_CAMBIO_ESTADO_VACACIONES_DISFRUTADA="[{}] Changing state of vacation request with id {} to {} .";
+
+    //////////////////////VacacionesServiceImpl service//////////////////////
+    public static final String LOG_GET_PENDIENTE_VALIDACION="[{}] Getting pending validators of vacation request with id: {}";
+    public static final String LOG_GET_SOLICITUD_VACACIONES="[{}] Getting vacation request of employee with idCia: {}";
+    public static final String LOG_SAVE_PERIODO_VACACIONES="[{}] Saving vacation request of employee with idCia: {}; number of days requested: {}";
+    public static final String LOG_EMPLEADO_IDCIA_NOT_FOUND="[{}] Employee with idCia {} not found. Throwing {}";
+    public static final String LOG_CALENDARIO_VACACIONES_NOT_FOUND="[{}] Vacation calendar for year {} not found. Throwing {}";
+    public static final String LOG_PETICION_PASADO_FUTURO_ERROR="[{}] You can't request past and future days at once. Throwing {}";
+    public static final String LOG_CANCEL_SOLICITUD_VACACIONES_ID="[{}] Canceling vacation request with id: {}";
+    public static final String LOG_SOLICITUD_VACACIONES_NULL_ID="[{}] Id vacation request must not be null. Throwing {}";
+    public static final String LOG_SOLICITUD_VACACIONES_ID_NOT_NULL="[{}] Vacation request with id: {} not found. Throwing {}";
+    public static final String LOG_ACTUALIZAR_SOLICITUD_VACACIONES_ID="[{}] Updating state of vacation request with id {} to [{}]";
+    public static final String LOG_SOLICITUD_VACACIONES_FECHAS="[{}] Generating {} vacation request for dates {}";
+    public static final String LOG_DIAS_SOLICITADOS_CONSUMIDOS_MISMATCH="[{}] Consumed days and requested days do not match. Throwing {}";
+    public static final String LOG_FECHA_SOLICITUD_VACACIONES="[{}] Dates corresponding to the vacation request {}";
+    public static final String LOG_PL_SIN_SOLICITUDES_VALIDACION="[{}] - PL has not vacations pending of validation";
+    public static final String LOG_RT_SOLICITUDES_VALIDACION="[{}] - RT vacations pending of validation obtained successfully, {} requests found";
+    public static final String LOG_TEAMWORK_SIN_SOLICITUDES_VALIDACION="[{}] - Team work of PL has no pending or validated vacation request available";
+    public static final String LOG_TEAMWORK_SOLICITUDES_VALIDACION="[{}] - TeamWork vacations obtained successfully";
+    public static final String LOG_BUSCAR_CONFLICTOS_VACACIONES="[{}] - Beginning of the vacation overlap detection process for the request {}";
+    public static final String LOG_SOLICITUDES_REVISAR_VACIO="[{}] - There is not holidays request than can has overlap with request {}";
+    public static final String LOG_REVISAR_ENTRE_SOLICITUDES="[{}] - Start review between request {} and request {}";
+    public static final String LOG_COINCIDENCIA_ENTRE_SOLICITUDES="[{}] - Overlap detected between request {} and request {}";
+    public static final String LOG_REVISAR_ENTRE_SOLICITUDES_FINALIZADO="[{}] - Review finished, sending overlaps detected for request {}";
+    public static final String LOG_MANAGER_SOLICITUDES_VALIDACION="[{}] - Manager getting vacations pending of validation from him";
+    public static final String LOG_MANAGER_SIN_SOLICITUDES_VALIDACION="[{}] - Manager has not vacations pending of validation";
+    public static final String LOG_MANAGER_SOLICITUDES_OBTENIDAS="[{}] - Manager vacations pending of validation obtained successfully";
+    public static final String LOG_MANAGER_CHECK_VALIDACION="[{}] - Processing response from manager to a holiday validation request";
+    public static final String LOG_VACACIONES_ID_NOT_FOUND="[{}] - Holiday request with id {} not found ";
+    public static final String LOG_MANAGER_DISTINTO_EMPLEADO="[{}] - Manager logged is not equals to manager of the employee that does the holiday request with id {}";
+    public static final String LOG_MANAGER_SOLICITUD_NO_PENDIENTE="[{}] - Holidays request {} state is not pending of validation by manager";
+    public static final String LOG_MANAGER_VALIDACION_VACACIONES_ID="[{}] - Manager validates holidays request with id {}";
+    public static final String LOG_NULL_SOLICITUD_RECHAZADA="[{}] - Description for request {} is null when reject request";
+    public static final String LOG_MANAGER_SOLICITUD_RECHAZADA_ID="[{}] - Manager rejects holidays request with id {}";
+    public static final String LOG_NOT_PL_ADMIN_ROLE="[{}] - User has not project leader role or admin role";
+    public static final String LOG_ACTUALIZAR_VALIDACION="[{}] updateValidation";
+    public static final String LOG_RRHH_VALIDACION_VACACIONES_ID="[{}] - RRHH validate holidays request with id {}";
+    public static final String LOG_RRHH_RECHAZADA_VACACIONES_ID="[{}] - RRHH rejects holidays request with id {}";
+    public static final String LOG_RRHH_VALIDACION_VACACIONES_PASADO_ID="[{}] - RRHH validate holidays request in the past with id {}";
+    public static final String LOG_RESPUESTA_PL_SOLICITUD_VACACIONES="[{}] - Processing response from PL to holiday validation request with id {}";
+    public static final String LOG_PL_SOLICITUD_NO_PENDIENTE="[{}] - Holidays request {} state is not pending of validation by PL";
+    public static final String LOG_USER_ES_MANAGER_VALIDACION="[{}] - The user is the employee's manager, if the request is validated, the validation of the " + "manager also applies";
+    public static final String LOG_PL_MANAGER_VALIDACION_VACACIONES_ID="[{}] - PL and manager validates holidays request with id {}";
+    public static final String LOG_PL_VALIDACION_VACACIONES_ID="[{}] - PL validates holidays request with id {}";
+    public static final String LOG_PL_MANAGER_VALIDACION_VACACIONES_ID_EMPLEADO="[{}] - Holidays has been validated by all PLs and manager for request with id {}, for" + "employee with code {}";
+    public static final String LOG_PL_VALIDACION_VACACIONES_ID_EMPLEADO="[{}] - Holidays has been validated by all PLs for request with id {}, for" + "employee with code {}";
+    public static final String LOG_PL_SOLICITUD_RECHAZADA="[{}] - PL rejects holidays request with id {}";
+    public static final String LOG_ERROR_CANCEL_SOLICITUD_VACACIONES="[{}] Cancel vacation request is valid only on pending and validated request: Current state [{}]. Throwing {}";
+    public static final String LOG_ERROR_SOLO_AUTOR_FS_CANCELAR_VACACIONES="[{}] Only the author of the vacation request or FUTURE SPACE is able to cancel it. Author idCia:{}; User idCia {}. Throwing {}";
+    public static final String LOG_ERROR_FECHA_DEBE_SER_DIEZ_DIAS_ANTERIOR="[{}] Date requested must be at most 10 days before current date: dateRequested {}; currentDate {}. Throwing {}";
+    public static final String LOG_ERROR_FECHA_SOLO_WORKDAYS="[{}] Date requested must be workdays only: dateRequested {}. Throwing {}";
+    public static final String LOG_ERROR_FECHA_SOLICITADA_EXISTENTE="[{}] Date {} is already requested. Throwing {}";
+    public static final String LOG_ENVIANDO_MAILS_VACACIONES="[{}] Sending vacation mails for operation: \"{}\"; idVacationRequest: {}";
+    public static final String LOG_OPERACION_NO_EXISTE="[{}] The operation [{}] does not exists";
+    public static final String LOG_ERROR_ENVIO_MAIL_VACACIONES="[{}] Unexpected error occurred during vacation mail sending";
+
     ///////////////////////CONTROLADORES////////////////////////////
     //////////////////////Fichajes controller//////////////////////
     public static final String LOG_RESPONSE = "[{}] Response";
