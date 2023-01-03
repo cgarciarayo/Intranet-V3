@@ -409,6 +409,8 @@ const messages = {
     lSaveCalendarItem: '¿Desea guardar el tipo de día "%1" de las fechas seleccionadas?',
     lSavingProject: 'Guardando Proyecto',
     lSaving: 'Guardando datos...',
+    lShowMoreFilters: 'Mostrar más filtros',
+    lHideFilters: 'Ocultar filtros',
     lUpdating: 'Actualizando datos...',
     lSavingProfitability: 'Guardando Rentabilidad',
     lUpdatingProfitability: 'Actualizando Rentabilidad',
