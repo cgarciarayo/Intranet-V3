@@ -65,7 +65,33 @@ public class PedidoControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
+    }
+
+    @Test
+    public void setBajaPedidoTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> result;
+        try{
+            Mockito.doNothing().when(pedidosProyectoService).deletePedido(Mockito.anyInt(),Mockito.any());
+            result = pedidoController.setBajaPedido(0);
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+    }
+
+    @Test
+    public void setBajaPedidosTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<Integer>> result;
+        try{
+            Mockito.doNothing().when(pedidosProyectoService).deletePedidos(Mockito.anyList(),Mockito.any());
+            result=pedidoController.setBajaPedidos(new ArrayList<>());
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
     }
 
     @Test
@@ -73,16 +99,18 @@ public class PedidoControllerTest {
     public void altaPedidoTest(){
 
         MockSecurityTest.mockSecurity();
+        MultipartFile multipartFile=Mockito.mock(MultipartFile.class);
         ResponseEntity<String> result = null;
 
         try{
-            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado(Mockito.any())).thenReturn(StringUtils.EMPTY);
-           result=pedidoController.altaPedido(Mockito.mock(MultipartFile.class));
+            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado(Mockito.any()))
+                    .thenReturn(StringUtils.EMPTY);
+           result=pedidoController.altaPedido(multipartFile);
         } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
 
     }
 
@@ -90,10 +118,11 @@ public class PedidoControllerTest {
     @Ignore
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
+        Resource resource = Mockito.mock(Resource.class);
         ResponseEntity<InputStreamSource> result=null;
 
         try{
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).thenReturn(Mockito.mock(Resource.class));
+            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).thenReturn(resource);
             result =pedidoController.descargaPedido(StringUtils.EMPTY);
 
         } catch (IOException e){
