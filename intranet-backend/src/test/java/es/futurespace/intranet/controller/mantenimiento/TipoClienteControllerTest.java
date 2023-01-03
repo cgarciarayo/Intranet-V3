@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
@@ -82,7 +83,6 @@ public class TipoClienteControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetAlltipoCliente() {
       MockSecurityTest.mockSecurity();
 
@@ -103,10 +103,47 @@ public class TipoClienteControllerTest {
     }
 
 
+    @Test
     public void testGetTipoCliente() {
+        MockSecurityTest.mockSecurity();
 
+        ResponseEntity<CtTiposCliente> result = null;
+
+        try {
+            Integer idTipoCliente = Integer.valueOf(0);
+
+            Mockito.when(tipoClienteService.getTipoClienteById(Mockito.any()))
+                    .thenReturn(mockCtTiposCliente());
+
+            result = tipoClienteController.getTipoCliente(idTipoCliente);
+        } catch (IntranetException e){
+            Assert.fail();
+        } catch (Exception e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
+    @Test
     public void testBajaTipoCliente() {
+        MockSecurityTest.mockSecurity();
+
+        ResponseEntity<CtTiposCliente> result = null;
+
+        try {
+            Integer idTipoCliente = Integer.valueOf(0);
+
+            Mockito.when(tipoClienteService.getTipoClienteById(Mockito.any()))
+                    .thenReturn(mockCtTiposCliente());
+
+            result = tipoClienteController.bajaTipoCliente(idTipoCliente);
+        } catch (IntranetException e){
+            Assert.fail();
+        } catch (Exception e) {
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 }
