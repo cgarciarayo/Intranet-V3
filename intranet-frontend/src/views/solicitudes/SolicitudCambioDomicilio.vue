@@ -534,12 +534,5 @@ export default {
   }
 }
 </script>
-<style scoped>
-.cabeceraStyle{
-  padding-left: 40px;
-  padding-right: 40px;
-  padding-bottom: 20px;
-  padding-top: 20px;
-  margin: 10px;
-}
-</style>
+
+
