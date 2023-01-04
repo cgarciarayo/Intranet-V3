@@ -35,8 +35,11 @@ import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacio
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import {gestionarAvisos, gestionarErrores,
 } from "@/mixins/gestionAvisos";
-import Dialog from '../../components/Avisos/Dialog.vue';
 import dialogAvisos from "@/components/Avisos/Dialog";
+import Dialog from '../../components/Avisos/Dialog.vue';
+
+
+
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -50,6 +53,7 @@ export default {
     Dialog,
     dialogAvisos
   },
+
   data() {
     return {
       validacion: [],
@@ -131,7 +135,6 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject
       this.buttonYesOrNo = false
     },
-
     fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
       if(pageOptions == undefined)
         pageOptions ={
