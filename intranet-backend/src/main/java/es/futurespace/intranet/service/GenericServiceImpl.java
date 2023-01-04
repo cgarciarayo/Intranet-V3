@@ -4,6 +4,7 @@ package es.futurespace.intranet.service;
 import es.futurespace.intranet.repository.GenericRepository;
 import es.futurespace.intranet.specification.SearchOperation;
 import es.futurespace.intranet.specification.SpecificationBuilder;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -75,7 +76,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
             Iterator<String> it = objectToMap.keySet().iterator();
             while (it.hasNext()) {
                 String clave = it.next();
-                if (clave.equals("fechaBaja")) {
+                if (clave.equals(Constants.FECHA_BAJA)) {
                     deletePedidos.set(root.get(clave), new Date(System.currentTimeMillis()));
                 }
             }
@@ -200,7 +201,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         }
 
         for (Method method : o.getClass().getMethods()) {
-            if (((method.getName().startsWith("get")) && (method.getName().length() == (idFind.length() + 3)))
+            if (((method.getName().startsWith(Constants.GET)) && (method.getName().length() == (idFind.length() + 3)))
                     && method.getName().toLowerCase().endsWith(idFind.toLowerCase())
                     && method.getName().toLowerCase().contains(idFind.toLowerCase())) {
                 return method.invoke(o);
@@ -220,7 +221,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
      */
     public Object runGetter(Field field, Object o) throws InvocationTargetException, IllegalAccessException {
         for (Method method : o.getClass().getMethods()) {
-            if (((method.getName().startsWith("get")) && (method.getName().length() == (field.getName().length() + 3)))
+            if (((method.getName().startsWith(Constants.GET)) && (method.getName().length() == (field.getName().length() + 3)))
                     && method.getName().toLowerCase().endsWith(field.getName().toLowerCase())
                     && method.getName().toLowerCase().contains(field.getName().toLowerCase())) {
                 return method.invoke(o);
@@ -269,7 +270,7 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         for (Field field : objectHashMap.keySet()) {
             field.setAccessible(true);
             for (Method method : objectRepo.getClass().getMethods()) {
-                if ((method.getName().startsWith("set")) && (method.getName().length() == (field.getName().length() + 3))
+                if ((method.getName().startsWith(Constants.SET)) && (method.getName().length() == (field.getName().length() + 3))
                         && method.getName().toLowerCase().endsWith(field.getName().toLowerCase())
                         && method.getName().toLowerCase().contains(field.getName().toLowerCase())) {
                     method.invoke(objectRepo, objectHashMap.get(field));

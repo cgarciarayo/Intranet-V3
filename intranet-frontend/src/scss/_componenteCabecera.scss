@@ -1,0 +1,41 @@
+//Estilos para el componente cabecera
+
+// BOTONES REPORTE IAS
+.theme--light #componenteCabecera .cabeceraStyle .btn-cabecera-menu {
+  border: thin solid $primaryColor !important;
+  border-radius: 6px;
+}
+.theme--dark #componenteCabecera .cabeceraStyle .btn-cabecera-menu {
+  border: thin solid $white !important;
+  border-radius: 6px;
+  color: white !important;
+  background-color: transparent !important;
+}
+.theme--light #componenteCabecera .cabeceraStyle .btn-cabecera-menu:hover {
+  color: white;
+  background-color: $primaryColor !important;
+  border: thin solid white !important;
+}
+.theme--dark #componenteCabecera .cabeceraStyle .btn-cabecera-menu:hover {
+  background-color: $primaryColor !important;
+  color: $white !important;
+  border: thin solid $primaryColor !important;
+}
+.theme--light #componenteCabecera .cabeceraStyle .btn-cabecera-menu:disabled {
+  border: thin solid !important;
+  border-radius: 6px;
+}
+.theme--dark #componenteCabecera .cabeceraStyle .btn-cabecera-menu:disabled {
+  border: thin solid grey!important;
+  border-radius: 6px;
+  color: white !important;
+  background-color: transparent !important;
+}
+
+.cabeceraStyle{
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-bottom: 20px;
+  padding-top: 20px;
+  margin: 10px;
+}

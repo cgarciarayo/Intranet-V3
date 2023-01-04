@@ -1,5 +1,4 @@
 import swal from 'sweetalert2';
-import { i18n } from "@/plugins/i18n"
 
 export const gestionarAvisos = (icono,titulo,texto) => {
   swal.fire({
@@ -13,7 +12,7 @@ export const gestionarAvisos = (icono,titulo,texto) => {
 export const gestionarErrores = (error,icono,titulo,texto) => {
 
   if (error.status === 401) {
-      this.$router.push('/').then();
+      //this.$router.push('/').then();
   } else {
       console.error('error', error);
   }

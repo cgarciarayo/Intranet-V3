@@ -1,5 +1,5 @@
 <template>
-   <div>
+   <div id="componenteCabecera">
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -539,23 +539,27 @@
           </v-text-field>
          </v-col>
          <v-row v-if="flagGestionProyectos" class="pt-5 ml-3 pb-5">
-          <div class="ml-2 mt-n1" @click="advSearch" v-show="!advSearchSelected">
-            <v-col>
-              
-                <v-icon>
-                    mdi-menu-down
-                  </v-icon>
-              
-            </v-col>
+          <div class="ml-2" @click="advSearch" v-show="!advSearchSelected">
+            <v-tooltip content-class="custom-tooltip" bottom>
+              <template v-slot:activator="{ on, attrs }">
+                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                v-on="on" v-bind="attrs">
+                  <v-icon>mdi-plus</v-icon>
+                  </v-btn>
+              </template>
+              <span>{{ this.$t('lShowMoreFilters') }}</span>
+            </v-tooltip>
             </div>
             <div class="ml-2 mt-n1" @click="advSearch" v-show="advSearchSelected">
-            <v-col>
-              
-                <v-icon>
-                    mdi-menu-up
-                  </v-icon>
-              
-            </v-col>
+              <v-tooltip content-class="custom-tooltip" bottom>
+                <template v-slot:activator="{ on, attrs }">
+                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                       v-on="on" v-bind="attrs">
+                    <v-icon>mdi-minus</v-icon>
+                  </v-btn>
+                </template>
+                <span>{{ this.$t('lHideFilters') }}</span>
+              </v-tooltip>
             </div>
           </v-row>
          <!--          Filtros por Manager-->
@@ -1451,7 +1455,7 @@ export default {
         var finalDayOfWeek = new Date(
           new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
         ).getDay();
-        if (finalDayOfWeek == 0) {
+        if (finalDayOfWeek === 0) {
           finalDayOfWeek = 7;
         }
         let maxInitialLongTermDate = new Date(
@@ -1470,7 +1474,7 @@ export default {
       var initialDayOfWeek = new Date(
         new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
       ).getDay();
-      if (initialDayOfWeek == 0) {
+      if (initialDayOfWeek === 0) {
         initialDayOfWeek = 7;
       }
       let minFinalLongTermDate = new Date(
@@ -1499,11 +1503,7 @@ export default {
       return cont > 4
     },
     advSearch(){
-      if(this.advSearchSelected){
-        this.advSearchSelected=false
-      } else {
-        this.advSearchSelected=true
-      }
+      this.advSearchSelected = !this.advSearchSelected;
     }
   },
   computed: {
@@ -1699,12 +1699,3 @@ export default {
 }
 </script>
 
-<style scoped>
-.cabeceraStyle{
-  padding-left: 40px;
-  padding-right: 40px;
-  padding-bottom: 20px;
-  padding-top: 20px;
-  margin: 10px;
-}
-</style>
