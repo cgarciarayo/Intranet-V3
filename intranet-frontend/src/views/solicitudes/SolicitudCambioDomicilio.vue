@@ -17,22 +17,25 @@
         <div v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
       </v-row>
         <!-- Form para mostrar y actualizar el domHabitual Habitual -->
-        <template>
-          <v-tabs v-model="tabs"
-                  hide-slider
-                  centered
-                  background-color="background1"
-                  active-class="active-tab"
-                  class="rounded-lg"
-                  >
-            <v-tab @click="showDomHabitual" class="tab-all ml-4">
-              {{ $t("tCurrentAddress") }}
-            </v-tab>
-            <v-tab @click="showDomProvisional" class="tab-all">
-              {{ $t("tProvisionalAddress") }}
-            </v-tab>
-          </v-tabs>
-        </template>
+
+
+      <v-tabs v-model="tabs"
+                      hide-slider
+                      background-color="background1"
+                      active-class="active-tab"
+                      class="rounded-lg"
+                      :centered="true"
+                      center-active
+      >
+        <v-tab @click="showDomHabitual">
+                  {{ $t("tCurrentAddress") }}
+        </v-tab>
+        <v-tab @click="showDomProvisional">
+                  {{ $t("tProvisionalAddress") }}
+        </v-tab>
+
+      </v-tabs>
+
 
         <v-tabs-items v-model="tabs">
           <!-- FORMULARIO DOMICILIO HABITUAL -->
@@ -280,6 +283,7 @@
             </v-form>
           </v-tab-item>
         </v-tabs-items>
+
       <v-row class="mt-1">
         <v-btn class="ml-2" color="primary" @click="validateForm" >{{ $t('bSave') }}</v-btn>
       </v-row>
@@ -474,7 +478,7 @@ export default {
       this.dialogLoadSpinner = false
     },
     validateForm (){
-      if(this.tabs == DOMICILIO_HABITUAL && this.$refs.formDomHabitual.validate()){
+      if(this.tabs === DOMICILIO_HABITUAL && this.$refs.formDomHabitual.validate()){
         if(JSON.stringify(this.editedHabitual) === JSON.stringify(this.domHabitual)){
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
         }else{
@@ -482,7 +486,7 @@ export default {
           this.saveDomicilio(this.editedHabitual)
         }
       }
-      else if(this.tabs == DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()){
+      else if(this.tabs === DOMICILIO_PROVISIONAL && this.$refs.formDomProvisional.validate()){
         if(JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)){
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
         }else{
@@ -534,5 +538,17 @@ export default {
   }
 }
 </script>
+
+<style>
+.v-tab{
+  letter-spacing: normal !important;
+  display: flex !important;
+  flex-direction: row !important;
+  justify-content: center !important;
+  align-items: center !important;
+  border: 1px solid #f7f7f7;
+  margin: 13px 13px;
+}
+</style>
 
 
