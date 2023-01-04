@@ -5,10 +5,12 @@
               :src="require('../assets/logo_fs_sinfondo_blanco.png')" min-width="150px" max-width="180px"
               :aspect-ratio="27/9" class="logoFull">
           </v-img>
+      <!--
           <v-img
               :src="require('../assets/logo_fs_sinfondo_blanco-.png')" min-width="34px" max-width="41px"
               class="logoMini">
           </v-img>
+       -->
     </v-row>
     <v-row align="center" justify="center">
       <v-col cols="12" sm="10" md="10" lg="10" xl="12">
