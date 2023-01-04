@@ -34,9 +34,10 @@
           <v-tabs v-model="tab"
                   class="pb-2 mb-2 rounded-lg"
                   hide-slider
+                  centered
                   background-color="background1"
                   active-class="active-tab">
-            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class="tab-all ml-3" @click="selEmpleado(emp)">
+            <v-tab v-for="emp in empleadosFichajesMap" :key="emp.idCiaEmpleado" class=" ml-3" @click="selEmpleado(emp)">
               {{emp.idCiaEmpleado}} - {{emp.nombreCompleto}}
               <!--botón para eliminar el empleado de la selección-->
               <v-btn icon small plain @click="removeEmpleado(emp)">
@@ -172,10 +173,7 @@ export default {
       return range(1, value, 1);
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount !== 1;
     },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado

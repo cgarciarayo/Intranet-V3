@@ -33,9 +33,10 @@
               v-model="tabDif"
               hide-slider
               background-color="background1"
+              centered
               active-class="active-tab">
-        <v-tab class="tab-all mx-3" @click="isRight = true">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
-        <v-tab class="tab-all mr-3" @click="isRight = false">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
+        <v-tab  @click="isRight = true">{{$t('menu.others.administrationRrhh.signing.correctsignig')}}</v-tab>
+        <v-tab  @click="isRight = false">{{$t('menu.others.administrationRrhh.signing.errorSigning')}}</v-tab>
       </v-tabs>
       </v-card>
       <v-tabs-items v-model="tabDif">
@@ -74,7 +75,7 @@
                 class="mx-3 text-field-class" append-icon="mdi-magnify" outlined :label="$t('lFilterSigning')">
             </v-text-field>
           </v-row>
-          <componente-tabla v-if="wrongSignings && wrongSignings.length > 0" :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
+          <componente-tabla  :elements="wrongSignings" :headers="headers" :search="search"></componente-tabla>
         </v-card>
 
       </v-tabs-items>
@@ -289,10 +290,3 @@ export default {
 
 }
 </script>
-
-<style scoped>
-.card-consultas{
-  padding-right: 20px;
-  padding-left: 20px;
-}
-</style>
