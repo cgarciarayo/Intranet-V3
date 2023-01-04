@@ -37,9 +37,8 @@ export default {
   },
   methods:{
     goToHome(){
-      this.isPersistent = false
+      this.$store.commit('activateSesionDialog', false)
       this.$router.push('/').then()
-      this.isPersistent = true
     }
   }
 }

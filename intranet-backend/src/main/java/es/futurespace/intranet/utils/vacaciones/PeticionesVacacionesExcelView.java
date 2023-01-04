@@ -49,17 +49,17 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         log.debug(LogConstants.LOG_PETICIONESVACACIONES_BUILDEXCELINICIO);
 
 
-        char estado = (char) mapa.get("estado");
+        char estado = (char) mapa.get(Constants.ESTADO);
 
-        Sheet sheet = workbook.createSheet("Peticiones " + getEstado(estado));
-        Date fechaInicio = (Date) mapa.get("fechaInicio");
-        Date fechaFin = (Date) mapa.get("fechaFin");
+        Sheet sheet = workbook.createSheet(Constants.PETICIONESVACACIONES_PETICIONES + getEstado(estado));
+        Date fechaInicio = (Date) mapa.get(Constants.ESTADO_FECHA);
+        Date fechaFin = (Date) mapa.get(Constants.ESTADO_FECHA2);
 
-        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get("valores");
+        List<VcPeriodosVacaciones> listaPeticiones = (List<VcPeriodosVacaciones>) mapa.get(Constants.PETICIONESVACACIONES_VALORES);
 
         List<EmEmpleados> empleados = new ArrayList<>();
-        if (mapa.containsKey("empleados")) {
-            empleados = (List<EmEmpleados>) mapa.get("empleados");
+        if (mapa.containsKey(Constants.EMPLEADOS)) {
+            empleados = (List<EmEmpleados>) mapa.get(Constants.EMPLEADOS);
         }
 
         if (listaPeticiones.isEmpty()) {
@@ -169,7 +169,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
                 for (LocalDate dia = fInicioLocalD; dia.isBefore(fFinLocalD.plusDays(1)); dia = dia.plusDays(1)) {
                     arrayAux.add("");
                     excelRow.createCell(columna).setCellValue(0);
-                    if (dia.getDayOfWeek().name().equals("SATURDAY") || dia.getDayOfWeek().name().equals("SUNDAY")) {
+                    if (dia.getDayOfWeek().name().equals(Constants.SABADO) || dia.getDayOfWeek().name().equals(Constants.DOMINGO)) {
                         excelRow.getCell(columna).setCellStyle(styleFinde);
                     }
 

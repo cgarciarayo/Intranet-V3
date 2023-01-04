@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils;
 
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -69,10 +70,10 @@ public class JavaBeanTester {
                         final Object expectedValue = value;
                         final Object actualValue = getter.invoke(bean);
 
-                        assertEquals(String.format("Failed while testing property %s", prop.getName()), expectedValue, actualValue);
+                        assertEquals(String.format(Constants.FALLO_TEST_PROPIEDAD, prop.getName()), expectedValue, actualValue);
 
                     } catch (Exception ex) {
-                        fail(String.format("An exception was thrown while testing the property %s: %s", prop.getName(), ex));
+                        fail(String.format(Constants.EXCEPCION_TEST_PROPIEDAD, prop.getName(), ex));
                     }
                 }
             }

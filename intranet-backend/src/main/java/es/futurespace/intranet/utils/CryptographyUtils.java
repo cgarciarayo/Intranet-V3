@@ -1,5 +1,6 @@
 package es.futurespace.intranet.utils;
 
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.tomcat.util.codec.binary.Base64;
 import org.bouncycastle.util.encoders.DecoderException;
 import org.bouncycastle.util.encoders.Hex;
@@ -26,9 +27,9 @@ import java.security.spec.KeySpec;
 public class CryptographyUtils {
 
     // Constantes para el encriptado/desencriptado
-    public static final String password = "intranetVue2021"; // Usada en Front
-    public static final String salt = "ca70e17a698096cfb42047926713dd62"; // Usada en Front
-    public static final String iv = "a145525c53eafb0258999612b13d9d3e"; // Usada en Front
+    public static final String password = Constants.CRYPTOGRAPHY_PASSWORD; // Usada en Front
+    public static final String salt = Constants.CRYPTOGRAPHY_SALT; // Usada en Front
+    public static final String iv = Constants.CRYPTOGRAPHY_IV; // Usada en Front
     public static final int keySizeFront = 128; // Usada en Front
     public static final int iterationCountFront = 1000; // Usada en Front
 
@@ -36,7 +37,7 @@ public class CryptographyUtils {
 
     public CryptographyUtils() {
         try {
-            cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
+            cipher = Cipher.getInstance(Constants.CRYPTOGRAPHY_CIPHER);
         } catch (NoSuchAlgorithmException | NoSuchPaddingException e) {
             throw fail(e);
         }
@@ -93,11 +94,11 @@ public class CryptographyUtils {
     private SecretKey generateKey(String salt, String keyWord, int iterationCount, int keySize) {
         try {
             SecretKeyFactory factory = SecretKeyFactory.getInstance(
-                    "PBKDF2WithHmacSHA1");
+                    Constants.CRYPTOGRAPHY_GENERATE_KEY);
             KeySpec spec = new PBEKeySpec(keyWord.toCharArray(),
                     hex(salt), iterationCount, keySize);
             SecretKey key = new SecretKeySpec(factory.
-                    generateSecret(spec).getEncoded(), "AES");
+                    generateSecret(spec).getEncoded(), Constants.CIFRADO_BYTES);
             return key;
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw fail(e);

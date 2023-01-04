@@ -178,8 +178,8 @@ const mutations = {
         sessionStorage.removeItem('refreshToken')
     },
     //updates the expiredSessionDialog
-    activateSesionDialog(state){
-        state.expiredSessionDialog = true
+    activateSesionDialog(state, value){
+        state.expiredSessionDialog = value
     },
 }
 
