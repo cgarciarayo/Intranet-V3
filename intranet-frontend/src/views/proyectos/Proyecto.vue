@@ -38,9 +38,9 @@
               <div :key="n" style="height: 100%">
                 <v-tooltip content-class="custom-tooltip" top>
                   <template v-slot:activator="{ on }">
-                    <div v-if="!disabledTabs[i]" style="height: 100%" class="tab-all">
+                    <div v-if="!disabledTabs[i]" style="height: 100%">
                       <v-tab
-                          class="mr-8 tab-all"
+                          class="mr-8"
                           style="height: 100%"
                           :disabled="disabledTabs[i]"
                       >
