@@ -234,7 +234,7 @@
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
-                <v-text-field v-model="item.sumaFila" :class="totalColor(item.sumaFila)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.sumaFila" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
             </v-data-table>
