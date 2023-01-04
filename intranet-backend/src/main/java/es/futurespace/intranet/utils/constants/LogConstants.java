@@ -1234,7 +1234,17 @@ public static final String LOG_GETTING_ERROR= "[{}] {} - feedreader getting post
 public static final String LOG_ERROR_PETICION= "[{}] {} - Error al hacer peticion en feedreader";
 public static final String LOG_PAGEABLE_NULL= "[{}] {} - Pageable object is null, can not get List of objects if null";
 
+    ////////////////////PathCreator/////////////////////////
+    public static final String LOG_ERROR_NULL_POINTER = "NullPointerException - Error al crear el fichero: \t";
+    public static final String LOG_ERROR_ILLEGAL_ARGUMENT="IllegalArgumentException - Error al crear el fichero: \t";
+    public static final String LOG_ERROR_NO_PERMISOS_ESCRITURA = "No se tienen permisos de escritura.\t{}";
+    public static final String LOG_ERROR_CREAR_DIRECTORIO = "No se ha podido crear el directorio del fichero.";
+    public static final String LOG_ERROR_SUBIR_OFERTA_NOT_FOUND = "Error al tratar de subir una oferta.\nArchivo no encontrado: \t{}";
+    public static final String LOG_ERROR_SUBIR_OFERTA_IO_PIPE = "Error al tratar de subir una oferta.\nError en IO Pipe: \t{}";
+    public static final String LOG_FICHERO_SUBIDO_NOMBRE = "Fichero subido {} con nombre {}";
 
+    ////////////////////SecurityUtils/////////////////////////
+    public static final String LOG_ERROR_ENCRIPTADO_STRING = "Error encrypting string. Reason: ";
 
 
 

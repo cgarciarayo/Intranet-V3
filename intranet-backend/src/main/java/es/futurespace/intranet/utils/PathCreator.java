@@ -6,6 +6,8 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
@@ -60,12 +62,12 @@ public class PathCreator {
                 carpetaProyectoAntiguo = new File(srcUrl);
                 carpetaProyectoNuevo = new File(desUrl);
             } catch (NullPointerException npe) {
-                log.error("NullPointerException - Error al crear el fichero: \t", npe);
-                logError.error("NullPointerException - Error al crear el fichero: \t ", npe);
+                log.error(LogConstants.LOG_ERROR_NULL_POINTER, npe);
+                logError.error(LogConstants.LOG_ERROR_NULL_POINTER, npe);
                 throw npe;
             } catch (IllegalArgumentException iae) {
-                log.error("IllegalArgumentException - Error al crear el fichero: \t", iae);
-                logError.error("IllegalArgumentException - Error al crear el fichero: \t", iae);
+                log.error(LogConstants.LOG_ERROR_ILLEGAL_ARGUMENT, iae);
+                logError.error(LogConstants.LOG_ERROR_ILLEGAL_ARGUMENT, iae);
                 throw iae;
             }
 
@@ -170,96 +172,96 @@ public class PathCreator {
 //    Se modifica el nombre de los ficheros, porque ahora si que permiten caracteres especiales
 //    propios del castellano
     private static final String[] subDirectoriesPrincipal = new String[]
-            {"10 Inicio Proyecto",
+            {Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_10,
 //                    "20 Confecci_n de la Oferta",
-                    "20 Confección de la Oferta",
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_20,
 //                    "30 Definici_n de Producto",
-                    "30 Definición de Producto",
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_30,
 //                    "40 Dise_o de Alto Nivel",
-                    "40 Diseño de Alto Nivel",
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_40,
 //                    "50 Dise_o Detallado y Realizaci_n",
-                    "50 Diseño Detallado y Realización",
-                    "70 Pruebas de Sistema",
-                    "80 Soporte en Campo",
-                    "90 Fin de Proyecto",
-                    "Fuera de Fases"
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_50,
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_70,
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_80,
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_90,
+                    Constants.PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_FUERA
             };
 
     private static final String[] subDirectory1 = new String[]
-            {"10 Documento no Oficial",
+            {Constants.PATHCREATOR_SUB_DIRECTORY1_10,
 //                    "11 An_lisis de Viabilidad"
-                    "11 Análisis de Viabilidad"
+                    Constants.PATHCREATOR_SUB_DIRECTORY1_11
             };
 
     private static final String[] subDirectory2 = new String[]
-            {"20 Documento no Oficial",
+            {Constants.PATHCREATOR_SUB_DIRECTORY2_20,
 //                    "21 Propuesta T_cnica-Oferta",
-                    "21 Propuesta Tecnica-Oferta",
-                    "22 Informe especificado en MDGP",
+                    Constants.PATHCREATOR_SUB_DIRECTORY2_21,
+                    Constants.PATHCREATOR_SUB_DIRECTORY2_22,
 //                    "23 Plan de Calidad-Planificaci_n detallada",
-                    "23 Plan de Calidad-Planificación detallada",
-                    "24 Peticion de RRHH",
-                    "25 PrPedidos de Cliente"};
+                    Constants.PATHCREATOR_SUB_DIRECTORY2_23,
+                    Constants.PATHCREATOR_SUB_DIRECTORY2_24,
+                    Constants.PATHCREATOR_SUB_DIRECTORY2_25};
 
     private static final String[] subDirectory3 = new String[]
-            {"30 Documento no oficial",
+            {Constants.PATHCREATOR_SUB_DIRECTORY3_30,
 //                    "31 Especificaci_n de Requisitos del Producto (Proyecto de Desarrollo)",
-                    "31 Especificación de Requisitos del Producto (Proyecto de Desarrollo)",
-                    "32 Informe o Plan especificado en MDGP",
+                    Constants.PATHCREATOR_SUB_DIRECTORY3_31,
+                    Constants.PATHCREATOR_SUB_DIRECTORY3_32,
 //                    "34 Documentaci_n del Estudio (Proyecto de Estudio)",
-                    "34 Documentación del Estudio (Proyecto de Estudio)",
+                    Constants.PATHCREATOR_SUB_DIRECTORY3_34,
 //                    "35 Documentaci_n de Consultoria",
-                    "35 Documentación de Consultoria",
+                    Constants.PATHCREATOR_SUB_DIRECTORY3_35,
 //                    "36 Documentos de An_lisis"
-                    "36 Documentos de Análisis"
+                    Constants.PATHCREATOR_SUB_DIRECTORY3_36
             };
 
     private static final String[] subDirectory4 = new String[]
-            {"40 Documentaci_n no oficial",
-                    "41 Arquitectura de Sistema",
-                    "43 Arquitectura de Software",
+            {Constants.PATHCREATOR_SUB_DIRECTORY4_40,
+                    Constants.PATHCREATOR_SUB_DIRECTORY4_41,
+                    Constants.PATHCREATOR_SUB_DIRECTORY4_43,
 //                    "45 Especifiaci_n de los Componentes",
-                    "45 Especifiación de los Componentes",
-                    "47 Plan de Pruebas del Sistema",
-                    "49 Informe o Plan especificado en MDGP"
+                    Constants.PATHCREATOR_SUB_DIRECTORY4_45,
+                    Constants.PATHCREATOR_SUB_DIRECTORY4_47,
+                    Constants.PATHCREATOR_SUB_DIRECTORY4_49
             };
 
     private static final String[] subDirectory5 = new String[]
-            {"50 Documento no oficial",
+            {Constants.PATHCREATOR_SUB_DIRECTORY5_50,
 //                    "51 Dise_o Detallado de Componentes",
-                    "51 Diseño Detallado de Componentes",
-                    "52 Informe o Plan especificado en MDGP",
-                    "53 Informe de Pruebas Unitarias",
+                    Constants.PATHCREATOR_SUB_DIRECTORY5_51,
+                    Constants.PATHCREATOR_SUB_DIRECTORY5_52,
+                    Constants.PATHCREATOR_SUB_DIRECTORY5_53,
 //                    "54 Especificaci_n de Casos de Prueba",
-                    "54 Especificación de Casos de Prueba",
+                    Constants.PATHCREATOR_SUB_DIRECTORY5_54,
 //                    "55 Dise_o Detallado de Componentes(continuaci_n)"
-                    "55 Diseñoo Detallado de Componentes(continuación)"
+                    Constants.PATHCREATOR_SUB_DIRECTORY5_55
             };
 
     private static final String[] subDirectory7 = new String[]
-            {"70 Documento no oficial",
-                    "71 Informe de Pruebas de Sistema",
-                    "72 Informe o Plan especificado en MDGP"};
+            {Constants.PATHCREATOR_SUB_DIRECTORY7_70,
+                    Constants.PATHCREATOR_SUB_DIRECTORY7_71,
+                    Constants.PATHCREATOR_SUB_DIRECTORY7_72};
 
     private static final String[] subDirectory8 = new String[]
-            {"80 Documento no oficial",
-                    "82 Informe o Plan especificado en MDGP",
+            {Constants.PATHCREATOR_SUB_DIRECTORY8_80,
+                    Constants.PATHCREATOR_SUB_DIRECTORY8_82,
 //                    "83 Documento de Instalaci_n",
-                    "83 Documento de Instalación",
+                    Constants.PATHCREATOR_SUB_DIRECTORY8_83,
 //                    "84 Documento de Operaci_n y Mantenimiento",
-                    "84 Documento de Operación y Mantenimiento",
-                    "85 Manual de Usuario"
+                    Constants.PATHCREATOR_SUB_DIRECTORY8_84,
+                    Constants.PATHCREATOR_SUB_DIRECTORY8_85
             };
 
     private static final String[] subDirectory9 = new String[]
-            {"90 Documento no oficial",
+            {Constants.PATHCREATOR_SUB_DIRECTORY9_90,
 //                    "91 Hist_rico del Proyecto"
-                    "91 Histórico del Proyecto"
+                    Constants.PATHCREATOR_SUB_DIRECTORY9_91
             };
 
     private static final String[] subDirectory10 = new String[]
-            {"95 Documentos no pertenecientes a fases de proyecto",
-                    "96 Actas de reuniones con cliente (de cualquier fase de proyecto)"};
+            {Constants.PATHCREATOR_SUB_DIRECTORY10_95,
+                    Constants.PATHCREATOR_SUB_DIRECTORY10_96};
 
 
     //Crea el directorio a partir del string dado comprobando si existe o no
@@ -272,7 +274,7 @@ public class PathCreator {
                 }
             }
         } catch (Exception se) {
-            log.error("No se tienen permisos de escritura.\t{}", se.getMessage());
+            log.error(LogConstants.LOG_ERROR_NO_PERMISOS_ESCRITURA, se.getMessage());
         }
         return directory + BARRA;
     }
@@ -337,11 +339,11 @@ public class PathCreator {
                 }
             }
         } catch (SecurityException se) {
-            log.error("No se tienen permisos de escritura.\t{}", se.getMessage());
+            log.error(LogConstants.LOG_ERROR_NO_PERMISOS_ESCRITURA, se.getMessage());
         }
 
         if (!creado) {
-            String msg = "No se ha podido crear el directorio del fichero.";
+            String msg = LogConstants.LOG_ERROR_CREAR_DIRECTORIO;
             log.error(msg);
             throw new SecurityException(msg);
         }
@@ -381,12 +383,12 @@ public class PathCreator {
                 }
             }
         } catch (FileNotFoundException fnfe) {
-            log.error("Error al tratar de subir una oferta.\nArchivo no encontrado: \t{}", fnfe.getMessage());
-            throw new SecurityException("No se ha podido escribir el fichero");
+            log.error(LogConstants.LOG_ERROR_SUBIR_OFERTA_NOT_FOUND, fnfe.getMessage());
+            throw new SecurityException(Constants.ERROR_PATHCREATOR_FICHERO);
         } catch (IOException ioe) {
-            log.error("Error al tratar de subir una oferta.\nError en IO Pipe: \t{}", ioe.getMessage());
+            log.error(LogConstants.LOG_ERROR_SUBIR_OFERTA_IO_PIPE, ioe.getMessage());
         } catch (SecurityException se) {
-            String msg = se.getMessage() + "\tNo se tienen permisos de escritura.";
+            String msg = se.getMessage() + Constants.ERROR_PATHCREATOR_ESCRITURA;
             log.error(msg);
             throw new SecurityException(msg);
         }
@@ -400,6 +402,6 @@ public class PathCreator {
             IOUtils.write(bytes, fos);
         }
 
-        log.info("Fichero subido {} con nombre {}", ficheroSalida.getParent(), ficheroSalida.getName());
+        log.info(LogConstants.LOG_FICHERO_SUBIDO_NOMBRE, ficheroSalida.getParent(), ficheroSalida.getName());
     }
 }
