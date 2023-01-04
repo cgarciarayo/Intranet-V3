@@ -17,8 +17,9 @@
                 centered
                 hide-slider
                 background-color="background1"
+                center-active
                 active-class="active-tab">
-          <v-tab class="tab-all mx-3 d-flex justify-center" v-for="item in menuComunications" :key="item.title">
+          <v-tab v-for="item in menuComunications" :key="item.title">
             <div v-on:click="getPost(item.title)">
               {{item.title}}
             </div>
