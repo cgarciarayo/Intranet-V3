@@ -48,7 +48,7 @@ async (error) => {
     sessionStorage.removeItem('refreshToken')
     // is status is forbidden, redirect to 403 view    
     store.dispatch(AUTH_LOGOUT, true).then()
-    store.commit('activateSesionDialog')
+    store.commit('activateSesionDialog', true)
     //router.push('/').then()
   } else {
     // for other errors, reject the response

@@ -1601,7 +1601,7 @@ public class ApiConstants {
     /**
      * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
      */
-    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 15;
+    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 30;
     /**
      * The constant SECRET, clave para codificar el token.
      */

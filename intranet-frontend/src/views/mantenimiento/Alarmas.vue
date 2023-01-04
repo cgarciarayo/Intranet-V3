@@ -31,8 +31,7 @@
                         :edit-alarm="editAlarm">
     </formulario-alarmas>
 
-    <componente-tabla v-if="elements && elements.length > 0"
-                      :elements="filteredElements"
+    <componente-tabla :elements="filteredElements"
                       :headers="headers" 
                       :call-edit="editItem"
                       :viewAlarm="true"

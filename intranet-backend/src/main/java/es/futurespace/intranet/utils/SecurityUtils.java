@@ -3,6 +3,8 @@ package es.futurespace.intranet.utils;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.security.CurrentUser;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
@@ -27,9 +29,9 @@ import java.util.*;
 public final class SecurityUtils {
 
     static final long EXPIRATIONTIME = 60;
-    static final String SECRET = "secretBackTemplate";
-    static final String TOKEN_PREFIX = "Bearer";
-    static final String HEADER_STRING = "Authorization";
+    static final String SECRET = Constants.SECURITYUTILS_SECRET;
+    static final String TOKEN_PREFIX = Constants.SECURITYUTILS_TOKEN_PREFIX;
+    static final String HEADER_STRING = Constants.SECURITYUTILS_HEADER_STRING;
 
     /**
      * Instance of logger
@@ -44,7 +46,7 @@ public final class SecurityUtils {
     /**
      * The instance of the secret key specification
      */
-    private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, "AES");
+    private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, Constants.CIFRADO_BYTES);
 
     /**
      * Contains:
@@ -320,7 +322,7 @@ public final class SecurityUtils {
             // execute the encryption and encode it to base64
             return SecurityUtils.encodeBase64(cipher.doFinal(str.getBytes()));
         } catch (GeneralSecurityException e) {
-            log.error("Error encrypting string. Reason: ", e);
+            log.error(LogConstants.LOG_ERROR_ENCRIPTADO_STRING, e);
             return "";
         }
     }

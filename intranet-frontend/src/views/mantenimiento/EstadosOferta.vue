@@ -49,7 +49,6 @@ export default {
   components:{
     componenteTabla,
     ComponenteCabecera,
-    ComponenteDialogo,
     LoadSpinner,
     dialogAvisos,
     ComponenteDialogo
@@ -128,9 +127,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true

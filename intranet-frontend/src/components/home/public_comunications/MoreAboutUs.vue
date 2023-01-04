@@ -13,8 +13,9 @@
                     centered
                     hide-slider
                     background-color="background1"
+                    center-active
                     active-class="active-tab">
-              <v-tab v-for="item in menuCanalEnVivo" :key="item.title" class="tab-all mx-3">
+              <v-tab v-for="item in menuCanalEnVivo" :key="item.title">
                 <div color="primary" v-on:click="getVideos(item.id)">
                   {{item.title}}
                 </div>
