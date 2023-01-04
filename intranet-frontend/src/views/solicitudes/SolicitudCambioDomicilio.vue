@@ -540,15 +540,7 @@ export default {
 </script>
 
 <style>
-.v-tab{
-  letter-spacing: normal !important;
-  display: flex !important;
-  flex-direction: row !important;
-  justify-content: center !important;
-  align-items: center !important;
-  border: 1px solid #f7f7f7;
-  margin: 13px 13px;
-}
+
 </style>
 
 

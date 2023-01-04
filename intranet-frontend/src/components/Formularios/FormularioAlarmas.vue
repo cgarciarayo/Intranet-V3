@@ -22,8 +22,8 @@
               centered
               background-color="background1"
               active-class="active-tab-alarm">
-        <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
-        <v-tab>{{ $t("lEventAlarm") }}</v-tab>
+        <v-tab class="mx-3">{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab class="mx-3">{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
@@ -495,12 +495,5 @@ export default {
   margin-top: 7px !important;
   font-weight: bold;
 }
-.tab-all-alarm:hover{
- background-color: transparent !important;
-}
-.tab-all-alarm{
-  color: #026fc1 !important;
-  max-width: 200px !important;
- 
-}
+
 </style>

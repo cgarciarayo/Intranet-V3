@@ -45,9 +45,10 @@
                 class="rounded-lg"
                 v-model="tab"
                 hide-slider
+                centered
                 background-color="background1"
                 active-class="active-tab">
-          <v-tab class="ml-3 tab-all" v-for="(value, index) in empleadosFichajesList" :key="index">
+          <v-tab class="ml-3" v-for="(value, index) in empleadosFichajesList" :key="index">
             {{value.first.first}} - {{value.first.second}}
             <v-divider></v-divider>
             <!--botón para eliminar el empleado de la selección-->
