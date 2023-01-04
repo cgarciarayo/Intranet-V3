@@ -1,7 +1,6 @@
 import { AUTH_LOGOUT, REFRESH_TOKEN } from '@/store/actions/auth'
 import axios from 'axios'
 import store from '@/store'
-import router from '@/router'
 
 export const AXIOS = axios.create({})
 
@@ -41,14 +40,16 @@ async (error) => {
   // if the url path doesn't include auth and the error is a 401 (unauthorized), redirect to the login
   if (!error.config.url.includes('auth') && error.response.status === 401) {
     // execute the logout, marking it as expired
+    //store.commit('activateSesionDialog')
     sessionStorage.setItem('token', store.getters.refreshToken)
     store.dispatch(REFRESH_TOKEN, store.getters.refreshToken).then()
     sessionStorage.removeItem('refreshToken')
   } else if (error.response.status === 403) {
     sessionStorage.removeItem('refreshToken')
     // is status is forbidden, redirect to 403 view    
-    store.dispatch(AUTH_LOGOUT, true).then() 
-    router.push('/').then() 
+    store.dispatch(AUTH_LOGOUT, true).then()
+    store.commit('activateSesionDialog')
+    //router.push('/').then()
   } else {
     // for other errors, reject the response
     return Promise.reject(error)

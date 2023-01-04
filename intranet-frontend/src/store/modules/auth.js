@@ -14,6 +14,7 @@ import {authService} from '@/services/auth.service'
 import router from '@/router'
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 
+
 /**
  * States for auth
  */
@@ -22,7 +23,8 @@ const state = {
     refreshToken: sessionStorage.getItem('refreshToken'),
     username: sessionStorage.getItem('username'),
     loginError: null,
-    user: sessionStorage.getItem('user')
+    user: sessionStorage.getItem('user'),
+    expiredSessionDialog: false,
 }
 
 /**
@@ -33,7 +35,8 @@ const getters = {
     refreshToken: state => state.refreshToken,
     username: state => state.username,
     user: state => state.user,
-    getLoginError: state => state.loginError
+    getLoginError: state => state.loginError,
+    expiredSessionDialog: state => state.expiredSessionDialog,
 }
 
 /**
@@ -75,7 +78,7 @@ const actions = {
     [AUTH_LOGOUT]({dispatch, getters}, expired) {
         dispatch(CLEAR_TOKEN)
         dispatch(CLEAR_USER)
-        router.push({name: 'Login', params: {expired: expired}}).then()
+        //router.push({name: 'Login', params: {expired: expired}}).then()
         // invoke the user service to execute the logout
         /*    authService.logout()
               .then(() => {
@@ -173,7 +176,11 @@ const mutations = {
         // update the token in the local storage
         tokenData.token = token
         sessionStorage.removeItem('refreshToken')
-    }
+    },
+    //updates the expiredSessionDialog
+    activateSesionDialog(state){
+        state.expiredSessionDialog = true
+    },
 }
 
 export default {

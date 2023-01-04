@@ -20,7 +20,11 @@
         :class="{mainMenuScrollBarDark: isDark, mainMenuScrollBarLight: !isDark}"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
-        <router-view></router-view>
+        <router-view>
+        </router-view>
+        <dialog-sesion-caducada :dialog-active="expiredSessionDialog">
+
+        </dialog-sesion-caducada>
         <app-footer id="ftr" class="ma-0 pa-0 mt-16 ml-n5"></app-footer>
       </main>
     </v-container>
@@ -36,13 +40,15 @@ import LateralMenuIcon from "@/components/LateralMenuIcons";
 import AppFooter from "@/components/AppFooter";
 import BarraHerramientas from "@/components/BarraHerramientas";
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
+import dialogSesionCaducada from "@/components/Avisos/DialogSesionCaducada";
 
 export default {
   name: 'dashboard',
   components: {
     LateralMenuIcon,
     AppFooter,
-    BarraHerramientas
+    BarraHerramientas,
+    dialogSesionCaducada
   },
   props: {
     title: {
@@ -57,10 +63,14 @@ export default {
       user: [],
       menu:[],
       documents:[],
-      fab: false
+      fab: false,
+      expired: this.$store.getters.expiredSessionDialog
     }
   },
   computed: {
+    expiredSessionDialog(){
+      return this.$store.getters.expiredSessionDialog
+    },
     responsiveMargin() {
       return (this.mini || window.innerWidth < 1264) ? "70" : "300"
     },
@@ -112,11 +122,7 @@ export default {
 
     const theme = localStorage.getItem("theme");
     if (theme) {
-      if (theme === "true") {
-        this.$vuetify.theme.dark = true;
-      } else {
-        this.$vuetify.theme.dark = false;
-      }
+      this.$vuetify.theme.dark = theme === "true";
     } else if (
         window.matchMedia &&
         window.matchMedia("(prefers-color-scheme: dark)").matches
