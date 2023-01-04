@@ -59,9 +59,10 @@
         <v-tabs v-model="tab"
                 class="pa-4 rounded-lg"
                 hide-slider
+                centered
                 background-color="background1"
                 active-class="active-tab">
-          <v-tab v-for="n in menu" :key="n.tab" class="tab-all mx-3"
+          <v-tab v-for="n in menu" :key="n.tab"
               @change="idCiaSelectedManager=n.idCiaEmpleado;checkIfCanAssignNewEmployee();">
             {{ n.idCiaEmpleado}}- {{n.nombre}} {{n.primerApellido}} {{n.segundoApellido}}
             <v-divider></v-divider>
