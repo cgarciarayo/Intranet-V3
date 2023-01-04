@@ -70,22 +70,23 @@
               hide-slider
               background-color="background1"
               active-class="active-tab"
+              centered
               class="pb-5 mb-2 rounded-lg">
         <v-tabs-slider></v-tabs-slider>
-        <v-tab class="tab-all ml-2 mb-1">{{ $t('lEmployees') }}</v-tab>
-        <v-tab class="tab-all ml-2 mb-1">{{ $t('lGuests') }}</v-tab>
+        <v-tab>{{ $t('lEmployees') }}</v-tab>
+        <v-tab>{{ $t('lGuests') }}</v-tab>
       </v-tabs>
     </v-card>
 
 
       <v-tabs-items v-model="tab" class="transparent" >
         <v-tab-item class="mb-3">
-          <componente-tabla v-if="employeeCards && employeeCards.length > 0" :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
+          <componente-tabla :elements="filteredCards" :headers="headersEmployees" :call-edit="editTarjetaEmpleado"
                             :call-delete="deleteTarjetaEmpleado">
           </componente-tabla>
         </v-tab-item>
         <v-tab-item class="mb-3">
-          <componente-tabla v-if="GuestCards && GuestCards.length > 0" :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
+          <componente-tabla :elements="filteredGuestCards" :headers="headersGuestCards" :call-edit="editTarjetaInvitado"
                             :call-delete="deleteInvitado">
           </componente-tabla>
         </v-tab-item>
