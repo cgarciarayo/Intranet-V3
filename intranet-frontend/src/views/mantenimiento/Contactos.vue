@@ -36,7 +36,7 @@
                         :provincias="provincias"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla v-if="contacts && contacts.length > 0" :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+    <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
                       :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
   </div>
 </template>
@@ -153,9 +153,7 @@ export default {
         this.editedIndex = this.contacts.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -204,7 +202,7 @@ export default {
       contactosService.retrieveContacts()
         .then((response) => {
           this.contacts = response.data
-          if (this.contacts != 0){
+          if (this.contacts !== 0){
             this.loadingData = false
             this.dialogLoadSpinner = false
           }

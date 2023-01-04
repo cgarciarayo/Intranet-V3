@@ -19,10 +19,11 @@
               class="rounded-lg"
               grow
               hide-slider
+              centered
               background-color="background1"
               active-class="active-tab-alarm">
-        <v-tab class="tab-all-alarm ml-2">{{ $t("lPeriodicAlarm") }}</v-tab>
-        <v-tab class="tab-all-alarm mr-2">{{ $t("lEventAlarm") }}</v-tab>
+        <v-tab>{{ $t("lPeriodicAlarm") }}</v-tab>
+        <v-tab>{{ $t("lEventAlarm") }}</v-tab>
       </v-tabs>
       <v-tabs-items v-model="tab">
         <!-- Tabulacion de alarma Periodica -->
@@ -438,8 +439,7 @@ export default {
       let hora = this.tiempoInicio
 
       let date = new Date(fecha +","+ hora)
-      let time = date.getTime()
-      this.editedAlarm.fechaInicio = time
+      this.editedAlarm.fechaInicio = date.getTime()
 
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
