@@ -30,18 +30,18 @@
                 class="pb-5 mb-2 rounded-lg"
                 background-color="background1"
                 active-class="active-tab"
+                centered
                 >
           <v-tabs-slider></v-tabs-slider>
-          <v-tab class="tab-all ml-4">{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
-          <v-tab class="tab-all">{{$t('tHolidaysPendingValidation')}}</v-tab>
-          <v-tab class="tab-all">{{$t('lValidated')}}</v-tab>
-          <v-tab class="tab-all">{{$t('lEnjoyed')}}</v-tab>
+          <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
+          <v-tab>{{$t('tHolidaysPendingValidation')}}</v-tab>
+          <v-tab>{{$t('lValidated')}}</v-tab>
+          <v-tab>{{$t('lEnjoyed')}}</v-tab>
         </v-tabs>
     </v-card>
         <v-tabs-items v-model="tab" class="transparent">
           <v-tab-item class="mb-3">
-            <componente-tabla v-if="validacionRRHH && validacionRRHH.length > 0"
-                              :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
+            <componente-tabla :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
                               :call-reject="confirmarRechazo" :headers="headers"
                               :loading-data="loading" :flag-validacion-vacaciones-manager="true">
             </componente-tabla>
