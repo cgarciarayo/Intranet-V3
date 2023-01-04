@@ -64,24 +64,19 @@ public class TipoDesarrolloControllerTest {
 
 
     @Test
-    @Ignore
     public void testGetAllTiposDesarrollo() {
-      /*  MockSecurityTest.mockSecurity();
+        MockSecurityTest.mockSecurity();
 
         ResponseEntity<List<CtTiposDesarrollo>> result = null;
 
         List<CtTiposDesarrollo> ctTipoDesarrolloList = new ArrayList<>();
         ctTipoDesarrolloList.add(mockCtTiposDesarrollo());
 
-        try {
-            Mockito.when(tipoDesarrolloService.getAllTipoDesarrollo())
-                    .thenReturn(ctTipoDesarrolloList);
+        Mockito.when(tipoDesarrolloService.getAllTipoDesarrollo())
+                .thenReturn(ctTipoDesarrolloList);
 
-            result = tipoDesarrolloController.getAllTiposDesarrollo(true);
-        } catch (IntranetException e){
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());*/
+        result = tipoDesarrolloController.getAllTiposDesarrollo(true);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test
     @Ignore
@@ -92,6 +87,8 @@ public class TipoDesarrolloControllerTest {
 
         try {
             Mockito.when(tipoDesarrolloService.getTipoDesarrolloById(Mockito.any()))
+                    .thenReturn(mockCtTiposDesarrollo());
+            Mockito.when(tipoDesarrolloService.updateTipoDesarrollo(Mockito.any()))
                     .thenReturn(mockCtTiposDesarrollo());
 
             result = tipoDesarrolloController.updateTipoDesarrollo(mockCtTiposDesarrollo());
@@ -111,12 +108,11 @@ public class TipoDesarrolloControllerTest {
         ResponseEntity<CtTiposDesarrollo> result = null;
 
         try {
-            Integer idTipoDesarrollo = Integer.valueOf(0);
 
             Mockito.when(tipoDesarrolloService.getTipoDesarrolloById(Mockito.any()))
                     .thenReturn(mockCtTiposDesarrollo());
 
-            result = tipoDesarrolloController.getTipoDesarrollo(idTipoDesarrollo);
+            result = tipoDesarrolloController.getTipoDesarrollo(0);
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
@@ -126,19 +122,22 @@ public class TipoDesarrolloControllerTest {
         Assert.assertNotNull(result.getBody());
     }
     @Test
-    @Ignore
     public void testDischargeTipoDesarrollo() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<CtTiposDesarrollo> result = null;
 
-        try {
-            Integer idTipoDesarrollo = Integer.valueOf(0);
 
-            Mockito.when(tipoDesarrolloService.getTipoDesarrolloById(Mockito.any()))
+
+        try {
+
+            Mockito.when(tipoDesarrolloService.getTipoDesarrolloById(Mockito.anyInt()))
                     .thenReturn(mockCtTiposDesarrollo());
 
-            result = tipoDesarrolloController.dischargeTipoDesarrollo(idTipoDesarrollo);
+            Mockito.when(tipoDesarrolloService.dischargeTipodesarrollo(Mockito.any()))
+                    .thenReturn(mockCtTiposDesarrollo());
+
+            result = tipoDesarrolloController.dischargeTipoDesarrollo(0);
         } catch (IntranetException e){
             Assert.fail();
         } catch (Exception e) {
