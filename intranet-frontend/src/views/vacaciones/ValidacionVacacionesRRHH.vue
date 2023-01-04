@@ -52,7 +52,7 @@
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible> ------------>
-            <componente-tabla v-if="validacionPLandManager && validacionPLandManager.length > 0"
+            <componente-tabla
                               :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
                               :call-reject="confirmarRechazo" :headers="headers"
                               :loading-data="loading" :flag-validacion-vacaciones-manager="true">
@@ -64,7 +64,7 @@
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible> --------->
-            <componente-tabla v-if="validadas && validadas.length > 0"
+            <componente-tabla
                               :elements="filteredValidadas" :call-accept="confirmarValidate"
                               :call-reject="confirmarRechazo" :headers="headers"
                               :loading-data="loading" :flag-validacion-vacaciones-manager="true">
@@ -78,7 +78,7 @@
                                          :call-reject="confirmarRechazo" :headers="headers"
                                          :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
             </componente-tabla-expandible> --------->
-            <componente-tabla v-if="disfrutadas && disfrutadas.length > 0"
+            <componente-tabla
                               :elements="filteredDisfrutadas" :call-accept="confirmarValidate"
                               :call-reject="confirmarRechazo" :headers="headers"
                               :loading-data="loading" :flag-validacion-vacaciones-manager="true">
