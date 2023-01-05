@@ -14,6 +14,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationService;
 import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -97,7 +98,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes())) {
             acTipoFichaje.setTipoFichaje(TipoFichajesEnum.PAUSA.getIdTipoFichaje());
         } else {
-            log.error("Unrecognized check out type");
+            log.error(LogConstants.LOG_ERROR_UNRECOGNIZED);
             throw new IntranetException(ErroresEnum.CHECK_OUT_UNRECOGNIZED);
         }
         acFichajes.setAcTipoFichaje(acTipoFichaje);
@@ -113,19 +114,19 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             //2 conexiones consecutivas
             if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                log.error("[{}] Employee with idCia:{} is already connected",
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_CONNECT,
                         userLoggedIn, empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
 
             } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
-                log.error("[{}] Employee with idCia:{} is already disconnected",
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_DISCONNECT,
                         userLoggedIn, empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
 
             } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
-                log.error("[{}] Employee with idCia:{} is already paused",
+                log.error(LogConstants.LOG_EMPLOYEE_IDCIA_PAUSED,
                         userLoggedIn, empleado.getIdCiaEmpleado());
                 throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
 
@@ -152,7 +153,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public AcFichajes getLastConnexion(EmEmpleados empleado, Integer idProcedencia) {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Getting last check out of employee with idCia: {}"
+        log.info(LogConstants.LOG_IDCIA_LAST_CHECK
                 , userLoggedIn, empleado.getIdCiaEmpleado());
         try {
             lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleado.getIdCiaEmpleado(),
@@ -160,7 +161,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
-                log.info("[{}] - No previous online check out, first connection", user);
+                log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
                 return null;
             }
 
@@ -186,7 +187,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public Date getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Getting check out of employee with idCia: {}"
+        log.info(LogConstants.LOG_IDCIA_CHECKOUT
                 , userLoggedIn, empleado.getIdCiaEmpleado());
         try {
             lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
@@ -194,7 +195,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
-                log.info("[{}] - No previous online check out, first connection", user);
+                log.info(LogConstants.LOG_IDCIA_FIRST_CONNECT, user);
                 return null;
             }
             if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
@@ -234,7 +235,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public List<Date> getTimesPause(Integer id) {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getTimesPause", userLoggedIn);
+        log.info(LogConstants.LOG_TIME_PAUSED, userLoggedIn);
 
         List<Date> fichajesPausa = new ArrayList<>();
         List<AcFichajes> fichajesList;
@@ -296,7 +297,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         validateDatesParameters(fechaInicio, fechaFin);
         if (!idList.isEmpty()) {
             for (Integer id : idList) {
-                log.info("[{}] Poniendo fichajes de id {}", userLogin, id);
+                log.info(LogConstants.LOG_FICHAJES_ID, userLogin, id);
                 EmEmpleados emp = empleadosService.findEmpleadoByIdCia(id);
                 key = Pair.of(emp.getIdCiaEmpleado(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido());
                 result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
@@ -305,7 +306,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
 
             for (EmEmpleados e : empleadosList) {
-                log.info("[{}] Poniendo fichajes de id {}", userLogin, e.getIdCiaEmpleado());
+                log.info(LogConstants.LOG_FICHAJES_ID, userLogin, e.getIdCiaEmpleado());
                 key = Pair.of(e.getIdCiaEmpleado(), e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
                 result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
             }
@@ -345,7 +346,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         for (EmEmpleados e : empleadosList) {
             Integer idCiaEmpleado = e.getIdCiaEmpleado();
             String fullName = e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido();
-            log.info("[{}] Poniendo Horas Totales de id {}", userLogin, idCiaEmpleado);
+            log.info(LogConstants.LOG_PUT_HORAS_TOTALES, userLogin, idCiaEmpleado);
 
             if (Boolean.FALSE.equals(desglose)) {
                 Calendar cal = Calendar.getInstance();
@@ -469,7 +470,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private void validateList(List<Integer> idList) throws IntranetException {
 
         if (idList != null && ValidationService.hasRepeatedElements(idList)) {
-            log.error("The list has repeated items. Throwing {}", IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_LIST_REPEAT_ITEMS, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
 
@@ -478,16 +479,16 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private void validateDatesParameters(Date fechaInicio, Date fechaFin) throws IntranetException {
 
         if (fechaFin == null || fechaInicio == null) {
-            log.error("Date can't be null: startDate {}; endDate {}. Throwing {}",
+            log.error(LogConstants.LOG_DATE_NOT_NULL,
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
         if (ValidationService.isDateAfterOrEqualToday(fechaInicio)) {
-            log.error("Start date cannot be after or equal end date: startDate {}; endDate {}. Throwing {}", fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
         if (ValidationService.isDate1AfterDate2(fechaInicio, fechaFin)) {
-            log.error("Start date cannot be after end date: startDate {}; endDate {}. Throwing {}", fechaInicio, fechaFin, IntranetException.class.getSimpleName());
+            log.error(LogConstants.LOG_START_DATE2, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }
 

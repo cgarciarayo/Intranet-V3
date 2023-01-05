@@ -511,7 +511,7 @@ const messages = {
     tAssignRoles: 'Asignar Roles',
     tBadUserPass: 'Usuario o contraseña incorrectos',
     tSignInCompleted: 'Fichaje completado',
-    tSignInConnectOk: 'El estado ha cambiado a Conectado',
+    tSignInConnectOk: 'El estado ha cambiado a conectado',
     tSignInDisconnectOk: 'El estado ha cambiado a desconectado',
     tSignInPauseOk: 'El estado ha cambiado a pausado',
     tCancelRequest: 'Cancelación de solicitud',

@@ -118,7 +118,7 @@ public class LogConstants {
     public static final String LOG_CARD_BAJA = "[{}] Tarjeta con id[{}] dada de baja. Usuario_modificacion=[{}], fechaBaja=[{}]";
     public static final String LOG_CARD_REGISTRADA = "[{}] Tarjeta permanente con id[{}] para el usuario con código [{}] se ha registrado";
     public static final String LOG_CARD_REMOVE = "[{}] Card removed successfully";
-    public static final String LOG_CARD_NOT_NULL = "[{}] El campo tarjeta  no puede ser null. Lanzando {}";
+    public static final String LOG_CARD_NOT_NULL = "[{}] El campo tarjeta no puede ser null. Lanzando {}";
     public static final String LOG_EXTERNAL_UDER_EXIST = "[{}] Usuario Externo con tarjeta {} ya existe. Lanzando {}";
     public static final String LOG_EXTERNAL_UDER_NOT_EXIST = "[{}] Usuario externo con tarjeta {} no existe. Id [{}] no encontrado. Lanzando {}";
     public static final String LOG_SERVER_NOT_DELETE = "[{}] The server could not delete the user's card, status code : {}";
@@ -156,6 +156,7 @@ public class LogConstants {
     public static final String LOG_INFO_CARD_DISABLE =  " [{}] Card with code {} will be disabled";
     public static final String LOG_INFO_DATABASE =  "[{}] There is no information about last signs dump date in database";
     public static final String LOG_FBAJA_ANTERIOR =  "[{}] La fecha de baja no puede ser anterior a la fecha actual. Lanzando {}";
+    public static final String LOG_FBAJA_ANTERIOR_FALTA = "[{}] La fecha de baja no puede ser anterior a la fecha de alta. Lanzando {}";
     public static final String LOG_CARD_TEMPORAL =  "[{}] La tarjeta temporal {} ya existe. Lanzando {}";
     public static final String LOG_CARD_INV_LESS =  "[{}] El campo tarjeta de la tarjeta invitado no puede exceder 50 caracteres. Lanzando {}";
     public static final String LOG_CARD_DESC_LESS =  "[{}] El campo descripción de la tarjeta invitado no puede exceder 100 caracteres. Lanzando {}";
@@ -480,8 +481,8 @@ public class LogConstants {
     public static final String LOG_TIPODESAROLLO_SIZE= "[{}] tipoDesarrolloList.size = {}";
     public static final String LOG_TIPODESAROLLO= "[{}] tipoDesarrollo = ";
     public static final String LOG_TIPODESAROLLO_IDNULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
-    public static final String LOG_TIPODESAROLLO_NOMBRENULL= "[{}] tipoDesarrollo con id[{}] = null. Lanzando {}";
-    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST= "[{}] tipo de desarollo con nombre[{}] no existe. nombre no puede ser null. Lanzando {}";
+    public static final String LOG_TIPODESAROLLO_NOMBRENULL= "[{}] tipoDesarrollo con nombre[{}] = null. Lanzando {}";
+    public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST= "[{}] tipo de desarrollo con nombre[{}] no existe. nombre no puede ser null. Lanzando {}";
     public static final String LOG_TDESAROLLO_NOMBRE_LESS= "[{}] tipo de desarrollo con nombre[{}] demasiado largo. nombre no puede conetener mas de 50 caracteres. Lanzando {}";
     public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST2= "[{}] tipo de desarrollo con nombre[{}] no existe. id no puede ser null. Lanzando {}";
     public static final String LOG_TDESAROLLO_NOMBRE_NOT_EXIST3= "[{}] tipo de desarrollo con nombre[{}] no existe. id[{}] No encontrado. Lanzando {}";
@@ -1139,9 +1140,9 @@ public static final String LOG_INFO_MAILSENDER1 = "email enviado en masa a ";
 public static final String LOG_INFO_MAILSENDER2 = " direcciones";
 public static final String LOG_MAILSENDER_ERRORMASA = "Error  al mandar el mensaje en masa.\t";
 ////////////////////Vacaciones/////////////////////////
-public static final String LOG_PETICIONESVACACIONES_BUILDEXCELINICIO = "Iniciada generación de la hoja excel.";
-public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "Finalizada generación de la hoja excel.";
-public static final String LOG_PETICIONESVACACIONESVACIO = "Generación vacia.";
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELINICIO = "[{}] Iniciada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONES_BUILDEXCELFINALIZADA = "[{}] Finalizada generación de la hoja excel.";
+public static final String LOG_PETICIONESVACACIONESVACIO = "[{}] Generación vacia.";
 
 
 ////////////////////Rentabilidad/////////////////////////
@@ -1235,16 +1236,16 @@ public static final String LOG_ERROR_PETICION= "[{}] {} - Error al hacer peticio
 public static final String LOG_PAGEABLE_NULL= "[{}] {} - Pageable object is null, can not get List of objects if null";
 
     ////////////////////PathCreator/////////////////////////
-    public static final String LOG_ERROR_NULL_POINTER = "NullPointerException - Error al crear el fichero: \t";
-    public static final String LOG_ERROR_ILLEGAL_ARGUMENT="IllegalArgumentException - Error al crear el fichero: \t";
-    public static final String LOG_ERROR_NO_PERMISOS_ESCRITURA = "No se tienen permisos de escritura.\t{}";
-    public static final String LOG_ERROR_CREAR_DIRECTORIO = "No se ha podido crear el directorio del fichero.";
-    public static final String LOG_ERROR_SUBIR_OFERTA_NOT_FOUND = "Error al tratar de subir una oferta.\nArchivo no encontrado: \t{}";
-    public static final String LOG_ERROR_SUBIR_OFERTA_IO_PIPE = "Error al tratar de subir una oferta.\nError en IO Pipe: \t{}";
-    public static final String LOG_FICHERO_SUBIDO_NOMBRE = "Fichero subido {} con nombre {}";
+    public static final String LOG_ERROR_NULL_POINTER = "[{}] NullPointerException - Error al crear el fichero: \t";
+    public static final String LOG_ERROR_ILLEGAL_ARGUMENT="[{}] IllegalArgumentException - Error al crear el fichero: \t";
+    public static final String LOG_ERROR_NO_PERMISOS_ESCRITURA = "[{}] No se tienen permisos de escritura.\t{}";
+    public static final String LOG_ERROR_CREAR_DIRECTORIO = "[{}] No se ha podido crear el directorio del fichero.";
+    public static final String LOG_ERROR_SUBIR_OFERTA_NOT_FOUND = "[{}] Error al tratar de subir una oferta.\nArchivo no encontrado: \t{}";
+    public static final String LOG_ERROR_SUBIR_OFERTA_IO_PIPE = "[{}] Error al tratar de subir una oferta.\nError en IO Pipe: \t{}";
+    public static final String LOG_FICHERO_SUBIDO_NOMBRE = "[{}] Fichero subido {} con nombre {}";
 
     ////////////////////SecurityUtils/////////////////////////
-    public static final String LOG_ERROR_ENCRIPTADO_STRING = "Error encrypting string. Reason: ";
+    public static final String LOG_ERROR_ENCRIPTADO_STRING = "[{}] Error encrypting string. Reason: ";
 
 
 
