@@ -31,6 +31,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.persistence.EntityNotFoundException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
@@ -77,6 +78,7 @@ public class ProyectosController {
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
+            // throw e;
             return ResponseEntity.badRequest()
                     .headers(HeaderUtil.createFailureAlert(
                             e.getEntityName(),
@@ -85,6 +87,7 @@ public class ProyectosController {
                     .body(null);
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            // throw new IntranetException(ProyectosDTO.class, idProyecto);
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
