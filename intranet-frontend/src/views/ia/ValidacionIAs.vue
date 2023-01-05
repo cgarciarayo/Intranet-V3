@@ -394,7 +394,7 @@ export default {
             }
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }
       }
@@ -428,8 +428,8 @@ export default {
                 resolve(this.mostrarIAs)
               }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-            reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            reject(this.$t('e' + error.response.headers["errorKey"]))
           })
         });
 
@@ -443,8 +443,8 @@ export default {
                 resolve(this.mostrarIAsRechazadas)
               }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-            reject(this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+            reject(this.$t('e' + error.response.headers["errorKey"]))
           })
         })
 
@@ -461,7 +461,7 @@ export default {
                     this.imputationsOtherProjects = response.data
                   }).catch((error)=>{
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
 
             }
@@ -471,7 +471,7 @@ export default {
 
         }).catch((error)=>{
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
     },
@@ -922,7 +922,7 @@ export default {
 
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     //Metodo para confirmar rechazo
@@ -971,7 +971,7 @@ export default {
         this.employeesWithoutIAs = response.data
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
 
@@ -986,7 +986,7 @@ export default {
         this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
 
@@ -996,7 +996,7 @@ export default {
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEmailSent'), false, false)
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
 

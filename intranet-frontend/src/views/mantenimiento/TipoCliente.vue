@@ -180,7 +180,7 @@ export default {
         .catch(() => {
           this.dialogLoadSpinner = false
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
     deleteTipocliente () {
@@ -191,7 +191,7 @@ export default {
         })
         .catch(() => {
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
     addTipoCliente (editedItem) {
@@ -205,7 +205,7 @@ export default {
           })
           .catch(() => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
@@ -216,7 +216,7 @@ export default {
           })
           .catch(() => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       }
     },

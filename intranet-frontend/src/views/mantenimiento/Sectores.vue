@@ -176,7 +176,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deleteSector () {
@@ -187,7 +187,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     sendSector (editedItem) {
@@ -201,7 +201,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       } else {
         sectoresService.updateSector(this.editedItem)
@@ -212,7 +212,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
     },

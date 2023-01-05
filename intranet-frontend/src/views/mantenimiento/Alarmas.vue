@@ -240,7 +240,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
+            this.$t("e" + error.response.headers["errorKey"], false, false)
           );
         });
     },
@@ -265,7 +265,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"],
+            this.$t("e" + error.response.headers["errorKey"],
             false,
             false)
           );

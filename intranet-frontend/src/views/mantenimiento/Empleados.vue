@@ -173,7 +173,7 @@ export default {
           })
           .catch(() => {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getPositions () {
@@ -240,7 +240,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.$refs.componenteDialogo.limpiar = false
           })
     },
@@ -254,7 +254,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     checkRolUser() {

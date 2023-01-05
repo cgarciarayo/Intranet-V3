@@ -416,7 +416,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                this.$t('e' + error.response.headers["errorKey"]), false, false )
           })
     },
     showDomHabitual(){
@@ -460,7 +460,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+              this.$t('e' + error.response.headers["errorKey"]), false, false )
         })
 
       solicitudCambioDomicilio.retrieveDomicilioProvisional(this.idCiaEmpleado)
@@ -472,7 +472,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+              this.$t('e' + error.response.headers["errorKey"]), false, false )
         })
 
       this.dialogLoadSpinner = false
@@ -509,7 +509,7 @@ export default {
               })
               .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                    this.$t('e' + error.response.headers["errorKey"]), false, false )
               })
         } else {
           solicitudCambioDomicilio.updateDomicilio(domicilio)
@@ -519,7 +519,7 @@ export default {
               })
               .catch((error) => {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                    this.$t('e' + error.response.headers["errorKey"]), false, false )
               })
         }
         this.dialogLoadSpinner = false

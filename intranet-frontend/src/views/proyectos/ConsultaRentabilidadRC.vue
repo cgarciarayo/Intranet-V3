@@ -192,7 +192,7 @@ export default {
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
 
@@ -236,7 +236,7 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            this.gestionAvisos("error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.gestionAvisos("error",this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false)
           })
     },
 

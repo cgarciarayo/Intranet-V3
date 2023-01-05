@@ -220,7 +220,7 @@ export default {
             })
             .catch((error) => {
               if(error.response)
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
     },
     retrieveSectores() {
@@ -230,7 +230,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -243,7 +243,7 @@ export default {
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveCompania(editedItem) {
@@ -257,7 +257,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
         companiaService.updateCompania(this.editedItem)
@@ -268,7 +268,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },

@@ -1218,7 +1218,7 @@ export default {
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     /**
@@ -1251,7 +1251,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },*/
 
@@ -1302,7 +1302,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           });
       } else{
         empleadosService.getRts()
@@ -1312,7 +1312,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
     }
     },*/
@@ -1363,7 +1363,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     /*
@@ -1378,7 +1378,7 @@ export default {
         })
       .catch((error) => {
         this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
      */

@@ -199,7 +199,7 @@ export default {
           .catch(() => {
             this.dialogLoadSpinner = false
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     deleteValue() {
@@ -211,7 +211,7 @@ export default {
           })
           .catch(() => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     addValue() {
@@ -224,7 +224,7 @@ export default {
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
         valoresService.updateValues(this.editedItem)
@@ -235,7 +235,7 @@ export default {
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },

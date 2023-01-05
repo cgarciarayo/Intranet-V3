@@ -228,11 +228,11 @@ export default {
               }
             }).catch((error) => {
                 this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
           }).catch((error2) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error2.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error2.response.headers["errorKey"]), false, false)
           })
     },
     /**
@@ -275,7 +275,7 @@ export default {
             .catch((error) => {
               this.dialogLoadSpinner = false
               this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
     },
     cancel(){
@@ -291,7 +291,7 @@ export default {
         await empleadosService.assignManagerToEmployee(employee.idCiaEmpleado, this.idCiaSelectedManager)
             .catch((error) => {
               this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)})
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)})
       }
       this.dialogAssignEmployee2ManagerActive = false
       this.selectedEmployees=[]
@@ -327,7 +327,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     actionSelection (editedItem) {
@@ -368,7 +368,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     checkIfCanAssignNewEmployee(){
