@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.SectoresRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -70,7 +71,7 @@ public class SectoresServiceImpl implements SectoresService {
             validateIdSector(idSector, userLoggedIn);
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
             if (ctSectores == null) {
-                log.error("[{}] ctSectores con id[{}] = null. Lanzando {}", userLoggedIn, idSector,
+                log.error(LogConstants.LOG_CTSECTORES_IDNULL, userLoggedIn, idSector,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND);
             }
@@ -103,7 +104,7 @@ public class SectoresServiceImpl implements SectoresService {
             ctSectores = sectoresRepository.save(ctSectores);
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - created sector with nombre:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     nombre);
@@ -146,7 +147,7 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdCiaUsuarioModi());
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - updated sector with idSector:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     idSector);
@@ -175,7 +176,7 @@ public class SectoresServiceImpl implements SectoresService {
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             CtSectores ctSectores = sectoresCache.getSectoresById(idSector);
             if (ctSectores == null) {
-                log.error("[{}] Intentando dar de baja un Sector con id[{}] no existente. Lanzando {}",
+                log.error(LogConstants.LOG_TRY_BAJA_SECTORES,
                         userLoggedIn, idSector, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND);
             }
@@ -190,7 +191,7 @@ public class SectoresServiceImpl implements SectoresService {
                     ctSectores.getIdCiaUsuarioBaja());
             sectoresCache.reconfigure();
 
-            log.info(LOG_INFO + " - deleted sector with idSector:{}",
+            log.info(LOG_INFO + LogConstants.LOG_INFO_DELETE_SECTOR,
                     userLoggedIn,
                     RequestMethod.POST,
                     idSector);
@@ -212,12 +213,12 @@ public class SectoresServiceImpl implements SectoresService {
      */
     private void validateNameSector(String nombre, String userLoggedIn) throws IntranetException {
         if (nombre == null) {
-            log.error("[{}] El campo nombre no esta especificado. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.SECTOR_NAME_NULL);
         }
         if (nombre.length() >= 50) {
-            log.error("[{}] sector con nombre[{}] demasiado largo. Nombre no puede conetener mas de 50 caracteres. Lanzando {}",
+            log.error(LogConstants.LOG_SECTOR_NOMBRE_LESS,
                     SecurityUtils.getCurrentUserLogin(), nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
@@ -232,7 +233,7 @@ public class SectoresServiceImpl implements SectoresService {
      */
     private void validateIdSector(Integer idSector, String userLoggedIn) throws IntranetException {
         if (idSector == null) {
-            log.error("[{}] El campo id no puede ser menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_LESS, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_SECTOR);
         }
@@ -249,7 +250,7 @@ public class SectoresServiceImpl implements SectoresService {
     private void validateNameSectorNotExists(SectoresOnStartupCache sectoresCache, String nombre, String userLoggedIn) throws IntranetException {
         CtSectores ctSectores = sectoresCache.getSectoresByName(nombre);
         if (ctSectores != null && ctSectores.getFechaBaja() == null) {
-            log.error("[{}] sector con nombre[{}] ya existe. Lanzando {}",
+            log.error(LogConstants.LOG_SECTOR_NOMBRE_EXIST,
                     userLoggedIn, nombre, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.SECTOR_ALREADY_EXISTS);
         }
