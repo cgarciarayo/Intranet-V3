@@ -153,7 +153,7 @@ export default {
             this.totalItems = response.data.totalElements
             if (this.validacion.length === 0) {
               this.dialogLoadSpinner = false
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'),false,false)
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             } else
               this.vistaSolicitudes = true
@@ -162,20 +162,20 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'),false,false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejectAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
     },
