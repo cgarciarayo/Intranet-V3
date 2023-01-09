@@ -1,12 +1,15 @@
 //Estilos para el componente cabecera
 
-// BOTONES REPORTE IAS
 .theme--light #componenteCabecera .cabeceraStyle .btn-cabecera-menu {
-  border: thin solid $primaryColor !important;
+  height: 30px !important;
+  width: 30px !important;
+  border: thin solid gray !important;
   border-radius: 6px;
 }
 .theme--dark #componenteCabecera .cabeceraStyle .btn-cabecera-menu {
-  border: thin solid $white !important;
+  height: 30px !important;
+  width: 30px !important;
+  border: thin solid gray !important;
   border-radius: 6px;
   color: white !important;
   background-color: transparent !important;
