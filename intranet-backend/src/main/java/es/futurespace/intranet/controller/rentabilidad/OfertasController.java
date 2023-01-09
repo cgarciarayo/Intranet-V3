@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
@@ -50,7 +51,7 @@ public class OfertasController {
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
+    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -58,9 +59,12 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        }
+        catch (Exception e) {
+           throw new IntranetException(PrOfertas.class,idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -99,7 +103,7 @@ public class OfertasController {
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) {
+    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -107,9 +111,12 @@ public class OfertasController {
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        }
+        catch (Exception e) {
+            throw new IntranetException(PrOfertas.class,idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
