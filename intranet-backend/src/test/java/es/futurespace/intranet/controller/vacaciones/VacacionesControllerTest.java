@@ -147,7 +147,11 @@ public class VacacionesControllerTest {
         List<ValidacionesVacacionesGroupByEmpleadoDTO> result = null;
         Mockito.when(vacacionesService.getSolicitudesVacacionesPendienteValidarPL(Mockito.any()))
                 .thenReturn(result);
-        response = vacacionesController.getVacationValidationRT();
+        try {
+            response = vacacionesController.getVacationValidationRT();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
