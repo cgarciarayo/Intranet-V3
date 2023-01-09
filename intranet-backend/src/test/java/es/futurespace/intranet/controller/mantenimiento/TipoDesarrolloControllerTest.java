@@ -79,7 +79,6 @@ public class TipoDesarrolloControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test
-    @Ignore
     public void testUpdateTipoDesarrollo() {
         MockSecurityTest.mockSecurity();
 
