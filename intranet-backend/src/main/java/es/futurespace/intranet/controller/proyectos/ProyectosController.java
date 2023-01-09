@@ -77,18 +77,10 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            // throw e;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            // throw new IntranetException(ProyectosDTO.class, idProyecto);
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ProyectosDTO.class, idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -118,16 +110,10 @@ public class ProyectosController {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrProyectos.class, idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
