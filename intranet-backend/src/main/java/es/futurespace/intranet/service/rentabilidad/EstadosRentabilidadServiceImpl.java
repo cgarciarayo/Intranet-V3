@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -59,17 +60,17 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
     private final ConsultaCalidadExcelView consultaCalidadExcelView;
     private final DistribucionMensualIngresosExcelView distribucionMensualIngresosExcelView;
     private final EjecucionesService ejecucionesService;
-    private static final String ADMINISTRACION = "administraciónRRHH";
-    private static final String DIRECTOR = "director";
-    private static final String RC = "responsableComercial";
-    private static final String RT = "responsableTécnico";
-    private static final String CONTENIDO = "contenido";
-    private static final String FECHA_INICIO = "fechaInicio";
-    private static final String FECHA_FIN = "fechaFin";
-    private static final String FORMATO_EXCEL = ".xlsx\"";
-    private static final String  CONTENT_DISPOSITION = "CONTENT_DISPOSITION";
-    private static final String RT_NAMES = "rTNames";
-    private static final String PRO_NAMES = "proNames";
+    private static final String ADMINISTRACION = Constants.ADMINISTRACION;
+    private static final String DIRECTOR = Constants.DIRECTOR;
+    private static final String RC = Constants.RC;
+    private static final String RT = Constants.RT;
+    private static final String CONTENIDO = Constants.CONTENIDO_LITERAL;
+    private static final String FECHA_INICIO = Constants.ESTADO_FECHA;
+    private static final String FECHA_FIN = Constants.ESTADO_FECHA2;
+    private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
+    private static final String  CONTENT_DISPOSITION = Constants.CONTENT_DISPOSITION2;
+    private static final String RT_NAMES = Constants.RT_NAMES;
+    private static final String PRO_NAMES = Constants.PRO_NAMES;
 
     @Autowired
     public EstadosRentabilidadServiceImpl(RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository,
@@ -451,7 +452,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role or admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -464,7 +465,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not RC role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

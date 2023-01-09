@@ -7,6 +7,7 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,7 +90,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
         this.checkAdminPermissions();
         if (pageable == null) {
-            log.error("Pageable object is null, can not get List of objects if null");
+            log.error(LogConstants.LOG_PAGEABLE_NULL);
             throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
@@ -162,7 +163,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not admin role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
@@ -177,7 +178,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null) {
-            log.error("[{}] - User has not manager role", userLoggedIn);
+            log.error(LogConstants.LOG_NOT_MANAGER_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

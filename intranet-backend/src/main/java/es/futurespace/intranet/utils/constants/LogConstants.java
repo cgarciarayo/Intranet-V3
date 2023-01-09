@@ -682,6 +682,7 @@ public class LogConstants {
     public static final String LOG_VALIDAR_LIST2="[{}] - Validators list can not be null for project with code {}";
     public static final String LOG_VALIDAR_PROYECTO="[{}] - Project state can not be agreement if offer value is null {}";
     public static final String LOG_VALIDAR_PROYECTO2= "[{}] - Project state can not move back if the user logged is not an admin {}";
+    public static final String LOG_VALIDAR_PROYECTO3 = "[{}] - Project state can not move without respecting the flow project states diagram {}";
     public static final String LOG_VALIDAR_LIST_EMPLOYEE= "[{}] - Getting list of employees that can be validators";
     public static final String LOG_LIST_PROYECTOS="[{}] - Getting list of projects ids where idCiaRT is: {}";
     public static final String LOG_LIST_PROYECTOS2="[{}] - Getting list of employees ids assigned to projects: {}";
@@ -737,6 +738,18 @@ public class LogConstants {
     public static final String LOG_PRPEDIDO2="Se ha encontrado un error durante el guardado.\n\t{}";
     public static final String LOG_PEDIDO7="[{}] - getPedido";
     public static final String LOG_PEDIDO8="[{}] - getAllPedidos";
+
+    //////////////////////Rentabilidad service//////////////////////
+    public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
+    public static final String LOG_INFO_INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
+    public static final String LOG_INFO_INGRESOSGASTOSPARCIALES = "[ingresosMenosGastos]" + "Gastos parciales del hijo: [{}] son: [{}]";
+    public static final String LOG_INFO_RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";
+    public static final String LOG_INFO_OFERTAPADREHIJO = "[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]";
+    public static final String LOG_INFO_HIJOIGUALPADRE = "[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]";
+    public static final String LOG_INFO_INGRESOSMENOSGASTOSHIJO = "[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]";
+    public static final String LOG_ERROR_RENTABILIDADPADRE2 = "[rentabilidadPadre] Rentabilidad del padre: [{}]";
+    public static final String LOG_INFO_RENTABILIDADFIN = "Fin Calculo Rentabilidad Final: [{}]";
+    public static final String LOG_INFO_DELETEEJECUTION = "[{}] - deleteEjectuion";
 
     //////////////////////VacacionesCron service//////////////////////
     public static final String LOG_CRON_RESET_VACACIONES="[{}] CRON - ResetPastVacationDaysCounter";
