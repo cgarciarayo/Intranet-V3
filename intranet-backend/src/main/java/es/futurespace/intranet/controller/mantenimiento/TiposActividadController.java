@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -106,7 +105,7 @@ public class TiposActividadController {
      * @param idTipoActividad el id de tiposEmpleado para setear la fechaBaja
      * @return el ResponseEntity con estado 200 (OK)
      */
-    @DeleteMapping(value =ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
+    @DeleteMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {

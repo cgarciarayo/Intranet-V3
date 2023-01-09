@@ -111,7 +111,6 @@ public class EstadosProyectoController {
                     .headers(HeaderUtil.createEntityCreationAlert("ctEstadosProyecto",
                             retrievedES.getIdEstadoProyecto().toString())).body(retrievedES);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
                     e.getDefaultMessage())).body(null);
         } catch (Exception e) {
@@ -170,16 +169,15 @@ public class EstadosProyectoController {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        HttpStatus httpStatus;
         try {
             CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosProyecto.toString())).build();
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(Void.class);
         }
     }
 }
