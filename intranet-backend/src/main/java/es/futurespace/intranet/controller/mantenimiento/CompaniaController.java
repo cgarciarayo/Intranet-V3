@@ -76,6 +76,7 @@ public class CompaniaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CoCompania.class, pageable);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -118,6 +119,7 @@ public class CompaniaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CompaniaDTO.class, pageable);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -143,6 +145,7 @@ public class CompaniaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CompaniaDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -180,6 +183,7 @@ public class CompaniaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CoCompania.class, compania);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -219,6 +223,7 @@ public class CompaniaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CoCompania.class, compania);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);

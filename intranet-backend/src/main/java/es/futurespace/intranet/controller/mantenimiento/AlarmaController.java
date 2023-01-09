@@ -57,6 +57,7 @@ public class AlarmaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -118,6 +119,7 @@ public class AlarmaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -154,6 +156,7 @@ public class AlarmaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -188,6 +191,7 @@ public class AlarmaController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);

@@ -75,6 +75,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendarios.class, idOficina);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -112,6 +113,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaTiposJornadas.class, idOficina);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -149,6 +151,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendariosVacaciones.class, idOficina);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -187,6 +190,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaTiposJornadas.class, tiposJornadasList);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -226,6 +230,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendariosVacaciones.class, datosVacaciones);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -269,6 +274,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(TiposJornadaDatosVacacionesDTO.class, dto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -305,6 +311,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendarios.class, calendariosList);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -342,6 +349,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendarios.class, calendariosList);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -380,6 +388,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendarios.class, idCiaEmpleado);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -417,6 +426,7 @@ public class CalendarioController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CaCalendarios.class, fechaInicio);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
