@@ -40,8 +40,8 @@ public class OficinasController {
         log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
         try {
-            return ResponseEntity.ok().body(oficinasService.getAllOffices(vistaOrigen));
-
+            List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
+            return new ResponseEntity<>(oficinas, httpStatus);
         } catch (Exception e) {
             throw new IntranetException(CtOficinas.class, vistaOrigen);
         } finally {
@@ -63,7 +63,8 @@ public class OficinasController {
         log.info(LogConstants.LOG_GET_OFICINASBYID, userLoggedIn, RequestMethod.GET, idOficina);
 
         try {
-            return ResponseEntity.ok().body(oficinasService.getOfficeById(idOficina));
+            CtOficinas oficina = oficinasService.getOfficeById(idOficina);
+            return new ResponseEntity<>(oficina, httpStatus);
         } catch (Exception e) {
             throw new IntranetException(CtOficinas.class,idOficina);
 

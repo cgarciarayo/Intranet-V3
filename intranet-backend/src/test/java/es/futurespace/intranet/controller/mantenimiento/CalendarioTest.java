@@ -199,10 +199,16 @@ public class CalendarioTest {
 
         ResponseEntity<List<CaCalendarios>> result = null;
 
-        try{
+
+        try {
             Mockito.when(calendarioService.getCalendarsByEmployeeAndDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(calendariosList);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        try {
             result=calendarioController.getCalendarsByEmployeeAndDates(Integer.valueOf(0), fecha1,fecha2);
-        } catch (IntranetException e){
+        } catch (Exception e) {
             Assert.fail();
         }
 
