@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 public class OficinasController {
@@ -39,12 +40,10 @@ public class OficinasController {
         log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
         try {
-            List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
-            return new ResponseEntity<>(oficinas, httpStatus);
+            return ResponseEntity.ok().body(oficinasService.getAllOffices(vistaOrigen));
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(CtOficinas.class, vistaOrigen);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -64,12 +63,10 @@ public class OficinasController {
         log.info(LogConstants.LOG_GET_OFICINASBYID, userLoggedIn, RequestMethod.GET, idOficina);
 
         try {
-            CtOficinas oficina = oficinasService.getOfficeById(idOficina);
-            return new ResponseEntity<>(oficina, httpStatus);
-
+            return ResponseEntity.ok().body(oficinasService.getOfficeById(idOficina));
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(CtOficinas.class,idOficina);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
