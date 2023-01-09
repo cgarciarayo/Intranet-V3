@@ -79,6 +79,7 @@ public class ProyectosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ProyectosDTO.class, idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);

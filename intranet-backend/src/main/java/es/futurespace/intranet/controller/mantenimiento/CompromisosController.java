@@ -66,6 +66,7 @@ public class CompromisosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -101,6 +102,7 @@ public class CompromisosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CtCompromisos.class, filtroActivo);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -129,6 +131,7 @@ public class CompromisosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
             log.info(FINALLY_RESPONSE, trid, httpStatus);
@@ -157,6 +160,7 @@ public class CompromisosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CtCompromisos.class, id);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -185,6 +189,7 @@ public class CompromisosController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(CtCompromisos.class, id);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);

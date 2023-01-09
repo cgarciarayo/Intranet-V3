@@ -164,6 +164,7 @@ public class ClientesController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -193,6 +194,7 @@ public class ClientesController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -222,6 +224,7 @@ public class ClientesController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -262,6 +265,7 @@ public class ClientesController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ClClientes.class, cliente);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
@@ -302,6 +306,7 @@ public class ClientesController {
             log.info(e);
             throw e;
         } catch (Exception e) {
+            log.info(e);
             throw new IntranetException(ClClientes.class, cliente);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
