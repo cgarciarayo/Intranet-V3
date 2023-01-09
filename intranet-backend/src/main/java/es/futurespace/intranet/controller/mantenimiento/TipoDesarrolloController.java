@@ -48,7 +48,7 @@ public class TipoDesarrolloController {
      */
     @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
+    public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
@@ -78,16 +78,11 @@ public class TipoDesarrolloController {
                     .body(tipoDesarrolloCreated);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class, tipoDesarrollo);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -107,7 +102,7 @@ public class TipoDesarrolloController {
      */
     @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
+    public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_ALLTIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -127,14 +122,11 @@ public class TipoDesarrolloController {
                     .body(tipoDesarrolloList);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -153,7 +145,7 @@ public class TipoDesarrolloController {
      */
     @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
+    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_UPDATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
@@ -176,14 +168,11 @@ public class TipoDesarrolloController {
                     .body(tipoDesarrolloUpdated);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -202,7 +191,7 @@ public class TipoDesarrolloController {
      */
     @GetMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}",
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
+    public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -222,14 +211,11 @@ public class TipoDesarrolloController {
                     .body(tipoDesarrolloFind);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class, idTipoDesarrollo);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -249,7 +235,7 @@ public class TipoDesarrolloController {
      */
     @DeleteMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
+    public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_DELETE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
@@ -274,14 +260,11 @@ public class TipoDesarrolloController {
                     .body(tipoDesarrolloDischarged);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
