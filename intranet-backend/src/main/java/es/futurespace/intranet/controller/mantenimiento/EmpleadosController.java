@@ -3,6 +3,8 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
+import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -268,6 +270,42 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * Método para dar de alta un nuevo empleado
+     *
+     * @param id idCia del empleado
+     * @return devuelve el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @DeleteMapping(value = ApiConstants.EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> bajaEmpleado(@PathVariable Integer id) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+            return  ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(), "")).build();
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+
+        }
+    }
     /**
      * Método para actualizar los datos de un empleado
      *

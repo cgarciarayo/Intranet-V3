@@ -18,7 +18,8 @@ export const empleadosService = {
   getRts,
   getManagerUser,
   getEmployeeByIdCiaManager,
-  getSelectorEmpleados
+  getSelectorEmpleados,
+  bajaEmpleado,
 }
 
 // executes the request to get the logged in employee
@@ -221,6 +222,16 @@ function updateEmployee (empleado) {
   })
 }
 
+function bajaEmpleado (idCiaEmpleado){
+  return AXIOS({
+    method: 'delete',
+    url: '/api/empleadosDeManager/bajaEmpleado/' + idCiaEmpleado,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
 // executes the request to add a new position
 function exportEmpleadosManager (idManager) {

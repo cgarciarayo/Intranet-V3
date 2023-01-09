@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
+import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
@@ -37,6 +38,8 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.Month;
+import java.time.Year;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -46,6 +49,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.RESERVED_NAMES;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static java.time.temporal.ChronoUnit.DAYS;
 
 
 @Service
@@ -59,6 +63,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final EmpleadosRepository empleadosRepository;
 
     private final ProyectoRepository proyectoRepository;
+    private final CalendarioVacacionesRepository calendarioVacacionesRepository;
 
     private final RolesService rolesService;
 
@@ -71,7 +76,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository) {
+    public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository) {
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
@@ -79,6 +84,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         this.rolesEmpleadoRepository = rolesEmpleadoRepository;
         this.proyectoService = proyectoService;
         this.proyectoRepository = proyectoRepository;
+        this.calendarioVacacionesRepository = calendarioVacacionesRepository;
     }
 
     /**
@@ -437,6 +443,67 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
         return empleadoExiste;
+    }
+
+    public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException{
+        try {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id);
+            if (empleado == null) {
+                log.error(LOG_EMPLEADO_IDCIA_NOT_FOUND, userLoggedIn, id, IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
+            }
+            empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
+            empleadosRepository.save(empleado);
+            //Obtener días de vacaciones a pagar
+            Integer díasDeVacacionesAPagar = calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
+            log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+        return 0;
+    }
+    private int calculoVacacionesPagarEmpleadoBaja(EmEmpleados empleado, Integer diasPendientes) {
+        log.info("EmpleadoResource - calculoVacacionesPagarEmpleadoBaja -Empleado {} - Se comienza el calculo de los dias de vaciones a pagar",empleado.getIdCiaEmpleado());
+
+        // ACTUALMENTE IMPLEMENTADO EN V2
+            Year year = Year.now();
+//            Días de vacaciones correspondientes a un periodo anual
+            Integer diasVacacionesPeriodo = calendarioVacacionesRepository.getDíasVacacionesAnualTotal(year);
+//            Fecha de inicio para contabilizar el periodo, 1 de Enero si lleva trabajando desde antes de esta fecha
+            LocalDate fechaInicioCalculo = empleado.getFechaAltaCia().toLocalDate().getYear() >= LocalDate.now().getYear() ?
+                    empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
+            LocalDate fechaBaja = empleado.getFechaBajaCia().toLocalDate();
+//            Días trabajados entre la fecha de inicio y la fecha de baja
+            long diasTrabajados = DAYS.between(fechaInicioCalculo, empleado.getFechaBajaCia().toLocalDate());
+//            Días entre la fecha de inicio y el fin de año
+            long diasFAltaAFinAnio = DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) +1;
+//            Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a la fecha de fin de año
+            long diasCorrespondientes = (diasFAltaAFinAnio * diasVacacionesPeriodo) / 365;
+//            Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a fecha de baja
+            long diasVacacionesCorrespondientes = (diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio;
+
+//            Días de vacaciones disfrutados
+            long diasDisfrutados =  diasCorrespondientes - diasPendientes;
+//            Días a pagar según los cálculos anteriores
+            long diasAPagar = diasVacacionesCorrespondientes - diasDisfrutados;
+
+            // OTRAS FORMAS DE HACERLO
+            // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
+            // cada X días trabajados corresponden Y días de vacaciones. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
+
+            // Obtener los días de vacaciones del empleado al inicio del año (o los que le dan en el mes que entra a la empresa),
+            // obtener los días que le darían al empleado si entrase el día que abandona la empresa. Se restan los días y se obtienen
+            // los que corresponden a ese periodo de tiempo. Luego se eliminan los días ya disfrutados o se suman días si hubiese vacaciones pasadas no disfrutadas
+            log.info("-Empleado {} - diasVacacionesPeriodo=[{}],  diasPendientes=[{}],  fechaInicioCalculo=[{}], " +
+                            "fechaBaja=[{}], diasTrabajados=[{}],  diasFAltaAFinAnio=[{}], diasVacacionesCorrespondientes=[{}], " +
+                            "diasCorrespondientes=[{}],  " + "diasDisfrutados=[{}],  diasAPagar=[{}],   ",
+                    empleado.getIdCiaEmpleado(), diasVacacionesPeriodo, diasPendientes,
+                    fechaInicioCalculo, fechaBaja, diasTrabajados, diasFAltaAFinAnio, diasVacacionesCorrespondientes,
+                    diasCorrespondientes, diasDisfrutados, diasAPagar);
+
+            return Math.toIntExact(diasAPagar);
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

@@ -1340,6 +1340,11 @@ public class ApiConstants {
     public static final String EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH = "/empleadosDeManager/exportarInforme";
 
     /**
+     * The constant EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH = "/empleadosDeManager/bajaEmpleado/{id}";
+
+    /**
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTART_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTART_PATH = "/empleados/getRts";

@@ -37,7 +37,7 @@
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla class="pt-5" :elements="filteredElements" :headers="headers"
-    :call-edit="editItem"></componente-tabla>
+    :call-edit="editItem" :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
@@ -256,6 +256,36 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
           })
+    },
+    deleteItem (item) {
+      this.editedIndex = this.employees.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      console.log(this.editedItem)
+      this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado? Se le deberán pagar los siguientes días de vacaciones: ',
+      true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.confirmarBajaEmpleado()
+            } else if (result.isDismissed) {
+              this.resetearEditedItem()
+            }
+      })
+    },
+    confirmarBajaEmpleado() {
+      this.bajaEmpleado()
+      this.resetearEditedItem()
+    },
+    bajaEmpleado(){
+      empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado)
+        .then(() => {
+          this.getEmployees()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
     },
     checkRolUser() {
       for (let i in  this.rolesEmployee) {

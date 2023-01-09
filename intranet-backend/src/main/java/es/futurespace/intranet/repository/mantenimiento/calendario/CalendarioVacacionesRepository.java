@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import javax.transaction.Transactional;
 import java.sql.Date;
+import java.time.Year;
 
 @Transactional
 public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendariosVacaciones, Integer> {
@@ -26,5 +27,6 @@ public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendar
     void updateExpirationDateByYear(@Param("periodoAplicacion") Integer periodoAplicacion,
                                     @Param("fechaCaducidad") Date fechaCaducidad);
 
-
+    @Query(value = "SELECT c.diasVacaciones FROM CaCalendariosVacaciones c WHERE c.periodoAplicacion = :periodoAplicacion")
+    Integer getDíasVacacionesAnualTotal(@Param("periodoAplicacion") Year periodoAplicacion);
 }
