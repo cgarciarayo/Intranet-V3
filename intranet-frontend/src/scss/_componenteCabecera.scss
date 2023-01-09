@@ -4,12 +4,15 @@
   height: 30px !important;
   width: 30px !important;
   border: thin solid gray !important;
+  background-color: transparent !important;
   border-radius: 6px;
+  color: gray;
 }
 .theme--dark #componenteCabecera .cabeceraStyle .btn-cabecera-menu {
   height: 30px !important;
   width: 30px !important;
   border: thin solid gray !important;
+  color: darkgray;
   border-radius: 6px;
   color: white !important;
   background-color: transparent !important;

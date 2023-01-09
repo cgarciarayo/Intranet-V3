@@ -538,11 +538,11 @@
               @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
          </v-col>
-         <v-row v-if="flagGestionProyectos" class="ml-3 mt-3">
+         <v-row v-if="flagGestionProyectos" class="ml-1 mt-3">
           <div class="ml-2" @click="advSearch" v-show="!advSearchSelected">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                 v-on="on" v-bind="attrs">
                   <v-icon small>mdi-plus</v-icon>
                   </v-btn>
@@ -553,7 +553,7 @@
             <div class="ml-2" @click="advSearch" v-show="advSearchSelected">
               <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                        v-on="on" v-bind="attrs">
                     <v-icon small>mdi-minus</v-icon>
                   </v-btn>
