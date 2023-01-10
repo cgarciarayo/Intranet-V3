@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.comunicacion;
 
+import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
@@ -64,7 +65,8 @@ public class ComunicacionController {
 
             return new ResponseEntity<>(cmDocumentosList, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         }
 
     }
@@ -99,16 +101,11 @@ public class ComunicacionController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -145,16 +142,12 @@ public class ComunicacionController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -187,14 +180,12 @@ public class ComunicacionController {
                     (Constants.DOCUMENTS_COM, result.toString())).build();
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -213,7 +204,8 @@ public class ComunicacionController {
             return new ResponseEntity<>(url, HttpStatus.OK);
 
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         }
     }
 
@@ -242,7 +234,8 @@ public class ComunicacionController {
 
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         }
     }
 
@@ -278,16 +271,12 @@ public class ComunicacionController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -325,16 +314,11 @@ public class ComunicacionController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -367,14 +351,11 @@ public class ComunicacionController {
                     (Constants.VIDEOS_COM, result.toString())).build();
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -394,12 +375,12 @@ public class ComunicacionController {
             return new ResponseEntity<>(tiposVideo, httpStatus);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
