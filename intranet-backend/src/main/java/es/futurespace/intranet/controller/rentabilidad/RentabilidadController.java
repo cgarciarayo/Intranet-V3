@@ -34,7 +34,6 @@ import java.util.List;
 public class RentabilidadController {
 
 
-
     private final RentabilidadService rentabilidadService;
 
     private final EstadosRentabilidadService estadosRentabilidadService;
@@ -50,18 +49,19 @@ public class RentabilidadController {
         this.estadosRentabilidadService = estadosRentabilidadService;
         this.ejecucionesService = ejecucionesService;
     }
+
     /**
      * Método que devuelve una lista de DTO de rentabilidad de proyectos usando query dinamica del repository
      *
-     * @param originView            vista origen
-     * @param fechaInicio fecha donde comineza la búsqueda
-     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param originView    vista origen
+     * @param fechaInicio   fecha donde comineza la búsqueda
+     * @param fechaFin      fecha donde acaba la búsqueda
      * @param idCiaEmpleado identificador del empleado
-     * @param idsProjects una lista de ids de los proyectos a consultar
-     * @param idsUnits    una lista de ids de las unidades de ejecución
-     * @param idsRT       una lista con los ids de los responsable técnicos
-     * @param idsRC       una lista con los ids de los responsables comerciales
-     * @param idsCliente  una lista con los ids de los clientes
+     * @param idsProjects   una lista de ids de los proyectos a consultar
+     * @param idsUnits      una lista de ids de las unidades de ejecución
+     * @param idsRT         una lista con los ids de los responsable técnicos
+     * @param idsRC         una lista con los ids de los responsables comerciales
+     * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
@@ -92,18 +92,19 @@ public class RentabilidadController {
             return new ResponseEntity<>(httpStatus);
         }
     }
+
     /**
      * Metodo que devuelve el ModelAndView del Excel de las consultas de rentabilidad
      *
-     * @param originView            vista origen
-     * @param fechaInicio fecha donde comineza la búsqueda
-     * @param fechaFin    fecha donde acaba la búsqueda
+     * @param originView    vista origen
+     * @param fechaInicio   fecha donde comineza la búsqueda
+     * @param fechaFin      fecha donde acaba la búsqueda
      * @param idCiaEmpleado identificador del empleado
-     * @param idsProjects una lista de ids de los proyectos a consultar
-     * @param idsUnits    una lista de ids de las unidades de ejecución
-     * @param idsRT       una lista con los ids de los responsable técnicos
-     * @param idsRC       una lista con los ids de los responsables comerciales
-     * @param idsCliente  una lista con los ids de los clientes
+     * @param idsProjects   una lista de ids de los proyectos a consultar
+     * @param idsUnits      una lista de ids de las unidades de ejecución
+     * @param idsRT         una lista con los ids de los responsable técnicos
+     * @param idsRC         una lista con los ids de los responsables comerciales
+     * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
@@ -134,6 +135,7 @@ public class RentabilidadController {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
     /**
      * Consulta para exportar a excel la consulta de calidad proyecto
      **/
@@ -318,7 +320,7 @@ public class RentabilidadController {
      *
      * @param estadoRentabilidadDTO estados de rentabilidad a guardar
      */
-    @PostMapping(value =ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
+    @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) {
         HttpStatus httpStatus = HttpStatus.OK;

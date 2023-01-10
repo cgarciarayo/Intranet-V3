@@ -66,7 +66,7 @@ public class VacacionesControllerTest {
             Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.any(), Mockito.any()))
                     .thenReturn(datosVacaciones);
 
-            response = vacacionesController.getVacationCalendar(2022, -1);
+            response = vacacionesController.getVacationCalendar(2022, 1);
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -94,7 +94,6 @@ public class VacacionesControllerTest {
     }
 
     @Test
-    @Ignore
     public void testCreateVacationRequests() {
         MockSecurityTest.mockSecurity();
 
