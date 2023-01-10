@@ -13,14 +13,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.mock.web.portlet.MockResourceResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.MalformedURLException;
@@ -64,14 +62,14 @@ public class OfertasControllerTest{
         ResponseEntity<List<Long>> response = null;
         List<Long> idsProyectos = new ArrayList<>();
 
-        //try {
+        try {
             Mockito.when(ofertasService.getOfertasProyectoIdOnly(Mockito.any()))
                     .thenReturn(idsProyectos);
             response = ofertasController.getIdsProyectosWithOfertas();
 
-        //} catch (IntranetException e) {
-            //Assert.fail();
-        //}
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -152,7 +150,7 @@ public class OfertasControllerTest{
     @Test
     public void testGetOfertaVacia() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<PrOfertas> response = null;
+        ResponseEntity<PrOfertas> response;
 
         try {
             response = ofertasController.getOfertaVacia();
@@ -187,7 +185,7 @@ public class OfertasControllerTest{
     @Ignore
     public void testDescargaOferta() throws MalformedURLException {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<InputStreamSource> response = null;
+        ResponseEntity<InputStreamSource> response;
         Resource resource = new UrlResource("test.pdf");
 
         try {
