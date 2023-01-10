@@ -1429,7 +1429,7 @@ const messages = {
 
 
     //Error genérico
-    e9999: 'Not found',
+    e9999: 'Ha habido un error',
 }
 
 export default messages
