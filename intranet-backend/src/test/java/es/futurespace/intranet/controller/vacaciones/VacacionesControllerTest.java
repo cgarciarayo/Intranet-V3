@@ -206,24 +206,16 @@ public class VacacionesControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetSolicitudesVacacionesPendienteValidarManager() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> response = null;
-        Integer respone = new Integer(1);
-        List<ValidacionesVacacionesDTO> validacionesVacacionesDTO = new ArrayList<>();
-        RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO = new RespuestaValidacionSolicitudesDTO();
+        ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> response = null;
+        List<ValidacionesVacacionesGroupByEmpleadoDTO> validacionesVacacionesDTO = new ArrayList<>();
 
         try {
-            Mockito.when(vacacionesService.checkResponseValidationSolicitudByPL(Mockito.any(),
-                            Mockito.any(),
-                            Mockito.any()))
-                    .thenReturn(respone);
+            Mockito.when(vacacionesService.getSolicitudesVacacionesPendienteValidarByManager()).thenReturn(validacionesVacacionesDTO);
 
-            response = vacacionesController.putRespuestaSolicitudesVacacionesPL(new RespuestaValidacionSolicitudesDTO());
+            response = vacacionesController.getSolicitudesVacacionesPendienteValidarManager();
         } catch (IntranetException e) {
-            Assert.fail();
-        } catch (MessagingException e) {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -233,21 +225,21 @@ public class VacacionesControllerTest {
     @Ignore
     public void testPutRespuestaSolicitudesVacacionesPL() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<Integer> response;
-        RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO = new RespuestaValidacionSolicitudesDTO();
+        ResponseEntity<Integer> response = null;
         Integer result = new Integer(1);
+        RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO = new RespuestaValidacionSolicitudesDTO();
 
         try {
             Mockito.when(vacacionesService.checkResponseValidationSolicitudByPL(
                     Mockito.anyInt(), Mockito.anyBoolean(), Mockito.anyString()
             )).thenReturn(result);
+
+            response = vacacionesController.putRespuestaSolicitudesVacacionesPL(respuestaValidacionSolicitudesDTO);
         } catch (IntranetException e) {
             Assert.fail();
         } catch (MessagingException e) {
             Assert.fail();
         }
-
-        response = vacacionesController.putRespuestaSolicitudesVacacionesPL(respuestaValidacionSolicitudesDTO);
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
