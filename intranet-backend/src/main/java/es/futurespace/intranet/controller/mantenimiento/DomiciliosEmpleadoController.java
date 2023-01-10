@@ -2,6 +2,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
@@ -57,8 +58,8 @@ public class DomiciliosEmpleadoController {
             List<EmDomiciliosEmpleado> domicilios = domicilioEmpleadoService.getAll();
             return new ResponseEntity<>(domicilios, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmDomiciliosEmpleado.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -88,8 +89,8 @@ public class DomiciliosEmpleadoController {
             log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(DomicilioDTO.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -121,8 +122,8 @@ public class DomiciliosEmpleadoController {
             log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(DomicilioDTO.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -187,8 +188,8 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.newAdress(domicilio, userUidCia);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(DomicilioDTO.class, domicilio);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -222,8 +223,8 @@ public class DomiciliosEmpleadoController {
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(DomicilioDTO.class, domicilio);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
