@@ -1,5 +1,18 @@
 <template>
   <div>
+  <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+  </dialog-avisos>
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="validacion"
                                    :card-title="pageTitle"
@@ -22,6 +35,11 @@ import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacio
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import {gestionarAvisos, gestionarErrores,
 } from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
+import Dialog from '../../components/Avisos/Dialog.vue';
+
+
+
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -31,8 +49,11 @@ const ESTADO_CANCELADA = "Cancelada"
 export default {
   components:{
     ComponenteTablaPaginacionBack,
-    LoadSpinner
+    LoadSpinner,
+    Dialog,
+    dialogAvisos
   },
+
   data() {
     return {
       validacion: [],
@@ -42,6 +63,16 @@ export default {
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+      buttonYesOrNo: false,
 
       headers: [
         {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
@@ -82,6 +113,28 @@ export default {
   },
   methods: {
 
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      this.buttonAccpetOrReject = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.labelTextArea = label
+      this.flagTextArea = textArea
+      this.textAreaValidation = textAreaValidation
+      this.isPersistent = persistent
+      this.buttonAccpetOrReject = buttonAcceptOrReject
+      this.buttonYesOrNo = false
+    },
     fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
       if(pageOptions == undefined)
         pageOptions ={
@@ -100,7 +153,7 @@ export default {
             this.totalItems = response.data.totalElements
             if (this.validacion.length === 0) {
               this.dialogLoadSpinner = false
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'))
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
             } else
               this.vistaSolicitudes = true
@@ -109,20 +162,20 @@ export default {
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            gestionarErrores('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
 
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
           .then(() => {
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lValidationAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRejectAlert'), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.fetchSolicitudesSobreesfuerzoValidacion()
           })
     },

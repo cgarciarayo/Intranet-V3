@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -63,7 +64,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() {
+    public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
         log.debug(LogConstants.LOG_DEBUG_LOGGED);
         EmpleadosLoginDTO empleadoDTO = null;
         try {
@@ -80,7 +81,7 @@ public class EmpleadosController {
                     .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
         } catch (Exception e) {
             log.error(e);
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, "", empleadoDTO);
         }
@@ -119,8 +120,8 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -172,8 +173,8 @@ public class EmpleadosController {
                             e.getDefaultMessage()))
                     .body(null);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmpleadoManagerSelectorDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -216,8 +217,8 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleado, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -253,16 +254,12 @@ public class EmpleadosController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -299,16 +296,12 @@ public class EmpleadosController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -345,16 +338,11 @@ public class EmpleadosController {
                     .body(result);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-
+            log.error(e);
+            throw  e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-
-            return new ResponseEntity<>(httpStatus);
-
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -387,10 +375,9 @@ public class EmpleadosController {
         try {
             List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
             return new ResponseEntity<>(empleados, httpStatus);
-
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -422,8 +409,8 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -455,10 +442,9 @@ public class EmpleadosController {
         try {
             List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
             return new ResponseEntity<>(empleados, httpStatus);
-
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -496,16 +482,11 @@ public class EmpleadosController {
             return new ResponseEntity<>(managers, httpStatus);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -538,16 +519,11 @@ public class EmpleadosController {
             return new ResponseEntity<>(haveManagerRoleList, httpStatus);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -562,7 +538,7 @@ public class EmpleadosController {
      */
     @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) {
+    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -575,17 +551,11 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleados, httpStatus);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            e.printStackTrace();
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -618,8 +588,8 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleadosList, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -650,8 +620,8 @@ public class EmpleadosController {
             return new ResponseEntity<>(empleadosList, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -676,8 +646,8 @@ public class EmpleadosController {
             log.info(LogConstants.LOG_GET_MANAGER_USER, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -712,14 +682,11 @@ public class EmpleadosController {
             modelAndView.setStatus(httpStatus);
             return modelAndView;
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            modelAndView.setStatus(httpStatus);
-            return modelAndView;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            e.printStackTrace();
-            modelAndView.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
-            return modelAndView;
-
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -735,7 +702,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTART_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRts() {
+    public ResponseEntity<List<EmEmpleados>> getRts() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -746,16 +713,11 @@ public class EmpleadosController {
             }
             return ResponseEntity.ok().body(empleadosService.getRts());
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtEstadosProyecto.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -768,7 +730,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRcs() {
+    public ResponseEntity<List<EmEmpleados>> getRcs() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -779,16 +741,11 @@ public class EmpleadosController {
             }
             return ResponseEntity.ok().body(empleadosService.getRcs());
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }

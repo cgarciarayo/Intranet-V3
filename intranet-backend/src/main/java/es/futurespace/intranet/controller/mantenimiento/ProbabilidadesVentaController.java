@@ -47,7 +47,7 @@ public class ProbabilidadesVentaController {
     @PostMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws URISyntaxException {
+    public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
@@ -66,12 +66,11 @@ public class ProbabilidadesVentaController {
                     .body(result);
 
         } catch (IntranetException e) {
-            ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtProbabilidadesVenta.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -114,7 +113,7 @@ public class ProbabilidadesVentaController {
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTUALIZARPROBABILIDADESVENTA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) {
+    public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -132,12 +131,11 @@ public class ProbabilidadesVentaController {
                     .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtProbabilidadesVenta.class, ctProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -154,7 +152,7 @@ public class ProbabilidadesVentaController {
     @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
+    public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
@@ -169,13 +167,11 @@ public class ProbabilidadesVentaController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ctProbabilidadesVenta, httpStatus);
         } catch (IntranetException e) {
-            // The service didnt found the project type and threw an exception
-            ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -191,7 +187,7 @@ public class ProbabilidadesVentaController {
     @DeleteMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) {
+    public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.DELETE);
@@ -206,13 +202,11 @@ public class ProbabilidadesVentaController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
-            // Necesario refactorizar tambien el status
-            ResponseEntity<CtProbabilidadesVenta> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

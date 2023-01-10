@@ -541,6 +541,9 @@ public final class Constants {
     public static final String SECURITYUTILS_HEADER_STRING = "Authorization";
 
     ////////////////////Rentabilidad/////////////////////////
+    public static final String CONTENT_DISPOSITION2 = "CONTENT_DISPOSITION";
+    public static final String PRO_NAMES = "proNames";
+
     public static final String INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
     public static final String INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
     public static final String RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";

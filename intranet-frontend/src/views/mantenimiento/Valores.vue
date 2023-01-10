@@ -149,7 +149,6 @@ export default {
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      console.log(this.editItem)
       this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
@@ -199,7 +198,7 @@ export default {
           .catch(() => {
             this.dialogLoadSpinner = false
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     deleteValue() {
@@ -211,7 +210,7 @@ export default {
           })
           .catch(() => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     addValue() {
@@ -224,7 +223,7 @@ export default {
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
         valoresService.updateValues(this.editedItem)
@@ -235,7 +234,7 @@ export default {
             })
             .catch(() => {
               this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },

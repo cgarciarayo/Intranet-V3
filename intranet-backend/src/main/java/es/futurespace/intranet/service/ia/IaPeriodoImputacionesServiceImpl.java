@@ -359,14 +359,18 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             Date nowDate = new Date(System.currentTimeMillis());
+
             //Esta funcion devolverá un número del 1 al 7 siendo 1 Domingo y 7 Sábado
             //Nosotros queremos saber si el rango está entre el 2 (Lunes) y 5 (Jueves)
-
             validDay = getDayNumberOld(nowDate);
 
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
-            //new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
+            /**
+             * new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
+             * Esto lo que busca es actualizar la fecha de inicio en caso de que si haya habido días festivos y por tanto permita
+             *llevar al front las ias que estan permitidas validar
+             */
             newFechaInicio = getFechaInicioByLastHolidaysOrFreeDays(fechaInicio, fechaFin);
 
             try {
@@ -375,6 +379,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     idPeriodosImputacionesManagerFreeDays = periodoImputacionesRepository.getIdPeriodoImputacionByFIniAndStateAndEmpleado(newFechaInicio, idEstadoImputacion, 0, idEmpleadosManager);
                 } else {
                     if (validDay > 5 || validDay < 2) {
+                        //Fuera de periodo de validación
                         log.error(LogConstants.LOG_ERROR_IA_PERIOD_END);
                         throw new IntranetException(OUT_OF_TIME_VALIDATION);
                     } else {

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import org.apache.commons.lang3.StringUtils;
@@ -97,6 +98,8 @@ public class PedidoControllerTest {
             result =pedidoController.descargaPedido(StringUtils.EMPTY);
 
         } catch (IOException e){
+            Assert.fail();
+        }catch (IntranetException e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());

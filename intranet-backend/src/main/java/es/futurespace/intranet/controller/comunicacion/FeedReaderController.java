@@ -1,5 +1,7 @@
 package es.futurespace.intranet.controller.comunicacion;
 
+import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
@@ -39,7 +41,7 @@ public class FeedReaderController {
     @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSINTERNOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<RssPosts>> getInternalBlogPosts2(Pageable pageable,
-                                                                @RequestParam(value = "category", required = false) String category) {
+                                                                @RequestParam(value = "category", required = false) String category) throws IntranetException {
         try {
             Page<RssPosts> posts;
             if (pageable.getPageNumber() == 0) {
@@ -51,19 +53,19 @@ public class FeedReaderController {
                     PaginationUtil.generatePaginationHttpHeaders(posts, "/api/feedreader/getInternalBlogPosts2"),
                     HttpStatus.OK);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RETRIEVING_INTERNAL_FEEDS, e);
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(FeedReaderController.class);
         }
     }
 
     @GetMapping(value = ApiConstants.FEEDREADERCONTROLLER_OBTENERPOSTSPUBLICOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<RssPosts>> getPublicBlogPosts() {
+    public ResponseEntity<List<RssPosts>> getPublicBlogPosts() throws IntranetException {
         try {
             return new ResponseEntity<>(feedReaderService.readEventosYNoticias(env.getProperty(FEED_RSS_PUBLIC), 4), HttpStatus.OK);
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RETRIEVING_PUBLIC_FEEDS, e);
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(FeedReaderController.class);
         }
 
     }

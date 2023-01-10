@@ -46,7 +46,7 @@ public class TipoGestorDocumentacionController {
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
     @GetMapping(value = ApiConstants.TIPOGESTORDOCUMENTACIONCONTROLLER_OBTENERTIPOGESTORDOCUMENTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() {
+    public ResponseEntity<List<CtTiposGestorDocumentacion>> getAllTiposGestorDocumentacion() throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_ALLTIPOGESTORDOCUMENTACION, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -58,9 +58,11 @@ public class TipoGestorDocumentacionController {
             List<CtTiposGestorDocumentacion> tiposGestorDocumentacionList = tipoGestorDocumentacionService.getAllTipoGestorDocumentacion();
             return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.TIPOGESTORDOCUMENTACION_ENTITY_NAME)).body(tiposGestorDocumentacionList);
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposGestorDocumentacion.class);
         } finally {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }

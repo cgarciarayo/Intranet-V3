@@ -207,7 +207,7 @@ methods: {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
   },
@@ -224,7 +224,7 @@ methods: {
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
@@ -240,7 +240,7 @@ methods: {
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
@@ -257,7 +257,7 @@ methods: {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
@@ -275,7 +275,7 @@ methods: {
               this.gestionAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'), false, false)
             }).catch((error) => {
               this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
           }
         })
@@ -300,7 +300,7 @@ methods: {
             this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }
       })

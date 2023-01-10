@@ -151,7 +151,7 @@ export default {
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["x-intranetbaseapp-errorkey"], false, false)
+            this.$t("e" + error.response.headers["errorKey"], false, false)
           );
         });
     },
@@ -202,7 +202,7 @@ export default {
         })
         .catch(() => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     updateDocument () {
@@ -214,7 +214,7 @@ export default {
         })
         .catch(() => {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deleteDocument () {
@@ -225,7 +225,7 @@ export default {
         })
         .catch(() => {
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     close () {

@@ -6,6 +6,7 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -111,9 +112,8 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, idCiaEmpleado);
             return new ResponseEntity<>(iaSemanal, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(IAPorSemanaDTO.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -143,8 +143,8 @@ public class ImputacionesActividadController {
             IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
             return new ResponseEntity<>(iaRechazada, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(IAPorSemanaDTO.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -178,15 +178,11 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(saveIA, httpStatus);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class, controlVista);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -217,9 +213,8 @@ public class ImputacionesActividadController {
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_IMPUTACIONLARGOPLAZO, e);
-            return new ResponseEntity<>(httpStatus);
+          log.info(e);
+          throw new IntranetException(ImputacionesActividadController.class, imputacionLargoPlazo);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -258,9 +253,8 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, estado, data);
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ConsultaEstadoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -306,9 +300,8 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, estado, idEmpleadosPorManager);
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
-            return new ResponseEntity<>(httpStatus);
+          log.info(e);
+          throw new IntranetException(ConsultaEstadoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -352,9 +345,8 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, estado, idEmpleadosPorRt);
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ConsultaEstadoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -390,8 +382,8 @@ public class ImputacionesActividadController {
             return new ResponseEntity<>(informes, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(InformesProductividadDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -428,8 +420,8 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.exportInformesProductividad(informes, fechaInicio, fechaFin, conActividad, response);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return null;
+            log.info(e);
+            throw new IntranetException(ModelAndView.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -460,8 +452,8 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.exportConsultaEstado(consultaEstado, fechaInicio, fechaFin, idsCiaEmpleados, nombreEmpleados, estado, response);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return null;
+            log.info(e);
+            throw new IntranetException(ModelAndView.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -495,7 +487,7 @@ public class ImputacionesActividadController {
                                                                                                         @RequestParam(required = false) List<Integer> idManagerList,
                                                                                                         @RequestParam(required = false) List<Integer> idRTList,
                                                                                                         @RequestParam(required = false) List<Integer> idProyectoList,
-                                                                                                        @RequestParam(required = false) List<Integer> idUnidadEjecucionList) {
+                                                                                                        @RequestParam(required = false) List<Integer> idUnidadEjecucionList) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -512,8 +504,8 @@ public class ImputacionesActividadController {
                             e.getDefaultMessage()))
                     .body(null);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -548,7 +540,7 @@ public class ImputacionesActividadController {
                                             @RequestParam(required = false) List<Integer> idProyectoList,
                                             @RequestParam(required = false) List<Integer> idUnidadEjecucionList,
                                             @RequestBody(required = false) List<String> managerAndRTNames,
-                                            HttpServletResponse response) {
+                                            HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -558,8 +550,8 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getConsultaExcel(originView, idEmpleadosList,
                     fechaInicio, fechaFin, idManagerList, idRTList, idProyectoList, idUnidadEjecucionList, managerAndRTNames, response, userLogged);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+            log.info(e);
+            throw new IntranetException(ModelAndView.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -582,7 +574,7 @@ public class ImputacionesActividadController {
                                                               @RequestParam java.sql.Date fechaFin,
                                                               @RequestParam List<Integer> idManagerList,
                                                               @RequestParam List<Integer> idRTList,
-                                                              HttpServletResponse response) {
+                                                              HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -593,8 +585,8 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+           log.info(e);
+           throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -627,8 +619,8 @@ public class ImputacionesActividadController {
             List<CtEstadosImputaciones> estados = ctEstadosImputacionesService.getAll();
             return new ResponseEntity<>(estados, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(CtEstadosImputaciones.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -656,8 +648,8 @@ public class ImputacionesActividadController {
             List<IAsPasadasDTO> ias = iaPeriodoImputacionesService.getData(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(IAsPasadasDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -682,8 +674,8 @@ public class ImputacionesActividadController {
             List<IaPeriodoImputaciones> ias = iaPeriodoImputacionesService.getDataWithOutDates(idCiaEmpleado, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(IaPeriodoImputaciones.class,estadosIAs);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -713,8 +705,8 @@ public class ImputacionesActividadController {
             List<EstadoValidacionManagerDTO> ias = imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(EstadoValidacionManagerDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -735,8 +727,8 @@ public class ImputacionesActividadController {
             LinkedHashSet<String> fechas = imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin);
             return new ResponseEntity<>(fechas, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -766,8 +758,8 @@ public class ImputacionesActividadController {
             List<EstadoValidacionRTDTO> ias = imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(EstadoValidacionRTDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -782,7 +774,7 @@ public class ImputacionesActividadController {
      */
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPROCESOMIGRACION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> migracionV2() {
+    public ResponseEntity<String> migracionV2() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -791,13 +783,11 @@ public class ImputacionesActividadController {
             Integer result = imputacionesActividadService.migrarDatosV2();
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+          log.info(e);
+          throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -825,8 +815,8 @@ public class ImputacionesActividadController {
             List<ImputacionesProyectoDTO> ias = iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesProyectoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -850,8 +840,8 @@ public class ImputacionesActividadController {
             Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -881,8 +871,8 @@ public class ImputacionesActividadController {
             Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
             return new ResponseEntity<>(iasOtherProjects, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesProyectoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -919,8 +909,8 @@ public class ImputacionesActividadController {
                     .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
                     .body(null);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, idCiaEmpleado, httpStatus);
         }
@@ -956,9 +946,8 @@ public class ImputacionesActividadController {
             iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado, comentario);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.toString(), e.getStackTrace()[0].getLineNumber());
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -984,8 +973,8 @@ public class ImputacionesActividadController {
             List<EmEmpleados> empleadosSinImputacion = iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(empleadosSinImputacion, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -1014,8 +1003,8 @@ public class ImputacionesActividadController {
             emailService.emailRecordatorioRellenarIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -1045,8 +1034,8 @@ public class ImputacionesActividadController {
             emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }
@@ -1083,8 +1072,8 @@ public class ImputacionesActividadController {
             }
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
         }

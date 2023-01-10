@@ -48,7 +48,7 @@ public class PuestosController {
      */
     @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_CREARPUESTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos) {
+    public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_CREATE_PUESTO, userLoggedIn, RequestMethod.POST);
@@ -60,13 +60,11 @@ public class PuestosController {
                     .body(retrievedPuestos);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtPuestos.class, puestos);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -83,7 +81,7 @@ public class PuestosController {
      */
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) {
+    public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_UPDATE_PUESTOS, userLoggedIn, RequestMethod.POST);
@@ -93,13 +91,11 @@ public class PuestosController {
                     .headers(HeaderUtil.createEntityUpdateAlert(CtPuestos.class.getName(), puestos.getIdPuesto().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtPuestos.class, puestos);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -116,7 +112,7 @@ public class PuestosController {
      */
     @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) {
+    public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_ALLPUESTOS, userLoggedIn, RequestMethod.GET);
@@ -132,11 +128,11 @@ public class PuestosController {
             log.debug(LogConstants.LOG_DEBUG_ELAPSEDTIMEPUESTOS, userLoggedIn, System.currentTimeMillis() - startTime);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtPuestos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -153,7 +149,7 @@ public class PuestosController {
      */
     @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) {
+    public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -162,11 +158,11 @@ public class PuestosController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(puestos, httpStatus);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtPuestos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -183,7 +179,7 @@ public class PuestosController {
      */
     @DeleteMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) {
+    public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws Exception {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_PUESTOS, userLoggedIn, RequestMethod.DELETE, id);
@@ -191,13 +187,11 @@ public class PuestosController {
             CtPuestos result = puestosService.bajaPuestos(id, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtPuestos.class.getName(), result.toString())).build();
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(),
-                            e.getDefaultMessage())).body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(Void.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

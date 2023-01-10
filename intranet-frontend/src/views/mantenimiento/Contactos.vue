@@ -209,7 +209,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
     retrieveUbicaciones(){
@@ -220,7 +220,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
     },
     deleteContact () {
@@ -231,7 +231,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
     sendContact (editedItem) {
@@ -245,7 +245,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
         contactosService.updateContact(this.editedItem)
@@ -256,7 +256,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]),false, false)
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       }
     },

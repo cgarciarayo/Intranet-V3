@@ -46,9 +46,8 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
+    @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
@@ -71,27 +70,16 @@ public class TipoDesarrolloController {
             /* Getting tipoDesarrolloCreated */
             CtTiposDesarrollo tipoDesarrolloCreated = tipoDesarrolloService.getTipoDesarrolloByName(tipoDesarrollo.getNombre());
 
-            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloCreated.getIdTipoDesarrollo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.TIPODESARROLLO_ENTITY_NAME,
-                            tipoDesarrolloCreated.getIdTipoDesarrollo().toString()))
-                    .body(tipoDesarrolloCreated);
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloCreated.getIdTipoDesarrollo())).headers(HeaderUtil.createEntityCreationAlert(Constants.TIPODESARROLLO_ENTITY_NAME, tipoDesarrolloCreated.getIdTipoDesarrollo().toString())).body(tipoDesarrolloCreated);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class, tipoDesarrollo);
         } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    httpStatus);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -105,9 +93,8 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) {
+    @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_ALLTIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -117,28 +104,18 @@ public class TipoDesarrolloController {
                 return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
             }
 
-            List<CtTiposDesarrollo> tipoDesarrolloList = (filtroActivos) ?
-                    tipoDesarrolloService.getAllTipoDesarrolloFiltereActive() :
-                    tipoDesarrolloService.getAllTipoDesarrollo();
+            List<CtTiposDesarrollo> tipoDesarrolloList = (filtroActivos) ? tipoDesarrolloService.getAllTipoDesarrolloFiltereActive() : tipoDesarrolloService.getAllTipoDesarrollo();
 
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(
-                            Constants.TIPODESARROLLO_ENTITY_NAME))
-                    .body(tipoDesarrolloList);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(Constants.TIPODESARROLLO_ENTITY_NAME)).body(tipoDesarrolloList);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }
     }
 
@@ -151,9 +128,8 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
      */
-    @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) {
+    @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_UPDATE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
@@ -169,25 +145,16 @@ public class TipoDesarrolloController {
             /* Updating tipoDesarrollo in the database */
             CtTiposDesarrollo tipoDesarrolloUpdated = tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrollo);
 
-            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloUpdated.getIdTipoDesarrollo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.TIPODESARROLLO_ENTITY_NAME,
-                            tipoDesarrolloUpdated.getIdTipoDesarrollo().toString()))
-                    .body(tipoDesarrolloUpdated);
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloUpdated.getIdTipoDesarrollo())).headers(HeaderUtil.createEntityCreationAlert(Constants.TIPODESARROLLO_ENTITY_NAME, tipoDesarrolloUpdated.getIdTipoDesarrollo().toString())).body(tipoDesarrolloUpdated);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }
     }
 
@@ -200,9 +167,8 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo obtener el tipo de desarrollo
      */
-    @GetMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}",
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
+    @GetMapping(value = "/tipoDesarrollo/{idTipoDesarrollo}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> getTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -215,25 +181,16 @@ public class TipoDesarrolloController {
             /* Getting tipoDesarrolloFind */
             CtTiposDesarrollo tipoDesarrolloFind = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
 
-            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloFind.getIdTipoDesarrollo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.TIPODESARROLLO_ENTITY_NAME,
-                            tipoDesarrolloFind.getIdTipoDesarrollo().toString()))
-                    .body(tipoDesarrolloFind);
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloFind.getIdTipoDesarrollo())).headers(HeaderUtil.createEntityCreationAlert(Constants.TIPODESARROLLO_ENTITY_NAME, tipoDesarrolloFind.getIdTipoDesarrollo().toString())).body(tipoDesarrolloFind);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class, idTipoDesarrollo);
         } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }
 
     }
@@ -247,9 +204,8 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el tipo de desarrollo
      */
-    @DeleteMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) {
+    @DeleteMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARFECHABAJA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> dischargeTipoDesarrollo(@PathVariable Integer idTipoDesarrollo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_DELETE_TIPODESARROLLO, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
@@ -267,25 +223,16 @@ public class TipoDesarrolloController {
             /* Updating tipoDesarrollo in the database */
             CtTiposDesarrollo tipoDesarrolloDischarged = tipoDesarrolloService.dischargeTipodesarrollo(tipoDesarrolloAux);
 
-            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloDischarged.getIdTipoDesarrollo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.TIPODESARROLLO_ENTITY_NAME,
-                            tipoDesarrolloDischarged.getIdTipoDesarrollo().toString()))
-                    .body(tipoDesarrolloDischarged);
+            return ResponseEntity.created(new URI(URI_BASE + tipoDesarrolloDischarged.getIdTipoDesarrollo())).headers(HeaderUtil.createEntityCreationAlert(Constants.TIPODESARROLLO_ENTITY_NAME, tipoDesarrolloDischarged.getIdTipoDesarrollo().toString())).body(tipoDesarrolloDischarged);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
-            log.info(FINALLY_RESPONSE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    HttpStatus.OK);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }
     }
 

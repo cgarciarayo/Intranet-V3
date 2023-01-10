@@ -49,7 +49,7 @@ public class TipoClienteController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
+    public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
@@ -70,16 +70,11 @@ public class TipoClienteController {
                             tipoClienteCreated.getIdTipoCliente().toString()))
                     .body(tipoClienteCreated);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(CtTiposCliente.class, tipoCliente);
         } finally {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
@@ -97,7 +92,7 @@ public class TipoClienteController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) {
+    public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         try {
             Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
             if (idEmpleadoCia == null) {
@@ -116,14 +111,11 @@ public class TipoClienteController {
                             result.getIdTipoCliente().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposCliente.class, tipoCliente);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -140,7 +132,7 @@ public class TipoClienteController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente(@RequestParam boolean filtroActivo) {
+    public ResponseEntity<List<CtTiposCliente>> getAlltipoCliente(@RequestParam boolean filtroActivo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_ALLTIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -158,14 +150,11 @@ public class TipoClienteController {
                     .body(tipoClienteList);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposCliente.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -185,7 +174,7 @@ public class TipoClienteController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) {
+    public ResponseEntity<CtTiposCliente> getTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -205,14 +194,11 @@ public class TipoClienteController {
                     .body(tipoClienteFind);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposCliente.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -230,7 +216,7 @@ public class TipoClienteController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @DeleteMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) {
+    public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {
         try {
             log.info(LogConstants.LOG_DELETE_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
 
@@ -256,14 +242,11 @@ public class TipoClienteController {
                     .body(tipoClienteDischarged);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposCliente.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),

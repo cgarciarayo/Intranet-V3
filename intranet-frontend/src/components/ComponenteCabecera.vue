@@ -538,24 +538,24 @@
               @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
          </v-col>
-         <v-row v-if="flagGestionProyectos" class="pt-5 ml-3 pb-5">
+         <v-row v-if="flagGestionProyectos" class="ml-1 mt-3">
           <div class="ml-2" @click="advSearch" v-show="!advSearchSelected">
             <v-tooltip content-class="custom-tooltip" bottom>
               <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                 v-on="on" v-bind="attrs">
-                  <v-icon>mdi-plus</v-icon>
+                  <v-icon small>mdi-plus</v-icon>
                   </v-btn>
               </template>
               <span>{{ this.$t('lShowMoreFilters') }}</span>
             </v-tooltip>
             </div>
-            <div class="ml-2 mt-n1" @click="advSearch" v-show="advSearchSelected">
+            <div class="ml-2" @click="advSearch" v-show="advSearchSelected">
               <v-tooltip content-class="custom-tooltip" bottom>
                 <template v-slot:activator="{ on, attrs }">
-                <v-btn color="secondary" tile fab small elevation="0" class="btn-cabecera-menu"
+                <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                        v-on="on" v-bind="attrs">
-                    <v-icon>mdi-minus</v-icon>
+                    <v-icon small>mdi-minus</v-icon>
                   </v-btn>
                 </template>
                 <span>{{ this.$t('lHideFilters') }}</span>
@@ -1218,7 +1218,7 @@ export default {
           .then((response) => {this.unidadesEjecucionList = response.data})
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     /**
@@ -1251,7 +1251,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },*/
 
@@ -1302,7 +1302,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           });
       } else{
         empleadosService.getRts()
@@ -1312,7 +1312,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
     }
     },*/
@@ -1363,7 +1363,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     /*
@@ -1378,7 +1378,7 @@ export default {
         })
       .catch((error) => {
         this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
      */

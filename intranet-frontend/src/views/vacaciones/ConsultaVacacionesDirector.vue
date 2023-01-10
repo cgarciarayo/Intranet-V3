@@ -201,7 +201,7 @@ export default {
 
             }).catch((error) => {
               this.dialogLoadSpinner = false
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]))
 
         })
       }

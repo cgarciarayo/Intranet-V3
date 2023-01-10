@@ -464,7 +464,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(CIERRE) && proyecto.getIdEstadoProyecto().equals(ACUERDO) ||
                                 proyectoBeforeUpdate.getIdEstadoProyecto().equals(PERDIDA) && proyecto.getIdEstadoProyecto().equals(ACUERDO)) {
 
-                    log.error("[{}] - Project state can not move without respecting the flow project states diagram {}", userLoggedIn, idProyecto);
+                    log.error(LogConstants.LOG_VALIDAR_PROYECTO3, userLoggedIn, idProyecto);
 
                     throw new IntranetException(RESPECT_FLOW_STATE_DIAGRAM);
                 }

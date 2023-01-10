@@ -57,8 +57,7 @@ public class SolicitudesController {
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EmDiasSobreesfuerzo.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -90,8 +89,7 @@ public class SolicitudesController {
             return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EmDiasSobreesfuerzo.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -170,8 +168,7 @@ public class SolicitudesController {
             solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EmDiasSobreesfuerzo.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -201,9 +198,7 @@ public class SolicitudesController {
             solicitudesService.save(solicitudSobreesfuerzo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            log.error(StringUtils.EMPTY, e);
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EmDiasSobreesfuerzo.class,solicitudSobreesfuerzo);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

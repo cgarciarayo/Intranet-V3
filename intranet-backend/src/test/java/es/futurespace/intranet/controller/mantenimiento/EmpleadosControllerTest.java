@@ -50,10 +50,14 @@ public class EmpleadosControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<EmpleadosLoginDTO> result = null;
 
-        result = empleadosController.getLoggedInEmployee();
+        try {
+            result = empleadosController.getLoggedInEmployee();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -408,7 +412,12 @@ public class EmpleadosControllerTest {
     @Test
     public void testGetRts() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmEmpleados>> result = empleadosController.getRts();
+        ResponseEntity<List<EmEmpleados>> result = null;
+        try {
+            result = empleadosController.getRts();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
         Assert.assertTrue(result.getBody() != null);
@@ -418,7 +427,12 @@ public class EmpleadosControllerTest {
     @Test
     public void testGetRcs() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmEmpleados>> result = empleadosController.getRcs();
+        ResponseEntity<List<EmEmpleados>> result = null;
+        try {
+            result = empleadosController.getRcs();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
         Assert.assertTrue(result.getBody() != null);

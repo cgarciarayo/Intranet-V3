@@ -265,7 +265,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         })
         .catch((error) => {
          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-             this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+             this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       },
       getUserRoles(){
@@ -282,7 +282,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       },
       getEjecucionesByIdProyecto() {
@@ -292,7 +292,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       },
       getEstadosOfertaByIdProyecto() {
@@ -309,7 +309,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         })
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       },
       getPositions () {
@@ -320,7 +320,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       },
       retrieveEjecucionesRentabilidad(){
@@ -386,7 +386,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
           //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       },
       saveEjecuciones(){
@@ -395,7 +395,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
           return true
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
           return false
         })
       },
