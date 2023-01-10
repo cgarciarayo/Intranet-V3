@@ -23,9 +23,9 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
         //Payload containing exception details
 
         ApiException apiException = new ApiException(
-                e.getMessage().isEmpty() ? ErroresEnum.NOT_FOUND.getValue() : e.getMessage(),
+                e.getMessage() == null ? ErroresEnum.NOT_FOUND.getValue() : e.getMessage(),
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                e.getErrorKey().isEmpty() ? ErroresEnum.NOT_FOUND.getCode() : e.getErrorKey(),
+                e.getErrorKey() == null ? ErroresEnum.NOT_FOUND.getValue(): e.getErrorKey(),
                 new Date(System.currentTimeMillis())
         );
 
