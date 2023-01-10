@@ -293,7 +293,7 @@ export default {
         this.horaConexionString = this.setSeparatorToDatePickerDays(
             this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat'))) + " " +
             this.horaConexion.toLocaleTimeString(this.$t('lTimeStringFormat'))
-        console.log(this.horaConexion.toLocaleDateString(this.$t('lDateStringFormat')))
+
 
       }else {
         this.tiempoConexionString = tiempoAux.getHours() +"h " + tiempoAux.getMinutes() + "m " +

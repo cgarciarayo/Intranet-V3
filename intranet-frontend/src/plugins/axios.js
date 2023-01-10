@@ -13,7 +13,7 @@ AXIOS.interceptors.request.use((config) => {
   }
   return config
 }, (error) => {
-  console.log("Este es el error!:",error)
+
   error.headers['errorKey'] = error.data.errorKey
   error.headers['httpStatus'] = error.data.httpStatus
   error.headers['message'] = error.data.message
@@ -29,7 +29,7 @@ AXIOS.interceptors.response.use((response) => {
     store.commit(REFRESH_TOKEN, response.headers['Authorization'])
     state.sessionStorage.setItem('refreshToken', response.headers['refresh-token'])
   }
-      console.log("ha entrado aqui 2")
+
   // return the response
   return response
 },

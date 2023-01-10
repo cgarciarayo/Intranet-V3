@@ -444,7 +444,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-              console.log('1')
+
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
@@ -456,12 +456,12 @@ export default {
         alarmaService
             .updateAlarma(this.editedAlarm)
             .then((response) => {
-              console.log(response.data)
+
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
-              console.log(error.response)
+
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false,false)
           })

@@ -149,7 +149,6 @@ export default {
     deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      console.log(this.editItem)
       this.gestionAvisos(
         "question",
         this.$t("tDeactivateItem"),
