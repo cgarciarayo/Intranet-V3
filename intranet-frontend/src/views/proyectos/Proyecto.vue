@@ -2368,8 +2368,7 @@ export default {
       this.offerFile == null ? this.validFilename = false : this.validFilename = !(/[^\w.()-]/).test(this.offerFile.name);
       this.offerFile == null ? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(this.offerFile.name);
       this.offerFile == null ? this.maxLength100 = false : this.maxLength100 = (this.offerFile.name.length <= 100);
-      console.log(this.urlOffer)
-      console.log(this.currentOfferFile)
+
     },
     getOrderFileName(event) {
       this.orderFile = event ? event : null

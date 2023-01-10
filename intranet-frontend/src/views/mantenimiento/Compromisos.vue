@@ -197,7 +197,6 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lSaving')
       this.editedItem = editedItem
-      console.log(this.editedItem)
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
           .then(() => {

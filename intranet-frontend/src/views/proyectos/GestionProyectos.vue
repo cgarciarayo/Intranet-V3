@@ -366,7 +366,6 @@ export default {
     },
 
     toggleFilterCheckbox() {
-      console.log(this.filterActive)
       this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
       this.estadosSelected = []
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,

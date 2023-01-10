@@ -211,7 +211,6 @@ export default {
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
-              console.log(this.elements)
               // Paginacion
               this.dialogLoadSpinner = false
               this.optionsTable.totalItems = response.data.totalElements
