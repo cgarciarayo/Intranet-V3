@@ -17,6 +17,7 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
+import io.swagger.models.auth.In;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
@@ -77,7 +78,7 @@ public class VacacionesController {
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCALENDARIO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Date, String>>> getVacationCalendar(@Param("year") Integer year,
-                                                                        @Param("idCiaEmpleado") Integer idCiaEmpleado) {
+                                                                        @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
         Integer userIdOffice;
@@ -118,16 +119,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(VcSolicitudesVacaciones.class, idCiaEmpleado);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -183,16 +179,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(VcSolicitudesVacaciones.class, idCiaEmpleado);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -234,16 +225,11 @@ public class VacacionesController {
                             String.valueOf(result.size())))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(VcSolicitudesVacaciones.class, diasSolicitados);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -262,7 +248,7 @@ public class VacacionesController {
      */
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<VcPeriodosVacaciones> cancelVacationRequest(@PathVariable Integer idSolicitudVacaciones,
-                                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado) {
+                                                                      @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin;
         Integer userUidCia;
@@ -292,16 +278,11 @@ public class VacacionesController {
                             String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+           log.info(e);
+           throw new IntranetException(e);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -324,7 +305,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT() {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getVacationValidationRT() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
@@ -338,13 +319,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(VcSolicitudesVacaciones.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -363,7 +342,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDESTEAMWORK_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork() {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesTeamWork() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -376,13 +355,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
             httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ValidacionesVacacionesGroupByEmpleadoDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -401,7 +378,7 @@ public class VacacionesController {
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLAPES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesConflictoDTO>> getOverlaps(
-            @NotNull @Param("idSolicitud") Integer idSolicitud) {
+            @NotNull @Param("idSolicitud") Integer idSolicitud) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -413,16 +390,11 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, idSolicitud);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -441,7 +413,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -457,16 +429,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(e);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -484,7 +451,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONRRHH_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH() {
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarRRHH() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -499,16 +466,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -526,7 +488,7 @@ public class VacacionesController {
      * devolver el objeto con la información
      */
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() {
+    public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -541,16 +503,11 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -571,7 +528,7 @@ public class VacacionesController {
     @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO')")
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARAVALIDACIONPL_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> putRespuestaSolicitudesVacacionesPL(
-            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) {
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -587,16 +544,11 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .body(response);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(RespuestaValidacionSolicitudesDTO.class, respuestaValidacionSolicitudesDTO);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -615,7 +567,7 @@ public class VacacionesController {
      */
     @PutMapping(value = ApiConstants.VACACIONESCONTROLLER_ACTUALIZARVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> putRespuestaSolicitudesVacacionesPendienteValidarManager(
-            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) {
+            @RequestBody RespuestaValidacionSolicitudesDTO respuestaValidacionSolicitudesDTO) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -631,16 +583,11 @@ public class VacacionesController {
             return ResponseEntity.ok()
                     .body("Ok");
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(RespuestaValidacionSolicitudesDTO.class, respuestaValidacionSolicitudesDTO);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -661,7 +608,7 @@ public class VacacionesController {
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSEGUNESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudVacacionesByIdEstadoSolicitud(
-            @RequestParam Integer idEstadoVacaciones) {
+            @RequestParam Integer idEstadoVacaciones) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -675,8 +622,8 @@ public class VacacionesController {
             return new ResponseEntity<>(solicitudesVacaciones, httpStatus);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, idEstadoVacaciones);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -707,16 +654,11 @@ public class VacacionesController {
             return new ResponseEntity<>(vacacionesService.updateValidationDTOByRRHH(validacionesVacacionesDTO),
                     httpStatus);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, validacionesVacacionesDTO);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -756,7 +698,7 @@ public class VacacionesController {
             @RequestParam(required = false) List<Integer> idManagersList,
             @RequestParam java.sql.Date fechaInicio,
             @RequestParam java.sql.Date fechaFin,
-            @RequestParam(required = false) String estado) {
+            @RequestParam(required = false) String estado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -769,23 +711,18 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, originView);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado,
-                                                                          @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) {
+                                                                          @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) throws IntranetException {
 
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -802,16 +739,11 @@ public class VacacionesController {
                     .headers(HeaderUtil.createAlert(ENTITY_NAME_VALIDACIONES))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ValidacionesVacacionesDTO.class, userLogin);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -840,7 +772,7 @@ public class VacacionesController {
                                          @RequestParam java.sql.Date fechaFin,
                                          @RequestParam(required = false) String estado,
                                          @RequestParam(required = false) List<String> proyectos,
-                                         HttpServletResponse response) {
+                                         HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -848,8 +780,8 @@ public class VacacionesController {
             return vacacionesService.getConsultaExcel(originView, idEmpleadosList, idProyectos, idManagersList, fechaInicio, fechaFin, estado, proyectos,
                     response, userLogged);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+            log.info(e);
+            throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -858,7 +790,7 @@ public class VacacionesController {
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam List<Integer> idEmpleadosList,
                                                               @RequestParam List<Integer> idRTsList,
-                                                              HttpServletResponse response) {
+                                                              HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -868,8 +800,8 @@ public class VacacionesController {
             return vacacionesService.getConsultaDiasVacacionesPasadasExcel(idEmpleadosList, idRTsList, response,
                     userLogged);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+            log.info(e);
+            throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }

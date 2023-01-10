@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
@@ -57,7 +58,8 @@ public class ClientesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
                                                                @RequestParam(value = "userTextFilter", required = false,
-                                                                       defaultValue = "") String userTextFilter) {
+                                                                       defaultValue = "") String userTextFilter)
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -69,20 +71,11 @@ public class ClientesController {
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(clientes, Constants.ENTITY_NAME_CLIENTES);
 
-            return ResponseEntity.ok().headers(headers).body(clientes);
+            return ResponseEntity.ok().body(clientes);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+           throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -96,7 +89,8 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO() {
+    public ResponseEntity<List<ClienteLimitedDTO>> getAllClientesInClientesLimitedDTO()
+            throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -108,16 +102,11 @@ public class ClientesController {
             }
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -130,7 +119,8 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects) {
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects)
+        throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -142,11 +132,10 @@ public class ClientesController {
             }
             return ResponseEntity.ok().body(clientesService.getClientesByIdProjectsDTO(idProjects));
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ClClientes.class, idProjects);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -159,7 +148,8 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO() {
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO()
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRT = SecurityUtils.getCurrentUserUidCia();
@@ -171,11 +161,11 @@ public class ClientesController {
             }
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -188,7 +178,8 @@ public class ClientesController {
      */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO() {
+    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO()
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         Integer idCiaRC = SecurityUtils.getCurrentUserUidCia();
@@ -200,11 +191,11 @@ public class ClientesController {
             }
             return ResponseEntity.ok().body(clientesService.getClientesByRC(idCiaRC));
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -218,7 +209,8 @@ public class ClientesController {
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORUSUARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(
-            @Param("fromActiveProjects") boolean fromActiveProjects) {
+            @Param("fromActiveProjects") boolean fromActiveProjects)
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -229,16 +221,11 @@ public class ClientesController {
             }
             return ResponseEntity.ok().body(clientesService.getClientesFromProjectsByCurrentUser(fromActiveProjects));
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -254,7 +241,8 @@ public class ClientesController {
      */
     @PostMapping(value = ApiConstants.CLIENTESCONTROLLER_CREARCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente) {
+    public ResponseEntity<ClClientes> createCliente(@RequestBody ClClientes cliente)
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -274,16 +262,11 @@ public class ClientesController {
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, cliente);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -299,7 +282,8 @@ public class ClientesController {
      */
     @PutMapping(value = ApiConstants.CLIENTESCONTROLLER_ACTUALIZARCLIENTE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente) {
+    public ResponseEntity<ClClientes> updateCliente(@RequestBody ClClientes cliente)
+    throws IntranetException{
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
@@ -319,16 +303,11 @@ public class ClientesController {
                             clienteCreated.getIdCliente().toString()))
                     .body(clienteCreated);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(ClClientes.class, cliente);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }

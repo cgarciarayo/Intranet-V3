@@ -29,8 +29,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 public class TiposProyectoController {
     private static final Logger log = LogManager.getLogger(TiposProyectoController.class);
     private static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
-
-
     private final TiposProyectoService tiposProyectoService;
 
     @Autowired
@@ -48,7 +46,7 @@ public class TiposProyectoController {
      */
     @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws URISyntaxException {
+    public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws URISyntaxException, IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
@@ -67,13 +65,11 @@ public class TiposProyectoController {
                     .body(result);
 
         } catch (IntranetException e) {
-            ResponseEntity<CtTiposProyecto> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            // Any other error
-            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposProyecto.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -114,7 +110,7 @@ public class TiposProyectoController {
      */
     @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) {
+    public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -132,13 +128,11 @@ public class TiposProyectoController {
                     .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            ResponseEntity<CtTiposProyecto> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            // Something unexpectd happened
-            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposProyecto.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -155,7 +149,7 @@ public class TiposProyectoController {
      */
     @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_OBTENERPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto) {
+    public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LogConstants.LOG_GET_TIPOSPROYECTO, userLoggedIn, RequestMethod.GET);
@@ -170,13 +164,11 @@ public class TiposProyectoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ctTiposProyecto, httpStatus);
         } catch (IntranetException e) {
-            ResponseEntity<CtTiposProyecto> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            // Something unexpectd happened
-            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposProyecto.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -191,7 +183,7 @@ public class TiposProyectoController {
      */
     @DeleteMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto) {
+    public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_TIPOSPROYECTO, userLoggedIn, RequestMethod.DELETE);
@@ -206,40 +198,13 @@ public class TiposProyectoController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
-            ResponseEntity<CtTiposProyecto> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_500TIPOSPROYECTO, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error(e);
+            throw new IntranetException(CtTiposProyecto.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    /**
-     * Metodo que maneja la excepcion de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
-     *
-     * @param e La IntranetExcepcion encontrada
-     * @return ResponseEntity con el error que marcaba la intranetException
-     */
-    private ResponseEntity<CtTiposProyecto> handleException(IntranetException e) {
-        HttpStatus httpStatus;
-        if (e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOMBRE_NULL.getCode()) ||
-                e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS.getCode())) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-            // We catch the exception
-        } else if (e.getErrorKey().equals(ErroresEnum.PROJECT_TYPE_NOT_FOUND.getCode()) ||
-                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE)) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-        } else {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
         }
     }
 }

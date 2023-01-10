@@ -124,7 +124,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
 
@@ -176,7 +176,7 @@ export default {
             this.dialogLoadSpinner=false
           }).catch((error) => {
         this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
                 this.dialogLoadSpinner=false
           })
     },
@@ -190,7 +190,7 @@ export default {
             this.dialogLoadSpinner=false
           }).catch((error) => {
              this.gestionAvisos(error,'error',this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
         this.dialogLoadSpinner=false
       })
     },

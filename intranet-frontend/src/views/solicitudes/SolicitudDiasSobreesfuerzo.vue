@@ -79,8 +79,6 @@ export default {
     },
     saveSobreesfuerzo(numerosDiasHijo,justificacionHijo,selectedEmpleadosHijo, selectedProyecto) {
 
-      console.log(numerosDiasHijo,justificacionHijo,selectedEmpleadosHijo)
-
       this.sobreesfuerzo.numeroDias = numerosDiasHijo;
       this.sobreesfuerzo.justificacion = justificacionHijo;
       this.sobreesfuerzo.idProyecto = selectedProyecto[0].idProyecto
@@ -89,7 +87,6 @@ export default {
       for (let empleado of this.selectedEmpl) {
           this.sobreesfuerzo.idCiaEmpleado = empleado.idCiaEmpleado;
           this.sobreesfuerzo.idCiaSolicitor = this.userLoggedInIdCia;
-          console.log(this.sobreesfuerzo)
           solicitudesService.solicitudDiasSobreesfuerzoSave(this.sobreesfuerzo, 1)
           .then((response) => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('tOkoverexertiondays'), false, false)
@@ -100,7 +97,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tOkoverexertiondays'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
     },

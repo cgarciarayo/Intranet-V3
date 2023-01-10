@@ -1634,7 +1634,7 @@ export default {
           }).catch((error) => {
         this.dialogLoadSpinner = false
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
 
     },
@@ -1713,7 +1713,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getUserLoggedInRolesAndIdCia() {
@@ -1810,7 +1810,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getEstadosProyecto() {
@@ -1821,7 +1821,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getEU() {
@@ -1833,7 +1833,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getAllResponsablesComerciales() {
@@ -1845,7 +1845,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getAllResponsablesTecnicos() {
@@ -1857,7 +1857,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getProjectTypes() {
@@ -1869,7 +1869,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getAllTiposDesarrollo() {
@@ -1880,7 +1880,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getAllTiposGestorDocumentacion() {
@@ -1890,7 +1890,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getAllValidators() {
@@ -1905,7 +1905,7 @@ export default {
 
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     getOffersStatus() {
@@ -1916,7 +1916,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getSonsProjects() {
@@ -1930,7 +1930,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     selectRT() {
@@ -2008,7 +2008,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveEquipo(equipo) {
@@ -2112,7 +2112,7 @@ export default {
         this.offerSelected.proyecto = this.proyectoDTO.proyecto
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     closeOffer() {
@@ -2147,23 +2147,23 @@ export default {
                         this.getProjectInfo()
                       }).catch((error) => {
                         this.gestionAvisos('error', this.$t('tErrorAlert'),
-                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                            this.$t('e' + error.response.headers["errorKey"]), false, false)
                       })
                     }).catch((error) => {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                          this.$t('e' + error.response.headers["errorKey"]), false, false)
                     })
                     this.setChanges = false
                     this.closeOffer()
                   })
                   .catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },
@@ -2198,7 +2198,7 @@ export default {
 
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     saveOffer() {
@@ -2228,22 +2228,22 @@ export default {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       }).catch((error) => {
                         this.gestionAvisos('error', this.$t('tErrorAlert'),
-                            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                            this.$t('e' + error.response.headers["errorKey"]), false, false)
                       })
 
                     }).catch((error) => {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),
-                          this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                          this.$t('e' + error.response.headers["errorKey"]), false, false)
                     })
                   })
                   .catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },
@@ -2264,7 +2264,7 @@ export default {
                         this.getProjectInfo()
                       }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
                 }
               })
@@ -2283,7 +2283,7 @@ export default {
         this.orderSelected.proyecto = this.proyectoDTO.proyecto
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     closeOrder() {
@@ -2299,7 +2299,7 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
           this.setChanges = false
           this.getProjectInfo()
@@ -2308,7 +2308,7 @@ export default {
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
     },
@@ -2339,7 +2339,7 @@ export default {
 
           }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
       })
     },
     saveOrder() {
@@ -2354,11 +2354,11 @@ export default {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
     },
@@ -2368,8 +2368,7 @@ export default {
       this.offerFile == null ? this.validFilename = false : this.validFilename = !(/[^\w.()-]/).test(this.offerFile.name);
       this.offerFile == null ? this.reservedFilename = false : this.reservedFilename = !(/^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*$|^(?:CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d|LST|KEYBD\$|SCREEN\$|\$IDLE\$|CONFIG\$|\$Mft|\$MftMirr|\$LogFile|\$Volume|\$AttrDef|\$Bitmap|\$Boot|\$BadClus|\$Secure|\$Upcase|\$Extend|\$Quota|\$ObjId|\$Reparse|\$Config|\$Delete|\$Repair|\$Repair\.log|\$RmMetadata|\$Tops|\$Txf|\$TxfLog|pagefile\.sys|\$Recycle\.Bin)\s*\.+.*$/gi).test(this.offerFile.name);
       this.offerFile == null ? this.maxLength100 = false : this.maxLength100 = (this.offerFile.name.length <= 100);
-      console.log(this.urlOffer)
-      console.log(this.currentOfferFile)
+
     },
     getOrderFileName(event) {
       this.orderFile = event ? event : null
@@ -2396,7 +2395,7 @@ export default {
                     this.getProjectInfo()
                   }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
                 }
               })
@@ -2448,7 +2447,7 @@ export default {
             }).catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       } else {
         proyectoService.saveNewProject(this.proyectoDTO)
@@ -2460,7 +2459,7 @@ export default {
             }).catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
     },

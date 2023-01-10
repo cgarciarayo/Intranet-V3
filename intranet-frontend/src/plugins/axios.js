@@ -13,6 +13,10 @@ AXIOS.interceptors.request.use((config) => {
   }
   return config
 }, (error) => {
+
+  error.headers['errorKey'] = error.data.errorKey
+  error.headers['httpStatus'] = error.data.httpStatus
+  error.headers['message'] = error.data.message
   return Promise.reject(error)
 })
 
@@ -25,10 +29,19 @@ AXIOS.interceptors.response.use((response) => {
     store.commit(REFRESH_TOKEN, response.headers['Authorization'])
     state.sessionStorage.setItem('refreshToken', response.headers['refresh-token'])
   }
+
   // return the response
   return response
 },
 async (error) => {
+
+
+  //Se ha introducido los datos de la excepción en el header porque en el front de la intranet se cogen del front
+  // y tras el cambio de estructura al mandar las expce
+  error.response.headers.errorKey = error.response.data.errorKey
+  error.response.headers.httpStatus = error.response.data.httpStatus
+  error.response.headers.message = error.response.data.message
+
   // if the error hasn't defined the response
   if (!error.response) {
     // trace the message and reject it

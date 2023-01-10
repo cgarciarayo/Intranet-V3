@@ -169,7 +169,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         this.dialogAssignRoles = false
         this.selectedRole=''
@@ -233,7 +233,7 @@ export default {
               })
               .catch((error) => {
                 this.gestionAvisos('error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
               })
       }else{
         this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
@@ -269,14 +269,14 @@ export default {
                   this.isResponsible = 0
                   this.dialogLoadSpinner = false
                   this.gestionAvisos('error',this.$t('tErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                      this.$t('e' + error.response.headers["errorKey"]), false, false)
                   this.getRoles()
                 })
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getRoles () {
@@ -292,7 +292,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     returnEmpleadosForSelected(rol){
@@ -305,7 +305,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         }) 
     },
     transformData (data) {

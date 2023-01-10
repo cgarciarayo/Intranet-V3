@@ -147,7 +147,11 @@ public class VacacionesControllerTest {
         List<ValidacionesVacacionesGroupByEmpleadoDTO> result = null;
         Mockito.when(vacacionesService.getSolicitudesVacacionesPendienteValidarPL(Mockito.any()))
                 .thenReturn(result);
-        response = vacacionesController.getVacationValidationRT();
+        try {
+            response = vacacionesController.getVacationValidationRT();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -161,7 +165,11 @@ public class VacacionesControllerTest {
         Mockito.when(vacacionesService.getSolicitudesTeamWork())
                 .thenReturn(validacionesVacacionesGroupByEmpleadoDTOS);
 
-        response = vacacionesController.getSolicitudesTeamWork();
+        try {
+            response = vacacionesController.getSolicitudesTeamWork();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -176,7 +184,11 @@ public class VacacionesControllerTest {
 
         Mockito.when(vacacionesService.findConflictos(Mockito.any()))
                 .thenReturn(validacionesVacacionesConflictoDTOS);
-        response = vacacionesController.getOverlaps(0);
+        try {
+            response = vacacionesController.getOverlaps(0);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -187,7 +199,11 @@ public class VacacionesControllerTest {
         List<ValidacionesVacacionesDTO> validacionesVacacionesDTOS = new ArrayList<>();
 
         Mockito.when(vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()).thenReturn(validacionesVacacionesDTOS);
-        response = vacacionesController.getSolicitudesVacacionesPendienteValidarRRHH();
+        try {
+            response = vacacionesController.getSolicitudesVacacionesPendienteValidarRRHH();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -202,7 +218,11 @@ public class VacacionesControllerTest {
         Mockito.when(vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH())
                 .thenReturn(validacionesVacacionesDTO);
 
-        response = vacacionesController.getSolicitudesVacacionesPendienteValidarRRHH();
+        try {
+            response = vacacionesController.getSolicitudesVacacionesPendienteValidarRRHH();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -249,7 +269,11 @@ public class VacacionesControllerTest {
             Assert.fail();
         }
 
-        response = vacacionesController.putRespuestaSolicitudesVacacionesPL(respuestaValidacionSolicitudesDTO);
+        try {
+            response = vacacionesController.putRespuestaSolicitudesVacacionesPL(respuestaValidacionSolicitudesDTO);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -271,7 +295,11 @@ public class VacacionesControllerTest {
         Mockito.when(vacacionesService.findByIdEstadoVacaciones(Mockito.any()))
                 .thenReturn(solicitudesVacaciones);
 
-        response = vacacionesController.getSolicitudVacacionesByIdEstadoSolicitud(0);
+        try {
+            response = vacacionesController.getSolicitudVacacionesByIdEstadoSolicitud(0);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         Assert.assertTrue(!response.getBody().isEmpty());
 

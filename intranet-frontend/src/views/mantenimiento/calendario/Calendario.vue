@@ -435,7 +435,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     fetchWorkdayHours(idOffice, year) {
@@ -457,7 +457,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     fetchVacationData(idOffice, year) {
@@ -473,7 +473,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     //Método cuando se cambia de oficina
@@ -695,7 +695,7 @@ export default {
           .catch((error) => {
             this.cancelForm()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveWorkdayHours(tiposJornadasList) {
@@ -720,7 +720,7 @@ export default {
           .catch((error) => {
             this.cancelForm()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveVacationData(datosVacaciones) {
@@ -744,7 +744,7 @@ export default {
           .catch((error) => {
             this.cancelForm()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveCalendar(calendarItemsList) {
@@ -758,7 +758,7 @@ export default {
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
 
     },
@@ -771,7 +771,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
             this.cancelCalendar()
             this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
           })

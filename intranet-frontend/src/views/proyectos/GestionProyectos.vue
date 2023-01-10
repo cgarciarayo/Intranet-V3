@@ -232,7 +232,7 @@ export default {
             .catch((error) => {
               this.waitingForProjects=false
               this.gestionAvisos('error',this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                  this.$t('e' + error.response.headers["errorKey"]), false, false )
             })
       }
     },
@@ -251,7 +251,7 @@ export default {
            document.parentNode.removeChild(link)
           }).catch((error) => {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getLastOrder(uriUltimoPedido){
@@ -270,7 +270,7 @@ export default {
 
                   }).catch((error) => {
                     this.gestionAvisos('error',this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
     },
     confirmExport(){
@@ -348,7 +348,7 @@ export default {
               })
               .catch((error) => {
                 this.gestionAvisos('error',this.$t('lErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                    this.$t('e' + error.response.headers["errorKey"]), false, false )
                 this.loadingExcel = false
               })
         }
@@ -361,12 +361,11 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false )
+                this.$t('e' + error.response.headers["errorKey"]), false, false )
           })
     },
 
     toggleFilterCheckbox() {
-      console.log(this.filterActive)
       this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
       this.estadosSelected = []
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,

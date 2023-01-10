@@ -190,7 +190,7 @@ export default {
         })
         .catch(() => {
           this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     saveEU (editedItem) {
@@ -204,7 +204,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)
@@ -215,7 +215,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
     },
@@ -232,7 +232,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     getEmpleadosPM () {
@@ -244,7 +244,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     getDirectores () {
@@ -257,7 +257,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     resetearEditedItem() {

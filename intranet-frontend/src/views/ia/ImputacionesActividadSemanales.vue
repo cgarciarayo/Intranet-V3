@@ -546,7 +546,7 @@ export default {
         })
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
-            this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+            this.$t('e' + error.response.headers["errorKey"]), false, false)
         //this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
       })
       return true
@@ -585,7 +585,7 @@ export default {
                         this.idsProyectos = []
                       }).catch((error) => {
                     this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                        this.$t('e' + error.response.headers["errorKey"]), false, false)
                   })
                   resolve(true)
                 }).catch(error => {
@@ -633,7 +633,7 @@ export default {
               return true
             }).catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }).catch(error => {
         this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)

@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.solicitudes;
 
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
@@ -76,9 +77,7 @@ public class SolicitudCambioCuentaBancariaController {
             return encriptadaFront;
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            //return new ResponseEntity<>(httpStatus);
-            throw new IntranetException(ErroresEnum.ERROR_EMPLOY_SHOW_BANK_ACCOUNT);
+            throw new IntranetException(SolicitudCambioCuentaBancariaController.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
@@ -116,8 +115,7 @@ public class SolicitudCambioCuentaBancariaController {
                     (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(SolicitudCambioCuentaBancariaController.class, nCuenta);
         }
         return new ResponseEntity<>(HttpStatus.OK);
     }

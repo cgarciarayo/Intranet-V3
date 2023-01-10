@@ -194,7 +194,7 @@ export default {
         .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deletePosition () {
@@ -206,7 +206,7 @@ export default {
         })
         .catch((error) => {
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     sendPosition (editedItem) {
@@ -221,7 +221,7 @@ export default {
           .catch((error) => {
 
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)          })
+                this.$t('e' + error.response.headers["errorKey"]), false, false)          })
       } else {
         puestosService.updatePosition(this.editedItem)
           .then(() => {
@@ -232,7 +232,7 @@ export default {
           .catch((error) => {
 
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)          })
+                this.$t('e' + error.response.headers["errorKey"]), false, false)          })
       }
     },
     resetearEditedItem(){

@@ -177,7 +177,7 @@ export default {
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     dischargeTipoDesarrollo () {
@@ -188,7 +188,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     addTipoDesarrollo (editedItem) {
@@ -202,7 +202,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
         tipoDesarrolloService.updateTipoDesarrollo(this.editedItem)
@@ -213,7 +213,7 @@ export default {
             })
             .catch((error) => {
               this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },

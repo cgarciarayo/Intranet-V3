@@ -70,7 +70,11 @@ public class ClientesControllerTest {
 
         Mockito.when(clientesService.getAllClientesInClientesLimitedDTO())
                 .thenReturn(clienteLimitedDTOArrayList);
-        result = clientesController.getAllClientesInClientesLimitedDTO();
+        try {
+            result = clientesController.getAllClientesInClientesLimitedDTO();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertFalse(result.getBody().isEmpty());

@@ -73,7 +73,11 @@ public class CompaniaControllerTest {
         Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
                 .thenReturn(companiaPage);
 
-        result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
+        try {
+            result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody().getContent() != null);
@@ -88,7 +92,11 @@ public class CompaniaControllerTest {
 
         Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
 
-        result = companiaController.getCompaniaDTOPageable();
+        try {
+            result = companiaController.getCompaniaDTOPageable();
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(result.getBody() != null);

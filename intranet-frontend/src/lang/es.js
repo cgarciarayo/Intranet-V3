@@ -1170,6 +1170,7 @@ const messages = {
     e1006: 'Longitud máxima superada',
     e1012: 'Error enviando un email de notificación',
     e1013: 'CIF nulo',
+    e1014: 'No puede contener carateres especiales',
 
     // ====== Módulo IAs (1100 - 1199) ======
     e1101: 'Error al seleccionar proyecto',

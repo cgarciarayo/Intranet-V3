@@ -42,6 +42,10 @@ public class IntranetException extends Exception {
         this.defaultMessage = "Entity " + clazz.getName() + " not found for parameters " + String.valueOf(property);
     }
 
+    public IntranetException(Class<?> clazz){
+        this.defaultMessage = "Entity " + clazz.getName() + " not found.";
+    }
+
     public IntranetException(HttpStatus status) {
         this.status = status;
     }

@@ -158,7 +158,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     retrieveEmpleadosByManager () {
@@ -168,7 +168,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     cancel(){
@@ -200,7 +200,7 @@ export default {
       })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getUserLogged(){

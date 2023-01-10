@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
@@ -37,7 +38,7 @@ public class AlarmaController {
      */
     @PostMapping(value = ApiConstants.ALARMACONTROLLER_CREARALARMA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) {
+    public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.CREATED;
         Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
@@ -53,14 +54,11 @@ public class AlarmaController {
                     .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            ResponseEntity<AlAlarmas> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            // Any other error
-            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -100,7 +98,7 @@ public class AlarmaController {
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTUALIZARALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) {
+    public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
         // Variables for the logs
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -118,14 +116,11 @@ public class AlarmaController {
                     .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            // Something unexpectd happened
-            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -143,7 +138,7 @@ public class AlarmaController {
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) {
+    public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
@@ -158,14 +153,11 @@ public class AlarmaController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(result, httpStatus);
         } catch (IntranetException e) {
-            // The service didnt found the project type and threw an exception
-            ResponseEntity<AlAlarmas> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            // Something unexpectd happened
-            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -181,7 +173,7 @@ public class AlarmaController {
     @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
-    public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) {
+    public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_ALARMA, userLoggedIn, RequestMethod.DELETE);
@@ -196,13 +188,11 @@ public class AlarmaController {
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.toString())).build();
         } catch (IntranetException e) {
-            // Necesario refactorizar tambien el status
-            ResponseEntity<AlAlarmas> response = handleException(e);
-            httpStatus = response.getStatusCode();
-            return response;
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_500, e.getMessage());
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

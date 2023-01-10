@@ -16,7 +16,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.stubbing.Answer;
-import org.mockito.stubbing.VoidAnswer1;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -117,23 +116,21 @@ public class RentabilidadControllerTest{
                     Mockito.any(),
                     Mockito.any()
             )).then((Answer<?>) result);
+            response = rentabilidadController.getExcelRentabilidad(
+                    StringUtils.EMPTY,
+                    fechaInicioSql,
+                    fechaFinSql,
+                    new Integer(0),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    httpServletResponse
+            );
         } catch (IntranetException e) {
             Assert.fail();
         }
-
-        response = rentabilidadController.getExcelRentabilidad(
-                StringUtils.EMPTY,
-                fechaInicioSql,
-                fechaFinSql,
-                new Integer(0),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                httpServletResponse
-        );
-
         Assert.assertEquals(HttpStatus.OK, response.getStatus());
     }
 
@@ -180,8 +177,12 @@ public class RentabilidadControllerTest{
         MockSecurityTest.mockSecurity();
         ResponseEntity<Integer> response = null;
 
-        response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
-                Double.valueOf(1000));
+        try {
+            response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
+                    Double.valueOf(1000));
+        }catch (IntranetException e){
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
@@ -192,8 +193,12 @@ public class RentabilidadControllerTest{
         ResponseEntity<CostePuestosDTO> result = null;
         CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-        Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
-        result = rentabilidadController.getCostePuestos();
+        try {
+            Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
+            result = rentabilidadController.getCostePuestos();
+        }catch (IntranetException e){
+            Assert.fail();
+        }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());

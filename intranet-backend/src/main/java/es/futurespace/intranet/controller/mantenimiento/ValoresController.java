@@ -29,7 +29,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @RequestMapping(ApiConstants.API_PATH)
 public class ValoresController {
 
-    Integer valoresTipo = 001;
 
     private static final Logger log = LogManager.getLogger(ValoresController.class);
     private static final String URI_BASE = "/api/valores/";
@@ -52,7 +51,7 @@ public class ValoresController {
      */
     @PostMapping(value = ApiConstants.VALORESCONTROLLER_CREARVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) {
+    public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
@@ -84,16 +83,11 @@ public class ValoresController {
                             valoresCreated.getIdValor().toString()))
                     .body(valoresCreated);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.info(e);
+            throw new IntranetException(CtValores.class, valores);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -111,7 +105,7 @@ public class ValoresController {
     @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) {
+    public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_ALLVALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -132,14 +126,11 @@ public class ValoresController {
                     .body(valoresList);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(CtValores.class);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -158,7 +149,7 @@ public class ValoresController {
     @DeleteMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALORESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
-    public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) {
+    public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) throws IntranetException {
 
         try {
             log.info(LogConstants.LOG_DELETE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.DELETE);
@@ -184,12 +175,8 @@ public class ValoresController {
                     .body(valoresDischarged);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
@@ -210,7 +197,7 @@ public class ValoresController {
      */
     @PutMapping(value = ApiConstants.VALORESCONTROLLER_ACTUALIZARVALORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) {
+    public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) throws IntranetException {
         try {
             log.info(LogConstants.LOG_UPDATE_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.PUT);
 
@@ -244,14 +231,11 @@ public class ValoresController {
                     .body(valoresUpdated);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(CtValores.class, valores);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
@@ -271,7 +255,7 @@ public class ValoresController {
 
     @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) {
+    public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) throws IntranetException {
         try {
             log.info(LogConstants.LOG_GET_VALORES, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
 
@@ -291,14 +275,11 @@ public class ValoresController {
                     .body(valoresFind);
 
         } catch (IntranetException e) {
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info(e);
+            throw new IntranetException(CtValores.class, idValores);
         } finally {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),

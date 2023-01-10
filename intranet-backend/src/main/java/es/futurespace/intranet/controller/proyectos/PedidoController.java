@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
@@ -56,7 +57,7 @@ public class PedidoController {
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
-    public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) {
+    public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET);
         PrPedidos prPedidos;
@@ -66,8 +67,8 @@ public class PedidoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(prPedidos, HttpStatus.OK);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrPedidos.class, idPedido);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -83,7 +84,7 @@ public class PedidoController {
     @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERTODOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) {
+    public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_ALLPEDIDO, userLoggedIn, RequestMethod.GET);
         List<PrPedidos> prPedidos;
@@ -93,8 +94,8 @@ public class PedidoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(prPedidos, HttpStatus.OK);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrPedidos.class, idProyecto);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -108,18 +109,16 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido) {
+    public ResponseEntity<Integer> setBajaPedido(@RequestParam("idPedido") Integer idPedido) throws IntranetException {
         //public ResponseEntity<Integer> setBajaPedido(@RequestBody Integer idPedido) {             // El que funciona ahora mismo
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
-            httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedido(idPedido, userLoggedIn);
             return new ResponseEntity<>(idPedido, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PedidoController.class, idPedido);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -127,17 +126,15 @@ public class PedidoController {
 
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZARFECHABAJALIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) {
+    public ResponseEntity<List<Integer>> setBajaPedidos(@RequestBody List<Integer> idPedidosList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_PEDIDOSLISTA, userLoggedIn, RequestMethod.PUT, idPedidosList);
-            httpStatus = HttpStatus.OK;
             pedidosProyectoService.deletePedidos(idPedidosList, userLoggedIn);
             return new ResponseEntity<>(idPedidosList, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PedidoController.class, idPedidosList);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -151,7 +148,7 @@ public class PedidoController {
      */
     @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> createPedido(@RequestBody PrPedidos pedido) {
+    public ResponseEntity<PrPedidos> createPedido(@RequestBody PrPedidos pedido) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -161,11 +158,10 @@ public class PedidoController {
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
-            httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedido(pedido, userLoggedIn), httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PedidoController.class, pedido);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -179,7 +175,7 @@ public class PedidoController {
      */
     @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_GUARDAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) {
+    public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
@@ -196,8 +192,8 @@ public class PedidoController {
             return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE,
                     nombreFichero), httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PedidoController.class, multipartFile);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -211,7 +207,7 @@ public class PedidoController {
      * @throws IOException
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_EXPORTAR_PATH)
-    public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException {
+    public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException, IntranetException {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
         try {
@@ -219,8 +215,8 @@ public class PedidoController {
             httpStatus = HttpStatus.OK;
 
         } catch (IOException e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(InputStreamSource.class, urlFichero);
+
         }
 
         if (resource == null) {
@@ -256,7 +252,7 @@ public class PedidoController {
 
     @PostMapping(value = ApiConstants.PEDIDOCONTROLLER_CREARLIST_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrPedidos>> altaPedidos(@RequestBody List<PrPedidos> pedidosList) {
+    public ResponseEntity<List<PrPedidos>> altaPedidos(@RequestBody List<PrPedidos> pedidosList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -266,11 +262,9 @@ public class PedidoController {
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.PUT);
-            httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(pedidosProyectoService.createPedidos(pedidosList, userLoggedIn), httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrPedidos.class, pedidosList);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -284,17 +278,15 @@ public class PedidoController {
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) {
+    public ResponseEntity<PrPedidos> updatePedido(@RequestBody PrPedidos pedido) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_UPDATE_PEDIDOID, userLoggedIn, RequestMethod.PUT, pedido.getId());
-            httpStatus = HttpStatus.OK;
             PrPedidos pedidoUpdate = pedidosProyectoService.updatePedido(pedido, userLoggedIn);
             return new ResponseEntity<>(pedidoUpdate, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrPedidos.class, pedido);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -308,7 +300,7 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERVACIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrPedidos> getPedidoVacio() {
+    public ResponseEntity<PrPedidos> getPedidoVacio() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -317,8 +309,7 @@ public class PedidoController {
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOrder, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(PrPedidos.class,null);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
