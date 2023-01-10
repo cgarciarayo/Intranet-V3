@@ -1426,6 +1426,10 @@ const messages = {
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',
     e1919: 'La provincia de la compañía es nula',
+
+
+    //Error genérico
+    e9999: 'Not found',
 }
 
 export default messages
