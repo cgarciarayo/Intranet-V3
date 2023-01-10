@@ -148,20 +148,8 @@ public class PedidoControllerTest {
     }
 
     @Test
-
-    public void altaPedidosTest(){
+    public void altaPedidosTest() {
         MockSecurityTest.mockSecurity();
-        /*ResponseEntity<List<PrPedidos>> result = null;
-        List<PrPedidos> prPedidosArrayList = new ArrayList<>();
-        PrPedidos prPedidos = new PrPedidos();
-        prPedidosArrayList.add(prPedidos);
-        try{
-            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.anyString()))
-                    .thenReturn(prPedidosArrayList);
-            result=pedidoController.createPedido(prPedidosArrayList);
-        } catch (Exception e) {
-
-        }*/
     }
     @Test
     public void updatePedidoTest(){
