@@ -80,15 +80,14 @@ public class IaImputacionesHorasController {
                                                     @RequestParam Date fechaFin,
                                                     @RequestParam(required = false) List<Integer> idProyecto,
                                                     @RequestParam(required = false) List<Integer> idUnidadEjecucion,
-                                                    HttpServletResponse response) {
+                                                    HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+            throw new IntranetException(ModelAndView.class);
         } finally {
             log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, httpStatus);
         }
