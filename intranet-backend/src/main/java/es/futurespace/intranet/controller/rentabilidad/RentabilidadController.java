@@ -5,7 +5,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -88,8 +87,7 @@ public class RentabilidadController {
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(RentabilidadController.class);
         }
     }
     /**
@@ -119,7 +117,7 @@ public class RentabilidadController {
                                              @RequestParam(required = false) List<Integer> idsRT,
                                              @RequestParam(required = false) List<Integer> idsRC,
                                              @RequestParam(required = false) List<Integer> idsCliente,
-                                             HttpServletResponse response) {
+                                             HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -128,8 +126,8 @@ public class RentabilidadController {
             return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
                     idsRT, idsRC, idsCliente, response);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+           log.info(e);
+           throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -145,7 +143,7 @@ public class RentabilidadController {
                                                 @RequestParam List<Integer> idsRT,
                                                 @RequestParam List<String> rtNames,
                                                 @RequestParam List<String> proNames,
-                                                HttpServletResponse response) {
+                                                HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
@@ -153,8 +151,8 @@ public class RentabilidadController {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLogged, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+           log.info(e);
+           throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -170,7 +168,7 @@ public class RentabilidadController {
     @Transactional(rollbackFor = Exception.class)
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) {
+    public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -181,13 +179,10 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EjecucionesProyectoDTO.class,idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -215,8 +210,7 @@ public class RentabilidadController {
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -230,7 +224,7 @@ public class RentabilidadController {
      */
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) {
+    public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -241,13 +235,10 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(1);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -258,7 +249,7 @@ public class RentabilidadController {
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CostePuestosDTO> getCostePuestos() {
+    public ResponseEntity<CostePuestosDTO> getCostePuestos() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -269,13 +260,10 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(CostePuestosDTO.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -290,7 +278,7 @@ public class RentabilidadController {
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) {
+    public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -301,13 +289,10 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(EstadoRentabilidadDTO.class,idProyecto);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -320,7 +305,7 @@ public class RentabilidadController {
      */
     @PostMapping(value =ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) {
+    public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
@@ -333,13 +318,11 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(1);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+           log.info(e);
+           throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(RentabilidadController.class,estadoRentabilidadDTO);
+
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -381,8 +364,7 @@ public class RentabilidadController {
             List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
             return new ResponseEntity<>(results, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(DistribucionRentabilidadDTO.class);
         }
 
     }
@@ -415,8 +397,8 @@ public class RentabilidadController {
 
             return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return null;
+          log.info(e);
+          throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -444,8 +426,7 @@ public class RentabilidadController {
             List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
             return new ResponseEntity<>(results, httpStatus);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(CalidadDTO.class);
         }
 
     }
