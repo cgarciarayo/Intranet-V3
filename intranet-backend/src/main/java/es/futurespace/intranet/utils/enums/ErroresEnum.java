@@ -376,7 +376,9 @@ public enum ErroresEnum {
     COMPANY_ALREADY_EXISTS("1621", "Company already exists"),
     INVALID_ID_COMPANY("1623", "Invalid company id"),
     COMPANY_COUNTRY_NULL("1624", "Company country is null"),
-    COMPANY_REGION_NULL("1625", "Company region is null");
+    COMPANY_REGION_NULL("1625", "Company region is null"),
+
+    NOT_FOUND("9999", "Ha habido un error");
 
     private final String code;
     private final String value;

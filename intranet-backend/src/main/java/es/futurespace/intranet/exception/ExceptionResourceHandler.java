@@ -1,5 +1,6 @@
 package es.futurespace.intranet.exception;
 
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -18,24 +19,23 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(value = { IntranetException.class })
     protected ResponseEntity<Object> intranetExceptionHandler(IntranetException e) {
-        /**
-         * Payload containing exception details
-         */
+
+        //Payload containing exception details
+
         ApiException apiException = new ApiException(
-                e.getMessage(),
+                e.getMessage() == null ? ErroresEnum.NOT_FOUND.getValue() : e.getMessage(),
                 HttpStatus.INTERNAL_SERVER_ERROR,
-                e.getErrorKey(),
+                e.getErrorKey() == null ? ErroresEnum.NOT_FOUND.getCode() : e.getErrorKey(),
                 new Date(System.currentTimeMillis())
         );
-        /**
-         * exception log
-         */
+
+         // exception log
+
         log.error(EXCEPTION_MSG, e);
 
-        /**
-         * Retun response entity
-         */
+
+         // Retun response entity
+
         return new ResponseEntity<>(apiException, HttpStatus.INTERNAL_SERVER_ERROR);
-        //return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ex.getDefaultMessage());
     }
 }
