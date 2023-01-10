@@ -173,8 +173,8 @@ public class EmpleadosController {
                             e.getDefaultMessage()))
                     .body(null);
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmpleadoManagerSelectorDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
