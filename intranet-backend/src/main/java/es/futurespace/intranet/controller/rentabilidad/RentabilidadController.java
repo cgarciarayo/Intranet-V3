@@ -1,10 +1,12 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.*;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
+import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -87,6 +89,7 @@ public class RentabilidadController {
                     idsUnits, idsRT, idsRC, idsCliente);
             return new ResponseEntity<>(list, httpStatus);
         } catch (Exception e) {
+            log.error(e);
             throw new IntranetException(RentabilidadController.class);
         }
     }
@@ -126,8 +129,8 @@ public class RentabilidadController {
             return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
                     idsRT, idsRC, idsCliente, response);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -151,8 +154,8 @@ public class RentabilidadController {
             log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLogged, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -179,10 +182,11 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            throw new IntranetException(EjecucionesProyectoDTO.class,idProyecto);
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -210,6 +214,7 @@ public class RentabilidadController {
             return ResponseEntity.ok().build();
 
         } catch (Exception e) {
+            log.error(e);
             throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
@@ -235,9 +240,10 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(1);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
+            log.error(e);
             throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
@@ -260,10 +266,11 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            throw new IntranetException(CostePuestosDTO.class);
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -289,10 +296,11 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(result);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            throw new IntranetException(EstadoRentabilidadDTO.class,idProyecto);
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -318,11 +326,11 @@ public class RentabilidadController {
             return ResponseEntity.ok()
                     .body(1);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.error(e);
+            throw e;
         } catch (Exception e) {
-            throw new IntranetException(RentabilidadController.class,estadoRentabilidadDTO);
-
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -364,7 +372,8 @@ public class RentabilidadController {
             List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
             return new ResponseEntity<>(results, httpStatus);
         } catch (Exception e) {
-            throw new IntranetException(DistribucionRentabilidadDTO.class);
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         }
 
     }
@@ -397,8 +406,8 @@ public class RentabilidadController {
 
             return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
         } catch (IntranetException e) {
-          log.info(e);
-          throw e;
+            log.error(e);
+            throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -426,7 +435,8 @@ public class RentabilidadController {
             List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
             return new ResponseEntity<>(results, httpStatus);
         } catch (Exception e) {
-            throw new IntranetException(CalidadDTO.class);
+            log.error(e);
+            throw new IntranetException(RentabilidadController.class);
         }
 
     }
