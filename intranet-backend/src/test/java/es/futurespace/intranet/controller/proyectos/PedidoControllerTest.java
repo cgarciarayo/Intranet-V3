@@ -80,7 +80,23 @@ public class PedidoControllerTest {
             Assert.fail();
         }
     }
+    @Test
+    public void createPedidoTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<PrPedidos> result = null;
 
+        try{
+            PrPedidos pedidos = new PrPedidos();
+            pedidos.setId(0);
+            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.anyString()))
+                    .thenReturn(pedidos);
+            result=pedidoController.createPedido(new PrPedidos());
+        } catch (Exception e) {
+            Assert.fail();
+        }
+        Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
     @Test
     public void setBajaPedidosTest(){
         MockSecurityTest.mockSecurity();
@@ -131,6 +147,22 @@ public class PedidoControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
+    @Test
+
+    public void altaPedidosTest(){
+        MockSecurityTest.mockSecurity();
+        /*ResponseEntity<List<PrPedidos>> result = null;
+        List<PrPedidos> prPedidosArrayList = new ArrayList<>();
+        PrPedidos prPedidos = new PrPedidos();
+        prPedidosArrayList.add(prPedidos);
+        try{
+            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.anyString()))
+                    .thenReturn(prPedidosArrayList);
+            result=pedidoController.createPedido(prPedidosArrayList);
+        } catch (Exception e) {
+
+        }*/
+    }
     @Test
     public void updatePedidoTest(){
         MockSecurityTest.mockSecurity();

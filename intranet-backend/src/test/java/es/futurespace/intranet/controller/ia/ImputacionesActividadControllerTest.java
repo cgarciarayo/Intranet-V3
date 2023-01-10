@@ -459,7 +459,7 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    public void testGetFechassManagers() {
+    public void testGetFechasManagers() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<LinkedHashSet<String>> response = null;
         LinkedHashSet<String> fechas = new LinkedHashSet<>();
