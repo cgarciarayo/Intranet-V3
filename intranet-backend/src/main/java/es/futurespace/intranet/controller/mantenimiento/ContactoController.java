@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -75,12 +74,11 @@ public class ContactoController {
                     .body(retrievedContactos);
 
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
             log.info(e);
             throw e;
         } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
         }
     }
 
@@ -156,7 +154,7 @@ public class ContactoController {
             throw e;
         } catch (Exception e) {
             log.info(e);
-            throw new IntranetException(CtContactos.class, HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new IntranetException(CtContactos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
