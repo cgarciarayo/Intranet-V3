@@ -53,7 +53,6 @@ public class VacacionesControllerTest {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<List<Pair<Date, String>>> response = null;
-        List<Pair<Date, String>> result = new ArrayList<>();
         CaCalendarios calendarios = new CaCalendarios();
         List<CaCalendarios> calendariosList = new ArrayList<>();
         calendariosList.add(calendarios);
@@ -66,7 +65,7 @@ public class VacacionesControllerTest {
             Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.any(), Mockito.any()))
                     .thenReturn(datosVacaciones);
 
-            response = vacacionesController.getVacationCalendar(2022, 1);
+            response = vacacionesController.getVacationCalendar(2021, 2);
 
         } catch (IntranetException e) {
             Assert.fail();
