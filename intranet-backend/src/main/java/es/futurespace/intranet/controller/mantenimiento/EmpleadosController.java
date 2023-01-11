@@ -832,4 +832,33 @@ public class EmpleadosController {
         }
     }
 
+    /**
+     * GET : devuelve los dias a pagar a un empleado que ha sido dado de baja
+     *
+     * @return devuelve un numero que representa los dias a pagar
+     */
+    @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> diasAPagarEmpleadoBaja(@PathVariable Integer idEmpleado) throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado));
+
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+
+
 }

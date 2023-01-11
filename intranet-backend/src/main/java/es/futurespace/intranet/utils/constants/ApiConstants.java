@@ -1357,6 +1357,11 @@ public class ApiConstants {
     /**
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
      */
+    public static final String DIASAPAGAREMPLEADOBAJA_PATH = "/empleados/getDiasAPagar";
+
+    /**
+     * The constant EMPLEADOSCONTROLLER_OBTENERLISTARC_PATH.
+     */
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTAVALIDADORES_PATH = "/empleados/getEmpleadosByIdCiaValidador";
 
     /**

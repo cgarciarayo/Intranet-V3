@@ -67,6 +67,8 @@ public interface EmpleadosService {
     List<EmEmpleados> getRcs() throws IntranetException;
 
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;
+
+    Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
 }
 
 

@@ -20,6 +20,7 @@ export const empleadosService = {
   getEmployeeByIdCiaManager,
   getSelectorEmpleados,
   bajaEmpleado,
+  calculaDiasAPagar,
 }
 
 // executes the request to get the logged in employee
@@ -226,6 +227,18 @@ function bajaEmpleado (idCiaEmpleado){
   return AXIOS({
     method: 'delete',
     url: '/api/empleadosDeManager/bajaEmpleado/' + idCiaEmpleado,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+//Servicio que retorna los dias a pagar para un empleado que se ha dado de baja
+function calculaDiasAPagar (idCiaEmpleado){
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getDiasAPagar/' + idCiaEmpleado,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

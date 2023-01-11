@@ -454,8 +454,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
             empleado.setFechaBajaCia(new Date(System.currentTimeMillis()));
             empleadosRepository.save(empleado);
-            //Obtener días de vacaciones a pagar
-            Integer díasDeVacacionesAPagar = calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -476,18 +474,20 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
             LocalDate fechaBaja = empleado.getFechaBajaCia().toLocalDate();
 //            Días trabajados entre la fecha de inicio y la fecha de baja
-            long diasTrabajados = DAYS.between(fechaInicioCalculo, empleado.getFechaBajaCia().toLocalDate());
+            float diasTrabajados = DAYS.between(fechaInicioCalculo, empleado.getFechaBajaCia().toLocalDate());
 //            Días entre la fecha de inicio y el fin de año
-            long diasFAltaAFinAnio = DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) +1;
+            float diasFAltaAFinAnio = DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) +1;
 //            Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a la fecha de fin de año
-            long diasCorrespondientes = (diasFAltaAFinAnio * diasVacacionesPeriodo) / 365;
+            float diasCorrespondientes = (diasFAltaAFinAnio * diasVacacionesPeriodo) / 365;
 //            Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a fecha de baja
-            long diasVacacionesCorrespondientes = (diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio;
+            float diasVacacionesCorrespondientes = (diasTrabajados * diasCorrespondientes) / diasFAltaAFinAnio;
 
 //            Días de vacaciones disfrutados
-            long diasDisfrutados =  diasCorrespondientes - diasPendientes;
+            float diasDisfrutados =  diasCorrespondientes - diasPendientes;
 //            Días a pagar según los cálculos anteriores
-            long diasAPagar = diasVacacionesCorrespondientes - diasDisfrutados;
+            float diasAPagar = diasVacacionesCorrespondientes - diasDisfrutados;
+
+            long roundedDAP = (long) Math.ceil(diasAPagar);
 
             // OTRAS FORMAS DE HACERLO
             // Obtener mediante una regla de tres cuántos días de vacaciones le corresponden al empleado por sus días trabajados sabiendo que
@@ -503,7 +503,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     fechaInicioCalculo, fechaBaja, diasTrabajados, diasFAltaAFinAnio, diasVacacionesCorrespondientes,
                     diasCorrespondientes, diasDisfrutados, diasAPagar);
 
-            return Math.toIntExact(diasAPagar);
+            return Math.toIntExact(roundedDAP);
     }
 
     //////////////////////////////////////////////// Puestos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -1323,6 +1323,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
 
+    }
+
+    @Override
+    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado);
+        //Obtener días de vacaciones a pagar
+        return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
     }
 
 

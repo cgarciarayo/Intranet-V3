@@ -260,7 +260,15 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      console.log(this.editedItem)
+      empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)  
+          .then((response) => {
+              console.log(response.data)
+              })
+              .catch((error) => {
+                this.gestionAvisos('error',this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+              })  
+  
       this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado? Se le deberán pagar los siguientes días de vacaciones: ',
       true, true)
           this.$refs.modalDialog.popUpPromise()
