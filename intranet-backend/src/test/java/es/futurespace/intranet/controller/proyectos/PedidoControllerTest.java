@@ -16,6 +16,7 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -111,35 +112,34 @@ public class PedidoControllerTest {
     }
 
     @Test
-    @Ignore
     public void altaPedidoTest(){
 
         MockSecurityTest.mockSecurity();
-        MultipartFile multipartFile=Mockito.mock(MultipartFile.class);
-        ResponseEntity<String> result = null;
-
+        ResponseEntity<String> response=null;
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
+        String result = "test.pdf";
         try{
-            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado(Mockito.any()))
-                    .thenReturn(StringUtils.EMPTY);
-           result=pedidoController.altaPedido(multipartFile);
-        } catch (Exception e){
+            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado( Mockito.any(MultipartFile.class)
+            )).thenReturn(result);
+           response=pedidoController.altaPedido(multipartFile);
+        } catch (IOException e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertFalse(result.getBody().isEmpty());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertFalse(response.getBody().isEmpty());
 
     }
 
     @Test
-    @Ignore
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
         Resource resource = Mockito.mock(Resource.class);
         ResponseEntity<InputStreamSource> result=null;
-
+        String pdfDoc="test.docx";
         try{
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).thenReturn(resource);
-            result =pedidoController.descargaPedido(StringUtils.EMPTY);
+            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).
+                    thenReturn(resource);
+            result =pedidoController.descargaPedido(pdfDoc);
 
         } catch (IOException e){
             Assert.fail();
