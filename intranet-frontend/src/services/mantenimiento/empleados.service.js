@@ -235,10 +235,13 @@ function bajaEmpleado (idCiaEmpleado){
 }
 
 //Servicio que retorna los dias a pagar para un empleado que se ha dado de baja
-function calculaDiasAPagar (idCiaEmpleado){
+function calculaDiasAPagar (idEmpleado){
   return AXIOS({
     method: 'get',
-    url: '/api/empleados/getDiasAPagar/' + idCiaEmpleado,
+    url: '/api/empleados/getDiasAPagar/',
+    params:{
+      idEmpleado: idEmpleado
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -326,7 +329,6 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     url: '/api/empleadosDeManager/employeeByManager',
     params:{idCiaManager:idCiaManager},
     headers: {
-
       Authorization: sessionStorage.getItem('token')
     }
   })

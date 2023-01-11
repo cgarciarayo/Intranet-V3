@@ -839,7 +839,7 @@ public class EmpleadosController {
      */
     @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> diasAPagarEmpleadoBaja(@PathVariable Integer idEmpleado) throws IntranetException {
+    public ResponseEntity<Integer> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 

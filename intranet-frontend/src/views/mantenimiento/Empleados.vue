@@ -113,6 +113,7 @@ export default {
       offices: [],
       positions: [],
       search: '',
+      diasAPagarAlEmpleadoDadoDeBaja: null
     }
   },
   computed: {
@@ -260,25 +261,39 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.employees.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)  
-          .then((response) => {
+
+      const getDiasAPagar = new Promise((resolve) => {
+        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)
+            .then((response) => {
               console.log(response.data)
-              })
-              .catch((error) => {
-                this.gestionAvisos('error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
-              })  
-  
-      this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado? Se le deberán pagar los siguientes días de vacaciones: ',
-      true, true)
-          this.$refs.modalDialog.popUpPromise()
-          .then((result) => {
-            if (result.isConfirmed) {
-              this.confirmarBajaEmpleado()
-            } else if (result.isDismissed) {
-              this.resetearEditedItem()
-            }
+              resolve(response.data)
+            })
+            .catch((error) =>{
+              console.log(error)
+            })
       })
+
+      getDiasAPagar
+          .then((response) => {
+            console.log("dado de baja")
+            this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
+                ' Se le deberán pagar los siguientes días de vacaciones: ' + response.toString(),
+                true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) => {
+                  if (result.isConfirmed) {
+                    this.confirmarBajaEmpleado()
+                  } else if (result.isDismissed) {
+                    this.resetearEditedItem()
+                  }
+                })
+      })
+
+
+
+
+  
+
     },
     confirmarBajaEmpleado() {
       this.bajaEmpleado()
