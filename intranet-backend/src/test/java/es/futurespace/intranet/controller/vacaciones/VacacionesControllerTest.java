@@ -62,7 +62,7 @@ public class VacacionesControllerTest {
         CaCalendariosVacaciones datosVacaciones = new CaCalendariosVacaciones();
 
         try {
-            Mockito.when(empleadosService.findEmpleadoByIdCia(0)).thenReturn(new EmEmpleados());
+            Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt())).thenReturn(new EmEmpleados());
             Mockito.when(calendarioService.getCalendarByIdOfficeAndYear(Mockito.anyInt(), Mockito.anyInt()))
                     .thenReturn(calendariosList);
 
@@ -79,13 +79,13 @@ public class VacacionesControllerTest {
 
 
     @Test
-    @Ignore
     public void testGetVacationRequests() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<ValidacionesVacacionesDTO>> response = null;
         ValidacionesVacacionesDTO validacionesVacacionesDTO = new ValidacionesVacacionesDTO();
         List<ValidacionesVacacionesDTO> validacionesVacacionesDTOS = Arrays.asList(validacionesVacacionesDTO);
         try {
+            Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt())).thenReturn(new EmEmpleados());
             Mockito.when(vacacionesService.getUserVacationPeriods(Mockito.any()))
                     .thenReturn(validacionesVacacionesDTOS);
 
@@ -120,7 +120,6 @@ public class VacacionesControllerTest {
     }
 
     @Test
-    @Ignore
     public void testCancelVacationRequestIf() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<VcPeriodosVacaciones> response = null;
@@ -132,20 +131,20 @@ public class VacacionesControllerTest {
             response = vacacionesController.cancelVacationRequest(1, -1);
         } catch (IntranetException e) {
             Assert.fail();
-        } catch (MessagingException e) {
+        } catch (Exception e){
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
     }
     @Test
-    @Ignore
     public void testCancelVacationRequestElse() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<VcPeriodosVacaciones> response = null;
         VcSolicitudesVacaciones vacacionesList = new VcSolicitudesVacaciones();
 
         try {
+            Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt())).thenReturn(new EmEmpleados());
             Mockito.when(vacacionesService.cancelVacationRequest(Mockito.any(), Mockito.any()))
                     .thenReturn(vacacionesList);
             response = vacacionesController.cancelVacationRequest(1, 0);
