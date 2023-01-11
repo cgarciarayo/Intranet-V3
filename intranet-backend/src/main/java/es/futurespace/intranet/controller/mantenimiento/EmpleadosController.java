@@ -3,6 +3,7 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
