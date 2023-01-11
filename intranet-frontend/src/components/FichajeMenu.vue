@@ -23,6 +23,10 @@
           </v-list-item> -->
           <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
+            <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
+            <v-switch color="green" v-model="conectado" disabled ></v-switch>
+          </v-list-item>
+          <v-list-item>
             <v-list-item-icon>
               <v-icon v-if = "estadoFichaje === 2"  color="red darken-2">mdi-history </v-icon>
               <v-icon v-if = "estadoFichaje === 0"  color="green darken-2">mdi-history </v-icon>

@@ -447,7 +447,6 @@
                             class="text-field-class"
                             v-model="editedItem.diasVacacionesPasado"
                             :label="tituloDiasVacacionesPasadas"
-                            :rules="[rules.validations.required]"
                             type="number"  
                             min="0">
               </v-text-field>
@@ -464,7 +463,6 @@
                             class="text-field-class"
                             v-model="editedItem.diasVacacionesPresente"
                             :label="tituloDiasVacaciones"
-                            :rules="[rules.validations.required]"
                             type="number"
                             min="0"
                             item-value="diasVacacionesPresente">
@@ -475,7 +473,6 @@
                             class="text-field-class"
                             v-model="editedItem.diasVacacionesFuturo"
                             :label="tituloDiasVacacionesFuturas"
-                            :rules="[rules.validations.required]"
                             type="number"
                             min="0">
               </v-text-field>
