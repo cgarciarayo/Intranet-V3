@@ -4,36 +4,33 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.OfertasService;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.mock.web.portlet.MockResourceResponse;
 import org.springframework.web.multipart.MultipartFile;
-
 import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class OfertasControllerTest{
+
 
     @InjectMocks
     private OfertasController ofertasController;
 
     @Mock
     private OfertasService ofertasService;
+
 
     @Before
     public void setUp(){
@@ -61,17 +58,13 @@ public class OfertasControllerTest{
     @Test
     public void testGetIdsProyectosWithOfertas() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<Long>> response = null;
+        ResponseEntity<List<Long>> response;
         List<Long> idsProyectos = new ArrayList<>();
 
-        //try {
             Mockito.when(ofertasService.getOfertasProyectoIdOnly(Mockito.any()))
                     .thenReturn(idsProyectos);
             response = ofertasController.getIdsProyectosWithOfertas();
 
-        //} catch (IntranetException e) {
-            //Assert.fail();
-        //}
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -152,7 +145,7 @@ public class OfertasControllerTest{
     @Test
     public void testGetOfertaVacia() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<PrOfertas> response = null;
+        ResponseEntity<PrOfertas> response;
 
         try {
             response = ofertasController.getOfertaVacia();
@@ -183,20 +176,20 @@ public class OfertasControllerTest{
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
+
     @Test
-    @Ignore
-    public void testDescargaOferta() throws MalformedURLException {
+    public void testDescargaOferta(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<InputStreamSource> response = null;
-        Resource resource = new UrlResource("test.pdf");
+        Resource resource=Mockito.mock(Resource.class);
+        String pdfDoc = "test.docx";
 
         try {
-            Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString()))
-                    .thenReturn(resource);
-            response = ofertasController.descargaOferta(StringUtils.EMPTY);
-
+            Mockito.when(ofertasService.descargaFicheroGuardadPorNombre(Mockito.anyString())).
+                    thenReturn(resource);
+            response = ofertasController.descargaOferta(pdfDoc);
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
