@@ -29,6 +29,7 @@ public interface EmpleadosService {
     EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     EmEmpleados updateEmployee(EmEmpleados empleado, Integer userUidCia, String userLoggedIn) throws IntranetException;
+    Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException;
 
     List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException;
 
@@ -66,6 +67,8 @@ public interface EmpleadosService {
     List<EmEmpleados> getRcs() throws IntranetException;
 
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;
+
+    Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
 }
 
 

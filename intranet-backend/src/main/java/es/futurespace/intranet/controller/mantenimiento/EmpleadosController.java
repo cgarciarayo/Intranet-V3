@@ -266,6 +266,43 @@ public class EmpleadosController {
     }
 
     /**
+     * Método para dar de alta un nuevo empleado
+     *
+     * @param id idCia del empleado
+     * @return devuelve el resultado de la operación
+     * @throws IntranetException salta una excepción cuando el usuario no está conectado
+     *                           o su sesión ha caducado
+     */
+    @DeleteMapping(value = ApiConstants.EMPLEADOSCONTROLLER_BAJAEMPLEADO_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> bajaEmpleado(@PathVariable Integer id) throws IntranetException {
+
+        HttpStatus httpStatus = HttpStatus.OK;
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+        try {
+            empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
+            httpStatus = HttpStatus.OK;
+            return  ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(), "")).build();
+        } catch (IntranetException e) {
+            httpStatus = HttpStatus.BAD_REQUEST;
+            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
+                    (e.getEntityName(), e.getErrorKey(),
+                            e.getDefaultMessage())).body(null);
+        } catch (Exception e) {
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
+            return new ResponseEntity<>(httpStatus);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+
+        }
+    }
+
+    /**
      * Método para actualizar los datos de un empleado
      *
      * @param empleado Objeto con los datos a actualizar
@@ -750,5 +787,34 @@ public class EmpleadosController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /**
+     * GET : devuelve los dias a pagar a un empleado que ha sido dado de baja
+     *
+     * @return devuelve un numero que representa los dias a pagar
+     */
+    @GetMapping(value = ApiConstants.DIASAPAGAREMPLEADOBAJA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> diasAPagarEmpleadoBaja(@RequestParam Integer idEmpleado) throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.OK;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        try {
+            /* Check current user */
+            if (userLogin == null) {
+                throw new IntranetException(ErroresEnum.FORBIDDEN);
+            }
+            return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado));
+
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+
 
 }

@@ -1186,6 +1186,7 @@ public static final String LOG_UPDATED_COST= "[{}] - Updated total cost data for
 public static final String LOG_NEW_COST= "[{}] - New total cost data saved for project {}, month {} and value {}";
 public static final String LOG_DUPLICATED_COST= "[{}] - There is duplicated total cost register in one month for the project {}, it must be revised";
 public static final String LOG_CTPUESTO_NULL= "[{}] - CtPuesto for rentability type {} can not be found or its cost is null";
+public static final String LOG_EMPLOYEE_BAJA= "[{}] - Terminating the employee";
 public static final String LOG_EMPLOYEE_ADMIN= "[{}] - Employee has admin role and can see all execution data";
 public static final String LOG_EMPLOYEE_RT= "[{}] - Employee is RT of the project and can see all execution data";
 public static final String LOG_EMPLOYEE_DIRECTOR= "[{}] - Employee is director of execution unit of the project and can see all execution data";

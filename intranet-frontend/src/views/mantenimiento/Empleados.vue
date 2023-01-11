@@ -37,7 +37,7 @@
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla class="pt-5" :elements="filteredElements" :headers="headers"
-    :call-edit="editItem"></componente-tabla>
+    :call-edit="editItem" :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
@@ -113,6 +113,7 @@ export default {
       offices: [],
       positions: [],
       search: '',
+      diasAPagarAlEmpleadoDadoDeBaja: null
     }
   },
   computed: {
@@ -256,6 +257,57 @@ export default {
             this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    deleteItem (item) {
+      this.editedIndex = this.employees.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+
+      const getDiasAPagar = new Promise((resolve) => {
+        empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)
+            .then((response) => {
+              resolve(response.data)
+            })
+            .catch((error) =>{
+              console.log(error)
+            })
+      })
+
+      getDiasAPagar
+          .then((response) => {
+            console.log("dado de baja")
+            this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
+                ' Se le deberán pagar los siguientes días de vacaciones: ' + response.toString(),
+                true, true)
+            this.$refs.modalDialog.popUpPromise()
+                .then((result) => {
+                  if (result.isConfirmed) {
+                    this.confirmarBajaEmpleado()
+                  } else if (result.isDismissed) {
+                    this.resetearEditedItem()
+                  }
+                })
+      })
+
+
+
+
+  
+
+    },
+    confirmarBajaEmpleado() {
+      this.bajaEmpleado()
+      this.resetearEditedItem()
+    },
+    bajaEmpleado(){
+      empleadosService.bajaEmpleado(this.editedItem.idCiaEmpleado)
+        .then(() => {
+          this.getEmployees()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]), false, false)
+        })
     },
     checkRolUser() {
       for (let i in  this.rolesEmployee) {
