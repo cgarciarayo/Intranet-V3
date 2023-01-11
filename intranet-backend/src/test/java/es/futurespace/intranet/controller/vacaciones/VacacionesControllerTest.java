@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.vacaciones;
 
 import es.futurespace.intranet.dto.vacaciones.*;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
@@ -8,6 +9,7 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
@@ -40,6 +42,8 @@ public class VacacionesControllerTest {
 
     @Mock
     CalendarioService calendarioService;
+    @Mock
+    EmpleadosService empleadosService;
 
     @Before
     public void setUp() {
@@ -48,7 +52,6 @@ public class VacacionesControllerTest {
 
 
     @Test
-    @Ignore
     public void testGetVacationCalendar() {
         MockSecurityTest.mockSecurity();
 
@@ -59,13 +62,14 @@ public class VacacionesControllerTest {
         CaCalendariosVacaciones datosVacaciones = new CaCalendariosVacaciones();
 
         try {
+            Mockito.when(empleadosService.findEmpleadoByIdCia(0)).thenReturn(new EmEmpleados());
             Mockito.when(calendarioService.getCalendarByIdOfficeAndYear(Mockito.anyInt(), Mockito.anyInt()))
                     .thenReturn(calendariosList);
 
-            Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.any(), Mockito.any()))
+            Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.anyInt(), Mockito.anyInt()))
                     .thenReturn(datosVacaciones);
 
-            response = vacacionesController.getVacationCalendar(2021, 2);
+            response = vacacionesController.getVacationCalendar(0, 0);
 
         } catch (IntranetException e) {
             Assert.fail();
