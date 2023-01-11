@@ -18,7 +18,9 @@ export const empleadosService = {
   getRts,
   getManagerUser,
   getEmployeeByIdCiaManager,
-  getSelectorEmpleados
+  getSelectorEmpleados,
+  bajaEmpleado,
+  calculaDiasAPagar,
 }
 
 // executes the request to get the logged in employee
@@ -221,6 +223,31 @@ function updateEmployee (empleado) {
   })
 }
 
+function bajaEmpleado (idCiaEmpleado){
+  return AXIOS({
+    method: 'delete',
+    url: '/api/empleadosDeManager/bajaEmpleado/' + idCiaEmpleado,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+//Servicio que retorna los dias a pagar para un empleado que se ha dado de baja
+function calculaDiasAPagar (idEmpleado){
+  return AXIOS({
+    method: 'get',
+    url: '/api/empleados/getDiasAPagar/',
+    params:{
+      idEmpleado: idEmpleado
+    },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 
 // executes the request to add a new position
 function exportEmpleadosManager (idManager) {
@@ -302,7 +329,6 @@ function getEmployeeByIdCiaManager(idCiaManager) {
     url: '/api/empleadosDeManager/employeeByManager',
     params:{idCiaManager:idCiaManager},
     headers: {
-
       Authorization: sessionStorage.getItem('token')
     }
   })

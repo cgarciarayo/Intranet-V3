@@ -1426,7 +1426,7 @@
               </v-list-item>
               <v-list-item  @click="deleteItem(item)" v-if="callDelete">
                 <v-list-item-content>
-                  <v-list-item-title v-if="item.fechaBaja || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
+                  <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
