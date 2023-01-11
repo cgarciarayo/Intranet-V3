@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static org.mockito.Mockito.times;
 import static org.springframework.http.HttpStatus.OK;
 
 public class RentabilidadControllerTest {
@@ -368,6 +369,10 @@ public class RentabilidadControllerTest {
                     Mockito.anyString(),
                     Mockito.any());
             rentabilidadController.integrarIAsRentabilidad(date1, date2, new ArrayList<>());
+
+            Mockito.verify(ejecucionesService, times(1)).integrarIAsRentabilidad(Mockito.anyString(),
+                    Mockito.anyString(),
+                    Mockito.any());
         } catch (ParseException e) {
             throw new RuntimeException(e);
         }
@@ -378,6 +383,8 @@ public class RentabilidadControllerTest {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
         rentabilidadController.integrarIAsRentabilidadCron();
+
+        Mockito.verify(ejecucionesService, times(1)).integrarIAsRentabilidadCron();
     }
 
     @Test
@@ -385,6 +392,8 @@ public class RentabilidadControllerTest {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
         rentabilidadController.actualizarRentabilidadProyectosPadre();
+
+        Mockito.verify(rentabilidadService, times(1)).getProyectosHijosToUpdateProyectoPadre();
     }
 
     @Test
@@ -392,5 +401,7 @@ public class RentabilidadControllerTest {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
         rentabilidadController.actualizarRentabilidadProyectosPadreCron();
+
+        Mockito.verify(rentabilidadService, times(1)).getProyectosHijosToUpdateProyectoPadre();
     }
 }
