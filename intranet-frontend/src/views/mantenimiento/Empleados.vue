@@ -265,7 +265,6 @@ export default {
       const getDiasAPagar = new Promise((resolve) => {
         empleadosService.calculaDiasAPagar(this.editedItem.idCiaEmpleado)
             .then((response) => {
-              console.log(response.data)
               resolve(response.data)
             })
             .catch((error) =>{
