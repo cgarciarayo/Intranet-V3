@@ -442,17 +442,23 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetSatusManagers() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EstadoValidacionManagerDTO>> response = null;
-        EstadoValidacionManagerDTO estadoValidacionManagerDTO = new EstadoValidacionManagerDTO();
-        List<EstadoValidacionManagerDTO> estadoRentabilidadDTOList = Arrays.asList(estadoValidacionManagerDTO);
+        ResponseEntity<List<EstadoValidacionManagerDTO>> response;
+        List<EstadoValidacionManagerDTO> estadoRentabilidadDTOList = new ArrayList<>();
+        estadoRentabilidadDTOList.add(new EstadoValidacionManagerDTO());
 
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
         try {
             Mockito.when(imputacionesActividadService.getValidationsManagers(
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.anyList()
             )).thenReturn(estadoRentabilidadDTOList);
-
+            response=imputacionesActividadController.getSatusManagers(fecha1,fecha2,new ArrayList<>());
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assert.fail();
         }
