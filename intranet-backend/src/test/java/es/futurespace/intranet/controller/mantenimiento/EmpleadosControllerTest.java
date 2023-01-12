@@ -373,11 +373,6 @@ public class EmpleadosControllerTest {
         Assert.assertTrue(!result.getBody().isEmpty());
     }
 
-    //De momento no lo voy a crear porque probablemente este método se elimine
-    public void testGetManagerUser() {
-
-    }
-
     @Test
     public void testGetEmpleadosIdDeManagerExcelView() {
 
