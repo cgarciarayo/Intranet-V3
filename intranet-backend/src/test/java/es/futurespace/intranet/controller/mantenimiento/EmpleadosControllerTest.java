@@ -13,7 +13,6 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -48,7 +47,7 @@ public class EmpleadosControllerTest {
     @Test
     public void testGetLoggedInEmployee() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<EmpleadosLoginDTO> result = null;
+        ResponseEntity<EmpleadosLoginDTO> result;
 
         try {
             result = empleadosController.getLoggedInEmployee();
@@ -81,13 +80,12 @@ public class EmpleadosControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetEmpleados() {
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<Page<EmpleadoManagerSelectorDTO>> result = null;
         Pageable pageable = PageRequest.of(0, 1);
-        ;
+
 
         EmpleadoManagerSelectorDTO empleadoManagerSelectorDTO = new EmpleadoManagerSelectorDTO();
         empleadoManagerSelectorDTO.setIdCiaEmpleado(0);
@@ -218,11 +216,10 @@ public class EmpleadosControllerTest {
     }
 
     @Test
-    @Ignore
     public void testGetEmpleadosByPuestoTamSdm() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<EmEmpleados>> result = null;
-        List<EmEmpleados> empleados = null;
+        List<EmEmpleados> empleados = new ArrayList<>();
         EmEmpleados empleado = new EmEmpleados();
         empleados.add(empleado);
 
@@ -234,7 +231,7 @@ public class EmpleadosControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
 
 
@@ -378,11 +375,6 @@ public class EmpleadosControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertTrue(!result.getBody().isEmpty());
-    }
-
-    //De momento no lo voy a crear porque probablemente este método se elimine
-    public void testGetManagerUser() {
-
     }
 
     @Test

@@ -669,6 +669,7 @@ public class VacacionesController {
     ///////////////////////////////////////////// CONSULTA
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////// /////////////////////////////////////////////////////
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     /**
      * GET /vacaciones/consulta/consultaVacacionesAdmin
      * Devuelve las solicitudes de los empleados para que sean consultadas por un
@@ -676,7 +677,7 @@ public class VacacionesController {
      *
      * @param idEmpleadosList lista con los empleados de los que se desea obtener
      *                        información
-     * @param idManagersList       lista con los managers (RTs) de los que se desea
+     * @param idManagersList  lista con los managers (RTs) de los que se desea
      *                        obtener información
      * @param fechaInicio     fecha de inicio de la consulta
      * @param fechaFin        fecha de fin de la consulta
@@ -690,7 +691,7 @@ public class VacacionesController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
             " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value =ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQuery(
             @PathVariable String originView,
             @RequestParam(required = false) List<Integer> idEmpleadosList,
@@ -720,6 +721,7 @@ public class VacacionesController {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado,
                                                                           @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) throws IntranetException {
@@ -748,13 +750,14 @@ public class VacacionesController {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
     /**
      * Metodo que devuelve el ModelAndView del Excel de las solicitudes de
      * vacaciones por empleados
      *
      * @param idEmpleadosList listado de ids Empleado de los que se quiere hacer la
      *                        consulta
-     * @param idManagersList       listado de ids Manager
+     * @param idManagersList  listado de ids Manager
      * @param fechaInicio     fecha de inicio de la consulta
      * @param fechaFin        fecha de fin de la consulta
      * @param estado          estado de la solicitud de vacaciones
@@ -786,6 +789,7 @@ public class VacacionesController {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
+
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(@RequestParam Integer idCiaEmpleado,
                                                               @RequestParam List<Integer> idEmpleadosList,

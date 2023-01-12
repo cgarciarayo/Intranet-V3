@@ -18,7 +18,6 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -442,24 +441,30 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetSatusManagers() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EstadoValidacionManagerDTO>> response = null;
-        EstadoValidacionManagerDTO estadoValidacionManagerDTO = new EstadoValidacionManagerDTO();
-        List<EstadoValidacionManagerDTO> estadoRentabilidadDTOList = Arrays.asList(estadoValidacionManagerDTO);
+        ResponseEntity<List<EstadoValidacionManagerDTO>> response;
+        List<EstadoValidacionManagerDTO> estadoRentabilidadDTOList = new ArrayList<>();
+        estadoRentabilidadDTOList.add(new EstadoValidacionManagerDTO());
 
+        java.util.Date date1 = new java.util.Date();
+        java.util.Date date2 = new java.util.Date();
+
+        java.sql.Date fecha1 = new java.sql.Date(date1.getTime());
+        java.sql.Date fecha2 = new java.sql.Date(date2.getTime());
         try {
             Mockito.when(imputacionesActividadService.getValidationsManagers(
                     Mockito.any(),
                     Mockito.any(),
                     Mockito.anyList()
             )).thenReturn(estadoRentabilidadDTOList);
-
+            response=imputacionesActividadController.getSatusManagers(fecha1,fecha2,new ArrayList<>());
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assert.fail();
         }
     }
 
     @Test
-    public void testGetFechassManagers() {
+    public void testGetFechasManagers() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<LinkedHashSet<String>> response = null;
         LinkedHashSet<String> fechas = new LinkedHashSet<>();
@@ -494,7 +499,6 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    @Ignore
     //Revisar con Carlos
     public void testMigracionV2() {
 

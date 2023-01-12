@@ -4,10 +4,8 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -17,6 +15,7 @@ import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -66,36 +65,80 @@ public class PedidoControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(result.getBody().isEmpty());
     }
 
     @Test
-    @Ignore
+    public void setBajaPedidoTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> result;
+        try{
+            Mockito.doNothing().when(pedidosProyectoService).deletePedido(Mockito.anyInt(),Mockito.any());
+            result = pedidoController.setBajaPedido(0);
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+    }
+    @Test
+    public void createPedidoTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<PrPedidos> result = null;
+
+        try{
+            PrPedidos pedidos = new PrPedidos();
+            pedidos.setId(0);
+            Mockito.when(pedidosProyectoService.createPedido(Mockito.any(),Mockito.anyString()))
+                    .thenReturn(pedidos);
+            result=pedidoController.createPedido(new PrPedidos());
+        } catch (Exception e) {
+            Assert.fail();
+        }
+        Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
+    @Test
+    public void setBajaPedidosTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<Integer>> result;
+        try{
+            Mockito.doNothing().when(pedidosProyectoService).deletePedidos(Mockito.anyList(),Mockito.any());
+            result=pedidoController.setBajaPedidos(new ArrayList<>());
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+    }
+
+    @Test
     public void altaPedidoTest(){
 
         MockSecurityTest.mockSecurity();
-        ResponseEntity<String> result = null;
-
+        ResponseEntity<String> response=null;
+        MultipartFile multipartFile = new MockMultipartFile("data", "test.pdf", "text/plain", "some other type".getBytes());
+        String result = "test.pdf";
         try{
-            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado(Mockito.any())).thenReturn(StringUtils.EMPTY);
-           result=pedidoController.altaPedido(Mockito.mock(MultipartFile.class));
-        } catch (Exception e){
+            Mockito.when(pedidosProyectoService.subidaNombreFicheroGuardado( Mockito.any(MultipartFile.class)
+            )).thenReturn(result);
+           response=pedidoController.altaPedido(multipartFile);
+        } catch (IOException e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertFalse(response.getBody().isEmpty());
 
     }
 
     @Test
-    @Ignore
     public void descargaPedidoTest(){
         MockSecurityTest.mockSecurity();
+        Resource resource = Mockito.mock(Resource.class);
         ResponseEntity<InputStreamSource> result=null;
-
+        String pdfDoc="test.docx";
         try{
-            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).thenReturn(Mockito.mock(Resource.class));
-            result =pedidoController.descargaPedido(StringUtils.EMPTY);
+            Mockito.when(pedidosProyectoService.descargaFicheroGuardadPorNombre(Mockito.anyString())).
+                    thenReturn(resource);
+            result =pedidoController.descargaPedido(pdfDoc);
 
         } catch (IOException e){
             Assert.fail();
@@ -105,6 +148,21 @@ public class PedidoControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
+    @Test
+    public void altaPedidosTest() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<List<PrPedidos>> result = null;
+        List<PrPedidos> prPedidos = new ArrayList<>();
+        prPedidos.add(new PrPedidos());
+        try{
+            Mockito.when(pedidosProyectoService.createPedidos(Mockito.anyList(),Mockito.anyString())).
+                    thenReturn(prPedidos);
+            result=pedidoController.altaPedidos(prPedidos);
+        }catch (Exception e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
     @Test
     public void updatePedidoTest(){
         MockSecurityTest.mockSecurity();

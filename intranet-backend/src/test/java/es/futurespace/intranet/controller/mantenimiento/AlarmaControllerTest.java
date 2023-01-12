@@ -51,7 +51,7 @@ public class AlarmaControllerTest {
     public void  getAllAlarmasTest(){
 
 
-        List<AlAlarmas> result1,result2 = null;
+        List<AlAlarmas> result1,result2;
         MockSecurityTest.mockSecurity();
         List<AlAlarmas> alAlarmasList = new ArrayList<>();
         alAlarmasList.add(new AlAlarmas());
@@ -87,10 +87,9 @@ public class AlarmaControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<AlAlarmas> result = null;
         try {
-            Integer idAlarma = Integer.valueOf(0);
             AlAlarmas alAlarmas = new AlAlarmas();
             Mockito.when(alarmaService.getAlarma(Mockito.anyString(),Mockito.anyInt())).thenReturn(alAlarmas);
-            result = alarmaController.getAlarma(idAlarma);
+            result = alarmaController.getAlarma(0);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -107,13 +106,10 @@ public class AlarmaControllerTest {
         try{
             AlAlarmas alAlarmas = new AlAlarmas();
             Mockito.when(alarmaService.deleteAlarma(Mockito.anyString(),Mockito.anyInt())).thenReturn(alAlarmas);
-            result=alarmaController.deleteAlarma(Integer.valueOf(0));
+            result=alarmaController.deleteAlarma(0);
         } catch (IntranetException e){
             Assert.fail();
         }
-
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-       // Assert.assertNotNull(result.getBody());
-
     }
 }

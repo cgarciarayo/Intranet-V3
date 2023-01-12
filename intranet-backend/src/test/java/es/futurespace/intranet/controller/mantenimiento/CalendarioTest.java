@@ -9,7 +9,6 @@ import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -42,7 +41,7 @@ public class CalendarioTest {
         ResponseEntity<List<CaCalendarios>> result = null;
         try{
             Mockito.when(calendarioService.getCalendarByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(calendariosList);
-            result=calendarioController.getCalendarByOfficeAndYear(Integer.valueOf(0),Integer.valueOf(0));
+            result=calendarioController.getCalendarByOfficeAndYear(0,0);
          } catch (IntranetException e){
             Assert.fail();
         }
@@ -60,7 +59,7 @@ public class CalendarioTest {
 
         try{
             Mockito.when(calendarioService.getWorkdayTypesByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(caTiposJornadas);
-            result=calendarioController.getWorkdayTypesByIdOfficeAndYear(Integer.valueOf(0),Integer.valueOf(0));
+            result=calendarioController.getWorkdayTypesByIdOfficeAndYear(0,0);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -76,7 +75,7 @@ public class CalendarioTest {
 
         try{
             Mockito.when(calendarioService.getVacationDataByIdOfficeAndYear(Mockito.any(),Mockito.any())).thenReturn(caCalendariosVacaciones);
-            result = calendarioController.getVacationsDataByIdOfficeAndYear(Integer.valueOf(0),Integer.valueOf(0));
+            result = calendarioController.getVacationsDataByIdOfficeAndYear(0,0);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -183,7 +182,6 @@ public class CalendarioTest {
     }
 
     @Test
-    @Ignore
     public void getCalendarsByEmployeeAndDatesTest(){
         MockSecurityTest.mockSecurity();
 
@@ -199,16 +197,11 @@ public class CalendarioTest {
 
         ResponseEntity<List<CaCalendarios>> result = null;
 
-
-        try {
-            Mockito.when(calendarioService.getCalendarsByEmployeeAndDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(calendariosList);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        try {
-            result=calendarioController.getCalendarsByEmployeeAndDates(Integer.valueOf(0), fecha1,fecha2);
-        } catch (Exception e) {
+        try{
+            Mockito.when(calendarioService.getCalendarsByEmployeeAndDates(Mockito.anyInt(),Mockito.any(),Mockito.any())).
+                    thenReturn(calendariosList);
+            result=calendarioController.getCalendarsByEmployeeAndDates(0, fecha1,fecha2);
+        } catch (IntranetException e){
             Assert.fail();
         }
 
@@ -229,8 +222,8 @@ public class CalendarioTest {
         ResponseEntity<Integer> result = null;
 
         try{
-            Mockito.when(calendarioService.findWorkingDaysBetweenDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(Integer.valueOf(0));
-            result =calendarioController.findWorkingDaysBetweenDates(fecha1,fecha2,Integer.valueOf(0));
+            Mockito.when(calendarioService.findWorkingDaysBetweenDates(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(0);
+            result =calendarioController.findWorkingDaysBetweenDates(fecha1,fecha2,0);
         } catch (IntranetException e){
             Assert.fail();
         }
