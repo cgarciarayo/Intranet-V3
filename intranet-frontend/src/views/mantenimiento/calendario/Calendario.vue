@@ -229,6 +229,7 @@
             </Calendar>-->
             <calendario
                 class="mt-3"
+                :limit-dates="false"
                 id="calendarRRHHLight"
                 v-show="isCalendarLoaded && !isDark"
                 :calendar-key="calendarKey"
@@ -241,6 +242,7 @@
             >
             </calendario>
             <calendario
+                :limit-dates="false"
                 class="mt-3"
                 id="calendarRRHHDark"
                 v-show="isCalendarLoaded && isDark"

@@ -31,12 +31,28 @@
       </v-col>
     </v-row>
     <Calendar
+        v-if="limitDates"
         class="mt-3"
         :key="calendarKey"
         :data-source="dataSourceCalendar"
         :language="$i18n.locale"
         :min-date="new Date(new Date().getFullYear()-1,0,1)"
         :max-date="new Date(new Date().getFullYear()+1,11,31)"
+        :year="selectedYear"
+        render-style="custom"
+        :custom-day-renderer="customDayRender"
+        :allow-overlap="allowOverlap"
+        @select-range="daysSelected"
+        @click-day="daysSelected"
+        @year-changed.self="changeCalendarYear"
+    >
+    </Calendar>
+    <Calendar
+        v-else
+        class="mt-3"
+        :key="calendarKey"
+        :data-source="dataSourceCalendar"
+        :language="$i18n.locale"
         :year="selectedYear"
         render-style="custom"
         :custom-day-renderer="customDayRender"
@@ -55,6 +71,7 @@ export default {
     Calendar,
   },
   props:{
+    limitDates:{Type: Boolean, default:true},
     isCalendarLoaded:{Type:Boolean, requiered: true},
     dataSourceCalendar:{Type:Array, required: true},
     customDayRender:{Type: Function, required: true},

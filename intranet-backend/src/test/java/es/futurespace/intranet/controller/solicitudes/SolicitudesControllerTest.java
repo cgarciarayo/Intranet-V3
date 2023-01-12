@@ -84,7 +84,6 @@ public class SolicitudesControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<EmDomiciliosEmpleado> response = null;
 
-
         try {
             Mockito.doNothing().when(solicitudesService).validarSolicitudSobreesfuerzo(Mockito.any(),
                     Mockito.any());
