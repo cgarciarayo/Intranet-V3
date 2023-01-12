@@ -203,6 +203,8 @@ public class CalendarioTest {
             result=calendarioController.getCalendarsByEmployeeAndDates(0, fecha1,fecha2);
         } catch (IntranetException e){
             Assert.fail();
+        } catch (Exception e){
+            Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK,result.getStatusCode());

@@ -47,7 +47,7 @@ public class EmpleadosControllerTest {
     @Test
     public void testGetLoggedInEmployee() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<EmpleadosLoginDTO> result;
+        ResponseEntity<EmpleadosLoginDTO> result=null;
 
         try {
             result = empleadosController.getLoggedInEmployee();

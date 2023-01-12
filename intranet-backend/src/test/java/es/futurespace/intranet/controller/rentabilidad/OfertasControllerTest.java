@@ -17,7 +17,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
-import java.net.MalformedURLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,11 +60,14 @@ public class OfertasControllerTest{
         ResponseEntity<List<Long>> response;
         List<Long> idsProyectos = new ArrayList<>();
 
+        try {
             Mockito.when(ofertasService.getOfertasProyectoIdOnly(Mockito.any()))
                     .thenReturn(idsProyectos);
             response = ofertasController.getIdsProyectosWithOfertas();
-
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        }catch (IntranetException e){
+            Assert.fail();
+        }
     }
 
     @Test

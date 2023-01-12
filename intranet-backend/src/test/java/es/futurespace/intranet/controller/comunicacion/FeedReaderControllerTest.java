@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.comunicacion;
 
 
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.rss.RssPosts;
@@ -84,14 +85,16 @@ public class FeedReaderControllerTest{
         List<RssPosts> rssPostsList = new ArrayList<>();
         rssPostsList.add(mockRssPosts());
 
-        when(feedReaderService.readEventosYNoticias(
-                Mockito.any(),
-                Mockito.anyInt()
-        )).thenReturn(rssPostsList);
-
-        response = feedReaderController.getPublicBlogPosts();
-
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        try {
+            when(feedReaderService.readEventosYNoticias(
+                    Mockito.any(),
+                    Mockito.anyInt()
+            )).thenReturn(rssPostsList);
+            response = feedReaderController.getPublicBlogPosts();
+            Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        }catch (IntranetException e){
+            Assert.fail();
+        }
 
     }
 

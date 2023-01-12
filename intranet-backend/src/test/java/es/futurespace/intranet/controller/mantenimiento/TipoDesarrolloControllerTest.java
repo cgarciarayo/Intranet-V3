@@ -1,16 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
-import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -52,9 +47,7 @@ public class TipoDesarrolloControllerTest {
                     .thenReturn(mockCtTiposDesarrollo());
 
             response = tipoDesarrolloController.createTipoDesarrollo(new CtTiposDesarrollo());
-        } catch (IntranetException e) {
-            Assert.fail();
-        }  catch (Exception e) {
+        }   catch (Exception e) {
             Assert.fail();
         }
         Assert.assertTrue(response != null);
@@ -72,10 +65,13 @@ public class TipoDesarrolloControllerTest {
         List<CtTiposDesarrollo> ctTipoDesarrolloList = new ArrayList<>();
         ctTipoDesarrolloList.add(mockCtTiposDesarrollo());
 
-        Mockito.when(tipoDesarrolloService.getAllTipoDesarrollo())
-                .thenReturn(ctTipoDesarrolloList);
-
-        result = tipoDesarrolloController.getAllTiposDesarrollo(true);
+        try {
+            Mockito.when(tipoDesarrolloService.getAllTipoDesarrollo())
+                    .thenReturn(ctTipoDesarrolloList);
+            result = tipoDesarrolloController.getAllTiposDesarrollo(true);
+        }catch (IntranetException e){
+            Assert.fail();
+        }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test
@@ -91,8 +87,6 @@ public class TipoDesarrolloControllerTest {
                     .thenReturn(mockCtTiposDesarrollo());
 
             result = tipoDesarrolloController.updateTipoDesarrollo(mockCtTiposDesarrollo());
-        } catch (IntranetException e){
-            Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }

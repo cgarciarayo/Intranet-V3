@@ -110,24 +110,25 @@ public class RentabilidadControllerTest {
                     Mockito.any()
             )).thenReturn(result);
             result.setStatus(OK);
+            response = rentabilidadController.getExcelRentabilidad(
+                    StringUtils.EMPTY,
+                    fechaInicioSql,
+                    fechaFinSql,
+                    new Integer(0),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    new ArrayList<>(),
+                    httpServletResponse
+            );
+
+            Assert.assertEquals(OK, response.getStatus());
         } catch (IntranetException e) {
             Assert.fail();
         }
 
-        response = rentabilidadController.getExcelRentabilidad(
-                StringUtils.EMPTY,
-                fechaInicioSql,
-                fechaFinSql,
-                new Integer(0),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                new ArrayList<>(),
-                httpServletResponse
-        );
 
-        Assert.assertEquals(OK, response.getStatus());
     }
 
     @Test
@@ -206,10 +207,14 @@ public class RentabilidadControllerTest {
         MockSecurityTest.mockSecurity();
         ResponseEntity<Integer> response = null;
 
-        response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
-                Double.valueOf(1000));
+        try {
+            response = rentabilidadController.saveEjecuciones(new EjecucionesProyectoDTO(),
+                    Double.valueOf(1000));
 
-        Assert.assertEquals(OK, response.getStatusCode());
+            Assert.assertEquals(OK, response.getStatusCode());
+        }catch (IntranetException e){
+            Assert.fail();
+        }
     }
 
     @Test
@@ -218,8 +223,12 @@ public class RentabilidadControllerTest {
         ResponseEntity<CostePuestosDTO> result = null;
         CostePuestosDTO costePuestosDTO = new CostePuestosDTO();
 
-        Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
-        result = rentabilidadController.getCostePuestos();
+        try {
+            Mockito.when(ejecucionesService.getCostePuestos()).thenReturn(costePuestosDTO);
+            result = rentabilidadController.getCostePuestos();
+        }catch (IntranetException e){
+            Assert.fail();
+        }
 
         Assert.assertEquals(OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());

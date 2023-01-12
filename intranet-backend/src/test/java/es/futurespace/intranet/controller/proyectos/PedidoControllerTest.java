@@ -123,6 +123,8 @@ public class PedidoControllerTest {
            response=pedidoController.altaPedido(multipartFile);
         } catch (IOException e){
             Assert.fail();
+        } catch (IntranetException e){
+            Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         Assert.assertFalse(response.getBody().isEmpty());
