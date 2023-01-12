@@ -3,10 +3,8 @@ package es.futurespace.intranet.controller.proyectos;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -150,6 +148,17 @@ public class PedidoControllerTest {
     @Test
     public void altaPedidosTest() {
         MockSecurityTest.mockSecurity();
+        ResponseEntity<List<PrPedidos>> result = null;
+        List<PrPedidos> prPedidos = new ArrayList<>();
+        prPedidos.add(new PrPedidos());
+        try{
+            Mockito.when(pedidosProyectoService.createPedidos(Mockito.anyList(),Mockito.anyString())).
+                    thenReturn(prPedidos);
+            result=pedidoController.altaPedidos(prPedidos);
+        }catch (Exception e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test
     public void updatePedidoTest(){
