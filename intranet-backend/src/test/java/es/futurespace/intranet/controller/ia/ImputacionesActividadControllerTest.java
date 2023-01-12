@@ -18,7 +18,6 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -500,7 +499,6 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    @Ignore
     //Revisar con Carlos
     public void testMigracionV2() {
 

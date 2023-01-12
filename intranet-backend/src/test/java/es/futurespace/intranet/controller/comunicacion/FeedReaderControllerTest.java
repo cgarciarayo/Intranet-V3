@@ -7,7 +7,6 @@ import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -42,7 +41,6 @@ public class FeedReaderControllerTest{
         return rssPosts;
     }
     @Test
-    @Ignore
     public void testGetInternalBlogPosts2() {
 
         MockSecurityTest.mockSecurity();
@@ -80,7 +78,6 @@ public class FeedReaderControllerTest{
     }
 
     @Test
-    @Ignore
     public void testGetPublicBlogPosts(){
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<RssPosts>> response;
