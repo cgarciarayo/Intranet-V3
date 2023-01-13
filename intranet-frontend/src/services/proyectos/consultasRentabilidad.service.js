@@ -13,7 +13,8 @@ export const consultasRentabilidadService = {
   exportRentabilidadExcel,
   exportCalidadExcel,
   exportDistribucionMensualIngresos,
-  deleteRentabilidadEjecucionMonth
+  deleteRentabilidadEjecucionMonth,
+  recalculoRentabilidadVolcadoIasProyecto
 }
 
 
@@ -182,6 +183,20 @@ function exportRentabilidadExcel(originView, fechaInicio, fechaFin, idCiaEmplead
       idsCliente: idsCliente.toString()
     },
     responseType: 'blob',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function recalculoRentabilidadVolcadoIasProyecto(idProyecto) {
+  return AXIOS({
+    method: 'get',
+    url: '/batchIntegracionIAsRentabilidadTrasGuardarProyecto',
+    params: {
+      idProyecto: idProyecto
+    },
     headers: {
       'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')

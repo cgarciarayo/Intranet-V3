@@ -23,7 +23,9 @@
       <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mt-5 mb-10 mx-3">
         <div class="pa-3 pb-8">
           <h2>
-            {{ this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto" }}</h2>
+            {{
+              this.$route.params.id ? this.pageTitle + " " + this.$route.params.id + " - " + this.proyectoDTO.proyecto.nombre : "Nuevo Proyecto"
+            }}</h2>
         </div>
         <template>
           <v-tabs
@@ -2411,7 +2413,8 @@ export default {
 
         /**
          * En el caso de que se haya renderizado el componente de rentabilidad también guardo los datos y hago comprobaciones
-         * Esto se ha añadido porque cuando se estaba usando el método save si haber entrado a la pestaña de rentabilidad aparecían errores de consola
+         * Esto se ha añadido porque cuando se estaba usando el método save sin haber entrado a la pestaña de rentabilidad aparecían errores de consola
+         * ya que se estaban usando datos de rentabilidad en el guardado que no habian sido renderizados
          */
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
 
@@ -2431,7 +2434,10 @@ export default {
               this.gestionAvisos('error', 'Atención:', 'La suma del Grado de Avance debe ser del 100%.', false, false)
               return //Corto el método
             } else {
+              //Guardado de los grados de ejecución
               this.$refs.rentabilidad.saveEjecuciones()
+              //Recalculo de rentabilidad con las IAs
+              this.$refs.rentabilidad.volcadoIasRentabilidad()
             }
           }
         }
