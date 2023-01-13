@@ -66,7 +66,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -85,7 +85,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -107,7 +107,7 @@ public class ProyectosControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
 
     }
 
@@ -158,7 +158,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
 
     }
 
@@ -182,7 +182,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -208,7 +208,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -232,10 +232,10 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(result1 != null);
-        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(result2 != null);
+        Assert.assertNotNull(result1);
 
+        Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
+        Assert.assertNotNull(result2);
     }
 
     @Test
@@ -254,7 +254,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -281,7 +281,7 @@ public class ProyectosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
+        Assert.assertNotNull(result.getBody().getContent());
     }
 
     @Test
@@ -299,7 +299,7 @@ public class ProyectosControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assert.assertTrue(response != null);
+        Assert.assertNotNull(response);
     }
 
     @Test

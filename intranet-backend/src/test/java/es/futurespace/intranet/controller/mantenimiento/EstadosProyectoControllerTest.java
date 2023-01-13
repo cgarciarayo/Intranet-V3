@@ -100,7 +100,7 @@ public class EstadosProyectoControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -121,7 +121,7 @@ public class EstadosProyectoControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -142,7 +142,7 @@ public class EstadosProyectoControllerTest {
             throw new RuntimeException(e);
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
 
     }
 }

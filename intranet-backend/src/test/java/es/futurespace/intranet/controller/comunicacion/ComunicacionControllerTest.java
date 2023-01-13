@@ -73,7 +73,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
 
@@ -95,7 +95,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -115,7 +115,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertTrue(result.getBody()==null);
+        Assert.assertNull(result.getBody());
 
     }
 
@@ -176,7 +176,7 @@ public class ComunicacionControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -195,7 +195,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -214,7 +214,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody()==null);
+        Assert.assertNull(result.getBody());
     }
 
     @Test

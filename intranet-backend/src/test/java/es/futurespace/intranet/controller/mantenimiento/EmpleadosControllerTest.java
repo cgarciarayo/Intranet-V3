@@ -106,7 +106,7 @@ public class EmpleadosControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
+        Assert.assertNotNull(result.getBody().getContent());
 
     }
 
@@ -125,7 +125,7 @@ public class EmpleadosControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
 
@@ -411,8 +411,8 @@ public class EmpleadosControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
 
     }
 
@@ -426,8 +426,8 @@ public class EmpleadosControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(result.getStatusCode(), HttpStatus.OK);
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 
 }

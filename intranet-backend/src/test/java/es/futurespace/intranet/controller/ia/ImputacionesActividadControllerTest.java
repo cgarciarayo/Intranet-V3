@@ -499,12 +499,6 @@ public class ImputacionesActividadControllerTest {
     }
 
     @Test
-    //Revisar con Carlos
-    public void testMigracionV2() {
-
-    }
-
-    @Test
     public void testAllIAsEmployeesStateAdmin() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<ImputacionesProyectoDTO>> response = null;

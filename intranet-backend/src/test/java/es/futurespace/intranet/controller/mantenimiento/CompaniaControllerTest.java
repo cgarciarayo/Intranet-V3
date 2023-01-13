@@ -56,7 +56,7 @@ public class CompaniaControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
+        Assert.assertNotNull(result.getBody().getContent());
     }
 
     @Test
@@ -80,7 +80,7 @@ public class CompaniaControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody().getContent() != null);
+        Assert.assertNotNull(result.getBody().getContent());
     }
 
     @Test
@@ -99,7 +99,7 @@ public class CompaniaControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -118,7 +118,7 @@ public class CompaniaControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -137,6 +137,6 @@ public class CompaniaControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 }

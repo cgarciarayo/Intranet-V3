@@ -46,9 +46,7 @@ public class UbicacionesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody()!= null);
-
-
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -67,7 +65,7 @@ public class UbicacionesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody()!= null);
+        Assert.assertNotNull(result.getBody());
 
     }
 
@@ -87,6 +85,6 @@ public class UbicacionesControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody()!= null);
+        Assert.assertNotNull(result.getBody());
     }
 }

@@ -381,7 +381,7 @@ public class VacacionesControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-        Assert.assertTrue(response.getBody() != null);
+        Assert.assertNotNull(response.getBody());
     }
 
     @Test

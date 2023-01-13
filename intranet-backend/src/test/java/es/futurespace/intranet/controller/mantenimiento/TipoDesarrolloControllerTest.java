@@ -50,7 +50,7 @@ public class TipoDesarrolloControllerTest {
         }   catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertTrue(response != null);
+        Assert.assertNotNull(response);
         Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
     }
 
@@ -91,7 +91,7 @@ public class TipoDesarrolloControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertNotNull(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
