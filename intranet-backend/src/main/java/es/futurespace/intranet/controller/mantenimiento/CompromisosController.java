@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,9 +57,7 @@ public class CompromisosController {
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_CREATE_COMPROMISO, userLoggedIn, RequestMethod.POST);
         try {
-            if (userLoggedIn == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLoggedIn);
 
             CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.created(new URI(URLCOMPROMISO + retrievedCompromiso.getIdCompromiso())).headers(HeaderUtil.createEntityCreationAlert(CtCompromisos.class.getName(), retrievedCompromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
@@ -89,8 +88,9 @@ public class CompromisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLoggedIn, RequestMethod.GET);
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        List<CtCompromisos> compromisosList;
         try {
-            List<CtCompromisos> compromisosList;
+            checkCurrentUserIsLogged(userLoggedIn);
             httpStatus = HttpStatus.OK;
             if (filtroActivo) {
                 compromisosList = compromisosService.getCompromisosActiveList(userLoggedIn);
@@ -120,11 +120,12 @@ public class CompromisosController {
      */
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
-        String trid = SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_COMPROMISO, trid, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_COMPROMISO, userLoggedIn, RequestMethod.PUT);
         try {
-            CtCompromisos retrievedCompromiso = compromisosService.updateCompromiso(compromiso, trid);
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtCompromisos retrievedCompromiso = compromisosService.updateCompromiso(compromiso, userLoggedIn);
 
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
@@ -134,7 +135,7 @@ public class CompromisosController {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
-            log.info(FINALLY_RESPONSE, trid, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -152,6 +153,7 @@ public class CompromisosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
+            checkCurrentUserIsLogged(userLoggedIn);
             log.info(LogConstants.LOG_GET_COMPROMISOS, userLoggedIn, RequestMethod.GET, id);
             CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -182,6 +184,7 @@ public class CompromisosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LogConstants.LOG_DELETE_COMPROMISOSID, userLoggedIn, RequestMethod.DELETE, id);
         try {
+            checkCurrentUserIsLogged(userLoggedIn);
             CtCompromisos compromiso = compromisosService.bajaCompromiso(id, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtCompromisos.class.getName(), compromiso.toString())).build();
@@ -193,6 +196,18 @@ public class CompromisosController {
             throw new IntranetException(CtCompromisos.class, id);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Valida que el usuario que llame al método sea valido
+     *
+     * @param userLoggedIn String con el nombre del usuario
+     * @throws IntranetException UNAUTHORIZED
+     */
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.solicitudes;
 
-import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
@@ -55,9 +54,7 @@ public class SolicitudCambioCuentaBancariaController {
         String encriptadaBBDD;
         String encriptadaFront;
 
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+        checkCurrentUserIsLogged(empleadoLogeado);
         log.info(LogConstants.LOG_GET_CUENTABANCARIA,
                 SecurityUtils.getCurrentUserLogin(),
                 RequestMethod.GET);
@@ -100,9 +97,7 @@ public class SolicitudCambioCuentaBancariaController {
 
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
@@ -118,6 +113,18 @@ public class SolicitudCambioCuentaBancariaController {
             throw new IntranetException(SolicitudCambioCuentaBancariaController.class, nCuenta);
         }
         return new ResponseEntity<>(HttpStatus.OK);
+    }
+
+    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
+        if (empleados == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 
 }

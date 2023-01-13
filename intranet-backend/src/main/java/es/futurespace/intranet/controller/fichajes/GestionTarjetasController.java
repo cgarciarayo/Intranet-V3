@@ -2,7 +2,6 @@ package es.futurespace.intranet.controller.fichajes;
 
 import es.futurespace.intranet.dto.fichajes.AcTarjetasDTO;
 import es.futurespace.intranet.dto.fichajes.TarjetasControlAccesoDTO;
-import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.fichajes.AcTarjetas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
@@ -51,9 +50,7 @@ public class GestionTarjetasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
 
         try {
@@ -83,9 +80,7 @@ public class GestionTarjetasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_GET_ALLCARDSFROMRASPBERRYS, userLoggedIn, RequestMethod.GET);
 
         try {
@@ -115,9 +110,7 @@ public class GestionTarjetasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_GET_ALLACTIVEEXTERNALUSERSCARDS, userLoggedIn, RequestMethod.GET);
 
         try {
@@ -149,9 +142,7 @@ public class GestionTarjetasController {
             log.info(LogConstants.LOG_CREATE_TEMPORARYEMPLOYEECARD, userLogin, RequestMethod.POST);
 
             //* Check current user *//*
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+           checkCurrentUserIsLogged(userLogin);
 
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
 
@@ -184,9 +175,7 @@ public class GestionTarjetasController {
             log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
 
             //* Check current user *//*
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
 
@@ -220,9 +209,7 @@ public class GestionTarjetasController {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
@@ -257,9 +244,7 @@ public class GestionTarjetasController {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+           checkCurrentUserIsLogged(userLogin);
 
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
@@ -334,6 +319,11 @@ public class GestionTarjetasController {
             throw new IntranetException(Void.class, idCiaEmpleado);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

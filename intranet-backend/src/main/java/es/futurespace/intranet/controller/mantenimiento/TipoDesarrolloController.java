@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,9 +57,8 @@ public class TipoDesarrolloController {
 
             /* Check current user */
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioAlta == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioAlta);
+
 
             /* Set params for tipoDesarrollo new */
             tipoDesarrolloNew.setNombre(tipoDesarrollo.getNombre());
@@ -100,9 +100,7 @@ public class TipoDesarrolloController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             List<CtTiposDesarrollo> tipoDesarrolloList = (filtroActivos) ? tipoDesarrolloService.getAllTipoDesarrolloFiltereActive() : tipoDesarrolloService.getAllTipoDesarrollo();
 
@@ -135,9 +133,7 @@ public class TipoDesarrolloController {
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioModi == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioModi);
 
             /* Set params for tipoDesarrollo */
             tipoDesarrollo.setIdCiaUsuarioModi(idCiaUsuarioModi);
@@ -174,9 +170,8 @@ public class TipoDesarrolloController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
+
 
             /* Getting tipoDesarrolloFind */
             CtTiposDesarrollo tipoDesarrolloFind = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
@@ -211,9 +206,8 @@ public class TipoDesarrolloController {
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioBaja == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioBaja);
+
 
             /* Set params for tipoDesarrolloAux */
             CtTiposDesarrollo tipoDesarrolloAux = tipoDesarrolloService.getTipoDesarrolloById(idTipoDesarrollo);
@@ -235,6 +229,15 @@ public class TipoDesarrolloController {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
         }
     }
-
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
 
 }

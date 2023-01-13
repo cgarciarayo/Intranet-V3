@@ -69,9 +69,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -103,9 +101,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -134,9 +130,7 @@ public class ProyectosController {
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_PROYECTO, idProyecto, userLoggedIn, RequestMethod.PUT);
 
         try {
@@ -168,9 +162,7 @@ public class ProyectosController {
     public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_PROYECTOS, proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
 
         try {
@@ -200,9 +192,7 @@ public class ProyectosController {
     public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
@@ -232,9 +222,7 @@ public class ProyectosController {
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
@@ -274,9 +262,7 @@ public class ProyectosController {
         // Comprobamos el usuario en sesion
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+        checkCurrentUserIsLogged(userLogged);
 
         String url = ApiConstants.API_PATH + ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH;
         HttpStatus httpStatus = HttpStatus.OK;
@@ -316,12 +302,8 @@ public class ProyectosController {
             @Param("fromActiveProjects") boolean fromActiveProjects)
             throws IntranetException {
 
-        // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+       checkCurrentUserIsLogged(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -382,16 +364,13 @@ public class ProyectosController {
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_GET_ALLPROYECTOSTOSETINFO, userLogged);
 
         try {
-            if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogged);
 
             Page<SelectorProyectosDTO> selectorProyectosDTOS =
                     gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView);
@@ -424,9 +403,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
@@ -450,9 +427,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
@@ -500,9 +475,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
@@ -525,11 +498,8 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+        checkCurrentUserIsLogged(userLogged);
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
@@ -556,11 +526,8 @@ public class ProyectosController {
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
 
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+       checkCurrentUserIsLogged(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -587,11 +554,8 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+        checkCurrentUserIsLogged(userLogged);
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
@@ -617,10 +581,8 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null || !empleadoLogeado.getIdCiaEmpleado().equals(idCiaValidador))
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        checkCurrentUserIsLogged(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -648,11 +610,9 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null || !empleadoLogeado.getIdCiaEmpleado().equals(idCiaManager))
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
+        checkCurrentUserIsLogged(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -681,10 +641,7 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            if (userLogin == null) {
-                httpStatus = HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
+          checkCurrentUserIsLogged(userLogin);
 
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             httpStatus = HttpStatus.OK;
@@ -715,10 +672,7 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            if (userLogin == null) {
-                httpStatus = HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
+           checkCurrentUserIsLogged(userLogin);
             List<EmEmpleados> empleados = proyectoService.getAllEmployeesByProjectsIds(projectsIds);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
@@ -747,10 +701,8 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            if (userLogin == null) {
-                httpStatus = HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
+            checkCurrentUserIsLogged(userLogin);
+
             List<EmEmpleados> empleados = proyectoService.getRTsByIdProjects(projectsIds);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
@@ -779,10 +731,7 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            if (userLogin == null) {
-                httpStatus = HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
+           checkCurrentUserIsLogged(userLogin);
             List<EmEmpleados> empleados = proyectoService.getRCsByIdProjects(projectsIds);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
@@ -807,5 +756,16 @@ public class ProyectosController {
     @ResponseBody
     public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
         return proyectoService.findAllBySpecification(search, page);
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
+        if (empleados == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 }

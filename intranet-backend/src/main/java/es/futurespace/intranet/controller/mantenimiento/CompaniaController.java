@@ -63,9 +63,7 @@ public class CompaniaController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<CoCompania> compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
@@ -106,9 +104,7 @@ public class CompaniaController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<CompaniaDTO> companiaDTOs = companiaService.getCompaniaDTOPageable(pageable, userTextFilter);
@@ -133,9 +129,7 @@ public class CompaniaController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             // Se obtiene la compañia por defecto
 
             CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
@@ -167,9 +161,7 @@ public class CompaniaController {
             log.info(LogConstants.LOG_UPDATE_COMPANIA, userLogin, RequestMethod.POST);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CoCompania companiaUpdated = companiaService.updateCompania(compania);
@@ -207,9 +199,7 @@ public class CompaniaController {
             log.info(LogConstants.LOG_CREATE_COMPANIA, userLogin, RequestMethod.POST);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CoCompania companiaCreated = companiaService.createCompania(compania);
@@ -229,5 +219,18 @@ public class CompaniaController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
+    /**
+     * Valida que el usuario que llame al método sea valido
+     *
+     * @param userLoggedIn String con el nombre del usuario
+     * @throws IntranetException UNAUTHORIZED
+     */
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+
 
 }

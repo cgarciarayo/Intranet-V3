@@ -7,7 +7,6 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,9 +53,7 @@ public class TiposProyectoController {
         log.info(LogConstants.LOG_CREATE_TIPOSPROYECTO, userLoggedIn, RequestMethod.POST);
         try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             // In other case, we create the new type, calling the service class
             CtTiposProyecto result = tiposProyectoService.createTipoProyectos(tiposProyecto, userLoggedIn);
             // If evrything went good, we return the new object and a 201 response
@@ -118,9 +115,7 @@ public class TiposProyectoController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             // The service will do the comprobations of the object
             CtTiposProyecto result = tiposProyectoService.updateTipoProyectos(tiposProyecto, userLoggedIn);
             // In case evrything went ok, we return ok
@@ -156,9 +151,7 @@ public class TiposProyectoController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             // We call the service to give us the project type
             CtTiposProyecto ctTiposProyecto = tiposProyectoService.getTipoProyectos(idTipoProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -190,9 +183,7 @@ public class TiposProyectoController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             // The service will do the comprobations of the object
             CtTiposProyecto result = tiposProyectoService.bajaTipoProyectos(idTipoProyecto, userLoggedIn);
 
@@ -207,4 +198,11 @@ public class TiposProyectoController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+
 }
