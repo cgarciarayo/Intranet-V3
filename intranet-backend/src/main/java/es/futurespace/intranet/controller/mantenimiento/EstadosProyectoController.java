@@ -50,9 +50,7 @@ public class EstadosProyectoController {
     @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         return estadosProyectoService.getAllEstadosProyecto(userLoggedIn, filterActive);
     }
 
@@ -69,9 +67,7 @@ public class EstadosProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             List<CtEstadosProyecto> resultList;
@@ -100,9 +96,7 @@ public class EstadosProyectoController {
 
     public ResponseEntity<CtEstadosProyecto> createEstadosProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto, userLoggedIn);
             return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadoProyecto()))
@@ -130,9 +124,7 @@ public class EstadosProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> actualizarEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.debug(LogConstants.LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER, userLoggedIn, RequestMethod.PUT);
         try {
             CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
@@ -162,9 +154,7 @@ public class EstadosProyectoController {
 
     public ResponseEntity<Void> darDeBajaEstadoProyecto(@PathVariable Integer idEstadoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosProyecto.toString())).build();
@@ -174,6 +164,12 @@ public class EstadosProyectoController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(Void.class);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

@@ -108,10 +108,8 @@ public class EmpleadosController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
+        checkCurrentUserIsLogged(userLoggedIn);
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
         log.info(LogConstants.LOG_GET_ALLEMPLOYEES,
                 userLoggedIn, RequestMethod.GET, active, originView);
 
@@ -148,7 +146,6 @@ public class EmpleadosController {
             throws IntranetException {
 
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         HttpStatus httpStatus = HttpStatus.OK;
@@ -156,9 +153,7 @@ public class EmpleadosController {
 
 
         try {
-            if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogged);
 
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
 
@@ -200,9 +195,8 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
+        checkCurrentUserIsLogged(userLoggedIn);
+        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
                 && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && !listRoles.contains("ROLE_RESP_COMERCIAL")
                 && userUidCia != idCia.intValue()) {
             log.error(LogConstants.LOG_ERROR_ACCESOSINPRIVILEGIO,
@@ -241,9 +235,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String nuevoEmpleado = empleado.getNombre() + ' ' + empleado.getPrimerApellido();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_NEW_EMPLOYEE, userLoggedIn, RequestMethod.POST, nuevoEmpleado);
 
@@ -281,9 +273,7 @@ public class EmpleadosController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
             httpStatus = HttpStatus.OK;
@@ -319,9 +309,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = empleado.getIdCiaEmpleado();
 
-        if (userUidCia == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userUidCia);
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
@@ -361,9 +349,7 @@ public class EmpleadosController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userUidCia == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userUidCia);
         try {
             log.info(LogConstants.LOG_UPDATE_EMPLOYEE, userLoggedIn, RequestMethod.POST, idCiaEmpleado);
 
@@ -403,9 +389,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
 
@@ -435,9 +419,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET);
 
@@ -469,11 +451,7 @@ public class EmpleadosController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
 
         try {
@@ -508,9 +486,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_ALLMANAGERS, userLoggedIn, RequestMethod.GET);
 
@@ -545,9 +521,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER, userLoggedIn, RequestMethod.GET, idCiaManagers);
 
@@ -579,10 +553,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-            if (userLogin == null) {
-                httpStatus = HttpStatus.UNAUTHORIZED;
-                return new ResponseEntity<>(httpStatus);
-            }
+          checkCurrentUserIsLogged(userLogin);
             List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(empleados, httpStatus);
@@ -614,9 +585,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idCiaManager);
 
@@ -646,9 +615,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_EMPLOYEESBYRT, userLoggedIn, RequestMethod.GET, idRTList);
 
@@ -676,9 +643,7 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_MANAGER_USER, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
@@ -708,9 +673,7 @@ public class EmpleadosController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ModelAndView modelAndView = new ModelAndView();
 
-        if (userLogin == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLogin);
         log.info(LogConstants.LOG_EXPORT_EMPLOYEESTOEXCEL,
                 userLogin, RequestMethod.POST, idsEmpleadosManager);
 
@@ -745,9 +708,7 @@ public class EmpleadosController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(empleadosService.getRts());
         } catch (IntranetException e) {
             log.error(e);
@@ -773,9 +734,7 @@ public class EmpleadosController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(empleadosService.getRcs());
         } catch (IntranetException e) {
             log.error(e);
@@ -801,9 +760,7 @@ public class EmpleadosController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok(empleadosService.calculaDiasAPagarAEmpleadoDadoDeBaja(idEmpleado));
 
         } catch (IntranetException e) {
@@ -815,6 +772,16 @@ public class EmpleadosController {
     }
 
 
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
 
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
 
 }

@@ -50,9 +50,7 @@ public class EstadosOfertaController {
         log.info(LogConstants.LOG_CREATE_COMPROMISOESTADOSOFERTA, userLoggedIn, RequestMethod.POST);
 
         try {
-            if (userLoggedIn == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLoggedIn);
             /* Creating new estadoOferta */
             CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
@@ -93,9 +91,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             List<CtEstadosOferta> estadosOfertaList = (filtroActivos) ?
                     estadosOfertaService.getAllEstadosOfertaFilterActive() :
@@ -137,9 +133,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioModi == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioModi);
 
             /* Set params for estadoOferta new */
             estadoOferta.setIdCiaUsuarioModi(idCiaUsuarioModi);
@@ -184,9 +178,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             /* Getting estadoOfertaFind */
             CtEstadosOferta estadoOfertaFind = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
@@ -229,9 +221,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+           checkCurrentUserIsLogged(userLogin);
 
             /* Getting estadoOfertaFind */
             CtEstadosOferta estadoOfertaFind = estadosOfertaService.getEstadoOfertaByName(nombreOferta);
@@ -271,9 +261,7 @@ public class EstadosOfertaController {
 
     public ResponseEntity<Void> BajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
@@ -284,6 +272,18 @@ public class EstadosOfertaController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(Void.class);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
 
