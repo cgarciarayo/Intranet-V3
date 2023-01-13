@@ -6,7 +6,6 @@ import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -98,9 +97,8 @@ public class ImputacionesActividadController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
+       checkCurrentUserIsLogged(userLoggedIn);
+        if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
         }
@@ -135,9 +133,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             IAPorSemanaDTO iaRechazada = imputacionesActividadService.getIARechazada(idCiaEmpleado, fechaInicio, fechaFin);
@@ -169,9 +165,8 @@ public class ImputacionesActividadController {
         log.info(LOG_SAVE_IA, userLogin, RequestMethod.POST);
 
 
-        if (userLogin == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
@@ -205,9 +200,7 @@ public class ImputacionesActividadController {
 
         log.info(LOG_SAVE_IALARGOPLAZO, userLogin, RequestMethod.POST);
 
-        if (userLogin == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLogin);
 
         try {
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
@@ -242,9 +235,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_INFO + GET_WEEKLY_IA_ON_DATE_RANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
 
@@ -282,9 +273,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_GET_WEEKLYIAONRANGE_STATUS,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
 
@@ -329,9 +318,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_GET_WEEKLYIAONRANGE_STATUS,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), estado);
 
@@ -369,9 +356,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_GET_PRODUCTIVITYONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
@@ -407,9 +392,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_GET_PRODUCTIVITYONRANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate(), conActividad);
 
@@ -439,9 +422,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LOG_EXPORT_CONSULTAESTADO,
                 userLoggedIn, RequestMethod.GET, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
 
@@ -611,9 +592,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             List<CtEstadosImputaciones> estados = ctEstadosImputacionesService.getAll();
@@ -667,9 +646,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleado);
         try {
             List<IaPeriodoImputaciones> ias = iaPeriodoImputacionesService.getDataWithOutDates(idCiaEmpleado, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
@@ -719,9 +696,7 @@ public class ImputacionesActividadController {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (empleadoLogeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(empleadoLogeado);
 
         try {
             LinkedHashSet<String> fechas = imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin);
@@ -749,10 +724,7 @@ public class ImputacionesActividadController {
 
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         HttpStatus httpStatus = HttpStatus.OK;
-
-        if (empleadoLogeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(empleadoLogeado);
 
         try {
             List<EstadoValidacionRTDTO> ias = imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT);
@@ -808,9 +780,7 @@ public class ImputacionesActividadController {
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (empleadoLogeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(empleadoLogeado);
         try {
             List<ImputacionesProyectoDTO> ias = iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, httpStatus);
@@ -833,9 +803,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleado);
         try {
             Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
@@ -864,9 +832,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleado);
         try {
             Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
             return new ResponseEntity<>(iasOtherProjects, httpStatus);
@@ -897,9 +863,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleado);
         try {
             Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
@@ -931,9 +895,7 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             List<Integer> listaIdImputacion = new ArrayList<>();
@@ -966,9 +928,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleado);
         try {
             List<EmEmpleados> empleadosSinImputacion = iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(empleadosSinImputacion, httpStatus);
@@ -994,9 +954,8 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleadoLoggeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+
+        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
@@ -1025,9 +984,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleadoLoggeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
@@ -1055,9 +1012,7 @@ public class ImputacionesActividadController {
         Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (idCiaEmpleadoLoggeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
             for (Integer idProyecto : idsProyectos) {
@@ -1076,6 +1031,22 @@ public class ImputacionesActividadController {
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
+        if (empleados == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
 }

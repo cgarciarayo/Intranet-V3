@@ -65,19 +65,14 @@ public class FichajesController {
     public ResponseEntity<AcFichajes> newAcFichajesRegister(@PathVariable String tipoFichaje) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if (empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-
+            checkCurrentUserIsLogged(userLoggedIn);
             return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje), httpStatus);
         } catch (IntranetException e) {
             log.info(e);
@@ -103,9 +98,7 @@ public class FichajesController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
@@ -145,9 +138,7 @@ public class FichajesController {
     public ResponseEntity<Date> getDatabaseCurrentTimestamp() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
@@ -179,9 +170,7 @@ public class FichajesController {
     public ResponseEntity<Date> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
@@ -190,9 +179,7 @@ public class FichajesController {
 
         try {
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if (empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLoggedIn);
             lastFichaje = fichajeOnlineService.getLastConnectionDateByType(empleadoLogueado, 0, connectionType);
 
             return new ResponseEntity<>(lastFichaje, httpStatus);
@@ -221,9 +208,7 @@ public class FichajesController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
@@ -272,9 +257,7 @@ public class FichajesController {
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             String userLogged = SecurityUtils.getCurrentUserLogin();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET, listaIds);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged), HttpStatus.OK);
         } catch (IntranetException e) {
@@ -300,9 +283,7 @@ public class FichajesController {
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
             String userLogged = SecurityUtils.getCurrentUserLogin();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUserLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_ERRONEO, userLogged, RequestMethod.GET);
             return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin, userLogged), HttpStatus.OK);
         } catch (IntranetException e) {
@@ -359,9 +340,7 @@ public class FichajesController {
         String userLogged = SecurityUtils.getCurrentUserLogin();
         try {
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUserLogged == null) {
-                throw new IntranetException(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET);
             return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         } catch (IntranetException e) {
@@ -408,4 +387,14 @@ public class FichajesController {
                 intranetException.getDefaultMessage())).body(null);
     }
 
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
 }
