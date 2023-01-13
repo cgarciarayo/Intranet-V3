@@ -1,14 +1,13 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -157,10 +156,7 @@ public class OfertasController {
     public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
@@ -301,5 +297,11 @@ public class OfertasController {
                 .contentType(mediaType)
                 .contentLength(resource.contentLength())
                 .body(resource);
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 }

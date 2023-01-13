@@ -17,7 +17,6 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
-import io.swagger.models.auth.In;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
@@ -154,9 +153,8 @@ public class VacacionesController {
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre())
                 .collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
+       checkCurrentUserIsLogged(userLoggedIn);
+        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
                     VacacionesController.class.getSimpleName());
@@ -209,9 +207,7 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST, userLoggedIn, RequestMethod.POST);
@@ -645,9 +641,7 @@ public class VacacionesController {
             @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+       checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
 
         try {
@@ -824,5 +818,10 @@ public class VacacionesController {
     private void checkUserCia(int idCiaEmpleado) throws IntranetException {
         if (idCiaEmpleado != SecurityUtils.getCurrentUserUidCia())
             throw new IntranetException(ErroresEnum.USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 }
