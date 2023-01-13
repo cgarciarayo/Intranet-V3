@@ -51,13 +51,21 @@ public class AlarmaControllerTest {
     public void  getAllAlarmasTest(){
 
 
-        List<AlAlarmas> result1,result2;
+        List<AlAlarmas> result1 = null,result2 = null;
         MockSecurityTest.mockSecurity();
         List<AlAlarmas> alAlarmasList = new ArrayList<>();
         alAlarmasList.add(new AlAlarmas());
         Mockito.when(alarmaService.getAllAlarmas(Mockito.anyString(), Mockito.anyBoolean())).thenReturn(alAlarmasList);
-        result1 = alarmaController.getAllAlarmas(true);
-        result2 = alarmaController.getAllAlarmas(false);
+        try {
+            result1 = alarmaController.getAllAlarmas(true);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+        try {
+            result2 = alarmaController.getAllAlarmas(false);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         Assert.assertTrue(!result1.isEmpty());
         Assert.assertTrue(!result2.isEmpty());
