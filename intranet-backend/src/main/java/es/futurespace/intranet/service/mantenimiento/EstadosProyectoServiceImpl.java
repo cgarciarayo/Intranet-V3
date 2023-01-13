@@ -51,7 +51,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
             if(filterActive){
                 ctEstadosProyectoList = estadosProyectoRepository.findAllEstadosProyectoActivos();
             }else{
-                ctEstadosProyectoList = estadosProyectoRepository.findAllEstadosProyecto();
+                ctEstadosProyectoList = estadosProyectoRepository.findAll();
             }
 
 
