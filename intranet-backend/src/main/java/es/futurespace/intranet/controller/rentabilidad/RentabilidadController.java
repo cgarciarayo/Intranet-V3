@@ -1,12 +1,10 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
 import es.futurespace.intranet.dto.rentabilidad.*;
-import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rentabilidad.EjecucionesService;
 import es.futurespace.intranet.service.rentabilidad.EstadosRentabilidadService;
 import es.futurespace.intranet.service.rentabilidad.RentabilidadService;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -457,6 +455,21 @@ public class RentabilidadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
+    }
+
+    /**
+     * Rest que se lanzará cuando se guarde un proyecto para iniciar el cálculo de rentabilidad de ese proyecto
+     */
+    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_TRASGUARDARPROYECTO_PATH)
+    public void integrarIAsRentabilidad(@RequestParam Integer idProyecto) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
+        try {
+            ejecucionesService.integrarIAsRentabilidadTrasGuardarProyecto(idProyecto);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
     }
 
     /**

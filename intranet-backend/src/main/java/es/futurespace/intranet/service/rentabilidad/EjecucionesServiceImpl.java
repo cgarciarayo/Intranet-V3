@@ -1342,6 +1342,42 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
     }
 
+    /**
+     * Servicio ejecutado tras guardar un proyecto con rentabilidad
+     * @param idProyecto
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void integrarIAsRentabilidadTrasGuardarProyecto(Integer idProyecto) throws IntranetException {
+        log.info(LogConstants.LOG_VOLCADO);
+        try {
+            LocalDate inicioMesAnterior = LocalDate.now().minusMonths(1).withDayOfMonth(1);
+            LocalDate inicioMesActual = LocalDate.now().withDayOfMonth(1);
+            LocalDateTime fechaFinIAs = LocalDateTime.now().minusWeeks(1);
+
+            //Si es primer viernes del mes actual, borramos las horas volcadas en rentabilidad
+            LocalDate primerViernesMes = LocalDate.now().with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY));
+            if (LocalDate.now().equals(primerViernesMes)) {
+                log.info(LogConstants.LOG_REINICIAR_CAMPOS);
+                List<Integer> idsProyectos = ejecucionesRepository.findIds();
+                for (int idProject : idsProyectos) {
+                    this.resetGradoAvance(idProject, Date.valueOf(inicioMesActual));
+                    log.info(LogConstants.LOG_HORAS_TABLA,
+                            idProject, inicioMesActual.getMonth().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es")));
+                }
+            }
+
+            this.integrarIAsRentabilidad(Date.valueOf(inicioMesAnterior).toString(), Date.valueOf(fechaFinIAs.toLocalDate()).toString(), Arrays.asList(idProyecto));
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_VOLCADO, e.getMessage());
+            logError.error(LogConstants.LOG_ERROR_RENTABILIDAD, Utilities.printStackTrace(e));
+            throw new IntranetException(LogConstants.LOG_ERROR_VOLCADO);
+        }
+    }
+
+
+
+
     @Transactional(rollbackFor = Exception.class)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,

@@ -385,7 +385,6 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_ENVIAREMAILMANAGERAVISOIARECHAZADAMODIFICADA_PATH = "/enviarEmailAvisoIARechazadaEditada";
 
 
-
     /////////////////////////////CONSULTA RENTABILIDAD RESOURCE CONTROLLER///////////////////////////////
 
     /**
@@ -575,7 +574,7 @@ public class ApiConstants {
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTA_PATH.
      */
-    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH="/consulta/{originView}";
+    public static final String VACACIONESCONTROLLER_OBTENERCONSULTA_PATH = "/consulta/{originView}";
 
     /**
      * The constant VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH.
@@ -585,7 +584,7 @@ public class ApiConstants {
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH.
      */
-    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH="/consulta/{originView}/exportarInforme";
+    public static final String VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH = "/consulta/{originView}/exportarInforme";
     /**
      * The constant VACACIONESCONTROLLER_EXPORTARCONSULTAPASADAS_PATH.
      */
@@ -655,6 +654,11 @@ public class ApiConstants {
      * The constant RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH.
      */
     public static final String RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH = "/batchIntegracionIAsRentabilidad";
+
+    /**
+     * The constant RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_TRASGUARDARPROYECTO_PATH.
+     */
+    public static final String RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_TRASGUARDARPROYECTO_PATH = "/batchIntegracionIAsRentabilidadTrasGuardarProyecto";
 
     /**
      * The constant RENTABILIDADCONTROLLER_OBTENER_PATH.
@@ -1607,11 +1611,11 @@ public class ApiConstants {
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
      */
-    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 2;
+    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 60;
     /**
      * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
      */
-    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 30;
+    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 70;
     /**
      * The constant SECRET, clave para codificar el token.
      */
