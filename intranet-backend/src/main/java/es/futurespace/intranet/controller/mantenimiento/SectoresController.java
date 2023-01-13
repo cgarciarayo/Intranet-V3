@@ -50,9 +50,8 @@ public class SectoresController {
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
     public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
+
         List<CtSectores> resultList = sectoresService.getAllSectores(userLoggedIn, filterActive);
         return resultList;
     }
@@ -71,9 +70,8 @@ public class SectoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> getSector(@PathVariable Integer idSector) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
+
         HttpStatus httpStatus = HttpStatus.OK;
 
         try {
@@ -107,9 +105,7 @@ public class SectoresController {
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String nuevoSector = ctSectores.getNombre();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_SECTOR, userLoggedIn, RequestMethod.POST, nuevoSector);
@@ -145,9 +141,7 @@ public class SectoresController {
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String idSectorUpdate = ctSectores.getIdSector().toString();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_UPDATE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSectorUpdate);
@@ -180,9 +174,7 @@ public class SectoresController {
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> deleteSector(@PathVariable Integer idSector) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
@@ -199,6 +191,11 @@ public class SectoresController {
             throw new IntranetException(CtSectores.class, idSector);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

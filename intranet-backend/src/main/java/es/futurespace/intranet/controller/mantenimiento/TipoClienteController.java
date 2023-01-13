@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,9 +56,8 @@ public class TipoClienteController {
             log.info(LogConstants.LOG_CREATE_TIPOCLIENTE, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
             CtTiposCliente tipoClienteNew = new CtTiposCliente();
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioAlta == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioAlta);
+
             tipoClienteNew.setNombre(tipoCliente.getNombre());
             tipoClienteNew.setIdCiaUsuarioAlta(idCiaUsuarioAlta);
 
@@ -95,9 +95,7 @@ public class TipoClienteController {
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         try {
             Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
-            if (idEmpleadoCia == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idEmpleadoCia);
             CtTiposCliente tipoClienteNew = new CtTiposCliente();
             tipoClienteNew.setIdTipoCliente(tipoCliente.getIdTipoCliente());
             tipoClienteNew.setNombre(tipoCliente.getNombre());
@@ -138,9 +136,7 @@ public class TipoClienteController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
             List<CtTiposCliente> tipoClienteList = (filtroActivo) ?
                     tipoClienteService.getTipoClienteFiltereActive() :
                     tipoClienteService.getAllTipoCliente();
@@ -180,9 +176,7 @@ public class TipoClienteController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             /* Getting tipoDesarrolloFind */
             CtTiposCliente tipoClienteFind = tipoClienteService.getTipoClienteById(idTipoCliente);
@@ -222,9 +216,8 @@ public class TipoClienteController {
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioBaja == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioBaja);
+
 
             /* Set params for tipoDesarrolloAux */
             CtTiposCliente tipoClienteAux = tipoClienteService.getTipoClienteById(idTipoCliente);
@@ -251,6 +244,17 @@ public class TipoClienteController {
             log.info(FINALLY_RESPONSE,
                     SecurityUtils.getCurrentUserLogin(),
                     HttpStatus.OK);
+        }
+    }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

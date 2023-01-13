@@ -84,9 +84,7 @@ public class UnidadesEjecucionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             List<CtUnidadesEjecucion> unidades = unidadesEjecucionService.getAllUnits();
@@ -223,9 +221,7 @@ public class UnidadesEjecucionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE,
                 userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
@@ -286,9 +282,7 @@ public class UnidadesEjecucionController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(unidadesEjecucionService.getEUFromProjectsByCurrentUser(fromActiveProjects));
         } catch (IntranetException e) {
             log.info(e);
@@ -298,6 +292,11 @@ public class UnidadesEjecucionController {
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 
