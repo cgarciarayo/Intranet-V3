@@ -391,12 +391,23 @@ import dialogAvisos from "@/components/Avisos/Dialog";
       },
       saveEjecuciones(){
         consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          //this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           return true
         }).catch((error) => {
           this.gestionAvisos( 'error', this.$t('lErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
           return false
+        })
+      },
+      volcadoIasRentabilidad(){
+        consultasRentabilidadService.recalculoRentabilidadVolcadoIasProyecto(this.proyecto.idProyecto)
+            .then((response)=>{
+              console.log(response)
+              //Mostrar dialog de que se ha calculado correctamente
+              return true
+            }).
+            catch((error) => {
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       },
       save() {

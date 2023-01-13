@@ -33,4 +33,6 @@ public interface EjecucionesService {
                                  List<Integer> idsProyecto) throws ParseException;
 
     void integrarIAsRentabilidadCron();
+
+    void integrarIAsRentabilidadTrasGuardarProyecto(Integer idProyecto) throws IntranetException;
 }
