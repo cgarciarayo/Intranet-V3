@@ -57,7 +57,7 @@ public class TiposProyectoControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
     }
 
@@ -88,7 +88,7 @@ public class TiposProyectoControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
     @Test
     public void testGetTipoProyecto() {
@@ -125,6 +125,6 @@ public class TiposProyectoControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 }

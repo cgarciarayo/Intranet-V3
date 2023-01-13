@@ -94,7 +94,7 @@ public class PedidoControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
     @Test

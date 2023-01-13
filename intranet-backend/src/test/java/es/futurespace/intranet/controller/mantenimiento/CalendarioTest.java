@@ -80,7 +80,7 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -116,7 +116,7 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -140,7 +140,7 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -159,7 +159,7 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -178,7 +178,7 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED,result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -208,7 +208,7 @@ public class CalendarioTest {
         }
 
         Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -230,6 +230,6 @@ public class CalendarioTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
-        Assert.assertTrue(result.getBody() != null);
+        Assert.assertNotNull(result.getBody());
     }
 }

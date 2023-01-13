@@ -38,8 +38,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 public class CalendarioServiceImpl implements CalendarioService {
 
     private static final Logger log = FsLogManager.getLogger(CalendarioServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();;
-
+    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final CalendarioRepository calendarioRepository;
     private final TiposJornadasRepository tiposJornadasRepository;

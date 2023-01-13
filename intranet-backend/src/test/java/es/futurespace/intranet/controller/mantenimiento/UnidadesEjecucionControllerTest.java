@@ -33,11 +33,6 @@ public class UnidadesEjecucionControllerTest {
     }
 
     @Test
-    public void testCreateUnidadEjecucion() {
-        MockSecurityTest.mockSecurity();
-    }
-
-    @Test
     public void testGetAll() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<List<CtUnidadesEjecucion>> result = null;
@@ -54,7 +49,7 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -74,7 +69,7 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -103,9 +98,10 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(result1 != null);
+        Assert.assertNotNull(result1);
+
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(result2 != null);
+        Assert.assertNotNull(result2);
     }
 
     @Test
@@ -125,7 +121,7 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
 
     }
 
@@ -155,7 +151,7 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
 
     }
 
@@ -173,7 +169,7 @@ public class UnidadesEjecucionControllerTest {
         result = unidadesEjecucionController.getIdsUnidadesEjecucionByIdCiaEmpleado();
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+        Assert.assertNotNull(result);
     }
 
     @Test
@@ -194,8 +190,9 @@ public class UnidadesEjecucionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(result1 != null);
+        Assert.assertNotNull(result1);
+
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
-        Assert.assertTrue(result2 != null);
+        Assert.assertNotNull(result2);
     }
 }

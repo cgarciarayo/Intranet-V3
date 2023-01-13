@@ -32,13 +32,13 @@ public class AlarmaEventoManager {
      * Metodo que sera llamado por lo que antes fue el super service, que cuando este detecte que se ha trigereado un evento, llamara este metodo
      * para que se envien los emails correspondientes
      *
-     * @param tipoEvento
-     * @param emails
-     * @param observaciones
-     * @param proyecto
-     * @param fechaInicioPeriodo
-     * @param fechaFinPeriodo
-     * @param user
+     * @param tipoEvento tipoEvento
+     * @param emails emails
+     * @param observaciones observaciones
+     * @param proyecto proyecto
+     * @param fechaInicioPeriodo fechaInicioPeriodo
+     * @param fechaFinPeriodo fechaFinPeriodo
+     * @param user user
      */
     public void trigger(TipoEvento tipoEvento, List<String> emails, String observaciones, PrProyectos proyecto, String fechaInicioPeriodo, String fechaFinPeriodo, String user) throws MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -51,7 +51,7 @@ public class AlarmaEventoManager {
                     triggerIARechazado(emails, observaciones, user, userLoggedIn);
                     break;
                 case IA_MODIFICADO:
-                    triggerIAModificado(emails, proyecto, fechaInicioPeriodo, fechaFinPeriodo, user, observaciones, userLoggedIn);
+                    triggerIAModificado(emails, proyecto, fechaInicioPeriodo, fechaFinPeriodo, user, userLoggedIn);
             }
         } catch (MessagingException mes) {
             log.error(MailConstants.MAIL_NOT_SENT, mes);
@@ -75,7 +75,7 @@ public class AlarmaEventoManager {
     }
 
     public void triggerIAModificado(List<String> emails, PrProyectos proyecto, String fechaInicioPeriodo, String fechaFinPeriodo,
-                                    String user, String observaciones, String userLoggedIn) throws MessagingException {
+                                    String user, String userLoggedIn) throws MessagingException {
 
         List<AlAlarmas> listAlarmas = alarmaService.getAllEventosModifiedIA(userLoggedIn, true);
         if (listAlarmas != null) {

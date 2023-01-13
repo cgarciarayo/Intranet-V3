@@ -55,8 +55,8 @@ public class SolicitudCambioCuentaBancariaControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        //Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(result != null);
+
+        Assert.assertNotNull(result);
     }
 
     @Test

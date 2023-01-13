@@ -166,7 +166,7 @@
                           :disabled="employeeIsOnlyRT"
                           :placeholder="$t('lRequiredPlaceholder')"
                           :rules="[rules.val.required]"
-                          @change="actualizarEstadoProyecto"
+                          
 
                       >
                       </v-autocomplete>
@@ -1619,7 +1619,7 @@ export default {
       this.proyectoDTO.proyecto.fechaFin = newFinalDate
 
       //Guardado de los datos de rentabilidad
-      //this.$refs.rentabilidad.saveEjecuciones()
+      this.$refs.rentabilidad.saveEjecuciones()
 
 
       //Actualización del proyecto
