@@ -13,6 +13,10 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+    :message="messageSpinner"
+    :dialog-load-spinner="dialogLoadSpinner"
+    ></load-spinner>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0">
       <v-row class=" pl-7">
         <div class="my-5" v-if=this.pageTitle><h2>{{this.pageTitle}}</h2></div>
@@ -191,6 +195,10 @@ import {calendarioService} from "@/services/mantenimiento/calendario.service"
 import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service"
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from "@/components/LoadSpinner";
+
+const COMES_FROM_IAS_PASADAS = 1
+const COMES_FROM_IAS_ADMINISTRACION = 2
 
 export default {
   name: 'imputacionActividadSemanal',
@@ -242,11 +250,15 @@ export default {
     }
   },
   components: {
+    LoadSpinner,
     tablaImputacionIas,
     dialogAvisos
   },
   data () {
     return {
+      dialogLoadSpinner: false,
+      messageSpinner: '',
+
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -363,7 +375,7 @@ export default {
       }
       this.imputacionActividad.fechaInicio = this.fechas[0]
       this.imputacionActividad.fechaFin = this.fechas[6]
-      this.imputacionActividad.idCiaEmpleado = this.user.idCiaEmpleado;
+      this.imputacionActividad.idCiaEmpleado = this.selectedIA.idCiaEmpleado;
       this.imputacionActividad.idEstado = 2;
       if (
           this.sumaColumnaL(this.filas) === 0 ||
@@ -407,7 +419,28 @@ export default {
       })
     },
     saveIA() {
+      this.messageSpinner = this.$t('lSaving')
+      this.dialogLoadSpinner = true
       this.alertSaveIA = false
+
+      const backToIAsAdministracion = () =>{
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            this.dialogLoadSpinner = false
+            resolve(this.$router.push({ name: 'administracion'}));
+          }, 2000)
+        })
+      }
+
+      const backToIAsPasadas = () =>{
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            this.dialogLoadSpinner = false
+            resolve(this.$router.push({ name: 'iasPasadas'}));
+          }, 2000)
+        })
+      }
+
       this.rows.forEach(row => {
         if (row.actividad === null) {this.alertSaveIA = true}
       })
@@ -420,16 +453,23 @@ export default {
         return false
       }
       this.setRowsList(false)
-      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
+      imputacionesActividadService.saveIA(this.imputacionActividad, this.selectedIA.controlVista).then(result => {
         this.gestionAvisos('success',this.$t('tSaveIA'),this.$t('lSaveIA'), false, false)
+        this.messageSpinner = this.$t('lReconecting')
         this.rowsBeginning = []
         this.rows.forEach(row => {
           this.rowsBeginning.push(row)
         })
+
+        if(this.selectedIA.controlVista === COMES_FROM_IAS_ADMINISTRACION){
+          backToIAsAdministracion()
+        }else if(this.selectedIA.controlVista === COMES_FROM_IAS_PASADAS){
+          backToIAsPasadas()
+        }
       }).catch(error => {
         this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'), false, false)
       })
-      return true
+
     },
 
     saveIARechazada() {
@@ -756,6 +796,7 @@ export default {
   created() {
 
     this.selectedIA = this.$route.params;
+
     Date.prototype.GetDaysOfWeek = function(date) {
       let fechas = []
       fechas[0] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)

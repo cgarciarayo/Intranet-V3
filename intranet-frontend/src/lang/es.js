@@ -370,6 +370,7 @@ const messages = {
     lPublicationDate: 'Fecha de Publicación',
     lQuery: 'Consulta',
     lRecordHolidays: 'Historial solicitud de vacaciones',
+    lReconecting: 'Redigiriendo',
     lRegulatoryPermits: 'Permisos reglamentarios',
     lRegulatoryPermitsDescription: 'Ej. Exámenes oficiales, acompañar a tu hijo al médico, permiso por fallecimiento, permiso por ingreso hospitalario.',
     lRevision: 'Revisión',
@@ -1426,6 +1427,10 @@ const messages = {
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',
     e1919: 'La provincia de la compañía es nula',
+
+
+    // ======= Ficheros ==========
+    e8000: 'Fichero no encontrado',
 
 
     //Error genérico
