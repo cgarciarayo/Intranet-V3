@@ -212,15 +212,12 @@ public class PedidoController {
         try {
             resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
             httpStatus = HttpStatus.OK;
-
         } catch (IOException e) {
-            throw new IntranetException(InputStreamSource.class, urlFichero);
-
+            throw new IntranetException(ErroresEnum.NOT_FOUND);
         }
 
         if (resource == null) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
