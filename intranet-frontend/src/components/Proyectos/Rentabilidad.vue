@@ -14,19 +14,17 @@
     >
     </dialog-avisos>
   <v-card color="background3" flat class="pa-4">
-
         <v-row class="mx-3 my-3"><h3>{{ $t('tCostEffectivenessState') }}</h3></v-row>
         <v-row class="my-3" justify="center">
           <componente-tabla
+              ref="estadosRentabilidad"
               style="width: 100% !important;"
-            :headers="headersEstados"
-            :elements="estadosOfertaProyectoArray"
-            :estados-oferta-proyecto="estadosOfertaProyecto"
-            :flag-rentabilidad-proyecto-estados="true"
-            @actualizarEstados="actualizarEstados"
-            :disabled-rent-inicaly-valor-oferta="disabledRentInicalyValorOferta"
-            :disabled-rentmin-obj="disabledRentMinObj"
-            :no-paginacion="true"
+              :headers="headersEstados"
+              :elements="estadosOfertaProyectoArray"
+              :estados-oferta-proyecto="estadosOfertaProyecto"
+              :disabled-rent-inicaly-valor-oferta="disabledRentInicalyValorOferta"
+              :disabled-rent-min-obj="disabledRentMinObj"
+              :no-paginacion="true"
           ></componente-tabla>
         </v-row>
     <!--Boton para añadir presupuesto, solo puede verse en proyectos de cliente con rent  -->
@@ -71,7 +69,7 @@
             </v-date-picker>
           </v-menu>
           <v-btn color="primary" v-if="showEditPresupuesto"
-          :disabled="newFinalDate == '' || plusBudget == '' || plusBudget <= 0 " @click="acceptPresupuesto">{{ $t('bAccept') }}</v-btn>
+                 :disabled="newFinalDate === '' || plusBudget === '' || plusBudget <= 0 " @click="acceptPresupuesto">{{ $t('bAccept') }}</v-btn>
         </v-row>
 
         <v-row class="mx-3 my-3"><h3 class="mt-3">{{ $t('tEjecutionData') }}</h3></v-row>
@@ -82,7 +80,7 @@
                          scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
                          rentabilidad_header_light: isDark, rentabilidad_header_light: !isDark}"
                 style="width: 100% !important;"
-                ref="componenteTabla"
+                ref="ejecucionesRentabilidad"
               :headers="headers"
                 :no-paginacion = "true"
               :elements="filasEjecucion"
@@ -136,6 +134,12 @@ import {consultasRentabilidadService} from "@/services/proyectos/consultasRentab
 import {empleadosService} from "@/services/mantenimiento/empleados.service";
 import ComponenteTabla from "../ComponenteTabla.vue"
 import dialogAvisos from "@/components/Avisos/Dialog";
+
+const PROPUESTA = 3
+const ACUERDO = 4
+const PERDIDA = 5
+const PEDIDO = 6
+const CIERRE = 7
 
 
   export default {
@@ -299,6 +303,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
           if (response.data !== ""){
             this.estadosOfertaProyecto = response.data
+            console.log(this.estadosOfertaProyecto)
             this.estadosOfertaProyectoArray.push(this.estadosOfertaProyecto)
             this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
           }
@@ -390,12 +395,13 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         })
       },
       saveEjecuciones(){
-        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta).then(() => {
-          return true
-        }).catch((error) => {
-          this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-          return false
+        consultasRentabilidadService.saveEjecuciones(this.rentabilidadProyecto, this.estadosOfertaProyecto.valorOferta)
+            .then(() => {
+              return true
+            }).catch((error) => {
+              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              return false
         })
       },
       volcadoIasRentabilidad(){
@@ -413,11 +419,11 @@ import dialogAvisos from "@/components/Avisos/Dialog";
       save() {
         this.estadoProyecto.idEstadoProyecto = this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
         /** PROPUESTA = 3 */
-        if (this.estadoProyecto.idEstadoProyecto === 3){
+        if (this.estadoProyecto.idEstadoProyecto === PROPUESTA){
           this.saveEstadosOferta()
         }
         /** ACUERDO = 4, PEDIDO = 6 */
-        if (this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6){
+        if (this.estadoProyecto.idEstadoProyecto === ACUERDO || this.estadoProyecto.idEstadoProyecto === PEDIDO){
           this.saveEjecuciones()
         }
       },
@@ -439,7 +445,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
         //El presupuesto solo lo podrá añadir Admin, RC o Director
         return
         (this.roles.includes("ROLE_RESP_COMERCIAL") || this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR")) &&
-        (this.estadoProyecto.idEstadoProyecto == 4 || this.estadoProyecto.idEstadoProyecto == 4)
+        (this.estadoProyecto.idEstadoProyecto === ACUERDO || this.estadoProyecto.idEstadoProyecto == PEDIDO)
       },
 
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
@@ -613,7 +619,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
             }
             else {
               if(isNaN(parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1])) ||
-                  (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) == 0)) {
+                  (parseFloat(this.distribucionIngresos[index]) - parseFloat(this.costeTotal[index-1]) === 0)) {
                 margen[index] = 0
               }
             }
@@ -626,16 +632,12 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 
       disableSave()  {
         /** PROPUESTA = 3, ACUERDO = 4 */
-        if ((this.estadoProyecto.idEstadoProyecto !== 3 && this.estadoProyecto.idEstadoProyecto !== 4) || this.estadoProyecto.idEstadoProyecto === null){
-           return true
-        } else {
-           return false
-        }
+        return (this.estadoProyecto.idEstadoProyecto !== PROPUESTA && this.estadoProyecto.idEstadoProyecto !== ACUERDO) || this.estadoProyecto.idEstadoProyecto === null;
       },
       disabledRentInicalyValorOferta() {
         let propuesta = false
         /** PROPUESTA = 3*/
-        if (this.estadoProyecto.idEstadoProyecto === 3){
+        if (this.estadoProyecto.idEstadoProyecto === PROPUESTA){
           propuesta = true
         }
         if (!this.roles.includes("ROLE_ADMIN") && this.userLoggedInIdCia !== this.$attrs.estadoProyecto.proyecto.idCiaRC){
@@ -646,14 +648,14 @@ import dialogAvisos from "@/components/Avisos/Dialog";
       disabledRentMinObj() {
         var propuesta = false
         /** PROPUESTA = 3*/
-        if (this.estadoProyecto.idEstadoProyecto !== 3){
+        if (this.estadoProyecto.idEstadoProyecto !== PROPUESTA){
           propuesta = true
         }
         return propuesta
       },
       otrosCostesDisabled() {
         /** ACUERDO = 4, PEDIDO = 6 */
-        return this.estadoProyecto.idEstadoProyecto === 4 || this.estadoProyecto.idEstadoProyecto === 6
+        return this.estadoProyecto.idEstadoProyecto === ACUERDO || this.estadoProyecto.idEstadoProyecto === PEDIDO
       },
       estadoProyectoDesplegable() {
         return this.$attrs.estadoProyecto.proyecto
@@ -673,11 +675,6 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 .centered-input >>> input {
   text-align: center
 }
-
-.center {
-  text-align: center
-}
-
 .v-text-field-table>>> input{
   width: 90px;
   text-align: center
