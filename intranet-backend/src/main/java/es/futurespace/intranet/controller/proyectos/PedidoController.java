@@ -232,7 +232,7 @@ public class PedidoController {
             mineType = this.servletContext.getMimeType(urlFichero);
         } else {
             // Formato de archivo incorrecto incorrecto
-            return ResponseEntity.status(500).body(null);
+            throw new IntranetException(InputStreamSource.class, urlFichero);
         }
 
         MediaType mediaType = MediaType.parseMediaType(mineType);
