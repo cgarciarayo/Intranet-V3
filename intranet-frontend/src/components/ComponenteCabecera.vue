@@ -1508,18 +1508,22 @@ export default {
   },
   computed: {
     periodOfValidation(){
-      let fecha = new Date()
+      //Fecha actual
+      let now = new Date()
+
+      //Fecha en periodo de validación
+      let fecha = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
       let fechas = []
 
 
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 7)).toISOString().substring(0,10)
 
-      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
-      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
 
       return {first: fechas[0], last: fechas[6]}
     },

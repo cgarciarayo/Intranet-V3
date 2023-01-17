@@ -339,7 +339,7 @@ const messages = {
     lPauseTime: 'Tiempo de pausa',
     lPeriod: 'Periodo',
     lPeriods: 'Periodos',
-    lPeriodAllocationIs: 'El periodo de imputación es',
+    lPeriodAllocationIs: 'El periodo a validar es',
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
     lPerformingSearch: 'Realizando búsqueda',
