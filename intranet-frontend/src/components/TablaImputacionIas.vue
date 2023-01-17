@@ -273,6 +273,11 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '../components/TooltipTabla.vue'
 
 
+const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
+const VACACIONES_ID = 1
+const FIESTAS_OFICIALES_ID = 2
+const DIAS_FUTURE_ID = 13
+
 export default {
   name: "TablaImputacionIas",
   components:{
@@ -325,6 +330,7 @@ export default {
       rowsToDelete:[],
 
       infoHelp: false, //Modal para v-dialog con la información,
+      actividadDesarrollo: null
     }
   },
   computed:{
@@ -453,9 +459,10 @@ export default {
           proyectoService.retrieveProjectInfo(item.idProyecto).then(
               (result) => {
                 if (result.data) {
+
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                  result.data.proyecto.actividad = this.proyectoOriginal.activities[2];
-                  result.data.proyecto.activities = [this.proyectoOriginal.activities[2]];
+                  result.data.proyecto.actividad = this.actividadDesarrollo;
+                  result.data.proyecto.activities = [this.actividadDesarrollo];
                   if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
                     result.data.proyecto.idEstado = 3;
                   } else {
@@ -480,6 +487,9 @@ export default {
 
     },
     saveProyectoSelector(item) {
+
+      //Aquí se guardará la actividad Desarrollo del Proyecto/Producto
+      this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
 
       let proyectosSelected = []
       this.rows.forEach((item) =>{ //Guardo en el array los ids de los proeyctos seleccionados
@@ -516,8 +526,8 @@ export default {
               proyecto.activities = this.proyectoOriginal.activities
             }
             else {
-              proyecto.actividad = this.proyectoOriginal.activities[2]
-              proyecto.activities = [this.proyectoOriginal.activities[2]]
+              proyecto.actividad = this.actividadDesarrollo
+              proyecto.activities = [this.actividadDesarrollo]
             }
             proyecto.nombre=result.data.nombre
             proyecto.idProyecto=result.data.idProyecto
@@ -552,11 +562,15 @@ export default {
     },
     activitiesDisabled(item) {
       let disabled = false
-      if(item.idTipoActividad === 1 || item.idTipoActividad === 2 || item.idTipoActividad === 13 || item.idTipoActividad === 21){
+      if(item.idTipoActividad === VACACIONES_ID ||
+          item.idTipoActividad === FIESTAS_OFICIALES_ID ||
+          item.idTipoActividad === DIAS_FUTURE_ID ||
+          item.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID){
         disabled = true
       }
+
       let actividadesSeleccionadasP0 = []
-      let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto == 0) //Selecciono las imputaciones al pr 0
+      let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0
 
       imputacionesProyecto0.forEach((i) =>{
         actividadesSeleccionadasP0.push(i.actividad == null ? null : i.actividad.idTipoActividad)
@@ -786,7 +800,7 @@ export default {
   },
   created() {
     this.rowsBeginning = this.rows
-  }
+  },
 }
 </script>
 
