@@ -378,6 +378,9 @@ public enum ErroresEnum {
     COMPANY_COUNTRY_NULL("1624", "Company country is null"),
     COMPANY_REGION_NULL("1625", "Company region is null"),
 
+
+    FILE_NOT_FOUND("8000", "Fichero no encontrado"),
+
     NOT_FOUND("9999", "Ha habido un error");
 
     private final String code;

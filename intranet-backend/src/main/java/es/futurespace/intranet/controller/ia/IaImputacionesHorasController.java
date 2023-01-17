@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.ia;
 
 
-import es.futurespace.intranet.dto.ia.IAPorSemanaDTO;
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
@@ -45,9 +44,7 @@ public class IaImputacionesHorasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
@@ -90,6 +87,12 @@ public class IaImputacionesHorasController {
             throw new IntranetException(ModelAndView.class);
         } finally {
             log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, httpStatus);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

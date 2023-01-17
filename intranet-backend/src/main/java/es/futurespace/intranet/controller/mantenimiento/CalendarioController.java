@@ -64,7 +64,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_GET_CALENDARBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaCalendarios> result = calendarioService.getCalendarByIdOfficeAndYear(idOficina, periodo);
 
@@ -102,7 +102,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_GET_WORKDAYBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaTiposJornadas> result = calendarioService.getWorkdayTypesByIdOfficeAndYear(idOficina, periodoAplicacion);
 
@@ -140,7 +140,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_GET_EXPIRATIONBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             CaCalendariosVacaciones result = calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
 
@@ -177,7 +177,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_UPDATE_WORKDAYTYPES, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaTiposJornadas> resultList = calendarioService.saveOrUpdateWorkdayTypes(tiposJornadasList);
 
@@ -217,7 +217,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             CaCalendariosVacaciones result = calendarioService.saveOrUpdateVacationData(datosVacaciones);
 
@@ -249,7 +249,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaTiposJornadas> tiposJornadasList = dto.getTiposJornadasList();
             CaCalendariosVacaciones datosVacaciones = dto.getDatosVacaciones();
@@ -300,7 +300,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_UPDATE_CALENDARDAYS, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
             return ResponseEntity.created(new URI(URI_BASE))
@@ -337,7 +337,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaCalendarios> resultList = calendarioService.deleteCalendar(calendariosList);
 
@@ -377,7 +377,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_GET_CALENDARBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             List<CaCalendarios> result = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
 
@@ -415,7 +415,7 @@ public class CalendarioController {
             log.info(LogConstants.LOG_GET_FESTIVESBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            validateUserLogin(userLogin);
+            checkCurrentUserIsLogged(userLogin);
 
             Integer result = calendarioService.findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina);
 
@@ -439,10 +439,11 @@ public class CalendarioController {
      * @param userLoggedIn String con el nombre del usuario
      * @throws IntranetException UNAUTHORIZED
      */
-    private void validateUserLogin(String userLoggedIn) throws IntranetException {
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
+
 
 }

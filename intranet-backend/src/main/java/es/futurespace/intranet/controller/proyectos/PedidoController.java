@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -152,9 +153,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
@@ -213,15 +212,12 @@ public class PedidoController {
         try {
             resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
             httpStatus = HttpStatus.OK;
-
         } catch (IOException e) {
-            throw new IntranetException(InputStreamSource.class, urlFichero);
-
+            throw new IntranetException(ErroresEnum.NOT_FOUND);
         }
 
         if (resource == null) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
@@ -233,7 +229,7 @@ public class PedidoController {
             mineType = this.servletContext.getMimeType(urlFichero);
         } else {
             // Formato de archivo incorrecto incorrecto
-            return ResponseEntity.status(500).body(null);
+            throw new IntranetException(InputStreamSource.class, urlFichero);
         }
 
         MediaType mediaType = MediaType.parseMediaType(mineType);
@@ -256,9 +252,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.PUT);
@@ -312,6 +306,11 @@ public class PedidoController {
             throw new IntranetException(PrPedidos.class,null);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 

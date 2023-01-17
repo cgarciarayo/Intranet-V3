@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,9 +61,7 @@ public class ValoresController {
 
             /* Check current user */
             Integer idCiaUsuarioAlta = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioAlta == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioAlta);
 
             /* Set params for Valores new */
             valoresNew.setDescripcion(valores.getDescripcion());
@@ -111,9 +110,7 @@ public class ValoresController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             List<CtValores> valoresList = (filtroActivo) ?
                     valoresService.getValoresFiltereActive() :
@@ -156,9 +153,7 @@ public class ValoresController {
 
             /* Check current user */
             Integer idCiaUsuarioBaja = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioBaja == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioBaja);
 
             /* Set params for Valores */
             CtValores valoresAux = valoresService.findValoresByIdValores(idValores);
@@ -203,9 +198,7 @@ public class ValoresController {
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
-            if (idCiaUsuarioModi == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(idCiaUsuarioModi);
 
             /* Set params for ValoresNew */
             CtValores valoresNew = new CtValores();
@@ -261,9 +254,7 @@ public class ValoresController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            if (userLogin == null) {
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             /* Getting Valores */
             CtValores valoresFind = valoresService.findValoresByIdValores(idValores);
@@ -286,6 +277,17 @@ public class ValoresController {
                     HttpStatus.OK);
         }
 
+    }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
     }
 }
 

@@ -47,12 +47,10 @@ public class DomiciliosEmpleadoController {
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null || !SecurityUtils.isCurrentUserInRole("ROLE_ADMIN")) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLogged);
 
         try {
             List<EmDomiciliosEmpleado> domicilios = domicilioEmpleadoService.getAll();
@@ -61,7 +59,7 @@ public class DomiciliosEmpleadoController {
             log.error(e);
             throw new IntranetException(EmDomiciliosEmpleado.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -75,14 +73,8 @@ public class DomiciliosEmpleadoController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
-            throw new IntranetException(ErrorConstants.MSGERROR_SOLO_PUEDE_LISTAR_DOMICILIOS + ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
@@ -105,27 +97,20 @@ public class DomiciliosEmpleadoController {
     @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERPROVISIONALEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<DomicilioDTO> getProvisional(@Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
-            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
-            throw new IntranetException(ErrorConstants.MSGERROR_SOLO_PUEDE_LISTAR_DOMICILIOS + ErroresEnum.UNAUTHORIZED);
-        }
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        checkCurrentUserIsLogged(userLogged);
 
         try {
             DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLoggedIn, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
+            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogged, userUidCia, DomiciliosEmpleadoController.class.getSimpleName());
             return new ResponseEntity<>(domicilio, httpStatus);
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(DomicilioDTO.class, idCiaEmpleado);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
 
     }
@@ -175,14 +160,8 @@ public class DomiciliosEmpleadoController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()) {
-            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
-            throw new IntranetException(ErrorConstants.MSGERROR_SOLO_CREAR_PUEDE_CAMBIAR_DOMICILIO + ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
         try {
             domicilioEmpleadoService.newAdress(domicilio, userUidCia);
@@ -208,15 +187,8 @@ public class DomiciliosEmpleadoController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        } else if (!listRoles.contains("ROLE_ADMIN") && userUidCia != domicilio.getIdCiaEmpleado().intValue()) {
-            log.error(LogConstants.LOG_ERROR_LISTADODOMICILIOS, DomiciliosEmpleadoController.class.getSimpleName());
-            throw new IntranetException(ErrorConstants.MSGERROR_SOLO_PUEDE_CAMBIAR_DOMICILIO + ErroresEnum.UNAUTHORIZED);
-        }
-
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_DOMICILIO, DomiciliosEmpleadoController.class.getSimpleName());
 
         try {
@@ -227,6 +199,18 @@ public class DomiciliosEmpleadoController {
             throw new IntranetException(DomicilioDTO.class, domicilio);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    /**
+     * Valida que el usuario que llame al método sea valido
+     *
+     * @param userLoggedIn String con el nombre del usuario
+     * @throws IntranetException UNAUTHORIZED
+     */
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 

@@ -64,10 +64,7 @@ public class ClientesController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
         try {
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             // Obtenemos la lista de Clientes con Paginacion del servicio
 
             Page<ClClientes> clientes = clientesService.getClientsPageable(pageable, userTextFilter);
@@ -96,10 +93,7 @@ public class ClientesController {
 
         log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
-            /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getAllClientesInClientesLimitedDTO());
         } catch (IntranetException e) {
             log.info(e);
@@ -127,9 +121,7 @@ public class ClientesController {
         log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesByIdProjectsDTO(idProjects));
         } catch (IntranetException e) {
             log.info(e);
@@ -156,9 +148,7 @@ public class ClientesController {
         log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
         } catch (IntranetException e) {
             log.info(e);
@@ -186,9 +176,7 @@ public class ClientesController {
         log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesByRC(idCiaRC));
         } catch (IntranetException e) {
             log.info(e);
@@ -216,9 +204,7 @@ public class ClientesController {
 
         try {
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesFromProjectsByCurrentUser(fromActiveProjects));
         } catch (IntranetException e) {
             log.info(e);
@@ -249,10 +235,7 @@ public class ClientesController {
             log.info(LogConstants.LOG_CREATE_CLIENT, userLogin, RequestMethod.POST);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-
+            checkCurrentUserIsLogged(userLogin);
             cliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             ClClientes clienteCreated = clientesService.createCliente(cliente);
 
@@ -290,9 +273,7 @@ public class ClientesController {
             log.info(LogConstants.LOG_UPDATE_CLIENT, userLogin, RequestMethod.PUT);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             cliente.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             ClClientes clienteCreated = clientesService.updateCliente(cliente);
@@ -310,6 +291,18 @@ public class ClientesController {
             throw new IntranetException(ClClientes.class, cliente);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+    /**
+     * Valida que el usuario que llame al método sea valido
+     *
+     * @param userLoggedIn String con el nombre del usuario
+     * @throws IntranetException UNAUTHORIZED
+     */
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 

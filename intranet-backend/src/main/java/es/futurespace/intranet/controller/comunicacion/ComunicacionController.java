@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.comunicacion;
 
-import es.futurespace.intranet.controller.rentabilidad.RentabilidadController;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
@@ -56,9 +55,7 @@ public class ComunicacionController {
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
         List<CmDocumentos> cmDocumentosList;
 
-        if (empleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(empleado);
         String procedencia = empleado.getOficina().getNombre();
         try {
             cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
@@ -87,10 +84,8 @@ public class ComunicacionController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String nombre = documento.getNombre();
+        checkCurrentUserIsLogged(userLoggedIn);
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
         try {
             log.info(LOG_NEW_DOCUMENT, userLoggedIn, RequestMethod.POST, nombre);
 
@@ -128,9 +123,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idDocument = documento.getIdDocumento();
 
-        if (userUidCia == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userUidCia);
         try {
             log.info(LOG_UPDATE_DOCUMENT_ID, userLoggedIn, RequestMethod.POST, idDocument);
 
@@ -167,9 +160,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LOG_DELETE_DOCUMENT_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idDocumento);
@@ -196,9 +187,7 @@ public class ComunicacionController {
         String url;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
             return new ResponseEntity<>(url, HttpStatus.OK);
@@ -226,9 +215,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<CmVideos> cmVideosList;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
 
@@ -257,9 +244,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String nombre = video.getNombre();
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LOG_NEW_VIDEO,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
@@ -299,9 +284,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idVideo = video.getIdVideo();
 
-        if (userUidCia == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userUidCia);
         try {
             log.info(LOG_UPDATE_VIDEO_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, idVideo);
@@ -338,9 +321,7 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             log.info(LOG_DELETE_VIDEO_ID,
                     userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
@@ -366,10 +347,7 @@ public class ComunicacionController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
         try {
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
             return new ResponseEntity<>(tiposVideo, httpStatus);
@@ -383,6 +361,22 @@ public class ComunicacionController {
             throw new IntranetException(CmDocumentos.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    private void checkCurrentUserIsLogged(EmEmpleados empleado) throws IntranetException {
+        if (empleado == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
+    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
+        if (idCiaUsuarioAlta == null) {
+            throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
 }

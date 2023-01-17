@@ -374,6 +374,11 @@ import { calendarioService } from "@/services/mantenimiento/calendario.service";
 import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import dialogAvisos from "@/components/Avisos/Dialog";
 
+const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
+const VACACIONES_ID = 1
+const FIESTAS_OFICIALES_ID = 2
+const DIAS_FUTURE_ID = 13
+
 export default {
   components: {
     proyectoSelector,
@@ -490,9 +495,10 @@ export default {
     },
     activitiesDisabled(item) {
       return (
-        item.idTipoActividad === 1 ||
-        item.idTipoActividad === 2 ||
-        item.idTipoActividad === 13
+          item.idTipoActividad === VACACIONES_ID ||
+          item.idTipoActividad === FIESTAS_OFICIALES_ID ||
+          item.idTipoActividad === DIAS_FUTURE_ID ||
+          item.idProyecto === DESAROLLO_PROYECTO_PRODUCTO_ID
       );
     },
     getUserLoggedIn() {
@@ -643,29 +649,26 @@ export default {
               1 +
               "-" +
               date.getDate();
-            if (
-              (result.data.proyecto.fechaGarantia === null &&
+            if ((result.data.proyecto.fechaGarantia === null &&
                 result.data.proyecto.fechaFin >= dateString) ||
-              result.data.proyecto.fechaGarantia >= dateString
-            ) {
-              proyectoService
-                .retrieveProjectInfo(result.data.proyecto.idProyecto)
+              result.data.proyecto.fechaGarantia >= dateString) {
+
+
+              proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto)
                 .then((result) => {
-                  result.data.proyecto.equiposTrabajo =
-                    result.data.equiposTrabajo;
+                  result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
+                  console.log(result.data.proyecto.actividad)
+                  console.log(this.proyecto0.activities[2])
                   result.data.proyecto.actividad = this.proyecto0.activities[2];
-                  result.data.proyecto.activities = [
-                    this.proyecto0.activities[2],
-                  ];
-                  if (
-                    result.data.proyecto.idCiaRT === this.user.idCiaEmpleado
-                  ) {
-                    result.data.proyecto.idEstado = 3;
-                    this.rows.splice(
-                      this.rows.indexOf(item),
-                      1,
-                      this.addDefaultDayTime(result.data.proyecto, true)
-                    );
+                  result.data.proyecto.activities = [this.proyecto0.activities[2],];
+
+                  if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
+                      result.data.proyecto.idEstado = 3;
+                      this.rows.splice(
+                        this.rows.indexOf(item),
+                        1,
+                        this.addDefaultDayTime(result.data.proyecto, true)
+                      );
                   } else if (
                     result.data.proyecto.equiposTrabajo.some((elem) => {
                       return (
@@ -727,6 +730,7 @@ export default {
       this.dialogProyectoSelector = true;
     },
     saveProyectoSelector(item) {
+      console.log('ha entrado')
       this.dialogProyectoSelector = false;
       proyectoService
         .retrieveProjectInfo(item[0].idProyecto)
@@ -736,6 +740,7 @@ export default {
             item[0].actividad = null;
             item[0].activities = this.proyecto0.activities;
           } else {
+            console.log(this.proyecto0.activities[2])
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }

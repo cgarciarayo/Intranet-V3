@@ -57,14 +57,9 @@ public class ContactoController {
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_CREARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
-
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLogged, RequestMethod.POST);
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLoggedIn);
+        log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLoggedIn, RequestMethod.POST);
         try {
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CtContactos retrievedContactos = contactosService.createContacto(ctContactos);
@@ -96,11 +91,8 @@ public class ContactoController {
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLogged);
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogged, RequestMethod.POST);
         try {
@@ -135,13 +127,10 @@ public class ContactoController {
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLogged);
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLogged, RequestMethod.GET);
         List<CtContactos> resultList;
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
@@ -156,7 +145,7 @@ public class ContactoController {
             log.info(e);
             throw new IntranetException(CtContactos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
     }
 
@@ -174,12 +163,9 @@ public class ContactoController {
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLogged);
+
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             log.info(LogConstants.LOG_GET_CTCONTACTOS, userLogged, RequestMethod.GET, id);
@@ -212,12 +198,9 @@ public class ContactoController {
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
-
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        checkCurrentUserIsLogged(userLogged);
+
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_CONTACTOSID, userLogged, RequestMethod.DELETE, idContacto);
         try {
@@ -231,6 +214,18 @@ public class ContactoController {
             throw new IntranetException(CtContactos.class, idContacto);
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+        }
+    }
+
+    /**
+     * Valida que el usuario que llame al método sea valido
+     *
+     * @param userLoggedIn String con el nombre del usuario
+     * @throws IntranetException UNAUTHORIZED
+     */
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

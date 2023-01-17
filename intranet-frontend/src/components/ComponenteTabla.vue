@@ -107,7 +107,7 @@
         <span>Coincidencias de periodos de vacaciones con el resto del equipo</span>
       </v-row>
 
-      <v-row class="d-flex flex-row justify-space-between mb-8" v-if="historial && (!noPaginacion || noPaginacion === null) " >
+      <v-row class="d-flex flex-row justify-space-between mb-8" v-if="historial && !noPaginacion " >
         <v-row class="ml-3 mt-3">
           <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
           <v-select v-model="itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
@@ -169,23 +169,23 @@
         <!-- Dias de sobreesfuerzo -->
         <template v-slot:[`item.estadoSolicitud`]="{item}">
 
-          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+          <badge v-if="item.estadoSolicitud.estado === 'Pendiente'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Cancelada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Validada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Disfrutada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudDisfrutada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Rechazada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudRechazada'">
           </badge>
@@ -436,7 +436,7 @@
                      v-bind="attrs"
                      v-on="on"
                       :disabled="item.solicitudesVacaciones.estadoVacaciones.estado === 'Validada' ? true:
-                       item.solicitudesVacaciones.estadoVacaciones.estado === 'Disfrutada' ? true : false"
+                       item.solicitudesVacaciones.estadoVacaciones.estado === 'Disfrutada'"
               >
                 <v-icon >mdi-check-circle-outline</v-icon>
               </v-btn>
@@ -466,7 +466,7 @@
 
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
+              <v-btn v-if="flagValidacionVacacionesManager" icon small color="red" :disabled="item.estadoSolicitud.estado === 'Cancelada' || item.estadoSolicitud.estado === 'Validada' || item.estadoSolicitud.estado === 'Rechazada'"
                      @click="confirmarRechazo(item)"
                      class="ml-5"
                      v-bind="attrs"
@@ -498,46 +498,46 @@
 
         <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
 
-          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+          <badge v-if="item.estadoSolicitud.estado === 'Pendiente'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Cancelada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Validada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Disfrutada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudDisfrutada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Rechazada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudCancelada'">
           </badge>
         </template>
         <template v-slot:[`item.estadoVacaciones`]= "{item}">
 
-          <badge v-if="item.estadoVacaciones.estado == 'Pendiente'"
+          <badge v-if="item.estadoVacaciones.estado === 'Pendiente'"
                  :title="item.estadoVacaciones.estado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.estadoVacaciones.estado == 'Cancelada'"
+          <badge v-if="item.estadoVacaciones.estado === 'Cancelada'"
                  :title="item.estadoVacaciones.estado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.estadoVacaciones.estado == 'Validada'"
+          <badge v-if="item.estadoVacaciones.estado === 'Validada'"
                  :title="item.estadoVacaciones.estado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.estadoVacaciones.estado == 'Disfrutada'"
+          <badge v-if="item.estadoVacaciones.estado === 'Disfrutada'"
                  :title="item.estadoVacaciones.estado"
                  :type="'solicitudDisfrutada'">
           </badge>
-          <badge v-if="item.estadoVacaciones.estado == 'Rechazada'"
+          <badge v-if="item.estadoVacaciones.estado === 'Rechazada'"
                  :title="item.estadoVacaciones.estado"
                  :type="'solicitudCancelada'">
           </badge>
@@ -780,7 +780,7 @@
         </template>
 
         <!------------- slots para rentabilidad ------------------->
-        <template v-if="flagRentabilidadProyectoEstados" v-slot:[`item.valorOferta`]="{ item }">
+        <template v-slot:[`item.valorOferta`]="{ item }">
             <v-text-field
                 v-model="item.valorOferta"
                 placeholder="Cantidad"
@@ -791,10 +791,10 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <template v-else v-slot:[`item.valorOferta`]="{ item }">
+        <!--<template v-else v-slot:[`item.valorOferta`]="{ item }">
             {{ formatterEuro(item.valorOferta) }}
-        </template>
-        <template v-if="flagRentabilidadProyectoEstados" v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+        </template>-->
+        <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
               placeholder="Porcentaje"
@@ -805,11 +805,10 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <template v-else v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
+        <!--<template v-else v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
           {{ item.rentabilidadMinimaObjetivo + '%'}}
-        </template>
-        <template v-if="flagRentabilidadProyectoEstados" v-slot:[`item.rentabilidadActualFinal`]="{ item }">
-          <div class="mt-3">
+        </template>-->
+        <template v-slot:item.rentabilidadActualFinal="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
               </p>
@@ -825,14 +824,13 @@
                   - (item.rentabilidadInicial*0.1)))" class="display-1 yellow--text">
                 {{ item.rentabilidadActualFinal + ' %' }}
               </p>
-            </div>
         </template>
-        <template v-else v-slot:[`item.rentabilidadActualFinal`]="{ item }">
+        <!--<template v-else v-slot:[`item.rentabilidadActualFinal`]="{ item }">
           <v-chip :color="getColor(item.rentabilidad)" dark>
             {{ item.rentabilidadActualFinal + '%'}}
           </v-chip>
-        </template>
-        <template v-if="flagRentabilidadProyectoEstados" v-slot:[`item.rentabilidadInicial`]="{ item }">
+        </template>-->
+        <template v-slot:[`item.rentabilidadInicial`]="{ item }">
           <v-text-field
             v-model="item.rentabilidadInicial"
             placeholder="Porcentaje"
@@ -843,9 +841,9 @@
             :disabled="disabledRentInicalyValorOferta"
         ></v-text-field>
         </template>
-        <template v-else v-slot:[`item.rentabilidadInicial`]="{ item }">
+        <!--<template v-else v-slot:[`item.rentabilidadInicial`]="{ item }">
               {{ item.rentabilidadInicial + '%'}}
-        </template>
+        </template>-->
         <template v-slot:[`item.oferta`]="{ item }">
             <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
@@ -1437,7 +1435,7 @@
       </v-data-table>
     </v-card>
 
-    <v-card color="transparent" elevation="0" class="px-5" v-if="historial && (!noPaginacion || noPaginacion === null)" >
+    <v-card color="transparent" elevation="0" class="px-5" v-if="historial && !noPaginacion" >
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto" >
           <v-row class="ml-2">
@@ -1530,7 +1528,7 @@ export default {
     flagValidacionIaRtVal: {type:Boolean},
     flagEmployeeWithoutIa: {type:Boolean},
     // Rentabilidad de un proyecto
-    noPaginacion: {type:Boolean},
+    noPaginacion: {type:Boolean, default: false},
     disabledRentInicalyValorOferta: {type:Boolean},
     disabledRentMinObj: {type:Boolean},
     otrosCostesDisabled: {type:Boolean},
@@ -1542,7 +1540,7 @@ export default {
     userLoggedInIdCia: {type:Number},
     roles: {type:Array},
     // Datos de ejecución
-    flagRentabilidadProyectoDatosEjecucion: {type:Boolean},
+    flagRentabilidadProyectoDatosEjecucion: {type:Boolean, default: false},
     rentabilidadProyecto:{type:Object},
     fechasRentabilidadProyecto:{type:Array},
     calculoTotalGradoAvance: {type:String},
@@ -2003,9 +2001,11 @@ export default {
     }
 
     //En el caso de que no haya paginación para la tabla de ejecuciones de rentabilidad
-    if(this.noPaginacion){
+    if(this.flagRentabilidadProyectoDatosEjecucion){
       this.itemsPerPage = this.elements.length
     }
+
+
 
 
   },

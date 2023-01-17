@@ -54,9 +54,7 @@ public class UbicacionesController {
             log.info(LogConstants.LOG_GET_ALLUBICACIONES, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             UbicacionesDTO ubicaciones = ubicacionesService.getUbicaciones();
 
@@ -97,9 +95,7 @@ public class UbicacionesController {
             log.info(LogConstants.LOG_GET_ALLPAISES, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             List<CtPaises> paisesList = ubicacionesService.getPaises();
 
@@ -140,9 +136,7 @@ public class UbicacionesController {
             log.info(LogConstants.LOG_GET_ALLPROVINCIAS, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            if (userLogin == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
+            checkCurrentUserIsLogged(userLogin);
 
             List<CtProvincias> provinciasList = ubicacionesService.getProvincias();
 
@@ -165,4 +159,9 @@ public class UbicacionesController {
         }
     }
 
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
 }
