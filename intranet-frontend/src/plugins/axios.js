@@ -14,6 +14,8 @@ AXIOS.interceptors.request.use((config) => {
   return config
 }, (error) => {
 
+  console.log('Error nuevo')
+  console.log(error.data)
   error.headers['errorKey'] = error.data.errorKey
   error.headers['httpStatus'] = error.data.httpStatus
   error.headers['message'] = error.data.message

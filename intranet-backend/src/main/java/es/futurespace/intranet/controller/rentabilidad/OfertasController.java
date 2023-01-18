@@ -23,6 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.ServletContext;
 import java.io.IOException;
+import java.nio.file.NoSuchFileException;
 import java.util.Date;
 import java.util.List;
 
@@ -254,23 +255,24 @@ public class OfertasController {
      * @throws IOException
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
-    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException {
+    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException, IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         Resource resource = null;
         try {
             resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
-            httpStatus = HttpStatus.OK;
 
+        } catch(NoSuchFileException e){
+            log.error(e);
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
         } catch (IOException e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
+            log.error(e);
+            throw new IntranetException(IntranetException.class, urlFichero);
         }
 
         if (resource == null) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return new ResponseEntity<>(httpStatus);
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
         }
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
@@ -282,7 +284,7 @@ public class OfertasController {
             mineType = this.servletContext.getMimeType(urlFichero);
         } else {
             // Formato de archivo incorrecto incorrecto
-            return ResponseEntity.status(500).body(null);
+            throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
         }
 
         MediaType mediaType = MediaType.parseMediaType(mineType);
