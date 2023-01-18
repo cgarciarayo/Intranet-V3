@@ -905,7 +905,7 @@ const messages = {
         title: 'Validators Space',
         IAs: "AIs",
         IaValidation: "IA Validation",
-        holidays: "Holidays"
+        holidaysValidation: "Holidays Validation"
       },
       comercialResponsable: {
         title: 'Sales Manager',

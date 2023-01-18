@@ -477,7 +477,7 @@
       </v-list-item>      
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
         <v-list-item-title style="color:white">{{
-          $t("menu.others.validatorsSpace.holidays")
+          $t("menu.others.validatorsSpace.holidaysValidation")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link to="/intranet/ia/validacion/validador">
