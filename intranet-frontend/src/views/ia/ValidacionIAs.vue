@@ -21,7 +21,11 @@
       <!--El primer componente cabecera se ha comentado porque es el que permite traer cualquier periodo de validacion
       Se ha usado el segundo que solo permite validar en base al periodo de validación de V2-->
       <!--<componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flagInitialDate="true" :searchFunction="getIAs"/>-->
-    <componente-cabecera ref="componenteCabecera" :pageTitle="this.pageTitle" :flag-week-date = "true" :searchFunction="getIAs" />
+    <componente-cabecera
+        ref="componenteCabecera"
+        :pageTitle="this.pageTitle"
+        :flag-week-date = "true"
+        :searchFunction="getIAs"/>
     <v-card  elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3" v-show="!iasPendientesValidarManager">
         <v-row>
           <v-col cols="6" md="6">
@@ -31,7 +35,7 @@
             </label>
           </v-col>
         </v-row>
-      </v-card>
+    </v-card>
 
       <!-- Ias rechazadas -->
     <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
@@ -363,6 +367,24 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject
       this.buttonYesOrNo = false
     },
+    //Método que se ejecuta inicialmente para cargar las fechas del período de validación
+    inicializacionFechas(){
+      let now = new Date();
+      //Fecha dentro del periodo de validación
+      let fecha = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)
+
+      let fechas = []
+
+      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
+      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() === 0 ? -6:1) + 7)).toISOString().substring(0,10)
+
+      this.fechas = fechas;
+    },
     dateSelection(date){
       let fecha = new Date(date)
       let fechas = []
@@ -403,7 +425,7 @@ export default {
       let datePeriodoValidacion = new Date(date)
       let datePeriodoImputacion = new Date(datePeriodoValidacion)
       datePeriodoImputacion.setDate(datePeriodoImputacion.getDate() - 6)
-      let fecha = new Date(datePeriodoImputacion).toISOString().substring(0,10)
+      let fecha = new Date(datePeriodoValidacion).toISOString().substring(0,10)
 
       return fecha
     },
@@ -1041,9 +1063,6 @@ export default {
       for(let proyecto in this.iasPendientesManager){
         for(let empleado in this.iasPendientesManager[proyecto]){
           for(let periodoImputacion in this.iasPendientesManager[proyecto][empleado]){
-            //Contenido -> console.log(this.iasPendientesManager[proyecto])
-            //Key       -> console.log(proyecto)
-
             if(periodoImputacion == imputation){
               delete this.iasPendientesManager[proyecto][empleado][periodoImputacion]
             }
@@ -1065,7 +1084,9 @@ export default {
     }
   },
   created(){
-    this.dateSelection(new Date())
+
+    //this.dateSelection(new Date())
+    this.inicializacionFechas()
     this.userRoles()
     this.$watch(
       () => this.$route.params.originView, (toParams, previousParam) => {
