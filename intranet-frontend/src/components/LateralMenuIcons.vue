@@ -518,7 +518,7 @@
         </template>        
         <v-list-item link to="/intranet/ia/consulta/responsableComercial">
           <v-list-item-title style="color:white">{{
-            $t("menu.personalSpace.consults.comercialResponsable")
+            $t("menu.others.comercialResponsable.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
@@ -622,7 +622,7 @@
         </v-list-item>
         <v-list-item link to="/intranet/ia/consulta/director">
           <v-list-item-title style="color:white">{{
-            $t("menu.personalSpace.consults.director")
+            $t("menu.others.directors.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>        
         <v-list-item link to="/intranet/gestionProyectos/director">

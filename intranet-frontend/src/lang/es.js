@@ -1009,6 +1009,7 @@ const messages = {
                 projects: "Proyectos",
                 consults: {
                     title: "Consultas",
+                    IAs: "IAs",
                     holidays: "Vacaciones",
                     costEffectiveness: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
