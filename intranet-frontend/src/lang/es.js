@@ -972,7 +972,11 @@ const messages = {
                 title: 'Espacio de Validadores',
                 IAs: "IAs",
                 IaValidation: "Validación IA",
-                holidaysValidation: "Validación Vacaciones"
+                holidaysValidation: "Validación Vacaciones",
+                consults: {
+                    title: "Consultas",
+                    IAs: "IAs",
+                  }
             },
             comercialResponsable: {
                 title: 'Responsable Comercial',

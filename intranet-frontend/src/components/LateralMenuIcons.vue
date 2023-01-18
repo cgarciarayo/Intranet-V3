@@ -469,12 +469,7 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.validatorsSpace.title")
         }}</v-list-item-title>
-      </template>
-      <v-list-item link to="/intranet/ia/consulta/validador">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.validatorsSpace.IAs")
-        }}</v-list-item-title>
-      </v-list-item>      
+      </template>      
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.validatorsSpace.holidaysValidation")
@@ -485,6 +480,18 @@
           $t("menu.others.validatorsSpace.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.validatorsSpace.consults.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link to="/intranet/ia/consulta/validador">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.validatorsSpace.consults.IAs")
+          }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
     </v-list-group>
     <!-- Responsable comercial -->
     <v-list-group style="color:white" no-action v-if="isRC">
