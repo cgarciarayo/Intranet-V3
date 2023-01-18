@@ -460,6 +460,12 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
     Integer getIdPeriodoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
 
     /**
+     * Query para obtener una lista con los id del periodo de imputación pasando por parametro el id de la imputacion a un proyecto
+     **/
+    @Query(value = "SELECT ia.idPeriodoImputacion FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto IN (:idImputacionProyecto) ")
+    List<Integer> getIdsPeriodoByIdImputacionProyecto(@Param("idImputacionProyecto") List<Integer> idImputacionProyecto);
+
+    /**
      * @param idPeriodoImputacion id del periodo de imputación
      * @return lista con los estados de las imputaciones
      */

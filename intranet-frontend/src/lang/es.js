@@ -24,7 +24,7 @@ const messages = {
     lAdditionalVacationDays: 'Días adicionales de vacaciones',
     lAdditionalVacationDaysDescription: 'Días que se compran de vacaciones adicionales a los establecidos.',
     lAllocationValidated: 'Imputación validada',
-    lValidatorProject: '"IAs Pendientes de Validar',
+    lValidatorProject: 'IAs Pendientes de Validar',
     lAllocationRejected: 'Imputación rechazada',
     lAllocationCompleted: 'Imputación completada',
     lAlarmType: 'Tipo de Alarma',
