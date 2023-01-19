@@ -659,6 +659,11 @@
           $t("menu.others.administrationRrhh.employees")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'empleadosDeManager' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.employeeManager")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
           <v-list-item-title style="color:white">{{
@@ -746,11 +751,7 @@
             )
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'empleadosDeManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.employeeManager")
-          }}</v-list-item-title>
-        </v-list-item>
+
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.ValidationStatement")
