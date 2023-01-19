@@ -541,7 +541,7 @@
             >mdi-account-voice</v-icon
           ></v-list-item-icon
         >
-        <v-list-item-title class="pl-3 menu-title-bold" style="color:red">{{
+        <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>         
