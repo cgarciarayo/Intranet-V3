@@ -318,7 +318,7 @@ export default {
                 this.estadoFichaje=2
                 this.conectado=false
                 this.disabledConnect=false
-                this.disabledPause=false
+                this.disabledPause=true
                 this.disabledDisconnect=true
               }
               else if(fichaje===2){
