@@ -1062,4 +1062,6 @@ export default {
   color: white !important;
 }
 
+
+
 </style>
