@@ -8,7 +8,6 @@
         :icon="icon"
         :persistent="isPersistent"
     >
-
     </dialog-avisos>
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
@@ -59,22 +58,7 @@
             <p class="ml-2 mb-0 color-modificada" v-else>{{ estadoIARechazada }}</p>
           </v-row>
         </div>
-        <!--
-        <v-col cols="12" sm="2">
-          <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
-        </v-col>
-        <v-col cols="12" sm="2">
-          <span>{{this.estadoIARechazada}}</span>
-          <span class="green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
-        </v-col>
-        <v-col cols="12" sm="2">
-          <span class="red--text font-weight-bold">{{ $t('lAllocationRejected') }}</span>
-        </v-col>
-        <v-col cols="12" sm="3">
-          <span class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
-        </v-col>
 
-        -->
         <div class="mr-5">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
@@ -136,7 +120,7 @@
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-rechazada" v-else-if="estadoIA === 'Rechazada'">{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
@@ -146,42 +130,8 @@
         </v-row>
         <v-row>
           <v-col cols="12" sm="2">
-            <!--          Filtro por fecha inicio desde-->
-            <!--<v-menu class="px-4 ma-4" v-model="calendarInitialDate" ref="menuStartDateEnd" :close-on-content-click="false"
-                    min-width="auto" transition="scale-transition" offset-y>
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
-                              :value="initialDate" readonly :label="$t('lStartDate')"
-                              v-bind="attrs" v-on="on">
-                </v-text-field>
-              </template>
-              <v-date-picker
-                  @input="calendarInitialDate=false"
-                  v-model="initialDate"
-                  :min="finalDate"
-                  width="300"
-                  locale="es-ES">
-              </v-date-picker>
-            </v-menu> -->
           </v-col>
           <v-col cols="12" sm="2">
-            <!--          Filtro por fecha inicio desde-->
-            <!--  <v-menu class="px-4 ma-4" v-model="calendarFinalDate" ref="menuStartDateEnd" :close-on-content-click="false"
-                      min-width="auto" transition="scale-transition" offset-y>
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field outlined class="text-field-class" append-icon="mdi-calendar-month-outline"
-                                :value="finalDate" readonly :label="$t('lEndDate')"
-                                v-bind="attrs" v-on="on">
-                  </v-text-field>
-                </template>
-                <v-date-picker
-                    @input="calendarFinalDate=false"
-                    v-model="finalDate"
-                    :max="initialDate"
-                    width="300"
-                    locale="es-ES">
-                </v-date-picker>
-              </v-menu> -->
           </v-col>
           <v-col cols="12" sm="8" align="right">
             <v-tooltip content-class="custom-tooltip" bottom>
