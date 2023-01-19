@@ -35,6 +35,7 @@ AXIOS.interceptors.response.use((response) => {
 },
 async (error) => {
 
+  console.log('Ha entrado al error',error)
 
   //Se ha introducido los datos de la excepción en el header porque en el front de la intranet se cogen del front
   // y tras el cambio de estructura al mandar las expce
@@ -57,12 +58,12 @@ async (error) => {
     sessionStorage.setItem('token', store.getters.refreshToken)
     store.dispatch(REFRESH_TOKEN, store.getters.refreshToken).then()
     sessionStorage.removeItem('refreshToken')
+    store.commit('activateSesionDialog', true)
   } else if (error.response.status === 403) {
     sessionStorage.removeItem('refreshToken')
-    // is status is forbidden, redirect to 403 view    
+    // is status is forbidden, redirect to 403 view
     store.dispatch(AUTH_LOGOUT, true).then()
-    store.commit('activateSesionDialog', true)
-    //router.push('/').then()
+    router.push('/').then()
   } else {
     // for other errors, reject the response
     return Promise.reject(error)
