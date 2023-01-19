@@ -42,14 +42,29 @@
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title class="mx-0 px-0">
-        <v-col class="mx-0 px-0" cols="auto"><h3>{{ $t('lActivityAllocationRejected') }}</h3></v-col>
+        <v-row>
+          <h3 class="ml-5 my-3">{{ $t('lActivityAllocationRejected') }}</h3>
+        </v-row>
       </v-card-title>
+
       <v-spacer></v-spacer>
-      <v-row class="mb-2">
+
+      <v-row class="mb-2 d-flex justify-space-between">
+        <div style="width: 50% !important;">
+          <v-row class="ml-3 mt-3">
+            <p class=" font-weight-bold ml-2">{{ $t('lEstadoIAs') }}: </p>
+            <p class="ml-2 mb-0 color-pendiente"  v-if="estadoIARechazada === 'Pendiente'">{{ estadoIARechazada }}</p>
+            <p class="ml-2 mb-0 color-completada" v-else-if="estadoIARechazada === 'Completada'">{{ estadoIARechazada }}</p>
+            <p class="ml-2 mb-0 color-rechazada"  v-else-if="estadoIARechazada === 'Rechazada'">{{ estadoIARechazada }}</p>
+            <p class="ml-2 mb-0 color-modificada" v-else>{{ estadoIARechazada }}</p>
+          </v-row>
+        </div>
+        <!--
         <v-col cols="12" sm="2">
           <span class=" font-weight-bold">{{ $t('lEstadoIAs') }}: </span>
         </v-col>
         <v-col cols="12" sm="2">
+          <span>{{this.estadoIARechazada}}</span>
           <span class="green--text font-weight-bold">{{ $t('lAllocationValidated') }}</span>
         </v-col>
         <v-col cols="12" sm="2">
@@ -58,7 +73,9 @@
         <v-col cols="12" sm="3">
           <span class="font-weight-bold">{{ $t('lAllocationCompleted') }}</span>
         </v-col>
-        <v-col cols="12" sm="3" align="right">
+
+        -->
+        <div class="mr-5">
           <v-tooltip content-class="custom-tooltip" bottom>
             <template v-slot:activator="{ on, attrs }">
               <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
@@ -86,7 +103,7 @@
             </template>
             <span>{{ this.$t('bDeleteRow') }}</span>
           </v-tooltip>
-        </v-col>
+        </div>
       </v-row>
       <tabla-imputacion-ias
           :rows="rowsRechazada"
@@ -117,8 +134,8 @@
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-wifi-alert</v-icon>
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
-          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA == 'Pendiente'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA == 'Completada'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
@@ -250,6 +267,7 @@ import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 
+
 export default {
   name: 'imputacionActividadSemanal',
 
@@ -261,7 +279,7 @@ export default {
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              let p1 = new Promise((resolve, reject) => {
+              let p1 = new Promise((resolve) => {
                 resolve(this.saveIA())
               });
               p1.then(value => {
@@ -279,7 +297,7 @@ export default {
     } else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-          let p1 = new Promise((resolve, reject) => {
+          let p1 = new Promise((resolve) => {
             resolve(this.saveIARechazadaLeave())
           });
           p1.then(value => {
@@ -311,6 +329,7 @@ export default {
       icon: '',
       result: null,
       estadoIA: '',
+      estadoIARechazada: '',
       initialDate: '',
       calendarInitialDate: false,
       finalDate: '',
@@ -396,11 +415,7 @@ export default {
   },
   computed: {
     saveButtonDisabled() {
-      if (this.saveButton) {
-        return true
-      } else {
-        return false
-      }
+      return this.saveButton;
     },
     pageTitle() {
       return this.$route.meta.title
@@ -505,7 +520,7 @@ export default {
         imputacion = {}
         imputacion.idProyecto = row.idProyecto
         imputacion.idTipoActividad = row.actividad.idTipoActividad
-        if (row.idEstado != 3 && rechazada) {
+        if (row.idEstado !== 3 && rechazada) {
           row.idEstado = 5
         }
         imputacion.idEstado = row.idEstado
@@ -701,11 +716,7 @@ export default {
 
               });
             }
-            if (this.rows.length >= 2) {
-              this.deleteEnabled = true;
-            } else {
-              this.deleteEnabled = false;
-            }
+            this.deleteEnabled = this.rows.length >= 2;
 
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
             this.estadoIA = resultIA.data.estadoImputacion.nombre
@@ -768,7 +779,7 @@ export default {
       }
       this.calendario.data.forEach(element => {
         let index = fechas.indexOf(element.fechaCalendario)
-        if (index != -1) {
+        if (index !== -1) {
           if (element.idTipoDia === null) {
             horas[index] = 0
           } else {
@@ -819,11 +830,7 @@ export default {
       return aux
     },
     proveIsValidated() {
-      if (this.idEstadoImputacion == 3) {
-        this.saveButton = true
-      } else {
-        this.saveButton = false
-      }
+      this.saveButton = this.idEstadoImputacion == 3;
     },
     removeRow() {
       if (this.rowsToDelete.length !== 0) {
@@ -988,21 +995,21 @@ export default {
     Date.prototype.GetDaysOfWeek = function (actual) {
       let fechas = []
       if (actual) {
-        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1))).toISOString().substring(0, 10)
-        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
+        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
       } else {
-        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
-        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() == 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
+        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
       }
       return fechas
     }
@@ -1082,7 +1089,8 @@ export default {
                               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
                               this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             } else {
-                              this.estadoIA = resultRechazada.data.estadoImputacion.nombre
+                              console.log(resultRechazada.data)
+                              this.estadoIARechazada = resultRechazada.data.estadoImputacion.nombre
                               this.iaRechazada = true
                               resultRechazada.data.imputacionesProyectos.forEach((ia) => {
                                     let proyecto = {...ia.proyecto}
@@ -1132,15 +1140,5 @@ export default {
 <style scoped>
 .input-number >>> input {
   text-align: center;
-}
-
-.text-red {
-  color: #dd5555 !important;
-  font-weight: bold;
-}
-
-.text-green {
-  color: #54bd54 !important;
-  font-weight: bold;
 }
 </style>
