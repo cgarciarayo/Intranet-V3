@@ -24,7 +24,7 @@ const messages = {
     lAdditionalVacationDays: 'Días adicionales de vacaciones',
     lAdditionalVacationDaysDescription: 'Días que se compran de vacaciones adicionales a los establecidos.',
     lAllocationValidated: 'Imputación validada',
-    lValidatorProject: 'Proyectos Validador',
+    lValidatorProject: 'IAs Pendientes de Validar',
     lAllocationRejected: 'Imputación rechazada',
     lAllocationCompleted: 'Imputación completada',
     lAlarmType: 'Tipo de Alarma',
@@ -380,7 +380,7 @@ const messages = {
     lRechazado: 'Rechazado',
     lRejected: 'Rechazada',
     lRejectedIA: 'IA Rechazada',
-    lRejectedIAs: 'IAs Rechazadas',
+    lRejectedIAs: 'IAs Modificadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
     lRequired: 'Campo obligatorio',
@@ -972,7 +972,11 @@ const messages = {
                 title: 'Espacio de Validadores',
                 IAs: "IAs",
                 IaValidation: "Validación IA",
-                holidays: "Vacaciones"
+                holidaysValidation: "Validación Vacaciones",
+                consults: {
+                    title: "Consultas",
+                    IAs: "IAs",
+                  }
             },
             comercialResponsable: {
                 title: 'Responsable Comercial',
@@ -1005,6 +1009,7 @@ const messages = {
                 projects: "Proyectos",
                 consults: {
                     title: "Consultas",
+                    IAs: "IAs",
                     holidays: "Vacaciones",
                     costEffectiveness: "Rentabilidad",
                     monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
@@ -1034,13 +1039,13 @@ const messages = {
                     title: 'Calendarios',
                 },
                 employees: 'Empleados',
+                employeeManager: 'Empleado por Manager',
                 consults: {
                     title: 'Consultas',
                     IAs: 'IAs',
                     IAsState: 'Estado IA',
                     yieldDocument: 'Informe de productividad',
                     ValidationStatement: 'Estado de validación',
-                    employeeManager: 'Empleado por Manager',
                     holidays: 'Vacaciones',
                     PastHolidays: 'Vacaciones pasadas',
                     projects: "Rentabilidad",

@@ -469,15 +469,10 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.validatorsSpace.title")
         }}</v-list-item-title>
-      </template>
-      <v-list-item link to="/intranet/ia/consulta/validador">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.validatorsSpace.IAs")
-        }}</v-list-item-title>
-      </v-list-item>      
+      </template>      
       <v-list-item link :to="{ name: 'validacionVacaciones' }">
         <v-list-item-title style="color:white">{{
-          $t("menu.others.validatorsSpace.holidays")
+          $t("menu.others.validatorsSpace.holidaysValidation")
         }}</v-list-item-title>
       </v-list-item>
       <v-list-item link to="/intranet/ia/validacion/validador">
@@ -485,6 +480,18 @@
           $t("menu.others.validatorsSpace.IaValidation")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-group style="color:white" sub-group no-action>
+        <template v-slot:activator>
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.validatorsSpace.consults.title")
+          }}</v-list-item-title>
+        </template>
+        <v-list-item link to="/intranet/ia/consulta/validador">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.validatorsSpace.consults.IAs")
+          }}</v-list-item-title>
+        </v-list-item>
+      </v-list-group>
     </v-list-group>
     <!-- Responsable comercial -->
     <v-list-group style="color:white" no-action v-if="isRC">
@@ -511,7 +518,7 @@
         </template>        
         <v-list-item link to="/intranet/ia/consulta/responsableComercial">
           <v-list-item-title style="color:white">{{
-            $t("menu.personalSpace.consults.comercialResponsable")
+            $t("menu.others.comercialResponsable.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
@@ -615,7 +622,7 @@
         </v-list-item>
         <v-list-item link to="/intranet/ia/consulta/director">
           <v-list-item-title style="color:white">{{
-            $t("menu.personalSpace.consults.director")
+            $t("menu.others.directors.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>        
         <v-list-item link to="/intranet/gestionProyectos/director">
@@ -651,6 +658,11 @@
         <v-list-item-title style="color:white">{{
           $t("menu.others.administrationRrhh.employees")
         }}</v-list-item-title>
+      </v-list-item>
+      <v-list-item link :to="{ name: 'empleadosDeManager' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.employeeManager")
+          }}</v-list-item-title>
       </v-list-item>
       <v-list-group style="color:white" sub-group no-action>
         <template v-slot:activator>
@@ -739,11 +751,7 @@
             )
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'empleadosDeManager' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.employeeManager")
-          }}</v-list-item-title>
-        </v-list-item>
+
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.ValidationStatement")

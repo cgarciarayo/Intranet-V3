@@ -905,7 +905,11 @@ const messages = {
         title: 'Validators Space',
         IAs: "AIs",
         IaValidation: "IA Validation",
-        holidays: "Holidays"
+        holidaysValidation: "Holidays Validation",
+        consults: {
+          title: "Consults",
+          IAs: "AIs",
+        }
       },
       comercialResponsable: {
         title: 'Sales Manager',
@@ -933,6 +937,7 @@ const messages = {
         projects: "Projects",
         consults: {
           title: "Consults",
+          IAs: "AIs",
           holidays: "Holidays",
           costEffectiveness: "Cost effectiveness",
           monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
