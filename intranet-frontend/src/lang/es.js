@@ -1000,7 +1000,7 @@ const messages = {
                 overexertion: {
                     title: "Sobreesfuerzo",
                     overexertion: "Solicitud Sobreesfuerzo",
-                    consultoverexertion: "Consultas Sobreesfuerzo",
+                    consultoverexertion: "Sobreesfuerzo",
                 },
 
             },

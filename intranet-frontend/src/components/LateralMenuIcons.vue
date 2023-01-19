@@ -544,24 +544,12 @@
         <v-list-item-title class="pl-3 menu-title-bold" style="color:white">{{
           $t("menu.others.managers.title")
         }}</v-list-item-title>
-      </template>
-      <v-list-group style="color:white" sub-group no-action>
-        <template v-slot:activator>
-          <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.title")
-            }}</v-list-item-title>
-        </template>        
-        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/mánager">
-          <v-list-item-title style="color:white">{{
-              $t("menu.others.managers.overexertion.consultoverexertion")
-            }}</v-list-item-title>
-        </v-list-item>
+      </template>         
         <v-list-item link :to="{ name: 'solicitudSobreesfurzo' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
         </v-list-item>
-      </v-list-group>
       <v-list-item link :to="{ name: 'validacionVacacionesManager' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.managers.validation")
@@ -578,6 +566,11 @@
               $t("menu.others.managers.consults.title")
             }}</v-list-item-title>
         </template>
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/mánager">
+          <v-list-item-title style="color:white">{{
+              $t("menu.others.managers.overexertion.consultoverexertion")
+            }}</v-list-item-title>
+        </v-list-item>
         <v-list-item link to="/intranet/ia/consulta/mánager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.consults.IAs")
