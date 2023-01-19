@@ -707,7 +707,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                     //iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
-                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
+                    Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
                     iaPeriodoImputacionesRepository.postIdEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
                     Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                     log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
