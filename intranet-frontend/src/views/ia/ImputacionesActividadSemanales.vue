@@ -121,6 +121,7 @@
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-rechazada" v-else-if="estadoIA === 'Rechazada'">{{ estadoIA }}</p>
+          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA}}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
