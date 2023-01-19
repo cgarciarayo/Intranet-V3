@@ -60,6 +60,29 @@ import ConsultaVacaciones from "@/views/vacaciones/ConsultaVacaciones"
 import SolicitudDiasSobreesfuerzo from "@/views/solicitudes/SolicitudDiasSobreesfuerzo";
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
+import store from '@/store'
+
+
+function requireAuth (to, from, next){
+    if(!store.getters.token){
+       next('/')
+    }else{
+        next()
+    }
+}
+
+function requireAdmin (to, from, next){
+    if (!isAdmin()) {
+        next('/error/403')
+        return
+    }else{
+        next()
+    }
+}
+
+function isAdmin(){
+    return JSON.parse(store.getters.user).roles.map(rol => rol.idRol === 1).length !== 0;
+}
 
 
 Vue.use(VueRouter)
@@ -74,6 +97,7 @@ const routes = [
         path: '/intranet',
         name: 'Dashboard',
         component: Dashboard,
+        beforeEnter: requireAuth,
         children: [
             {
                 path: '/intranet/inicio',
@@ -151,12 +175,14 @@ const routes = [
                 path: '/intranet/ia/administracion',
                 name: 'administracion',
                 component: AdministracionIAs,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tAdministracion')}
             },
             {
                 path: '/intranet/ia/largoPlazo',
                 name: 'largoPlazo',
                 component: IAsLargoPlazo,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tLargoPlazo')}
             },
             {
@@ -261,6 +287,7 @@ const routes = [
             {
                 path: '/intranet/vacaciones/validacionVacacionesRRHH',
                 name: 'validacionVacacionesRRHH',
+                beforeEnter: requireAdmin,
                 component: ValidacionVacacionesRRHH,
                 meta: {requiresAuth: true, title: i18n.t('tHolidaysValidationRRHH')}
             },
@@ -363,102 +390,119 @@ const routes = [
             {
                 path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
                 name: 'consultaRentabilidadMensualIngresos',
+                beforeEnter: requireAdmin,
                 component: RentabilidadMensualIngresos,
                 meta: {requiresAuth: true, title: i18n.t('tMonthlyIncomeDistribution')}
             },
             {
                 path: '/intranet/gestionProyectos/consulta/consultasProyectosCalidad',
                 name: 'consultasProyectosCalidad',
+                beforeEnter: requireAdmin,
                 component: ConsultaCalidad,
                 meta: {requiresAuth: true, title: i18n.t('tQuality')}
             },
             {
                 path: '/intranet/comunicacion/videos',
                 name: 'videos',
+                beforeEnter: requireAdmin,
                 component: Videos,
                 meta: {requiresAuth: true, title: i18n.t('tVideos')}
             },
             {
                 path: '/intranet/comunicacion/documentos',
                 name: 'documentos',
+                beforeEnter: requireAdmin,
                 component: Documentos,
                 meta: {requiresAuth: true, title: i18n.t('tDocuments')}
             },
             {
                 path: '/intranet/mantenimiento/alarmas',
                 name: 'alarmas',
+                beforeEnter: requireAdmin,
                 component: Alarmas,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoAlarmas')}
             },
             {
                 path: '/intranet/mantenimiento/compañia',
                 name: 'compañia',
+                beforeEnter: requireAdmin,
                 component: Compañia,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoCompañia')}
             },
             {
                 path: '/intranet/mantenimiento/puestos',
                 name: 'puestos',
+                beforeEnter: requireAdmin,
                 component: Puestos,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoPuestos')}
             },
             {
                 path: '/intranet/mantenimiento/calendario',
                 name: 'calendario',
+                beforeEnter: requireAdmin,
                 component: Calendario,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoCalendario')}
             },
             {
                 path: '/intranet/mantenimiento/roles',
                 name: 'roles',
+                beforeEnter: requireAdmin,
                 component: Roles,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoRoles')}
             },
             {
                 path: '/intranet/mantenimiento/clientes',
                 name: 'clientes',
+                beforeEnter: requireAdmin,
                 component: Clientes,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoClientes')}
             },
             {
                 path: '/intranet/mantenimiento/rentabilidad',
                 name: 'rentabilidad',
+                beforeEnter: requireAdmin,
                 component: Rentabilidad,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoRentabilidad')}
             },
             {
                 path: '/intranet/mantenimiento/sectores',
                 name: 'sectores',
+                beforeEnter: requireAdmin,
                 component: Sectores,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoSectores')}
             },
             {
                 path: '/intranet/mantenimiento/compromisos',
                 name: 'compromisos',
+                beforeEnter: requireAdmin,
                 component: Compromisos,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoCompromisos')}
             },
             {
                 path: '/intranet/mantenimiento/tipoActividad',
                 name: 'tipoActividad',
+                beforeEnter: requireAdmin,
                 component: TipoActividad,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoActividad')}
             },
             {
                 path: '/intranet/mantenimiento/contactos',
                 name: 'contactos',
+                beforeEnter: requireAdmin,
                 component: Contactos,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoContactos')}
             },
             {
                 path: '/intranet/mantenimiento/tipoCliente',
                 name: 'tipoCliente',
+                beforeEnter: requireAdmin,
                 component: TipoCliente,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoCliente')}
             },
             {
                 path: '/intranet/mantenimiento/empleado',
                 name: 'empleado',
+                beforeEnter: requireAdmin,
                 component: Empleados,
                 meta: {requiresAuth: true, title: i18n.t('tEmployeesMaintenance')}
             },
@@ -466,12 +510,14 @@ const routes = [
                 path: '/intranet/mantenimiento/tipoDesarrollo',
                 name: 'tipoDesarrollo',
                 component: TiposDesarrollo,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoDesarrollo')}
             },
             {
                 path: '/intranet/mantenimiento/empleadosDeManager',
                 name: 'empleadosDeManager',
                 component: EmpleadosManager,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager')}
             },
             // {
@@ -483,18 +529,21 @@ const routes = [
             {
                 path: '/intranet/mantenimiento/tipoProyecto',
                 name: 'tipoProyecto',
+                beforeEnter: requireAdmin,
                 component: TipoProyecto,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoTipoProyecto')}
             },
             {
                 path: '/intranet/mantenimiento/estadosOferta',
                 name: 'estadosOferta',
+                beforeEnter: requireAdmin,
                 component: EstadosOferta,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEstadosOferta')}
             },
             {
                 path: '/intranet/mantenimiento/unidadesEjecucion',
                 name: 'unidadesEjecucion',
+                beforeEnter: requireAdmin,
                 component: UnidadesEjecucion,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoUnidadesEjecucion')}
             },
@@ -502,42 +551,49 @@ const routes = [
                 path: '/intranet/mantenimiento/estadosProyecto',
                 name: 'estadosProyecto',
                 component: EstadosProyecto,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEstadosProyecto')}
             },
             {
                 path: '/intranet/mantenimiento/valores',
                 name: 'valores',
                 component: Valores,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoValores')}
             },
             {
                 path: '/intranet/mantenimiento/probabilidadesVenta',
                 name: 'probabilidadesVenta',
                 component: ProbVentas,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoProbabilidadesVenta')}
             },
             {
                 path: '/intranet/fichaje/fichajes',
                 name: 'fichajes',
                 component: ConsultasFichajes,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tConsultaFichajes')}
             },
             {
                 path: '/intranet/fichaje/horasTotales',
                 name: 'horasTotales',
                 component: ConsultaHorasTotales,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tConsultTotalHours')}
             },
             {
                 path: '/intranet/fichaje/tarjetas',
                 name: 'tarjetas',
                 component: GestionTarjetas,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tGestionTarjetas')}
             },
             {
                 path: '/intranet/fichaje/desgloseMensual',
                 name: 'desgloseMensual',
                 component: DesgloseMensual,
+                beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMonthlyBreakdown')}
             }
         ]

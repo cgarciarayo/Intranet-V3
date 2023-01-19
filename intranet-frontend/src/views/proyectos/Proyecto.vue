@@ -1417,6 +1417,7 @@ export default {
       uriOrder: null,
       offerFile: null,
       orderFile: null,
+      validFilename: null,
 
       dedicationPorcentage: 0,
       dedicationPorcentageEdit: 0,

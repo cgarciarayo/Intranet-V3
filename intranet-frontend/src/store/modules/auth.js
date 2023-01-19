@@ -25,6 +25,7 @@ const state = {
     loginError: null,
     user: sessionStorage.getItem('user'),
     expiredSessionDialog: false,
+    idAdmin : false
 }
 
 /**
@@ -38,6 +39,7 @@ const getters = {
     getLoginError: state => state.loginError,
     expiredSessionDialog: state => state.expiredSessionDialog,
 }
+
 
 /**
  * Actions for auth
