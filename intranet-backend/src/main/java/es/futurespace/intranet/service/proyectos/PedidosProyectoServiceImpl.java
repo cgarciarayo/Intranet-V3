@@ -680,7 +680,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
-
+        log.info("Archivo a validar:" + nombre);
         final Pattern PATTERN = Pattern.compile(REGEX);
         final Matcher MATCHER = PATTERN.matcher(nombre);
 

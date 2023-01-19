@@ -97,6 +97,8 @@ const messages = {
     lDateBeforeCurrent: 'La fecha seleccionada no puede ser antes que la actual',
     lDateRequest: 'Fecha de solicitud',
     lDateStringFormat: 'es-ES',
+    lDenieddAccess: 'Acceso denegado',
+    lDenieddAccessDoesNotHavePermissions: 'No tiene permisos para acceder a esta página',
     lDedicationPercentage: '% Dedicación',
     lDegreeOfProgress: 'Grado de avance',
     lDeleteAlert: 'Operación de borrado realizada correctamente',
