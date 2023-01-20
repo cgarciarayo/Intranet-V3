@@ -554,14 +554,6 @@ export default {
                 imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
                   this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                   this.iaRechazada = false
-                  imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.$store.getters.user.idCiaEmpleado, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
-                      .then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
-                        this.idsProyectos = []
-                      }).catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
                   resolve(true)
                 }).catch(error => {
                   this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
@@ -601,19 +593,12 @@ export default {
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
         this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
         this.iaRechazada = false
-        imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
-            .then(() => {
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
-              this.idsProyectos = []
-              return true
-            }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
       }).catch(error => {
         this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
         return false
       })
+
+
 
       return true
     },
