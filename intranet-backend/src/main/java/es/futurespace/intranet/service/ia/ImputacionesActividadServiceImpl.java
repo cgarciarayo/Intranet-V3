@@ -24,6 +24,7 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -42,6 +43,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
@@ -56,9 +58,11 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.format.TextStyle;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
+import static es.futurespace.intranet.utils.constants.ApiConstants.ESTADO_IA_MODIFICADA;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -91,6 +95,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ConsultaEstadoExcelView consultaEstadoExcelView;
     private final ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView;
 
+    private final EmailService emailService;
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
                                             CalendarioService calendarioService,
@@ -107,7 +112,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             ConsultaEstadoExcelView consultaEstadoExcelView,
                                             Environment env, ProyectoRepository proyectoRepository,
                                             CtEstadosImputacionesRepository ctEstadosImputacionesRepository,
-                                            ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView) {
+                                            ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView, EmailService emailService) {
         this.entityManager = entityManager;
         this.calendarioService = calendarioService;
         this.periodoImputacionesRepository = periodoImputacionesRepository;
@@ -125,6 +130,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
         this.proyectoRepository = proyectoRepository;
         this.consultaIAsEstadoValidacionesExcelView = consultaIAsEstadoValidacionesExcelView;
+        this.emailService = emailService;
     }
 
     public ModelAndView exportConsultaEstado(List<ConsultaEstadoDTO> informes, Date fechaInicio, Date fechaFin, List<Integer> idsCiaEmpleados, List<String> nombreEmpleados, String estado, HttpServletResponse response
@@ -571,8 +577,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /**
+     *
+     *
+     * @param imputacionActividadDTO
+     * @param controlVista(Imputacion de la IA = 0, IAs pasadas = 1, IAs administración = 2)
+     * @return
+     * @throws IntranetException
+     */
+
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
+
+
+
         try {
             // Valida los datos recibidos
             this.validateImputacionActividadDTO(imputacionActividadDTO, controlVista);
@@ -752,11 +770,55 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             new Date(System.currentTimeMillis()), SecurityUtils.getCurrentUserUidCia());
                 }
             }
+
+            if(controlVista == 0){
+                enviarCorreoRTyManager(imputacionActividadDTO);
+            }
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
             return true;
         } catch (Exception e) {
             log.error(e + " - " + e.getStackTrace()[0].getLineNumber());
             throw e;
+        }
+    }
+
+    public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO){
+
+        AtomicBoolean managerAvisado = new AtomicBoolean(false);
+
+        //Obtengo el mánager del empleado que imputa
+        EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(
+                empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).getIdCiaManager());
+
+        //Recorro los proyectos para realizar el envío de correos
+        for(ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()){
+
+            try{
+                //Si la imputación se encuentra modificada
+                if(imputacion.getIdEstado() == ESTADO_IA_MODIFICADA){
+                    if(imputacion.getIdProyecto() == 0 && manager != null && !managerAvisado.get()){
+                        managerAvisado.set(true);
+                        emailService.emailAvisoManagerRtIARechazadaEditada(
+                                SecurityUtils.getCurrentUserLogin(),
+                                manager,
+                                proyectoRepository.findProyectoById(imputacion.getIdProyecto()),
+                                imputacionActividadDTO.getFechaInicio().toString(),
+                                imputacionActividadDTO.getFechaFin().toString());
+
+                    }else if(proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null){
+                        emailService.emailAvisoManagerRtIARechazadaEditada(
+                                SecurityUtils.getCurrentUserLogin(),
+                                proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico(),
+                                proyectosRepository.findProyectoById(imputacion.getIdProyecto()),
+                                imputacionActividadDTO.getFechaInicio().toString(),
+                                imputacionActividadDTO.getFechaFin().toString()
+                        );
+                    }
+                }
+            } catch (MessagingException e) {
+                log.error(e);
+                throw new RuntimeException(e);
+            }
         }
     }
 

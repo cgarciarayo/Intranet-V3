@@ -157,7 +157,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
                        v-on="on" v-show="pastWeekButton"
-                       @click="pastWeekIA(false)">
+                       @click="changeWeekIA(false)">
                   <v-icon>mdi-subdirectory-arrow-left</v-icon>
                 </v-btn>
               </template>
@@ -167,7 +167,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn color="secondary" tile fab small elevation="0" class="mx-2 btn-reporte-ias" v-bind="attrs"
                        v-on="on" v-show="currentWeekButton"
-                       @click="pastWeekIA(true)">
+                       @click="changeWeekIA(true)">
                   <v-icon>mdi-subdirectory-arrow-right</v-icon>
                 </v-btn>
               </template>
@@ -217,6 +217,7 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
+const ESTADO_VALIDADA = 3
 
 
 export default {
@@ -334,6 +335,8 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
+      fechaInicio:'',
+      frechaFin:'',
       pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
@@ -379,6 +382,12 @@ export default {
     },
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
@@ -545,14 +554,6 @@ export default {
                 imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
                   this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                   this.iaRechazada = false
-                  imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.$store.getters.user.idCiaEmpleado, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
-                      .then(() => {
-                        this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
-                        this.idsProyectos = []
-                      }).catch((error) => {
-                    this.gestionAvisos('error', this.$t('tErrorAlert'),
-                        this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  })
                   resolve(true)
                 }).catch(error => {
                   this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
@@ -592,43 +593,44 @@ export default {
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(result => {
         this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
         this.iaRechazada = false
-        imputacionesActividadService.sendRejectedWarningEmailManagerRT(this.idEmpleadoManager, this.idsProyectos, this.fechasActual[0], this.fechasActual[6])
-            .then(() => {
-              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEmailSent'), false, false)
-              this.idsProyectos = []
-              return true
-            }).catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
       }).catch(error => {
         this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
         return false
       })
 
+
+
       return true
     },
-    pastWeekIA(actual) {
+    goLastWeek(){
+      this.fechaInicio = this.fechasAnterior[0]
+      this.fechaFin = this.fechasAnterior[6]
+      this.fechasActual = this.fechasAnterior
+      this.pastWeekButton = false
+      this.currentWeekButton = true
+      this.currentWeek = false
+    },
+    goCurrentWeek(){
+      this.fechaInicio = this.fechas[0]
+      this.fechaFin = this.fechas[6]
+      this.fechasActual = this.fechas
+      this.pastWeekButton = true
+      this.currentWeekButton = false
+      this.currentWeek = true
+    },
+    changeWeekIA(actual) {
       this.rowsBeginning = []
       this.rows = []
       if (actual) {
-        var fechaInicio = this.fechas[0]
-        var fechaFin = this.fechas[6]
-        this.fechasActual = this.fechas
-        this.pastWeekButton = true
-        this.currentWeekButton = false
-        this.currentWeek = true
+        this.goCurrentWeek()
       } else {
-        var fechaInicio = this.fechasAnterior[0]
-        var fechaFin = this.fechasAnterior[6]
-        this.fechasActual = this.fechasAnterior
-        this.pastWeekButton = false
-        this.currentWeekButton = true
-        this.currentWeek = false
+        this.goLastWeek()
       }
+      this.activaSpinner()
       imputacionesActividadService
-          .getIAPorSemana(fechaInicio, fechaFin, this.user.idCiaEmpleado)
+          .getIAPorSemana(this.fechaInicio, this.fechaFin, this.user.idCiaEmpleado)
           .then((resultIA) => {
+            this.desactivaSpinner()
             if (resultIA.data.length === 0) {
               this.rows.push(
                   this.addDefaultDayTime({...this.proyecto0}, true, true, false)
@@ -672,7 +674,7 @@ export default {
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
             this.estadoIA = resultIA.data.estadoImputacion.nombre
 
-            this.proveIsValidated()
+            if(!actual) this.proveIsValidated()
           })
           .catch((error) => {
             this.rows.push(
@@ -780,8 +782,13 @@ export default {
       })
       return aux
     },
+
     proveIsValidated() {
-      this.saveButton = this.idEstadoImputacion == 3;
+
+      if(this.idEstadoImputacion !== null){
+        this.saveButton = this.idEstadoImputacion === ESTADO_VALIDADA;
+      }
+
     },
     removeRow() {
       if (this.rowsToDelete.length !== 0) {
@@ -792,23 +799,38 @@ export default {
             .then((result) => {
 
               let deletedRows = 0
+              console.log(this.rows)
+              console.log(this.rowsToDelete)
               this.rowsToDelete.forEach(i => {
+                //En el caso de que la IA contenga más de una imputación
                 if (result.isConfirmed && this.rows.length > 1) {
+
                   this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
                   deletedRows++
+                  //Si se cumple alguna condición se deshabilitará el botón
                   this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
                       this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
 
-                  this.proveIsValidated()
+                  console.log(this.saveButton)
 
+                  //En el caso de que se haya borrado una IA de la semana anterior se comprobará si está validada
+                  //para así no permitir volver a enviar el IA
+                  if(!this.currentWeek){
+                    this.proveIsValidated()
+                  }
+
+                //En el caso de que la IA contenga una imputación
                 } else if (result.isConfirmed && this.rows.length === 1) {
+
+                  console.log('solo una fila')
                   this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
                   deletedRows++
                   this.deleteEnabled = false
+                  //En el caso de que se haya eliminado la única fila de imputación existente se deshabilitará el botón
                   this.saveButton = true
                   this.rows.push(this.proyecto0)
                 } else if (result.isDismissed) {
@@ -819,7 +841,9 @@ export default {
               this.rowsToDelete = []
               this.$refs.tablaImputaciones.rowsToDelete = []
 
-              this.proveIsValidated()
+              if(!this.currentWeek){
+                this.proveIsValidated()
+              }
             })
       }
     },

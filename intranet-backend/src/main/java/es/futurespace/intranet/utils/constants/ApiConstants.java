@@ -1607,6 +1607,17 @@ public class ApiConstants {
     public static final String ALARMACONTROLLER_BORRARALARMAID_PATH = "/alarmas/{idAlarma}";
 
 
+    ////////////////////////////ESTADOS DE LAS IAS //////////////////////
+
+    public static final Integer ESTADO_IA_PENDIENTE = 1;
+    public static final Integer ESTADO_IA_COMPLETADA = 2;
+    public static final Integer ESTADO_IA_VALIDADA = 3;
+    public static final Integer ESTADO_IA_RECHAZDA = 4;
+    public static final Integer ESTADO_IA_MODIFICADA = 5;
+    public static final Integer ESTADO_IA_DESCONOCIDO = 6;
+
+
+
     /////////////////////////////TOKEN///////////////////////////////
     /**
      * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
