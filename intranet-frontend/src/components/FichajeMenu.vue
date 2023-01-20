@@ -24,7 +24,7 @@
           <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="green" v-model="conectado" disabled ></v-switch>
+            <v-switch color=green v-model="conectado" disabled ></v-switch>
           </v-list-item>
           <v-list-item>
             <v-list-item-icon>
@@ -75,9 +75,9 @@
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
           <v-divider  class="py-2 my-2"></v-divider>
-          <v-list-item>
-            <v-row>
-              <v-col>
+          <v-list-item >
+            <v-row >
+              <v-col class='d-flex justify-space-between'>
                 <v-list-item-title>{{ $t('menu.signingMenu.personalStatus') }}</v-list-item-title>
               </v-col>
               <v-col align="right">
