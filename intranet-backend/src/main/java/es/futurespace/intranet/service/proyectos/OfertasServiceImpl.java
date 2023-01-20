@@ -623,9 +623,16 @@ public class OfertasServiceImpl implements OfertasService {
     private void validateSpecialCharactersFilename(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
         String nombre = oferta.getUrl();
+        String fileName = null;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_CARACTER,
@@ -649,7 +656,15 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void validateFilenameLength(PrOfertas oferta, String userLoggedIn) throws IntranetException {
-        if (oferta.getUrl() != null && oferta.getUrl().length() > 100) {
+        String fileName = null;
+
+        if (oferta.getUrl().contains("\\")) {
+            fileName = oferta.getUrl().substring(oferta.getUrl().lastIndexOf('\\') + 1);
+        } else if (oferta.getUrl().contains("/")) {
+            fileName = oferta.getUrl().substring(oferta.getUrl().lastIndexOf('/') + 1);
+        }
+
+        if (fileName != null && fileName.length() > 100) {
             log.error(LogConstants.LOG_CARACTER2,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);

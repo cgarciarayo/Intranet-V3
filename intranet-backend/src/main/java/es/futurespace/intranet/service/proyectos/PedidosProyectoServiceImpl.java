@@ -680,9 +680,16 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
-        log.info("Archivo a validar:" + nombre);
+        String fileName = null;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
+
         final Pattern PATTERN = Pattern.compile(REGEX);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_CARACTER,
@@ -705,7 +712,15 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     }
 
     private void validateFilenameLength(String nombre, String userLoggedIn) throws IntranetException {
-        if (nombre != null && nombre.length() > 100) {
+        String fileName = null;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
+
+        if (fileName != null && fileName.length() > 100) {
             log.error(LogConstants.LOG_CARACTER2,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
