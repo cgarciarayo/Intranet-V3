@@ -515,17 +515,18 @@
           <v-list-item-title style="color:white">{{
             $t("menu.others.comercialResponsable.consults.title")
           }}</v-list-item-title>
-        </template>        
+        </template>  
+        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
+            <v-list-item-title style="color:white">{{
+              $t( "menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
+          }}</v-list-item-title>
+        </v-list-item>      
         <v-list-item link to="/intranet/ia/consulta/responsableComercial">
           <v-list-item-title style="color:white">{{
             $t("menu.others.comercialResponsable.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
-            <v-list-item-title style="color:white">{{
-              $t( "menu.others.comercialResponsable.consults.monthlyIncomeDistribution")
-          }}</v-list-item-title>
-        </v-list-item>
+        
         <v-list-item link to="/intranet/gestionProyectos/responsableComercial">
           <v-list-item-title style="color:white">{{
             $t("menu.others.comercialResponsable.consults.costEffectiveness")
@@ -727,16 +728,6 @@
             $t("menu.others.administrationRrhh.consults.title")
           }}</v-list-item-title>
         </template>
-        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.qualityProject")
-          }}</v-list-item-title>
-        </v-list-item>
-        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH">
-          <v-list-item-title style="color:white">{{
-              $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
-            }}</v-list-item-title>
-        </v-list-item>
         <v-list-item link :to="{ name: 'consultaRentabilidadMensualIngresos' }">
           <v-list-item-title style="color:white">{{
             $t(
@@ -744,7 +735,22 @@
             )
           }}</v-list-item-title>
         </v-list-item>
-
+         <v-list-item link to="/intranet/ia/consulta/administraciónRRHH">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.IAs")
+          }}</v-list-item-title>
+        </v-list-item>   
+         <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.projects")
+          }}</v-list-item-title>
+        </v-list-item>
+        <v-list-item link :to="{ name: 'consultasProyectosCalidad' }">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.administrationRrhh.consults.qualityProject")
+          }}</v-list-item-title>
+        </v-list-item>
+        
         <v-list-item link :to="{ name: 'consultaEstadoValidacion' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.ValidationStatement")
@@ -755,21 +761,17 @@
             $t("menu.others.administrationRrhh.consults.IAsState")
           }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/ia/consulta/administraciónRRHH">
-          <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.IAs")
-          }}</v-list-item-title>
-        </v-list-item>        
+            
         <v-list-item link :to="{ name: 'informeProductividad' }">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.yieldDocument")
           }}</v-list-item-title>
-        </v-list-item>         
-        <v-list-item link to="/intranet/gestionProyectos/administraciónRRHH">
+        </v-list-item>  
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
-            $t("menu.others.administrationRrhh.consults.projects")
-          }}</v-list-item-title>
-        </v-list-item>
+              $t("menu.others.administrationRrhh.overexertion.consultoverexertion")
+            }}</v-list-item-title>
+        </v-list-item>       
         <v-list-item link to="/intranet/vacaciones/consulta/administraciónRRHH">
           <v-list-item-title style="color:white">{{
             $t("menu.others.administrationRrhh.consults.holidays")
