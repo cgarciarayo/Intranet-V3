@@ -873,7 +873,7 @@ const messages = {
                 title: 'Consultas',
                 director: 'Estado IAs',
                 comercialResponsable: 'Estado IAs',
-                IAs: "Estado IAs",
+                IAs: "IAs",
             },
             holidays: 'Solicitud Vacaciones',
             changeBankAccount: 'Cambio Cuenta Bancaria',
