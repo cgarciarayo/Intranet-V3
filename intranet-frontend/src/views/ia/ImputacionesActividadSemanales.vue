@@ -41,7 +41,7 @@
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title class="mx-0 px-0">
-        <v-row>
+        <v-row >
           <h3 class="ml-5 my-3">{{ $t('lActivityAllocationRejected') }}</h3>
         </v-row>
       </v-card-title>
@@ -89,7 +89,7 @@
           </v-tooltip>
         </div>
       </v-row>
-      <tabla-imputacion-ias
+      <tabla-imputacion-ias class="iarechazada"
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
@@ -120,7 +120,6 @@
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 color-rechazada" v-else-if="estadoIA === 'Rechazada'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA}}</p>
         </v-row>
         <v-row class="pa-2 mt-1">

@@ -48,7 +48,11 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(i)">
+                  <v-icon 
+                  class="mr-4 mt-5" 
+                  v-bind="attrs" 
+                  v-on="on" 
+                  @click="loadIAsRechazadasCard(i)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -151,9 +155,6 @@
                   </componente-tabla>
                 </v-col>
               </v-row>
-           <!--
-            <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
-           -->
           </v-card>
         </v-dialog>
 
@@ -176,40 +177,6 @@
         ></componente-tabla>
       </v-card>
     </v-card>
-
-    <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
-    <!--
-    <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
-      <div><h2>{{ $t('lValidatorProject') }}</h2></div>
-    </v-row>
-    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile v-for="(item,i) in iasPendientesManager" :key="i">
-
-      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
-        <v-row class="d-flex flex-row justify-space-between">
-          <h3 class="ma-5" > {{ e }} </h3>
-        </v-row>
-        <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
-          <h4 class="ml-2">{{periodo}}</h4>
-          <componente-tabla
-            v-if="iasPendientesValidarManager"
-            :headers="getHeaders(imp)"
-            :elements="loadDataPro0(imp)"
-            :callReject="confirmRejectIAPro0"
-            :callAccept="confirmValidatePro0"
-            :loading-data="showLoading"
-            :flag-validacion-ia-rt-val="true"
-            :no-paginacion="true"
-            :obj="imp"
-        ></componente-tabla>
-        </v-card>
-
-
-      </v-card>
-      <v-card-actions v-if="isOpen">
-        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
-      </v-card-actions>
-    </v-card>-->
   </div>
 </template>
 <script>

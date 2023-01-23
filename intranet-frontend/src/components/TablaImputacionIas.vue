@@ -27,6 +27,7 @@
         :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"
         id="tabla-principal"
+      
     >
       <template v-slot:[`header.actividad`] ="{header}">
         <div class="d-flex flex-row justify-start help-button" >
@@ -69,6 +70,7 @@
         >
       </v-select>
       </template>
+      
       <template v-slot:[`item.dias`]="{ item }">
         <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
           <template v-slot:[`item.L`]="{ item }">
@@ -239,9 +241,6 @@
               </template>
             </v-data-table>
           </td>
-          <!-- <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
-            <div>{{ totalSemana }}</div>
-          </td> -->
         </tr>
       </template>
     </v-data-table>
@@ -386,6 +385,7 @@ export default {
       }]
     },
     totalBackground() {
+      //return !this.isDark & this.idPeriodoImputacion === 4 ? 'iarechazada' : 'ianorechazada'
       return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
     }
   },
@@ -696,6 +696,9 @@ export default {
         rowsToDeleteIndex.push(this.rowsToDelete[i].subId)
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
+    },
+    addBackGroundColor: function(item){
+      return item.idPeriodoImputacion === 4 ? 'iarechazada' : 'ianorechazada'
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
