@@ -56,8 +56,8 @@
               </v-tooltip>
             </div>
           </v-row>
-          <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && isIAsLoadedRechazada">
+          <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e" 
+            v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && btnProyectos.get(obj[0].imputacionProyecto.idProyecto.toString()) ^ btnProyectos.get(obj[0].imputacionProyecto.idProyecto.toString())">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :info-actividad="true"
@@ -278,6 +278,7 @@ export default {
       isOpenRechazada: false,
       idProjectSelectedRechazada: null,
       isIAsLoadedRechazada: false,
+      btnProyectos: new Map(),
 
       user: {},
       roles: [],
@@ -334,7 +335,30 @@ export default {
     loadIAsRechazadasCard(idProyecto){
         this.isOpenRechazada=true
         this.idProjectSelectedRechazada = idProyecto
-        this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
+        this.funcionamientoBtn(idProyecto)
+        //this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
+    },
+    a(prueba){
+      console.log(prueba)
+    },
+    funcionamientoBtn(idProyecto){
+      //console.log(this.btnProyectos.size)
+      let existe = false
+      if(this.btnProyectos.size==0){
+        this.btnProyectos.set(idProyecto, true)
+      }else{
+        for (let [key, value] of this.btnProyectos) {
+          //console.log(key+"=="+idProyecto)
+          if(key==idProyecto){
+            existe=true
+            if(value==true){ this.btnProyectos.set(idProyecto, false)}
+            else{ this.btnProyectos.set(idProyecto, true)}
+          }
+        }
+        if(!existe){this.btnProyectos.set(idProyecto, true)}
+      }
+      //console.log(this.btnProyectos)
+      console.log(this.btnProyectos.get(idProyecto)+" == true")
     },
 
     isProyect0(proyect){
