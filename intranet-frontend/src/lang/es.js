@@ -97,6 +97,8 @@ const messages = {
     lDateBeforeCurrent: 'La fecha seleccionada no puede ser antes que la actual',
     lDateRequest: 'Fecha de solicitud',
     lDateStringFormat: 'es-ES',
+    lDenieddAccess: 'Acceso denegado',
+    lDenieddAccessDoesNotHavePermissions: 'No tiene permisos para acceder a esta página',
     lDedicationPercentage: '% Dedicación',
     lDegreeOfProgress: 'Grado de avance',
     lDeleteAlert: 'Operación de borrado realizada correctamente',
@@ -651,7 +653,7 @@ const messages = {
     tMantenimientoValores: 'Valores',
     tMonthlyBreakdown: 'Desglose mensual',
     tDailyBreakdown: 'Desglose por días',
-    tMonthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+    tMonthlyIncomeDistribution: 'Distribución Mensual Ingresos',
     tNewActivity: 'Alta Actividad',
     tNewBankAccount: 'Nueva Cuenta Bancaria',
     tNewCard: 'Nueva Tarjeta',
@@ -871,11 +873,11 @@ const messages = {
                 title: 'Consultas',
                 director: 'Estado IAs',
                 comercialResponsable: 'Estado IAs',
-                IAs: "Estado de IAs",
+                IAs: "Estado IAs",
             },
-            holidays: 'Solicitud de Vacaciones',
-            changeBankAccount: 'Cambio de cuenta bancaria',
-            changeAddress: 'Cambio de domicilio',
+            holidays: 'Solicitud Vacaciones',
+            changeBankAccount: 'Cambio Cuenta Bancaria',
+            changeAddress: 'Cambio Domicilio',
         },
         tools: {
             title: 'Herramientas',
@@ -902,7 +904,7 @@ const messages = {
         rrhh: {
             title: 'Recursos Humanos',
             conciliationMeasure: {
-                title: "Medidas de conciliación",
+                title: "Medidas de Conciliación",
                 conciliationMeasureMadrid: "Madrid",
                 conciliationMeasureCuenca: "Cuenca",
             },
@@ -913,7 +915,7 @@ const messages = {
             },
             team: 'Conoce nuestro equipo',
             corporateBenefits: 'Corporate Benefits',
-            comeWithFriend: 'Trae a un amigo',
+            comeWithFriend: 'Trae a un Amigo',
             blog: 'Blog',
             advisory: 'Asesoría Madrid'
         },
@@ -921,7 +923,7 @@ const messages = {
             title: 'Sistemas',
             incidents: 'Incidencias',
             resources: 'Recursos',
-            securityCertificate: 'Certificado de seguridad',
+            securityCertificate: 'Certificado de Seguridad',
             certificateFuture: 'Certificados Future'
         },
         rgpd: 'RGPD',
@@ -932,22 +934,22 @@ const messages = {
             rsc: 'RSC',
             innovation: 'Innovación',
             communication: {
-                title: 'Imagen corporativa',
+                title: 'Imagen Corporativa',
                 liveOnAir: "Live ons Air",
                 templates: "Plantillas Corporativas",
                 icons: " Iconos",
                 journalist: "Mamá, quiero ser redactor",
                 logotipos: 'Logotipos FutureSpace',
-                manualIdentidad: 'Manual de identidad',
-                otrosRecursos: 'Otros recursos'
+                manualIdentidad: 'Manual de Identidad',
+                otrosRecursos: 'Otros Recursos'
             },
             event: 'Eventos',
             training: {
                 title: 'Formación',
-                check: 'Cheque de formación',
-                request: 'Solicitud de formación',
+                check: 'Cheque de Formación',
+                request: 'Solicitud de Formación',
                 courses: 'Cursos online/charlas',
-                ourKnolege: ' Nuestro conocimiento'
+                ourKnolege: ' Nuestro Conocimiento'
             },
             video: "Videos",
             documents: "Documentos"
@@ -959,13 +961,13 @@ const messages = {
                 title: 'Project Leader',
                 IaValidation: 'Validación IA',
                 projects: "Proyectos",
-                holidaysValidator: "Validación de Vacaciones",
+                holidaysValidator: "Validación Vacaciones",
                 consults: {
                     title: "Consultas",
                     holidays: "Vacaciones",
                     IAs: "IAs",
                     projects: "Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                    monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
                 }
             },
             validatorsSpace: {
@@ -985,7 +987,7 @@ const messages = {
                     title: "Consultas",
                     IAs: "IAs",
                     costEffectiveness: "Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                    monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
                 }
             },
             managers: {
@@ -1012,7 +1014,7 @@ const messages = {
                     IAs: "IAs",
                     holidays: "Vacaciones",
                     costEffectiveness: "Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
+                    monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
                 },
 
             },
@@ -1033,7 +1035,7 @@ const messages = {
                     correctsignig: "Fichajes Correctos",
                     errorSigning: "Fichajes Erróneos",
                 },
-                validationHollidays: 'Validación de Vacaciones',
+                validationHollidays: 'Validación Vacaciones',
                 holidays: 'Vacaciones',
                 calendar: {
                     title: 'Calendarios',
@@ -1044,18 +1046,18 @@ const messages = {
                     title: 'Consultas',
                     IAs: 'IAs',
                     IAsState: 'Estado IA',
-                    yieldDocument: 'Informe de productividad',
-                    ValidationStatement: 'Estado de validación',
+                    yieldDocument: 'Informe Productividad',
+                    ValidationStatement: 'Estado de Validación',
                     holidays: 'Vacaciones',
-                    PastHolidays: 'Vacaciones pasadas',
+                    PastHolidays: 'Vacaciones Pasadas',
                     projects: "Rentabilidad",
-                    monthlyIncomeDistribution: 'Distribución Mensual de Ingresos',
-                    qualityProject: 'Calidad proyecto'
+                    monthlyIncomeDistribution: 'Distribución Mensual Ingresos',
+                    qualityProject: 'Calidad Proyecto'
                 },
                 overexertion: {
                     title: "Sobreesfuerzo",
                     validateOverexertion: "Validación Sobreesfuerzo",
-                    consultoverexertion: "Consultas Sobreesfuerzo",
+                    consultoverexertion: "Sobreesfuerzo",
                 }
             },
             maintenance: {
@@ -1070,17 +1072,17 @@ const messages = {
                 commitments: 'Compromisos',
                 contact: 'Contactos',
                 clients: 'Clientes',
-                offertStatus: 'Estados de las ofertas',
-                projectsStatus: 'Estados de los proyectos',
-                probability: 'Probabilidad de venta',
+                offertStatus: 'Estados Ofertas',
+                projectsStatus: 'Estados Proyectos',
+                probability: 'Probabilidad Venta',
                 stalls: 'Puestos',
                 profitability: 'Rentabilidad',
                 roles: 'Roles',
                 sections: 'Sectores',
-                activityTypes: 'Tipos de actividad',
-                clientsType: 'Tipos de cliente',
-                developmentType: 'Tipos de desarrollo',
-                units: 'Unidades de ejecución',
+                activityTypes: 'Tipos Actividad',
+                clientsType: 'Tipos Cliente',
+                developmentType: 'Tipos Desarrollo',
+                units: 'Unidades Ejecución',
                 values: 'Valores'
             },
         },

@@ -61,6 +61,7 @@ import SolicitudDiasSobreesfuerzo from "@/views/solicitudes/SolicitudDiasSobrees
 import ValidacionDiasSobreesfuerzo from "@/views/solicitudes/ValidacionDiasSobreesfuerzo";
 import ConsultaSobreesfuerzo from "@/views/solicitudes/ConsultaSobreesfuerzo"
 import store from '@/store'
+import AccesoDenegado from "@/views/mantenimiento/AccesoDenegado";
 
 
 function requireAuth (to, from, next){
@@ -72,16 +73,18 @@ function requireAuth (to, from, next){
 }
 
 function requireAdmin (to, from, next){
+    console.log(isAdmin())
     if (!isAdmin()) {
         next('/error/403')
         return
     }else{
         next()
+        return
     }
 }
 
 function isAdmin(){
-    return JSON.parse(store.getters.user).roles.map(rol => rol.idRol === 1).length !== 0;
+    return JSON.parse(store.getters.user).roles.find(rol => rol.idRol === 1) !== undefined;
 }
 
 
@@ -103,6 +106,7 @@ const routes = [
                 path: '/intranet/inicio',
                 name: 'inicio',
                 component: Home,
+                props: true,
                 meta: {requiresAuth: true}
             },
             {
@@ -595,9 +599,17 @@ const routes = [
                 component: DesgloseMensual,
                 beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMonthlyBreakdown')}
-            }
+            },
+            {
+                path: '/error/403',
+                name: 'accesoDenegado',
+                component: AccesoDenegado,
+                beforeEnter: requireAuth,
+                meta: {requiresAuth: true}
+            },
         ]
-    }
+    },
+
 ]
 
 const router = new VueRouter({

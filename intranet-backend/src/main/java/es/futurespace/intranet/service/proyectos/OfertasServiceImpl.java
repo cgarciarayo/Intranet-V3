@@ -623,9 +623,16 @@ public class OfertasServiceImpl implements OfertasService {
     private void validateSpecialCharactersFilename(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
         String nombre = oferta.getUrl();
+        String fileName = oferta.getUrl();
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_CARACTER,
@@ -637,9 +644,16 @@ public class OfertasServiceImpl implements OfertasService {
     private void validateReservedFilenames(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
         String nombre = oferta.getUrl();
+        String fileName = oferta.getUrl();
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (MATCHER.find()) {
             log.error(LogConstants.LOG_RESERVADO,
@@ -649,7 +663,15 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     private void validateFilenameLength(PrOfertas oferta, String userLoggedIn) throws IntranetException {
-        if (oferta.getUrl() != null && oferta.getUrl().length() > 100) {
+        String fileName = oferta.getUrl();
+
+        if (oferta.getUrl().contains("\\")) {
+            fileName = oferta.getUrl().substring(oferta.getUrl().lastIndexOf('\\') + 1);
+        } else if (oferta.getUrl().contains("/")) {
+            fileName = oferta.getUrl().substring(oferta.getUrl().lastIndexOf('/') + 1);
+        }
+
+        if (fileName != null && fileName.length() > 100) {
             log.error(LogConstants.LOG_CARACTER2,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(MAX_LENGTH_FIELD_EXCEEDED);
@@ -659,9 +681,16 @@ public class OfertasServiceImpl implements OfertasService {
     private void validateFileExtension(PrOfertas oferta, String userLoggedIn) throws IntranetException {
         final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
         String nombre = oferta.getUrl();
+        String fileName = oferta.getUrl();
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_EXTENSION,
