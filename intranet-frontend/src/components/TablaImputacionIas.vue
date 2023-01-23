@@ -74,8 +74,13 @@
           <template v-slot:[`item.L`]="{ item }">
             <td class="td-width">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
-              <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                              @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = item.L > 0 ? item.L : ''">
+              <v-text-field  placeholder="0"
+                             v-model="item.L.hora"
+                             min="0" dense solo flat background-color="transparent"
+                              @input="sumaFila(item);checkActivityNotNull()"
+                             @keypress="onlyForCurrency($event, item.L.hora)"
+                             @blur="valueOr0(item)"
+                             @focus="item.L.hora = item.L.hora > 0 ? item.L.hora : ''">
               </v-text-field>
             </td>
           </template>
@@ -83,8 +88,8 @@
             <td class="td-width">
               <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
               <v-text-field placeholder="0" @input="sumaFila(item);checkActivityNotNull()" @blur="valueOr0(item)"
-                            v-model="item.M"  :class="item.mClass" min="0"
-                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M)" @focus="item.M = item.M > 0 ? item.M : ''">
+                            v-model="item.M.hora"  :class="item.mClass" min="0"
+                            dense solo flat background-color="transparent" @keypress="onlyForCurrency($event, item.M.hora)" @focus="item.M.hora = item.M.hora > 0 ? item.M.hora : ''">
               </v-text-field>
             </td>
           </template>
@@ -94,10 +99,10 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.X = item.X > 0 ? item.X : ''"
-                  @keypress="onlyForCurrency($event, item.X)"
+                  @focus="item.X.hora = item.X.hora > 0 ? item.X.hora : ''"
+                  @keypress="onlyForCurrency($event, item.X.hora)"
                   @blur="valueOr0(item)"
-                  v-model="item.X"
+                  v-model="item.X.hora"
                   :class="item.xClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -112,10 +117,10 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.J = item.J > 0 ? item.J : ''"
-                  @keypress="onlyForCurrency($event, item.J)"
+                  @focus="item.J.hora = item.J.hora > 0 ? item.J.hora : ''"
+                  @keypress="onlyForCurrency($event, item.J.hora)"
                   @blur="valueOr0(item)"
-                  v-model="item.J"
+                  v-model="item.J.hora"
                   :class="item.jClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -131,10 +136,10 @@
               <v-text-field
                   placeholder="0"
                   @input="sumaFila(item);checkActivityNotNull()"
-                  @focus="item.V = item.V > 0 ? item.V : ''"
-                  @keypress="onlyForCurrency($event, item.V)"
+                  @focus="item.V.hora = item.V.hora > 0 ? item.V.hora : ''"
+                  @keypress="onlyForCurrency($event, item.V.hora)"
                   @blur="valueOr0(item)"
-                  v-model="item.V"
+                  v-model="item.V.hora"
                   :class="item.vClass"
                   min="0"
                   dense solo flat background-color="transparent"
@@ -151,10 +156,10 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.S = item.S > 0 ? item.S : ''"
-                    @keypress="onlyForCurrency($event, item.S)"
+                    @focus="item.S.hora = item.S.hora > 0 ? item.S.hora : ''"
+                    @keypress="onlyForCurrency($event, item.S.hora)"
                     @blur="valueOr0(item)"
-                    v-model="item.S"
+                    v-model="item.S.hora"
                     :class="item.sClass"
                     min="0"
                     dense solo flat background-color="transparent"
@@ -172,10 +177,10 @@
                 <v-text-field
                     placeholder="0"
                     @input="sumaFila(item);checkActivityNotNull()"
-                    @focus="item.D = item.D > 0 ? item.D : ''"
-                    @keypress="onlyForCurrency($event, item.D)"
+                    @focus="item.D.hora = item.D.hora > 0 ? item.D.hora : ''"
+                    @keypress="onlyForCurrency($event, item.D.hora)"
                     @blur="valueOr0(item)"
-                    v-model="item.D"
+                    v-model="item.D.hora"
                     :class="item.dClass" background-color="transparent"
                     min="0" dense solo flat
                     value="0">
@@ -206,31 +211,31 @@
           <td class="font-weight-bold">
             <v-data-table id="total-day-table" :class="isDark ? 'td-dark-total' : 'td-light-total'" :headers="subheaders" :items="totales" hide-default-footer hide-default-header>
               <template v-slot:[`item.L`]="{ item }">
-                <v-text-field v-model="item.L" :class="totalColor(item.L)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.L.hora" :class="totalColor(item.L.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.M`]="{ item }">
-                <v-text-field v-model="item.M" :class="totalColor(item.M)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.M.hora" :class="totalColor(item.M.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.X`]="{ item }">
-                <v-text-field v-model="item.X" :class="totalColor(item.X)" readonly dense solo flat background-color="transparent" >
+                <v-text-field v-model="item.X.hora" :class="totalColor(item.X.hora)" readonly dense solo flat background-color="transparent" >
                 </v-text-field>
               </template>
               <template v-slot:[`item.J`]="{ item }">
-                <v-text-field v-model="item.J" :class="totalColor(item.J)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.J.hora" :class="totalColor(item.J.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.V`]="{ item }">
-                <v-text-field v-model="item.V" :class="totalColor(item.V)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.V.hora" :class="totalColor(item.V.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.S`]="{ item }">
-                <v-text-field v-model="item.S" :class="totalColor(item.S)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.S.hora" :class="totalColor(item.S.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.D`]="{ item }">
-                <v-text-field v-model="item.D" :class="totalColor(item.D)" readonly dense solo flat background-color="transparent">
+                <v-text-field v-model="item.D.hora" :class="totalColor(item.D.hora)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
               <template v-slot:[`item.sumaFila`]="{ item }">
@@ -409,7 +414,7 @@ export default {
       let isNotNull = true
       let sumaFila = 0
       this.idRows.forEach(row => {
-        sumaFila = (parseFloat((row.dias[0].L + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].M + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].X + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].J + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].V + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].S + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].D + "").replace(",",".")) || 0)
+        sumaFila = (parseFloat((row.dias[0].L.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].M.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].X.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].J.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].V.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].S.hora + "").replace(",",".")) || 0) + (parseFloat((row.dias[0].D.hora + "").replace(",",".")) || 0)
         if (row.actividad == null || sumaFila === 0) {
           isNotNull = false
         }
@@ -586,17 +591,23 @@ export default {
       return disabled
     },
     sumaFila(item) {
-      item.sumaFila = (parseFloat((item.L).toString().replace(",", ".")) + parseFloat((item.M).toString().replace(",", ".")) + parseFloat((item.X).toString().replace(",", ".")) + parseFloat((item.J).toString().replace(",", ".")) + parseFloat((item.V).toString().replace(",", "."))
-          + parseFloat((item.S).toString().replace(",", ".")) + parseFloat((item.D).toString().replace(",", ".")))
+
+      item.sumaFila = (parseFloat((item.L.hora).toString().replace(",", ".")) + parseFloat((item.M.hora).toString().replace(",", ".")) +
+          parseFloat((item.X.hora).toString().replace(",", ".")) + parseFloat((item.J.hora).toString().replace(",", ".")) +
+          parseFloat((item.V.hora).toString().replace(",", ".")) + parseFloat((item.S.hora).toString().replace(",", ".")) +
+          parseFloat((item.D.hora).toString().replace(",", ".")))
+
+
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)).toString().replace(".", ",")
+
       this.$forceUpdate();
       if (parseInt(item.sumaFila) === 0) {
         this.$emit("save-button", true)
       }
-      else if (parseFloat((this.totales[0].L).replace(",",".")) > 24 || parseFloat((this.totales[0].M).replace(",",".")) > 24 ||
-          parseFloat((this.totales[0].X).replace(",",".")) > 24 || parseFloat((this.totales[0].J).replace(",",".")) > 24 ||
-          parseFloat((this.totales[0].V).replace(",",".")) > 24 || parseFloat((this.totales[0].S).replace(",",".")) > 24 ||
-          parseFloat((this.totales[0].D).replace(",",".")) > 24 || !this.checkActivityNotNull()) {
+      else if (parseFloat((this.totales[0].L.hora).replace(",",".")) > 24 || parseFloat((this.totales[0].M.hora).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].X.hora).replace(",",".")) > 24 || parseFloat((this.totales[0].J.hora).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].V.hora).replace(",",".")) > 24 || parseFloat((this.totales[0].S.hora).replace(",",".")) > 24 ||
+          parseFloat((this.totales[0].D.hora).replace(",",".")) > 24 || !this.checkActivityNotNull()) {
         this.$emit("save-button", true)
       }
       else {
@@ -607,75 +618,77 @@ export default {
         }
       }
       this.$emit("rows-beginning", this.idRows)
+      console.log(item.sumaFila)
       return item.sumaFila
     },
     sumaColumnaL (items) {
+      console.log(items)
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].L === null) {
-          item.dias[0].L = 0
+        if (item.dias[0].L.hora === null) {
+          item.dias[0].L.hora = 0
         }
-        suma += parseFloat(item.dias[0].L.toString().replace(",",".")) || 0
+        suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaM (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].M === null) {
-          item.dias[0].M = 0
+        if (item.dias[0].M.hora === null) {
+          item.dias[0].M.hora = 0
         }
-        suma += parseFloat(item.dias[0].M.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].M.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaX (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].X === null) {
-          item.dias[0].X = 0
+        if (item.dias[0].X.hora === null) {
+          item.dias[0].X.hora = 0
         }
-        suma += parseFloat(item.dias[0].X.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].X.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaJ (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].J === null) {
-          item.dias[0].J = 0
+        if (item.dias[0].J.hora === null) {
+          item.dias[0].J.hora = 0
         }
-        suma += parseFloat(item.dias[0].J.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].J.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaV (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].V === null) {
-          item.dias[0].V = 0
+        if (item.dias[0].V.hora === null) {
+          item.dias[0].V.hora = 0
         }
-        suma += parseFloat(item.dias[0].V.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].V.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaS (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].S === null) {
-          item.dias[0].S = 0
+        if (item.dias[0].S.hora === null) {
+          item.dias[0].S.hora = 0
         }
-        suma += parseFloat(item.dias[0].S.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].S.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
     sumaColumnaD (items) {
       let suma = 0
       items.forEach(item => {
-        if (item.dias[0].D === null) {
-          item.dias[0].D = 0
+        if (item.dias[0].D.hora === null) {
+          item.dias[0].D.hora = 0
         }
-        suma += parseFloat(item.dias[0].D.toString().replace(",",".")) || 0
+        suma += parseFloat(item.dias[0].D.hora.toString().replace(",",".")) || 0
       })
       return (+suma.toFixed(2)).toString().replace(".",",")
     },
@@ -698,6 +711,7 @@ export default {
       this.$emit('delete-rows',rowsToDeleteIndex)
     },
     onlyForCurrency($event, item) {
+      console.log(item)
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);
 
       // 44 coma
@@ -721,38 +735,40 @@ export default {
     },
 
     valueOr0(item) {
-      item.L = item.L || 0
-      if (parseFloat(item.L) > 24) item.L = 24
-      else if (item.L === "." || item.L === ",") item.L = 0
-      else item.L = Number(item.L.toString().replace(",", ".")).toString().replace(".", ",")
-      item.M = item.M || 0
-      if (parseFloat(item.M) > 24) item.M = 24
-      else if (item.M === "." || item.M === ",") item.M = 0
-      else item.M = Number(item.M.toString().replace(",", ".")).toString().replace(".", ",")
-      item.X = item.X || 0
-      if (parseFloat(item.X) > 24) item.X = 24
-      else if (item.X === "." || item.X === ",") item.X = 0
-      else item.X = Number(item.X.toString().replace(",", ".")).toString().replace(".", ",")
-      item.J = item.J || 0
-      if (parseFloat(item.J) > 24) item.J = 24
-      else if (item.J === "." || item.J === ",") item.J = 0
-      else item.J = Number(item.J.toString().replace(",", ".")).toString().replace(".", ",")
-      item.V = item.V || 0
-      if (parseFloat(item.V) > 24) item.V = 24
-      else if (item.V === "." || item.V === ",") item.V = 0
+      console.log(item)
+      item.L.hora = item.L.hora || 0
+      if (parseFloat(item.L.hora) > 24) item.L.hora = 24
+      else if (item.L.hora === "." || item.L.hora === ",") item.L.hora = 0
+      else item.L.hora = Number(item.L.hora.toString().replace(",", ".")).toString().replace(".", ",")
+      item.M.hora = item.M.hora || 0
+      if (parseFloat(item.M.hora) > 24) item.M.hora = 24
+      else if (item.M.hora === "." || item.M.hora === ",") item.M.hora = 0
+      else item.M.hora = Number(item.M.hora.toString().replace(",", ".")).toString().replace(".", ",")
+      item.X.hora = item.X.hora || 0
+      if (parseFloat(item.X.hora) > 24) item.X.hora = 24
+      else if (item.X.hora === "." || item.X.hora === ",") item.X.hora = 0
+      else item.X.hora = Number(item.X.toString().replace(",", ".")).toString().replace(".", ",")
+      item.J.hora = item.J.hora || 0
+      if (parseFloat(item.J.hora) > 24) item.J.hora = 24
+      else if (item.J.hora === "." || item.J.hora === ",") item.J.hora = 0
+      else item.J.hora = Number(item.J.toString().replace(",", ".")).toString().replace(".", ",")
+      item.V.hora = item.V.hora || 0
+      if (parseFloat(item.V.hora) > 24) item.V.hora = 24
+      else if (item.V.hora === "." || item.V.hora === ",") item.V.hora = 0
       else item.V = Number(item.V.toString().replace(",", ".")).toString().replace(".", ",")
-      item.S = item.S || 0
-      if (parseFloat(item.S) > 24) item.S = 24
-      else if (item.S === "." || item.S === ",") item.S = 0
-      else item.S = Number(item.S.toString().replace(",", ".")).toString().replace(".", ",")
-      item.D = item.D || 0
-      if (parseFloat(item.D) > 24) item.D = 24
-      else if (item.D === "." || item.D === ",") item.D = 0
-      else item.D = Number(item.D.toString().replace(",", ".")).toString().replace(".", ",")
+      item.S.hora = item.S.hora || 0
+      if (parseFloat(item.S.hora) > 24) item.S.hora = 24
+      else if (item.S.hora === "." || item.S.hora === ",") item.S.hora = 0
+      else item.S.hora = Number(item.S.toString().replace(",", ".")).toString().replace(".", ",")
+      item.D.hora = item.D.hora || 0
+      if (parseFloat(item.D.hora) > 24) item.D.hora = 24
+      else if (item.D.hora === "." || item.D === ",") item.D.hora = 0
+      else item.D.hora = Number(item.D.hora.toString().replace(",", ".")).toString().replace(".", ",")
       this.sumaFila(item)
       this.$forceUpdate()
     },
     totalColor(num) {
+      console.log(num)
       return parseFloat(num.toString().replace(",", ".")) > 24.0 
         ? 'warnColor'
         : ''
@@ -760,9 +776,19 @@ export default {
     addDefaultDayTime(item, horasDefault, actual) {
         let horas = []
         let fechas = []
-        let dias= {}
+        let dias = {
+          L:{hora:'', tipoJornada: ''},
+          M:{hora:'', tipoJornada: ''},
+          X:{hora:'', tipoJornada: ''},
+          J:{hora:'', tipoJornada: ''},
+          V:{hora:'', tipoJornada: ''},
+          S:{hora:'', tipoJornada: ''},
+          D:{hora:'', tipoJornada: ''}
+        }
+
         if (actual) {fechas = this.fechasActual}
         else {fechas = this.fechasAnterior}
+
         this.calendario.data.forEach(element => {
           let index = fechas.indexOf(element.fechaCalendario)
           if (index != -1) {
@@ -774,22 +800,22 @@ export default {
           }
         })
         if (!horasDefault) {
-          dias.L = Number(horas[0]).toString().replace(".",",")
-          dias.M = Number(horas[1]).toString().replace(".",",")
-          dias.X = Number(horas[2]).toString().replace(".",",")
-          dias.J = Number(horas[3]).toString().replace(".",",")
-          dias.V = Number(horas[4]).toString().replace(".",",")
-          dias.S = Number(horas[5]).toString().replace(".",",")
-          dias.D = Number(horas[6]).toString().replace(".",",")
+          dias.L.hora = Number(horas[0]).toString().replace(".",",")
+          dias.M.hora = Number(horas[1]).toString().replace(".",",")
+          dias.X.hora = Number(horas[2]).toString().replace(".",",")
+          dias.J.hora = Number(horas[3]).toString().replace(".",",")
+          dias.V.hora = Number(horas[4]).toString().replace(".",",")
+          dias.S.hora = Number(horas[5]).toString().replace(".",",")
+          dias.D.hora = Number(horas[6]).toString().replace(".",",")
         }
         else {
-          dias.L = 0
-          dias.M = 0
-          dias.X = 0
-          dias.J = 0
-          dias.V = 0
-          dias.S = 0
-          dias.D = 0
+          dias.L.hora = 0
+          dias.M.hora = 0
+          dias.X.hora = 0
+          dias.J.hora = 0
+          dias.V.hora = 0
+          dias.S.hora = 0
+          dias.D.hora = 0
         }
         item.dias = dias
         dias.sumaFila=this.sumaFila(item.dias)
@@ -800,6 +826,7 @@ export default {
   },
   created() {
     this.rowsBeginning = this.rows
+    console.log(this.rows)
   },
 }
 </script>

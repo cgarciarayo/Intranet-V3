@@ -684,7 +684,7 @@ export default {
           });
     },
     sumaFila(item, rechazada) {
-      item.sumaFila = (parseFloat((item.L + "").replace(",", ".")) || 0) + (parseFloat((item.M + "").replace(",", ".")) || 0) + (parseFloat((item.X + "").replace(",", ".")) || 0) + (parseFloat((item.J + "").replace(",", ".")) || 0) + (parseFloat((item.V + "").replace(",", ".")) || 0) + (parseFloat((item.S + "").replace(",", ".")) || 0) + (parseFloat((item.D + "").replace(",", ".")) || 0)
+      item.sumaFila = (parseFloat((item.L.hora + "").replace(",", ".")) || 0) + (parseFloat((item.M.hora + "").replace(",", ".")) || 0) + (parseFloat((item.X.hora + "").replace(",", ".")) || 0) + (parseFloat((item.J.hora + "").replace(",", ".")) || 0) + (parseFloat((item.V.hora + "").replace(",", ".")) || 0) + (parseFloat((item.S.hora + "").replace(",", ".")) || 0) + (parseFloat((item.D.hora + "").replace(",", ".")) || 0)
       item.sumaFila = (+Number(item.sumaFila).toFixed(2)) + "".replace(".", ",")
       this.$forceUpdate();
       if (parseInt(item.sumaFila) === 0) {
@@ -724,7 +724,15 @@ export default {
     addDefaultDayTime(item, horasDefault, actual, rechazada) {
       let horas = []
       let fechas = []
-      let dias = {}
+      let dias = {
+        L:{hora:'', tipoJornada: ''},
+        M:{hora:'', tipoJornada: ''},
+        X:{hora:'', tipoJornada: ''},
+        J:{hora:'', tipoJornada: ''},
+        V:{hora:'', tipoJornada: ''},
+        S:{hora:'', tipoJornada: ''},
+        D:{hora:'', tipoJornada: ''}
+      }
       if (actual) {
         fechas = this.fechasActual
       } else {
@@ -741,21 +749,21 @@ export default {
         }
       })
       if (!horasDefault) {
-        dias.L = Number(horas[0]).toString().replace(".", ",")
-        dias.M = Number(horas[1]).toString().replace(".", ",")
-        dias.X = Number(horas[2]).toString().replace(".", ",")
-        dias.J = Number(horas[3]).toString().replace(".", ",")
-        dias.V = Number(horas[4]).toString().replace(".", ",")
-        dias.S = Number(horas[5]).toString().replace(".", ",")
-        dias.D = Number(horas[6]).toString().replace(".", ",")
+        dias.L.hora = Number(horas[0]).toString().replace(".", ",")
+        dias.M.hora = Number(horas[1]).toString().replace(".", ",")
+        dias.X.hora = Number(horas[2]).toString().replace(".", ",")
+        dias.J.hora = Number(horas[3]).toString().replace(".", ",")
+        dias.V.hora = Number(horas[4]).toString().replace(".", ",")
+        dias.S.hora = Number(horas[5]).toString().replace(".", ",")
+        dias.D.hora = Number(horas[6]).toString().replace(".", ",")
       } else {
-        dias.L = 0
-        dias.M = 0
-        dias.X = 0
-        dias.J = 0
-        dias.V = 0
-        dias.S = 0
-        dias.D = 0
+        dias.L.hora = 0
+        dias.M.hora = 0
+        dias.X.hora = 0
+        dias.J.hora = 0
+        dias.V.hora = 0
+        dias.S.hora = 0
+        dias.D.hora = 0
       }
       item.dias = dias
       dias.sumaFila = this.sumaFila(item.dias, rechazada)
@@ -799,8 +807,7 @@ export default {
             .then((result) => {
 
               let deletedRows = 0
-              console.log(this.rows)
-              console.log(this.rowsToDelete)
+
               this.rowsToDelete.forEach(i => {
                 //En el caso de que la IA contenga más de una imputación
                 if (result.isConfirmed && this.rows.length > 1) {
@@ -813,7 +820,6 @@ export default {
                   this.saveButton = this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
                       this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24 || !this.checkActivityNotNull() || !this.checkNotZero()
 
-                  console.log(this.saveButton)
 
                   //En el caso de que se haya borrado una IA de la semana anterior se comprobará si está validada
                   //para así no permitir volver a enviar el IA
@@ -824,7 +830,6 @@ export default {
                 //En el caso de que la IA contenga una imputación
                 } else if (result.isConfirmed && this.rows.length === 1) {
 
-                  console.log('solo una fila')
                   this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
 
                   this.rows.splice(parseInt(i) - deletedRows, 1)
@@ -988,24 +993,33 @@ export default {
       }
       return fechas
     }
+
     let fecha = new Date();
     this.fechas = fecha.GetDaysOfWeek(true);
     this.fechasActual = fecha.GetDaysOfWeek(true);
     this.fechasAnterior = fecha.GetDaysOfWeek(false);
     this.estadoIA = "Pendiente";
     this.user = JSON.parse(this.$store.getters.user);
+
+    //Información proyecto 0
     proyectoService.retrieveProjectInfo(0)
         .then((result) => {
           this.proyecto0 = result.data.proyecto
           this.proyecto0.idEstado = 2
           this.proyecto0.actividad = null
+
+          //Actividades de los proyectos
           tipoActividadService.retrieveActivities(true)
               .then((resultActivities) => {
                 this.proyecto0.activities = resultActivities.data
+
+                //Calendario en base a la oficina del usuario
                 calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, fecha.getFullYear())
                     .then((resultCalendario) => {
                       this.calendario = resultCalendario
                       this.proyecto0 = this.addDefaultDayTime(this.proyecto0, true, true, false)
+
+                      //IA de la semana actual
                       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
                           .then((resultIA) => {
                             if (resultIA.data.length === 0 || resultIA.data.imputacionesProyectos.length === 0) {
@@ -1025,20 +1039,20 @@ export default {
                                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                                 proyecto.actividad = ia.actividad
-                                proyecto.dias.L = ia.horas[6].toString().replace(".", ",")
-                                proyecto.dias.M = ia.horas[5].toString().replace(".", ",")
-                                proyecto.dias.X = ia.horas[4].toString().replace(".", ",")
-                                proyecto.dias.J = ia.horas[3].toString().replace(".", ",")
-                                proyecto.dias.V = ia.horas[2].toString().replace(".", ",")
-                                proyecto.dias.S = ia.horas[1].toString().replace(".", ",")
-                                proyecto.dias.D = ia.horas[0].toString().replace(".", ",")
-                                proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",")
-                                proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",")
-                                proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",")
-                                proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",")
-                                proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",")
-                                proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",")
-                                proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",")
+                                proyecto.dias.L.hora = ia.horas[6].toString().replace(".", ",")
+                                proyecto.dias.M.hora = ia.horas[5].toString().replace(".", ",")
+                                proyecto.dias.X.hora = ia.horas[4].toString().replace(".", ",")
+                                proyecto.dias.J.hora = ia.horas[3].toString().replace(".", ",")
+                                proyecto.dias.V.hora = ia.horas[2].toString().replace(".", ",")
+                                proyecto.dias.S.hora = ia.horas[1].toString().replace(".", ",")
+                                proyecto.dias.D.hora = ia.horas[0].toString().replace(".", ",")
+                                proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",")
+                                proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",")
+                                proyecto.dias[0].X.hora = ia.horas[4].toString().replace(".", ",")
+                                proyecto.dias[0].J.hora = ia.horas[3].toString().replace(".", ",")
+                                proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".", ",")
+                                proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",")
+                                proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",")
                                 proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, false);
                                 this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
                                 this.rowsBeginning.push(JSON.parse(JSON.stringify({...proyecto})))
@@ -1058,13 +1072,15 @@ export default {
                             this.rowsRechazadaBeginning = (JSON.parse(JSON.stringify({...this.proyecto0})))
                             this.saveButton = true
                           })
+
+                      //IA rechazada en el caso de que exista
                       imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
                           .then((resultRechazada) => {
                             if (resultRechazada.data.length === 0) {
                               this.rowsRechazada.push(this.addDefaultDayTime({...this.proyecto0}, true, true, true))
                               this.rowsRechazadaBeginning.push(JSON.parse(JSON.stringify({...this.proyecto0})))
                             } else {
-                              console.log(resultRechazada.data)
+
                               this.estadoIARechazada = resultRechazada.data.estadoImputacion.nombre
                               this.iaRechazada = true
                               resultRechazada.data.imputacionesProyectos.forEach((ia) => {
@@ -1079,20 +1095,20 @@ export default {
                                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
                                     proyecto = this.addTextColor(this.addDefaultDayTime(proyecto, true, true, true))
-                                    proyecto.dias.L = ia.horas[6].toString().replace(".", ",")
-                                    proyecto.dias.M = ia.horas[5].toString().replace(".", ",")
-                                    proyecto.dias.X = ia.horas[4].toString().replace(".", ",")
-                                    proyecto.dias.J = ia.horas[3].toString().replace(".", ",")
-                                    proyecto.dias.V = ia.horas[2].toString().replace(".", ",")
-                                    proyecto.dias.S = ia.horas[1].toString().replace(".", ",")
-                                    proyecto.dias.D = ia.horas[0].toString().replace(".", ",")
-                                    proyecto.dias[0].L = ia.horas[6].toString().replace(".", ",")
-                                    proyecto.dias[0].M = ia.horas[5].toString().replace(".", ",")
-                                    proyecto.dias[0].X = ia.horas[4].toString().replace(".", ",")
-                                    proyecto.dias[0].J = ia.horas[3].toString().replace(".", ",")
-                                    proyecto.dias[0].V = ia.horas[2].toString().replace(".", ",")
-                                    proyecto.dias[0].S = ia.horas[1].toString().replace(".", ",")
-                                    proyecto.dias[0].D = ia.horas[0].toString().replace(".", ",")
+                                    proyecto.dias.L.hora = ia.horas[6].toString().replace(".", ",")
+                                    proyecto.dias.M.hora = ia.horas[5].toString().replace(".", ",")
+                                    proyecto.dias.X.hora = ia.horas[4].toString().replace(".", ",")
+                                    proyecto.dias.J.hora = ia.horas[3].toString().replace(".", ",")
+                                    proyecto.dias.V.hora = ia.horas[2].toString().replace(".", ",")
+                                    proyecto.dias.S.hora = ia.horas[1].toString().replace(".", ",")
+                                    proyecto.dias.D.hora = ia.horas[0].toString().replace(".", ",")
+                                    proyecto.dias[0].L.hora = ia.horas[6].toString().replace(".", ",")
+                                    proyecto.dias[0].M.hora = ia.horas[5].toString().replace(".", ",")
+                                    proyecto.dias[0].X.hora = ia.horas[4].toString().replace(".", ",")
+                                    proyecto.dias[0].J.hora = ia.horas[3].toString().replace(".", ",")
+                                    proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".", ",")
+                                    proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".", ",")
+                                    proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".", ",")
                                     proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias, true);
                                     proyecto.dias.sumaFila = this.sumaFila(proyecto, true);
                                     this.rowsRechazada.push(JSON.parse(JSON.stringify({...proyecto})))
