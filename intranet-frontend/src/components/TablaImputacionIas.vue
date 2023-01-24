@@ -1,6 +1,6 @@
 <template>
   <div id="tabla-imputacion-IAs">
-    <dialog-avisos
+      <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
         :title="titleAviso"
@@ -34,8 +34,9 @@
           <span >{{ header.text }}</span>
         </div>
       </template>
-
       <template v-slot:[`item.idProyecto`]="{ item }">
+      <td :class="{'iarechazada': item.idEstado===4}">
+
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0"
                       class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
@@ -46,14 +47,18 @@
             </v-icon>
           </template>
         </v-text-field>
+        </td>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
+        <td :class="{'iarechazada': item.idEstado===4}">
         <tooltip-tabla
             :tooltipText= "item.nombre"
             textMaxLength= 25
         ></tooltip-tabla>
+        </td>
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
+        <td :class="{'iarechazada': item.idEstado===4}">
         <v-select
             solo  flat background-color="transparent"
             v-model="item.actividad"
@@ -68,15 +73,17 @@
             append-icon="mdi-triangle-small-down" 
         >
       </v-select>
+    </td>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
+        <td :class="{'iarechazada': item.idEstado===4}">
         <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
           <template v-slot:[`item.L`]="{ item }">
             <td class="td-width">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
               <v-text-field  placeholder="0"  v-model="item.L" min="0" dense solo flat background-color="transparent"
-                              @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = item.L > 0 ? item.L : ''">
-              </v-text-field>
+                              @input="sumaFila(item);checkActivityNotNull()" @keypress="onlyForCurrency($event, item.L)" @blur="valueOr0(item)" @focus="item.L = item.L > 0 ? item.L : ''">                   
+                            </v-text-field>
             </td>
           </template>
           <template v-slot:[`item.M`]="{ item }">
@@ -144,8 +151,15 @@
               </v-text-field>
             </td>
           </template>
-          <template v-slot:[`item.S`]="{ item }">
-            <td :class="isDark ? 'td-dark td-width text-center' : 'td-light td-width text-center'">
+          <template v-slot:[`item.S`]="{ item }" >
+            <td 
+            :class="{
+                     'iarechazada': isDark & item.idEstado===4,
+                     'iarechazada': !isDark & item.idEstado===4,
+                     'td-dark td-width text-center': item.idEstado !==4 & isDark ,
+                     'td-light td-width text-center':item.idEstado !==4 & !isDark
+                     }"
+            >
               <div class="pa-0">
                 <v-subheader>{{ $t('hDays.Saturday') }}</v-subheader>
                 <v-text-field
@@ -162,8 +176,7 @@
                 >
                 </v-text-field>
               </div>
-            </td>
-
+          </td>            
           </template>
           <template v-slot:[`item.D`]="{ item }">
             <td :class="isDark ? 'td-dark td-width text-center' : 'td-light td-width text-center'">
@@ -191,6 +204,7 @@
             </td>
           </template>
         </v-data-table>
+      </td>
       </template>
       <template v-slot:[`header.dias`]="{ header}">
         <v-row>
@@ -198,9 +212,12 @@
         </v-row>
       </template>
       <template v-slot:[`body.append`]>
-        <tr><td style="border: none; height: 20px;"></td></tr>
+        <tr><td style="border: none; height: 20px;" ></td></tr>
         <tr :style="{ backgroundColor: totalBackground + '!important'}">
-          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td><td :class="isDark ? 'td-dark-total' : 'td-light-total'">
+          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td>
+          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td>
+          <td :class="isDark ? 'td-dark-total' : 'td-light-total'"></td>
+          <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
             <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
           <td class="font-weight-bold">
@@ -209,6 +226,7 @@
                 <v-text-field v-model="item.L" :class="totalColor(item.L)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
+            
               <template v-slot:[`item.M`]="{ item }">
                 <v-text-field v-model="item.M" :class="totalColor(item.M)" readonly dense solo flat background-color="transparent">
                 </v-text-field>
@@ -239,12 +257,12 @@
               </template>
             </v-data-table>
           </td>
-          <!-- <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
-            <div>{{ totalSemana }}</div>
-          </td> -->
         </tr>
       </template>
     </v-data-table>
+ 
+
+
     <v-dialog
         v-model="this.infoHelp"
         width="50%"

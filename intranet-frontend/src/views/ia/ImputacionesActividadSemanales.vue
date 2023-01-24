@@ -89,6 +89,7 @@
           </v-tooltip>
         </div>
       </v-row>
+      
       <tabla-imputacion-ias
           :rows="rowsRechazada"
           :headers="headers"
@@ -105,6 +106,7 @@
           @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
+      
         <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('tMessageIA') }}
         </v-col>
       </v-row>
