@@ -40,7 +40,7 @@
                   v-for="(subOpcion) in subMenu.subOpcion" :key="subOpcion.id">
             <template v-slot:activator="{ on }">
               <v-list-item
-                    style="background-color: white"
+                    style="background-color: GREEN"
                     v-on="on"
                     :to="{ name: subOpcion.id }"
                     v-if="subMenu.title != null"
