@@ -836,7 +836,7 @@ const messages = {
     //menu
     menu: {
         signingMenu: {
-            status: 'Conectado',
+            status: 'Estado conexión',
             title: 'Registro de conexión',
             connectionHour: 'Hora de conexión',
             connectionTime: 'Tiempo de conexión',
