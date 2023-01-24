@@ -814,7 +814,7 @@ const messages = {
         title: 'Consults',
         director: 'State AIs',
         comercialResponsable: 'State AIs',
-        IAs: 'State AIs',
+        IAs: 'AIs',
       },
       holidays: 'Holidays request',
       changeBankAccount: 'Bank account change',
