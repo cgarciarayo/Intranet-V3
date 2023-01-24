@@ -385,7 +385,6 @@ export default {
       }]
     },
     totalBackground() {
-      //return !this.isDark & this.idPeriodoImputacion === 4 ? 'iarechazada' : 'ianorechazada'
       return !this.isDark ? '#F3F7FBFF' : '#F3F7FB07'
     }
   },
@@ -696,9 +695,6 @@ export default {
         rowsToDeleteIndex.push(this.rowsToDelete[i].subId)
       }
       this.$emit('delete-rows',rowsToDeleteIndex)
-    },
-    addBackGroundColor: function(item){
-      return item.idPeriodoImputacion === 4 ? 'iarechazada' : 'ianorechazada'
     },
     onlyForCurrency($event, item) {
       let keyCode = ($event.keyCode ? $event.keyCode : $event.which);

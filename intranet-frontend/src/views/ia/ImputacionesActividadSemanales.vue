@@ -89,7 +89,7 @@
           </v-tooltip>
         </div>
       </v-row>
-      <tabla-imputacion-ias class="iarechazada"
+      <tabla-imputacion-ias
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
