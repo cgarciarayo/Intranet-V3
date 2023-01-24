@@ -1,8 +1,11 @@
 package es.futurespace.intranet.service.rss;
 
+import com.rometools.rome.feed.synd.SyndEntry;
 import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.http.HttpEntity;
@@ -15,6 +18,10 @@ import org.apache.http.impl.client.HttpClients;
 import org.apache.logging.log4j.Logger;
 import org.jsoup.Jsoup;
 import org.springframework.core.env.Environment;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.inject.Inject;
@@ -48,7 +55,8 @@ public class FeedReaderService {
     /**
      * Método que se utiliza para leer las publicaciones de los distintos blogs de Future y utilizarlos
      * para formar la Home
-     * @param url - Url de donde se quieren obtener los posts
+     *
+     * @param url      - Url de donde se quieren obtener los posts
      * @param numPosts - Número de posts a extraer
      * @return Devuelve una lista de Posts
      */
@@ -62,15 +70,15 @@ public class FeedReaderService {
             CloseableHttpResponse response = makeSecureRequest(url);
             InputStream stream = null;
 
-            if (response != null){
-                 stream = response.getEntity().getContent();
+            if (response != null) {
+                stream = response.getEntity().getContent();
             }
             SyndFeedInput input = new SyndFeedInput();
 
             SyndFeed syndFeed = input.build(new XmlReader(stream));
             for (int i = 0; i < numPosts; ++i) {
                 if (syndFeed.getEntries().size() > i) {
-                    log.debug("Mostrando artículo: \t{}", syndFeed.getEntries().get(i).getTitle());
+                    log.debug(Constants.MOSTRANDOARTICULOS, syndFeed.getEntries().get(i).getTitle());
                     rssPost = new RssPosts();
                     rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
                     rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
@@ -83,12 +91,12 @@ public class FeedReaderService {
                     rssPost.setDesc(decodedDescription);
 
                     if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
-                        if(url.equals(env.getProperty("rss.public"))){
+                        if (url.equals(env.getProperty("rss.public"))) {
                             rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(i).getLink())));
-                        }else{
+                        } else {
                             rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(i).getUri())));
                         }
-                    } else{
+                    } else {
                         rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(i).getContents().get(0).getValue()));
                     }
 
@@ -96,22 +104,253 @@ public class FeedReaderService {
                     posts.add(rssPost);
                 }
             }
-        } catch (Exception e){
-            log.error("feedreader reading posts error", e);
-            logError.error("feedreader reading posts error", e);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
+        }
+        return posts;
+    }
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     *
+     * @param url      - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category) {
+
+        log.info(Constants.NOPAGINATION);
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category == null || category.equals("")) {
+            urlFinal = url + "feed/";
+        } else {
+            urlFinal = url + "category/" + category + "/feed/";
+        }
+        try {
+            CloseableHttpResponse response = makeSecureRequest(urlFinal);
+            InputStream stream = null;
+            if (response != null) {
+                stream = response.getEntity().getContent();
+            }
+            SyndFeedInput input = new SyndFeedInput();
+            SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+            entries = syndFeed.getEntries();
+            for (int i = 0; i < 4; i++) {
+
+                entry = entries.get(i);
+                log.debug(Constants.MOSTRANDOARTICULOS, entry.getTitle());
+
+                rssPost = new RssPosts();
+                rssPost.setTitle(entry.getTitle());
+                rssPost.setAuthor(entry.getAuthor());
+
+                String decodedCategory = entry.getCategories().get(0).getName();
+                rssPost.setCategory(decodedCategory);
+                rssPost.setLink(entry.getLink());
+                decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
+                rssPost.setDesc(decodedDescription);
+
+                if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                    if (url.equals(env.getProperty("rss.public"))) {
+                        rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
+                    } else {
+                        rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
+                    }
+                } else {
+                    rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
+                }
+
+                rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
+                posts.add(rssPost);
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
+        }
+        return new PageImpl<>(posts, PageRequest.of(1, 4), 4);
+    }
+
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future según categoría y utilizarlos
+     * para formar la Home
+     *
+     * @param url      - Url de donde se quieren obtener los posts
+     * @param category - Categoría de los posts a extraer
+     * @param pageable - Pageable recibido de front
+     * @return Devuelve una lista de Posts
+     */
+    public Page<RssPosts> readWithCategory(String url, String category, Pageable pageable) {
+
+        log.info(Constants.PAGINATION);
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        if (pageable == null) {
+            pageable = PageRequest.of(1, 4);
+        }
+
+        int nPosts = 0;
+        int i = (int) Math.ceil((double) (pageable.getPageSize() * pageable.getPageNumber()) / 10);
+        log.debug(i);
+        int totalEntries = (i - 1) * 10;
+        int nEntries = 10;
+        List<SyndEntry> entries;
+        SyndEntry entry;
+        String urlFinal;
+        if (category == null || category.equals("")) {
+            urlFinal = url + "feed/";
+        } else {
+            urlFinal = url + "category/" + category + "/feed/";
+        }
+        try {
+            CloseableHttpResponse response;
+            while (nEntries == 10) {
+                log.debug(urlFinal + "?paged=" + i);
+                response = makeSecureRequest(urlFinal + "?paged=" + i);
+                InputStream stream = null;
+                if (response != null) {
+                    stream = response.getEntity().getContent();
+                }
+                SyndFeedInput input = new SyndFeedInput();
+                SyndFeed syndFeed = input.build(new XmlReader(stream));
+
+                entries = syndFeed.getEntries();
+                nEntries = entries.size();
+                totalEntries += nEntries;
+
+                log.debug(nEntries);
+                log.debug(totalEntries);
+                if (nPosts < 4) {
+                    for (nPosts = 0; nPosts < pageable.getPageSize(); nPosts++) {
+
+                        entry = entries.get(nPosts);
+                        log.debug(Constants.MOSTRANDOARTICULOS, entry.getTitle());
+
+                        rssPost = new RssPosts();
+                        rssPost.setTitle(entry.getTitle());
+                        rssPost.setAuthor(entry.getAuthor());
+
+                        String decodedCategory = entry.getCategories().get(0).getName();
+                        rssPost.setCategory(decodedCategory);
+                        rssPost.setLink(entry.getLink());
+                        decodedDescription = Jsoup.parse(entry.getDescription().getValue()).text();
+                        rssPost.setDesc(decodedDescription);
+
+                        if (syndFeed.getEntries().get(nPosts).getContents().isEmpty()) {
+                            if (url.equals(env.getProperty("rss.public"))) {
+                                rssPost.setImg(filtradoImgBlog(new URL(entry.getLink())));
+                            } else {
+                                rssPost.setImg(filtradoImgNoContent(new URL(entry.getUri())));
+                            }
+                        } else {
+                            rssPost.setImg(getImgFromContent(entry.getContents().get(0).getValue()));
+                        }
+
+                        rssPost.setDate(new Date((entry.getPublishedDate()).getTime()));
+                        posts.add(rssPost);
+                    }
+                }
+                i++;
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
+        }
+        log.debug(totalEntries);
+        return new PageImpl<>(posts, pageable, totalEntries);
+    }
+
+    /**
+     * Método que se utiliza para leer las publicaciones de los distintos blogs de Future y utilizarlos
+     * para formar la Home
+     *
+     * @param url      - Url de donde se quieren obtener los posts
+     * @param numPosts - Número de posts a extraer
+     * @return Devuelve una lista de Posts
+     */
+    public List<RssPosts> readEventosYNoticias(String url, int numPosts) {
+
+        List<RssPosts> posts = new ArrayList<>();
+        String decodedDescription;
+        RssPosts rssPost;
+
+        try {
+            int nPost = 0;
+            int page = 1;
+            while (nPost < numPosts) {
+                CloseableHttpResponse response = makeSecureRequest(url + "?paged=" + page);
+                InputStream stream = null;
+
+                if (response != null) {
+                    stream = response.getEntity().getContent();
+                }
+                SyndFeedInput input = new SyndFeedInput();
+
+                int i = 0;
+                SyndFeed syndFeed = input.build(new XmlReader(stream));
+                while (syndFeed.getEntries().size() > i && nPost < numPosts) {
+                    String decodedCategory = syndFeed.getEntries().get(i).getCategories().get(0).getName();
+                    if (!decodedCategory.equals("Eventos y Noticias")) {
+                        i++;
+                        continue;
+                    }
+                    log.debug(Constants.MOSTRANDOARTICULOS, syndFeed.getEntries().get(i).getTitle());
+                    rssPost = new RssPosts();
+                    rssPost.setTitle(syndFeed.getEntries().get(i).getTitle());
+                    rssPost.setAuthor(syndFeed.getEntries().get(i).getAuthor());
+
+                    rssPost.setCategory(decodedCategory);
+                    rssPost.setLink(syndFeed.getEntries().get(i).getLink());
+                    decodedDescription = Jsoup.parse(syndFeed.getEntries().get(i).getDescription().getValue()).text();
+                    rssPost.setDesc(decodedDescription);
+
+                    if (syndFeed.getEntries().get(i).getContents().isEmpty()) {
+                        if (url.equals(env.getProperty("rss.public"))) {
+                            rssPost.setImg(filtradoImgBlog(new URL(syndFeed.getEntries().get(i).getLink())));
+                        } else {
+                            rssPost.setImg(filtradoImgNoContent(new URL(syndFeed.getEntries().get(i).getUri())));
+                        }
+                    } else {
+                        rssPost.setImg(getImgFromContent(syndFeed.getEntries().get(i).getContents().get(0).getValue()));
+                    }
+
+                    rssPost.setDate(new Date((syndFeed.getEntries().get(i).getPublishedDate()).getTime()));
+                    posts.add(rssPost);
+                    nPost++;
+                    i++;
+                }
+                page++;
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_READING_POST_ERROR, e);
+            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         return posts;
     }
 
     /**
      * Método utilizado para extraer las imágenes que se ven en cada uno de los posts
+     *
      * @param uri - Uri de la página donde esta contenida la imagen (el post en si)
      * @return String con la url de la imagen
      */
     private String filtradoImgBlog(URL uri) {
 
-        String line="";
-        try{
+        String line = "";
+        try {
             CloseableHttpResponse response = makeSecureRequest(uri.toString());
             HttpEntity httpEntity;
             InputStream inputStream = null;
@@ -129,15 +368,16 @@ public class FeedReaderService {
                     return getImgFromContentBlog(line);
                 }
             }
-        } catch (Exception e){
-            log.error("feedreader images extracting error", e);
-            logError.error("feedreader images extracting error", e);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_EXTRACTING_ERROR, e);
+            logError.error(LogConstants.LOG_EXTRACTING_ERROR, e);
         }
         return line;
     }
 
     /**
      * Método que extrae el patron indicado de un string
+     *
      * @param content - array de caracteres
      * @return Devuelve el string que cumple el patron (regex)
      */
@@ -151,17 +391,18 @@ public class FeedReaderService {
 
     /**
      * Metodo utilizado para extraer las imagenes que se ven en cada uno de los posts de la seccion del blog de la home
+     *
      * @param uri - Uri de la pagina donde esta contenida la imagen (el post en si)
      * @return String con la url de la imagen
      */
     private String filtradoImgNoContent(URL uri) {
-        String line="";
-        try{
+        String line = "";
+        try {
             CloseableHttpResponse response = makeSecureRequest(uri.toString());
             HttpEntity httpEntity;
             InputStream inputStream = null;
-            if(response != null) {
-                httpEntity =response.getEntity();
+            if (response != null) {
+                httpEntity = response.getEntity();
                 inputStream = httpEntity.getContent();
             }
             assert inputStream != null;
@@ -173,9 +414,9 @@ public class FeedReaderService {
                     return getImgFromContent(line);
                 }
             }
-        } catch (Exception e){
-            log.error("feedreader getting posts error", e);
-            logError.error("feedreader getting posts error", e);
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_GETTING_ERROR, e);
+            logError.error(LogConstants.LOG_GETTING_ERROR, e);
         }
 
         return line;
@@ -183,6 +424,7 @@ public class FeedReaderService {
 
     /**
      * Metodo que extrae el patron indicado de un string
+     *
      * @param content - array de caracteres
      * @return Devuelve el string que cumple el patron (regex)
      */
@@ -198,10 +440,11 @@ public class FeedReaderService {
     /**
      * Este metodo se utiliza para realiza una peticion a una web externa y extraer informacion de forma segura.
      * Se utiliza un protocolo de seguridad para que la pagina no rechace las peticiones (TLS 1.2)
+     *
      * @param url - URL donde se quiere hacer la peticion
      * @return CloseableHttpResponse - Respuesta del sitio web
      */
-    private CloseableHttpResponse makeSecureRequest(String url){
+    private CloseableHttpResponse makeSecureRequest(String url) {
         CloseableHttpResponse response = null;
         try {
             SSLContext sslContext;
@@ -210,6 +453,7 @@ public class FeedReaderService {
                 public void checkClientTrusted(X509Certificate[] x509Certificates, String s) {
                     // Not needed
                 }
+
                 public void checkServerTrusted(X509Certificate[] x509Certificates, String s) {
                     // Not needed
                 }
@@ -225,8 +469,8 @@ public class FeedReaderService {
             HttpUriRequest request = new HttpGet(url);
             response = client.execute(request);
         } catch (Exception e) {
-            log.error("Error al hacer peticion en feedreader", e);
-            logError.error("Error al hacer peticion en feedreader", e);
+            log.error(LogConstants.LOG_ERROR_PETICION, e);
+            logError.error(LogConstants.LOG_ERROR_PETICION, e);
         }
         return response;
     }

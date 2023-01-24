@@ -1,8 +1,6 @@
 package es.futurespace.intranet.repository.vacaciones;
 
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.proyectos.PrValidadores;
-import es.futurespace.intranet.entity.vacaciones.*;
+import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,40 +17,41 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)")
-    VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones")Integer idSolicitudVacaciones);
+    VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idEstadoVacaciones = :idEstadoVacaciones)")
-    List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones")Integer idEstadoVacaciones);
+    List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
-    VcSolicitudesVacaciones findByIdCiaEmpleado(@Param("idCiaEmpleado")Integer idCiaEmpleado);
+    VcSolicitudesVacaciones findByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Modifying
     @Query(value = "UPDATE VcSolicitudesVacaciones sv SET sv.idCiaEmpleado = :idCiaEmpleado, sv.idEstadoVacaciones = :idEstadoVacaciones, " +
-            "sv.descripcion= :descripcion," + "sv.diasPasadoConsumidos= :diasPasadoConsumidos,"+ "sv.diasPresenteConsumidos= :diasPresenteConsumidos"+
-             " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
+            "sv.descripcion= :descripcion," + "sv.diasPasadoConsumidos= :diasPasadoConsumidos," + "sv.diasPresenteConsumidos= :diasPresenteConsumidos" +
+            " WHERE sv.idSolicitudVacaciones = :idSolicitudVacaciones")
     void updateVacationRequest(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones, @Param("idCiaEmpleado") Integer idCiaEmpleado,
-                       @Param("idEstadoVacaciones") Integer idEstadoVacaciones, @Param("descripcion") String descripcion,
-                       @Param("diasPasadoConsumidos") Integer diasPasadoConsumidos, @Param("diasPresenteConsumidos") Integer diasPresenteConsumidos);
+                               @Param("idEstadoVacaciones") Integer idEstadoVacaciones, @Param("descripcion") String descripcion,
+                               @Param("diasPasadoConsumidos") Integer diasPasadoConsumidos, @Param("diasPresenteConsumidos") Integer diasPresenteConsumidos);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-                    "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
-                    "sv.idSolicitudVacaciones IN (" +
-                        "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
-                        "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
-                    ")")
-    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodo(@Param("idCiaEmpleado")Integer idCiaEmpleado,
-                                                                @Param("fechaInicio")java.sql.Date fechaInicio,
-                                                                @Param("fechaFin")java.sql.Date fechaFin);
+            "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
+            "sv.idSolicitudVacaciones IN (" +
+            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
+            "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
+            ")")
+    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodo(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                      @Param("fechaInicio") java.sql.Date fechaInicio,
+                                                                      @Param("fechaFin") java.sql.Date fechaFin);
 
     @Query("SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
-            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE " +
-            " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado)" +
+            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE( " +
+            " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado) AND " +
+            "vp.idEstadoVacaciones = 10)" +
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
             " :idCiaEmpleado AND pv.fechaFin IS NULL))")
-    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(Integer idCiaEmpleado);
+    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(11, 12, 16) " +
@@ -63,7 +62,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "pv.idSolicitudVacaciones IN(" +
             "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
             "WHERE pvp.idProyecto = :idProyecto))")
-    List<VcSolicitudesVacaciones> findSolape(Integer idProyecto, Date fechaInicio, Date fechaFin);
+    List<VcSolicitudesVacaciones> findSolape(@Param("idProyecto") Integer idProyecto, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
@@ -72,13 +71,14 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones as pv " +
             "WHERE pv.fechaInicio >= :fechaInicio AND pv.fechaFin <= :fechaFin" +
             ")")
-    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodoAndEstado(@Param("idCiaEmpleado")Integer idCiaEmpleado,
-                                                                               @Param("fechaInicio")java.sql.Date fechaInicio,
-                                                                               @Param("fechaFin")java.sql.Date fechaFin,
-                                                                               @Param("estado")String estado);
+    List<VcSolicitudesVacaciones> findByIdCiaEmpleadoAndFechasPeriodoAndEstado(@Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                               @Param("fechaInicio") java.sql.Date fechaInicio,
+                                                                               @Param("fechaFin") java.sql.Date fechaFin,
+                                                                               @Param("estado") String estado);
 
     /**
      * Método para obtener las solicitudes de los miembros del equipo de trabajo del RT
+     *
      * @param idCiaEmpleado idCia del RT/validador
      * @return la lista de solicitudes encontrada
      */
@@ -94,6 +94,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     /**
      * Query para obtener, dado el idCia de un empleado (lo suyo es que sea un empleado con rol de manager), todas las
      * validaciones que tiene pendientes por validar como manager
+     *
      * @param idCiaManager el idCia del empleado en cuestíón (con rol de manager)
      * @return una lista con las solicitudes pendientes de validar por este empelado
      */
@@ -103,9 +104,10 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
 
     /**
      * Query para modificar el estado y descripción de una solicitud de vacaciones
+     *
      * @param idSolicitudVacaciones el id de la solicitud a actualizar
-     * @param idEstadoVacaciones el nuevo estado que tiene que tener
-     * @param descripcion la nueva descripción
+     * @param idEstadoVacaciones    el nuevo estado que tiene que tener
+     * @param descripcion           la nueva descripción
      */
     @Modifying
     @Query("UPDATE VcSolicitudesVacaciones sv SET sv.idEstadoVacaciones = :idEstadoVacaciones, " +
@@ -115,6 +117,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                            @Param("idEstadoVacaciones") Integer idEstadoVacaciones,
                                            @Param("descripcion") String descripcion,
                                            @Param("idCiaUsuario") Integer idCiaUsuario);
+
     @Modifying
     @Transactional
     @Query(value = "UPDATE VcSolicitudesVacaciones vc SET " +
@@ -132,6 +135,7 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
      * Método para encontrar las solicitudes con proyectos coincidentes con solicitud dada. Se buscan en función de
      * los proyectos en los que está asignado el empleado y se descartan las solicitudes ya disfrutadas, rechazadas o
      * canceladas
+     *
      * @param idSolicitudVacaciones el id de la solicitud que se quiere comparar con el resto de solicitudes
      * @return las solicitudes no disfrutadas que tienen los mismos proyectos que la solicitud dada
      */

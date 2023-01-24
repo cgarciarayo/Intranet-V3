@@ -1,32 +1,35 @@
 package es.futurespace.intranet.service.proyectos;
 
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.Mail;
-import org.json.JSONObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import java.net.URISyntaxException;
-import java.util.List;
-import java.util.Set;
 
-/** Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto*/
+import javax.mail.MessagingException;
+import java.lang.reflect.InvocationTargetException;
+import java.util.List;
+
+/**
+ * Interfaz de contiene los metodos relacionado con alguno de los componentes de un proyecto
+ */
 public interface ProyectoService {
 
 
-    ProyectosDTO getProyectoDTO (Integer idProyecto, String usserLogged) throws IntranetException;
+    ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO updateProyectoDTO (Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
+    PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO createProyectoDTO (ProyectosDTO proyectosDTO) throws IntranetException;
+    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+
+    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+
+    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException, MessagingException;
+
+    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators();
 
@@ -36,15 +39,24 @@ public interface ProyectoService {
 
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
-    EmEmpleados getAdminUser();
+    List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException;
+
+    List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException;
 
     List<PrProyectos> getHijos(Integer idProyecto);
 
-    List<PrProyectos> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
 
-    List<PrProyectos> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdRC(Integer idCiaRC) throws IntranetException;
 
-    List<PrProyectos> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException;
+    List<SelectorProyectosDTO> getAllProjectsByIdsUE(List<Integer> idsUE) throws IntranetException;
+
+    List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
+
+    List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
+
+    Page<PrProyectos> findAllBySpecification(String search, Pageable page);
+
 
 //
 //    /**

@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.poi.ss.usermodel.*;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
 
@@ -13,6 +14,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultaFichajesExcelView extends AbstractXlsxView {
@@ -24,11 +27,15 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
     }
 
     @Override
-    protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
-        String[] columns={"Codigo Empleado", "Nombre y apellido", "Rango de fechas de búsqueda"};
-        String[] fichajesCabecera = {"Tipo", "Fecha de Fichaje", "Procedencia", "Tarjeta"};
+    protected void buildExcelDocument(Map<String, Object> mapAuxiliar, Workbook workbook,
+                                      HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
+        String[] columns = {LANGUAGE_FILE.getString("lCodeEmployee"), LANGUAGE_FILE.getString("lEmployeeCompleteName"),
+                LANGUAGE_FILE.getString("lConsultDatesRange")};
+        String[] fichajesCabecera = {LANGUAGE_FILE.getString("lType"), LANGUAGE_FILE.getString("lSigningDate"),
+                LANGUAGE_FILE.getString("lProcedence"), LANGUAGE_FILE.getString("lCard")};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
+        SimpleDateFormat formatterNoHours = new SimpleDateFormat("dd/MM/yyyy");
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());
@@ -36,14 +43,16 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
 
-        Map<Integer, List<AcFichajes>> map = (Map<Integer, List<AcFichajes>>) mapAuxiliar.get("contenido");
+        List<Pair<Pair<Integer, String>, List<AcFichajes>>> map = (List<Pair<Pair<Integer, String>, List<AcFichajes>>>) mapAuxiliar
+                .get("contenido");
         List<Date> listaFechas = (List<java.util.Date>) mapAuxiliar.get("fechas");
 
-        for(Integer idCiaEmpleado : map.keySet()){
-            List<AcFichajes> listaFichajes = map.get(idCiaEmpleado);
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+        for (Pair<Pair<Integer, String>, List<AcFichajes>> datos : map) {
+            List<AcFichajes> listaFichajes = datos.getSecond();
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(datos.getFirst().getFirst());
 
-            Sheet sheet = workbook.createSheet("Empleado - " + empleado.getIdCiaEmpleado());
+            Sheet sheet = workbook
+                    .createSheet(LANGUAGE_FILE.getString("lEmployee") + " - " + empleado.getIdCiaEmpleado());
 
             int iRow = 0;
 
@@ -55,7 +64,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             Cell cellId = headerRow.createCell(0);
             cellId.setCellValue(columns[0]);
             cellId.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(idCiaEmpleado);
+            headerRow.createCell(1).setCellValue(datos.getFirst().getFirst());
 
             // Rango de fechas
             iRow++;
@@ -64,7 +73,8 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
             Cell cellFi = headerRow.createCell(0);
             cellFi.setCellValue(columns[2]);
             cellFi.setCellStyle(headerCellStyle);
-            headerRow.createCell(1).setCellValue(listaFechas.get(0).toString() + " -> " + listaFechas.get(1).toString());
+            headerRow.createCell(1).setCellValue(
+                    formatterNoHours.format(listaFechas.get(0)) + " -> " + formatterNoHours.format(listaFechas.get(1)));
 
             // Nombre y apellidos
             iRow++;
@@ -88,8 +98,8 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
             iRow++;
 
-            for(AcFichajes fichaje : listaFichajes){
-                Row  row = sheet.createRow(iRow);
+            for (AcFichajes fichaje : listaFichajes) {
+                Row row = sheet.createRow(iRow);
                 iRow++;
                 row.createCell(0).setCellValue(fichaje.getAcTipoFichaje().getNombre());
                 row.createCell(1).setCellValue(formatter.format(fichaje.getHoraFichaje()));
@@ -100,4 +110,3 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
 
     }
 }
-

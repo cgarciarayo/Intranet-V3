@@ -1,6 +1,6 @@
 package es.futurespace.intranet.utils;
+
 import org.apache.commons.lang3.time.DateUtils;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -11,8 +11,7 @@ import java.util.regex.Pattern;
  * Este servicio se utiliza para contener las validaciones comunes de los metodos
  * del back que reciben peticiones del front.
  * Es recomendable añadir aqui de forma generica aquellos metodos que puedan usarse es mas de una ocasion.
- *
- * */
+ */
 @Service
 public class ValidationService {
 
@@ -21,12 +20,12 @@ public class ValidationService {
     /////////////////////////////////////////////
 
     // Comprueba si una coleccion es nula o esta vacia. Devuelve True si es asi.
-    public static boolean isNullOrEmpty( final Collection< ? > c ) {
+    public static boolean isNullOrEmpty(final Collection<?> c) {
         return c == null || c.isEmpty();
     }
 
     // Comprueba si un mapa es nulo o esta vacio.  Devuelve True si es asi.
-    public static boolean isNullOrEmpty( final Map< ?, ? > m ) {
+    public static boolean isNullOrEmpty(final Map<?, ?> m) {
         return m == null || m.isEmpty();
     }
 
@@ -36,8 +35,8 @@ public class ValidationService {
     }
 
     // Comprueba si un String es nulo o esta vacio. Devuelve True si es asi.
-    public static boolean isNullOrEmpty(String str){
-        return (str==null || str.trim().isEmpty());
+    public static boolean isNullOrEmpty(String str) {
+        return (str == null || str.trim().isEmpty());
     }
 
     ///////////////////////////////////////////////
@@ -46,45 +45,44 @@ public class ValidationService {
 
     // Comprueba si una fecha esta dentro del rango correcto,
     // es decir no puedes introducir como fecha el 32 de enero
-    public static boolean isDateRangeValid(Date date){
+    public static boolean isDateRangeValid(Date date) {
         Calendar cal = Calendar.getInstance();
         cal.setLenient(false);
         cal.setTime(date);
         try {
             cal.getTime();
             return true;
-        }
-        catch (Exception e) {
+        } catch (Exception e) {
             System.out.println("Invalid date Range");
             return false;
         }
     }
 
     // comprueba si una fecha esta antes que otra
-    public static boolean isDate1BeforeDate2(Date date1,Date date2){
-       return date1.before(date2);
+    public static boolean isDate1BeforeDate2(Date date1, Date date2) {
+        return date1.before(date2);
     }
 
     // comprueba si una fecha esta despues de otra
-    public static boolean isDate1AfterDate2(Date date1,Date date2){
+    public static boolean isDate1AfterDate2(Date date1, Date date2) {
         return date1.after(date2);
     }
 
 
     // comprueba si una fecha esta despues de otra o es igual
-    public static boolean isDate1AfterDate2OrEquals(Date date1,Date date2){
+    public static boolean isDate1AfterDate2OrEquals(Date date1, Date date2) {
         return (date1.after(date2) || date1.equals(date2));
     }
 
     // comprueba si una fecha esta antes que otra o es igual
-    public static boolean isDate1BeforeDate2OrEquals(Date date1,Date date2){
+    public static boolean isDate1BeforeDate2OrEquals(Date date1, Date date2) {
         return (date1.before(date2) || date1.equals(date2));
     }
 
     // comprueba si una fecha es mayor o igual al dia actual
-    public static boolean isDateAfterOrEqualToday(Date date){
+    public static boolean isDateAfterOrEqualToday(Date date) {
         Date today = new Date();
-        return (date.after(today)|| DateUtils.isSameDay(date,today));
+        return (date.after(today) || DateUtils.isSameDay(date, today));
     }
 
     ///////////////////////////////////////////////
@@ -92,7 +90,7 @@ public class ValidationService {
     /////////////////////////////////////////////
 
     // Validar si un string tiene caracteres especialies. Devuelve true si contiene caracteres especiales.
-    public static boolean containsSpecialCharacters(String cadena){
+    public static boolean containsSpecialCharacters(String cadena) {
 
 //       return !Pattern.matches("^[a-zA-Z-_]*$", cadena);
 //       return !(Pattern.matches("^[\\p{L}\\s.’\\-,_()+]+$", cadena));
@@ -119,32 +117,14 @@ public class ValidationService {
         return !isMatch;
     }
 
-    public static <T> boolean hasRepeatedElements(List<T> elemList){
+    public static <T> boolean hasRepeatedElements(List<T> elemList) {
         final HashSet<T> elementsOfList = new HashSet<>();
-        for(T element : elemList){
-            if(!elementsOfList.add(element)) // If add returns false, it means it already was there
+        for (T element : elemList) {
+            if (!elementsOfList.add(element)) // If add returns false, it means it already was there
                 return true;
         }
         return false;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 }

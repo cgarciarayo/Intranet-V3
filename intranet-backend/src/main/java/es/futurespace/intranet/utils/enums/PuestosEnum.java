@@ -1,19 +1,18 @@
 package es.futurespace.intranet.utils.enums;
+
 /**
  * Corresponde con los valores de las tablas CT_PUESTOS
- *
- * */
-public enum PuestosEnum
-{
-    NINGUNO(0,"Ninguno","XXX"),
+ */
+public enum PuestosEnum {
+    NINGUNO(0, "Ninguno", "XXX"),
     ADMINISTRATIVO(1, "Administrativo", "XXX"),
-    ANALISTA_JUNIOR(2, "Analista Junior de Inteligencia","XXX"),
-    ASISTENTE_MARKETING (3, "Asistente de Marketing y Comunicación","XXX"),
+    ANALISTA_JUNIOR(2, "Analista Junior de Inteligencia", "XXX"),
+    ASISTENTE_MARKETING(3, "Asistente de Marketing y Comunicación", "XXX"),
     BECARIO(4, "Becario", "XXX"),
     CONSULTANT(5, "Consultant/BDM", "XXX"),
     DESIGNER(6, "Designer", "XXX"),
     DEVELOPER(7, "Developer", "XXX"),
-    DIRECTOR_RRHH(8, "Director de RRHH y Organización","XXX"),
+    DIRECTOR_RRHH(8, "Director de RRHH y Organización", "XXX"),
     DIRECTOR_UNIDAD_NEGOCIO(9, "Director de Unidad de Negocio", "XXX"),
     JEFE_ADMINISTRACION(10, "Jefe de Administración", "XXX"),
     PRESALES(11, "Presales", "XXX"),
@@ -26,13 +25,13 @@ public enum PuestosEnum
     ANALISTA_DATOS(18, "Analista de Datos", ""),
     ANALISTA_JUNIOR_DATOS(19, "Analista de Datos Junior", ""),
     PRESIDENTE(20, "Presidente", ""),
-    SDM (21,"Service Delivery Manager(SDM)","SDM");
+    SDM(21, "Service Delivery Manager(SDM)", "SDM");
 
     private final int idPuesto;
     private final String descripcion;
     private final String abreviatura;
 
-    PuestosEnum(int idPuesto, String descripcion, String abreviatura){
+    PuestosEnum(int idPuesto, String descripcion, String abreviatura) {
         this.idPuesto = idPuesto;
         this.descripcion = descripcion;
         this.abreviatura = abreviatura;

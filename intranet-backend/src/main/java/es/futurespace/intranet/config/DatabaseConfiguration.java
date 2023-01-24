@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import javax.sql.DataSource;
 import java.util.Properties;
 
-@Profile({"pre","pro","dev"})
+@Profile({"pre", "pro", "dev"})
 @Configuration
 @EnableJpaAuditing
 @EnableTransactionManagement
@@ -48,7 +48,7 @@ public class DatabaseConfiguration {
         LocalContainerEntityManagerFactoryBean entityManagerFactory =
                 new LocalContainerEntityManagerFactoryBean();
 
-        entityManagerFactory.setDataSource((DataSource) dataSourceIntranet());
+        entityManagerFactory.setDataSource(dataSourceIntranet());
 
         // Classpath scanning of @Component, @Service, etc annotated class
         entityManagerFactory.setPackagesToScan(

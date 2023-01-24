@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.solicitudes;
 
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,18 +17,48 @@ import java.util.List;
 @Transactional
 public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDiasSobreesfuerzo, Integer> {
 
-    /** Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD **/
-    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE" )
-    EmDiasSobreesfuerzo existsSolicitudSobreesfuerzo(@Param("idSolicitudSE") Integer idSolicitudSE);
+    /**
+     * Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD
+     *
+     * @return
+     **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE")
+    EmDiasSobreesfuerzo getSolicitudSobreesfuerzoById(@Param("idSolicitudSE") Integer idSolicitudSE);
 
-    /** Consulta todas las solicitudes con el estado especificado **/
+    /**
+     * Consulta todas las solicitudes con el estado especificado
+     **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idEstado = :idEstado")
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoByIdEstado(@Param("idEstado") Integer idEstado);
 
-    /** Actualiza los datos de la solicitud **/
+    /**
+     * Consulta todas las solicitudes ordenadas por fecha de alta
+     **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta(Pageable pageable);
+
+    /**
+     * Consulta todas las solicitudes ordenadas por fecha de alta
+     **/
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAltaPage(Pageable pageable);
+
+    /**
+     * Actualiza los datos de la solicitud
+     **/
     @Modifying
     @Query(value = "UPDATE EmDiasSobreesfuerzo ss SET ss.idEstado = :idEstado, ss.fechaModi = :fechaModi, " +
             "ss.idCiaUsuarioModi = :idCiaUsuarioModi WHERE ss.idSolicitudSE = :idSol")
-    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi,  @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,  @Param("idSol") Integer idSol);
+    Integer updateSolicitudSobreesfuerzo(@Param("idEstado") Integer idEstado, @Param("fechaModi") Timestamp fechaModi, @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi, @Param("idSol") Integer idSol);
 
+
+    /**
+     * Guardado manual en BBDD para evitar fallos con atributos no insertables
+     **/
+    @Modifying
+    @Query(value = "INSERT INTO EM_DIAS_SOBREESFUERZO " +
+            "(`idCiaEmpleado`, `idCiaSolicitor`, `numeroDias`, `justificacion`, `idEstado`, `idProyecto`)" +
+            " VALUES (?1, ?2, ?3, ?4, ?5, ?6)", nativeQuery = true)
+    void saveSobreesfuerzo(Integer idCiaEmpleado, Integer idCiaSolicitor, Integer numeroDias, String justificacion,
+                           Integer idEstado, Integer idProyecto);
 }

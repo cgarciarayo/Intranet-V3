@@ -3,7 +3,9 @@ package es.futurespace.intranet.utils;
 import java.util.Arrays;
 import java.util.Objects;
 
-/** Clase con los campos que tiene un correo*/
+/**
+ * Clase con los campos que tiene un correo
+ */
 public class Mail {
 
 
@@ -21,7 +23,7 @@ public class Mail {
         this.body = body;
     }
 
-    public Mail(String to, String [] ccArray, String subject, String body) {
+    public Mail(String to, String[] ccArray, String subject, String body) {
         this.to = to;
         this.ccArray = ccArray;
         this.subject = subject;

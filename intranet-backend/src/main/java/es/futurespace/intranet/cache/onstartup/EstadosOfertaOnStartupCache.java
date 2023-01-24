@@ -57,7 +57,7 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -79,13 +79,13 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<CtEstadosOferta> getEstadosOfertaList(){
-        List<CtEstadosOferta> list = estadoOfertaRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
+    private List<CtEstadosOferta> getEstadosOfertaList() {
+        List<CtEstadosOferta> list = estadoOfertaRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("EstadoOfertaList size = {}", list.size());
         return list;
     }
 
-    private List<CtEstadosOferta> getEstadosOfertaListFiltered(){
+    private List<CtEstadosOferta> getEstadosOfertaListFiltered() {
         List<CtEstadosOferta> list = estadoOfertaRepository.findAllFilterActives();
         log.debug("EstadoOfertaList size = {}", list.size());
         return list;
@@ -93,12 +93,13 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
 
     private HashMap<Integer, CtEstadosOferta> getAllEstadosOfertaById(List<CtEstadosOferta> estadosOfertaList) {
         HashMap<Integer, CtEstadosOferta> map = new HashMap<>();
-        estadosOfertaList.forEach( estadoOferta -> {
-            log.trace("inserting <k={},v={}>",  estadoOferta.getIdEstadoOferta(),  estadoOferta);
-            map.put( estadoOferta.getIdEstadoOferta(),  estadoOferta);
+        estadosOfertaList.forEach(estadoOferta -> {
+            log.trace("inserting <k={},v={}>", estadoOferta.getIdEstadoOferta(), estadoOferta);
+            map.put(estadoOferta.getIdEstadoOferta(), estadoOferta);
         });
         return map;
     }
+
     private HashMap<String, CtEstadosOferta> getAllEstadosOfertaByName(List<CtEstadosOferta> estadosOfertaList) {
         HashMap<String, CtEstadosOferta> map = new HashMap<>();
         estadosOfertaList.forEach(estadosOferta -> {
@@ -108,24 +109,25 @@ public class EstadosOfertaOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtEstadosOferta getEstadoOfertaById(Integer id){
+    public CtEstadosOferta getEstadoOfertaById(Integer id) {
         synchronized (lock) {
             return estadosOfertaHashMapById.get(id);
         }
     }
-    public CtEstadosOferta getEstadoOfertaByName(String name){
+
+    public CtEstadosOferta getEstadoOfertaByName(String name) {
         synchronized (lock) {
             return estadosOfertaHashMapByName.get(name);
         }
     }
 
-    public List<CtEstadosOferta> getAllEstadosOferta(){
+    public List<CtEstadosOferta> getAllEstadosOferta() {
         synchronized (lock) {
             return estadosOfertaList;
         }
     }
 
-    public List<CtEstadosOferta> getAllEstadosOfertaFilterActive(){
+    public List<CtEstadosOferta> getAllEstadosOfertaFilterActive() {
         synchronized (lock) {
             return estadosOfertaListFilterActive;
         }

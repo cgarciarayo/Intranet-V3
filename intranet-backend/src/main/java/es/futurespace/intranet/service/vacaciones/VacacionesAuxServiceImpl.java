@@ -1,13 +1,12 @@
 package es.futurespace.intranet.service.vacaciones;
 
 
-
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.SecurityUtils;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
+import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -15,12 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import javax.mail.MessagingException;
-
 import java.sql.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.Constants.ERROR_LOG_RESPONSE;
-import static es.futurespace.intranet.utils.Constants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
 public class VacacionesAuxServiceImpl implements VacacionesAuxService {
@@ -44,56 +42,56 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return vacacionesService.cancelVacationRequest(idSolicitudVacaciones,userUidCia);
+            return vacacionesService.cancelVacationRequest(idSolicitudVacaciones, userUidCia);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
     @Override
-    public List<Date> getWorkdaysBetweenDates(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idOficina) throws IntranetException  {
+    public List<Date> getWorkdaysBetweenDates(java.sql.Date fechaInicio, java.sql.Date fechaFin, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getWorkdaysBetweenDates(fechaInicio,fechaFin,idOficina);
+            return calendarioService.getWorkdaysBetweenDates(fechaInicio, fechaFin, idOficina);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
     @Override
-    public CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOficina, Integer periodo) throws IntranetException  {
+    public CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOficina, Integer periodo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getVacationDataByIdOfficeAndYear(idOficina,periodo);
+            return calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
     @Override
-    public  CaCalendarios getCalendarByDate(Date fecha, Integer idOficina)  {
+    public CaCalendarios getCalendarByDate(Date fecha, Integer idOficina) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 
-            return calendarioService.getCalendarByDate(fecha,idOficina);
+            return calendarioService.getCalendarByDate(fecha, idOficina);
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 

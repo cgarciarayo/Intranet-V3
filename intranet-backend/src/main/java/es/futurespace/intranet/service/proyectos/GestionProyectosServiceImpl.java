@@ -1,22 +1,30 @@
 package es.futurespace.intranet.service.proyectos;
 
+import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
+import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
+import es.futurespace.intranet.repository.proyectos.OfertasRepository;
+import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -32,14 +40,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.exception.ErroresEnum.*;
-import static es.futurespace.intranet.utils.Constants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 /**
- *  Clase y Servicio que implementa las operaciones descritas en la clase GestionProyectosService.
- *  Los metodos que tiene este servicio son utilizados en el panel principal de Gestion de Proyectos.
+ * Clase y Servicio que implementa las operaciones descritas en la clase GestionProyectosService.
+ * Los metodos que tiene este servicio son utilizados en el panel principal de Gestion de Proyectos.
  */
 @Service
 public class GestionProyectosServiceImpl implements GestionProyectosService {
@@ -48,25 +58,29 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final ProyectoRepository proyectoRepository;
 
-    private final UnidadEjecucionRepository unidadEjecucionRepository;
+    private final OfertasRepository ofertasRepository;
+
+    private final PedidoRepository pedidoRepository;
 
     private final ConsultaProyectosExcelView consultaProyectosExcelView;
 
     @Autowired
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
-                                       UnidadEjecucionRepository unidadEjecucionRepository, ConsultaProyectosExcelView consultaProyectosExcelView) {
+                                       OfertasRepository ofertasRepository, PedidoRepository pedidoRepository, ConsultaProyectosExcelView consultaProyectosExcelView) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
-        this.unidadEjecucionRepository = unidadEjecucionRepository;
+        this.ofertasRepository = ofertasRepository;
+        this.pedidoRepository = pedidoRepository;
         this.consultaProyectosExcelView = consultaProyectosExcelView;
     }
 
     // Constantes Para las vista del panel de Gestion de Proyectos
-    private static final String WHERE_STRING = " WHERE";
-    private static final String AND_STRING = " AND";
-    private static final String FECHA_INICIO = "p.fechaInicio";
-    private static final String FECHA_FIN = "p.fechaFin";
-    private static final String FECHA_GARANTIA = "p.fechaGarantia";
+    private static final String WHERE_STRING = Constants.WHERE_STRING;
+    private static final String AND_STRING = Constants.AND_STRING;
+    private static final String FECHA_INICIO = Constants.FECHA_INICIO_PROYECTOS;
+    private static final String FECHA_FIN = Constants.FECHA_FIN_PROYECTOS;
+    private static final String FECHA_GARANTIA = Constants.FECHA_GARANTIA ;
+    private static final String FECHA_KICKOFF = Constants.FECHA_KICKOFF;
 
     // Logs
     private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
@@ -76,30 +90,32 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     /**
      * Este método es para obtener una pagina con un DTO que contiene los datos del proyecto y unos flags para indicar si
      * tiene ofertas, equipo de trabajo o pedidos
+     *
      * @param solicitudListaProyectosDTO dto con todos los parámetros necesarios para la búsqueda
-     * @return                          - Un objeto Page con los elementos a mostrar en la lista
-     * @throws IntranetException        - Si salta un error en los métodos privados
+     * @return - Un objeto Page con los elementos a mostrar en la lista
+     * @throws IntranetException - Si salta un error en los métodos privados
      */
-    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO)
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try{
-            if (solicitudListaProyectosDTO.getPageable()==null){
-                log.error("[{}] - Pageable object is null, can not get projects list if null",userLoggedIn);
+        try {
+            if (solicitudListaProyectosDTO.getPageable() == null) {
+                log.error(LogConstants.LOG_GETGETSTIONPROYECTOS, userLoggedIn);
                 throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
             }
-            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO);
+            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
 
             return this.createGestionProyectosDTO(proyectos);
-        }catch (IntranetException e){
+        } catch (IntranetException e) {
             throw e;
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
         }
 
     }
+
     /**
      * Este método del servicio obtiene de la base de datos la lista de proyectos para el Panel de gestión de proyectos.
      * Utiliza Paginación y es capaz de ordenar por cualquiera de los campos de forma ascendente o descendente.
@@ -110,43 +126,43 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return Lista de Proyectos (Page = Paginacion)
      */
     private Page<PrProyectos> getProyectosPageableGestionProyectos(
-            SolicitudListaProyectosDTO solicitudListaProyectosDTO) throws IntranetException {
+            SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        //Para controlar si la instrucción que se añade es la primer y saber si se tiene que añadir un AND a la query
+        //Para controlar si la instrucción que se añade es la primera y saber si se tiene que añadir un AND a la query
         boolean isTheFirstFilter = true;
 
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        log.info("[{}] - Getting project list", userLoggedIn);
+        log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
 
             StringBuilder queryBuilder = new StringBuilder();
 
             queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
-                            "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
-                            "p.idEstadoProyecto=ep.idEstadoProyecto ");
+                    "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
+                    "p.idEstadoProyecto=ep.idEstadoProyecto ");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
-            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
-            if (!resultLimitByRole.equals("")){
-                isTheFirstFilter=false;
+            if (!resultLimitByRole.equals("")) {
+                isTheFirstFilter = false;
             }
             //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
 
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
             if (solicitudListaProyectosDTO.isActivos()) {
-                if (!isTheFirstFilter){
+                if (!isTheFirstFilter) {
                     queryBuilder.append(AND_STRING);
-                }else {
+                } else {
                     isTheFirstFilter = false;
                     queryBuilder.append(WHERE_STRING);
                 }
-                log.info("[{}] - Filter by active projects", userLoggedIn);
+                log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
@@ -182,18 +198,23 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     FECHA_INICIO, isTheFirstFilter);
 
             //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterEndDateDesde(),
                     solicitudListaProyectosDTO.getFilterEndDateHasta(),
                     FECHA_FIN, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha de garantia del proyecto////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
+            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterKickOffDate(),
+                    null,
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,
+            isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
                     solicitudListaProyectosDTO.getEstados(), isTheFirstFilter);
 
             //////////////////////////////////////Filtro por cliente del proyecto//////////////////////////////////////
@@ -201,11 +222,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getClientesSelectedIds(), isTheFirstFilter);
 
             //////////////////////////////////////////Filtro si hay oferta////////////////////////////////////////////
-            isTheFirstFilter = this.addFilterByOferta(queryBuilder,solicitudListaProyectosDTO.isFilterOferta(),
+            isTheFirstFilter = this.addFilterByOferta(queryBuilder, solicitudListaProyectosDTO.isFilterOferta(),
                     isTheFirstFilter);
 
             //////////////////////////////////////////Filtro si hay pedido////////////////////////////////////////////
-            isTheFirstFilter = this.addFilterByPedido(queryBuilder,solicitudListaProyectosDTO.isFilterPedido(),
+            isTheFirstFilter = this.addFilterByPedido(queryBuilder, solicitudListaProyectosDTO.isFilterPedido(),
                     isTheFirstFilter);
 
             /////////////////////////////////////Filtro si hay equipo de trabajo////////////////////////////////////////
@@ -217,16 +238,28 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             this.addSortCommands(queryBuilder, solicitudListaProyectosDTO.getPageable());
 
             /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
-            Query query = entityManager.createNativeQuery(queryBuilder.toString(),PrProyectos.class);
-            query.setFirstResult((solicitudListaProyectosDTO.getPageable().getPageNumber() ) *
+            Query query = entityManager.createNativeQuery(queryBuilder.toString(), PrProyectos.class);
+            query.setFirstResult((solicitudListaProyectosDTO.getPageable().getPageNumber()) *
                     solicitudListaProyectosDTO.getPageable().getPageSize());
             query.setMaxResults(solicitudListaProyectosDTO.getPageable().getPageSize());
 
-            List<?> data = query.getResultList();
+            List<PrProyectos> data = query.getResultList();
 
-            for (Object object : data){
-                proyectosList.add((PrProyectos)object);
+            for (PrProyectos proyecto : data) {
+                proyecto.setProyectoPadre(null);
+                ClClientes cliente = new ClClientes();
+                cliente.setIdCliente(proyecto.getCliente().getIdCliente());
+                cliente.setNombre(proyecto.getCliente().getNombre());
+                proyecto.setCliente(cliente);
+                proyecto.setUnidadEjecucion(null);
+                proyecto.setResponsableComercial(null);
+                proyecto.setResponsableTecnico(null);
+                proyecto.setTipoProyecto(null);
+                proyecto.setTipoDesarrollo(null);
+                proyecto.setTipoGestorDocumental(null);
+                proyectosList.add(proyecto);
             }
+
 
             if (!proyectosList.isEmpty()) {
                 resultsNumber = getResultsNumber(queryBuilder.toString());
@@ -234,20 +267,21 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
-        return new PageImpl<>(proyectosList,solicitudListaProyectosDTO.getPageable(),resultsNumber);
+        return new PageImpl<>(proyectosList, solicitudListaProyectosDTO.getPageable(), resultsNumber);
     }
 
     /**
      * Esté método es para generar una sección para filtrar en la búsqueda de la lista de proyectos y limitar los que
      * se pueden ver en función de si el empleado tiene rol de Admin, de RT, RC o si es TAM/SDM de algun cliente
+     *
      * @param empleado empleado que hace la consulta de los proyectos
      * @return String con lo que hay que añadir a la query de la consulta
      */
-    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado){
+    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado, String vistaOrigen) {
         //Como se van a revisar los roles para limitar los proyectos que puede ver, esto es para comprobar cada vez que
         //se miren los roles si ya tiene una limitación anterior y es necesario añadir un OR a la query
         boolean hasOneOrMoreLimitationByRol = false;
@@ -255,31 +289,33 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         StringBuilder queryBuilder = new StringBuilder();
 
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
-            log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
+                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
+            log.info(LogConstants.LOG_QUERYSTRING, userLoggedIn);
             return "";
         }
 
-        if(empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null) {
-            log.info("[{}] - Employee has RC role, he can see projects where he is RC", userLoggedIn);
+        if (empleado.getRoles().stream().filter(
+                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableComercial"))) {
+            log.info(LogConstants.LOG_QUERYSTRING2 , userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null){
-            log.info("[{}] - Employee has RT role, he can see projects where he is RT", userLoggedIn);
-            if (hasOneOrMoreLimitationByRol){
+                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableTécnico"))) {
+            log.info(LogConstants.LOG_QUERYSTRING3, userLoggedIn);
+            if (hasOneOrMoreLimitationByRol) {
                 queryBuilder.append(" OR p.idCiaRT =").append(empleado.getIdCiaEmpleado());
-            }else {
+            } else {
                 queryBuilder.append(" WHERE (p.idCiaRT =").append(empleado.getIdCiaEmpleado());
                 hasOneOrMoreLimitationByRol = true;
             }
         }
         if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null){
-            log.info("[{}] - Employee has Director role, he can see projects where he is Director of the execution " +
+                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("director"))) {
+            log.info(LogConstants.LOG_QUERYSTRING5 +
                     "unit", userLoggedIn);
+            return "";
+            /*
             List<Integer> unidadesEjecucionList = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(
                     empleado.getIdCiaEmpleado());
             String unidadesEjecucion = unidadesEjecucionList.toString().replace("[", "(")
@@ -290,12 +326,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 queryBuilder.append(" WHERE (p.idUnidadEjecucion IN ").append(unidadesEjecucion);
                 hasOneOrMoreLimitationByRol = true;
             }
+
+             */
         }
-        if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()){
-            log.info("[{}] - Employee is TAM or SDM, he can see projects where he is TAM or SDM of client", userLoggedIn);
-            if (hasOneOrMoreLimitationByRol){
+        if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()) {
+            log.info(LogConstants.LOG_EMPTAMORSDM, userLoggedIn);
+            if (hasOneOrMoreLimitationByRol) {
                 queryBuilder.append(" OR cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
-            }else {
+            } else {
                 queryBuilder.append(" WHERE (cl.idCiaEmpleadoTamSdm =").append(empleado.getIdCiaEmpleado());
             }
         }
@@ -310,110 +348,114 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     /**
      * Método para añadir las instrucciones necesarias para filtrar por el código de proyecto
-     * @param queryBuilder el objeto query builder al que hay que añadir las instrucciones
-     * @param codeFilter el contenido del filtro por código
+     *
+     * @param queryBuilder     el objeto query builder al que hay que añadir las instrucciones
+     * @param codeFilter       el contenido del filtro por código
      * @param isTheFirstFilter un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
      *                         que añadir al principio un WHERE o un AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProjectCode(@NotNull StringBuilder queryBuilder, String codeFilter,
-                                           @NotNull boolean isTheFirstFilter){
+                                           @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (codeFilter==null || codeFilter.equals("") || codeFilter.equals("undefined")){
-            log.info("[{}] - No code to apply in filter", userLoggedIn);
+        if (codeFilter == null || codeFilter.equals("") || codeFilter.equals("undefined")) {
+            log.info(LogConstants.LOG_NOCODE, userLoggedIn);
             return isTheFirstFilter;
         }
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
-        log.info("[{}] - Filter by code", userLoggedIn);
+        log.info(LogConstants.LOG_CODE, userLoggedIn);
         queryBuilder.append(" (p.idProyecto LIKE (CONCAT('%','").append(codeFilter).append("','%')))");
 
         return false;
 
     }
     ////////////////////////////////////////Filtrar por nombre de proyecto ///////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones necesarias para filtrar por el nombre del proyecto
-     * @param queryBuilder el objeto query builder al que hay que añadir las instrucciones
-     * @param nameFilter el contenido del filtro por nombre
+     *
+     * @param queryBuilder     el objeto query builder al que hay que añadir las instrucciones
+     * @param nameFilter       el contenido del filtro por nombre
      * @param isTheFirstFilter un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
      *                         que añadir al principio un WHERE o un AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProjectName(@NotNull StringBuilder queryBuilder, String nameFilter,
-                                           @NotNull boolean isTheFirstFilter){
+                                           @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (nameFilter==null || nameFilter.equals("") || nameFilter.equals("undefined")){
-            log.info("[{}] - No name string to apply in filter", userLoggedIn);
+        if (nameFilter == null || nameFilter.equals("") || nameFilter.equals("undefined")) {
+            log.info(LogConstants.LOG_NONAME, userLoggedIn);
             return isTheFirstFilter;
         }
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
-        log.info("[{}] - Filter by name", userLoggedIn);
+        log.info(LogConstants.LOG_FILTER_NAME, userLoggedIn);
         queryBuilder.append(" (LOWER(p.nombre) LIKE LOWER(CONCAT('%','").append(nameFilter).append("','%')))");
 
         return false;
 
     }
     ////////////////////////////////////Filtrar por fecha de inicio del proyecto////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones necesarias para filtrar por la fecha indicada
-     * @param queryBuilder el objeto StringBuilder al que hay que añadir las instrucciones
-     * @param fechaInicioConsulta la consulta va a ser tal que fechaInicioConsulta <= fechaAFiltrar <= fechaFinConsulta
-     * @param fechaFinConsulta el otro parámetro para completar la consulta
-     * @param fechaAFiltrar la fecha a filtrar, p.fechaInicio, p.fechaFin o p.fechaGarantia
-     * @param isTheFirstFilter un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
-     *                         que añadir al principio un WHERE o un AND
      *
+     * @param queryBuilder        el objeto StringBuilder al que hay que añadir las instrucciones
+     * @param fechaInicioConsulta la consulta va a ser tal que fechaInicioConsulta <= fechaAFiltrar <= fechaFinConsulta
+     * @param fechaFinConsulta    el otro parámetro para completar la consulta
+     * @param fechaAFiltrar       la fecha a filtrar, p.fechaInicio, p.fechaFin o p.fechaGarantia
+     * @param isTheFirstFilter    un booleano para saber si este es el primer filtro que se añade, de ello depende que haya
+     *                            que añadir al principio un WHERE o un AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      * @throws IntranetException si ha habido algún error al intentar convertir las fechas a objetos tipo Date
      */
     private boolean addFilterByFecha(
             @NotNull StringBuilder queryBuilder, String fechaInicioConsulta, String fechaFinConsulta,
-            @NotNull String fechaAFiltrar, @NotNull boolean isTheFirstFilter) throws IntranetException{
+            @NotNull String fechaAFiltrar, @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Date dateInicioConsulta = null;
         Date dateFinConsulta = null;
-        try{
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-            if (fechaInicioConsulta!=null && !fechaInicioConsulta.equals("")){
-                dateInicioConsulta = Date.valueOf(LocalDate.parse(fechaInicioConsulta,formatter));
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Constants.SIMPLEDATEFORMAT );
+            if (fechaInicioConsulta != null && !fechaInicioConsulta.equals("")) {
+                dateInicioConsulta = Date.valueOf(LocalDate.parse(fechaInicioConsulta, formatter));
             }
-            if (fechaFinConsulta!=null && !fechaFinConsulta.equals("")){
-                dateFinConsulta = Date.valueOf(LocalDate.parse(fechaFinConsulta,formatter));
+            if (fechaFinConsulta != null && !fechaFinConsulta.equals("")) {
+                dateFinConsulta = Date.valueOf(LocalDate.parse(fechaFinConsulta, formatter));
             }
 
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ERROR_PARSING_DATES_OF_FILTERS);
         }
 
-        if (dateInicioConsulta==null && dateFinConsulta==null){
-            log.info("[{}] - No dates selected to filter by {}", userLoggedIn,fechaAFiltrar);
+        if (dateInicioConsulta == null && dateFinConsulta == null) {
+            log.info(LogConstants.LOG_NODATES, userLoggedIn, fechaAFiltrar);
             return isTheFirstFilter;
         }
 
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
-        log.info("[{}] - Filter by {} date", userLoggedIn,fechaAFiltrar);
-        if (dateInicioConsulta==null){
+        log.info(LogConstants.LOG_DATES, userLoggedIn, fechaAFiltrar);
+        if (dateInicioConsulta == null) {
             queryBuilder.append("(").append(fechaAFiltrar).append(" <= '").append(dateFinConsulta).append("')");
-        }else if (dateFinConsulta==null){
+        } else if (dateFinConsulta == null) {
             queryBuilder.append("(").append(fechaAFiltrar).append(" >= '").append(dateInicioConsulta).append("')");
-        }else {
+        } else {
             queryBuilder.append("(").append(fechaAFiltrar).append(" >= '").append(dateInicioConsulta)
                     .append("' AND ").append(fechaAFiltrar).append(" <= '").append(dateFinConsulta).append("')");
         }
@@ -421,26 +463,28 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     ////////////////////////////////////////Filtrar por unidades de ejecución/////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones para filtrar por unidades de ejecución
-     * @param queryBuilder StringBuilder a editar
+     *
+     * @param queryBuilder      StringBuilder a editar
      * @param unidadesEjecucion Unidades de ejecución seleccionadas
-     * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
-     *                         añadir una sentencia AND
+     * @param isTheFirstFilter  booleano que indica si este el el primer filtrado que se añade para saber si hay que
+     *                          añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByUnidadesEjecucion(@NotNull StringBuilder queryBuilder, List<Integer> unidadesEjecucion,
-                                                 @NotNull boolean isTheFirstFilter){
+                                                 @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (unidadesEjecucion==null || unidadesEjecucion.isEmpty()){
-            log.info("[{}] - No execution units selected", userLoggedIn);
+        if (unidadesEjecucion == null || unidadesEjecucion.isEmpty()) {
+            log.info(LogConstants.LOG_NOEXECUTION, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by execution units", userLoggedIn);
-        if (isTheFirstFilter){
+        log.info(LogConstants.LOG_EXECUTION, userLoggedIn);
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idUnidadEjecucion IN ").append(unidadesEjecucion.toString()
@@ -450,26 +494,28 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /////////////////////////////////////////Filtrar por proyecto padre//////////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones para filtrar por unidades de ejecución
-     * @param queryBuilder StringBuilder a editar
+     *
+     * @param queryBuilder     StringBuilder a editar
      * @param idsProyectoPadre Proyectos padre seleccionados
      * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
      *                         añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProyectoPadre(@NotNull StringBuilder queryBuilder, List<Integer> idsProyectoPadre,
-                                   @NotNull boolean isTheFirstFilter){
+                                             @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (idsProyectoPadre==null || idsProyectoPadre.isEmpty()){
-            log.info("[{}] - No father projects selected", userLoggedIn);
+        if (idsProyectoPadre == null || idsProyectoPadre.isEmpty()) {
+            log.info(LogConstants.LOG_NOFATHER, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by father projects", userLoggedIn);
-        if (isTheFirstFilter){
+        log.info(LogConstants.LOG_FATHER, userLoggedIn);
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idProyectoPadre IN ").append(idsProyectoPadre.toString()
@@ -478,26 +524,28 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     }
     /////////////////////////////////////////Filtrar por responsable técnico///////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones para filtrar por unidades de ejecución
-     * @param queryBuilder StringBuilder a editar
-     * @param rts Responsables técnicos seleccionados
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param rts              Responsables técnicos seleccionados
      * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
      *                         añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByRTs(@NotNull StringBuilder queryBuilder, List<Integer> rts,
-                                                 @NotNull boolean isTheFirstFilter){
+                                   @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (rts==null || rts.isEmpty()){
-            log.info("[{}] - No RTs selected", userLoggedIn);
+        if (rts == null || rts.isEmpty()) {
+            log.info(LogConstants.LOG_NORTS, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by RTs", userLoggedIn);
-        if (isTheFirstFilter){
+        log.info(LogConstants.LOG_RTS, userLoggedIn);
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idCiaRT IN ").append(rts.toString()
@@ -507,26 +555,28 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /////////////////////////////////////////Filtrar por responsable comercial///////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones para filtrar por unidades de ejecución
-     * @param queryBuilder StringBuilder a editar
-     * @param rcs Responsables comerciales seleccionados
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param rcs              Responsables comerciales seleccionados
      * @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade para saber si hay que
      *                         añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByRCs(@NotNull StringBuilder queryBuilder, List<Integer> rcs,
-                                   @NotNull boolean isTheFirstFilter){
+                                   @NotNull boolean isTheFirstFilter) {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (rcs==null || rcs.isEmpty()){
-            log.info("[{}] - No RCs selected", userLoggedIn);
+        if (rcs == null || rcs.isEmpty()) {
+            log.info(LogConstants.LOG_NORCS, userLoggedIn);
             return isTheFirstFilter;
         }
-        log.info("[{}] - Filter by RCs", userLoggedIn);
-        if (isTheFirstFilter){
+        log.info(LogConstants.LOG_RCS, userLoggedIn);
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idCiaRC IN ").append(rcs.toString()
@@ -536,23 +586,25 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     ////////////////////////////////////////Filtrar por estado de proyecto//////////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones correspondientes para filtrar por el estado seleccionado
-     * @param queryBuilder StringBuilder a editar
-     * @param estados lista con los ids de los estados por los que hay que filtrar
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param estados          lista con los ids de los estados por los que hay que filtrar
      * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
      *                         para saber si hay que añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByEstadoProyecto(@NotNull StringBuilder queryBuilder, List<Integer> estados,
-                                           @NotNull boolean isTheFirstFilter){
-        if (estados == null || estados.isEmpty()){
+                                              @NotNull boolean isTheFirstFilter) {
+        if (estados == null || estados.isEmpty()) {
             return isTheFirstFilter;
         }
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idEstadoProyecto IN ").append(estados.toString()
@@ -562,23 +614,25 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     ////////////////////////////////////////Filtrar por clientes del proyecto//////////////////////////////////////////////
+
     /**
      * Método para añadir las instrucciones correspondientes para filtrar por los clientes seleccionados
-     * @param queryBuilder StringBuilder a editar
-     * @param clientes lista con los ids de los clientes por los que hay que filtrar
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param clientes         lista con los ids de los clientes por los que hay que filtrar
      * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
      *                         para saber si hay que añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se ha aplicado ninguna instrucción por el hecho de
-     *          que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
+     * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByClientes(@NotNull StringBuilder queryBuilder, List<Integer> clientes,
-                                              @NotNull boolean isTheFirstFilter){
-        if (clientes == null || clientes.isEmpty()){
+                                        @NotNull boolean isTheFirstFilter) {
+        if (clientes == null || clientes.isEmpty()) {
             return isTheFirstFilter;
         }
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(" p.idCliente IN ").append(clientes.toString()
@@ -587,24 +641,26 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         return false;
     }
     /////////////////////////////////////////Filtrar si tiene oferta////////////////////////////////////////////////////
+
     /**
      * Método para añadir un filtro y que solo se muestren los proyectos que tienen oferta
-     * @param queryBuilder StringBuilder a editar
-     * @param hasOferta booleano para indicar si se quiere filtrar o no
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param hasOferta        booleano para indicar si se quiere filtrar o no
      * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
      *                         para saber si hay que añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se aplica el filtro, false si se ha añadido la
      * instrucción
      */
     private boolean addFilterByOferta(@NotNull StringBuilder queryBuilder, @NotNull boolean hasOferta,
-                                      @NotNull boolean isTheFirstFilter){
-        if (!hasOferta){
+                                      @NotNull boolean isTheFirstFilter) {
+        if (!hasOferta) {
             return isTheFirstFilter;
         }
 
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
@@ -614,24 +670,26 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /////////////////////////////////////////Filtrar si tiene pedido////////////////////////////////////////////////////
+
     /**
      * Método para añadir un filtro y que solo se muestren los proyectos que tienen oferta
-     * @param queryBuilder StringBuilder a editar
-     * @param hasPedido booleano para indicar si se quiere filtrar o no
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param hasPedido        booleano para indicar si se quiere filtrar o no
      * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
      *                         para saber si hay que añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se aplica el filtro, false si se ha añadido la
      * instrucción
      */
     private boolean addFilterByPedido(@NotNull StringBuilder queryBuilder, @NotNull boolean hasPedido,
-                                      @NotNull boolean isTheFirstFilter){
-        if (!hasPedido){
+                                      @NotNull boolean isTheFirstFilter) {
+        if (!hasPedido) {
             return isTheFirstFilter;
         }
 
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
@@ -641,24 +699,26 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     }
 
     /////////////////////////////////////Filtrar si tiene equipo de trabajo/////////////////////////////////////////////
+
     /**
      * Método para añadir un filtro y que solo se muestren los proyectos que tienen oferta
-     * @param queryBuilder StringBuilder a editar
-     * @param hasEquipo booleano para indicar si se quiere filtrar o no
+     *
+     * @param queryBuilder     StringBuilder a editar
+     * @param hasEquipo        booleano para indicar si se quiere filtrar o no
      * @param isTheFirstFilter @param isTheFirstFilter booleano que indica si este el el primer filtrado que se añade
      *                         para saber si hay que añadir una sentencia AND
      * @return el valor que tenia previamente isTheFirstFilter si no se aplica el filtro, false si se ha añadido la
      * instrucción
      */
     private boolean addFilterByEquipoTrabajo(@NotNull StringBuilder queryBuilder, @NotNull boolean hasEquipo,
-                                      @NotNull boolean isTheFirstFilter){
-        if (!hasEquipo){
+                                             @NotNull boolean isTheFirstFilter) {
+        if (!hasEquipo) {
             return isTheFirstFilter;
         }
 
-        if (isTheFirstFilter){
+        if (isTheFirstFilter) {
             queryBuilder.append(WHERE_STRING);
-        }else {
+        } else {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
@@ -671,10 +731,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     /**
      * Método para añadir a la instrucción los comandos necesarios para ordenar la lista
+     *
      * @param queryBuilder el objeto query builder que hay que modificar
-     * @param pageable un objeto Pageable con los datos de como hay que ordenar
+     * @param pageable     un objeto Pageable con los datos de como hay que ordenar
      */
-    private void addSortCommands(@NotNull StringBuilder queryBuilder, @NotNull Pageable pageable){
+    private void addSortCommands(@NotNull StringBuilder queryBuilder, @NotNull Pageable pageable) {
         String sort = "";
         String orderBy = "";
         for (Sort.Order order : pageable.getSort()) { // solo va a tener un resultado
@@ -719,6 +780,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append(" ").append(sort);
         }
     }
+
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     private long getResultsNumber(String queryAux) {
         Query query = entityManager.createNativeQuery("SELECT COUNT(*) FROM (" + queryAux + ") AS total;");
@@ -728,15 +790,16 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     /**
      * Metodo que crea una lista de GestionProyectoDTO pasandole una lista de Proyectos.
-     *  Un contiene un {@link es.futurespace.intranet.entity.proyectos.PrProyectos} y
-     *  varios boleanos que indican si tiene o equipo de trabajo
+     * Contiene un {@link es.futurespace.intranet.entity.proyectos.PrProyectos} y
+     * varios boleanos que indican si tiene o equipo de trabajo
+     *
      * @param listaProyectos - Lista de proyectos de la que se crea el DTO
      * @return listaGestionProyectosDTO - Lista de ya formada
      */
-    public Page<GestionProyectosDTO>createGestionProyectosDTO(Page<PrProyectos> listaProyectos){
+    public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
-        for(PrProyectos proyecto : listaProyectos){
-            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto,checkEquipoTrabajo(proyecto),checkOferta(proyecto),checkPedido(proyecto)));
+        for (PrProyectos proyecto : listaProyectos) {
+            listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
         }
         return new PageImpl<>(listaGestionProyectosDTO, listaProyectos.getPageable(), listaProyectos.getTotalElements());
     }
@@ -744,62 +807,94 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     /**
      * Metodo que compreba si el proyecto introducido por parametros tiene equipo de trabajo. Para tener equipo de trabajo,
      * debe tener asignado a algun empleado ademas de al Responsable Tecnico
+     *
      * @param proyecto - Proyecto a comprobar si tiene equipo de trabajo
      * @return booleano que indica si tiene o no
      */
-    private boolean checkEquipoTrabajo(PrProyectos proyecto){
+    private boolean checkEquipoTrabajo(PrProyectos proyecto) {
         boolean tieneEquipoTrabajo = false;
         Integer resultado = proyectoRepository.checkWorkTeam(proyecto.getIdProyecto());
-        if((proyecto.getIdCiaRT()!=null && resultado>1)||(proyecto.getIdCiaRT()==null && resultado>0)){ // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
-            tieneEquipoTrabajo=true;
+        if ((proyecto.getIdCiaRT() != null && resultado > 1) || (proyecto.getIdCiaRT() == null && resultado > 0)) { // Si tiene algun empleado aparte del PL, se considera que tiene equipo de trabajo
+            tieneEquipoTrabajo = true;
         }
         return tieneEquipoTrabajo;
     }
 
     /**
-     * Metodo que compreba si el proyecto introducido por parametros tiene oferta subida.
-     * @param proyecto - Proyecto a comprobar si tiene oferta
+     * Metodo que compreba si el proyecto introducido por parametros tiene oferta subida no dada de baja.
+     *
+     * @param proyecto - Proyecto a comprobar si tiene oferta no dada de baja
      * @return booleano que indica si tiene o no
      */
-    private boolean checkOferta(PrProyectos proyecto){
-        boolean tieneOferta = false;
-        Integer idP=proyecto.getIdProyecto();
-        Integer resultado = proyectoRepository.checkOffers(idP);
-        if(resultado>0){
-            tieneOferta=true;
+    private boolean checkOfertaActiva(PrProyectos proyecto) {
+        boolean tieneOfertaActiva = false;
+        Integer idP = proyecto.getIdProyecto();
+        Integer resultado = proyectoRepository.checkActiveOffers(idP);
+        if (resultado > 0) {
+            tieneOfertaActiva = true;
         }
-        return tieneOferta;
+        return tieneOfertaActiva;
     }
 
     /**
-     * Metodo que compreba si el proyecto introducido por parametros tiene pedido subido.
-     * @param proyecto - Proyecto a comprobar si tiene pedido
+     * Metodo que compreba si el proyecto introducido por parametros tiene pedido subido no dado de baja.
+     *
+     * @param proyecto - Proyecto a comprobar si tiene pedido no dado de baja
      * @return booleano que indica si tiene o no
      */
-    private boolean checkPedido(PrProyectos proyecto){
-        boolean tienePedido = false;
-        Integer resultado = proyectoRepository.checkDelivery(proyecto.getIdProyecto());
-        if(resultado>0){
-            tienePedido=true;
+    private boolean checkPedidoActivo(PrProyectos proyecto) {
+        boolean tienePedidoActivo = false;
+        Integer resultado = proyectoRepository.checkActiveDelivery(proyecto.getIdProyecto());
+        if (resultado > 0) {
+            tienePedidoActivo = true;
         }
-        return tienePedido;
+        return tienePedidoActivo;
+    }
+
+    /**
+     * Metodo que obtiene la URL de la última oferta activa del proyecto introducido por parametros.
+     *
+     * @param proyecto - Proyecto del que obtener la última oferta activa
+     * @return url de la última oferta activa
+     */
+    private String getUrlUltimaOfertaActiva(PrProyectos proyecto) {
+        String urlUltimaOfertaActiva = null;
+        if (checkOfertaActiva(proyecto)) {
+            urlUltimaOfertaActiva = ofertasRepository.findLastActiveOffers(proyecto.getIdProyecto()).get(0);
+        }
+        return urlUltimaOfertaActiva;
+    }
+
+    /**
+     * Metodo que obtiene la URI del último pedido activo del proyecto introducido por parametros.
+     *
+     * @param proyecto - Proyecto del que obtener el último pedido activo
+     * @return uri del último pedido activo
+     */
+    private String getUriUltimoPedidoActivo(PrProyectos proyecto) {
+        String uriUltimoPedidoActivo = null;
+        if (checkPedidoActivo(proyecto)) {
+            uriUltimoPedidoActivo = pedidoRepository.findLastActiveOrders(proyecto.getIdProyecto()).get(0);
+        }
+        return uriUltimoPedidoActivo;
     }
 
     /**
      * Método para obtener todos los proyectos activos
+     *
      * @return lista con los proyectos activos
      */
-    public List<PrProyectos> getAllActiveProjects(){
-        return proyectoRepository.getAllActiveProjects();
+    public List<SelectorProyectosDTO> getAllActiveProjects() {
+        List<PrProyectos> proyectos = proyectoRepository.getAllActiveProjects();
+        return proyectos.stream().map(p -> new SelectorProyectosDTO(p.getIdProyecto(), p.getNombre(), p.getFechaInicio(), p.getFechaFin(), p.getEstadoProyecto().getNombre())).collect(Collectors.toList());
     }
-
-
 
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
      * Método para obtener los proyectos padre de los proyectos activos o de todos
+     *
      * @param fromActiveProjects si es true se trae solo los proyectos padre de los proyectos activos, si es false
      *                           se traen los proyectos padre de todos ls proyectos
      * @return una lista de proyectos con los datos justos y necesarios (es decir, código, nombre y poco mas)
@@ -813,45 +908,45 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
                 && empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-                &&empleado.getRoles().stream().filter(
+                && empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
-                &&empleado.getRoles().stream().filter(
+                && empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() ==
-                PuestosEnum.SDM.getIdPuesto())){
+                PuestosEnum.SDM.getIdPuesto())) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
         try {
             if (empleado.getRoles().stream().filter(
-                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null){
-                log.info("[{}] - Employee has admin role and can see all projects", userLoggedIn);
-                if (fromActiveProjects){
-                    log.info("[{}] - Getting parent projects from active projects",userLoggedIn);
+                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
+                log.info(LogConstants.LOG_QUERYSTRING, userLoggedIn);
+                if (fromActiveProjects) {
+                    log.info(LogConstants.LOG_PARENTPROJECTACTIVE , userLoggedIn);
                     return proyectoRepository.getAllParentProjectsLimitedFromActiveProjects();
-                }else {
-                    log.info("[{}] - Getting parent projects from all projects",userLoggedIn);
+                } else {
+                    log.info(LogConstants.LOG_PARENTALLPROJECT, userLoggedIn);
                     return proyectoRepository.getAllParentProjectsLimited();
                 }
             }
 
-            if (fromActiveProjects){
-                log.info("[{}] - Getting parent projects from active projects for this user",userLoggedIn);
+            if (fromActiveProjects) {
+                log.info(LogConstants.LOG_PARENTPROJECTACTIVEUSER, userLoggedIn);
                 return proyectoRepository.getAllParentProjectsFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
-            }else {
-                log.info("[{}] - Getting parent projects from all projects for this user",userLoggedIn);
+            } else {
+                log.info(LogConstants.LOG_PARENTPROJECTALLUSER, userLoggedIn);
                 return proyectoRepository.getAllParentProjectsFromAllProjectsByUser(empleado.getIdCiaEmpleado());
             }
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
     private List<PrProyectos> getProjectsToExport(
-            SolicitudListaProyectosDTO solicitudListaProyectosDTO) throws IntranetException {
+            SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
         long resultsNumber = 0;// Number of results of the query. It s used for pagination.
         List<PrProyectos> proyectosList = new ArrayList<>();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -862,7 +957,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         // Comprobamos el usuario en sesion
         EmEmpleados empleado = SecurityUtils.getCurrentUser();
 
-        log.info("[{}] - Getting project list", userLoggedIn);
+        log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
 
             StringBuilder queryBuilder = new StringBuilder();
@@ -872,22 +967,22 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     "p.idEstadoProyecto=ep.idEstadoProyecto ");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
-            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado);
+            String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
             queryBuilder.append(resultLimitByRole);
-            if (!resultLimitByRole.equals("")){
-                isTheFirstFilter=false;
+            if (!resultLimitByRole.equals("")) {
+                isTheFirstFilter = false;
             }
             //////////////////////////////Fin de la limitación por roles y puestos//////////////////////////////////////
 
             ///////////////////////////////////////Filtrado por activos o no/////////////////////////////////////////
             if (solicitudListaProyectosDTO.isActivos()) {
-                if (!isTheFirstFilter){
+                if (!isTheFirstFilter) {
                     queryBuilder.append(AND_STRING);
-                }else {
+                } else {
                     isTheFirstFilter = false;
                     queryBuilder.append(WHERE_STRING);
                 }
-                log.info("[{}] - Filter by active projects", userLoggedIn);
+                log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
                 queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
@@ -923,18 +1018,23 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     FECHA_INICIO, isTheFirstFilter);
 
             //////////////////////////////////Filtro por fecha fin del proyecto//////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterEndDateDesde(),
                     solicitudListaProyectosDTO.getFilterEndDateHasta(),
                     FECHA_FIN, isTheFirstFilter);
             ////////////////////////////////Filtro por fecha de garantia del proyecto////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByFecha(queryBuilder,
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
                     solicitudListaProyectosDTO.getFilterWarrantyDateDesde(),
                     solicitudListaProyectosDTO.getFilterWarrantyDateHasta(),
                     FECHA_GARANTIA, isTheFirstFilter);
+            ////////////////////////////////Filtro por fecha KickOff del proyecto////////////////////////////////////
+            isTheFirstFilter = this.addFilterByFecha(queryBuilder,
+                    solicitudListaProyectosDTO.getFilterKickOffDate(),
+                    null,
+                    FECHA_KICKOFF, isTheFirstFilter);
 
             //////////////////////////////////////Filtro por estado del proyecto//////////////////////////////////////
-            isTheFirstFilter =  this.addFilterByEstadoProyecto(queryBuilder,
+            isTheFirstFilter = this.addFilterByEstadoProyecto(queryBuilder,
                     solicitudListaProyectosDTO.getEstados(), isTheFirstFilter);
 
             //////////////////////////////////////Filtro por cliente del proyecto//////////////////////////////////////
@@ -942,11 +1042,11 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     solicitudListaProyectosDTO.getClientesSelectedIds(), isTheFirstFilter);
 
             //////////////////////////////////////////Filtro si hay oferta////////////////////////////////////////////
-            isTheFirstFilter = this.addFilterByOferta(queryBuilder,solicitudListaProyectosDTO.isFilterOferta(),
+            isTheFirstFilter = this.addFilterByOferta(queryBuilder, solicitudListaProyectosDTO.isFilterOferta(),
                     isTheFirstFilter);
 
             //////////////////////////////////////////Filtro si hay pedido////////////////////////////////////////////
-            isTheFirstFilter = this.addFilterByPedido(queryBuilder,solicitudListaProyectosDTO.isFilterPedido(),
+            isTheFirstFilter = this.addFilterByPedido(queryBuilder, solicitudListaProyectosDTO.isFilterPedido(),
                     isTheFirstFilter);
 
             /////////////////////////////////////Filtro si hay equipo de trabajo////////////////////////////////////////
@@ -958,13 +1058,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             //this.addSortCommands(queryBuilder, solicitudListaProyectosDTO.getPageable());
 
             /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
-            Query query = entityManager.createNativeQuery(queryBuilder.toString(),PrProyectos.class);
+            Query query = entityManager.createNativeQuery(queryBuilder.toString(), PrProyectos.class);
 
 
             List<?> data = query.getResultList();
 
-            for (Object object : data){
-                proyectosList.add((PrProyectos)object);
+            for (Object object : data) {
+                proyectosList.add((PrProyectos) object);
             }
 
             if (!proyectosList.isEmpty()) {
@@ -973,33 +1073,161 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
         return proyectosList;
     }
 
-    public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto,  HttpServletResponse response)throws IntranetException{
+    public ModelAndView getProyectosExcelView(SolicitudListaProyectosDTO dto, HttpServletResponse response, String vistaOrigen) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] - Export project excel", userLoggedIn);
+        log.info(LogConstants.LOG_EXPORTPROJECTEXCEL, userLoggedIn);
 
-        try{
-            List<PrProyectos> proyectos = this.getProjectsToExport(dto);
+        try {
+            List<PrProyectos> proyectos = this.getProjectsToExport(dto, vistaOrigen);
 
             Map<String, Object> mapaAuxiliar = new HashMap<>();
-            mapaAuxiliar.put("contenido", proyectos);
+            mapaAuxiliar.put(Constants.CONTENIDO_LITERAL, proyectos);
 
             response.setHeader("Content-Disposition", "attachment; filename=\"consultaProyectos.xlsx\"");
 
             return new ModelAndView(consultaProyectosExcelView, mapaAuxiliar);
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
 
+    /**
+     * @param page           pagina solicitada
+     * @param userTextFilter nombre o id del proyecto
+     * @param activos        Si el proyecto está activo o no
+     * @return
+     */
+    @Override
+    public Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView) {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
+        Page<PrProyectos> projects = null;
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
 
+        /**
+         * Se evaluará por roles y por procedencia de la petición para saber a qué query llamar
+         */
+        try {
+            //En el caso de que se sea admin o se solicite desde la ia para imputar a algún proyecto
+            if (listRoles.contains(ROLE_ADMIN.getNombre()) && (originView.equals("semanalIA") || originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))) {
+                if (activos) {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findActiveProjectsSelector(page);
+                    }
+                } else {
+                    if (!userTextFilter.isEmpty()) {
+                        projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
+                    } else {
+                        projects = proyectoRepository.findAllProjectsSelector(page);
+                    }
+                }
+            } else {
+                //Entra desde una de RT y además tiene rol de RT
+                if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
+                        listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
+
+                    if (activos) {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findActiveProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                        } else {
+                            projects = proyectoRepository.findActiveProjectsSelectorByRT(page, idCiaEmpleado);
+                        }
+                    } else {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findAllProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                        } else {
+                            projects = proyectoRepository.findAllProjectsSelectorByRT(page, idCiaEmpleado);
+                        }
+                    }
+
+                } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
+                        && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
+
+                    if (activos) {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findActiveProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                        } else {
+                            projects = proyectoRepository.findActiveProjectsSelectorByRC(page, idCiaEmpleado);
+                        }
+                    } else {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findAllProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                        } else {
+                            projects = proyectoRepository.findAllProjectsSelectorByRC(page, idCiaEmpleado);
+                        }
+                    }
+
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
+
+                    if (activos) {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findActiveProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findActiveProjectsByValidador(page, idCiaEmpleado);
+                        }
+                    } else {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findAllProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findAllProjectsByValidador(page, idCiaEmpleado);
+                        }
+                    }
+
+                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
+
+                    if (activos) {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findActiveProjectsByManagerByText(page, idCiaEmpleado, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findActiveProjectsByManager(page, idCiaEmpleado);
+                        }
+                    } else {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findAllProjectsByManagerByText(page, idCiaEmpleado, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findAllProjectsByManager(page, idCiaEmpleado);
+                        }
+                    }
+
+                } else {
+                    //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
+                    if (activos) {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findActiveProjectsSelector(page);
+                        }
+                    } else {
+                        if (!userTextFilter.isEmpty()) {
+                            projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
+                        } else {
+                            projects = proyectoRepository.findAllProjectsSelector(page);
+                        }
+                    }
+                }
+            }
+
+            return new PageImpl<>(projects.getContent().stream().map(
+                            pr -> new SelectorProyectosDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(),
+                                    pr.getEstadoProyecto().getNombre()))
+                    .collect(Collectors.toList()),
+                    page, projects.getTotalElements());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
 }

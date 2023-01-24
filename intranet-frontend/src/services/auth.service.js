@@ -2,6 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const authService = {
     authenticate,
+    refreshToken,
     logout
 }
 
@@ -17,7 +18,12 @@ function authenticate (username, password) {
     return AXIOS.post('/api/authentication', { username, password })
 }
 
+// executes the refresh token after the access token expires
+function refreshToken() {
+  return AXIOS.get('/api/token/refresh')
+}
+
 // executes the logout for the given username
 function logout () {
-    return AXIOS.get('/auth/logout')
+  return AXIOS.get('/auth/logout')
 }

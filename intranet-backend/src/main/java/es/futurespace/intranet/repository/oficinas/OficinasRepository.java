@@ -11,10 +11,10 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface OficinasRepository extends JpaRepository<CtOficinas,Integer> {
+public interface OficinasRepository extends JpaRepository<CtOficinas, Integer> {
 
     @Query(value = "SELECT o FROM CtOficinas o WHERE o.idOficina NOT IN (0)")
-    List<CtOficinas>getEmployeesOffices();
+    List<CtOficinas> getEmployeesOffices();
 
     @Query(value = "SELECT p FROM CtOficinas p WHERE p.idOficina = :idOficina")
     CtOficinas findOfficeById(@Param("idOficina") Integer idOficina);

@@ -1,0 +1,327 @@
+<template>
+  <div>
+    <v-card elevation="0" class="rounded-xl mt-5 mr-3 ml-3 px-3" tile color="background3">
+      <v-row v-if="flagTitle" class="pt-5 ml-3 pb-5">
+        <h2 class="font-weight-bold mt-1 "> {{ cardTitle }} </h2>
+      </v-row>
+      <!-- Cabecera para el input de búsqueda -->
+      <v-card-title v-if="flagSearch">
+          <v-text-field class="text-field-class"
+                        outlined v-model="dataSearched"
+                        append-icon="mdi-magnify"
+                        :label="$t('ttSearchByNameOrCode')" 
+                        single-line 
+                        hide-details
+                        >
+          </v-text-field>
+      </v-card-title>
+      <v-row class="d-flex flex-row justify-space-between mb-8">
+        <v-row class="ml-3 mt-3">
+          <v-subheader class="pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 " style="max-width: 90px"></v-select>
+        </v-row>
+        <v-row class="mr-0 d-flex flex-row justify-end mt-3">
+          <v-subheader class="pr-5 d-md-flex">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1000px">{{$t('lGoToPage')}}</p>
+          <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0" style="max-width: 90px" @change="updateData"></v-select>
+        </v-row>
+      </v-row>
+      <v-data-table
+          class="elevation-0 table mt-3 mb-3"
+          :class="{headerTablaDark: isDark, headerTablaLight: !isDark,scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark}"
+          :headers="headers"
+          :items="elements"
+          :search="dataSearched"
+          :options.sync="pageOptions"
+          :server-items-length="totalItems"
+          :header-props="{ sortIcon: null }"
+          :no-results="this.elements.length===0"
+          :no-data-text="this.$t('tNoDataAvailable')"
+          :loading="loadingData"
+          hide-default-footer
+          :loading-text="$t('lLoading')"
+          @update:items-per-page="updateData"
+      >
+        <template v-slot:[`item.idCliente`]="{item}">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+              {{item.idCliente}}
+            </span>
+        </template>
+
+        <!-- acciones de menu -->
+        <template v-slot:[`item.actions`]="{item}">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="editItem(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </template>
+
+        <!-- Sobreesfuerzo -->
+
+        <template v-slot:[`item.idCiaEmpleado`]= "{item}">
+          <span style="color: #026FC1; font-weight: bold;">{{item.idCiaEmpleado}}</span>
+        </template>
+
+        <template v-slot:[`item.empleado`]="{item}">
+          <tooltip-tabla v-if="item.segundoApellido != null"
+            :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+            :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+
+        <template v-slot:[`item.emSolicitor`]="{item}">
+          <tooltip-tabla v-if="item.segundoApellido != null"
+            :tooltipText= "item.emSolicitor.nombre + ' ' + item.emSolicitor.primerApellido + ' ' + item.emSolicitor.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+            :tooltipText= "item.emSolicitor.nombre + ' ' + item.emSolicitor.primerApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!-- Mantenimiento Intranet -->
+        <template v-slot:[`item.nombre`]="{item}">
+          <tooltip-tabla
+            :tooltipText= "item.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.pais.nombre`]="{item}">
+          <tooltip-tabla v-if="item.sector!=null"
+            :tooltipText= "item.pais.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.sector.nombre`]="{item}">
+          <tooltip-tabla v-if="item.sector!=null"
+            :tooltipText= "item.sector.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.tipoCliente.nombre`]="{item}">
+          <tooltip-tabla v-if="item.tipoCliente!=null"
+            :tooltipText= "item.tipoCliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+
+        <template v-slot:[`item.rechazarM`] = "{item}">
+          <v-tooltip bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <v-btn v-if="flagRechazoSobreesfuerzoManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
+                     @click="confirmarRechazo(item)"
+                     class="ml-5"
+                     v-bind="attrs"
+                     v-on="on">
+                <v-icon >mdi-close-circle-outline</v-icon>
+              </v-btn>
+            </template>
+            <span>{{$t('bReject')}}</span>
+          </v-tooltip>
+
+        </template>
+        <!-- Template para mostrar los colores de los botones según el estado de la solicitud -->
+        <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
+
+          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudPendiente'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudValidada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudDisfrutada'">
+          </badge>
+          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+                 :title="item.estadoSolicitud.estado"
+                 :type="'solicitudCancelada'">
+          </badge>
+        </template>
+
+        <!-- template para mostrar empleado TAM con formato [idCiaEmpleado] - [nombre] [apellido1] [segundoApellido]-->
+        <template v-slot:[`item.empleadoTAM`]="{item}">
+          <tooltip-tabla v-if="item.empleadoTAM!=null"
+            :tooltipText="item.empleadoTAM.idCiaEmpleado + ' - ' +item.empleadoTAM.nombre + ' ' +item.empleadoTAM.primerApellido + ' ' +item.empleadoTAM.segundoApellido"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <!--Consulta Sobreesfuerzo-->
+        <template v-slot:[`item.justificacion`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.justificacion"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+
+        <!-- Gestión de proyectos -->
+          <!--  Tooltip de nombre, cliente, estado      -->
+        <template v-slot:[`item.proyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.cliente.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.cliente.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.proyecto.estadoProyecto.nombre`]="{ item }">
+          <tooltip-tabla
+            :tooltipText= "item.proyecto.estadoProyecto.nombre"
+            textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+          <!--  Iconos de oferta       -->
+        <template v-slot:[`item.tieneOferta`]="{ item }">
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneEquipoTrabajo === true" class="px-2">mdi-account-group</v-icon></span>
+            </template>
+            <span>{{ $t("ttTeam") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <a @click="downloadOffer(item.urlUltimaOferta)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tieneOferta === true" class="px-2">mdi-file-word</v-icon></span></a>
+            </template>
+            <span>{{ $t("ttOffer") }}</span>
+          </v-tooltip>
+          <v-tooltip content-class="custom-tooltip" bottom>
+            <template v-slot:activator="{ on, attrs }">
+              <a @click="downloadOrder(item.uriUltimoPedido)"><span v-bind="attrs" v-on="on"><v-icon dense style="color: #026FC1" v-if="item.tienePedido === true" class="px-2">mdi-file-excel</v-icon></span></a>
+            </template>
+            <span>{{ $t("ttOrder") }}</span>
+          </v-tooltip>
+        </template>
+        <!--  Gestión de Proyectos       -->
+          <!--  Formatos de fechas       -->
+        <template v-slot:[`item.proyecto.fechaInicio`]="{ item }">
+            <span v-if="item.proyecto.fechaInicio != null">{{ item.proyecto.fechaInicio ?
+                item.proyecto.fechaInicio.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaFin`]="{ item }">
+            <span v-if="item.proyecto.fechaFin != null">{{ item.proyecto.fechaFin ?
+                item.proyecto.fechaFin.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <template v-slot:[`item.proyecto.fechaGarantia`]="{ item }">
+            <span v-if="item.proyecto.fechaGarantia != null">{{ item.proyecto.fechaGarantia ?
+                item.proyecto.fechaGarantia.split('-').reverse().join('.')
+                : null }}</span>
+        </template>
+        <!-- Id proyecto Gestión de proyextos -->
+        <template v-slot:[`item.proyecto.idProyecto`]="{ item }">
+            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
+               {{item.proyecto.idProyecto}}
+            </span>
+        </template>
+      </v-data-table>
+    </v-card>
+    <v-card color="transparent" elevation="0" class="px-5">
+      <v-row class="mt-3 d-flex flex-row justify-space-between">
+        <v-col cols="auto" >
+          <v-row class="ml-2">
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lRowsPerPage')}}</p>
+            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1000px" style="max-width: 90px"></v-select>
+          </v-row>
+        </v-col>
+        <v-col cols="auto" class="custom-pagination" >
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2" @input="updateData"></v-pagination>
+        </v-col>
+        <v-col cols="auto" class="mr-0">
+          <v-row justify="end">
+            <p class="mb-0 mt-3 pr-0 hide_element1000px">{{this.$t('lGoToPage')}}</p>
+            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1000px" style="max-width: 90px" @change="updateData"></v-select>
+          </v-row>
+        </v-col>
+      </v-row>
+    </v-card>
+  </div>
+</template>
+
+<script>
+import Badge from '../components/ui/BaseBadge.vue'
+import TooltipTabla from '../components/TooltipTabla.vue'
+
+export default {
+  name: "ComponenteTablaPaginacionBack",
+  components:{
+    Badge,
+    TooltipTabla
+  },
+  props:{
+    flagSearch: {type: Boolean},
+    cardTitle: {type: String},
+    flagTitle: {type: Boolean},
+    headers: {type: Array, required: true},
+    elements: {type: Array, required: true},
+    totalPages: {type: Number, required: true},
+    totalItems: {type: Number, required:true},
+    updateDataFunction: {type: Function},
+    callEdit: {type: Function},
+    callReject: {type: Function},
+    loadingData:{type: Boolean},
+    flagRechazoSobreesfuerzoManager:{Type:Boolean},
+  },
+
+  data(){
+    return{
+      itemsPerPageList:[5,10,15,20],
+      pageOptions: {
+        page:1,
+        itemsPerPage:10,
+      },
+      dataSearched: ''
+    }
+  },
+  computed:{
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
+  },
+  methods:{
+    editItem(item){
+      this.callEdit(item)
+    },
+    updateData(){
+      this.$emit('updateData', this.pageOptions)
+    },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    downloadOffer(nameFileFromUrl){
+      this.$emit('downloadOfferEvent', nameFileFromUrl)
+    },
+    downloadOrder(nameFileFromUrl){
+      this.$emit('downloadOrderEvent', nameFileFromUrl)
+    },
+    confirmarRechazo(item){
+      this.callReject(item)
+    },
+  },
+}
+</script>

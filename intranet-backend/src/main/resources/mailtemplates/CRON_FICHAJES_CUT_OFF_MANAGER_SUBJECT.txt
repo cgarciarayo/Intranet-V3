@@ -1,0 +1,2 @@
+[AVISO] FICHAJES: El empleado %EMPLEADO% ha superado el tiempo de conexión
+

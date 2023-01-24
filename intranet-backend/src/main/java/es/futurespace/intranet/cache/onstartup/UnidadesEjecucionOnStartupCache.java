@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
-public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
+public class UnidadesEjecucionOnStartupCache implements ObserverInterface {
 
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
@@ -57,7 +57,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -80,7 +80,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         log.info(mensaje);
     }
 
-    private List<CtUnidadesEjecucion> getUnidadEjecucionList(){
+    private List<CtUnidadesEjecucion> getUnidadEjecucionList() {
         UnidadEjecucionRepository unidadEjecucionRepository = ApplicationContextHolder.getContext().getBean(UnidadEjecucionRepository.class);
         unidadEjecucionList = unidadEjecucionRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("UnidadEjecucionList size = {}", unidadEjecucionList.size());
@@ -105,7 +105,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         return map;
     }
 
-    private List<Integer> getUnidadEjecucionIdList(List<CtUnidadesEjecucion> unidadEjecucionList){
+    private List<Integer> getUnidadEjecucionIdList(List<CtUnidadesEjecucion> unidadEjecucionList) {
 
         unidadEjecucionAllIdList = new ArrayList<>();
 
@@ -118,36 +118,39 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         return unidadEjecucionAllIdList;
     }
 
-    public CtUnidadesEjecucion getUnidadEjecucionById(Integer id){
+    public CtUnidadesEjecucion getUnidadEjecucionById(Integer id) {
         synchronized (lock) {
             return unidadEjecucionHashMapById.get(id);
         }
     }
-    public CtUnidadesEjecucion getUnidadEjecucionByName(String name){
+
+    public CtUnidadesEjecucion getUnidadEjecucionByName(String name) {
         synchronized (lock) {
             return unidadEjecucionHashMapByName.get(name);
         }
     }
-    public List<CtUnidadesEjecucion> getAllUnidadEjecucion(){
+
+    public List<CtUnidadesEjecucion> getAllUnidadEjecucion() {
         synchronized (lock) {
             return unidadEjecucionList;
         }
     }
-    public List<Integer> getAllUnidadEjecucionIdList(){
+
+    public List<Integer> getAllUnidadEjecucionIdList() {
         synchronized (lock) {
             return unidadEjecucionAllIdList;
         }
     }
 
-    public List<CtUnidadesEjecucion> unidadEjecucionNotPosibles(List<Integer>id){
+    public List<CtUnidadesEjecucion> unidadEjecucionNotPosibles(List<Integer> id) {
         synchronized (lock) {
             List<CtUnidadesEjecucion> unidadEjecucionNotPosibles = new ArrayList<>();
 
             unidadEjecucionList = getUnidadEjecucionList();
 
-            for(Integer ids: id){
-                for (CtUnidadesEjecucion unidadEjecucion: unidadEjecucionList) {
-                    if(!ids.equals(unidadEjecucion.getIdUnidadEjecucion())){
+            for (Integer ids : id) {
+                for (CtUnidadesEjecucion unidadEjecucion : unidadEjecucionList) {
+                    if (!ids.equals(unidadEjecucion.getIdUnidadEjecucion())) {
                         unidadEjecucionNotPosibles.add(unidadEjecucion);
                     }
                 }
@@ -156,15 +159,15 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
         }
     }
 
-    public List<CtUnidadesEjecucion> unidadEjecucionPosibles(Integer id){
+    public List<CtUnidadesEjecucion> unidadEjecucionPosibles(Integer id) {
         synchronized (lock) {
 
             List<CtUnidadesEjecucion> unidadEjecucionPosibles = new ArrayList<>();
 
             unidadEjecucionList = getUnidadEjecucionList();
 
-            for (CtUnidadesEjecucion unidadEjecucion: unidadEjecucionList) {
-                if(unidadEjecucion.getIdCiaDirector().equals(id)){
+            for (CtUnidadesEjecucion unidadEjecucion : unidadEjecucionList) {
+                if (unidadEjecucion.getIdCiaDirector().equals(id)) {
                     unidadEjecucionPosibles.add(unidadEjecucion);
                 }
             }
@@ -173,7 +176,7 @@ public class UnidadesEjecucionOnStartupCache implements ObserverInterface{
     }
 
     @Override
-    public void reconfigure()  {
+    public void reconfigure() {
         log.info("Reconfiguration event for {}", UnidadesEjecucionOnStartupCache.class.getSimpleName());
         initMaps();
     }

@@ -1,229 +1,397 @@
 package es.futurespace.intranet.excel;
 
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import org.apache.poi.hssf.usermodel.HSSFFont;
+import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
 import org.apache.poi.ss.usermodel.*;
+import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
+
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+
+import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
 @Component
 public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
 
-    private boolean borrarRentabilidadMinimaObjetivo = false;
+    private static final String BUENA = "Buena";
+    private static final String MEDIA = "Media";
+    private static final String BAJA = "Baja";
 
 
     @Override
     protected void buildExcelDocument(Map<String, Object> map, Workbook workbook, HttpServletRequest httpServletRequest, HttpServletResponse httpServletResponse) throws Exception {
 
-        Sheet sheet = workbook.createSheet("Consulta Con Rentabilidad" );
+        //creamos los estilos
+        Font headerFont = workbook.createFont(); // Creación de fuente de cabecera
+        headerFont.setBold(true); // Fuente de cabecera en Negrita
+        headerFont.setColor(IndexedColors.BLUE.getIndex()); // Fuente de cabecera en azul
+        CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
+        headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
+        //estilo para la negrita de los titulos
+        Font headersBold = workbook.createFont();
+        headersBold.setBold(true);
+        CellStyle headers = workbook.createCellStyle();
+        headers.setFont(headersBold);
 
-        List<RtEstadosRentabilidad> listaRentabilidad = (List<RtEstadosRentabilidad>) map.get("proyectos");
+        Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> listaProyectos = (Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>) map.get("contenido");
 
-        if(listaRentabilidad.isEmpty()){
-            pintarExcelVacio(workbook,workbook.createSheet());
+        List<RentabilidadProyectoDTO> proyectosConRentabilidad = listaProyectos.getFirst();
+        List<RentabilidadProyectoDTO> proyectosSinRentabilidad = listaProyectos.getSecond();
+
+        String fechaInicioConsulta = (String) map.get("fechaInicio");
+        Date fechaInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicioConsulta);
+        java.sql.Date fechaInicio = new java.sql.Date(fechaInicioUtil.getTime());
+
+
+        String fechaFinConsulta = (String) map.get("fechaFin");
+        Date fechaFinalUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaFinConsulta);
+        java.sql.Date fechaFin = new java.sql.Date(fechaFinalUtil.getTime());
+
+        SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
+
+        DataFormat format = workbook.createDataFormat();
+        CellStyle cellStyleDate = workbook.createCellStyle();
+        cellStyleDate.setDataFormat(format.getFormat("dd.MM.yyyy"));
+
+
+        // hoja de Excel
+        Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaRentabilidad"));
+        // fila
+        Row row;
+
+        int iRow = 0; // nº de fila
+        int iColumn = 0;  // nº de columna
+
+        // Fecha inicio
+        row = sheet.createRow(iRow);
+        Cell cellCFIni = row.createCell(iColumn);
+        cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
+        cellCFIni.setCellStyle(headerCellStyle);
+
+        Cell cellFIni = row.createCell(1);
+        cellFIni.setCellValue(formatter.format(fechaInicio));
+
+        // Fecha fin
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellCFFin = row.createCell(iColumn);
+        cellCFFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
+        cellCFFin.setCellStyle(headerCellStyle);
+
+        Cell cellFFin = row.createCell(1);
+        cellFFin.setCellValue(formatter.format(fechaFin));
+
+        ////////////////////// LEYENDA  /////////////////////////
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellCEstados = row.createCell(iColumn);
+        cellCEstados.setCellValue(LANGUAGE_FILE.getString("tLegend"));
+        cellCEstados.setCellStyle(headerCellStyle);
+
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellBuena = row.createCell(0);
+        cellBuena.setCellValue(BUENA);
+        cellBuena.setCellStyle(setBackgroundStyle(BUENA, workbook));
+
+        Cell cellSignificadoBuena = row.createCell(1);
+        cellSignificadoBuena.setCellValue(LANGUAGE_FILE.getString("lGoodRent"));
+
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellMedia = row.createCell(0);
+        cellMedia.setCellValue(MEDIA);
+        cellMedia.setCellStyle(setBackgroundStyle(MEDIA, workbook));
+
+        Cell cellSignificadoMedia = row.createCell(1);
+        cellSignificadoMedia.setCellValue(LANGUAGE_FILE.getString("lMediumRent"));
+
+        iRow++;
+        row = sheet.createRow(iRow);
+        Cell cellBaja = row.createCell(0);
+        cellBaja.setCellValue(BAJA);
+        cellBaja.setCellStyle(setBackgroundStyle(BAJA, workbook));
+
+        Cell cellSignificadoBaja = row.createCell(1);
+        cellSignificadoBaja.setCellValue(LANGUAGE_FILE.getString("lLowRent"));
+
+        ////////////////////// HEADERS DE TABLA PROYECTOS CON RENTABILIDAD  /////////////////////////
+
+        iRow = iRow + 2;
+        iColumn = 0;
+        row = sheet.createRow(iRow);
+
+        Cell cellWithRent = row.createCell(iColumn);
+        cellWithRent.setCellValue(LANGUAGE_FILE.getString("tProjectsWithProfitabilityData"));
+        cellWithRent.setCellStyle(headers);
+
+        if (!proyectosConRentabilidad.isEmpty()) {
+
+            //creamos los headers
+            iRow++;
+            row = sheet.createRow(iRow);
+            //código
+            Cell cellCodigoPro = row.createCell(iColumn);
+            cellCodigoPro.setCellValue(LANGUAGE_FILE.getString("lCode"));
+            cellCodigoPro.setCellStyle(headerCellStyle);
+            iColumn++;
+            //nombre
+            Cell cellNombre = row.createCell(iColumn);
+            cellNombre.setCellValue(LANGUAGE_FILE.getString("lName"));
+            cellNombre.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Unidad de ejecución
+            Cell cellUnidadEjecucion = row.createCell(iColumn);
+            cellUnidadEjecucion.setCellValue(LANGUAGE_FILE.getString("lEU"));
+            cellUnidadEjecucion.setCellStyle(headerCellStyle);
+            iColumn++;
+            //fecha inicio
+            Cell cellFechaInicio = row.createCell(iColumn);
+            cellFechaInicio.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
+            cellFechaInicio.setCellStyle(headerCellStyle);
+            iColumn++;
+            //fecha fin
+            Cell cellFechaFin = row.createCell(iColumn);
+            cellFechaFin.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
+            cellFechaFin.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Código
+            Cell cellCodigoPadre = row.createCell(iColumn);
+            cellCodigoPadre.setCellValue(LANGUAGE_FILE.getString("lCodeFather"));
+            cellCodigoPadre.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Cliente
+            Cell cellCliente = row.createCell(iColumn);
+            cellCliente.setCellValue(LANGUAGE_FILE.getString("lClient"));
+            cellCliente.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Valor Oferta
+            Cell cellValorOferta = row.createCell(iColumn);
+            cellValorOferta.setCellValue(LANGUAGE_FILE.getString("lOfferValue") + " (€)");
+            cellValorOferta.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Rentabilidad Mínima Objetivo
+            Cell cellRentMinOb = row.createCell(iColumn);
+            cellRentMinOb.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessMinimumTarget") + " (%)");
+            cellRentMinOb.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Rentabilidad Actual Final
+            Cell cellRentActFinal = row.createCell(iColumn);
+            cellRentActFinal.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessActual") + " (%)");
+            cellRentActFinal.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Rentabilidad Inicial
+            Cell cellRentInicial = row.createCell(iColumn);
+            cellRentInicial.setCellValue(LANGUAGE_FILE.getString("lCostEffectivenessInitial") + " (%)");
+            cellRentInicial.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Estado
+            Cell cellEstado = row.createCell(iColumn);
+            cellEstado.setCellValue(LANGUAGE_FILE.getString("lState"));
+            cellEstado.setCellStyle(headerCellStyle);
+
+            //Rellenamos las celdas
+            for (RentabilidadProyectoDTO projecto : proyectosConRentabilidad) {
+
+                iRow++;
+                iColumn = 0;
+                row = sheet.createRow(iRow);
+
+                Cell cellCodigo = row.createCell(iColumn);
+                cellCodigo.setCellValue(projecto.getCodigo());
+                iColumn++;
+
+                Cell cellNombrePro = row.createCell(iColumn);
+                cellNombrePro.setCellValue(projecto.getNombre());
+                iColumn++;
+
+                Cell cellUnidad = row.createCell(iColumn);
+                cellUnidad.setCellValue(projecto.getUnidadEjecucion());
+                iColumn++;
+
+                Cell cellFechaIni = row.createCell(iColumn);
+                Date fechaInicioUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaInicio());
+                java.sql.Date fechaInicioProyecto = new java.sql.Date(fechaInicioUtilProyecto.getTime());
+                cellFechaIni.setCellValue(formatter.format(fechaInicioProyecto));
+                cellFechaIni.setCellStyle(cellStyleDate);
+                iColumn++;
+
+                Cell cellFechaF = row.createCell(iColumn);
+                Date fechaFinalUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaFin());
+                java.sql.Date fechaFinalProyecto = new java.sql.Date(fechaFinalUtilProyecto.getTime());
+                cellFechaF.setCellValue(formatter.format(fechaFinalProyecto));
+                cellFechaF.setCellStyle(cellStyleDate);
+                iColumn++;
+
+                Cell cellCodigoP = row.createCell(iColumn);
+                cellCodigoP.setCellValue(projecto.getCodigoPadre());
+                iColumn++;
+
+                Cell cellClient = row.createCell(iColumn);
+                cellClient.setCellValue(projecto.getCliente());
+                iColumn++;
+
+                Cell cellValorO = row.createCell(iColumn);
+                cellValorO.setCellValue(projecto.getValorOferta());
+                iColumn++;
+
+                Cell cellRentMinO = row.createCell(iColumn);
+                cellRentMinO.setCellValue(projecto.getRentabilidadMinimaObjetivo());
+                iColumn++;
+
+                Cell cellRentAF = row.createCell(iColumn);
+                cellRentAF.setCellValue(projecto.getRentabilidadActualFinal());
+                cellRentAF.setCellStyle(setBackgroundStyle(projecto.getRentabilidad(), workbook));
+                iColumn++;
+
+                Cell cellRentIni = row.createCell(iColumn);
+                cellRentIni.setCellValue(projecto.getRentabilidadInicial());
+                iColumn++;
+
+                Cell cellEstad = row.createCell(iColumn);
+                cellEstad.setCellValue(projecto.getEstado());
+            }
+        } else {
+            iRow = iRow + 2;
+            iColumn = 0;
+            row = sheet.createRow(iRow);
+
+            Cell cellNothing = row.createCell(iColumn);
+            cellNothing.setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
+            cellNothing.setCellStyle(headers);
         }
-        else{
-            setExcelHeader(sheet, workbook);
-            setExcelRowsPro(sheet, listaRentabilidad, workbook );
-        }
 
-        if(borrarRentabilidadMinimaObjetivo){
-            deleteColumn(sheet,7);
-        }
+        ////////////////////// HEADERS DE TABLA PROYECTOS SIN DATOS DE RENTABILIDAD  /////////////////////////
 
+        iRow = iRow + 2;
+        iColumn = 0;
+        row = sheet.createRow(iRow);
+
+        Cell cellWithOutRent = row.createCell(iColumn);
+        cellWithOutRent.setCellValue(LANGUAGE_FILE.getString("tProjectsWithoutProfitabilityData"));
+        cellWithOutRent.setCellStyle(headers);
+
+        if (!proyectosSinRentabilidad.isEmpty()) {
+
+            //creamos los headers
+            iRow++;
+            row = sheet.createRow(iRow);
+            //código
+            Cell cellCodPro = row.createCell(iColumn);
+            cellCodPro.setCellValue(LANGUAGE_FILE.getString("lCode"));
+            cellCodPro.setCellStyle(headerCellStyle);
+            iColumn++;
+            //nombre
+            Cell cellNombrePro = row.createCell(iColumn);
+            cellNombrePro.setCellValue(LANGUAGE_FILE.getString("lName"));
+            cellNombrePro.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Unidad de ejecución
+            Cell cellUnidadE = row.createCell(iColumn);
+            cellUnidadE.setCellValue(LANGUAGE_FILE.getString("lEU"));
+            cellUnidadE.setCellStyle(headerCellStyle);
+            iColumn++;
+            //fecha inicio
+            Cell cellFechaI = row.createCell(iColumn);
+            cellFechaI.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
+            cellFechaI.setCellStyle(headerCellStyle);
+            iColumn++;
+            //fecha fin
+            Cell cellFechaF = row.createCell(iColumn);
+            cellFechaF.setCellValue(LANGUAGE_FILE.getString("lEndDate"));
+            cellFechaF.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Código Padre
+            Cell cellCodPadre = row.createCell(iColumn);
+            cellCodPadre.setCellValue(LANGUAGE_FILE.getString("lCodeFather"));
+            cellCodPadre.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Cliente
+            Cell cellClient = row.createCell(iColumn);
+            cellClient.setCellValue(LANGUAGE_FILE.getString("lClient"));
+            cellClient.setCellStyle(headerCellStyle);
+            iColumn++;
+            //Estado
+            Cell cellSatate = row.createCell(iColumn);
+            cellSatate.setCellValue(LANGUAGE_FILE.getString("lState"));
+            cellSatate.setCellStyle(headerCellStyle);
+
+            //rellenamos las celdas
+            for (RentabilidadProyectoDTO projecto : proyectosSinRentabilidad) {
+                iRow++;
+                iColumn = 0;
+                row = sheet.createRow(iRow);
+
+                Cell cellCod = row.createCell(iColumn);
+                cellCod.setCellValue(projecto.getCodigo());
+                iColumn++;
+
+                Cell cellNom = row.createCell(iColumn);
+                cellNom.setCellValue(projecto.getNombre());
+                iColumn++;
+
+                Cell cellUniE = row.createCell(iColumn);
+                cellUniE.setCellValue(projecto.getUnidadEjecucion());
+                iColumn++;
+
+                Cell cellFechaInic = row.createCell(iColumn);
+                cellFechaInic.setCellValue(projecto.getFechaInicio());
+                iColumn++;
+
+                Cell cellFechaFi = row.createCell(iColumn);
+                cellFechaFi.setCellValue(projecto.getFechaFin());
+                iColumn++;
+
+                Cell cellCodiPadre = row.createCell(iColumn);
+                cellCodiPadre.setCellValue(projecto.getCodigoPadre());
+                iColumn++;
+
+                Cell cellClientes = row.createCell(iColumn);
+                cellClientes.setCellValue(projecto.getCliente());
+                iColumn++;
+
+
+                Cell cellEstados = row.createCell(iColumn);
+                cellEstados.setCellValue(projecto.getEstado());
+            }
+        } else {
+            iRow = iRow + 2;
+            iColumn = 0;
+            row = sheet.createRow(iRow);
+
+            Cell cellWithOut = row.createCell(iColumn);
+            cellWithOut.setCellValue(LANGUAGE_FILE.getString("lNoDataInDatesRangeAndOrConsultParameters"));
+            cellWithOut.setCellStyle(headers);
+        }
     }
 
-    public void setExcelHeader(Sheet excelSheet, Workbook workbook) {
-
-        CellStyle style = workbook.createCellStyle();
-        Font fontValido = workbook.createFont();
-        fontValido.setFontName(HSSFFont.FONT_ARIAL);
-        fontValido.setFontHeightInPoints((short)10);
-        fontValido.setBold(true);
-        style.setFont(fontValido);
-
-        workbook.setSheetName(0,"Con rentabilidad");
-        Row excelHeader = excelSheet.createRow(0);
-
-        excelHeader.createCell(0).setCellValue("Código");
-        excelHeader.createCell(1).setCellValue("Nombre");
-        excelHeader.createCell(2).setCellValue("Fecha Inicio");
-        excelHeader.createCell(3).setCellValue("Fecha Fin");
-        excelHeader.createCell(4).setCellValue("Código Padre");
-        excelHeader.createCell(5).setCellValue("Cliente");
-        excelHeader.createCell(6).setCellValue("Valor Oferta (Euros)");
-        excelHeader.createCell(7).setCellValue("Rentabilidad mínima objetiva (%)");
-        excelHeader.createCell(8).setCellValue("Rentabilidad Inicial (%)");
-        excelHeader.createCell(9).setCellValue("Rentabilidad Actual-Final (%)");
-
-        for(int j = 0; j<=9; j++)
-            excelHeader.getCell(j).setCellStyle(style);
-    }
-
-    public void setExcelRowsPro(Sheet excelSheet,List<RtEstadosRentabilidad> listaEstados, Workbook workbook) {
-
-        int fila = 0;
-        borrarRentabilidadMinimaObjetivo = true;// Inicializamos a true, ya que si de la lista obtiene alguna rentabilidad minima objetivo no borrara la columna
-
-        // Colores Excel
-        CellStyle styleValido = workbook.createCellStyle();
-        CellStyle styleNoValido = workbook.createCellStyle();
-        CellStyle styleRegular = workbook.createCellStyle();
-        CellStyle styleVacio = workbook.createCellStyle();
-
-
-        Font fontVacio = workbook.createFont();
-        fontVacio.setColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        styleVacio.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
-        styleVacio.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
-
-        Font fontValido = workbook.createFont();
-        fontValido.setColor(IndexedColors.LIGHT_GREEN.getIndex());
-
-        styleValido.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
-        styleValido.setFillForegroundColor(IndexedColors.BRIGHT_GREEN.getIndex());
-
-        Font fontNoValido = workbook.createFont();
-        fontNoValido.setColor(IndexedColors.RED.getIndex());
-
-        styleNoValido.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
-        styleNoValido.setFillForegroundColor(IndexedColors.RED.getIndex());
-
-        Font fontRegular = workbook.createFont();
-        fontRegular.setColor(IndexedColors.YELLOW.getIndex());
-
-        styleRegular.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); /*para que el color de fondo sea solido */
-        styleRegular.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
-
-
-        for(RtEstadosRentabilidad rent : listaEstados){
-            Row excelRow = excelSheet.createRow(fila + 1);
-
-            excelRow.createCell(0).setCellValue(rent.getIdProyecto()); /* Codigo Proyecto */
-            excelRow.createCell(1).setCellValue(rent.getProyecto().getNombre()); /* Nombre Proyecto */
-            excelRow.createCell(2).setCellValue(rent.getProyecto().getFechaInicio().toString()); /* Fecha Inicio*/
-            excelRow.createCell(3).setCellValue(rent.getProyecto().getFechaFin().toString()); /* Fecha Fin */
-
-            if(rent.getProyecto().getIdProyectoPadre()!= null){
-                excelRow.createCell(4).setCellValue(rent.getProyecto().getIdProyectoPadre()); /* Proyecto padre */
-            }
-            //if(rent.getProyecto().getCliente().getNombre()!= null){
-             //   excelRow.createCell(5).setCellValue(rent.getProyecto().getCliente().getNombre()); /* Cliente */
-            //}
-            if(rent.getValorOferta()!= null){
-                excelRow.createCell(6).setCellValue(rent.getValorOferta().toString()); /* Valor Oferta */
-            }
-            if(rent.getRentabilidadMinimaObjetivo()!= null){ // La rentabilidad Minima Objetivo no es visible por la vista de  RT
-                excelRow.createCell(7).setCellValue(rent.getRentabilidadMinimaObjetivo().toString()); /* Mínima objetiva */
-                borrarRentabilidadMinimaObjetivo = false; // Si no entra aqui borra la columna al completo
-            }
-            if(rent.getRentabilidadInicial()!= null){
-                excelRow.createCell(8).setCellValue(rent.getRentabilidadInicial().toString()); /* Inicial */
-            }
-            if(rent.getRentabilidadActualFinal()!= null){
-                if(rent.getRentabilidadActualFinal().intValue()>=(rent.getRentabilidadInicial().intValue() - (rent.getRentabilidadInicial().intValue()*0.1))){
-                    excelRow.createCell(9).setCellValue(rent.getRentabilidadActualFinal().toString()); /* Actual-Final */
-
-                    excelRow.getCell(9).setCellStyle(styleValido);
-                }
-                else if((rent.getRentabilidadActualFinal().intValue()<=(rent.getRentabilidadInicial().intValue() - (rent.getRentabilidadInicial().intValue()*0.2)))){
-                    excelRow.createCell(9).setCellValue(rent.getRentabilidadActualFinal().toString()); /* Actual-Final */
-
-                    excelRow.getCell(9).setCellStyle(styleNoValido);
-                }
-                else if((rent.getRentabilidadActualFinal().intValue()<(rent.getRentabilidadInicial().intValue() - (rent.getRentabilidadInicial().intValue()*0.1)))){
-                    excelRow.createCell(9).setCellValue(rent.getRentabilidadActualFinal().toString()); /* Actual-Final */
-
-                    excelRow.getCell(9).setCellStyle(styleRegular);
-                }
-            }
-            if(rent.getRentabilidadActualFinal()==null){
-                excelRow.createCell(9).setCellValue("-"); /* Actual-Final */
-                excelRow.getCell(9).setCellStyle(styleVacio);
-            }
-
-            fila++;
+    /**
+     * metodo para establecer fondo de la celda según estado
+     **/
+    private CellStyle setBackgroundStyle(String estadoImputacion, Workbook workbook) {
+        CellStyle backgroundStyle = workbook.createCellStyle(); // Creación de estilo de celda coloreada
+        backgroundStyle.setFillPattern(FillPatternType.forInt(PatternFormatting.SOLID_FOREGROUND)); // Fondo de color sólido
+        // Colores de fondo
+        switch (estadoImputacion) {
+            case BUENA:
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
+                break;
+            case MEDIA:
+                backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_YELLOW.getIndex());
+                break;
+            case BAJA:
+                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+                break;
+            default:
+                backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+                break;
         }
-
-    }
-
-    private void pintarExcelVacio(Workbook workbook, Sheet hojaExcel) {
-        workbook.setSheetName(0, "Consulta vacia");
-        Row filaH = hojaExcel.createRow(0);
-        filaH.createCell(0).setCellValue("No existen proyectos para la consulta seleccionada");
-    }
-
-
-    private static void deleteColumn( Sheet sheet, int columnToDelete ){
-        int maxColumn = 0;
-        for ( int r=0; r < sheet.getLastRowNum()+1; r++ ){
-            Row row = sheet.getRow( r );
-
-            // if no row exists here; then nothing to do; next!
-            if ( row == null )
-                continue;
-
-            // if the row doesn't have this many columns then we are good; next!
-            int lastColumn = row.getLastCellNum();
-            if ( lastColumn > maxColumn )
-                maxColumn = lastColumn;
-
-            if ( lastColumn < columnToDelete )
-                continue;
-
-            for ( int x=columnToDelete+1; x < lastColumn + 1; x++ ){
-                Cell oldCell    = row.getCell(x-1);
-                if ( oldCell != null )
-                    row.removeCell( oldCell );
-
-                Cell nextCell   = row.getCell( x );
-                if ( nextCell != null ){
-                    Cell newCell    = row.createCell( x-1, nextCell.getCellType() );
-                    cloneCell(newCell, nextCell);
-                }
-            }
-        }
-
-
-        // Adjust the column widths
-        for ( int c=0; c < maxColumn; c++ ){
-            sheet.setColumnWidth( c, sheet.getColumnWidth(c+1) );
-        }
-    }
-
-
-    private static void cloneCell( Cell cNew, Cell cOld ){
-        cNew.setCellComment( cOld.getCellComment() );
-        cNew.setCellStyle( cOld.getCellStyle() );
-
-        switch ( cNew.getCellType() ){
-            case BOOLEAN:{
-                cNew.setCellValue( cOld.getBooleanCellValue() );
-                break;
-            }
-            case NUMERIC:{
-                cNew.setCellValue( cOld.getNumericCellValue() );
-                break;
-            }
-            case STRING:{
-                cNew.setCellValue( cOld.getStringCellValue() );
-                break;
-            }
-            case ERROR:{
-                cNew.setCellValue( cOld.getErrorCellValue() );
-                break;
-            }
-            case FORMULA:{
-                cNew.setCellFormula( cOld.getCellFormula() );
-                break;
-            }
-        }
-
+        return backgroundStyle;
     }
 
 

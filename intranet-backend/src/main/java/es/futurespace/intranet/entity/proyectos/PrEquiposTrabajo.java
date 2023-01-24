@@ -1,154 +1,62 @@
 package es.futurespace.intranet.entity.proyectos;
 
-
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import lombok.Data;
 import org.hibernate.annotations.Type;
 
 import javax.persistence.*;
-import java.sql.Date;
-import java.util.Objects;
-
-
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
-
-
+import java.util.Date;
 
 @Entity
 @Table(name = "PR_EQUIPOS_TRABAJO")
-public class PrEquiposTrabajo implements Serializable{
+@Data
+public class PrEquiposTrabajo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     @Id
     @Type(type = "integer")
     @Column(name = "idEquipoTrabajo", nullable = false)
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idEquipoTrabajo;
 
-    @Column(name="idCiaEmpleado")
+    @Column(name = "idCiaEmpleado")
     private Integer idCiaEmpleado;
 
     @ManyToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name="idCiaEmpleado",referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
+    @JoinColumn(name = "idCiaEmpleado", referencedColumnName = "idCiaEmpleado", insertable = false, updatable = false)
     private EmEmpleados empleado;
 
-    @Column(name="idProyecto")
+    @Column(name = "idProyecto")
     private Integer idProyecto;
 
     @ManyToOne
-    @JoinColumn(name="idProyecto", nullable = false, referencedColumnName = "idProyecto", insertable = false, updatable = false)
+    @JoinColumn(name = "idProyecto", nullable = false, referencedColumnName = "idProyecto", insertable = false, updatable = false)
     private PrProyectos proyecto;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaAlta", nullable = false)
-    private java.util.Date fechaAlta;
+    @Column(name = "fechaAlta", nullable = false)
+    private Date fechaAlta;
 
     @NotNull
-    @Column(name="idCiaUsuarioAlta", length = 4, nullable = false)
+    @Column(name = "idCiaUsuarioAlta", length = 4, nullable = false)
     private Integer idCiaUsuarioAlta;
 
     @Temporal(TemporalType.TIMESTAMP)
-    @Column(name="fechaModi")
-    private java.util.Date fechaModi;
+    @Column(name = "fechaModi")
+    private Date fechaModi;
 
-    @Column(name="idCiaUsuarioModi", length = 4)
+    @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
 
-    @Column(name="dedicacion", length = 3)
+    @Column(name = "dedicacion", length = 3)
     private Integer dedicacion;
 
-    public PrEquiposTrabajo() { }
+    @Column(name = "fechaInicio")
+    private java.sql.Date fechaInicio;
 
-    public PrEquiposTrabajo(Integer idEquipoTrabajo, EmEmpleados empleado, Integer dedicacion){
-
-        this.idEquipoTrabajo=idEquipoTrabajo;
-        this.empleado = new EmEmpleados(empleado.getIdCiaEmpleado(), empleado.getNombre(), empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail());
-        this.dedicacion=dedicacion;
-    }
-    public PrEquiposTrabajo (PrEquiposTrabajo cmproyectosEmpleados){
-        this.idEquipoTrabajo = cmproyectosEmpleados.idEquipoTrabajo;
-        this.empleado = cmproyectosEmpleados.empleado;
-        this.proyecto = cmproyectosEmpleados.proyecto;
-        this.dedicacion=cmproyectosEmpleados.dedicacion;
-        this.idCiaUsuarioAlta = cmproyectosEmpleados.idCiaUsuarioAlta;
-        this.idCiaUsuarioModi = cmproyectosEmpleados.idCiaUsuarioModi;
-        this.fechaAlta = cmproyectosEmpleados.fechaAlta;
-        this.fechaModi = cmproyectosEmpleados.fechaModi;
-    }
-
-    public Integer getIdEquipoTrabajo(){return idEquipoTrabajo;}
-
-    public void setIdProyectoEmpleado(Integer idProyectoEmpleado){ this.idEquipoTrabajo=idProyectoEmpleado;}
-
-    public EmEmpleados getEmpleado(){ return empleado; }
-
-    public void setEmpleado(EmEmpleados empleado){ this.empleado = empleado; }
-
-    public Integer getIdCiaEmpleado(){ return idCiaEmpleado; }
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado){ this.idCiaEmpleado = idCiaEmpleado; }
-
-    public PrProyectos getProyecto(){ return proyecto; }
-
-    public void setProyecto(PrProyectos proyecto){ this.proyecto = proyecto; }
-
-    public Integer getIdProyecto(){ return idProyecto; }
-
-    public void setIdProyecto(Integer idProyecto){ this.idProyecto = idProyecto; }
-
-    public java.util.Date getFechaAlta(){return fechaAlta;}
-
-    public void setFechaAlta(java.util.Date fechaAlta){this.fechaAlta=fechaAlta;}
-
-    public Integer getIdCiaUsuarioAlta(){return idCiaUsuarioAlta;}
-
-    public void setIdCiaUsuarioAlta(Integer idCiaUsuarioAlta){this.idCiaUsuarioAlta=idCiaUsuarioAlta;}
-
-    public java.util.Date getFechaModi(){return fechaModi;}
-
-    public void setFechaModi(java.util.Date fechaModi){this.fechaModi=fechaModi;}
-
-    public void setIdCiaUsuarioModi(Integer idCiaUsuarioModi){this.idCiaUsuarioModi=idCiaUsuarioModi;}
-
-    public Integer getIdCiaUsuarioModi(){return idCiaUsuarioModi;}
-
-    public Integer getDedicacion(){return dedicacion;}
-
-    public void setDedicacion(Integer dedicacion){this.dedicacion=dedicacion;}
-
-    public String toString(){
-
-        return "EmpleadosProyecto{"+
-                "idPoryecto empleado="+ idEquipoTrabajo+
-                "id_empleado=" + empleado.getIdEmpleado()+
-                ", id_proyecto=" + proyecto.getIdProyecto() +
-                ",idCiausuarioAlta=" +idCiaUsuarioAlta+
-                ",fecha alta=" +fechaAlta+
-                ",idCiaUsuarioModi=" +idCiaUsuarioModi+
-                ",fechaModi=" + fechaModi+
-                ",porcentaje=" +dedicacion+
-                "}";
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(getIdEquipoTrabajo(), getEmpleado(), getProyecto(), getIdCiaUsuarioAlta(),
-                getIdCiaUsuarioModi(), getFechaAlta(), getFechaModi(),getDedicacion());
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {return true;}
-        if (!(obj instanceof PrEquiposTrabajo)) return false;
-        PrEquiposTrabajo that = (PrEquiposTrabajo) obj;
-        return getIdEquipoTrabajo().equals(that.getIdEquipoTrabajo()) &&
-                getEmpleado().equals(that.getEmpleado()) &&
-                getProyecto().equals(that.getProyecto()) &&
-                getFechaAlta().equals(that.getFechaAlta()) &&
-                getIdCiaUsuarioAlta().equals(that.getIdCiaUsuarioAlta()) &&
-                getFechaModi().equals(that.getFechaModi()) &&
-                getIdCiaUsuarioModi().equals(that.getIdCiaUsuarioModi()) &&
-                getDedicacion().equals(that.getDedicacion());
-    }
+    @Column(name = "fechaFin")
+    private java.sql.Date fechaFin;
 }

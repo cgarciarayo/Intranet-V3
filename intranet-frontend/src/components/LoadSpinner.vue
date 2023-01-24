@@ -4,7 +4,7 @@
       <v-container fill-height>
         <v-layout column justify-center align-center>
           <v-progress-circular indeterminate :size="70" :width="7" :color="progressColor"></v-progress-circular>
-          <h1 v-if="message != null">{{message}}</h1>
+          <h3 v-if="message != null">{{message}}</h3>
         </v-layout>
       </v-container>
     </v-dialog>

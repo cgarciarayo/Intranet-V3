@@ -10,6 +10,7 @@ public interface CuentaBancariaService {
     /**
      * Desencripta la cadena de texto indicada usando la clave de encriptacion.
      * Utilizado para el desencriptado del numero de cuenta bancaria  al recuperarlo de base de de datos
+     *
      * @param datosEncriptados Datos encriptados.
      * @return Informacion desencriptada.
      */
@@ -19,6 +20,7 @@ public interface CuentaBancariaService {
     /**
      * Aplica la encriptacion AES a la cadena de texto usando la clave indicada.
      * Utilizado para el encriptado del numero de cuenta bancaria  antes de su guardado en bbdd
+     *
      * @param datos Cadena a encriptarCuentaBancariaBBDD.
      * @return Información encriptada.
      */
@@ -28,10 +30,11 @@ public interface CuentaBancariaService {
      * Metodo para actualizar el numero de cuenta de un empleado.
      * NOTA: La cuenta bancaria viene encriptada desde el Front con un algoritmo
      * distinto al que cifra la cuenta antes de guardarla en base de datos
+     *
      * @param nCuentaEncriptadaFront - Numero de Cuenta del empleado.
      * @return
      */
-    String updateCuentaBancaria (String nCuentaEncriptadaFront) throws Exception;
+    String updateCuentaBancaria(String nCuentaEncriptadaFront) throws Exception;
 
     /**
      * Aplica la encriptacion al numero de cuenta bancaria que vamos a mandar al front.
@@ -54,7 +57,8 @@ public interface CuentaBancariaService {
 
     /**
      * Validamos el numero de cuenta bancaria en back
+     *
      * @param nCuenta
      */
-    void validarCuentaBancaria (String nCuenta) throws IntranetException;
+    void validarCuentaBancaria(String nCuenta) throws IntranetException;
 }

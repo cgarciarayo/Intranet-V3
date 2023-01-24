@@ -1,137 +1,80 @@
 <template>
  <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-  <div class="ma-5" >
-      <v-card tile elevation="4">
-    <!-- Card con el filtro de búsqueda y el botón de alta -->
-    <v-card-title>
-      <v-text-field
-        v-model="search"
-        class="mr-6"
-        append-icon="mdi-magnify"
-        :label="$t('lFilter')"
-        single-line
-        hide-details
-      ></v-text-field>
-      <v-checkbox
-            v-model="filtroActivo"
-            hide-details
-            :label="$t('lSeeActive')"
-            @change="getAllTipoCliente"
-          ></v-checkbox>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-        <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="addItem()"
-        >{{ $t('bAdd') }}
-        </v-btn>
-    </v-card-title>
-
-    <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-    <v-data-table
-      :headers="headers"
-      :items="elements"
-      :search="search"
-      :loading="this.elements.length === 0"
-      :loading-text="$t('lLoading')"
-      sort-by="nombre"
-      :footer-props="footerProps"
-    >
-      <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-      <template v-slot:top>
-          <v-dialog v-model="dialogSave" persistent max-width="500px">
-            <v-form ref="form">
-              <v-card tile>
-                <v-card-title>
-                  <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                <v-card-text>
-                  <v-container>
-                  <v-row justify="space-between">
-                        <v-text-field
-                          v-model.trim="editedItem.nombre"
-                          :rules="[rules.required,rules.notEmptyText,rules.maxLengthName]"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                          :label="$t('lName')"
-                        ></v-text-field>
-                  </v-row>
-                  </v-container>
-                </v-card-text>
-
-                <v-card-actions>
-                  <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                  <v-spacer></v-spacer>
-                </v-card-actions>
-              </v-card>
-            </v-form>
-          </v-dialog>
-      </template>
-
-      <!-- Personalización de columna de acciones con los botones de edición y baja -->
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'primary'"
-              :disabled="!!item.fechaBaja"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="editItem(item)"
-            >
-              mdi-pencil
-            </v-icon>
-          </template>
-          <span>{{ $t('ttEdit') }}</span>
-        </v-tooltip>
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon
-              :color="item.fechaBaja? 'secondary':'error'"
-              :disabled="!!item.fechaBaja"
-              class="mr-2"
-              v-bind="attrs"
-              v-on="on"
-              @click="deleteItem(item)"
-            >
-              mdi-delete
-            </v-icon>
-          </template>
-          <span>{{ $t('ttDeactivate') }}</span>
-        </v-tooltip>
-      </template>
-      <template v-slot:[`footer.page-text`]="props">
-        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-      </template>
-    </v-data-table>
-  </v-card>
+   <dialog-avisos
+       ref="modalDialog"
+       :string="stringAviso"
+       :title="titleAviso"
+       :flag-button-yes-or-no="buttonYesOrNo"
+       :icon="icon"
+       :flag-button-cancel-or-reject="buttonAccpetOrReject"
+       :flag-text-area="flagTextArea"
+       :text-area-validation="textAreaValidation"
+       :text-area-label="labelTextArea"
+       :persistent="isPersistent">
+   </dialog-avisos>
+   <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"/>
+  <componente-cabecera  ref="componenteCabecera"
+                        :page-title="pageTitle"
+                        :search="search"
+                        :flag-search="true"
+                        :filter-search-function="filterSearchFunction"
+                        :flag-filter-active="true"
+                        :filter-active-function="getAllTipoCliente"
+                        :add-function="addItem">
+  </componente-cabecera>
+   <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultTypeClient"
+                        @guardarDatos="saveItemConfirm" 
+                        :titulo="itemDialogTitle" 
+                        :flagNombre="true">
+    </componente-dialogo>
+   <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                     :call-delete="deleteItem"></componente-tabla>
   </div>
- </div>
 </template>
 
 <script>
 import { tipoclientesService } from '@/services/mantenimiento/tipoClientes.service'
-import validations from '@/mixins/validations'
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera,
+    ComponenteDialogo,
+    LoadSpinner,
+    dialogAvisos
+  },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       filtroActivo: true,
+      nuevo: false,
       elements: [],
       dialogSave: false,
       search: '',
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return ((value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
-        },
-      },
+      ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
@@ -147,8 +90,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', filterable: true, width: '70%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', filterable: false, width: '30%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, filterable: true ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', filterable: false, width: '5%',class: "headerTableColor" }
       ],
       defaultTypeClient: {
         idTipoCliente: -1,
@@ -162,120 +105,124 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.$swal({
-        title: this.$t('tDeleteItem'),
-        text: this.$t('lDeleteItem'),
-        icon: 'question',
-        showCancelButton: true,
-        cancelButtonText: this.$t('bCancel').toUpperCase(),
-        confirmButtonText: this.$t('bAccept').toUpperCase(),
-        buttonsStyling: false,
-        reverseButtons: true,
-        focusCancel: false,
-        focusConfirm: false,
-        allowEscapeKey: false,
-        allowOutsideClick: false
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                  if (result.isConfirmed) {
+                    this.deleteItemConfirm()
+                  } else if (result.isDismissed) {
+                    this.closeDelete()
+                  }
+                })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultTypeClient)
-      this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultTypeClient)
-      this.editedIndex = -1
-      this.clearValidations()
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.deleteTipocliente()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-        this.addTipoCliente()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.addTipoCliente(editedItem)
+      this.close()
     },
     getAllTipoCliente () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      this.filtroActivo = this.$refs.componenteCabecera.filterActive
       tipoclientesService.getAllTipoCliente(this.filtroActivo)
         .then((response) => {
           this.elements = response.data
+          this.dialogLoadSpinner = false
         })
         .catch(() => {
-          this.showErrorMessage()
+          this.dialogLoadSpinner = false
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
     deleteTipocliente () {
       tipoclientesService.bajaTipoCliente(this.editedItem.idTipoCliente)
         .then(() => {
           this.getAllTipoCliente()
-          this.showSuccessMessage(this.$t('lDeactivateAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
         })
         .catch(() => {
-          this.showErrorMessage()
+          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
     },
-    addTipoCliente () {
+    addTipoCliente (editedItem) {
+      this.editedItem = editedItem
       if (this.editedItem.idTipoCliente === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
-            this.showSuccessMessage(this.$t('lRegisterAlert'))
+            this.resetearEditedItem()
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
         tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
-            this.showSuccessMessage(this.$t('lEditAlert'))
+            this.resetearEditedItem()
+            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch(() => {
-            this.showErrorMessage()
+            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
-    showErrorMessage () {
-      this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-    },
-    showSuccessMessage (message) {
-      this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
+    resetearEditedItem () {
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
@@ -284,7 +231,17 @@ export default {
     },
     pageTitle() {
       return this.$route.meta.title
-    }
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        })
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   mounted () {
     this.getAllTipoCliente()
@@ -300,46 +257,6 @@ tbody tr:nth-of-type(odd) {
 .v-data-table > .v-data-table__wrapper > table > thead > tr > th
 {
    font-size: 18px !important;
-}
-
-#swal2-title {
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 24px !important;
-  font-weight: 400;
-}
-
-#swal2-content{
-  font-family: 'Roboto', sans-serif !important;
-  font-size: 14px !important;
-}
-
-.swal2-cancel{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-.swal2-confirm{
-  border-radius: 2px;
-  font-size: 14px;
-  padding: 7px 19px;
-  text-shadow: 0px -1px 0px rgba(0, 0, 0, .03);
-}
-
-button.swal2-confirm{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #dc3545;
-  border-color: #dc3545 !important;
-  margin: 0px 0px 0px 8px;
-}
-
-button.swal2-cancel{
-  color: #FFFFFF;
-  font-family: 'Roboto', sans-serif !important;
-  background-color: #424242;
-  border-color: #424242 !important;
 }
 
 :focus {

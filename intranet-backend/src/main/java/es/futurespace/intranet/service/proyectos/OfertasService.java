@@ -1,20 +1,20 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
-import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
+import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
-import org.springframework.data.repository.query.Param;
+import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
 /**
  * Interfaz que contiene los metodos para el control de los ficheros de ofertas del panel de proyecto
- * */
+ */
 public interface OfertasService {
 
     // Método para el control de ofertas al guardar un proyecto
@@ -44,6 +44,10 @@ public interface OfertasService {
     String parseUrl(PrOfertas oferta);
 
     PrOfertas validateNOferta(PrOfertas oferta, String userLoggedIn) throws IntranetException;
+
+    String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException;
+
+    Resource descargaFicheroGuardadPorNombre(String nombreFichero) throws IOException;
 
     PrOfertas validateNVersion(PrOfertas oferta, String userLoggedIn) throws IntranetException;
 

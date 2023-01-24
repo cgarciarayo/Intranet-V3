@@ -1,285 +1,397 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <v-card class="ma-5" title elevation="4">
-    <v-row class="mx-2" justify-center align-center>
-    <v-col
-        cols="12"
-        md="3"
-        sm ="6"
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
     >
-    <v-menu
+    </dialog-avisos>
+      <componente-cabecera 
+                        ref="componenteCabecera"
+                        :pageTitle="this.pageTitle"
+                        :flagInitialDate="true"
+                        :flagEstadosImputaciones="true"
+                        :estadosImputaciones="estadosIAsSelect"
+                        :searchFunction="searchIAs"
+                         />
 
-        :close-on-content-click="false"
-        :nudge-right="40"
-        transition="scale-transition"
-        offset-y
-        min-width="auto"
-    >
-      <template v-slot:activator="{ on, attrs }">
-        <v-text-field
-            v-model="dateSelected"
-            label="Día"
-            prepend-icon="mdi-calendar"
-            readonly
-            v-bind="attrs"
-            v-on="on"
-        ></v-text-field>
-      </template>
-      <v-date-picker
-          v-model="dateSelected"
-          @input="getPeriodoByDate(dateSelected)"
-          first-day-of-week="1"
-          locale="ES"
-      ></v-date-picker>
+    <v-card elevation="0" color="background3" class="rounded-xl card-formValidacionIA pa-5 mb-10 mx-3">
+      <v-row>
+        <v-col>
+          <span class="font-weight-bold">{{ $t("limputationWeek") }}: </span>
+            <label>  {{ this.fechas[0].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[0].split("-")[1], 10) - 1] +
+            " - " + this.fechas[6].split("-")[2] + " " + this.monthNames[parseInt(this.fechas[6].split("-")[1], 10) - 1] }}
+            </label>
 
-    </v-menu>
-      <span class="font-weight-bold">Semana de imputación:</span>
-      <label>
-        {{ (this.fechas[0]).split('-')[2] + " " +
-      this.monthNames[parseInt((this.fechas[0]).split('-')[1],10)-1] + " - " +
-      (this.fechas[6]).split('-')[2] + " " +
-      this.monthNames[parseInt((this.fechas[6]).split('-')[1],10)-1]}}
-      </label>
-      </v-col>
-
-      <v-col cols ="2">
-        <v-btn
-            class="px-3 ma-3"
-            right
-            hide-details
-            color="primary"
-            @click="searchIAs"
-        >{{ $t('bSearch') }}
-        </v-btn>
-      </v-col>
-    </v-row>
+        </v-col>
+      </v-row>
     </v-card>
 
-   <v-card v-if="buscar" class="ma-5" title elevation="4">
+    <componente-tabla
+              v-if="objectDataTable.length !== 0"
+              :elements="objectDataTable" 
+              :headers="headers" 
+              :flagSearch="true"
+              :search="search" 
+              :call-edit="editItem"
+           />
 
-     <v-row
-         cols="12"
-         md="3"
-         sm ="6">
-       <!-- Barra de buscador-->
-       <v-col cols="3">
-         <v-text-field
-             class="px-3 ma-3"
-             v-model="search"
-             append-icon="mdi-magnify"
-             label="Buscar"
-             single-line
-             hide-details
-         ></v-text-field>
-       </v-col>
-       <!-- Text-field para buscar Estado de las IAs-->
-       <v-col cols="2">
-         <v-select
-             class="px-3 ma-7"
-             dense hide-details
-             v-model="selectedEstadoIAs"
-             :items="estadosNecesarios"
-             :item-text="item => item.nombre"
-             return-object
-             label="Estados"
-             autowidth
-         ></v-select>
-
-       </v-col>
-
-     </v-row>
-
-
-     <!-- Template de la tabla -->
-     <template>
-
-       <v-data-table
-
-           :headers="headers"
-           :items="objectDataTable"
-           :search="search"
-           :loading-text="$t('lLoading')"
-           :no-data-text="$t('tNoDataFound')"
-           :footer-props="footerProps"
-       >
-         <template v-slot:item.actions="{ item }">
-           <v-icon
-               :color="'primary'"
-               @click="$router.push({name:'iasPasadasEditar', params: item})"
-               class="mr-2"
-           >
-             mdi-pencil
-           </v-icon>
-         </template>
-       </v-data-table>
-     </template>
-   </v-card>
   </div>
 </template>
 <script>
 import validations from "../../mixins/validations";
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
+import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import dialogAvisos from '../../components/Avisos/Dialog.vue';
+import LoadSpinner from '../../components/LoadSpinner.vue'
 
-export default{
-  data(){
-    return{
-      rules:{
-        val:validations
+export default {
+  mixins:[dateFormatting],
+  components:{
+    ComponenteCabecera,
+    componenteTabla,
+    dialogAvisos,
+    LoadSpinner
+  },
+  data() {
+    return {
+      rules: {
+        val: validations,
       },
-      monthNames: ["enero", "febrero", "marzo", "abril", "mayo", "junio",
-        "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      monthNames: [
+        "enero",
+        "febrero",
+        "marzo",
+        "abril",
+        "mayo",
+        "junio",
+        "julio",
+        "agosto",
+        "septiembre",
+        "octubre",
+        "noviembre",
+        "diciembre",
       ],
 
-      fechas:[],
-      dateSelected:'',
-      search:'',
-
-      estadoImputacion: '',
-      selectedEstadoIAs:[],
-      estadoSelected: '',
+      fechas: [],
+      dateSelected: "",
+      search: "",
+      modalFechaIni:false,
+      estadoImputacion: "",
+      selectedEstadoIAs: [],
+      estadoSelected: "",
       estadosNecesarios: [],
+      estadosIAsSelect: [],
 
       buscar: false,
       headers: [
-        { text: this.$t('lCodeEmployee'), value: 'idCiaEmpleado', align: 'center', sortable: true, filterable: true, width: '15%'  },
-        { text: this.$t('lName'), value: "nombre" , align: 'center', sortable: true, filterable: true, width: '35%'  },
-        { text: this.$t('lHours'), value: 'horas', align: 'center', sortable: true, filterable: true, width: '10%' },
-        { text: this.$t('lState'), value: 'nombreEstado', align: 'center', sortable: true, filterable: true, width: '20%' },
-        { text: "", value: 'actions', align: 'center', sortable: false, filterable: false, width: '20%'}
+        {text: this.$t("lCode"), value: "idCiaEmpleado", align: "left", sortable: false, filterable: true, width: "15%",class: "headerTableColor"},
+        {text: this.$t("lEmployee"), value: "nombre", align: "left", sortable: false, filterable: true, width: "35%",class: "headerTableColor"},
+        {text: this.$t("lHours"), value: "horas", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "nombreEstado", align: "left", sortable: false, filterable: true, width: "20%",class: "headerTableColor"},
+        { value: "actions", align: "center", sortable: false, filterable: false, width: "20%",class: "headerTableColor"},
       ],
-      itemsIAs:[],
+      itemsIAs: [],
       objectDataTable: [],
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
-    }
-  },
-  methods:{
 
-    searchIAs(){
-      this.buscar = true
-      this.itemsIAs = []
+      // Modal de la carga del excel
+      dialogLoadSpinner: false,
+      message: null,
+      progressColor: 'blue',
+    };
+  },
+  methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    editItem(item){
+      this.$router.push({ name: 'iasPasadasEditar', params: item })
+    },
+    parseDate (date) {
+      if (date==null || date ==='') return null
+
+      return date.split('-').reverse().join('/')
+    },
+    searchIAs() {
+
+      this.message = this.$t('lPerformingSearch')
+      this.dialogLoadSpinner = true
+      this.buscar = true;
+      this.itemsIAs = [];
+      this.objectDataTable = [];
+      this.getPeriodoByDate(this.$refs.componenteCabecera.filterInitialDate)
 
       let params = {
-        fechaInicio : this.fechas[0],
-        fechaFin : this.fechas[6],
-        estadosIAs : this.selectedEstadoIAs.idEstadoImputacion
-      }
+        fechaInicio: this.fechas[0],
+        fechaFin: this.fechas[6],
+        estadosIAs: this.calculateId(this.$refs.componenteCabecera.estadoSelected),
+      };
 
-      //Llamar al servicio que trae todas las IAs entre el periodo de fechas selccionado
-      imputacionesActividadService.AllIAsEmployeesStateAdmin(params)
-          .then((response) => {
-            this.itemsIAs = response.data
-            this.setObjetoDataTable(this.itemsIAs)
-          })
-          .catch((error) => {
-            console.log(error)
-          })
+
+      imputacionesActividadService.allIAsEmployeesStateAdmin(params)
+        .then((response) => {
+          this.itemsIAs = response.data;
+          this.dialogLoadSpinner = false;
+          if(response.data.length == 0){
+            this.gestionAvisos('warning',this.$t("tInfoAlert"), this.$t("lNoIAs"), false, false)
+          }else{
+            this.setObjetoDataTable(this.itemsIAs);
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+        });
     },
-    setObjetoDataTable(){
-      this.objectDataTable = []
+    setObjetoDataTable() {
+      this.objectDataTable = [];
 
-
-      for(let i = 0; i < this.itemsIAs.length; i++){
-
+      for (let i in this.itemsIAs) {
         let data = {
+          pageTitle: this.$t("tIAsAdmin"),
           idCiaEmpleado: this.itemsIAs[i].empleados.idCiaEmpleado,
-          nombre: this.itemsIAs[i].empleados.nombre + ' ' + this.itemsIAs[i].empleados.primerApellido + ' ' + this.itemsIAs[i].empleados.segundoApellido,
-          idEstadoImputacion: this.itemsIAs[i].idEstadoImputacion,
+          nombre: this.itemsIAs[i].empleados.nombre + " " +
+            this.itemsIAs[i].empleados.primerApellido + " " + this.itemsIAs[i].empleados.segundoApellido,
+          estadoImputacion: {
+            idEstadoImputacion: this.itemsIAs[i].idEstadoImputacion,
+            nombre: this.calculateName(this.itemsIAs[i].idEstadoImputacion),
+          },
           nombreEstado: this.calculateName(this.itemsIAs[i].idEstadoImputacion),
           horas: this.calculateHoras(this.itemsIAs[i].empleados.horasImputadas),
-
-        }
-
-        console.log(data)
-        this.objectDataTable.push(data)
+          fechaInicio: this.fechas[0],
+          fechaFin: this.fechas[6],
+          controlVista: 2,
+        };
+        this.objectDataTable.push(data);
       }
-
-      console.log(this.objectDataTable)
-
     },
-    calculateName(name){
-      console.log("Esto vale name", name)
-      switch (name){
+    calculateName(name) {
+      switch (name) {
         case 1:
-          this.estadoImputacion =  'Pendiente'
-              break
+          this.estadoImputacion = "Pendiente"
+          break
         case 2:
-          this.estadoImputacion = 'Completada'
-              break
+          this.estadoImputacion = "Completada"
+          break
         case 3:
-          this.estadoImputacion =  'Validada'
-              break
+          this.estadoImputacion = "Validada"
+          break
         case 4:
-          this.estadoImputacion =  'Rechazada'
-              break
+          this.estadoImputacion = "Rechazada"
+          break
         case 5:
-          this.estadoImputacion =  'Modificada'
-              break
+          this.estadoImputacion = "Modificada"
+          break
         case 6:
-          this.estadoImputacion =  'Desconocido'
-              break
+          this.estadoImputacion = "Desconocido"
+          break
       }
 
       return this.estadoImputacion
     },
-    calculateHoras(horas){
-      let suma = 0
-      horas.forEach(item => suma += item.key)
-      return suma
+    calculateId(name) {
+      switch (name) {
+        case "Pendiente":
+          return 1
+        case "Completada":
+          return 2
+        case "Validada":
+          return 3
+        case "Rechazada":
+          return 4
+        case "Modificada":
+          return 5
+        case "Desconocido":
+          return 6
+        case "Todos":
+          return 7
+      }
+
+    },
+    calculateHoras(horas) {
+      let suma = 0;
+      horas.forEach((item) => (suma += item.first))
+      return suma;
     },
     getPeriodoByDate(date) {
-      let fecha = new Date(date)
-      let fechas = []
-      fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-      fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
-      this.fechas = fechas
-    },
-    getEstadosIAs() {
+      let fecha = null
 
+      if(date != ""){
+        fecha = new Date(date)
+      }else{
+        fecha = new Date()
+      }
+
+      let fechas = []
+      fechas[0] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1)
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[1] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[2] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 2
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[3] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 3
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[4] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 4
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[5] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 5
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      fechas[6] = new Date(
+        fecha.setDate(
+          fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6
+        )
+      )
+        .toISOString()
+        .substring(0, 10)
+      this.fechas = fechas
+      this.modalFechaIni=false
+    },
+
+    getEstadosIAs() {
       imputacionesActividadService.getEstadoIas()
-          .then((response) => {
-            this.estadosNecesarios = response.data
-            const todos = {
-              idEstadoImputacion:'7',
-                  nombre:'Todos'
-            }
-            this.estadosNecesarios.push(todos)
+        .then((response) => {
+          this.estadosNecesarios = response.data;
+          const todos = {
+            idEstadoImputacion: "7",
+            nombre: "Todos",
+          }
+          this.estadosNecesarios.push(todos);
+      
+          // listado de estados de las IAs que se muestra en el select
+          let listado = [];
+
+          this.estadosNecesarios.forEach(function(estadoIA) {
+            listado.push(estadoIA.nombre)   
           })
-          .catch((error) => {
-            console.log(error)
-          })
-    }
+          this.estadosIAsSelect = listado
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    },
+
   },
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title;
-    }
+    },
+
   },
-  mounted() {
-
-    let fecha = new Date()
-    let fechas = []
-    fechas[0] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-    fechas[1] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-    fechas[2] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-    fechas[3] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-    fechas[4] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-    fechas[5] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-    fechas[6] = new Date(fecha.setDate(fecha.getDate() - fecha.getDay()+ (fecha.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
-    this.fechas = fechas
-    this.getEstadosIAs()
-
-
-  }
-}
+  
+  created() {
+    
+    let fecha = new Date();
+    let fechas = [];
+    fechas[0] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1)
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[1] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 1
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[2] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 2
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[3] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 3
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[4] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 4
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[5] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 5
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    fechas[6] = new Date(
+      fecha.setDate(
+        fecha.getDate() - fecha.getDay() + (fecha.getDay() === 0 ? -6 : 1) + 6
+      )
+    )
+      .toISOString()
+      .substring(0, 10);
+    this.fechas = fechas;
+    this.getEstadosIAs();
+  },
+};
 </script>

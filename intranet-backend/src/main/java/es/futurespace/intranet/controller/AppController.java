@@ -1,23 +1,20 @@
 package es.futurespace.intranet.controller;
 
+import es.futurespace.intranet.utils.constants.ApiConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.maven.model.Model;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
-import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.io.FileInputStream;
-import java.io.IOException;
 
 /**
  * Clase que devuelve información relacionada con la app o el sistema
  */
 @RestController
-@RequestMapping("/app")
+@RequestMapping(ApiConstants.APPCONTROLLER_PATH)
 public class AppController {
+
     private static final Logger log = LogManager.getLogger(AppController.class);
 
     private final MavenXpp3Reader pomReader = new MavenXpp3Reader();
@@ -29,7 +26,7 @@ public class AppController {
      * @method GET
      * @see "app/home/home.service.js:68"
      */
-    @RequestMapping(value = "/getVersion", method = RequestMethod.GET)
+    @GetMapping(value = ApiConstants.APPCONTROLLER_OBTENERVERSION_PATH)
     public String getVersion() {
         String version = "";
 

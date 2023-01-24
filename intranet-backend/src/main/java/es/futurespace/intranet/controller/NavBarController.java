@@ -2,8 +2,9 @@ package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.security.SecurityUtils;
-import es.futurespace.intranet.utils.AuthoritiesConstants;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.LinkedHashSet;
 
 @Controller
-@RequestMapping("/navBar")
+@RequestMapping(ApiConstants.NAVEGACIONCONTROLLER_PATH)
 @CrossOrigin
 public class NavBarController {
 
@@ -82,7 +83,7 @@ public class NavBarController {
     private final SubMenu informeProductividad = new SubMenu("informeProductividad", "Informe Productividad", false, "consultas.informeProductividad");
 
     /*IAs Pasadas*/
-    private final SubMenu IAsPasadas =  new SubMenu("iasPasadas", "IAs Pasadas", false, "iasPasadas");
+    private final SubMenu IAsPasadas = new SubMenu("iasPasadas", "IAs Pasadas", false, "iasPasadas");
     /////////////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Solicitudes*/
@@ -120,21 +121,21 @@ public class NavBarController {
     private final SubMenu sobreesfuerzo = new SubMenu("sobreesfuerzo", "Sobreesfuerzo", true, "#", "dropdown-submenu");
     private final SubMenu solicitudSobreesfuerzo = new SubMenu("solicitudSobreesfurzo", "Solicitud Sobreesfuerzo", false, "sobreesfuerzo.solicitudSobreesfurzo");
     private final SubMenu validacionSobreesfuerzo = new SubMenu("validacionSobreesfurzo", "Validacion Sobreesfuerzo", false, "validacion.Sobreesfurzo");
-
+    private final SubMenu consultasSobreesfuerzo = new SubMenu("consultaSobreesfuerzo", "Consultas Sobreesfuerzo", false, "sobreesfuerzo.consultaSobreesfuerzo");
     /////////////////////////////////////////////////// Gestión de Proyectos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /*Proyectos*/
     private final SubMenu proyectos = new SubMenu("proyectos", "Proyectos", false, "proyecto");
 
     /*Consultas*/
-    private final SubMenu consultasProyectos = new SubMenu("consultasProyectos","Consultas",true,"#", "dropdown-submenu ");
-    private final SubMenu consultasProyectosCalidad = new SubMenu("consultasProyectosCalidad","Calidad",false,"consultasProyectos-consultaCalidad");
-    private final SubMenu consultasProyectosResponsableComercialRentabilidad = new SubMenu("consultasProyectosResponsableComercialRentabilidad","Rentabilidad Responsable Comercial",false,"consultasProyectos-consultasProyectosResponsableComercialRentabilidad");
-    private final SubMenu consultasProyectosResponsableTecnicoRentabilidad = new SubMenu("consultasProyectosResponsableTecnicoRentabilidad","Rentabilidad Responsable Técnico",false,"consultasProyectos-consultasProyectosResponsableTecnicoRentabilidad");
-    private final SubMenu consultasProyectosDirectorRentabilidad = new SubMenu("consultasProyectosDirectorRentabilidad","Rentabilidad Director",false,"consultasProyectos-consultasProyectosDirectorRentabilidad");
-    private final SubMenu consultasProyectosAdminRentabilidad = new SubMenu("consultasProyectosAdminRentabilidad","Rentabilidad Administración",false,"consultasProyectos-consultasProyectosAdminRentabilidad");
-    private final SubMenu consultaRentabilidad = new SubMenu("consultaRentabilidad","Distribución Mensual de Ingresos",false,"consultasProyectos-consultasRentabilidad");
-    private final SubMenu consultasProyectosPmTamRentabilidad = new SubMenu("consultasProyectosPmTamRentabilidad","Rentabilidad PM / TAM",false,"consultasProyectos-consultasProyectosPmTamRentabilidad");
+    private final SubMenu consultasProyectos = new SubMenu("consultasProyectos", "Consultas", true, "#", "dropdown-submenu ");
+    private final SubMenu consultasProyectosCalidad = new SubMenu("consultasProyectosCalidad", "Calidad", false, "consultasProyectos-consultaCalidad");
+    private final SubMenu consultasProyectosResponsableComercialRentabilidad = new SubMenu("consultasProyectosResponsableComercialRentabilidad", "Rentabilidad Responsable Comercial", false, "consultasProyectos-consultasProyectosResponsableComercialRentabilidad");
+    private final SubMenu consultasProyectosResponsableTecnicoRentabilidad = new SubMenu("consultasProyectosResponsableTecnicoRentabilidad", "Rentabilidad Responsable Técnico", false, "consultasProyectos-consultasProyectosResponsableTecnicoRentabilidad");
+    private final SubMenu consultasProyectosDirectorRentabilidad = new SubMenu("consultasProyectosDirectorRentabilidad", "Rentabilidad Director", false, "consultasProyectos-consultasProyectosDirectorRentabilidad");
+    private final SubMenu consultasProyectosAdminRentabilidad = new SubMenu("consultasProyectosAdminRentabilidad", "Rentabilidad Administración", false, "consultasProyectos-consultasProyectosAdminRentabilidad");
+    private final SubMenu consultaRentabilidad = new SubMenu("consultaRentabilidad", "Distribución Mensual de Ingresos", false, "consultasProyectos-consultasRentabilidad");
+    private final SubMenu consultasProyectosPmTamRentabilidad = new SubMenu("consultasProyectosPmTamRentabilidad", "Rentabilidad PM / TAM", false, "consultasProyectos-consultasProyectosPmTamRentabilidad");
 
     ////////////////////////////////////////////////////// Comunicación \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
@@ -278,8 +279,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosDirectorRentabilidad);
 
         // Para consultas PM/TAM
-        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
-                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if ((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                || (empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())) {
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -327,8 +328,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para consultas PM/TAM
-        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
-                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if ((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                || (empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())) {
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -352,8 +353,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableComercialRentabilidad);
 
         // Para consultas PM/TAM
-        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
-                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if ((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                || (empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())) {
 
             // Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
@@ -382,6 +383,7 @@ public class NavBarController {
         menuSolicitudes.subMenu.add(sobreesfuerzo);
         sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
         sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
         navBar.add(menuSolicitudes);
 
         if (listaRoles.contains(ROLE_JEFE_PROYECTO))
@@ -432,7 +434,7 @@ public class NavBarController {
     }
 
 
-    private void setAdminMenu( EmEmpleados empleadoConectado) {
+    private void setAdminMenu(EmEmpleados empleadoConectado) {
         // Menu IA
         menuIA.subMenu.add(consultas);
         consultas.subOpcion.add(consultaAdmin);
@@ -462,7 +464,6 @@ public class NavBarController {
         consultasVacaciones.subOpcion.add(consultasVacacionesPasadas);
 
 
-
         menuVacaciones.subMenu.add(validacionVacaciones);
         menuVacaciones.subMenu.add(validacionVacacionesManager);
         menuVacaciones.subMenu.add(validacionVacacionesRRHH);
@@ -478,8 +479,8 @@ public class NavBarController {
         consultasProyectos.subOpcion.add(consultasProyectosResponsableTecnicoRentabilidad);
 
         // Para la consulta PM/TAM
-        if((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
-                ||(empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())){
+        if ((empleadoConectado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto())
+                || (empleadoConectado.getIdPuesto() == PuestosEnum.PRODUCT_MANAGER.getIdPuesto())) {
             //Proyectos > consultas > Rentabilidad PM TAM
             consultasProyectos.subOpcion.add(consultasProyectosPmTamRentabilidad);
         }
@@ -503,6 +504,7 @@ public class NavBarController {
         menuSolicitudes.subMenu.add(sobreesfuerzo);
         sobreesfuerzo.subOpcion.add(solicitudSobreesfuerzo);
         sobreesfuerzo.subOpcion.add(validacionSobreesfuerzo);
+        sobreesfuerzo.subOpcion.add(consultasSobreesfuerzo);
         navBar.add(menuSolicitudes);
         // Menu Fichaje
         menuFichaje.subMenu.add(fichajes);

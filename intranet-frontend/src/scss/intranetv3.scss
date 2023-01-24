@@ -5,16 +5,18 @@ $primaryColor: #026FC1;
 $secondaryColor: #028CF5;
 $accent: #028CF5;
 $backgroundLight1: #001021;
-$backgroundLight2: #F3F7F8;
+$backgroundLight2: #F3F7FB;
 $backgroundLight3: #F6F6F6;
+$backgroundLight4: #FFFFFF;
 $textColorLight1: #1B1B1B;
 $textColorLight2: #363740;
 $textColorLight3: #C4C4C4;
 
 // theme dark especificos
-$backgroundDark1: #132737;
-$backgroundDark2: #204051;
-$backgroundDark3: #3B6978;
+$backgroundDark1: #0A1A26;
+$backgroundDark2: #132737;
+$backgroundDark3: #204051;
+$backgroundDark4: #6998AB;
 $textColorDark1: #CAE8D5;
 $textColorDark2: #C4C4C4;
 $textColorDark3: #E4E3E3;
@@ -42,11 +44,22 @@ $error-button-normal:#dc3545;
 $success-button-mouse-over: #99ea9b;
 $warning-button-mouse-over: #f8bc72;
 
-$normal-font-size-button:15px;
+$normal-font-size-button:14px;
+
+//status
+$completada:#2874A6;
+$diferenciaHoras:#C44437;
+$modificada:#AED6F1;
+$rechazada:#F5B7B1;
+$validada:#7DCEA0;
+
+
+
+
 
 /*Colours are defined as global variables*/
 // :root {
-  /*For buttons*/
+/*For buttons*/
 //   --text-button-white:#FFFFFF;
 //   --blue-primary: #026fc1;
 //   --blue-mouse-over: #002844;
@@ -60,40 +73,119 @@ $normal-font-size-button:15px;
 
 /*Font Family configurations*/
 
-//@import url('https://fonts.googleapis.com/css2?family=Montserrat&display=swap');
+//@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100;0,200;0,300;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,600;1,700;1,800;1,900&display=swap');
 //$body-font-family: 'Montserrat';
 
 @font-face {
   font-family: Montserrat-Medium;
-  src: url("../assets/fonts/Montserrat/Montserrat-Medium.ttf");
+  src: url("../assets/fonts/Montserrat/Montserrat-VariableFont_wght.ttf");
   font-style: normal;
 }
 
+@font-face {
+  font-family: Montserrat-SemiBold;
+  src: url("../assets/fonts/Montserrat/Montserrat-SemiBold.ttf");
+  font-style: normal
+}
+
+@font-face {
+  font-family: Montserrat-Bold;
+  src: url("../assets/fonts/Montserrat/Montserrat-Bold.ttf");
+
+}
+
+@font-face {
+  font-family: Montserrat-ExtraBold;
+  src: url("../assets/fonts/Montserrat/Montserrat-ExtraBold.ttf");
+
+}
+
+.menu-title-bold {
+  font-family: Montserrat-SemiBold, sans-serif;
+  font-weight: 100 !important;
+  font-size: 14px !important; // default size
+}
+
+.menu-title-medium {
+  font-family: Montserrat-Medium, sans-serif;
+  font-weight: 300 !important;
+  font-size: 14px !important; // default size
+}
+
+.v-list-item__title {
+  font-size: 14px !important;
+}
+
+// Estilos desplegable (v-select)
+.theme--light .v-list .v-list-item[id]:hover {
+  background-color: $backgroundLight2 !important;
+  font-weight: bold;
+}
+.v-list .v-list-item--active .v-list-item__title[id] {
+  font-weight: bold !important;
+}
+.theme--dark .v-list .v-list-item[id]:hover {
+  background-color: $primaryColor !important;
+  font-weight: bold;
+}
+
+// GENERALS
+
+body {
+  font-family: Montserrat-Medium, sans-serif;
+  min-width: 360px;
+}
+
 .v-application{
-  font-family: Montserrat-Medium,sans-serif;
+  font-family: Montserrat-Medium, sans-serif;
   font-size: 15px; // default size
 }
 
+.fullHeigth {
+  height: 100% !important;
+}
+
 h1 {
-    font-size: 50px !important;
-    font-weight: 600;
+  font-size: 40px !important;
+  font-family: "Montserrat-ExtraBold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
 }
 
 h2 {
-    font-size: 30px !important;
-    font-weight: 600;
+  font-size: 25px !important;
+  font-family: "Montserrat-ExtraBold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
 }
 
 h3 {
-    font-size: 20px !important;
-    font-weight: 600;
+  font-size: 20px !important;
+  font-family: "Montserrat-Bold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
+}
+
+h4 {
+  font-size: 12px !important;
+  font-family: "Montserrat-SemiBold";
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.2em;
 }
 
 p {
-    font-size: 15px !important;
-    font-weight: 300;
+  font-size: 15px !important;
+  font-weight: 300;
 }
- 
+
+// elevation shadows
+.v-application .container main .elevation-1{
+  box-shadow: 0 3px 6px -2px rgba(0,0,0,.12) !important;
+}
 
 // /*Font size configurations*/
 // h1{
@@ -175,16 +267,80 @@ status*/
 /*I have used the enabled state because in this case it is not affected by the default settings and gives a better result.*/
 .v-application .secondary:enabled{
   color: $text-button-cancel !important;
-  border-color: $blue-primary;
-  border-style: solid !important;
-  border-width: 1px 1px 1px 1px !important;
   font-size: $normal-font-size-button;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
 
 }
 .v-application .secondary:hover{
   color: $text-button-white !important;
   background-color: $blue-mouse-over !important;
   font-size: $normal-font-size-button;
+}
+
+.theme--dark.v-application {
+  background-color: $backgroundDark1;
+
+  .theme--dak.v-application .v-slide-group__wrapper {
+    background-color: $backgroundDark3;
+  }
+
+  .primary--text {
+    color: white !important;
+  }
+
+  .theme--dark.v-card {
+    background-color: $backgroundDark2;
+  }
+
+  .v-card__title{
+    background-color: $backgroundDark3;
+  }
+
+  .theme--dark.v-data-table {
+    background-color: $backgroundDark3;
+  }
+
+  .theme--dark.v-tabs>.v-tabs-bar {
+    background-color: $backgroundDark3;
+  }
+
+  .v-list{
+    background-color: $backgroundDark2;
+  }
+
+}
+
+
+
+.theme--light.v-application {
+  background: $backgroundLight2;
+
+  .theme--light.v-application .v-slide-group__wrapper {
+    background-color: $backgroundLight3;
+  }
+
+  .primary--text {
+    color: $blueGrad2 !important;
+  }
+
+  .theme--light.v-card {
+    background-color: $backgroundLight3;
+  }
+
+  .v-card__title{
+    background-color: $backgroundLight4;
+  }
+
+  .theme--light.v-tabs>.v-tabs-bar {
+    background-color: $backgroundLight4;
+  }
+
+
+  .theme--light.v-data-table {
+    background-color: $backgroundLight4;
+  }
+
 }
 
 /*Style for delete button*/
@@ -222,14 +378,16 @@ status*/
 
 /*Styles for delete and leave confirmation messages*/
 #swal2-title {
-  font-family: Montserrat-Medium,sans-serif !important;
+  font-family: 'Montserrat-Bold' !important;
   font-size: 24px !important;
   font-weight: 400;
+  color: #1B1B1B;
 }
 
 #swal2-content{
-  font-family: Montserrat-Medium,sans-serif !important;
+  font-family: 'Montserrat-Medium' !important;
   font-size: 15px !important;
+  color: #1B1B1B;
 }
 
 /*Style for confirm buttons in swals. This is the default style*/
@@ -255,13 +413,13 @@ status*/
 
 /*Style for cancel buttons in swals*/
 .swal-button-cancel:enabled {
-  color: $text-button-cancel;
+  color: $text-button-cancel !important;
   background-color: transparent !important;
   border-color: $blue-primary !important;
   border-style: solid !important;
   border-width: 1px 1px 1px 1px !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-size: $normal-font-size-button !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
@@ -272,14 +430,14 @@ status*/
   border-color: $blue-mouse-over !important;
   border-style: solid !important;
   border-width: 1px 1px 1px 1px !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-size: $normal-font-size-button!important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-cancel:focus{
   box-shadow: none !important;
-  font-size: $normal-font-size-button;
+  font-size: $normal-font-size-button !important;
 }
 
 /*Style for confirm buttons in swals in red color version. Is necessary to specify in the call to the swal*/
@@ -287,16 +445,16 @@ status*/
   color:$text-button-white !important;
   background: $error-button-normal !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-accept:hover{
-  color: $text-button-white!important;
+  color: $text-button-white !important;
   background: $error-button-mouse-over !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 
 }
@@ -309,16 +467,16 @@ status*/
   color: $text-button-white !important;
   background: $blue-primary !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 }
 .swal-button-accept-primary:hover{
   color: $text-button-white !important;
   background: $blue-mouse-over !important;
   font-size: $normal-font-size-button !important;
-  min-width: 8.6rem;
-  min-height: 2.45rem;
+  min-width: 8.6rem !important;
+  min-height: 2.45rem !important;
   font-family: Montserrat-Medium,sans-serif !important;
 
 }
@@ -326,30 +484,990 @@ status*/
   box-shadow: none !important;
 }
 
-.swal-text-area{
-  font-family: Montserrat-Medium,sans-serif;
+//Clase para tablas consulta IAS
+
+.class-tables__cell{
+  text-align: center;
+  margin-top: 7px !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  th {
+    padding: 0 8px !important;
+  }
+  font-size: 14px !important;
+
+}
+.header-size{
+  span{
+    font-size: 14px !important;
+  }
+}
+.headerDark{
+  background-color: $backgroundDark2 !important;
+}
+.headerLight{
+  background-color: $backgroundLight4 !important;
+}
+/*
+//Colores de listas desplegables
+.theme--dark.v-application .v-list{
+  background-color: $backgroundDark3;
+}
+
+ */
+
+//Ajuste del icono de adjuntar del v-file-input de proyectos
+.adjuntar v-text-field--outlined .v-input__append-outer, .v-text-field--outlined .v-input__prepend-outer {
+  margin-top: 6px !important;
+}
+
+
+
+//Boton por defecto global
+.v-btn:not(.v-btn--round).v-size--default {
+  height: 32px;
+  min-width: 64px;
+  font-family: Montserrat-Medium, sans-serif !important;
+  font-size: $normal-font-size-button !important;
+  border-radius: 6px;
+  padding: 5px 60px;
+  text-transform: none;
+  box-shadow: none !important;
+}
+//Boton por defecto global para textos largos
+.long-button.v-btn:not(.v-btn--round).v-size--default {
+  height: 32px;
+  min-width: 64px;
+  font-family: Montserrat-Medium, sans-serif !important;
+  font-size: $normal-font-size-button !important;
+  border-radius: 6px;
+  padding: 5px 15px;
+  text-transform: none;
+  box-shadow: none !important;
+}
+//Media query botones
+@media (max-width: 600px) {
+  .v-btn:not(.v-btn--round).v-size--default {
+    padding: 3px 15px !important;
+  }
+}
+//Mi espacio
+//Boton de descargar informe de mi espacio
+.class_descarga_informe {
+  text-transform: none !important;
+}
+
+@media (max-width: 900px) {
+
+  .class_descarga_informe {
+    padding: 3px 15px !important;
+  }
+}
+//v-card mi espacio
+.miEspacio-cards {
+  border: 0.5px solid #c4c4c4 !important;
+  padding-top: 12px !important;
+}
+
+.backgroundMiEspacio {
+  .background_vcard_miEspacio_light {
+    background-color: $backgroundLight2;
+  }
+
+  .background_vcard_miEspacio_dark {
+    background-color: $backgroundDark2;
+  }
+
+}
+
+
+//Formacion Online
+//Botones
+.btn_formacionOnlione_light {
+  background-color: $backgroundLight4!important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+  }
+}
+
+.btn_formacionOnlione_light:hover {
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
+}
+
+.btn_formacionOnlione_dark {
+  background-color: $backgroundDark3 !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+  font-weight: 800;
+  @media (max-width: 1800px) {
+    padding: 3px 15px !important;
+  }
+}
+
+.btn_formacionOnlione_dark:hover {
+  color: white !important;
+  border: none !important;
+  background-color: $primaryColor !important;
+}
+
+//Botones Cancelar - Selectores
+.btn_selector_light{
+  background-color: $backgroundLight4 !important;
+  text-transform: none;
+  color: $primaryColor !important;
+  border-color: $primaryColor !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_light:hover{
+  color: $text-button-white !important;
+  background: $blue-mouse-over !important;
+  border-color: $blue-mouse-over !important;
+  border: 1px solid !important;
+}
+
+.btn_selector_dark{
+  background-color: transparent !important;
+  text-transform: none;
+  color: white !important;
+  border-color: white !important;
+  border: 1px solid !important;
+  box-shadow: none !important;
+}
+.btn_selector_dark:hover{
+  color: $text-button-white !important;
+  background-color: $blue-mouse-over !important;
+  border: none !important;
+}
+
+.class-button-equal {
+  width: 150px;
+  right: 10px;
+
+  @media (max-width: 600px) {
+    padding: 3px 15px !important;
+    width: 100px;
+  }
+}
+
+//Clase para añadir margenes en funcion del tamaño de la pantalla
+.class-add-margin__top {
+  @media (max-width: 600px) {
+    margin-top: 20px !important;
+  }
+}
+
+//Clases para reducir margenes al tratar la responsividad del formulario de gestion de proyectos
+.class-margin__top {
+  @media (max-width: 960px) {
+    margin-top: -40px !important;
+  }
+}
+
+.class-delete-margin__top {
+  @media (max-width: 600px) {
+    margin-top: -40px !important;
+  }
+}
+
+.class-delete-segundo-filtro-margin__top {
+  @media (max-width: 600px) {
+    margin-top: -25px !important;
+  }
+}
+
+//Clases del footer
+.class-justify-center__footer {
+  @media (max-width: 960px) {
+    justify-content: center !important;
+  }
+}
+
+.class-justify-center__certifications {
+  margin-top: -20px !important;
+  margin-bottom: -20px !important;
+  @media (max-width: 960px) {
+    justify-content: center !important;
+    margin-top: 25px !important;
+  }
+}
+
+.class-justify-center__data {
+  @media (max-width: 960px) {
+    display: flex;
+    flex-direction: column;
+    align-items: center !important;
+
+  }
+}
+
+.img-logo {
+  @media (max-width: 960px) {
+    width: 300px;
+  }
+}
+
+.imagen-logo__flex {
+  @media (max-width: 960px) {
+    flex-shrink: 0;
+    justify-content: center;
+  }
+}
+
+//v-text-field
+
+.text-field-class .v-input__control .v-input__slot {
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+  .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+
+  label {
+    margin-top: -12px !important;
+  }
+
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+
+}
+
+//Select (v-select)
+.v-selector-class .v-input__control .v-input__slot {
+
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  margin-bottom: 2px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13px;
+
+  .v-select__selections {
+    padding: 0px 2px !important;
+  }
+
+  .v-input__append-inner {
+    margin-top: 5px !important;
+  }
+
+  label {
+    margin-top: -12px !important;
+  }
+
+  label.v-label--active {
+    margin: 0 0 0 5px !important;
+  }
+
+  .v-text-field__details {
+    margin: 2px !important;
+  }
+
+}
+
+
+//Select ( v-autocomplete )
+//Mover el texto del select
+
+.selector-class .v-input__control .v-input__slot .v-select__slot {
+
+  label {
+    margin-top: -4px !important;
+  }
+
+  label.v-label--active {
+    margin: 10px 0 0 5px !important;
+    margin: 10px 0 0 5px !important;
+  }
+
+  .v-input__append-inner .v-input__icon {
+    margin-top: 5px
+  }
+
+}
+
+
+.swal-text-area {
+  font-family: Montserrat-Medium, sans-serif;
   font-size: 15px;
 }
-.swal-text-area:focus{
+
+.swal-text-area:focus {
   box-shadow: none !important;
 }
 
 /*Style for close button (blade) of FichajeOnline dialog*/
-.button-close-dialog{
+.button-close-dialog {
 
 }
-.button-close-dialog:hover{
+
+.button-close-dialog:hover {
   color: $blue-primary !important;
 }
 
 /*Style for calendar*/
-.calendar .months-container .month-container{
+.calendar .months-container .month-container {
   min-height: 250px !important;
 }
 
-.calendar{
+.calendar {
   overflow-x: visible;
+}
+
+//Home
+
+.link__dark {
+  color: white !important;
+}
+
+.link__light {
+  color: #C4C4C4 !important;
+}
+
+.autor__dark {
+  color: white !important;
+}
+
+.autor__light {
+  color: $primaryColor !important;
 }
 
 
 //// ESTILOS POR COMPONENTE
+
+
+.mainMenuScrollBarLight {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    background-color: $backgroundLight1;
+    border-radius: 20px;
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #026FC1;
+    border-radius: 30px;
+  }
+}
+
+.mainMenuScrollBarDark {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    background-color: $backgroundDark2;
+    border-radius: 20px;
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #C4C4C4;
+    border-radius: 30px;
+  }
+}
+
+.SigningScrollBarDark {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    background-color: $backgroundDark2;
+    border-radius: 20px;
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #FFFFFFB3;
+    border-radius: 30px;
+  }
+}
+
+.SigningScrollBarLight {
+  overflow-y: scroll;
+  overflow-x: hidden;
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    background-color: white;
+    border-radius: 20px;
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: #026FC1;
+    border-radius: 30px;
+  }
+}
+
+//ScrollBarHorizontal1 es el scroll de la tabla formato web
+.scrollBarHorizontal1_dark {
+  .v-data-table__wrapper {
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+
+    &::-webkit-scrollbar {
+      background-color: $backgroundDark3;
+      border-radius: 0px;
+      width: 12px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+
+.scrollBarHorizontal1_light {
+  .v-data-table__wrapper {
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      width: 12px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 5px;
+    }
+  }
+}
+
+//Scroll bar clases para las tablas responsivas de consulta IAS
+.scrollBarHorizontal2_dark {
+  .v-data-table__wrapper {
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+
+    &::-webkit-scrollbar {
+      background-color: $backgroundDark3;
+      border-radius: 0px;
+      height: 7px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 30px;
+    }
+  }
+}
+
+.scrollBarHorizontal2_light {
+  .v-data-table__wrapper {
+    overflow-y: hidden;
+    overflow-x: scroll;
+    height: 100%;
+
+    &::-webkit-scrollbar {
+      background-color: white;
+      border-radius: 0px;
+      height: 7px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: #C4C4C4;
+      border-radius: 30px;
+
+    }
+  }
+}
+
+.rightShadow {
+  box-shadow: 3px 0 10px 8px rgba(0, 0, 0, .2), 0 3px 4px 0 rgba(0, 0, 0, .14), 0 1px 8px 0 rgba(0, 0, 0, .12) !important;
+}
+
+.menuMovil {
+  display: none;
+}
+
+.close_list {
+  .v-list {
+    display: none
+  }
+}
+
+.close_list {
+  display: none;
+
+}
+
+.menu-barraSuperior {
+  top: 80px !important;
+  right: 20px !important;
+  left: auto !important;
+}
+
+
+// Media Query para los elementos que tienen que ocultarse o mostrarse para el formato responsivo
+@media (max-width: 960px) {
+  .menuMovil {
+    display: block;
+  }
+  .signing {
+    display: none
+  }
+  .close_list {
+
+    display: block
+
+  }
+  .logOut {
+    display: none;
+  }
+  .notifications_btn {
+    display: none;
+  }
+  .messages_btn {
+    display: none;
+  }
+  .signing_btn {
+    display: none;
+  }
+  .avatar_icon {
+    display: none;
+  }
+
+}
+
+//Menu lateral
+
+.menuLateralHoverDark {
+  .v-list-item--link:hover {
+    background-color: rgb(32, 64, 81, 0.5);
+  }
+
+  .v-list-item--active {
+    background-color: rgb(32, 64, 81, 0.5);
+  }
+}
+
+.menuLateralHoverLight {
+  .v-list-item--link:hover {
+    background-color: rgb(2, 111, 193, 0.2);
+  }
+
+  .v-list-item--active {
+    background-color: rgb(2, 111, 193, 0.2);
+  }
+}
+
+.theme--dark.v-pagination .v-pagination__item {
+  background-color: $backgroundDark3;
+  color: white;
+}
+
+.theme--light.v-pagination .v-pagination__item {
+  background-color: white;
+  color: black;
+}
+
+.theme--dark.v-pagination .v-pagination__navigation {
+  background-color: $backgroundDark3;
+}
+
+
+.theme--dark.v-tabs-items {
+  background-color: $backgroundDark3;
+}
+
+//Estilos v-tabs
+
+.v-tab{
+  color: $blue-primary !important;
+}
+
+
+// Estilos sweet alert
+
+.swal2-styled {
+  font-family: 'Montserrat-Medium' !important;
+}
+
+.swal2-confirm{
+  background-color: $primaryColor !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-confirm:hover{
+  background-color: $blue-mouse-over !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-cancel{
+  background-color: $backgroundLight1 !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.swal2-cancel:hover{
+  background-color: $blue-mouse-over !important;
+  min-width: 8.6rem;
+  height: 32px;
+  line-height: 0px;
+}
+
+.flecha_icon_dark{
+  color: #FFFFFF !important;
+}
+.flecha_icon_light{
+  color: $primaryColor !important;
+}
+// V-Tabs
+.active-tab{
+  background-color: white;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
+}
+
+
+#calendarLight{
+  .calendar table.month th.month-title{
+    color: black;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: black;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundLight2;
+    border-radius: 10px;
+    border-color: $backgroundLight2;
+    height: 42px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: black;
+    background-color: white;
+    border-radius: 15px !important;
+    color: $primaryColor !important;
+
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 15px !important;
+    background-color: white !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header .year-title:hover {
+    color: $primaryColor !important;
+  }
+}
+
+#calendarDark{
+  .calendar table.month th.month-title{
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundDark1;
+    border-radius: 10px;
+    border-color: $backgroundDark1;
+    height: 42px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: white;
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    color: white !important;
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar table.month td.day .day-content{
+    border-radius: 0px;
+  }
+  .calendar .calendar-header table th:hover {
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
+  }
+
+}
+
+#calendarRRHHDark{
+  .calendar table.month th.month-title{
+    color: white;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: white;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundDark1;
+    border-radius: 10px;
+    border-color: $backgroundDark1;
+    height: 50px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: white;
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    color: white !important;
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: white !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar table.month td.day .day-content{
+    border-radius: 0px;
+  }
+  .calendar .calendar-header table th:hover {
+    background-color: $backgroundDark3;
+    border-radius: 15px !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
+  }
+}
+#calendarRRHHLight{
+  .calendar table.month th.month-title{
+    color: black;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .calendar table.month th.day-header{
+    color: black;
+    text-transform: uppercase;
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+  .calendar .calendar-header{
+    background-color: $backgroundLight2;
+    border-radius: 10px;
+    border-color: $backgroundLight2;
+    height: 50px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .calendar .calendar-header .year-title{
+    font-size: 15px;
+    color: black;
+    background-color: white;
+    border-radius: 15px !important;
+    color: $primaryColor !important;
+
+  }
+  .calendar .calendar-header .year-neighbor{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header .year-neighbor2{
+    font-size: 15px;
+    color: black !important;
+    background-color: transparent !important;
+    border-radius: 0px !important;
+
+  }
+  .calendar .calendar-header table th{
+    width: 150px !important;
+  }
+  .calendar .calendar-header table th:hover {
+    border-radius: 15px !important;
+    background-color: white !important;
+    width: 150px !important;
+    height: 30px !important;
+  }
+  .calendar .calendar-header .year-title:hover {
+    color: $primaryColor !important;
+  }
+}
+
+.badge{
+  background-color: #ccc;
+  color: white;
+  border-radius: 5px;
+  border: 2px solid;
+  padding: 5px 10px;
+  min-width: 100px;
+  max-width: 150px;
+  display: inline-block;
+  margin-right: 0.5rem;
+  text-align: center;
+}
+.solicitudPendiente{
+  border-color: rgb(250, 231, 67);
+  background-color: rgb(250, 231, 67, 0.05);
+  color: rgb(250, 231, 67);
+}
+.solicitudCancelada{
+  border-color: rgb(193, 22, 32);
+  background-color: rgb(193, 22, 32, 0.05);
+  color: rgb(193, 22, 32);
+}
+.solicitudValidada{
+  border-color: rgb(2, 111, 193);
+  background-color: rgb(2, 111, 193, 0.05);
+  color: rgb(2, 111, 193);
+}
+.solicitudDisfrutada{
+  border-color: rgb(81, 180, 78);
+  background-color: rgb(81, 180, 78, 0.05);
+  color: rgb(81, 180, 78);
+}
+.solicitudRechazada{
+  border-color: rgb(251, 187, 97);
+  background-color: rgb(251, 187, 97, 0.05);
+  color: rgb(251, 187, 97);
+}
+.disabledIcon{
+  color: grey;
+}
+.iconNotice{
+  color:#FBBB61 !important;
+}
+.iconDisfrutada{
+  color: #51B44E !important;
+}
+
+.text_dark{
+  color: white !important;
+}
+.text_light{
+  color: $primaryColor !important;
+}
+
+.textAreaDialog{
+  border: 1px solid !important;
+  border-color: #F3F7FB !important;
+}
+
+@media (max-width: 1300px) {
+  .hide_element1300px {
+    display: none !important;
+  }
+}
+@media (max-width: 1000px) {
+  .hide_element1000px {
+    display: none !important;
+  }
+}
+
+
+
+
+
+
+//// PARTIALS
+@import 'tables';
+@import 'tooltips';
+@import 'login';
+@import 'vistaImputaciones';
+@import 'home';
+@import "informeProductividad";
+@import "componenteCabecera";

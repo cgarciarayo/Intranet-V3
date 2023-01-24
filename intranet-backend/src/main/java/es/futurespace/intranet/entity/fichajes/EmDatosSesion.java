@@ -1,13 +1,14 @@
 package es.futurespace.intranet.entity.fichajes;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import lombok.Data;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.Objects;
 
 @Entity
 @Table(name = "EM_DATOS_SESION")
+@Data
 public class EmDatosSesion {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,79 +31,12 @@ public class EmDatosSesion {
     @Column(name = "fechaFinSesion")
     private Date fechaFinSesion;
 
-    public EmDatosSesion() {
-    }
+    @Column(name = "habilitada")
+    private Integer habilitada;
 
-    public Integer getId() {
-        return id;
-    }
+    @Column(name = "iniciosSesionFallidos")
+    private Integer iniciosSesionFallidos;
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public EmEmpleados getEmpleado() {
-        return empleado;
-    }
-
-    public void setEmpleado(EmEmpleados empleado) {
-        this.empleado = empleado;
-    }
-
-    public Integer getIdCiaEmpleado() {
-        return idCiaEmpleado;
-    }
-
-    public void setIdCiaEmpleado(Integer idCiaEmpleado) {
-        this.idCiaEmpleado = idCiaEmpleado;
-    }
-
-    public Date getUltimoInicioSesion() {
-        return ultimoInicioSesion;
-    }
-
-    public void setUltimoInicioSesion(Date ultimoInicioSesion) {
-        this.ultimoInicioSesion = ultimoInicioSesion;
-    }
-
-    public Date getAnteriorInicioSesion() {
-        return anteriorInicioSesion;
-    }
-
-    public void setAnteriorInicioSesion(Date anteriorInicioSesion) {
-        this.anteriorInicioSesion = anteriorInicioSesion;
-    }
-
-    public Date getFechaFinSesion() {
-        return fechaFinSesion;
-    }
-
-    public void setFechaFinSesion(Date fechaFinSesion) {
-        this.fechaFinSesion = fechaFinSesion;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        EmDatosSesion that = (EmDatosSesion) o;
-        return Objects.equals(id, that.id) && Objects.equals(empleado, that.empleado) && Objects.equals(idCiaEmpleado, that.idCiaEmpleado) && Objects.equals(ultimoInicioSesion, that.ultimoInicioSesion) && Objects.equals(anteriorInicioSesion, that.anteriorInicioSesion) && Objects.equals(fechaFinSesion, that.fechaFinSesion);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, empleado, idCiaEmpleado, ultimoInicioSesion, anteriorInicioSesion, fechaFinSesion);
-    }
-
-    @Override
-    public String toString() {
-        return "EmDatosSesion{" +
-                "id=" + id +
-                ", empleado=" + empleado +
-                ", idCiaEmpleado=" + idCiaEmpleado +
-                ", ultimoInicioSesion=" + ultimoInicioSesion +
-                ", anteriorInicioSesion=" + anteriorInicioSesion +
-                ", fechaFinSesion=" + fechaFinSesion +
-                '}';
-    }
+    @Column(name = "fechaDesbloqueo")
+    private Date fechaDesbloqueo;
 }

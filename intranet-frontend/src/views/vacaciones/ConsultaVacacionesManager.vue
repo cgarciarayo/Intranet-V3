@@ -1,251 +1,67 @@
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <LoadSpinner
         :dialogLoadSpinner.sync="dialogLoadSpinner"
         :message.sync="message"
         :progressColor.sync="progressColor"
     />
 
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
+    <componente-cabecera
+        ref="componenteCabecera"
+        :pageTitle="pageTitle"
+        :flagInitialMonth="true"
+        :flagFinalMonth="true"
+        :flagSelectorEmployee="true"
+        :flagEstadosVacaciones="true"
+        :flagExpandDateRange="true"
+        :itemsEstadoVacaciones="estadosArray"
+        :searchFunction="searchVacations"
+        :exportFunction="confirmExport"
+    />
 
-    <v-form ref="form" lazy-validation>
-      <v-card class="ma-5 card-consultas" tile elevation="4">
-        <v-card-title>
+    <componente-tabla v-if="empleadosVacaciones && listaFinal.length > 0"
+                      :elements="listaFinal"
+                      :headers="headersFinal"
+                      :flag-search="true"
+                      :flag-validacion="true"
+                      :class="{ status_holidays_table_dark: isDark, status_holidays_table_light: !isDark,
+                              scrollBarHorizontal1_dark: isDark, scrollBarHorizontal1_light: !isDark,
+                              status_holidays_header_dark: isDark, status_holidays_header_light: !isDark }"
+                      :flag-abstract="true" :abstract="getAbstract"
+                      class="class_tables_consultaIAs"
+    />
 
-          <v-row>
-            <!-- Fecha inicio -->
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  class="px-4 ma-4"
-                  ref="menuMesInicio"
-                  v-model="modalInit"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      v-model="fechaInicio"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month"
-                      :label="$t('lInitialMonth')"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalInit"
-                    v-model="fechaInicio"
-                    :max="fechaFin"
-                    width="300"
-                    type="month"
-                    locale="es-ES"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalInit = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="$refs.menuMesInicio.save(fechaInicio)">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
+    <componente-tabla-responsiva-consulta v-if="empleadosVacaciones"
+                                          :headers-final="headersFinal" :data-table="listaFinal"
+                                          :flag-vacaciones="true" :flag-abstract="true" :abstract="getAbstract"
+                                          class="class_tables_responsive" :flag-search="true">
+    </componente-tabla-responsiva-consulta>
 
-            <!-- Fecha fin -->
-            <v-col
-                cols="6"
-                md="2">
-              <v-menu
-                  ref="menuMesFin"
-                  v-model="modalFin"
-                  :close-on-content-click="false"
-                  :return-value.sync="fechaFin"
-                  :disabled="!fechaInicio"
-                  transition="scale-transition"
-                  offset-y
-              >
-                <template v-slot:activator="{ on, attrs }">
-                  <v-text-field
-                      v-model="fechaFin"
-                      :rules="[rules.val.required]"
-                      append-icon="mdi-calendar-month-outline"
-                      :label="$t('lFinalMonth')"
-                      :disabled="!fechaInicio"
-                      readonly
-                      v-bind="attrs"
-                      v-on="on"
-                  ></v-text-field>
-                </template>
-                <v-date-picker
-                    v-if="modalFin"
-                    v-model="fechaFin"
-                    :min="fechaInicio"
-                    width="300"
-                    type="month"
-                    locale="es-ES"
-                >
-                  <v-spacer></v-spacer>
-                  <v-btn text color="primary" @click="modalFin = false">{{ $t('bCancel') }}</v-btn>
-                  <v-btn text color="primary" @click="[$refs.menuMesFin.save(fechaFin)]">{{ $t('bSave') }}</v-btn>
-                </v-date-picker>
-              </v-menu>
-            </v-col>
-
-            <!-- Campo de texto para buscar empleados -->
-            <v-col
-                cols="6"
-                md="3">
-              <v-text-field
-                  :value="selectedIds.join(', ')"
-                  :label="$t('tSelectEmployee')"
-                  type="text" clearable
-                  readonly
-                  append-icon="mdi-magnify"
-                  @click="openDialogEmpleados()"
-                  @click:clear="selectedEmpleados=[]; selectedIds=[];"
-              >
-              </v-text-field>
-              <!-- Dialog de seleccion de empleado-->
-              <empleado-selector
-                  :dialogEmpleadoSelector.sync="dialogEmpleadoSelector"
-                  :empleadoSelected.sync="selectedEmpleados"
-                  :singleSelection="false"
-                  @cancel="dialogEmpleadoSelector = false;"
-                  @save="saveEmpleadoSelector"
-                  class="elevation-2"
-              />
-            </v-col>
-
-            <v-col
-                cols="6"
-                md="2">
-              <v-autocomplete
-                  v-model="selectEstado"
-                  :items="estadosArray"
-                  item-text="estado"
-                  clearable
-                  :label="$t('lState')"
-                  append-icon="mdi-magnify"
-              >
-              </v-autocomplete>
-            </v-col>
-          </v-row>
-          <!-- Botones de buscar y exportar-->
-          <v-btn
-              class="px-3 ma-3"
-              right
-              @click="searchVacations"
-              color="primary"
-              :disabled="!fechaFin || !fechaInicio"
-          >{{$t('bSearch')}}</v-btn>
-
-          <v-tooltip top>
-            <template v-slot:activator="{ on, attrs }">
-              <v-btn
-                  class="px-3 ma-3"
-                  right
-                  @click="confirmExport"
-                  v-bind="attrs"
-                  v-on="on"
-                  color="primary"
-                  :disabled="!fechaFin || !fechaInicio"
-              >{{$t('bExport')}}</v-btn>
-            </template>
-            <span>{{$t('ttExcelExport')}}</span>
-          </v-tooltip>
-        </v-card-title>
-        <v-card-subtitle v-if="employeesSelected">
-          <!-- Leyendas de tipos de estado de solicitudes -->
-          <v-row>
-            <v-col class="text-center">
-              {{  $t('lPending') }}
-              <span style="background-color:#AED6F1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{  $t('lCancelled') }}
-              <span style="background-color:#C44437; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lValidated') }}
-              <span style="background-color:#7DCEA0;  padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lRejected') }}
-              <span style="background-color:#F5B7B1; padding-left:19px; margin-left:5px"></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyed') }}
-              <span style="background-color:#F0F081; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-            <v-col class="text-center">
-              {{ $t('lEnjoyedPending') }}
-              <span style="border:solid #000000; padding-left:19px; margin-left:5px" ></span>
-            </v-col>
-          </v-row>
-        </v-card-subtitle>
-        <v-row>
-          <div class="col">
-            <v-text-field
-                v-model="search"
-                v-if="employeesSelected"
-                class="mr-6"
-                append-icon="mdi-magnify"
-                :label="$t('lFilter')"
-                single-line
-                hide-details
-            ></v-text-field>
-          </div>
-          <div class="col m1"></div>
-          <div class="col m1"></div>
-        </v-row>
-        <v-row>
-          <v-data-table
-              v-if="employeesSelected"
-              :headers=headersFinal
-              :items=listaFinal
-              :search="search"
-              :footer-props="footerProps"
-              sort-by=key
-          >
-            <template v-slot:body="{ items }">
-              <tr v-for="item in items" :key="item.idCiaEmpleado">
-                <td v-for="header in headersFinal" class="text-center" :key="header.idCiaEmpleado">
-                  <div v-if="header.value==='idCiaEmpleado'">
-                    {{ item.idCiaEmpleado }}
-                  </div>
-                  <div v-else-if="header.value==='nombreCompleto'">
-                    {{ item.nombreCompleto }}
-                  </div>
-                  <div v-else-if="header.value==='total'">
-                    {{ item.total }}
-                  </div>
-                  <div v-else-if="header.value==='manager'">
-                    {{ item.manager }}
-                  </div>
-                  <div v-else :class="item[header.value].color">
-                    {{ item[header.value].value }}
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </v-data-table>
-        </v-row>
-
-      </v-card>
-    </v-form>
   </div>
 </template>
 
 
 <script>
-import empleadoSelector from "@/components/EmpleadoSelector";
 import LoadSpinner from "@/components/LoadSpinner"
-import validations from "@/mixins/validations";
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from "@/mixins/gestionAvisos";
 import {vacacionesService} from "@/services/vacaciones/vacaciones.service";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera";
+import componenteTabla from "@/components/ComponenteTabla";
+import componenteTablaResponsivaConsulta from "@/components/ComponenteTablaResponsivaConsulta";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 const ESTADO_PENDIENTE = "Pendiente"
 const ESTADO_RECHAZADA = "Rechazada"
@@ -256,121 +72,49 @@ const ESTADO_DISFRUTADA_PENDIENTE = "Disfrutada/Pendiente"
 
 export default {
   name: "ConsultaVacacionesManager",
+  mixins:[dateFormatting],
 
   components: {
-    empleadoSelector,
     LoadSpinner,
+    ComponenteCabecera,
+    componenteTabla,
+    componenteTablaResponsivaConsulta,
+    dialogAvisos
   },
   data() {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
       // Fechas de inicio y fin
       fechaInicio: '',
       fechaFin: '',
-
       // Modales de tiempo
       modalInit: false,
       modalFin: false,
-
       // Variables para el selector de empleados
       dialogEmpleadoSelector: false,
       selectedEmpleados: [],
       selectedIds: [],
-
       // Array que guarda la información con los empleados y sus vacaciones
       empleadosVacaciones: null,
-
       // String para filtro de búsqueda
       search: '',
-
       // Boolean para saber si se ha realizado la búsqueda y mostrar la tabla
       employeesSelected: false,
-
-
-      // Reglas de validación
-      rules: {
-        val: validations
-      },
-
       // Valor seleccionado del combobox de estado
       selectEstado: "",
-
-      // Valores posibles de estado
-      estadosVacaciones:{
-        pendientePL:{
-          id: 10,
-          descripcion: "Pendiente Validacion Pl",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteManager:{
-          id: 11,
-          descripcion: "Pendiente Validacion Manager",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        pendienteRRHH:{
-          id: 12,
-          descripcion: "Pendiente Validacion RRHH",
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        rechazadaPL:{
-          id: 13,
-          descripcion: "Rechazada por Pl",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaManager:{
-          id: 14,
-          descripcion: "Rechazada por Manager",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        rechazadaRRHH:{
-          id: 15,
-          descripcion: "Rechazada por RRHH",
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        validada:{
-          id: 16,
-          descripcion: "Validada",
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        cancelada:{
-          id: 17,
-          descripcion: "Cancelada por el usuario",
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-        disfrutada:{
-          id: 18,
-          descripcion: "Disfrutada",
-          estado: ESTADO_DISFRUTADA,
-          color: '#F0F081'
-        },
-        disfrutadaPendiente:{
-          id: 19,
-          descripcion: "Disfrutada pendiente de validacion",
-          estado: ESTADO_DISFRUTADA_PENDIENTE,
-          color: '#A5CE53'
-        },
-      },
-
       // Array de estados
       estadosArray: [
         ESTADO_PENDIENTE, ESTADO_CANCELADA, ESTADO_VALIDADA, ESTADO_RECHAZADA, ESTADO_DISFRUTADA, ESTADO_DISFRUTADA_PENDIENTE
       ],
-
-      // Propiedades para el pie de tabla
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
-      },
-
-
-
       // Modal de la carga del excel
       dialogLoadSpinner: false,
       message: null,
@@ -378,123 +122,148 @@ export default {
     }
   },
   methods: {
-    /**
-     * Mét0do que es llamado cuando el selector de empleados devuelve una lista de empleados.
-     * Mete la lista en una variable y sus ids en otra
-     * @param empleados los empleados seleccionados
-     */
-    saveEmpleadoSelector(empleados){
-      this.selectedIds = []
-      this.selectedEmpleados = empleados
-      for(let emp of empleados) {
-        this.selectedIds.push(emp.idCiaEmpleado)
-      }
-      this.dialogEmpleadoSelector = false
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
     },
-
-    openDialogEmpleados(){
-      this.dialogEmpleadoSelector = true
-    },
-
     searchVacations(){
-      if(this.$refs.form.validate()) {
-        this.dialogLoadSpinner = true
-        this.message = 'Realizando busqueda'
-        if(typeof this.selectEstado === "undefined") this.selectEstado = ""
-        vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
-            .then((response) => {
-              this.empleadosVacaciones = [];
-              this.empleadosVacaciones = response.data
-              this.dialogLoadSpinner = false
-              if(this.empleadosVacaciones.length === 0){
-                gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'))
-              } else {
-                this.employeesSelected = true
-              }
-            })
-
-      }
+      /**Para acceder a variables del hijo */
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+      // activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+      vacacionesService.getVacationRequestQueryManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
+          .then((response) => {
+            this.empleadosVacaciones = [];
+            this.empleadosVacaciones = response.data
+            this.dialogLoadSpinner = false
+            if(this.empleadosVacaciones.length === 0){
+              this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
+            } else {
+              this.employeesSelected = true
+            }
+          })
     },
 
     confirmExport(){
+      /**Para acceder a variables del hijo */
+      this.selectedIds = this.$refs.componenteCabecera.selectedIdsEmployees
+
       if(this.selectedIds.length===0){
-        mostrarSolicitudConfirmarOperacion('question',this.$t('tExportSigning'),this.$t('lExportSigning'),
-            this.$t('bCancel').toUpperCase(),this.$t('bExport').toUpperCase()).then((result) => {
-          if (result.isConfirmed) {
-            this.exportConsulta()
-          }
-        })
+        this.gestionAvisos('question',this.$t('tExportHolidays'),this.$t('lExportHolidays'), true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportConsulta()
+              }
+            })
       }else{
         this.exportConsulta()
       }
     },
     exportConsulta(){
-      if(this.$refs.form.validate()) {
+        /**Para acceder a variables del hijo */
+        this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+        this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+        this.selectEstado = this.$refs.componenteCabecera.selectEstadoVacaciones
+        // activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = 'Procesando excel'
+
         if(typeof this.selectEstado === "undefined") this.selectEstado = ""
+
         vacacionesService.exportConsultaManager(this.selectedIds.toString(),this.fechaInicio + '-01', this.fechaFin + '-31', this.selectEstado)
             .then((response) => {
               this.dialogLoadSpinner = false
               const url = window.URL.createObjectURL(new Blob([response.data]));
               const link = document.createElement('a');
               link.href = url;
-              link.setAttribute('download', 'VacacionesConsultaManager.xlsx');
+              link.setAttribute('download', `VacacionesConsultaManager.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`);
               document.body.appendChild(link);
               link.click();
             }).catch((error) => {
-          gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
           this.dialogLoadSpinner = false
         })
-      }
     },
   },
   computed: {
     pageTitle() {
       return this.$route.meta.title
     },
+    isDark(){
+      return this.$vuetify.theme.dark
+    },
     headersFinal() {
       let header = []
       let p = {
-        text: 'Código',
-        value: 'idCiaEmpleado',
-        width: '150',
+        text: this.$t('hCode'),
+        value: 'codigo',
+        class: ['headerTableColor'],
+        width: '100',
         align: 'left',
+        sortable: false,
       }
       header.push(p)
       let q = {
-        text: 'Nombre completo',
+        text: this.$t('hFullName'),
         value: 'nombreCompleto',
-        width: '220',
-        align: 'left'
+        width: '240',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
       }
       header.push(q)
       let r = {
-        text: 'Manager',
+        text: this.$t('hManager'),
         value: 'manager',
-        width: '220',
+        width: '240',
+        class: ['headerTableColor'],
         align: 'left',
+        sortable: false,
       }
       header.push(r)
       let s = {
-        text: 'Total',
+        text: this.$t('hTotal'),
         value: 'total',
         width: '60',
-        align: 'center',
+        class: ['headerTableColor'],
+        align: 'left',
+        sortable: false,
       }
       header.push(s)
       // tengo que recorrer desde fecha inicio hasta fecha fin poniendo 1 y 0
       let inicio = new Date(this.fechaInicio + '-01')
       let fin = new Date(this.fechaFin + '-31')
-      while(fin.getTime() > inicio.getTime()){
-        let o = {
-          text: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          value: inicio.getFullYear() + ' ' + (inicio.getMonth() + 1) + '-' + inicio.getDate(),
-          width: '90',
-          align: 'center',
+      while (fin.getTime() >= inicio.getTime()) {
+        let currentMonth = inicio.getMonth() + 1;
+        if (currentMonth < 10) {
+          currentMonth = "0" + currentMonth;
         }
-        header.push(o)
+        let currenDate = inicio.getDate();
+        if (currenDate < 10) {
+          currenDate = "0" + currenDate;
+        }
+        let o = {
+          text: currenDate + "." + currentMonth + "." + inicio.getFullYear(),
+          value: inicio.getFullYear() + '.' + (inicio.getMonth() + 1) + '.' + inicio.getDate(),
+          width: "90",
+          class: ['headerTableColor'],
+          cellClass:'headerTableColor',
+          align: "center",
+          sortable: false,
+        };
+        header.push(o);
         inicio.setDate(inicio.getDate() + 1);
       }
 
@@ -505,72 +274,78 @@ export default {
       let fInicio = new Date(this.fechaInicio + '-01')
       let fFin = new Date(this.fechaFin + '-31')
       this.empleadosVacaciones.forEach(function (emp){
-        if(emp.value.length !== 0){
+        if(emp.second.length !== 0){
           let ob = {
-            idCiaEmpleado: emp.key.idCiaEmpleado,
-            nombreCompleto: emp.key.nombre + ' ' + emp.key.primerApellido + ' ' + emp.key.segundoApellido,
-            manager: emp.key.manager.nombre + ' ' + emp.key.manager.primerApellido + ' ' + emp.key.manager.segundoApellido
+            codigo: emp.first.idCiaEmpleado,
+            nombreCompleto: emp.first.nombre + ' ' + emp.first.primerApellido + ' ' + emp.first.segundoApellido,
+            manager: emp.first.manager.nombre + ' ' + emp.first.manager.primerApellido + ' ' + emp.first.manager.segundoApellido
           };
 
           let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
-            ob[fechaPuntero.getFullYear() + ' ' + (fechaPuntero.getMonth() + 1) + '-' + fechaPuntero.getDate()] = {
-              value: 0,
-              color: "Ninguno",
-            };
+            if(fechaPuntero.getDay() == 6){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 'Sábado'
+            }else if(fechaPuntero.getDay() == 0){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 'Domingo'
+            }else{
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
+            }
             fechaPuntero.setDate(fechaPuntero.getDate() + 1)
           }
           let contadorTotal = 0;
-          emp.value.forEach(function (validacionVacacionesDTO) {
+          emp.second.forEach(function (validacionVacacionesDTO) {
 
             validacionVacacionesDTO.periodosVacaciones.forEach(function (per) {
               let fechaPuntero2 = new Date(per.fechaInicio)
               let finPer = new Date(per.fechaFin)
               while(finPer.getTime() >= fechaPuntero2.getTime()){
 
-                ob[fechaPuntero2.getFullYear() + ' ' + (fechaPuntero2.getMonth() + 1) + '-' + fechaPuntero2.getDate()] = {
-                  value: 1,
-                  color: validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado,
-                };
+                ob[fechaPuntero2.getFullYear() + '.' + (fechaPuntero2.getMonth() + 1) + '.' + fechaPuntero2.getDate()] =
+                    validacionVacacionesDTO.solicitudesVacaciones.estadoVacaciones.estado
+
                 fechaPuntero2.setDate(fechaPuntero2.getDate() + 1)
               }
             })
           })
 
           Object.values(ob).forEach(function (elemento){
-            if(elemento.value === 1) contadorTotal = contadorTotal +1
+            if(elemento !== 0 && elemento !== 'Sábado' && elemento !== 'Domingo') contadorTotal = contadorTotal +1
           })
           // poner el total de 1s por persona
-          ob["total"] = contadorTotal
+          ob["total"] = contadorTotal - 3
           lista.push(ob)
         }
       })
 
       return lista;
+    },
+    getAbstract(){
+      let contadorValidadas = 0
+      let contadorCanceladas = 0
+      let contadorDisfrutadas = 0
+      let contadorRechazadas = 0
+      let contadorPendientes = 0
+
+      if(this.empleadosVacaciones !== null){
+        this.listaFinal.forEach(element => Object.values(element).forEach(function (e){
+          e == 'Cancelada' ? contadorCanceladas = contadorCanceladas + 1 : ''
+          e == 'Validada' ? contadorValidadas = contadorValidadas + 1 : ''
+          e == 'Disfrutada' ? contadorDisfrutadas = contadorDisfrutadas + 1 : ''
+          e == 'Rechazada' ? contadorRechazadas = contadorRechazadas + 1 : ''
+          e == 'Pendiente' ? contadorPendientes = contadorPendientes + 1 : ''
+        }))
+      }
+
+      let object = {}
+      object['Cancelada'] = contadorCanceladas
+      object['Disfrutada'] = contadorDisfrutadas
+      object['Validada'] = contadorValidadas
+      object['Rechazada'] = contadorRechazadas
+      object['Pendiente'] = contadorPendientes
+
+
+      return object
     }
   }
 }
 </script>
-
-<style scoped>
-.Pendiente {
-  background-color: #AED6F1;
-}
-
-.Cancelada {
-  background-color: #C44437;
-}
-
-.Validada {
-  background-color: #7DCEA0;
-}
-
-.Rechazada {
-  background-color: #F5B7B1;
-}
-
-.Disfrutada {
-  background-color: #F0F081;
-}
-
-</style>

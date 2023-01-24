@@ -18,8 +18,8 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
     // Control de acceso entre varios hilos a la misma base de datos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(AlarmasOnStartUpCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(AlarmasOnStartUpCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //Instancia de la clase
     private static AlarmasOnStartUpCache instance = null;
@@ -35,11 +35,11 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
     /**
      * Constructor privado para inicializar las listas
      */
-    private AlarmasOnStartUpCache(){
+    private AlarmasOnStartUpCache() {
         CacheObservable.getInstance().addObserver(this);
-        try{
+        try {
             initMaps();
-        }catch(Exception e){
+        } catch (Exception e) {
             log.debug("Fallo al incializar {}", AlarmasOnStartUpCache.class.getSimpleName());
             logError.error(Utilities.printStackTrace(e));
         }
@@ -51,11 +51,12 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Metodo que crea la unica instnacia de la cache de alarmas
+     *
      * @return La instancia de la cache
      */
-    public static AlarmasOnStartUpCache getInstance(){
-        synchronized (lock){
-            if(instance == null){
+    public static AlarmasOnStartUpCache getInstance() {
+        synchronized (lock) {
+            if (instance == null) {
                 instance = new AlarmasOnStartUpCache();
             }
         }
@@ -65,7 +66,7 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
     /**
      * Metodo de inicializacion de las data structures que maneja la cache
      */
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -76,7 +77,7 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
         HashMap<Integer, AlAlarmas> alAlarmasHashMapByIdAux = getAllAlarmasById(alAlarmasListAux);
         HashMap<String, AlAlarmas> alAlarmasHashMapByNombreAux = getAllAlarmasByNombre(alAlarmasListAux);
 
-        synchronized (lock){
+        synchronized (lock) {
             alAlarmasList = alAlarmasListAux;
             alAlarmasListPeriodic = alAlarmasListPeriodicAux;
             alAlarmasListEvent = alAlarmasListEventAux;
@@ -91,9 +92,10 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Metodo que recoge todas las alarmas existentes ordenadas por nombre alfabeticamente
+     *
      * @return La lista con todas las alarmas
      */
-    private List<AlAlarmas> getAllAlarmasListInit(){
+    private List<AlAlarmas> getAllAlarmasListInit() {
         AlarmasRepository alarmasRepository = ApplicationContextHolder.getContext()
                 .getBean(AlarmasRepository.class);
         List<AlAlarmas> alAlarmasListOrdenado = alarmasRepository
@@ -104,24 +106,27 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Metodo que recoge todas las alarmas periodicas en una lista
+     *
      * @return La lista con las alarmas periodicas
      */
-    private List<AlAlarmas> getAllAlarmasPeriodicInit(List<AlAlarmas> alarmasList){
+    private List<AlAlarmas> getAllAlarmasPeriodicInit(List<AlAlarmas> alarmasList) {
         List<AlAlarmas> alAlarmasListPeriodic = new ArrayList<>();
         alarmasList.forEach(alarma -> {
-            if(alarma.getTipoAlarma()) //If true is periodic
+            if (alarma.getTipoAlarma()) //If true is periodic
                 alAlarmasListPeriodic.add(alarma);
         });
         return alAlarmasListPeriodic;
     }
+
     /**
      * Metodo que recoge todas las alarmas evento en una lista
+     *
      * @return La lista con las alarmas eventos
      */
-    private List<AlAlarmas> getAllAlarmasEventInit(List<AlAlarmas> alarmasList){
+    private List<AlAlarmas> getAllAlarmasEventInit(List<AlAlarmas> alarmasList) {
         List<AlAlarmas> alAlarmasListEvent = new ArrayList<>();
         alarmasList.forEach(alarma -> {
-            if(!alarma.getTipoAlarma())  //If false is event
+            if (!alarma.getTipoAlarma())  //If false is event
                 alAlarmasListEvent.add(alarma);
         });
         return alAlarmasListEvent;
@@ -129,9 +134,10 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Metodo que inicializa el mapa de alarmas organizado por el id
+     *
      * @return El mapa de las alarmas organizado por el id
      */
-    private HashMap<Integer, AlAlarmas> getAllAlarmasById(List<AlAlarmas> alarmasList){
+    private HashMap<Integer, AlAlarmas> getAllAlarmasById(List<AlAlarmas> alarmasList) {
         HashMap<Integer, AlAlarmas> map = new HashMap<>();
 
         alarmasList.forEach(alarma -> {
@@ -143,9 +149,10 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Metodo que inicializa el mapa de alarmas organizado por el nombre
+     *
      * @return El mapa de alarmas inicializado por el nombre
      */
-    private HashMap<String, AlAlarmas> getAllAlarmasByNombre(List<AlAlarmas> alarmasList){
+    private HashMap<String, AlAlarmas> getAllAlarmasByNombre(List<AlAlarmas> alarmasList) {
         HashMap<String, AlAlarmas> map = new HashMap<>();
         alarmasList.forEach(alarma -> {
             log.trace("inserting <k={}, v={}>", alarma.getNombre(), alarma);
@@ -157,22 +164,24 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Obtiene una alarma por su id del mapa de los ids
+     *
      * @param idAlarma el id de la alarma que se buscc
      * @return La alarma con el id dado o null
      */
-    public AlAlarmas getAlarmaById(Integer idAlarma){
-        synchronized (lock){
+    public AlAlarmas getAlarmaById(Integer idAlarma) {
+        synchronized (lock) {
             return alarmasHashMapById.get(idAlarma);
         }
     }
 
     /**
      * Obtiene una alarma por su nombre en el mapa de los nombres
+     *
      * @param nombre el nombre de la alarma a buscar
      * @return La alarma con el nombre dado o null
      */
-    public AlAlarmas getAlarmaByNombre(String nombre){
-        synchronized (lock){
+    public AlAlarmas getAlarmaByNombre(String nombre) {
+        synchronized (lock) {
             return alarmasHashMapByNombre.get(nombre);
         }
     }
@@ -180,45 +189,43 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
     /**
      * Metodo que devuelve todas las alarmas en la cache, o si el booleano esta activado, devuelve solo
      * las que no tienen la fecha de baja
+     *
      * @param soloActivos booleano que indica si solo se quieren aquellas que no esten dadas de baja o todas
      * @return la lista de las alarmas
      */
-    public List<AlAlarmas> getAllAlarmas(boolean soloActivos){
-        if(soloActivos){
+    public List<AlAlarmas> getAllAlarmas(boolean soloActivos) {
+        if (soloActivos) {
             List<AlAlarmas> result = new ArrayList<>();
-            for(AlAlarmas alAlarma: alAlarmasList){
-                if(alAlarma.getFechaBaja() == null)
+            for (AlAlarmas alAlarma : alAlarmasList) {
+                if (alAlarma.getFechaBaja() == null)
                     result.add(alAlarma);
             }
             return result;
-        }
-        else
+        } else
             return alAlarmasList;
     }
 
-    public List<AlAlarmas> getAllAlarmasEvent(boolean soloActivos){
-        if(soloActivos){
+    public List<AlAlarmas> getAllAlarmasEvent(boolean soloActivos) {
+        if (soloActivos) {
             List<AlAlarmas> result = new ArrayList<>();
-            for(AlAlarmas alAlarma: alAlarmasListEvent){
-                if(alAlarma.getFechaBaja() == null)
+            for (AlAlarmas alAlarma : alAlarmasListEvent) {
+                if (alAlarma.getFechaBaja() == null)
                     result.add(alAlarma);
             }
             return result;
-        }
-        else
+        } else
             return alAlarmasListEvent;
     }
 
-    public List<AlAlarmas> getAllAlarmasPeriodic(boolean soloActivos){
-        if(soloActivos){
+    public List<AlAlarmas> getAllAlarmasPeriodic(boolean soloActivos) {
+        if (soloActivos) {
             List<AlAlarmas> result = new ArrayList<>();
-            for(AlAlarmas alAlarma: alAlarmasListPeriodic){
-                if(alAlarma.getFechaBaja() == null)
+            for (AlAlarmas alAlarma : alAlarmasListPeriodic) {
+                if (alAlarma.getFechaBaja() == null)
                     result.add(alAlarma);
             }
             return result;
-        }
-        else
+        } else
             return alAlarmasListPeriodic;
     }
 
@@ -233,6 +240,7 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Devuelve el observer name
+     *
      * @return El observer name
      */
     @Override
@@ -242,6 +250,7 @@ public class AlarmasOnStartUpCache implements ObserverInterface {
 
     /**
      * Devuelve el order del Observer
+     *
      * @return El order del observer
      */
     @Override

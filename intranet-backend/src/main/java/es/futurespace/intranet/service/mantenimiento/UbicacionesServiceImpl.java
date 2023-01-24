@@ -5,7 +5,8 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -29,84 +30,84 @@ public class UbicacionesServiceImpl implements UbicacionesService {
 
     /**
      * Metodo que devuelve una DTO las listas de paises y provincias
+     *
      * @return UbicacionesDTO objeto con ambas listas
      */
     @Override
     public UbicacionesDTO getUbicaciones() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Paises y Provincias", userLoggedIn);
+        log.info(LogConstants.LOG_GET_UBICACION, userLoggedIn);
 
         try {
             UbicacionesDTO ubicaciones = new UbicacionesDTO();
 
-            List<CtPaises> paisesList = paisRepository.findAll();
-            List<CtProvincias> provinciasList = provinciaRepository.findAll();
+            List<CtPaises> paisesList = paisRepository.getAllPaisesOrderByName();
+            List<CtProvincias> provinciasList = provinciaRepository.getAllProvinciasOrderByName();
 
             ubicaciones.setPaisesList(paisesList);
             ubicaciones.setProvinciasList(provinciasList);
 
-            log.debug("[{}] ubicaciones = {}",
+            log.debug(LogConstants.LOG_UBICACION,
                     SecurityUtils.getCurrentUserLogin(),
                     ubicaciones);
             if (log.isTraceEnabled()) {
-                paisesList.forEach(e -> log.trace("[{}] {}", userLoggedIn, e));
+                paisesList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
             }
 
             return ubicaciones;
-        }
-        catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
      * Metodo que devuelve una lista con paises
+     *
      * @return List<CtPaises> lista con todos los paises
      */
     @Override
     public List<CtPaises> getPaises() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Paises", userLoggedIn);
+        log.info(LogConstants.LOG_GET_PAISES, userLoggedIn);
 
         try {
             List<CtPaises> paisesList = paisRepository.findAll();
 
-            log.debug("[{}] paisesList = {}",
+            log.debug(LogConstants.LOG_PAISES,
                     SecurityUtils.getCurrentUserLogin(),
                     paisesList);
 
             return paisesList;
-        }
-        catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
     /**
      * Metodo que devuelve una lista con las provincias de España
+     *
      * @return List<CtProvincias> Lista con todas las provincias de España
      */
     @Override
-    public List<CtProvincias> getProvincias()  {
+    public List<CtProvincias> getProvincias() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Provincias", userLoggedIn);
+        log.info(LogConstants.LOG_GET_PROVINCIAS, userLoggedIn);
 
         try {
             List<CtProvincias> provinciasList = provinciaRepository.findAll();
 
-            log.debug("[{}] provinciasList = {}",
+            log.debug(LogConstants.LOG_PROVINCIAS,
                     SecurityUtils.getCurrentUserLogin(),
                     provinciasList);
 
             return provinciasList;
-        }
-        catch (Exception e){
-            log.error("[{}] {} : {}", userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error("[{}] - {}", userLoggedIn, Utilities.printStackTrace(e));
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

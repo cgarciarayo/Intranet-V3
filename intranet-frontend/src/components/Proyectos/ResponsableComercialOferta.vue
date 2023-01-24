@@ -4,11 +4,12 @@
       persistent
       max-width="1000px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitle>
-          <h2>Añadir un responsable comercial</h2>
+          <h2>{{ $t('tAddRCoferta')}}</h2>
         </div>
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
@@ -44,16 +45,16 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
-              color="secondary"
-              @click="cancel"
-          >
-            {{ $t('bCancel') }}
-          </v-btn>
-          <v-btn
               color="primary"
               @click="save"
           >
             {{ $t('bSave') }}
+          </v-btn>
+          <v-btn
+              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+              @click="cancel"
+          >
+            {{ $t('bCancel') }}
           </v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>
@@ -62,8 +63,7 @@
   </v-dialog>
 </template>
 <script>
-import {clientesService} from '@/services/mantenimiento/clientes.service'
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
+
 import {rolesService} from "@/services/mantenimiento/roles.service";
 
 export default {
@@ -87,10 +87,10 @@ export default {
       authorOfferSelected: [{}],
       defalutAuthor: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCliente', align: 'center', sortable: true, filterable: true, width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '35%' },
-        { text: this.$t('lCif'), value: 'cif', align: 'center', sortable: true, filterable: true, width: '25%' },
-        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'center', sortable: true, filterable: true, width: '25%' }
+        { text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '15%' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: '35%' },
+        { text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '25%' },
+        { text: this.$t('lCountry'), value: 'pais.nombre', align: 'left', sortable: true, filterable: true, width: '25%' }
       ],
     }
   },
@@ -115,6 +115,9 @@ export default {
   computed: {
     pageTitle () {
       return this.$t('tSelectClient')
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     }
   },
   watch: {

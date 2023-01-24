@@ -1,205 +1,85 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
-        <v-card-title>
-          <v-text-field
-            v-model="search"
-            class="mr-6"
-            append-icon="mdi-magnify"
-            :label="$t('lFilterEUCode')"
-            single-line
-            hide-details
-          ></v-text-field>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-            right
-            hide-details
-            color="primary"
-            @click="dialogAssignRoles = true"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-        <v-data-table
-          :headers="headers"
-          :items="elements"
-          :search="search"
-          :loading="this.elements.length === 0"
-          :loading-text="$t('lLoading')"
-          sort-by="idCiaEmpleado"
-          :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.roles`]="{ item }">
-            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
-              {{ ctRoles }}
-              <br>
-            </span>
-          </template>
-
-          <!-- Personalización de columna de acciones con el botón de edición -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                  :color="'primary'"
-                  class="mr-2"
-                  v-bind="attrs"
-                  v-on="on"
-                  @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-
-        <!-- Dialog de asignar los roles a uno o varios usuarios -->
-        <v-dialog v-model="dialogAssignRoles"
-                  persistent
-                  max-width="55%">
-
-          <v-card tile>
-            <v-card-title>
-              <span class="headline">{{$t('tAssignRoles')}}</span></v-card-title>
-            <v-card-text>
-
-              <v-row justify="space-between">
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
-                    <v-autocomplete
-                      :items="rolesEmpleados"
-                      v-model="selectedRole"
-                      item-text="label"
-                      item-value="idRol"
-                      :label="$t('lSelectRol')"
-                      v-on:change="returnEmpleadosForSelected"
-                    ></v-autocomplete>
-                  </v-col>
-                  <v-col
-                    cols="12"
-                    md="6"
-                  >
-                  <span v-if="this.selectedRole">
-                    <v-text-field
-                      v-model="assignSearch"
-                      class="mr-6"
-                      append-icon="mdi-magnify"
-                      :label="$t('lFilterEUCode')"
-                      single-line
-                      hide-details
-                    ></v-text-field>
-                  </span>
-                  </v-col>
-              </v-row>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <span v-if="this.selectedRole">
-                    <v-layout style="height: 55vh"> <!--vh is equivalent to %-->
-                      <v-flex style="overflow: auto">
-                        <v-data-table
-                          :headers="assignHeaders"
-                          :items="assignElements"
-                          :search="assignSearch"
-                          :loading="this.assignElements.length === 0"
-                          :loading-text="$t('lLoading')"
-                          sort-by="idCiaEmpleado"
-                          show-select
-                          :single-select=false
-                          item-key="idCiaEmpleado"
-                          fixed-header
-                          height="50%"
-                          :hide-default-footer="true"
-                          v-model="selectedEmployees"
-                          disable-pagination
-                        >
-                        </v-data-table>
-                      </v-flex>
-                    </v-layout>
-                  </span>
-                 </v-col>
-              </v-row>
-
-            </v-card-text>
-
-            <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogAssignRoles = false; selectedRole=''; selectedEmployees=[]; assignSearch=''">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveAssignRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-
-        <!-- Dialog de editar los roles de un empleado-->
-        <v-dialog v-model="dialogEditRoles"
-                  persistent
-                  max-width="40%">
-          <v-card tile>
-            <v-card-title>
-              <span class="headline">{{ $t('tEditRoles') }} - {{ editedItem.nombre }}</span>
-            </v-card-title>
-              <v-layout style="height: 70vh"> <!--vh is equivalent to %-->
-                <v-flex style="overflow: auto">
-
-                    <v-col
-                      cols="12"
-                      md="12"
-                    >
-                      <span v-for="rol in rolesEmpleados" v-bind:key="rol.idRol">
-
-                      <v-checkbox
-                        v-model="selectedCheckRoles"
-                        :label="rol.label"
-                        :value="rol.idRol"
-                        :key="rol.idRol"
-                      >
-
-                      </v-checkbox>
-
-                      </span>
-                    </v-col>
-
-                </v-flex>
-              </v-layout>
-
-            <v-card-actions>
-              <v-spacer></v-spacer>
-                <v-btn color="secondary" @click="dialogEditRoles = false; selectedCheckRoles=[]">{{ $t('bCancel') }}</v-btn>
-                <v-btn color="primary" @click="saveChecksRoles">{{ $t('bSave') }}</v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-
-        </v-dialog>
-      </v-card>
-    </div>
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"/>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent">
+    </dialog-avisos>
+    <componente-cabecera  :page-title="pageTitle" 
+                          :search="search" 
+                          :filter-search-function="filterSearchFunction"
+                          :add-function="addItem"
+                          :flag-search="true">
+    </componente-cabecera>
+    <componente-dialogo ref="componenteDialogoAlta"
+                        :ancho="ajusteDialog" 
+                        :cerrar="closeSave" 
+                        :dialogo="dialogAssignRoles"
+                        :flagAltaRoles="true"
+                        @guardarDatos="saveAssignRoles"
+                        :headers="assignHeaders"
+                        :itemKey="itemKey" 
+                        :roles="rolesEmpleados"
+                        @guardarRolSelector="returnEmpleadosForSelected"
+                        @guardarRolesEmpleado="saveRolesEmployee"
+                        :singleSelection="singleSelection"
+                        :titulo="this.$t('tAssignRoles')">
+    </componente-dialogo>
+    <componente-dialogo ref="componenteDialogoEditar"
+                        :ancho="ajusteDialog" 
+                        :cerrar="closeEdit" 
+                        :dialogo="dialogEditRoles"
+                        :flagEditarRoles="true"
+                        @guardarDatos="saveChecksRoles"
+                        @guardarRolSeleccionadoCheck="guardarRolSeleccionadoCheck" 
+                        :roles="rolesEmpleados"
+                        :titulo="tituloEditar">
+    </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :flagRoles="true"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { rolesService } from '@/services/mantenimiento/roles.service'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla"
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera,
+    ComponenteDialogo,
+    dialogAvisos,
+    LoadSpinner,
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      isResponsible: 0, //Valdrá 0 cuando no sea responsable, 1 - RT, 2 - RC, 3 - RT && RC
       elements: [],
       assignElements: [],
       search: '',
@@ -209,6 +89,8 @@ export default {
       selectedCheckRoles: [],
       dialogAssignRoles: false,
       dialogEditRoles: false,
+      itemKey: "idCiaEmpleado",
+      singleSelection: false,
       rolesEmpleados: [
         {label: this.$t('lRoleAdmin'), idRol:1},
         {label: this.$t('lRoleAdminIQA'), idRol:2},
@@ -219,31 +101,48 @@ export default {
         {label: this.$t('lRoleRespComercial'), idRol:7},
         {label: this.$t('lRoleValidador'), idRol:9}
       ],
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
       editedIndex: -1,
       editedItem: {
         id: -1,
         nombre: null,
       },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start',  sortable: true, filterable: true, width: '40%' },
-        { text: this.$t('lRoles'), value: 'roles', align: 'start', sortable: false, filterable: false, width: '35%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '5%' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
+        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false ,class: "headerTableColor"},
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
       ],
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
-      ]
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' ,class: "headerTableColor"},
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true ,class: "headerTableColor"},
+      ],
+      //Spinner
+      dialogLoadSpinner: false,
+      message: '',
     }
   },
   mounted () {
     this.getRoles()
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
+    addItem (){
+      this.editedIndex = -1
+      this.editedItem = {}
+      this.dialogAssignRoles = true
+    },
     editItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
@@ -255,6 +154,7 @@ export default {
           this.selectedCheckRoles.push(ctRoles.idRol)
         }
       }
+      this.$refs.componenteDialogoEditar.rolSeleccionadoCheck = this.selectedCheckRoles
     },
     saveAssignRoles () {
       let idCiasEmpleado = []
@@ -265,19 +165,20 @@ export default {
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
           .then(() => {
             this.getRoles()
-            gestionarAvisos()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-        
         this.dialogAssignRoles = false
         this.selectedRole=''
         this.selectedEmployees=[] 
         this.assignSearch=''
       }
+    },
+    guardarRolSeleccionadoCheck(rolesCheck) {
+      this.selectedCheckRoles = rolesCheck
     },
     saveChecksRoles () {
       let roles = []
@@ -297,65 +198,115 @@ export default {
         }
       }
       if(insertRoles.length > 0 || deleteRoles.length > 0){
+        //Roles que se han deseleccionado
+        if(!deleteRoles.includes(7) && deleteRoles.includes(5)){
+          this.isResponsible = 1//RT
+        }
+        else if(deleteRoles.includes(7) && !deleteRoles.includes(5)){
+          this.isResponsible = 2//RC
+        }else if(deleteRoles.includes(7) && deleteRoles.includes(5)){
+          this.isResponsible = 3//Es RT y RC
+        }else{
+          this.isResponsible =  0 //Valor por defecto si el empleado no es responsable de un proyecto
+        }
+        //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
+        rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
+            .then((response)=>{
+              /**
+               * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
+               * como responsable
+               */
 
-        rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
-            .then(() => {
-
-              rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
-                .then(() => {
-                  gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
-                  this.getRoles()
-                })
-                .catch((error) => {
-                  gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                      this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-                  this.getRoles()
-                })
-
-            })
-            .catch((error) => {
-              gestionarErrores(error,'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-            })
+              if(this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0){
+                this.gestionAvisos('warning', this.$t('tInfoAlert'), this.setMessageToDialog, false, true)
+                this.$refs.modalDialog.popUpPromise()
+                    .then((result) => {
+                      if (result.isConfirmed) {
+                          this.dialogLoadSpinner = true
+                          this.assignAndDeleteRoles(insertRoles, deleteRoles)
+                      }
+                      this.buttonYesOrNo = false
+                    })
+              }else{
+                  this.assignAndDeleteRoles(insertRoles, deleteRoles)
+              }
+              })
+              .catch((error) => {
+                this.gestionAvisos('error',this.$t('tErrorAlert'),
+                    this.$t('e' + error.response.headers["errorKey"]), false, false)
+              })
       }else{
-        gestionarAvisos('info', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'))
+        this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
       }
       this.dialogEditRoles = false
 
     },
+    proveRoles(data){
+      if(!data.includes(7) && data.includes(5)){
+        return 1//RT
+      }
+      else if(data.includes(7) && !data.includes(5)){
+        return 2//RC
+      }else if(data.includes(7) && data.includes(5)){
+        return 3//Es RT y RC
+      }else{
+        return  0 //Valor por defecto si el empleado no es responsable de un proyecto
+      }
+    },
+    assignAndDeleteRoles(insertRoles, deleteRoles){
+      //Asignación de roles
+      rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
+          .then(() => {
+            //Borrado de roles
+            rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
+                .then(() => {
+                  this.dialogLoadSpinner = false
+                  this.gestionAvisos('success', this.$t('tOkAlert'),this.$t('lEditAlert'))
+                  this.isResponsible = 0
+                  this.getRoles()
+                })
+                .catch((error) => {
+                  this.isResponsible = 0
+                  this.dialogLoadSpinner = false
+                  this.gestionAvisos('error',this.$t('tErrorAlert'),
+                      this.$t('e' + error.response.headers["errorKey"]), false, false)
+                  this.getRoles()
+                })
+          })
+          .catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
     getRoles () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
       this.elements = []
-      rolesService.retrieveRolesExcept(8)
+      rolesService.retrieveRoles(8)
         .then((response) => {
           this.elements = this.transformData(response.data)
+          this.dialogLoadSpinner = false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    returnEmpleadosForSelected(){
+    returnEmpleadosForSelected(rol){
       this.assignElements = []
+      this.selectedRole = rol
       rolesService.retrieveRolesExcept(this.selectedRole)
           .then((response) => {
           this.assignElements = this.transformData(response.data)
+          this.$refs.componenteDialogoAlta.elementos = this.assignElements
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         }) 
-    },
-    getAuthorities(roles){
-      let salida = [];
-      for (let ctRoles of roles) {
-        for (const item of this.rolesEmpleados) {
-          let rol = item.idRol;
-          if(rol === ctRoles.idRol){
-            salida.push(item.label)
-          }
-        }
-      }
-      return salida;
     },
     transformData (data) {
       let resultado = [] 
@@ -375,12 +326,58 @@ export default {
       }
       return 0;
     },
+    saveRolesEmployee(empleados) {
+      this.selectedEmployees = empleados
+    },
+    closeSave(){
+      this.dialogAssignRoles = false
+      this.selectedRole=''
+      this.selectedEmployees=[]
+      this.assignSearch=''
+    },
+    closeEdit(){
+      this.dialogEditRoles = false
+      this.selectedCheckRoles=[]
+    }
   },
   computed: {
     pageTitle () {
       return this.$route.meta.title
     },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        })
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
+    ajusteDialog(){
+      return this.selectedRole ? '60%' : '500px'
+    },
+    setMessageToDialog(){
+      switch (this.isResponsible){
+        case 0:
+          return this.$t('lEditAlert')
+        case 1:
+          return '¡Atención!, este empleado está asignado como responsable técnico al menos a un proyecto activo. ¿Desea continuar?'
+        case 2:
+          return '¡Atención!, este empleado está asignado como responsable comercial al menos a un proyecto activo. ¿Desea continuar?'
+        case 3:
+          return '¡Atención!, este empleado está asignado como responsable comercial y responsable técnico al menos a un proyecto activo. ¿Desea continuar?'
+        default:
+          return ''
+      }
+    },
+    tituloEditar() {
+      return this.$t('tEditRoles') + ' - ' + this.editedItem.nombre
+    }
   }
 }
 </script>
 
+<style scoped>
+
+</style>

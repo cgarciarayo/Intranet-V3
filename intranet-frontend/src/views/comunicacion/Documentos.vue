@@ -1,168 +1,106 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-        <h2>{{this.pageTitle}}</h2>
-    </div>
-    <v-card class="ma-5" elevation="4" tile>
-      <v-card-title>
-        <v-text-field v-model="search" append-icon="mdi-magnify" single-line :label="$t('lFilter')"></v-text-field>
-        <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
-        <v-btn
-         right
-         color="primary"
-         @click="editItem(defaultIdOffice)">{{ $t('bAdd') }}</v-btn>
-      </v-card-title>
-        <v-data-table
-        :headers="headers"
-        :items="documents"
-        :items-per-page="10"
-        :search="search"
-        :loading="this.documents.length === 0"
-        :footer-props="footerProps"
-        sort-by="fechaPublicacion"
-        sort-desc
-        >
-          <template v-slot:[`item.fechaModi`]="{ item }">
-            <span v-if="item.fechaModi != null">{{new Date(item.fechaModi).toLocaleString()}}</span>
-          </template>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
 
-          <template v-slot:[`item.fechaPublicacion`]="{ item }">
-            <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
-          </template>
-
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    v-bind="attrs"
-                    class="mr-2"
-                    v-on="on"
-                    @click="editItem(item)"
-                > mdi-pencil </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="error"
-                    v-bind="attrs"
-                    class="mr-2"
-                    v-on="on"
-                    @click="deleteItem(item)"
-                > mdi-delete </v-icon>
-              </template>
-              <span>{{ $t('ttDelete') }}</span>
-            </v-tooltip>
-          </template>
-
-          <template v-slot:top>
-            <v-dialog v-model="dialogEdit" persistent max-width="45%">
-              <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                  <v-card-text>
-                    <v-container>
-                      <v-row>
-                        <v-spacer></v-spacer>
-                        <v-col cols="auto">
-                          <v-autocomplete
-                            v-model="editedItem.idOficina"
-                            :items="offices"
-                            :item-text="item => item.nombre"
-                            item-value="idOficina"
-                            :label="$t('lOffice')"
-                            append-icon="mdi-office-building-marker-outline"
-                          ></v-autocomplete>
-                        </v-col>
-                        <v-spacer></v-spacer>
-                        <v-col cols="auto">
-                          <v-text-field
-                          v-model="editedItem.fechaPublicacion"
-                          :rules="[rules.required]"
-                          :label="$t('lPublicationDate')"
-                          type="date"
-                          ></v-text-field>
-                        </v-col>
-                        <v-spacer></v-spacer>
-                    </v-row>
-                    <v-row>
-                       <v-col>
-                          <v-text-field
-                            v-model="editedItem.nombre"
-                            :rules="[rules.required,rules.notEmptyText]"
-                            :label="$t('lName')"
-                            :placeholder="$t('lRequiredPlaceholder')"
-                          ></v-text-field>
-                        </v-col>
-                    </v-row>
-                    <v-row>
-                      <v-col>
-                        <v-text-field
-                          v-model="editedItem.url"
-                          :rules="[rules.required,rules.notEmptyText]"
-                          :label="$t('lUrl')"
-                          :placeholder="$t('lRequiredPlaceholder')"
-                        ></v-text-field>
-                      </v-col>
-                    </v-row>
-                    </v-container>
-                  </v-card-text>
-
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                      <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-                      <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
-                  </v-card-actions>
-                </v-card>
-              </v-form>
-            </v-dialog>
-          </template>
-
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-    </v-card>
+    </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search"
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true"
+                          :add-function="addItem">
+    </componente-cabecera>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho" 
+                        :cerrar="close" 
+                        :dialogo="dialogEdit"
+                        :flagDocumento="true"
+                        :flagNombre="true"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle">
+    </componente-dialogo>
+    <componente-tabla v-if="documents && documents.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
-import { oficinasService } from '@/services/oficinas/oficinas.service'
-import validations from '@/mixins/validations'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos } from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from "../../components/ComponenteDialogo.vue"
 
 const originView = 'cmDocumentos'
 
 export default {
   name: 'documents',
+  mixins:[dateFormatting],
+  components:{
+    componenteTabla,
+    ComponenteCabecera,
+    ComponenteDialogo,
+    LoadSpinner,
+    dialogAvisos
+  },
   data () {
     return {
-      defaultIdOffice: { idOficina: 0 },
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      nuevo: false,
+      ancho: '500px',
       dialogEdit: false,
+      fechaPublicacion: null,
       documents: [],
       editedIndex: -1,
-      editedItem: {},
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      editedItem: {
+        idDocumento: -1,
+        nombre: '',
+        idCiaUsuarioAlta: '',
+      },
+      defaultItem:{
+        idDocumento: -1,
+        nombre: '',
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: '',
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', sortable: false },
-        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'center', sortable: false },
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'center', sortable: false },
-        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'center', sortable: false },
-        { text: this.$t('lUrl'), value: 'url', sortable: false },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%'}
+        { text: this.$t('lName'), value: 'nombre', sortable: true, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '15%' */},
+        { text: this.$t('lOffice'), value: 'oficinas.nombre', align: 'left', sortable: true, width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', align: 'left', sortable: true,width: 100,class: "headerTableColor" },
+        { text: this.$t('lModificationDate'), value: 'fechaModi', align: 'left', sortable: false,width: 100 ,class: "headerTableColor"},
+        { text: this.$t('lUrl'), value: 'url', sortable: false, cellClass: 'text-truncate truncate-config', width: 100, align:'left',class: "headerTableColor"/* TODO REVISAR , width: '10%',align:'left'*/},
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
-      rules: validations,
-      offices: [],
-      search: ''
+      search: '',
+      user: '',
     }
   },
   computed: {
@@ -171,95 +109,152 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
-  },
-  methods: {
-    getDocuments () {
+    },
+    filteredElements(){
+      return this.documents.filter((element) => {
+          let toSearch = element.nombre
 
-      comunicacionService.getDocuments(originView)
-        .then((response) => {
-          this.documents = response.data
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
         })
     },
-    getAllOffices() {
-      oficinasService.getAllOffices(originView)
-          .then((response) => {
-            this.offices = response.data
-          })
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
-    parseDate (date) {
-      if (!date) return null
-      const [month, day, year] = date.split('/')
-      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+  },
+  methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
+    getDocuments () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      comunicacionService.getDocuments(originView)
+        .then((response) => {
+          this.dialogLoadSpinner = false
+          this.documents = response.data
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"], false, false)
+          );
+        });
     },
     actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialogEdit = false
-
-        if (editedItem.idDocumento != null) {
-          this.updateDocument(editedItem)
-        } else {
-          this.newDocument(editedItem)
-        }
-        this.$refs.form.reset()
+      this.editedItem = editedItem
+      if (this.editedItem.idDocumento === -1) {
+        this.newDocument(this.editedItem)
+      } else {
+        this.updateDocument(this.editedItem)
       }
     },
+    addItem () {
+      this.nuevo = true
+      this.editItem(this.editedItem)
+    },
     editItem (item) {
-      this.editedIndex = this.documents.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.documents.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      this.nuevo = this.editedIndex === -1;
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogEdit = true
     },
     deleteItem (item) {
       this.editedIndex = this.documents.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteDocument(item)
-        }
-      })
-      this.$refs.form.reset()
+      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteDocument'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteItemConfirm()
+                } else if (result.isDismissed) {
+                  this.closeDelete()
+                }
+              })
     },
-    newDocument (editedItem) {
-      comunicacionService.newDocument(editedItem)
+    newDocument () {
+      this.editedItem.fechaPublicacion = new Date()
+      this.editedItem.idOficina = this.user.oficina.idOficina
+      comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.resetearEditedItem()
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    updateDocument (editedItem) {
-      comunicacionService.updateDocument(editedItem)
+    updateDocument () {
+      comunicacionService.updateDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          this.resetearEditedItem()
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    deleteDocument (item) {
-      const idDocumento = item.idDocumento
-
-      comunicacionService.deleteDocument(idDocumento)
+    deleteDocument () {
+      comunicacionService.deleteDocument(this.editedItem.idDocumento)
         .then(() => {
           this.getDocuments()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch(() => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
-      this.$refs.form.reset()
+    },
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
+      this.dialogEdit = false
+    },
+    closeDelete () {
+      this.resetearEditedItem()
+    },
+    deleteItemConfirm () {
+      this.deleteDocument()
+      this.closeDelete()
+    },
+    saveItemConfirm (editedItem) {
+      this.actionSelection(editedItem)
+      this.close()
+    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   mounted () {
     this.getDocuments()
-    this.getAllOffices()
+    this.user = JSON.parse(this.$store.getters.user)
   }
 }
 </script>

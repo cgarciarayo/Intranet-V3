@@ -1,0 +1,95 @@
+<template>
+  <v-card elevation="1" tile class="img_display rounded-xl mr-4" :img="require('../../../assets/Banner-Corporate.png')" height="310px" v-show="show">
+          <v-card class="ma-auto" max-width="800px" flat color="transparent">
+            <v-card-title class="title_corporate justify-center pt-10">{{ $t("home.CorporateBenefits.title") }}</v-card-title>
+            <v-card-subtitle class="subtitle_corporate" align="center">{{ $t("home.CorporateBenefits.subtitle") }}</v-card-subtitle>
+            <v-card-text class="text_corporate" align="center">{{ $t("home.CorporateBenefits.text") }}</v-card-text>
+            <v-card-actions class="flex-column pt-0">
+              <v-btn color="primary" class="mb-2" @click="goTo('https://futurespace.benefitsatwork.es/login?wt_mc=news.2021.12.A.None')">
+                {{ $t("home.CorporateBenefits.button") }}
+              </v-btn>
+              <a class="url_corporate "  @click="goTo('https://futurespace.benefitsatwork.es/login?wt_mc=news.2021.12.A.None')">
+                {{ $t("home.CorporateBenefits.urlCB") }}
+              </a>
+            </v-card-actions>
+          </v-card>
+  </v-card>
+</template>
+
+<script>
+export default {
+  name: "FutureBites",
+  data () {
+    return {
+      show:true,
+    }
+  },
+  methods:{
+    goTo (link) {
+      window.open(link,'_blank')
+    },
+  }
+}
+</script>
+
+<style scoped>
+.close_class{
+  color: #026fc1 !important;
+}
+
+.title_corporate{
+  background-color: transparent!important;
+  margin-bottom: 15px;
+  color: #026fc1 !important;
+  font-size: 45px!important;
+  font-weight: bold;
+}
+
+.subtitle_corporate{
+  background-color: transparent!important;
+  color: black !important;
+  font-size: 20px!important;
+  font-weight: bold;
+}
+
+.text_corporate{
+  color: black !important;
+}
+
+@media (max-width: 959px) {
+  .title_corporate {
+    font-size: 25px !important;
+    margin-bottom: -8px !important;
+    margin-top: -5px !important;
+  }
+
+  .subtitle_corporate {
+    font-size: 13px !important;
+    margin-bottom: -7px !important;
+    padding-bottom: -5px !important;
+  }
+
+  .text_corporate {
+    font-size: 12px !important;
+    padding-bottom: -5px !important;
+  }
+
+  .img_display{
+    height: auto !important;
+    padding-bottom: 12px !important;
+    padding-inline: 12px !important;
+  }
+}
+
+@media (max-width: 599px) {
+  .img_display{
+    background-image: none !important;
+    background-color: white !important;}
+}
+
+.url_corporate{
+  font-weight: bold;
+  color: black;
+}
+
+</style>

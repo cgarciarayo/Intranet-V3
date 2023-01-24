@@ -1,18 +1,27 @@
 package es.futurespace.intranet.service.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
-import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
+import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.utils.Mail;
-import org.springframework.boot.autoconfigure.context.LifecycleAutoConfiguration;
 
 import java.math.BigDecimal;
 import java.sql.Date;
 import java.util.List;
 
+
 public interface RentabilidadService {
+
+    void saveEjecucionesAndUpdateRentabilidad(EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException;
+
+    void saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(Integer idProyecto, Double valorOferta,
+                                                                 Double rentabilidadInicial,
+                                                                 Double rentabilidadMinimaObjetivo) throws IntranetException;
+
+    BigDecimal ingresosMenosGastos(Integer idProyecto);
+
+    void getProyectosHijosToUpdateProyectoPadre();
+
+    void deleteEjecution(List<Date> meses, Integer idProyecto);
+
 
     /////////////////////////////////////////////ESTADOS RENTABILIDAD//////////////////////////////////////////////
 //    BigDecimal getValorOferta(Integer idProyecto, String userLoggedIn) throws IntranetException;

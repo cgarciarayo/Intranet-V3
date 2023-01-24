@@ -8,7 +8,6 @@ import es.futurespace.intranet.repository.proyectos.TiposCalculoRentabilidadRepo
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
-import org.springframework.data.domain.Sort;
 
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +51,7 @@ public class TiposCalculoRentabilidadOnStartUpCache implements ObserverInterface
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -64,7 +63,7 @@ public class TiposCalculoRentabilidadOnStartUpCache implements ObserverInterface
         //en tiempo de ejecución, se cambiará la referencia a las nuevas estructuras para que no penalice el servicio
         synchronized (lock) {
             tiposRentabilidadList = tiposRentabilidadListAuxes;
-            tiposRentabilidadMapById= tiposRentabilidadMapByIdAux;
+            tiposRentabilidadMapById = tiposRentabilidadMapByIdAux;
             tiposRentabilidadHashMapByDesc = tiposRentabilidadHashMapByDescAux;
         }
 
@@ -73,7 +72,7 @@ public class TiposCalculoRentabilidadOnStartUpCache implements ObserverInterface
         log.info(mensaje);
     }
 
-    private List<CtTipoCalculoRentabilidad> getTiposRentabilidadList(){
+    private List<CtTipoCalculoRentabilidad> getTiposRentabilidadList() {
         TiposCalculoRentabilidadRepository rentabilidadRepository = ApplicationContextHolder.getContext().getBean(
                 TiposCalculoRentabilidadRepository.class);
         tiposRentabilidadList = rentabilidadRepository.findAll();
@@ -99,17 +98,19 @@ public class TiposCalculoRentabilidadOnStartUpCache implements ObserverInterface
         return map;
     }
 
-    public CtTipoCalculoRentabilidad getTipoRentabilidadById(Integer id){
+    public CtTipoCalculoRentabilidad getTipoRentabilidadById(Integer id) {
         synchronized (lock) {
             return tiposRentabilidadMapById.get(id);
         }
     }
-    public CtTipoCalculoRentabilidad getTipoRentabilidadByDesc(String desc){
+
+    public CtTipoCalculoRentabilidad getTipoRentabilidadByDesc(String desc) {
         synchronized (lock) {
             return tiposRentabilidadHashMapByDesc.get(desc);
         }
     }
-    public List<CtTipoCalculoRentabilidad> getAllTiposRentabilidad(){
+
+    public List<CtTipoCalculoRentabilidad> getAllTiposRentabilidad() {
         synchronized (lock) {
             return tiposRentabilidadList;
         }

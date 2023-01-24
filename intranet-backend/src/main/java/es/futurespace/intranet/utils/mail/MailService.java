@@ -1,5 +1,7 @@
 package es.futurespace.intranet.utils.mail;
+
 import es.futurespace.intranet.config.IntranetProperties;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.commons.lang3.CharEncoding;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -10,6 +12,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.spring4.SpringTemplateEngine;
+
 import javax.mail.internet.MimeMessage;
 
 /**
@@ -22,9 +25,7 @@ import javax.mail.internet.MimeMessage;
 public class MailService {
 
     private static final Logger log = LogManager.getLogger(MailService.class);
-    
-    private static final String USER = "user";
-    private static final String BASE_URL = "baseUrl";
+
 
     @Autowired
     private IntranetProperties jHipsterProperties;
@@ -38,8 +39,7 @@ public class MailService {
 
     @Async
     public void sendEmail(String to, String subject, String content, boolean isMultipart, boolean isHtml) {
-        log.debug("Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}",
-            isMultipart, isHtml, to, subject, content);
+        log.debug(LogConstants.LOG_SENDEMAIL,isMultipart, isHtml, to, subject, content);
 
         // Prepare message using a Spring helper
         MimeMessage mimeMessage = javaMailSender.createMimeMessage();
@@ -50,9 +50,9 @@ public class MailService {
             message.setSubject(subject);
             message.setText(content, isHtml);
             javaMailSender.send(mimeMessage);
-            log.debug("Sent e-mail to User '{}'", to);
+            log.debug(LogConstants.LOG_SENDEMAILTOUSER, to);
         } catch (Exception e) {
-            log.warn("E-mail could not be sent to user '{}', exception is: {}", to, e.getMessage());
+            log.warn(LogConstants.LOG_SENDEMAILWARN, to, e.getMessage());
         }
     }
 

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
+import es.futurespace.intranet.repository.GenericRepository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,10 +14,17 @@ import java.util.List;
 
 @Repository
 @Transactional
-public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
+public interface PedidoRepository extends GenericRepository<PrPedidos>, JpaRepository<PrPedidos, Integer> {
 
     @Query(value = "SELECT p FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL")
     List<PrPedidos> findActiveByIdPro(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT NEW PrPedidos(p.id, p.uri, p.idProyecto, p.fechaAlta, p.idCiaUsuarioAlta, p.empleadoAlta, p.fechaBaja) " +
+            "FROM PrPedidos p WHERE p.idProyecto = :idProyecto")
+    List<PrPedidos> findActiveByIdProLimited(@Param("idProyecto") Integer idProyecto);
+
+    @Query("Select p.uri FROM PrPedidos p WHERE p.idProyecto = :idProyecto AND p.fechaBaja IS NULL order by p.fechaModi DESC, p.fechaAlta DESC")
+    List<String> findLastActiveOrders(@Param("idProyecto") Integer idProyecto);
 
     @Transactional
     @Modifying
@@ -25,7 +33,7 @@ public interface PedidoRepository extends JpaRepository<PrPedidos, Integer> {
 
     @Transactional
     @Modifying
-    @Query("update PrPedidos pedido set pedido.fechaBaja=:fechaBaja where pedido.id=:idPedido")
+    @Query("UPDATE PrPedidos pedido SET pedido.fechaBaja=:fechaBaja WHERE pedido.id=:idPedido")
     void deleteOrder(@Param("idPedido") Integer idPedido, @Param("fechaBaja") Date fechaBaja);
 
 

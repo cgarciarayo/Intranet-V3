@@ -1,20 +1,25 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
-import es.futurespace.intranet.exception.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Date;
 import java.util.List;
 import java.util.Optional;
-import static es.futurespace.intranet.utils.Constants.*;
+
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con los contactos.
@@ -25,7 +30,6 @@ public class ContactosServiceImpl implements ContactosService {
 
     private static final Logger log = FsLogManager.getLogger(ContactosServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String STRING_DEFAULT_ERROR_LENGTH = "[{}] El campo excede el tamaño maximo establecido. Lanzando {}";
 
     private final  ContactosRepository contactosRepository;
     @Autowired
@@ -39,12 +43,12 @@ public class ContactosServiceImpl implements ContactosService {
      */
     public List<CtContactos> getAllContactos(){
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] getAll Contactos", userLoggedIn);
+        log.info(LogConstants.LOG_ALL_CONTACTS, userLoggedIn);
         try {
             return contactosRepository.findAll();
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -56,19 +60,19 @@ public class ContactosServiceImpl implements ContactosService {
      */
     public CtContactos getContacto(Integer id) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] get CtContactos", userLoggedIn);
+        log.info(LogConstants.LOG_CT_CONTACTS, userLoggedIn);
         try {
             validateIdContacto(id);
             Optional<CtContactos> contacto = contactosRepository.findById(id);
             if(contacto == null){
-                log.error("[{}] CtContactos con id[{}] = null. Lanzando {}", userLoggedIn, id,
+                log.error(LogConstants.LOG_CT_CONTACTS_ID, userLoggedIn, id,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
             }
             return contacto.orElseGet(null);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -82,26 +86,35 @@ public class ContactosServiceImpl implements ContactosService {
     @Transactional
     public CtContactos createContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] createContacto", userLoggedIn);
+        log.info(LogConstants.LOG_CREATE_CONTACT, userLoggedIn);
         try {
             // Validamos que el contacto tiene un cliente asociado (obligatorio)
             if(ctContactos.getCliente() == null){
-                log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
+                log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
             }
             if(ctContactos.getCliente().getIdCliente() == null){
-                log.error("[{}] CtContactos. Lanzando {}", userLoggedIn,
+                log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
             }
 
+            //Validacion del contacto
+            this.validateContacto(ctContactos, true);
+
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+            ctContactos.setIdCliente(ctContactos.getCliente().getIdCliente());
+
+            // Añade fecha de alta del contacto
+            ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
+
             return contactosRepository.save(ctContactos);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -115,27 +128,24 @@ public class ContactosServiceImpl implements ContactosService {
     @Transactional
     public CtContactos updateContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateContacto", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATE_CONTACT, userLoggedIn);
+
         try {
             // Validamos el contacto
-            validateContacto(ctContactos);
+            this.validateContacto(ctContactos, false);
 
             // Seteamos los campos para actualizar el contacto
             ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+            ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
+            java.util.Date fechaAlta = ctContactos.getFechaAlta();
+            ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
+            contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
 
-            contactosRepository.updateContacto(
-                    ctContactos.getIdContacto(),
-                    ctContactos.getNombre(),ctContactos.getPrimerApellido(),
-                    ctContactos.getSegundoApellido(),ctContactos.getEmail(),ctContactos.getDepartamento(),
-                    ctContactos.getTelefono1(),ctContactos.getTelefono2(),ctContactos.getCargo(),
-                    ctContactos.getDireccion(),ctContactos.getLocalidad(),ctContactos.getProvincia(),
-                    ctContactos.getPais(),ctContactos.getCodigoPostal(),ctContactos.getCliente(),
-                    ctContactos.getIdCiaUsuarioAlta(), ctContactos.getIdCiaUsuarioModi());
-            Optional<CtContactos> contactoReturn = contactosRepository.findById(ctContactos.getIdContacto());
-            return contactoReturn.orElseGet(CtContactos::new);
+            CtContactos contactoReturn = contactosRepository.getContactoById(ctContactos.getIdContacto());
+            return contactoReturn;
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -149,10 +159,10 @@ public class ContactosServiceImpl implements ContactosService {
     @Transactional
     public int deleteContacto(Integer idContacto, Integer idCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] updateContacto", userLoggedIn);
+        log.info(LogConstants.LOG_UPDATE_CONTACT, userLoggedIn);
         int numeroBorrados;
         try {
-            log.info("[{}] Se va a eliminar definitivamente el contacto con idContacto {} y idCliente {}",
+            log.info(LogConstants.LOG_DELETE_ID_CONTACT,
                     userLoggedIn, idContacto, idCliente);
             validateIdContacto(idContacto);
             validateIdCliente(idCliente);
@@ -160,7 +170,7 @@ public class ContactosServiceImpl implements ContactosService {
             contactosRepository.removeContactoByIdAndClienteHistoric(idContacto,idCliente);
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return numeroBorrados;
@@ -173,9 +183,9 @@ public class ContactosServiceImpl implements ContactosService {
      */
     private void validateIdContacto(Integer idContacto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.debug("[{}] Validando id de contacto [{}]",userLoggedIn, idContacto);
+        log.debug(LogConstants.LOG_VALID_CONTACT,userLoggedIn, idContacto);
         if(idContacto == null || idContacto < 0){
-            log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_NOT_NULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
         }
@@ -189,9 +199,9 @@ public class ContactosServiceImpl implements ContactosService {
      */
     private void validateIdCliente(long idCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Validando id de Cliente [{}]",userLoggedIn, idCliente);
+        log.info(LogConstants.LOG_VALID_CLIENTE,userLoggedIn, idCliente);
         if(idCliente < 0){
-            log.error("[{}] El campo id no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_NOT_NULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
         }
@@ -202,31 +212,28 @@ public class ContactosServiceImpl implements ContactosService {
      * @param ctContactos -  CtContactos
      * @throws IntranetException Si no pasa la validacion se lanza la excepcion
      */
-    private void validateContacto(CtContactos ctContactos) throws IntranetException {
+    private void validateContacto(CtContactos ctContactos, Boolean esNuevo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] Validando CtContactos [{}]",userLoggedIn, ctContactos);
-        if(ctContactos.getIdContacto() == null){
-            log.error("[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+        log.info(LogConstants.LOG_VALID_CT_CONTACT,userLoggedIn, ctContactos);
+
+        List<CtContactos> contactoSameEmail = contactosRepository.getCtContactosByEmail(ctContactos.getEmail());
+        log.info(contactoSameEmail.size());
+        if(contactoSameEmail.size()>0 && esNuevo){
+            log.error(LogConstants.LOG_EXIST_CONTACT, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
+            throw new IntranetException(ErroresEnum.CONTACTO_ALREADY_EXISTS);
         }
-        if(ctContactos.getIdContacto() < 0){
-            log.error("[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+        if((ctContactos.getIdContacto() == null || ctContactos.getIdContacto() < 0 ) && !esNuevo){
+            log.error(LogConstants.LOG_CT_CONTACT_NOTNULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
         }
         if(ctContactos.getCliente() == null){
-            log.error("[{}] El campo id de cliente no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
+            log.error(LogConstants.LOG_ID_CLIENTE_NOT_NULL, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
         }
-        if(ctContactos.getCliente().getIdCliente() == null){
-            log.error("[{}] El campo id de cliente no puede ser null o menor que 0. Lanzando {}", userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
-        }
-
-        validateLengthsContacto(ctContactos);
+        this.validateLengthsContacto(ctContactos);
     }
 
     /**
@@ -236,69 +243,69 @@ public class ContactosServiceImpl implements ContactosService {
      */
     private void validateLengthsContacto(CtContactos ctContactos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info("[{}] validate Length Contacto [{}]",userLoggedIn, ctContactos);
+        log.info(LogConstants.LOG_VALID_LENGTH_CLIENTE,userLoggedIn, ctContactos);
         if((ctContactos.getNombre() != null)&&(ctContactos.getNombre().length()>30)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getPrimerApellido() != null)&&(ctContactos.getPrimerApellido().length()>60)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getSegundoApellido() != null)&&(ctContactos.getSegundoApellido().length()>60)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getEmail() != null)&&(ctContactos.getEmail().length()>40)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getDepartamento() != null)&&(ctContactos.getDepartamento().length()>25)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getTelefono1() != null)&&(ctContactos.getTelefono1().length()>12)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getTelefono2() != null)&&(ctContactos.getTelefono2().length()>12)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getCargo() != null)&&(ctContactos.getCargo().length()>100)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getDireccion() != null)&&(ctContactos.getDireccion().length()>40)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getLocalidad() != null)&&(ctContactos.getLocalidad().length()>30)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
         if((ctContactos.getCodigoPostal() != null)&&(ctContactos.getCodigoPostal().length()>5)){
-            log.error(STRING_DEFAULT_ERROR_LENGTH, userLoggedIn,
+            log.error(LogConstants.LOG_DEFAULT_ERROR_LENGTH, userLoggedIn,
                         IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 

@@ -1,483 +1,209 @@
 <template>
   <div>
-    <div class="mt-5 ml-5">
-      <h2>{{ this.pageTitle }}</h2>
-    </div>
-
-    <div>
-      <v-card class="ma-5" title elevation="4">
-        <v-row class="mx-2">
-          <!-- Poner fecha de inicio -->
-          <v-col cols="2">
-            <v-menu
-                ref="menuMesInicio"
-                v-model="modalFechaIni"
-                :close-on-content-click="false"
-                :return-value.sync="fechaInicio"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    v-model="fechaInicio"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month"
-                    :label="$t('lInitialMonth')"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesInicio.save(fechaInicio), modalFechaIni = false"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-          <!-- Fecha final -->
-          <v-col cols="2">
-            <v-menu
-                ref="menuMesFin"
-                v-model="modalFechaFin"
-                :close-on-content-click="false"
-                :return-value.sync="fechaFin"
-                transition="scale-transition"
-                offset-y
-            >
-              <template v-slot:activator="{ on, attrs }">
-                <v-text-field
-                    v-model="fechaFin"
-                    :rules="[rules.val.required]"
-                    append-icon="mdi-calendar-month-outline"
-                    :label="$t('lFinalMonth')"
-                    :disabled="!fechaInicio"
-                    readonly
-                    v-bind="attrs"
-                    v-on="on"
-                ></v-text-field>
-              </template>
-              <v-date-picker
-                  @input="$refs.menuMesFin.save(fechaFin), modalFechaFin=false"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  type="month"
-                  locale="es-ES"
-              >
-              </v-date-picker>
-            </v-menu>
-          </v-col>
-        </v-row>
-        <v-row class="mx-2">
-          <!-- Text-field para buscar Unidad de Ejecución -->
-          <v-col>
-            <v-text-field
-                :value="selectedUEId"
-                :label="$t('lEU')"
-                type="text"
-                clearable
-                append-icon="mdi-magnify"
-                @click="dialogUESelector = true"
-                @click:clear="selectedUEId=[], selectedUE=[]"
-
-            >
-            </v-text-field>
-            <UnidadesEjecucionSelector
-                :dialogUnidadesEjecucionSelector.sync="dialogUESelector"
-                :unidadesSelected.sync="selectedUE"
-                :unidadesEjecucionList.sync="unidadesEjecucion"
-                :singleSelection="false"
-                @cancel="dialogUESelector=false"
-                @save="saveUESelector"
-            >
-            </UnidadesEjecucionSelector>
-          </v-col>
-          <!-- Text-field para buscar Proyecto -->
-          <v-col>
-            <v-text-field
-                :value="selectedProyectoId.join(', ')"
-                :label="$t('tGestionProyectosProyecto')"
-                type="text" clearable
-                readonly
-                append-icon="search"
-                @click="dialogProyectoSelector = true"
-                @click:clear="selectedProyectoId=[], selectedProyecto=[]"
-            >
-            </v-text-field>
-            <proyecto-selector
-                :dialog-proyecto-selector.sync="dialogProyectoSelector"
-                :proyecto-selected.sync="selectedProyecto"
-                @cancel="dialogProyectoSelector=false"
-                @save="saveProyectoSelector"
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
             />
-          </v-col>
-          <!-- Text-field para buscar Cliente -->
-          <v-col>
-            <v-text-field
-                :value="selectedClienteId"
-                :label="$t('lClient')"
-                type="text"
-                clearable
-                readonly
-                append-icon="mdi-magnify"
-                @click="dialogClienteSelector = true"
-                @click:clear="selectedCliente=[], selectedClienteId=[]"
-            >
-            </v-text-field>
-            <cliente-selector
-                :dialogListaClientes.sync="dialogClienteSelector"
-                :clientSelected.sync="selectedCliente"
-                @cancel="dialogClienteSelector = false;"
-                @save="saveClienteSelector"
-            />
-          </v-col>
-        </v-row>
-        <v-card-actions>
-          <!-- Botones de buscar y exportar-->
-          <v-col class="text-right">
-            <v-btn
-                color="primary"
-                class="ma-4 btns-fichajes"
-                @click="getRentabilidadProyectos"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bSearch') }}
-            </v-btn>
-            <v-btn
-                color="primary"
-                class="btns-fichajes"
-                :loading="loadingExcel"
-                :disabled="!fechaInicio || !fechaFin"
-            >
-              {{ $t('bExport') }}
-            </v-btn>
-          </v-col>
-        </v-card-actions>
-      </v-card>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
 
-      <!--TABLA PROYECTOS CON RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosRentabilidad">
-        <v-card-title style="font-size:3ex">
-          <span> {{ $t('tProjectsWithProfitabilityData') }} </span>
-          <v-spacer></v-spacer>
-          <v-checkbox
-              v-model="projectsFilterValueRentabilidad"
-              :label="$t('lSeeActives2')"
-          >
-          </v-checkbox>
-        </v-card-title>
-        <v-card-subtitle>
-          <v-card-subtitle>
-            <v-row>
-              <v-col class="text-center">
-                {{  this.rent.baja }}
-                <span style="background-color:#F44336; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{  this.rent.media }}
-                <span style="background-color:#e8e40c; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-col class="text-center">
-                {{ this.rent.buena }}
-                <span style="background-color:#4CAF50; padding-left:19px; margin-left:5px"></span>
-              </v-col>
-              <v-icon @click="dialogInfoLeyendaEstado=true">
-                mdi-help
-              </v-icon>
-            </v-row>
-          </v-card-subtitle>
+        <componente-cabecera
+                            ref="componenteCabecera"
+                            :pageTitle="this.pageTitle"
+                            :flagInitialMonth="true"
+                            :flagFinalMonth="true"
+                            :flagSelectorProject="true"
+                            :flagUE="true"
+                            :flagCliente="true"
+                            :searchFunction="getRentabilidadProyectos"
+                            :exportFunction="confirmExport"
+                            />
 
+        <componente-tabla-expandible
+                          v-if="itemsProjects && itemsProjects.length > 0"
+                          :headers="headers"
+                          :elements="itemsProjects"
+                          :search="search"
+                          keyTable="code"
+                          :flagDMI="true"
+                          :headersDatails="headersDatails"
+                            />
 
-        </v-card-subtitle>
-        <v-data-table
-            class="tabla"
-            :headers="headersProyectoRentabilidad"
-            :items="filteredProjectsRentabilidad"
-            sort-by="proyecto.idProyecto"
-            :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.estado`]="{ item }">
-            <v-chip :color="getColor(item.estado)" dark>
-              {{ item.estado }}
-            </v-chip>
-          </template>
-
-          <template v-slot:[`item.actions`]="{item}">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('tEditProyect') }}</span>
-            </v-tooltip>
-          </template>
-        </v-data-table>
-      </v-card>
-
-      <!--TABLA PROYECTOS SIN RENTABILIDAD-->
-      <v-card class="mx-5 mt-10" tile elevation="4" v-if="showProyectosSinRentabilidad">
-        <v-card-title style="font-size:3ex">
-          <span> {{ $t('tProjectsWithoutProfitabilityData') }} </span>
-          <v-spacer></v-spacer>
-          <v-checkbox
-              v-model="projectsFilterValueSinRentabilidad"
-              :label="$t('lSeeActives2')"
-          >
-          </v-checkbox>
-        </v-card-title>
-
-        <v-data-table
-            class="tabla"
-            :headers="headersProyectoSinRentabilidad"
-            :items="filteredProjectsSinRentabilidad"
-            sort-by="proyecto.idProyecto"
-            :footer-props="footerProps"
-        >
-
-          <template v-slot:[`item.actions`]="{item}">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    color="primary"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('tEditProyect') }}</span>
-            </v-tooltip>
-          </template>
-        </v-data-table>
-      </v-card>
     </div>
-
-    <!-- DIALOGO INFORMACION LEYENDA ESTADO RENTABILIDAD-->
-    <v-dialog
-        v-model="dialogInfoLeyendaEstado"
-        max-width="1000px"
-        overlay-opacity="0"
-        transition="dialog-bottom-transition">
-      <div>
-        <v-card>
-          <v-card-title>
-          <div class="mt-5 pl-5">
-            <h1>{{ $t('tLegendProfitabilityProject') }}</h1>
-          </div>
-          </v-card-title>
-          <v-card-text>
-            <v-data-table
-                  :headers="headersLeyenda"
-                  :items="itemsLeyenda"
-                  disable-pagination
-                  disable-filtering
-                  disable-sort
-                  hide-default-footer
-                  class="elevation-1"
-                  style="margin: 5px"
-              >
-                <template v-slot:[`item.estado`]="{ item }">
-                  <v-chip :color="getColor(item.estado)" dark>
-                    {{ item.estado }}
-                  </v-chip>
-                </template>
-            </v-data-table>
-          </v-card-text>
-        </v-card>
-      </div>
-    </v-dialog>
-  </div>
-
 
 </template>
-
 <script>
-import validations from '@/mixins/validations'
-import {gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos"
-import UnidadesEjecucionSelector from "@/components/UnidadesEjecucionSelector"
-import proyectoSelector from "@/components/ProyectoSelector"
-import clienteSelector from "@/components/ClientsSelector"
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service"
-import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
+import {consultasRentabilidadService} from "../../services/proyectos/consultasRentabilidad.service"
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
+import ComponenteTablaExpandible from "@/components/ComponenteTablaExpandible";
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
-  name: 'consultaRentabilidadMensualIngresos',
+  name: "consultaRentabilidadMensualIngresos",
+  mixins:[dateFormatting],
   components: {
-    UnidadesEjecucionSelector,
-    proyectoSelector,
-    clienteSelector,
+    ComponenteCabecera,
+    LoadSpinner,
+    ComponenteTablaExpandible,
+    dialogAvisos
   },
   data() {
     return {
-      // Rules of validation
-      rules: {
-        val: validations
-      },
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
 
-      // Initial and final Month
+      //fechas
       fechaInicio: '',
       fechaFin: '',
-
-      // Validation variable
-      validFechas: false,
-
-      // Modals of time
-      modalFechaIni: false,
-      modalFechaFin: false,
-
-      buscar: false,
-      
-
-      //Dialogs
-      dialogUESelector: false,
-      dialogProyectoSelector: false,
-      dialogClienteSelector: false,
-
-      //Selected Data in the dialogs
-      selectedUE: null,
-      selectedProyecto: null,
-      selectedCliente: null,
-
-      //Selected data in form
-      selectedIds: [],
-      selectedUEId: [],
+      //IDs seleccionados
       selectedProyectoId: [],
-      selectedClienteId: [],
-
-      //Data from back-end
-      unidadesEjecucion: [],
-
-      // Boolean para mostrar tablas
-      showProyectosRentabilidad: false,
-      showProyectosSinRentabilidad: false,
-
+      selectedUEIds: [],
+      selectedClientsIds: [],
+      //Modals of expanded data
+      expanded: [],
+      //Spinner
+      dialogLoadSpinner : false,
+      message : '',
       // String for searching
-      search: '',
-      // Model of the excel loading
-      loadingExcel: false,
-
+      search: "",
       // Listas de proyectos
-      itemsProyectoRentabilidad: [],
-      itemsProyectoSinRentabilidad: [],
+      itemsProjects: [],
+      //headers
+      headers: [
+        {text: this.$t("lCode"), value: "code", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+        {text: this.$t("lName"), value: "name", align: "left", sortable: false, filterable: true, width: "15%",class: "headerTableColor"},
+        {text: this.$t("lEU"), value: "unitExecution", align: "left", filterable: true, width: "20%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lDevelopmentType"), value: "developmentType", align: "left", filterable: true, width: "15%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lClient"), value: "client", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lStartDate"), value: "fechaInicio", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lEndDate"), value: "fechaFin", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: this.$t("lWarrantyDate"), value: "fechaGarantia", align: "left", filterable: true, width: "10%", sortable: false,class: "headerTableColor"},
+        {text: "", value: "data-table-expand",align: "center", sortable: false, filterable: false,class: "headerTableColor"},
+      ],
+      headersDatails: [
+        {text: this.$t("lMonth"), value: "month", align: "left", sortable: false, filterable: true, width: "8%",class: "headerTableColor"},
+        {text: this.$t("lAdvenceLevel"), value: "progress", align: "left", sortable: false, filterable: true, width: "8%",class: "headerTableColor"},
+        {text: this.$t("lEarnings"), value: "earnings", align: "left", sortable: false, filterable: true, width: "10%",class: "headerTableColor"},
+      ],
 
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-      },
-    }
+    };
   },
   methods: {
-
-    editItem(item) {
-      let idProyectoEdit = item.codigo.toString();
-      this.$router.push('/intranet/gestionProyectos/proyecto/' + idProyectoEdit + '/rentabilidad');
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
     },
-
-    searchConsultaAdmin() {
-      this.buscar = true
-    },
-
-    saveUESelector(unidadesEjecucion){
-      this.selectedUEId = []
-      this.selectedUE = unidadesEjecucion
-      for (let ue of unidadesEjecucion) {
-        this.selectedUEId.push(ue.idUnidadEjecucion)
-      }
-      this.dialogUESelector = false
-    },
-
-    saveProyectoSelector(proyectos){
-      this.selectedProyectoId = []
-      this.selectedProyecto = proyectos
-      for (let pr of proyectos) {
-        this.selectedProyectoId.push(pr.idProyecto)
-      }
-      this.dialogProyectoSelector = false
-    },
-
-    saveRTSelector(responsablesTecnicos){
-      this.selectedRTId = []
-      this.selectedRT = responsablesTecnicos
-      for (let rt of responsablesTecnicos) {
-        this.selectedRTId.push(rt.idCiaEmpleado)
-      }
-      this.dialogRTSelector = false
-    },
-
-    saveRCSelector(responsablesComerciales){
-      this.selectedRCId = []
-      this.selectedRC = responsablesComerciales
-      for (let rc of responsablesComerciales) {
-        this.selectedRCId.push(rc.idCiaEmpleado)
-      }
-      this.dialogRCSelector = false
-    },
-
-    saveClienteSelector(clientes){
-      this.selectedClienteId = []
-      this.selectedCliente = clientes
-      for (let cl of clientes) {
-        this.selectedClienteId.push(cl.idCliente)
-      }
-      this.dialogClienteSelector = false
-    },
-
-    getEU() {
-      this.unidadesEjecucion = []
-      let filteredActive = true;
-      unidadesEjecucionService.getEU(filteredActive)
-          .then((response) => {
-            this.unidadesEjecucion = response.data
-          })
-          .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
-          })
+    formatterEuro(value) {
+     let result = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR'})
+     return result.format(value)
     },
 
     getRentabilidadProyectos() {
-      consultasRentabilidadService.getRentabilidadProyectos(this.fechaInicio + '-01', this.fechaFin + '-31', this.selectedProyectoId, this.selectedUEId, this.selectedRTId, this.selectedRCId, this.selectedClienteId)
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+      this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+      this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+      this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+
+      consultasRentabilidadService.getDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
+        .then((response) => {
+          this.itemsProjects = [];
+          this.itemsProjects = response.data;
+          if (this.itemsProjects.length == 0) {
+            this.gestionAvisos("warning",this.$t("tInfoAlert"),this.$t("lNoDataProfitability"), false, false);
+          }
+          this.dialogLoadSpinner = false
+        })
+        .catch((error) => {
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
+          this.dialogLoadSpinner = false
+        });
+    },
+
+    confirmExport( ){
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicio = this.$refs.componenteCabecera.filterStartMonth
+      this.fechaFin = this.$refs.componenteCabecera.filterFinalMonth
+
+      if ( this.fechaInicio && this.fechaFin) {
+
+        this.gestionAvisos("question",this.$t("tExport"),this.$t("lExportGeneral"),true, true)
+        this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.exportConsulta();
+          }
+        })
+      } else {
+        this.exportConsulta()
+      }
+
+    },
+
+    exportConsulta(){
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lProcessingExcel')
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.selectedProyectoId = this.$refs.componenteCabecera.selectedProyectoId
+        this.selectedUEIds = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds
+        this.selectedClientsIds = this.$refs.componenteCabecera.clientesSelectedFilter
+
+        consultasRentabilidadService.exportDistribucionMensualIngresos(this.fechaInicio +"-01", this.fechaFin +"-31", this.selectedProyectoId, this.selectedUEIds, this.selectedClientsIds)
           .then((response) => {
-            this.itemsProyectoRentabilidad = response.data.key
-            this.showProyectosRentabilidad = response.data.key.length != 0
-            this.itemsProyectoSinRentabilidad = response.data.value
-            this.showProyectosSinRentabilidad = response.data.value.length != 0
-            if(!this.showProyectosRentabilidad && !this.showProyectosSinRentabilidad)
-              gestionarAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoDataProfitability'))
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", `DistribucionMensualIngresos.${this.fechaInicio}-01_${this.fechaFin}-31.xlsx`)
+            document.body.appendChild(link)
+            link.click()
+
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            console.log(error)
+            this.dialogLoadSpinner = false
           })
+
     },
 
-    getColor (estado) {
-      if (estado === 'Baja') return 'red'
-      else if (estado === 'Media') return 'yellow'
-      else return 'green'
-    },
   },
   computed: {
-
     pageTitle() {
-      return this.$route.meta.title
+      return this.$route.meta.title;
     },
   },
-  mounted() {
-    this.getEU()
-  },
-}
+  
+};
 </script>

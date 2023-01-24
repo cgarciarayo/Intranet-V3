@@ -18,8 +18,8 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(TipoDesarrolloOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(TipoDesarrolloOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static TipoDesarrolloOnStartupCache instance = null;
@@ -32,7 +32,7 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
     private HashMap<String, CtTiposDesarrollo> tipoDesarrolloHashMapByName;
 
     /* JPA repository interface for tipoDesarrollo */
-    private TipoDesarrolloRepository tipoDesarrolloRepository = ApplicationContextHolder.getContext().getBean(TipoDesarrolloRepository.class);
+    private final TipoDesarrolloRepository tipoDesarrolloRepository = ApplicationContextHolder.getContext().getBean(TipoDesarrolloRepository.class);
 
     //constructor oculto
     private TipoDesarrolloOnStartupCache() {
@@ -57,7 +57,7 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -79,13 +79,13 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
         log.info(String.format("initMaps PcmNenPrTCampaignData - time [%s]", endTime - startTime));
     }
 
-    private List<CtTiposDesarrollo> getTipoDesarrolloList(){
+    private List<CtTiposDesarrollo> getTipoDesarrolloList() {
         List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAll(Sort.by(Sort.Direction.DESC, "nombre"));
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;
     }
 
-    private List<CtTiposDesarrollo> getTipoDesarrolloListFiltered(){
+    private List<CtTiposDesarrollo> getTipoDesarrolloListFiltered() {
         List<CtTiposDesarrollo> list = tipoDesarrolloRepository.findAllFilterActives();
         log.debug("TipoDesarrolloList size = {}", list.size());
         return list;
@@ -93,12 +93,13 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
 
     private HashMap<Integer, CtTiposDesarrollo> getAllTipoDesarrolloById(List<CtTiposDesarrollo> tipoDesarrolloList) {
         HashMap<Integer, CtTiposDesarrollo> map = new HashMap<>();
-        tipoDesarrolloList.forEach( tipoDesarrollo -> {
-            log.trace("inserting <k={},v={}>",  tipoDesarrollo.getIdTipoDesarrollo(),  tipoDesarrollo);
-            map.put( tipoDesarrollo.getIdTipoDesarrollo(),  tipoDesarrollo);
+        tipoDesarrolloList.forEach(tipoDesarrollo -> {
+            log.trace("inserting <k={},v={}>", tipoDesarrollo.getIdTipoDesarrollo(), tipoDesarrollo);
+            map.put(tipoDesarrollo.getIdTipoDesarrollo(), tipoDesarrollo);
         });
         return map;
     }
+
     private HashMap<String, CtTiposDesarrollo> getAllTipoDesarrolloByName(List<CtTiposDesarrollo> tipoDesarrolloList) {
         HashMap<String, CtTiposDesarrollo> map = new HashMap<>();
         tipoDesarrolloList.forEach(tipoDesarrollo -> {
@@ -108,24 +109,25 @@ public class TipoDesarrolloOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtTiposDesarrollo getTipoDesarrolloById(Integer id){
+    public CtTiposDesarrollo getTipoDesarrolloById(Integer id) {
         synchronized (lock) {
             return tipoDesarrolloHashMapById.get(id);
         }
     }
-    public CtTiposDesarrollo getTipoDesarrolloByName(String name){
+
+    public CtTiposDesarrollo getTipoDesarrolloByName(String name) {
         synchronized (lock) {
             return tipoDesarrolloHashMapByName.get(name);
         }
     }
 
-    public List<CtTiposDesarrollo> getAllTipoDesarrollo(){
+    public List<CtTiposDesarrollo> getAllTipoDesarrollo() {
         synchronized (lock) {
             return tipoDesarrolloList;
         }
     }
 
-    public List<CtTiposDesarrollo> getAllTipoDesarrolloFilterActive(){
+    public List<CtTiposDesarrollo> getAllTipoDesarrolloFilterActive() {
         synchronized (lock) {
             return tipoDesarrolloListFilterActive;
         }

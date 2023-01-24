@@ -1,10 +1,12 @@
 <template>
+  <div>
   <v-dialog
       v-model="dialogEmpleadoSelector"
       persistent
       max-width="1000px"
       hide-overlay
-      transition="dialog-bottom-transition">
+      transition="dialog-bottom-transition"
+      @click:outside="cancel">
     <div>
       <v-card>
         <div class="mt-5 pl-5" v-if=this.pageTitleFinal>
@@ -51,26 +53,27 @@
         <v-card-actions>
           <v-spacer></v-spacer>
           <v-btn
-              color="secondary"
-              @click="cancel"
-          >
-            {{ $t('bCancel') }}
-          </v-btn>
-          <v-btn
               color="primary"
               @click="save"
           >
             {{ $t('bSave') }}
+          </v-btn>
+          <v-btn
+              :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"
+              @click="cancel"
+          >
+            {{ $t('bCancel') }}
           </v-btn>
           <v-spacer></v-spacer>
         </v-card-actions>
       </v-card>
     </div>
   </v-dialog>
+  </div>
 </template>
 <script>
 import {empleadosService} from '@/services/mantenimiento/empleados.service.js'
-import {gestionarErrores} from "@/mixins/gestionAvisos";
+import dialogAvisos from "@/components/Avisos/Dialog";
 const originView = 'selectorEmpleadosRT'
 
 export default {
@@ -96,12 +99,25 @@ export default {
       default: false
     },
   },
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
       empleados: [],
       usserLoggedIn: {},
       IdEmpleadoManager: null,
-      empleadoManager: [],
       search: '',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
@@ -115,23 +131,34 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
+        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSurname'), value: 'primerApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'left', sortable: true, filterable: true, width: 'auto' },
+        { text: this.$t('lEmail'), value: 'email', align: 'left', sortable: true, filterable: true, width: 'auto' }
       ],
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+
     retrieveEmpleadosForRT () {
       empleadosService.getAllEmployees(true, originView)
           .then((response) => {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     retrieveEmpleadosByManager () {
@@ -140,8 +167,8 @@ export default {
             this.empleados = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error', this.$t('lErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     cancel(){
@@ -172,8 +199,8 @@ export default {
         this.retrieveEmpleadosByManager();
       })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error', this.$t('lErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     getUserLogged(){
@@ -190,6 +217,9 @@ export default {
       }else {
         return this.pageTitle
       }
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
     },
   },
   watch: {

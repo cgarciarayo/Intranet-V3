@@ -25,8 +25,13 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
     @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto in :idProyecto")
     List<PrEquiposTrabajo> findById(@Param("idProyecto") List<Integer> idProyecto);
 
-    @Query(value = "SELECT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
+    @Query(value = "SELECT new EmEmpleados(pe.empleado.idCiaEmpleado, pe.empleado.nombre, pe.empleado.primerApellido, " +
+            "pe.empleado.segundoApellido, pe.empleado.email, pe.empleado.oficina, pe.empleado.puesto) " +
+            "FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto = :idProyecto")
     List<EmEmpleados> getEmpleadosDelProyectoById(@Param("idProyecto") Integer idProyecto);
+
+    @Query(value = "SELECT pr FROM PrEquiposTrabajo pr WHERE pr.idProyecto = :idProyecto")
+    List<PrEquiposTrabajo> getEquiposTrabajoById(@Param("idProyecto") Integer idProyecto);
 
     @Query(value = "SELECT DISTINCT pe.proyecto.idProyecto FROM PrEquiposTrabajo pe " +
             "GROUP BY pe.proyecto.idProyecto HAVING count(pe.empleado.idEmpleado)>1")
@@ -37,14 +42,14 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     //Query para seleccionar todos los ids de los empleados asignados a una lista de proyectos, sin duplicados
     @Query(value = "SELECT DISTINCT pe.empleado.idCiaEmpleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
-    List<Integer> getEmployeesIdsByProjectsIds(@Param("projectsIds")List<Integer>  projectsIds);
+    List<Integer> getEmployeesIdsByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
 
     //Query para seleccionar todos los los empleados asignados a una lista de proyectos, sin duplicados
     @Query(value = "SELECT DISTINCT pe.empleado FROM PrEquiposTrabajo pe WHERE pe.proyecto.idProyecto IN :projectsIds")
-    List<EmEmpleados> getEmployeesByProjectsIds(@Param("projectsIds")List<Integer>  projectsIds);
+    List<EmEmpleados> getEmployeesByProjectsIds(@Param("projectsIds") List<Integer> projectsIds);
 
-    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.empleado.idCiaEmpleado = :idCiaEmpleado " +
-            "and pe.proyecto.idProyecto = :idProyecto ")
+    @Query(value = "SELECT pe FROM PrEquiposTrabajo pe WHERE pe.idCiaEmpleado = :idCiaEmpleado " +
+            "and pe.idProyecto = :idProyecto")
     PrEquiposTrabajo findByIdCiaEmpleadoAndIdProyecto(@Param("idCiaEmpleado") Integer idCiaEmpleado,
                                                       @Param("idProyecto") Integer idProyecto);
 
@@ -59,4 +64,8 @@ public interface EquiposTrabajoRepository extends JpaRepository<PrEquiposTrabajo
 
     @Query(value = "SELECT COUNT(pe) FROM PrEquiposTrabajo pe WHERE pe.empleado.idPuesto IN :puestosAnalysts AND pe.proyecto.idProyecto = :idProyecto")
     boolean areAnalystsInProject(@Param("puestosAnalysts") List<Integer> puestosAnalysts, @Param("idProyecto") Integer idProyecto);
+
+    @Modifying
+    @Query(value = "UPDATE PrEquiposTrabajo pe SET pe.fechaInicio = :fechaInicio, pe.fechaFin = :fechaFin WHERE pe.idCiaEmpleado = :idCiaEmpleado AND pe.idProyecto = :idProyecto")
+    void updateFechasEquipoTrabajo(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProyecto") Integer idProyecto);
 }

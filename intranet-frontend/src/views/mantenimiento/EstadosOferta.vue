@@ -1,148 +1,80 @@
 <template>
   <div>
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
-        <!-- Card con el filtro de búsqueda, el botón de alta, y checkbox -->
-        <v-card-title>
-          <v-text-field
-              v-model="search"
-              class="mr-6"
-              append-icon="mdi-magnify"
-              :label="$t('lFilter')"
-              single-line
-              hide-details
-          ></v-text-field>
-          <v-checkbox
-              v-model="filterActive"
-              hide-details
-              :label="$t('lSeeActive')"
-              @change="retrieveEstadosOferta"
-          ></v-checkbox>
-          <v-spacer></v-spacer>
-          <v-spacer></v-spacer>
-          <v-btn
-              right
-              hide-details
-              color="primary"
-              @click="addItem()"
-          >{{ $t('bAdd') }}
-          </v-btn>
-        </v-card-title>
-
-        <!-- Data table con configuración de cabeceras, elementos, filtro de búsqueda, loading y texto de carga y de footer personalizados-->
-        <v-data-table
-            :headers="headers"
-            :items="elements"
-            :search="search"
-            :loading="this.elements.length === 0"
-            :loading-text="$t('lLoading')"
-            sort-by="nombre"
-            :footer-props="footerProps"
-        >
-          <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
-          <template v-slot:top>
-            <v-dialog v-model="dialogSave"
-                      persistent
-                      max-width="35%">>
-              <v-form ref="form">
-                <v-card tile>
-                  <v-card-title>
-                    <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-                  <v-card-text>
-                    <v-container>
-                      <v-row justify="space-between">
-                        <v-col
-                            cols="12"
-                            md="12"
-                        >
-                          <v-text-field
-                              v-model.trim="editedItem.nombre"
-                              :rules="[rules.validations.required,rules.validations.notEmptyText, rules.maxLengthName]"
-                              :placeholder="$t('lRequiredPlaceholder')"
-                              :label="$t('lName')"
-                              append-icon="mdi-account-outline"
-                          ></v-text-field>
-                        </v-col>
-                      </v-row>
-                    </v-container>
-                  </v-card-text>
-
-                  <v-card-actions>
-                    <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
-                    <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
-                    <v-spacer></v-spacer>
-                  </v-card-actions>
-                </v-card>
-              </v-form>
-            </v-dialog>
-          </template>
-
-          <!-- Personalización de columna de acciones con los botones de edición y baja -->
-          <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'primary'"
-                    :disabled="!!item.fechaBaja"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="editItem(item)"
-                >
-                  mdi-pencil
-                </v-icon>
-              </template>
-              <span>{{ $t('ttEdit') }}</span>
-            </v-tooltip>
-            <v-tooltip top>
-              <template v-slot:activator="{ on, attrs }">
-                <v-icon
-                    :color="item.fechaBaja? 'secondary':'error'"
-                    :disabled="!!item.fechaBaja"
-                    class="mr-2"
-                    v-bind="attrs"
-                    v-on="on"
-                    @click="deleteItem(item)"
-                >
-                  mdi-delete
-                </v-icon>
-              </template>
-              <span>{{ $t('ttDeactivate') }}</span>
-            </v-tooltip>
-          </template>
-
-          <!-- Personalización de footer de tabla para locale -->
-          <template v-slot:[`footer.page-text`]="props">
-            {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-          </template>
-        </v-data-table>
-      </v-card>
-    </div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent">
+    </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"/>
+    <componente-cabecera  ref="componenteCabecera"
+                          :page-title="pageTitle" 
+                          :flag-search="true"
+                          :search="search" 
+                          :filter-search-function="filterSearchFunction"
+                          :flag-filter-active="true"
+                          :filter-active-function="retrieveEstadosOferta" 
+                          :add-function="addItem">
+    </componente-cabecera>
+    <componente-dialogo ref="componenteDialogo"
+                        :ancho="ancho"
+                        :cerrar="close"
+                        :dialogo="dialogSave"
+                        :itemPorDefecto="defaultPosition"
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle"
+                        :flagNombre="true">
+      </componente-dialogo>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem"></componente-tabla>
   </div>
 </template>
 
 <script>
 import { estadosOfertaService } from '@/services/mantenimiento/estadosOferta.service.js'
-import validations from '@/mixins/validations'
-import {mostrarSolicitudConfirmarOperacion, gestionarAvisos, gestionarErrores} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
+  components:{
+    componenteTabla,
+    ComponenteCabecera,
+    LoadSpinner,
+    dialogAvisos,
+    ComponenteDialogo
+  },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      nuevo: false,
       filterActive: true,
       elements: [],
       dialogSave: false,
       search: '',
-      rules: {
-        validations: validations,
-        maxLengthName: value => {
-          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
-        },
-      },
+      ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
         'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
@@ -158,8 +90,8 @@ export default {
         idCiaUsuarioModi: ''
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' }
+        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
+        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' ,class: "headerTableColor"}
       ],
       defaultPosition: {
         idEstadoOferta: -1,
@@ -173,101 +105,135 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
     addItem () {
+      this.nuevo = true
       this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.elements.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      this.nuevo = this.editedIndex === -1;
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteItemConfirm()
+                } else if (result.isDismissed) {
+                  this.closeDelete()
+                }
+              })
     },
     close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
       this.dialogSave = false
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
-      this.clearValidations()
     },
     closeDelete () {
-      this.editedItem = Object.assign({}, this.defaultPosition)
-      this.editedIndex = -1
-      this.clearValidations()
+      this.resetearEditedItem()
     },
     deleteItemConfirm () {
       this.dischargeEstadoOferta()
       this.closeDelete()
     },
-    saveItemConfirm () {
-      if (this.validate()) {
-
-        this.saveEstadoOferta()
-        this.close()
-      }
+    saveItemConfirm (editedItem) {
+      this.saveEstadoOferta(editedItem)
+      this.close()
     },
     retrieveEstadosOferta () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      this.filterActive = this.$refs.componenteCabecera.filterActive
       estadosOfertaService.getAllEstadosOferta(this.filterActive)
           .then((response) => {
             this.elements = response.data
-
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.dialogLoadSpinner = false
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     dischargeEstadoOferta () {
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lOnlySaving')
       estadosOfertaService.dischargeEstadoOferta(this.editedItem.idEstadoOferta)
           .then(() => {
             this.retrieveEstadosOferta()
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.dialogLoadSpinner = false
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    saveEstadoOferta () {
+    saveEstadoOferta (editedItem) {
+      this.editedItem = editedItem
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lOnlySaving')
       if (this.editedItem.idEstadoOferta === -1) {
         estadosOfertaService.createEstadoOferta(this.editedItem)
             .then(() => {
+              this.dialogLoadSpinner = false
+              this.resetearEditedItem()
               this.retrieveEstadosOferta()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lOnlySaving')
         estadosOfertaService.updateEstadoOferta(this.editedItem)
             .then(() => {
+              this.dialogLoadSpinner = false
+              this.resetearEditedItem()
               this.retrieveEstadosOferta()
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.dialogLoadSpinner = false
+              this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },
-    validate () {
-      return this.$refs.form.validate()
-    },
-    clearValidations () {
-      if (this.$refs.form) {
-        return this.$refs.form.reset()
-      }
-    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+    }
   },
   computed: {
     itemDialogTitle () {
@@ -275,7 +241,17 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        })
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   mounted () {
     this.retrieveEstadosOferta()

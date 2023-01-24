@@ -10,7 +10,6 @@ import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.data.domain.Sort;
 
-
 import java.util.HashMap;
 import java.util.List;
 
@@ -53,7 +52,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         log.info("initMaps()");
         long startTime = System.currentTimeMillis();
 
@@ -74,7 +73,7 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         log.info(mensaje);
     }
 
-    private List<CtCompromisos> getCompromisoList(){
+    private List<CtCompromisos> getCompromisoList() {
         CompromisoRepository compromisoRepository = ApplicationContextHolder.getContext().getBean(CompromisoRepository.class);
         compromisoList = compromisoRepository.findAll(Sort.by(Sort.Direction.ASC, "nombre"));
         log.debug("CompromisoList size = {}", compromisoList.size());
@@ -99,17 +98,19 @@ public class CompromisosOnStartupCache implements ObserverInterface {
         return map;
     }
 
-    public CtCompromisos getCompromisoById(Integer id){
+    public CtCompromisos getCompromisoById(Integer id) {
         synchronized (lock) {
             return compromisoHashMapById.get(id);
         }
     }
-    public CtCompromisos getCompromisoByName(String nombre){
+
+    public CtCompromisos getCompromisoByName(String nombre) {
         synchronized (lock) {
             return compromisoHashMapByName.get(nombre);
         }
     }
-    public List<CtCompromisos> getAllCompromiso(){
+
+    public List<CtCompromisos> getAllCompromiso() {
         synchronized (lock) {
             return compromisoList;
         }

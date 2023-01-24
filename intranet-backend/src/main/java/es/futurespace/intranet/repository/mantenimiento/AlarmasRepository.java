@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -35,18 +34,18 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
             "al.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE al.idAlarma = :idAlarma")
     void updateAlarma(@Param("nombre") String nombre,
-                           @Param("periodicidad") Integer periodicidad,
-                           @Param("descripcion") String descripcion,
-                           @Param("columnasEmail") Integer columnasEmail,
-                           @Param("tipoNotificacion") String tipoNotificacion,
-                           @Param("consulta") String consulta,
-                           @Param("asunto") String asunto,
-                           @Param("fechaInicio") Date fechaInicio,
-                           @Param("plantilla") String plantilla,
-                           @Param("tipoAlarma") Boolean tipoAlarma,
-                           @Param("estado") Boolean estado,
-                           @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
-                           @Param("idAlarma") Integer idAlarma);
+                      @Param("periodicidad") Integer periodicidad,
+                      @Param("descripcion") String descripcion,
+                      @Param("columnasEmail") Integer columnasEmail,
+                      @Param("tipoNotificacion") String tipoNotificacion,
+                      @Param("consulta") String consulta,
+                      @Param("asunto") String asunto,
+                      @Param("fechaInicio") Date fechaInicio,
+                      @Param("plantilla") String plantilla,
+                      @Param("tipoAlarma") Boolean tipoAlarma,
+                      @Param("estado") Boolean estado,
+                      @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
+                      @Param("idAlarma") Integer idAlarma);
 
     @Modifying
     @Transactional
@@ -56,6 +55,6 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
             "al.estado = false " +
             "WHERE al.idAlarma = :idAlarma")
     void dischargeAlarma(@Param("fechaBaja") Date fechaBaja,
-                           @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja,
-                           @Param("idAlarma") Integer idAlarma);
+                         @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja,
+                         @Param("idAlarma") Integer idAlarma);
 }

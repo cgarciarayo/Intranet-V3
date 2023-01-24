@@ -1,201 +1,309 @@
 package es.futurespace.intranet.controller.rentabilidad;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
-import es.futurespace.intranet.security.SecurityUtils;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
-import es.futurespace.intranet.utils.definitions.IntranetGlobalDefinitions;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.poi.ss.formula.functions.T;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamSource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
+import javax.servlet.ServletContext;
+import java.io.IOException;
+import java.nio.file.NoSuchFileException;
 import java.util.Date;
 import java.util.List;
 
 @Controller
-@RequestMapping("/api/ofertas")
+@RequestMapping(ApiConstants.OFERTASCONTROLLER_PATH)
 @CrossOrigin
 public class OfertasController {
 
     private final Logger log = FsLogManager.getLogger(OfertasController.class);
 
+    private final OfertasService ofertasService;
+
     @Autowired
-    private OfertasService ofertasService;
+    private ServletContext servletContext;
+
+    @Autowired
+    public OfertasController(OfertasService ofertasService) {
+        this.ofertasService = ofertasService;
+    }
 
     /**
      * GET  /ofertaProyecto/:id : obtiene todas las ofertas del proyecto con id "id" .
+     *
      * @param idProyecto el identificador del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas, o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/ofertaProyecto/{idProyecto}",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) {
+    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
-            log.info("[{}] {} - ofertas del proyecto [{}]", userLoggedIn, RequestMethod.GET, idProyecto);
+            log.info(LogConstants.LOG_GET_OFERTASPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        }
+        catch (Exception e) {
+           throw new IntranetException(PrOfertas.class,idProyecto);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET /getIdsProyectosWithOfertas:  obtiene una lista con los ids de proyectos que tienen ofertas
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ids de proyectos con ofertas,
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getIdsProyectosWithOfertas",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() {
+    public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            log.info("[{}] {} - proyectos con ofertas", userLoggedIn, RequestMethod.GET);
+        try {
+            log.info(LogConstants.LOG_GET_PROYECTOSCONOFERTA, userLoggedIn, RequestMethod.GET);
             List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(idsProyectos, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * GET /getOfertasByIdProyecto/{idProyecto}: Devuelve la lista de oferta de un proyecto
+     *
      * @param idProyecto id del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas del proyecto con id "idProyecto",
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getOfertasByIdProyecto/{idProyecto}",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto){
+    public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            log.info("[{}] {} - getOfertasByIdProyecto del proyecto: [{}]", userLoggedIn, RequestMethod.GET, idProyecto);
+        try {
+            log.info(LogConstants.LOG_GET_OFERTASBYIDPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(ofertas, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        }
+        catch (Exception e) {
+            throw new IntranetException(PrOfertas.class,idProyecto);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     /**
      * PUT /bajaOfertas: Pone fechaBaja a unas ofertas determinadas
-     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta dada de baja,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/bajaOferta",
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) {
+    public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        try{
-            log.info("[{}] {} - Dar de baja ofertas con id: [{}]", userLoggedIn, RequestMethod.PUT, idOferta);
-            httpStatus = HttpStatus.OK;
+        try {
+            log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
             Date fechaActual = new Date(System.currentTimeMillis());
             Integer ofertaDadaDeBaja = ofertasService.bajaOferta(idOferta, fechaActual, userLoggedIn);
-            return new ResponseEntity<>(ofertaDadaDeBaja, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
     /**
-     * POST /crearOfertas: Pone fechaBaja a unas ofertas determinadas
-     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
+     * POST /crearOfertas: Da de alta una oferta
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body la oferta creada,
      * o con estado 500 (Internal Server Error)
      */
-    @PostMapping(value = "/crearOferta",
+    @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) {
+    public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
 
-        if (userLoggedIn == null) {
-            log.debug(IntranetGlobalDefinitions.OFERTASRESOURCE_ERROR_LOGIN_DEFAULT);
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
+        checkCurrentUserIsLogged(userLoggedIn);
 
-        try{
-            log.info("[{}] {} - Dar de alta ofertas: [{}]", userLoggedIn, RequestMethod.PUT, oferta);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        try {
+            log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
+            return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), HttpStatus.OK);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
     /**
      * PUT /editarOferta: Actualiza la información de una oferta concreta
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta actualizada,
      * o con estado 500 (Internal Server Error)
      */
-    @PutMapping(value = "/editarOferta",
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) {
+    public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        try{
-            log.info("[{}] {} - Editar oferta con id: [{}]", userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
-            httpStatus = HttpStatus.OK;
+        try {
+            log.info(LogConstants.LOG_UPDATE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
             PrOfertas ofertaUpdate = ofertasService.editarOferta(oferta, userLoggedIn);
-            return new ResponseEntity<>(ofertaUpdate, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+            return new ResponseEntity<>(ofertaUpdate, HttpStatus.OK);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
     /**
      * GET /getOfertaVacia:  obtiene una lista con los ids de proyectos que tienen ofertas
+     *
      * @return el ResponseEntity con estado 200 (OK) y en el body la oferta vacía,
      * o con estado 500 (Internal Server Error)
      */
-    @GetMapping(value = "/getOfertaVacia",
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERVACIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<PrOfertas> getOfertaVacia() {
+    public ResponseEntity<PrOfertas> getOfertaVacia() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try{
-            log.info("[{}] {} - Devolver Oferta vacía", userLoggedIn, RequestMethod.GET);
+        try {
+            log.info(LogConstants.LOG_OBTENER_OFERTASVACIAS, userLoggedIn, RequestMethod.GET);
             PrOfertas newOffer = new PrOfertas();
             httpStatus = HttpStatus.OK;
             return new ResponseEntity<>(newOffer, httpStatus);
-        } catch (Exception e){
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally{
-            log.info("[{}] Response {}", userLoggedIn, httpStatus);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
+    /**
+     * POST /altaOferta: Guarda una oferta adjunta cuando se da de alta una oferta desde el bloque
+     * de Documentacion/Alta oferta de la aplicación.
+     *
+     * @return
+     */
+    @PostMapping(value = ApiConstants.OFERTASCONTROLLER_GUARDAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        try {
+            if (!multipartFile.isEmpty()) {
+                // Se obtiene la extensión del archivo adjunto a la oferta
+                String extension = multipartFile.getOriginalFilename().split("\\.")[1];
+                if (!extension.equals("pdf") && !extension.equals("docx") && !extension.equals("xlsx"))
+                    return ResponseEntity.status(500).body(null);
+            }
+            log.info(LogConstants.LOG_CREATE_NUEVAOFERTA, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
+            httpStatus = HttpStatus.OK;
+            String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
+            return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
+                    nombreFichero), httpStatus);
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(PrOfertas.class);
+        } finally {
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
+    /**
+     * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
+     *
+     * @param urlFichero
+     * @return
+     * @throws IOException
+     */
+    @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
+    public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException, IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        Resource resource = null;
+        try {
+            resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
+
+        } catch(NoSuchFileException e){
+            log.error(e);
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
+        } catch (IOException e) {
+            log.error(e);
+            throw new IntranetException(IntranetException.class, urlFichero);
+        }
+
+        if (resource == null) {
+            throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
+        }
+        // Se obtiene el tipo de archivo que se va a descargar
+        String mineType;
+        if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
+            mineType = Constants.MINE_TYPE_OFFICE_SHEET_OFERTAS;
+        } else if (urlFichero.endsWith(".docx")) {                      // Si el fichero es de tipo .docx, .ppt,...
+            mineType = Constants.MINE_TYPEMSWORD_OFERTAS;
+        } else if (urlFichero.endsWith(".pdf")) {                       // Para los ficheros con .pdf
+            mineType = this.servletContext.getMimeType(urlFichero);
+        } else {
+            // Formato de archivo incorrecto incorrecto
+            throw new IntranetException(ErroresEnum.INVALID_FILE_EXTENSION);
+        }
+
+        MediaType mediaType = MediaType.parseMediaType(mineType);
+
+        // Se crean las cabeceras HTTP para que el front sepa de que tipo es el fichero que esta retornando, nombre, etc...
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + resource.getFilename());
+        headers.add(Constants.DOWNLOAD_FILE_NAME_OFERTAS, resource.getFilename());
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(mediaType)
+                .contentLength(resource.contentLength())
+                .body(resource);
+    }
+
+    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
+        if (userLoggedIn == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+        }
+    }
 }

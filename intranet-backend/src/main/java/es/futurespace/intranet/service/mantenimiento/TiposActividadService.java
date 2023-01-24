@@ -12,13 +12,15 @@ import java.util.List;
 public interface TiposActividadService {
 
 
-    CtTiposActividad createTipoActividad (CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
 
     CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
 
     CtTiposActividad bajaTipoActividad(Integer idTipoActividad, String userLoggedIn) throws Exception;
 
     List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive);
+
+    List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn);
 
     List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive);
 

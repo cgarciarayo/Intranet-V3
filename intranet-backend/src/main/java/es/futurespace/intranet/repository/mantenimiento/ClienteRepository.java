@@ -28,12 +28,15 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     //Obtiene un Cliente por su nombre
     ClClientes findByNombreLike(String nombre);
 
+    //Obtiene un Cliente por su CIF
+    ClClientes findByCif(String cif);
+
     //Devuelve la lista de clientes con paginación dependiendo del parámetro
     // que se introduzca en el filtro de búsqueda
     @Query(value = "SELECT * FROM CL_CLIENTES cl LEFT OUTER JOIN CT_TIPOS_CLIENTE ct ON cl.idTipoCliente = ct.idTipoCliente " +
-                   "LEFT OUTER JOIN CT_SECTORES s ON cl.idSector= s.idSector WHERE CAST(cl.idCliente as CHAR) LIKE %:userTextFilter% " +
-                   "or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or ct.nombre LIKE %:userTextFilter% " +
-                   "or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
+            "LEFT OUTER JOIN CT_SECTORES s ON cl.idSector= s.idSector WHERE CAST(cl.idCliente as CHAR) LIKE %:userTextFilter% " +
+            "or cl.nombre LIKE %:userTextFilter% or cl.cif LIKE %:userTextFilter%  or ct.nombre LIKE %:userTextFilter% " +
+            "or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<ClClientes> findClientesPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
 
@@ -76,13 +79,17 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     @Query(value = "SELECT c.idCliente FROM ClClientes c WHERE c.idCliente IN(:idsCliente)" +
             "AND c.idCiaEmpleadoTamSdm =:idCiaEmpleadoTamSdm")
     List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
-                                               @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm) ;
+                                               @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm);
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //Devuelve una lista con todos los clientes pero en objetos ClienteLimitedDTO
     @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
             "cl.pais.nombre) FROM ClClientes cl")
     List<ClienteLimitedDTO> getAllClientesLimited();
+
+    //Devuelve una lista con los clientes de los proyectos identificados por su id.
+    @Query("SELECT DISTINCT pr.cliente FROM PrProyectos pr WHERE pr.idProyecto IN :idProyectos")
+    List<ClClientes> getClientesByIdProjects(@Param("idProyectos") List<Integer> idProyectos);
 
     //Devuelve una lista con todos los clientes de los proyectos que hay activos en objetos ClienteLimitedDTO
     @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
@@ -98,6 +105,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     /**
      * Busca todos los proyectos activos en los que el empleado participa como RT, RC, Director o TAM/SDM y obtiene los
      * clientes de esos proyectos
+     *
      * @param idCiaEmpleado el código del empleado en cuestión
      * @return una lista de clientes
      */
@@ -113,6 +121,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     /**
      * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
      * obtiene los clientes de esos proyectos
+     *
      * @param idCiaEmpleado el código del empleado en cuestión
      * @return una lista de clientes
      */

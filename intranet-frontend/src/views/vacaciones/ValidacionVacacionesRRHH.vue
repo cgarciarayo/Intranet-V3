@@ -1,495 +1,129 @@
 <template>
   <div>
-
-    <LoadSpinner
-        :dialogLoadSpinner.sync="dialogLoadSpinner"
-        :message.sync="message"
-        :progressColor.sync="progressColor"
+    <componente-cabecera  :page-title="pageTitle"
+                          :search="search" 
+                          :filter-search-function="filterSearchFunction"
+                          :flag-search="true"
+                          class="pb-20 mb-40">
+    </componente-cabecera>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
     />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <div style="margin-top: 30px !important;">
+    <v-card elevation="0" color="background3" class=" pa-4 mx-3 mb-n12 rounded-xl" tile>
+        <v-tabs v-model="tab"
+                show-arrows
+                hide-slider
+                class="pb-5 mb-2 rounded-lg"
+                background-color="background1"
+                active-class="active-tab"
+                centered
+                >
+          <v-tabs-slider></v-tabs-slider>
+          <v-tab>{{$t('tHolidaysValidationPendingRRHH')}}</v-tab>
+          <v-tab>{{$t('tHolidaysPendingValidation')}}</v-tab>
+          <v-tab>{{$t('lValidated')}}</v-tab>
+          <v-tab>{{$t('lEnjoyed')}}</v-tab>
+        </v-tabs>
+    </v-card>
+        <v-tabs-items v-model="tab" class="transparent">
+          <v-tab-item class="mb-3">
+            <componente-tabla :elements="filteredValidacionRRHH" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
+          </v-tab-item>
+          <v-tab-item class="mb-3">
+          <!-------  Tabla de pendientes de validar
+            <componente-tabla-expandible :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
+                                         :call-reject="confirmarRechazo" :headers="headers"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
+            </componente-tabla-expandible> ------------>
+            <componente-tabla
+                              :elements="filteredValidacionPLandManager" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
+          </v-tab-item>
+          <v-tab-item class="mb-3">
+            <!------ Tabla de vacaciones validadas
+            <componente-tabla-expandible :elements="filteredValidadas"
+                                         :call-reject="confirmarRechazo" :headers="headers"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
+            </componente-tabla-expandible> --------->
+            <componente-tabla
+                              :elements="filteredValidadas" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
 
-    <div class="mt-5 pl-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <div class="ma-5" >
-      <v-card tile elevation="4">
-        <v-card>
+          </v-tab-item>
+          <v-tab-item class="mb-3">
 
-          <v-tabs v-model="tab" show-arrows>
-
-            <v-tabs-slider></v-tabs-slider>
-            <v-tab>Pendientes de validar por RRHH</v-tab>
-            <v-tab>Pendientes de validar</v-tab>
-            <v-tab>Validadas</v-tab>
-            <v-tab>Disfrutadas</v-tab>
-
-          </v-tabs>
-          <v-tabs-items v-model="tab">
-            <v-tab-item>
-
-            <v-card-title>
-              <v-text-field
-                  v-model="search"
-                  class="mr-6"
-                  append-icon="mdi-magnify"
-                  :label="$t('lFilter')"
-                  single-line
-                  hide-details
-              ></v-text-field>
-              <v-spacer></v-spacer>
-              <v-spacer></v-spacer>
-            </v-card-title>
-
-            <v-data-table
-                :headers="headers"
-                :items="validacionRRHH"
-                :search="search"
-                :loading="loading"
-                :loading-text="$t('lLoading')"
-                :no-reults="this.validacionRRHH.length===0"
-                :no-data-text="this.$t('tNoDataAvailable')"
-                sort-by="fechaAlta"
-                :footer-props="footerProps"
-                show-expand
-                item-key="solicitudesVacaciones.idSolicitudVacaciones"
-            >
-
-              <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-                {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
-              </template>
-
-              <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
-              </template>
-
-              <template v-slot:[`item.periodosVacaciones`]="{item}">
-                {{ item.periodosVacaciones.length}}
-              </template>
-
-              <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-chip class="ma-2"
-                            color="primary"
-                            v-bind="attrs"
-                            v-on="on"
-                    >
-                      {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-                    </v-chip>
-                  </template>
-                  <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
-                </v-tooltip>
-              </template>
-
-              <template v-slot:[`item.actions`]="{ item }">
-                <v-tooltip top>
-                  <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        right
-                        hide-details
-                        color="primary"
-                        @click="confirmarValidate(item)"
-                    ><v-icon
-                        color="white"
-                        class="mr-2"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                      mdi-check
-                    </v-icon>{{ $t('tValidate') }}
-                    </v-btn>
-                  </template>
-                  <span>{{ $t('tValidate') }}</span>
-                </v-tooltip>
-                <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                    <v-btn
-                        right
-                        hide-details
-                        color="error"
-                        @click="confirmarRechazo(item)"
-                    ><v-icon
-                        color="white"
-                        class="mr-2"
-                        v-bind="attrs"
-                        v-on="on"
-                    >
-                      mdi-block-helper
-                    </v-icon>{{ $t('tReject') }}
-                    </v-btn>
-                  </template>
-                    <span>{{ $t('tReject') }}</span>
-                </v-tooltip>
-              </template>
-
-              <template v-slot:expanded-item="{ item }">
-                <td :colspan="headers.length">
-                  <div class="row">
-                    <div class="col m1" >
-                      <h3>Periodos de Vacaciones</h3>
-                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                        {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                      </div>
-                    </div>
-                      <div class="col m1">
-                        <h3>Días totales</h3>
-                       <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
-                      </div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                  </div>
-                </td>
-              </template>
-
-            </v-data-table>
-            </v-tab-item>
-            <v-tab-item>
-
-<!--              Tabla de pendientes de validar-->
-
-              <v-card-title>
-                <v-text-field
-                    v-model="search"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilter')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-              </v-card-title>
-
-              <v-data-table
-                  :headers="headers"
-                  :items="validacionPLandManager"
-                  :search="search"
-                  :loading="loading"
-                  :loading-text="$t('lLoading')"
-                  :no-reults="this.validacionPLandManager.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  sort-by="fechaAlta"
-                  :footer-props="footerProps"
-                  show-expand
-                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
-              >
-                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
-                </template>
-
-                <template v-slot:[`item.periodosVacaciones`] = "{item}">
-                      {{ item.periodosVacaciones.length}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-chip class="ma-2"
-                              color="primary"
-                              v-bind="attrs"
-                              v-on="on"
-                      >
-                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-                      </v-chip>
-                    </template>
-                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                          right
-                          hide-details
-                          color="primary"
-                          @click="confirmarValidate(item)"
-                      ><v-icon
-                          color="white"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-                        mdi-check
-                      </v-icon>{{ $t('tValidate') }}
-                      </v-btn>
-                    </template>
-                    <span>{{ $t('tValidate') }}</span>
-                  </v-tooltip>
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                          right
-                          hide-details
-                          color="error"
-                          @click="confirmarRechazo(item)"
-                      ><v-icon
-                          color="white"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-                        mdi-block-helper
-                      </v-icon>{{ $t('tReject') }}
-                      </v-btn>
-                    </template>
-                    <span>{{ $t('tReject') }}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:expanded-item="{ item }">
-                  <td :colspan="headers.length">
-                  <div class="row">
-                    <div class="col">
-                      <h3>Periodos de Vacaciones</h3>
-                      <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                        {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                      </div>
-                    </div>
-                    <div class="col m1">
-                      <h3>Días totales</h3>
-                      <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
-                    </div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                    <div class="col m1"></div>
-                   </div>
-                  </td>
-                </template>
-
-              </v-data-table>
-            </v-tab-item>
-            <v-tab-item>
-
-              <!--              Tabla de vacaciones validadas-->
-
-              <v-card-title>
-                <v-text-field
-                    v-model="search"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilter')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-              </v-card-title>
-
-              <v-data-table
-                  :headers="headers"
-                  :items="validadas"
-                  :search="search"
-                  :loading="loading"
-                  :loading-text="$t('lLoading')"
-                  :no-reults="this.validadas.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  sort-by="fechaAlta"
-                  :footer-props="footerProps"
-                  show-expand
-                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
-              >
-
-                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
-                </template>
-
-                <template v-slot:[`item.periodosVacaciones`]="{item}">
-                  {{ item.periodosVacaciones.length}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-chip class="ma-2"
-                              color="primary"
-                              v-bind="attrs"
-                              v-on="on"
-                      >
-                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-                      </v-chip>
-                    </template>
-                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                          right
-                          hide-details
-                          color="error"
-                          @click="confirmarRechazo(item)"
-                      ><v-icon
-                          color="white"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-                        mdi-block-helper
-                      </v-icon>{{ $t('tReject') }}
-                      </v-btn>
-                    </template>
-                    <span>{{ $t('tReject') }}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:expanded-item="{ item }">
-                  <td :colspan="headers.length">
-                    <div class="row">
-                      <div class="col">
-                        <h3>Periodos de Vacaciones</h3>
-                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                          {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                        </div>
-                      </div>
-                      <div class="col m1">
-                        <h3>Días totales</h3>
-                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
-                      </div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                    </div>
-                  </td>
-                </template>
-
-              </v-data-table>
-            </v-tab-item>
-            <v-tab-item>
-
-              <!--              Tabla de vacaciones disfrutadas-->
-
-              <v-card-title>
-                <v-text-field
-                    v-model="search"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilter')"
-                    single-line
-                    hide-details
-                ></v-text-field>
-                <v-spacer></v-spacer>
-                <v-spacer></v-spacer>
-              </v-card-title>
-              <v-data-table
-                  :headers="headers"
-                  :items="disfrutadas"
-                  :search="search"
-                  :loading="loading"
-                  :loading-text="$t('lLoading')"
-                  :no-reults="this.disfrutadas.length===0"
-                  :no-data-text="this.$t('tNoDataAvailable')"
-                  sort-by="fechaAlta"
-                  :footer-props="footerProps"
-                  show-expand
-                  item-key="solicitudesVacaciones.idSolicitudVacaciones"
-              >
-
-                <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{item}">
-                  {{ item.solicitudesVacaciones.empleado.nombre}} {{ item.solicitudesVacaciones.empleado.primerApellido}} {{ item.solicitudesVacaciones.empleado.segundoApellido}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.fechaAlta`]="{item}">
-                  {{ new Date(item.solicitudesVacaciones.fechaAlta).toLocaleDateString($t('lDateStringFormat').toString())}}
-                </template>
-
-                <template v-slot:[`item.periodosVacaciones`]="{item}">
-                  {{ item.periodosVacaciones.length}}
-                </template>
-
-                <template v-slot:[`item.solicitudesVacaciones.estadoVacaciones.estado`]="{item}">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-chip class="ma-2"
-                              color="primary"
-                              v-bind="attrs"
-                              v-on="on"
-                      >
-                        {{item.solicitudesVacaciones.estadoVacaciones.estado}}
-                      </v-chip>
-                    </template>
-                    <span>{{item.solicitudesVacaciones.estadoVacaciones.descripcion}}</span>
-                  </v-tooltip>
-                </template>
-                <template v-slot:[`item.actions`]="{ item }">
-                  <v-tooltip top>
-                    <template v-slot:activator="{ on, attrs }">
-                      <v-btn
-                          right
-                          hide-details
-                          color="error"
-                          @click="confirmarRechazo(item)"
-                      ><v-icon
-                          color="white"
-                          class="mr-2"
-                          v-bind="attrs"
-                          v-on="on"
-                      >
-                        mdi-block-helper
-                      </v-icon>{{ $t('tReject') }}
-                      </v-btn>
-                    </template>
-                    <span>{{ $t('tReject') }}</span>
-                  </v-tooltip>
-                </template>
-
-                <template v-slot:expanded-item="{ item }">
-                  <td :colspan="headers.length">
-                    <div class="row">
-                      <div class="col">
-                        <h3>Periodos de Vacaciones</h3>
-                        <div v-for="(periodo, index ) in item.periodosVacaciones" :key="index">
-                          {{new Date(periodo.fechaInicio).toLocaleDateString($t('lDateStringFormat').toString())}} -  {{new Date(periodo.fechaFin).toLocaleDateString($t('lDateStringFormat').toString())}}
-                        </div>
-                      </div>
-                      <div class="col m1">
-                        <h3>Días totales</h3>
-                        <div>{{item.solicitudesVacaciones.diasPresenteConsumidos}}</div>
-                      </div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                      <div class="col m1"></div>
-                    </div>
-                  </td>
-                </template>
-              </v-data-table>
-            </v-tab-item>
-          </v-tabs-items>
-
-      </v-card>
-      </v-card>
+            <!-----   Tabla de vacaciones disfrutadas
+            <componente-tabla-expandible :elements="filteredDisfrutadas"
+                                         :call-reject="confirmarRechazo" :headers="headers"
+                                         :loading="loading" key-table="solicitudesVacaciones.idSolicitudVacaciones">
+            </componente-tabla-expandible> --------->
+            <componente-tabla
+                              :elements="filteredDisfrutadas" :call-accept="confirmarValidate"
+                              :call-reject="confirmarRechazo" :headers="headers"
+                              :loading-data="loading" :flag-validacion-vacaciones-manager="true">
+            </componente-tabla>
+          </v-tab-item>
+        </v-tabs-items>
     </div>
   </div>
 </template>
 <script>
 
 import { vacacionesService } from '@/services/vacaciones/vacaciones.service'
-import LoadSpinner from "@/components/LoadSpinner"
-import {
-  gestionarAvisos,
-  gestionarErrores,
-  mostrarSolicitudConfirmarOperacionButtonStyle, mostrarSolicitudConfirmarOperacionConTextArea
-} from "@/mixins/gestionAvisos";
 
+import ComponenteCabecera from "@/components/ComponenteCabecera"
 import validations from "@/mixins/validations";
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
+import componenteTabla from "@/components/ComponenteTabla";
+
 
 export default {
   name: 'ValidacionVacacionesRRHH',
-  components: {
-    LoadSpinner
+  components:{
+    ComponenteCabecera,
+    LoadSpinner,
+    dialogAvisos,
+    componenteTabla
   },
  data () {
   return {
+    //LoadSpinner
+    dialogLoadSpinner: false,
+    message: '',
+    //Avisos
+    stringAviso: '',
+    titleAviso: '',
+    icon: '',
+    buttonYesOrNo: false,
+    labelTextArea : '',
+    flagTextArea : false,
+    textAreaValidation:'',
+    isPersistent : false,
+    buttonAccpetOrReject: false,
+    
+
     validacionRRHH:{
       periodosVacaciones:{},
       solicitudesVacaciones:{},
@@ -507,27 +141,21 @@ export default {
       periodosVacaciones:[],
       solicitudesVacaciones: {},
     },
+   
 
     tab: null,
     search: '',
     loading: false,
     descripcion: '',
-    dialogLoadSpinner: false,
-    message: null,
-    progressColor: 'blue',
 
-    footerProps: {
-      'items-per-page-text': this.$t('lRowsPerPage'),
-      'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
-    },
     headers: [
-      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left'},
-      { text: this.$t('lEmployeeCompleteName'), value: 'solicitudesVacaciones.empleado.nombre',align: 'left'},
-      { text: this.$t('lJoiningDateVacationRequest'), value: 'solicitudesVacaciones.fechaAlta',align: 'center'},
-      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'center', width: '15%'},
-      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones.estado', width: '20%', align: 'center' },
-      { text: this.$t('lActions'), value: 'actions', align: 'center', sortable: false, filterable: false, width: '25%' },
-      { text: '', value: 'data-table-expand', align: 'center', sortable: false, filterable: false }
+      { text: this.$t('lCode'), value: 'solicitudesVacaciones.idCiaEmpleado', align: 'left', sortable: false, width:'5%',class: "headerTableColor"},
+      { text: this.$t('lEmployee'), value: 'solicitudesVacaciones.empleado', cellClass: 'text-truncate truncate-config', align: 'left', sortable: false,width:'15%',class: "headerTableColor"},
+      { text: this.$t('lNumPeriod'), value: 'periodosVacaciones',align: 'left',width:'20%',class: "headerTableColor"},
+      { text: this.$t('lNumDaysHolidays'), value: 'diasTotalesPeriodo', width: '10%',class: "headerTableColor"},
+      { text: this.$t('lState'), value: 'solicitudesVacaciones.estadoVacaciones', align: 'left',width:'10%',class: "headerTableColor"},
+      { text: this.$t('tValidate'),value: 'validar', align: 'left', filterable: false,width:'5%', class:'headerTableColor'},
+
     ],
 
     rules: {val: validations,},
@@ -535,18 +163,51 @@ export default {
 },
 
 methods: {
+  gestionAvisos(icon, title, message, persistent, buttons){
+    this.icon = icon
+    this.titleAviso = title
+    this.stringAviso = message
+    this.isPersistent = persistent
+    this.buttonYesOrNo = buttons
+    this.flagTextArea = false
+    this.buttonAccpetOrReject = false
+    !this.buttonYesOrNo ?
+        this.$refs.modalDialog.popUp(): ''
+  },
+  confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
+    this.icon = icon
+    this.titleAviso = title
+    this.stringAviso = message
+    this.labelTextArea = label
+    this.flagTextArea = textArea
+    this.textAreaValidation = textAreaValidation
+    this.isPersistent = persistent
+    this.buttonAccpetOrReject = buttonAcceptOrReject
+    this.buttonYesOrNo = false
+  },
+
+  filterSearchFunction(search) {
+    this.search = search
+  },
 
   getValidateByRRHH () {
+    //activamos el LoadSpinner
+    this.dialogLoadSpinner = true
+    this.message = this.$t('lPerformingSearch')
+
     this.validacionRRHH = []
     this.loading =true
     vacacionesService.getSolicitudesVacacionesPendienteValidarRRHH()
         .then((response) => {
+          this.dialogLoadSpinner = false
           this.validacionRRHH = response.data
+          this.calculateDays(this.validacionRRHH)
           this.loading=false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
 
   },
@@ -558,26 +219,28 @@ methods: {
     vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
         .then((response) => {
           this.disfrutadas = response.data
+          this.calculateDays(this.disfrutadas)
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
-  getVacacionesValdiadas(){
+  getVacacionesValidadas(){
     this.validadas=[]
     let idEstadoVacaciones = 16
     this.loading =true
     vacacionesService.getSolicitudVacacionesByIdEstadoVacaciones(idEstadoVacaciones)
         .then((response) => {
           this.validadas = response.data
+          this.calculateDays(this.validadas)
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
@@ -586,78 +249,124 @@ methods: {
     this.loading =true
     vacacionesService.getSolicitudesVacacionesPendienteValidarPLManager()
         .then((response) => {
+          this.dialogLoadSpinner = false
           this.validacionPLandManager = response.data
+          this.calculateDays(this.validacionPLandManager)
           this.loading =false
         })
         .catch((error) => {
-          gestionarErrores(error,'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
   },
 
   confirmarValidate(item){
-    mostrarSolicitudConfirmarOperacionButtonStyle('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'),
-        this.$t('bCancel').toUpperCase(),this.$t('bAccept').toUpperCase(),
-        'swal-button-cancel','swal-button-accept-primary').then((result) => {
-      if (result.isConfirmed) {
-        this.dialogLoadSpinner = true
-        this.message = 'Procesando validación de vacaciones'
-        vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
-          this.getSolicitudesVacacionesPendienteValidarPLManager();
-          this.getVacacionesValdiadas();
-          this.getVacacionesDisfrutadas();
-          this.getValidateByRRHH();
-          gestionarAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'))
-          this.dialogLoadSpinner = false
-        }).catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+    this.gestionAvisos('question',this.$t('tHolidaysValidation'),this.$t('lHolidaysValidationAccept'), true, true)
+    this.$refs.modalDialog.popUpPromise()
+        .then((result) => {
+          if (result.isConfirmed) {
+            this.message = 'Procesando validación de vacaciones'
+            vacacionesService.acceptValidationVacaction(item.solicitudesVacaciones.idSolicitudVacaciones,item ).then(() =>{
+              this.getSolicitudesVacacionesPendienteValidarPLManager();
+              this.getVacacionesValidadas();
+              this.getVacacionesDisfrutadas();
+              this.getValidateByRRHH();
+              this.gestionAvisos('success',this.$t('tOkAlertVacationValidate'),this.$t('lOkAlertVacationValidate'), false, false)
+            }).catch((error) => {
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+          }
         })
-      }
-    })
 
   },
 
   confirmarRechazo(item){
       item.solicitudesVacaciones.idEstadoVacaciones = 15;
-
-      mostrarSolicitudConfirmarOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
-          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'),
-          this.$t('bCancel').toUpperCase(),this.$t('bReject').toUpperCase()).then((result) => {
+      this.confirmaOperacionConTextArea('question',this.$t('tHolidaysReject'),this.$t('lHolidaysValidationReject'),
+          this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
         if (result.isConfirmed) {
+
           item.solicitudesVacaciones.descripcion = result.value;
-          this.dialogLoadSpinner = true
           this.message = 'Procesando rechazo de vacaciones'
           vacacionesService.rejectValidationVacation(item.solicitudesVacaciones.idSolicitudVacaciones, item).then(() => {
             this.getSolicitudesVacacionesPendienteValidarPLManager();
-            this.getVacacionesValdiadas();
+            this.getVacacionesValidadas();
             this.getVacacionesDisfrutadas();
             this.getValidateByRRHH();
-            gestionarAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'))
-            this.dialogLoadSpinner = false
+            this.gestionAvisos('success', this.$t('tOkAlertVacationReject'), this.$t('lOkAlertVacationReject'), false, false)
           }).catch((error) => {
-            gestionarErrores(error, 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
         }
       })
-
   },
+  calculateDays(validaciones){
 
-
+      for(let i = 0; i< validaciones.length; i++){
+        let diasPeriodo = 0
+        let object = validaciones[i]
+        for(let j=0; j<validaciones[i].periodosVacaciones.length; j++){
+          let fechaInicio = new Date(validaciones[i].periodosVacaciones[j].fechaInicio)
+          let fechaFin = new Date(validaciones[i].periodosVacaciones[j].fechaFin)
+          let diferenciaTiempo = fechaFin - fechaInicio
+          let diferenciaDias = diferenciaTiempo/(1000 * 60 * 60 * 24) + 1
+          diasPeriodo += diferenciaDias
+        }
+        object['diasTotalesPeriodo'] = diasPeriodo
+      }
+    },
 },
 computed: {
   pageTitle: function () {
     return this.$route.meta.title
+  },
+  filteredValidacionRRHH(){
+    return this.validacionRRHH.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredValidacionPLandManager(){
+    return this.validacionPLandManager.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredValidadas(){
+    return this.validadas.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
+  },
+  filteredDisfrutadas(){
+    return this.disfrutadas.filter((element) => {
+        let toSearch = element.solicitudesVacaciones.empleado.nombre + element.solicitudesVacaciones.empleado.primerApellido + " " + element.solicitudesVacaciones.empleado.segundoApellido
+
+        return !this.search.toLowerCase().split(' ').some(
+        p => !toSearch.toLowerCase().includes(p))
+
+      })
   }
-},
+  },
 
 created () {
   this.getValidateByRRHH()
   this.getVacacionesDisfrutadas()
-  this.getVacacionesValdiadas()
+  this.getVacacionesValidadas()
   this.getSolicitudesVacacionesPendienteValidarPLManager()
-
   }
 }
 

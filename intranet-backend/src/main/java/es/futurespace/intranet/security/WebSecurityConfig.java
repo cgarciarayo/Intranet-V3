@@ -3,19 +3,20 @@ package es.futurespace.intranet.security;
 import es.futurespace.intranet.config.CorsFilter;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.jwt.JWTAuthenticationFilter;
-import es.futurespace.intranet.security.jwt.JWTLoginFilter;
+import es.futurespace.intranet.security.jwt.JWTAuthorizationFilter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
@@ -54,18 +55,24 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
   @Override
   public void configure(AuthenticationManagerBuilder auth) throws Exception {
-    //Autenticación mediante Directorio Activo
+    //Autenticación mediante LDAP
     try {
       log.info("Configuring LDAP authentication");
 
-      // get the required properties to configure the ldap connection
+      /**
+      Propiedades necesarias para configuración de la conexión ldap
+      */
+
       String ldapUrl = env.getRequiredProperty("ldap.url");
       String ldapBaseDN = env.getRequiredProperty("ldap.base");
       String ldapManagerDN = env.getRequiredProperty("ldap.manager.dn");
       String ldapManagerPass = env.getRequiredProperty("ldap.manager.password");
       String userSearchFilter = env.getRequiredProperty("ldap.login.search");
 
-      // configure the ldap authentication
+      /**
+       Configuración de la conexión ldap, descomentar cuando funcione correctamente
+       */
+
       auth
         .ldapAuthentication()
         .contextSource()
@@ -76,12 +83,18 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .userSearchFilter(userSearchFilter)
         .userDetailsContextMapper(intranetUserDetailsMapper);
 
-//
-//                auth
-//                        .inMemoryAuthentication()
-//                        .withUser("rheras")
-//                        .password("rheras")
-//                        .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+
+      /*
+      String encodedPassword =
+              new BCryptPasswordEncoder().encode("sdelgado");
+
+      auth
+              .inMemoryAuthentication()
+              .withUser("sdelgado")
+              .password(encodedPassword )
+              .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
+*/
+
 
     } catch (Exception e) {
       log.error("Cannot configure the LDAP Authentication", e);
@@ -92,52 +105,48 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
   @Override
   protected void configure(HttpSecurity http) throws Exception {
 
+    JWTAuthenticationFilter jwtAuthenticationFilter = new JWTAuthenticationFilter(authenticationManagerBean());
+    jwtAuthenticationFilter.setFilterProcessesUrl("/api/authentication");
     http
-//                .cors()
-//                .and()
-      // .anonymous().disable()
-      .authorizeRequests()
-      // .antMatchers("/", "/**", "/api/**", "/resources/**", "/static/**", "/public/**").permitAll()
-      .and()
-      .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-//             /   .and()
-      .cors()
-      .and()
-      .csrf().disable()
-      .authorizeRequests()
-//                .and()
-      // .formLogin()
-      // .loginProcessingUrl("/api/authentication")
-//                .and()
-//                .csrf().disable()
-//                .authorizeRequests()
-      .antMatchers("/").permitAll()
-      .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
-      .and()
-      .authorizeRequests()
-      .antMatchers("/api/register").permitAll()
-      .antMatchers("/api/activate").permitAll()
-      .antMatchers("/api/authenticate").permitAll()
-      .antMatchers("/api/account/reset_password/init").permitAll()
-      .antMatchers("/api/account/reset_password/finish").permitAll()
-      .antMatchers("/api/**").authenticated()
-      .antMatchers("/v2/api-docs/**").permitAll()
-      .antMatchers("/configuration/security").permitAll()
-      .antMatchers("/configuration/ui").permitAll()
-      .antMatchers("/protected/**").authenticated()
-      .and()
-      // We filter the api/login requests
-      .addFilterBefore(new JWTLoginFilter("/api/authentication", authenticationManager()),
-        UsernamePasswordAuthenticationFilter.class)
-      // And filter other requests to check the presence of JWT in header
-      .addFilterBefore(new JWTAuthenticationFilter(empleadosRepository),
-        UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
+            .cors()
+            .and().sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            .and().authorizeRequests()
+            //.antMatchers("/api/authentication", "/api/token/refresh/**").authenticated()
+            // .antMatchers(HttpMethod.POST, "/api/authentication").permitAll()
+            .antMatchers("/api/**").permitAll()
+            .anyRequest().permitAll()
+            .and()
+            .formLogin()
+              .loginPage("/")
+              .permitAll()
+              .defaultSuccessUrl("/intranet/inicio")
+            .and().csrf().disable()
+    // http.authorizeRequests().antMatchers(HttpMethod.POST, "/api/authentication").permitAll();
+    // .formLogin()
+    // .loginProcessingUrl("/api/authentication")
+
+    /**
+    Filtro de peticiones api/authentication
+    */
+            .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+    /**
+    Filtra peticiones para comprobar la presencia del JWT en el header
+    */
+            .addFilterBefore(new JWTAuthorizationFilter(empleadosRepository), UsernamePasswordAuthenticationFilter.class);
   }
+
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
     source.registerCorsConfiguration("/**", new CorsConfiguration());
     return source;
+  }
+
+  @Bean
+  @Override
+  public AuthenticationManager authenticationManagerBean() throws Exception{
+    return super.authenticationManagerBean();
   }
 
   @Bean

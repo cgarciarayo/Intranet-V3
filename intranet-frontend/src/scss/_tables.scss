@@ -1,0 +1,635 @@
+/* ESTILOS ASOCIADOS A TABLAS */
+
+  // Celdas truncadas
+
+  .truncate-table-control {
+    display: inline-block !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+   }
+
+  .truncate-config {
+    max-width: 260px;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+// Corrección del cebreado y hover en filas alternas
+
+.v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(even) {
+  background-color: transparent !important;
+}
+
+.theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background-color: transparent !important;
+}
+
+.theme--dark.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+  background-color: transparent !important;
+}
+
+.v-data-table>.v-data-table__wrapper>table>tbody>tr:nth-of-type(odd) {
+    background-color: transparent !important;
+  }
+
+  .theme--light.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+
+  .theme--dark.v-data-table>.v-data-table__wrapper>table>tbody>tr:hover:not(.v-data-table__expanded__content):not(.v-data-table__empty-wrapper) {
+    background-color: transparent !important;
+  }
+
+// Controles de paginación
+
+  .v-application .custom-pagination nav>ul>li {
+    button {
+      box-shadow: none;
+      font-size: 13px !important;
+    }
+    i {
+      font-size: 17px !important;
+    }
+  }
+
+  .theme--light .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0;
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $primaryColor !important;
+    }
+
+
+  }
+
+  .theme--dark .custom-pagination .v-pagination {
+    .v-pagination__navigation {
+      background: transparent;
+    }
+    .v-pagination__navigation--disabled {
+      opacity: 0;
+    }
+    .v-pagination__item {
+      background: transparent !important;
+    }
+    .v-pagination__item--active {
+      font-weight: 900;
+      color: $accent !important;
+    }
+
+  }
+
+  //Tabla consulta IAs
+
+//Tabla web de consulta IAS
+.class_tables_consultaIAs {
+
+  @media (max-width: 1380px) {
+    display: none;
+  }
+}
+
+//Tabla responsiva de consulta IAS
+.class_tables_responsive {
+  display: none;
+  @media (max-width: 1380px) {
+    display: block;
+  }
+}
+
+
+.fluid-table table  thead tr th:nth-of-type(1){
+  position: sticky !important;
+  left: 0;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.fluid-table table thead tr th:nth-of-type(2) {
+  position: sticky !important;
+  left: 100px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.fluid-table table thead tr th:nth-of-type(3) {
+  position: sticky !important;
+  left: 320px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.fluid-table table thead tr th:nth-of-type(4) {
+  position: sticky !important;
+  left: 540px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.fluid-table table thead tr th:nth-of-type(5) {
+  position: sticky !important;
+  left: 760px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.fluid-table table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.fluid-table .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+
+
+.centrar_texto td.headcol{
+  text-align: center !important;
+}
+
+
+.fluid_table_dark td.headcol:nth-of-type(1) {
+
+   background-color: #204051 !important;
+   position: sticky;
+   left: 0;
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(2) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 100px;
+}
+
+.fluid_table_dark td.headcol:nth-of-type(3) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 320px;
+
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(4) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 540px;
+ }
+
+.fluid_table_dark td.headcol:nth-of-type(5) {
+   background-color: #0A1A26 !important;
+   position: sticky;
+   left: 760px;
+  font-weight: bold;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(1) {
+   background-color: #204051 !important;
+   position: sticky;
+   left: 0px;
+}
+
+.fluid_table_dark tr.totalcol td:nth-of-type(2) {
+  background-color: #0A1A26 !important;
+  position: sticky;
+  left: 760px;
+}
+
+.fluid_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0;
+}
+.fluid_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 100px;
+}
+.fluid_table_light td.headcol:nth-of-type(3) {
+  background-color: white !important;
+  position: sticky;
+  left: 320px;
+}
+.fluid_table_light td.headcol:nth-of-type(4) {
+  background-color: white !important;
+  position: sticky;
+  left: 540px;
+}
+.fluid_table_light td.headcol:nth-of-type(5) {
+  background-color: #F3F7FB !important;
+  position: sticky;
+  left: 760px;
+  font-weight: bold;
+}
+.fluid_table_light tr.totalcol td:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0px;
+}
+.fluid_table_light tr.totalcol td:nth-of-type(2) {
+  background-color: #F3F7FB !important;
+  position: sticky;
+  left: 760px;
+}
+
+///////////////////// estilos de consulta estado de valdiación //////////////////////
+
+.status_validation_table_dark table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_dark .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_validation_table_light .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+
+
+.status_validation_table_dark  td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 0;
+}
+
+.status_validation_table_dark  td.headcol:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky;
+  left: 100px;
+}
+
+.status_validation_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky;
+  left: 0;
+}
+.status_validation_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky;
+  left: 100px;
+}
+
+
+// headers
+.status_validation_header_dark  table thead tr th:nth-of-type(1) {
+  background-color: #0A1A26 !important;
+  position: sticky;
+  left: 0;
+}
+
+.status_validation_header_dark  table thead tr th:nth-of-type(2) {
+  background-color: #0A1A26 !important;
+  position: sticky;
+  left: 100px;
+}
+
+.status_validation_header_light table thead tr th:nth-of-type(1) {
+  background-color: #F3F7FB !important;
+  position: sticky;
+  left: 0;
+
+}
+.status_validation_header_light table thead tr th:nth-of-type(2) {
+  background-color: #F3F7FB !important;
+  position: sticky;
+  left: 100px;
+}
+
+// TABLAS EXPANDIBLES: CORRECCION DE FONDO DEL CONTENIDO
+
+.v-data-table>.v-data-table__wrapper tbody tr.v-data-table__expanded__content
+{
+  box-shadow: none !important;
+  background-color: rgba(0,0,0,.03) !important;
+}
+
+///////////////////// estilos de consulta estado vacaciones //////////////////////
+
+
+.status_holidays_table_light table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_holidays_table_light .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+.status_holidays_table_dark table tr td{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+.status_holidays_table_dark .v-data-table__wrapper  table thead tr th{
+  border-bottom: thin solid rgba(0,0,0,.12) !important;
+}
+
+  //Columnas
+.status_holidays_table_dark  td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 0;
+}
+
+.status_holidays_table_dark  td.headcol:nth-of-type(2) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_table_dark  td.headcol:nth-of-type(3) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 340px;
+}
+
+.status_holidays_table_dark  td.headcol:nth-of-type(4) {
+  background-color: #0A1A26 !important;
+  position: sticky !important;
+  left: 580px;
+  text-align: center !important;
+  font-weight: bold;
+
+}
+
+.status_holidays_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 0;
+}
+.status_holidays_table_light td.headcol:nth-of-type(2) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 100px;
+}
+.status_holidays_table_light td.headcol:nth-of-type(3) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 340px;
+}
+.status_holidays_table_light td.headcol:nth-of-type(4) {
+  background-color: #F3F7FB !important;
+  position: sticky !important;
+  left: 580px;
+  text-align: center !important;
+  font-weight: bold;
+}
+
+
+// headers
+.status_holidays_header_dark  table thead tr th:nth-of-type(1) {
+  position: sticky !important;
+  left: 0;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.status_holidays_header_dark  table thead tr th:nth-of-type(2) {
+  position: sticky !important;
+  left: 100px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.status_holidays_header_dark  table thead tr th:nth-of-type(3) {
+  position: sticky !important;
+  left: 340px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.status_holidays_header_dark  table thead tr th:nth-of-type(4) {
+  position: sticky !important;
+  left: 580px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+.status_holidays_header_light table thead tr th:nth-of-type(1) {
+  position: sticky !important;
+  left: 0;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.status_holidays_header_light table thead tr th:nth-of-type(2) {
+  position: sticky !important;
+  left: 100px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.status_holidays_header_light table thead tr th:nth-of-type(3) {
+  position: sticky !important;
+  left: 340px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+.status_holidays_header_light table thead tr th:nth-of-type(4) {
+  position: sticky !important;
+  left: 580px;
+  span{
+    display: flex;
+    justify-content: start !important;
+  }
+}
+
+//Tabla de rentabilidad
+.rentabilidad_table_light td.headcol:nth-of-type(1) {
+  background-color: white !important;
+  position: sticky !important;
+  left: 0;
+}
+.rentabilidad_table_dark td.headcol:nth-of-type(1) {
+  background-color: #204051 !important;
+  position: sticky !important;
+  left: 0;
+}
+
+
+//Tablas resumen consulta estado Vacaciones
+
+#tablaResumen{
+  border-spacing: 0 !important;
+  tr:first-of-type{
+    position: relative;
+    top: -5px;
+  }
+  th, td{
+    padding: 4px 2px;
+    border: thin solid gray !important;
+  }
+  .border_top_left{
+    border-top-left-radius: 5px;
+  }
+  .border_top_right{
+    border-top-right-radius: 5px;
+  }
+  .border_bottom_left{
+    border-bottom-left-radius: 5px;
+  }
+  .border_bottom_right{
+    border-bottom-right-radius: 5px;
+  }
+  .header_cell_abstract_light{
+    background-color: #F3F7FB !important;
+  }
+  .header_cell_abstract_dark{
+    background-color: #0A1A26 !important;
+
+  }
+
+}
+
+#tablaResumenResponsive{
+  border-spacing: 0 !important;
+  tr:first-of-type{
+    position: relative;
+    top: -5px;
+  }
+  th, td{
+    padding: 4px 2px;
+    border: thin solid gray;
+  }
+  .border_top_left{
+    border-top-left-radius: 5px;
+  }
+  .border_top_right{
+    border-top-right-radius: 5px;
+  }
+  .border_bottom_left{
+    border-bottom-left-radius: 5px;
+  }
+  .border_bottom_right{
+    border-bottom-right-radius: 5px;
+  }
+  .header_cell_abstract_light{
+    background-color: #F3F7FB !important;
+  }
+  .header_cell_abstract_dark{
+    background-color: #0A1A26 !important;
+
+  }
+
+}
+
+// Colores estado solicitudes vacaciones e imputaciones
+
+.Validada {
+  background-color: #026FC1;
+}
+.Rechazada {
+  background-color: #C11620;
+}
+.Disfrutada{
+  background-color: #51B44E;
+}
+.Cancelada{
+  background-color: #C6C926;
+}
+.Modificada{
+  background-color: #C6C926;
+}
+.Completada {
+  background-color: #51B44E;
+}
+.Diferencia_horas{
+  background-color:#BE62D6;
+}
+.Pendiente{
+  background-color:#FBBB61;
+}
+.Domingo{
+  background-color: #c4c4c4;
+}
+.Sábado{
+  background-color: #c4c4c4;
+}
+//Media querys para la tabla resumen
+
+.class-table-abstract-responsive{
+  @media (max-width: 830px) {
+    display: none;
+  }
+}
+.class-table-abstract{
+  @media (min-width: 830px) {
+    display: none;
+  }
+}
+
+// Estilos header tablas consultas
+.headerTablaDark th span {
+  font-size: 15px !important;
+  color: white;
+}
+
+.headerTablaLight th span {
+  font-size: 15px !important;
+  color: black;
+}
+
+.codigoEmpleadoDark{
+  color: white !important;
+}
+.codigoEmpleadoLight{
+  color: $primaryColor !important;
+}
+
+.setMaxWidth-tableInside{
+  max-width: 85vw !important;
+}
+@media(max-width: 1100px){
+  .setMaxWidth-tableInside{
+    max-width: 83vw !important;
+  }
+}
+@media(max-width: 980px){
+  .setMaxWidth-tableInside{
+    max-width: 80vw !important;
+  }
+}
+@media(max-width: 820px){
+  .setMaxWidth-tableInside{
+    max-width: 75vw !important;
+  }
+}
+
+//Tabla selecable
+#tableSelecableLight{
+  th{
+    background-color: #F3F7FB;
+  }
+}
+#tableSelecableDark{
+  th{
+    background-color: #0A1A26;
+  }
+}
+
+
+
+
+
+
+

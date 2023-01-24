@@ -13,13 +13,11 @@ import java.util.List;
 public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
 
 
-
-
     @Query("SELECT ct from CtValores ct where ct.idValor = :idValores")
-    CtValores findCtValoresById(Integer idValores);
+    CtValores findCtValoresById(@Param("idValores")Integer idValores);
 
     @Query("SELECT ct.valor from CtValores ct where ct.idValor = :idValores")
-    int findCtValoresValueById(Integer idValores);
+    int findCtValoresValueById(@Param("idValores") Integer idValores);
 
     @Query("SELECT value.valor from CtValores value where value.tipo = ?001 AND value.clave like :key")
     String getDaysValidationByClave(@Param("key") String key);
@@ -30,22 +28,22 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
     @Transactional
     @Modifying
     @Query(value = "DELETE FROM CtValores p WHERE p.idValor = ?1")
-    int deleteValores(Integer idValores); //Al ser un cambio en la BD, no se lleva a Caché
+    int deleteValores(@Param("idValores") Integer idValores); //Al ser un cambio en la BD, no se lleva a Caché
 
     /* Devuelve una lista con los tipos de desarrollo*/
-    @Query(value="SELECT td FROM CtValores td")
+    @Query(value = "SELECT td FROM CtValores td")
     List<CtValores> findAllFilterActives();
 
     @Modifying
     @javax.transaction.Transactional
     @Query(value = "UPDATE CtValores ct SET ct.descripcion = :descripcion," +
-            "ct.tipo =:tipo,"+ "ct.clave =:clave," + "ct.valor =:valor," +
-            " ct.idCiaUsuarioModi = :idCiaUsuarioModificacion"+
+            "ct.tipo =:tipo," + "ct.clave =:clave," + "ct.valor =:valor," +
+            " ct.idCiaUsuarioModi = :idCiaUsuarioModificacion" +
             " WHERE ct.idValor = :idValores")
     void updateValores(@Param("idValores") Integer idValores,
-                            @Param("descripcion") String descripcion,
-                            @Param ("tipo") Integer tipo,
-                            @Param("clave") String clave,
-                            @Param("valor") Integer valor,
-                            @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
+                       @Param("descripcion") String descripcion,
+                       @Param("tipo") Integer tipo,
+                       @Param("clave") String clave,
+                       @Param("valor") Integer valor,
+                       @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
 }

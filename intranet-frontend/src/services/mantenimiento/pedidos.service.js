@@ -3,16 +3,17 @@ import { AXIOS } from '@/plugins/axios'
 export const pedidosService = {
     deleteOrder,
     createOrder,
+    uploadOrder,
     updateOrder,
+    downloadOrder,
     emptyOrder
 }
 
 function deleteOrder (idPedido) {
-    console.log(idPedido)
     return AXIOS({
         method: 'put',
         url: '/api/pedido/bajaPedido',
-        data: idPedido,
+        params: {idPedido: idPedido},
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')
@@ -29,6 +30,34 @@ function createOrder (pedido) {
             Authorization: sessionStorage.getItem('token')
         }
     })
+}
+function uploadOrder (file) {
+  let formData = new FormData();
+  formData = new FormData();
+  formData.append("file", file);
+
+  return AXIOS({
+      method: 'post',
+      url: '/api/pedido/altaPedido',
+      data: formData,
+      //params: {file: formData},
+      headers: {
+          "Content-Type": "multipart/form-data",
+          Authorization: sessionStorage.getItem('token')
+      }
+  })
+}
+function downloadOrder (urlFichero) {
+  return AXIOS({
+      method: 'get',
+      url: '/api/pedido/descargarPedido',
+      params: {urlFichero: urlFichero},
+      responseType: 'blob',
+      headers: {
+        'Content-Type': 'application/json',
+         Authorization: sessionStorage.getItem('token')
+      }
+  })
 }
 function updateOrder (order) {
     return AXIOS({

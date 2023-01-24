@@ -7,7 +7,12 @@ import { i18n } from '@/plugins/i18n'
  * @type {RegExp}
  */
 // eslint-disable-next-line
-const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+const emailRegex = /.+@futurespace.(com|es)$/
+/**
+ * Alphabetic regex
+ * @type {RegExp}
+ */
+const alphabeticRegex = /^[a-zA-Z ]*$/
 /**
  * Alphanumeric regex
  * @type {RegExp}
@@ -17,12 +22,18 @@ const alphanumericRegex = /^[a-zA-Z0-9]*$/
  * Alphanumeric regex allowing hyphens, underscores and blank spaces
  * @type {RegExp}
  */
-const alphanumericPlusRegex = /^[a-zA-Z0-9\-_ ]*$/
+const alphanumericPlusRegex = /^[\w\sÀ-ÿ\-/]*$/
 /**
  * Numeric regex
  * @type {RegExp}
  */
 const numericRegex = /^[0-9]*$/
+
+/**
+ * No only special cheracter
+ * @type {RegExp}
+ */
+const noOnlySpecialCharactersRegex = /[A-Za-z0-9]/
 
 /**
  * Probability Regex allowing decimals
@@ -40,7 +51,7 @@ const cifRegex = /^([ABCDEFGHJKLMNPQRSUVW])(\d{7})([0-9A-J])$/
  * Phone number and fax regex. Accepts '+', ' ', '-'
  * @type {RegExp}
  */
-const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/
+const phoneNumberRegex = /^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\.0-9]*$/
 
 /**
  * Url regex
@@ -127,9 +138,10 @@ const validations = {
     maxLength2: value => ((value && !!value.trim()) && (value.length <= 2)) || i18n.t('lMaxLength2'),
     notEmptyText: value => (value && !!value.trim()) || i18n.t('lNotEmpty'),
     passwordStrength: value => (!value || checkStrength(value) > 40) || i18n.t('validations.passwordStrength'),
-    numeric: value => numericRegex.test(value) || i18n.t('lNumeric'),
+    numeric: value => !value || numericRegex.test(value) || i18n.t('lNumeric'),
+    alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
-    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('validations.alphanumericPlus'),
+    alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
@@ -141,7 +153,10 @@ const validations = {
     requiredNumeric: value => value !== null || i18n.t('lRequired'),
     cif: value => (!value || (value) && cifRegex.test(value) )|| i18n.t('lInvalidCIF'),
     phoneNumber: value => (!value || (value) && phoneNumberRegex.test(value)  && (value.length <= 13)) || i18n.t('lInvalidContactNumber'),
-    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl')
+    web: value => (!value || (value) && (webRegex.test(value)) && (value.length <= 100)) || i18n.t('lInvalidUrl'),
+    noOnlySpecialCharacters: value =>  ((value) && noOnlySpecialCharactersRegex.test(value)) || i18n.t('lnoOnlySpecialCharacters'),
+    noOnlynumber: value => !numericRegex.test(value) || i18n.t('lnoOnlynumber'),
+       
 
 }
 

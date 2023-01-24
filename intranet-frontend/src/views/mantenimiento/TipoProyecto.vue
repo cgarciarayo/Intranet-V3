@@ -1,16 +1,30 @@
 
 <template>
   <div>
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
     <div class="mt-5 pl-5" v-if=this.pageTitle>
       <h2>{{this.pageTitle}}</h2>
     </div>
     <div class="ma-5" >
-      <v-card tile elevation="4">
+      <v-card tile elevation="1" color="background2">
         <!-- Card con el filtro de búsqueda y el botón de alta -->
         <v-card-title>
           <v-text-field
+              outlined
+              class="text-field-class mr-6"
               v-model="search"
-              class="mr-6"
               append-icon="mdi-magnify"
               :label="$t('lFilter')"
               single-line
@@ -19,12 +33,13 @@
           <v-checkbox
               v-model="filterActive"
               hide-details
+              class="mb-4"
               :label="$t('lSeeActive')"
               @change="toggleFilterCheckbox"
           ></v-checkbox>
           <v-spacer></v-spacer>
           <v-spacer></v-spacer>
-          <v-tooltip top>
+          <v-tooltip content-class="custom-tooltip" top>
             <template v-slot:activator="{ attrs }">
               <v-btn
                   right
@@ -43,14 +58,14 @@
             :headers="headers"
             :items="elements"
             :search="search"
-            :loading="this.elements.length === 0?true:false"
+            :loading="this.elements.length === 0"
             :loading-text="$t('lLoading')"
             sort-by="nombre"
             :footer-props="footerProps"
         >
           <!-- Carga de dialog para alta y edición, con texto título y botón personalizado según acción de carga -->
           <template v-slot:top>
-            <v-dialog v-model="dialogSave" persistent max-width="35%">
+            <v-dialog v-model="dialogSave" @click:outside="close" persistent max-width="35%">
               <v-form ref="form">
                 <v-card tile>
                   <v-card-title>
@@ -63,6 +78,8 @@
                             md="12"
                         >
                           <v-text-field
+                              outlined
+                              class="text-field-class mr-6"
                               v-model.trim="editedProjectType.nombre"
                               :rules="[rules.validations.required,rules.validations.notEmptyText,rules.maxLengthNombre]"
                               :placeholder="$t('lRequiredPlaceholder')"
@@ -75,7 +92,7 @@
 
                   <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="secondary" @click="close">{{ $t('bCancel') }}</v-btn>
+                    <v-btn color="primary" @click="close">{{ $t('bCancel') }}</v-btn>
                     <v-btn color="primary" @click="saveItemConfirm">{{ $t('bSave') }}</v-btn>
                     <v-spacer></v-spacer>
                   </v-card-actions>
@@ -86,7 +103,7 @@
 
           <!-- Personalización de columna de acciones con los botones de edición y baja -->
           <template v-slot:[`item.actions`]="{ item }">
-            <v-tooltip top>
+            <v-tooltip content-class="custom-tooltip" top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'primary'"
@@ -101,7 +118,7 @@
               </template>
               <span>{{ $t('ttEdit') }}</span>
             </v-tooltip>
-            <v-tooltip top>
+            <v-tooltip content-class="custom-tooltip" top>
               <template v-slot:activator="{ on, attrs }">
                 <v-icon
                     :color="item.fechaBaja? 'secondary':'error'"
@@ -131,11 +148,25 @@
 <script>
 import { tiposProyectosService } from '@/services/mantenimiento/tipoProyectos.service.js'
 import validations from '@/mixins/validations'
-import {gestionarErrores, mostrarSolicitudConfirmarOperacion, gestionarAvisos} from '@/mixins/gestionAvisos.js'
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
+  components:{
+    dialogAvisos
+  },
   data () {
     return {
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+      
       filterActive: true,
       elements: [],
       dialogSave: false,
@@ -143,7 +174,7 @@ export default {
       rules: {
         validations,
         maxLengthNombre: value => {
-          return ((!value || (value) && (value.trim().length <= 50))) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
         }
       },
       footerProps: {
@@ -162,8 +193,8 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', align: 'start', width: '50%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lName'), value: 'nombre', align: 'left', width: '50%' ,class: "headerTableColor"},
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
       ],
       defaultProjectType: {
         idTipoProyecto: -1,
@@ -178,6 +209,16 @@ export default {
     }
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     /**
      * Crea un nuevo registro en la tabla
      */
@@ -200,15 +241,17 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProjectType = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
-          this.$t('bCancel').toUpperCase(),this.$t('bDeactivate').toUpperCase()).then((result) =>
-      {
-        if (result.isConfirmed) {
-          this.deleteItemConfirm()
-        } else if (result.isDismissed) {
-          this.closeDelete()
-        }
-      })
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) =>
+                {
+                  if (result.isConfirmed) {
+                    this.deleteItemConfirm()
+                  } else if (result.isDismissed) {
+                    this.closeDelete()
+                  }
+                })
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
@@ -254,8 +297,8 @@ export default {
             this.elements = response.data
           })
           .catch((error) => {
-            gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
 
@@ -266,11 +309,11 @@ export default {
       tiposProyectosService.deleteTipoProyecto(this.editedProjectType.idTipoProyecto)
           .then(() => {
             this.getProjectTypes(this.filterActive)
-            gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'))
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
-             gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     /**
@@ -281,21 +324,21 @@ export default {
         tiposProyectosService.addTipoProyecto(this.editedProjectType)
             .then(() => {
               this.getProjectTypes(this.filterActive)
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
         tiposProyectosService.updateTipoProyecto(this.editedProjectType)
             .then(() => {
               this.getProjectTypes(this.filterActive)
-              gestionarAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
     },

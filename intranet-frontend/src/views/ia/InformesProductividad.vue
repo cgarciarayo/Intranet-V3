@@ -1,720 +1,308 @@
 <template>
   <div>
-    <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{this.pageTitle}}</h2>
-    </div>
-    <v-card class="ma-5" elevation="4" tile>
-      <v-form ref="form">
-        <div class="mx-4 pt-4">
-          <v-row>
-            <div style="outline-style: auto; color: #7f7f7f" class="row mx-3">
-              <v-col >
-                <v-text-field
-                  label="Fecha Inicio"
-                  v-model="fechaInicio"
-                  :max="fechaFin"
-                  type="month"
-                  @change="toggleActiveFilters"
-                  :rules="[rules.required]"
-                >
-                </v-text-field>
-              </v-col>
-              <v-col>
-                <v-text-field
-                  label="Fecha Fin"
-                  v-model="fechaFin"
-                  :min="fechaInicio"
-                  :max="maxEndDate"
-                  type="month"
-                  @change="toggleActiveFilters"
-                  :rules="[rules.required]"
-                >
-                </v-text-field>
-              </v-col>
-            </div>
-            <v-col>
-              <v-checkbox
-                v-model="withActivity"
-                label="Con Actividad"
-                :disabled="!activeFilters">
-              </v-checkbox>
-            </v-col>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-            <v-spacer></v-spacer>
-          </v-row>
-          <v-row class="mt-5">
-            <v-col>
-              <v-text-field
-                label="Empleados"
-                v-model="employeesIdsCiaSelected"
-                :disabled="!activeFilters"
-                append-icon="mdi-magnify"
-                @click:append="assignIdsFromTextField(1)"
-              >
-              </v-text-field>
-            </v-col>
-            <v-col>
-              <v-text-field
-                label="Proyectos"
-                v-model="projectsIdsSelected"
-                append-icon="mdi-magnify"
-                :disabled="!activeFilters"
-                @click:append="assignIdsFromTextField(2)"
-              >
-              </v-text-field>
-            </v-col>
-            <v-col>
-              <v-text-field
-                label="Unidades de Ejecución"
-                v-model="executionUnitsIdsSelected"
-                append-icon="mdi-magnify"
-                @click:append="assignIdsFromTextField(3)"
-                :disabled="!activeFilters"
-              ></v-text-field>
-            </v-col>
-            <v-col>
-              <v-text-field
-                label="Actividades"
-                v-model="activitiesIdsSelected"
-                append-icon="mdi-magnify"
-                @click:append="assignIdsFromTextField(4)"
-                :disabled="!withActivity"
-              >
-              </v-text-field>
-            </v-col>
-          </v-row>
-        </div>
-      </v-form>
-
-
-      <v-dialog
-          v-model="employeesFilterDialog"
-          persistent
-          max-width="75%"
-          hide-overlay>
-        <div>
-          <v-card>
-            <div class="mt-5 pl-5" v-if=this.pageTitle>
-              <h2>{{this.pageTitle}}</h2>
-            </div>
-            <!-- Card con el filtro de búsqueda y el botón de alta -->
-            <v-card-title>
-              <v-text-field
-                v-model="employeesSearch"
-                class="mr-6"
-                append-icon="mdi-magnify"
-                :label="$t('lFilter')"
-                single-line
-                hide-details
-              ></v-text-field>
-              <v-spacer></v-spacer>
-              <v-spacer></v-spacer>
-            </v-card-title>
-            <!-- Tabla -->
-            <v-data-table
-              v-model="employeesSelected"
-              :headers="employeesHeaders"
-              :items="employees"
-              item-key="idCiaEmpleado"
-              :search="employeesSearch"
-              show-select
-              sort-by="idCiaEmpleado"
-              :footer-props="footerProps"
-             >
-              <!-- footer de la tabla-->
-              <template v-slot:[`footer.page-text`]="props">
-                {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-              </template>
-            </v-data-table>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn
-                color="secondary"
-                @click="employeesFilterDialog = false"
-              >
-                {{ $t('bCancel') }}
-              </v-btn>
-              <v-btn
-                color="primary"
-                @click="assignIdsFromFilter(1)"
-              >
-                asignar
-              </v-btn>
-              <v-spacer></v-spacer>
-            </v-card-actions>
-          </v-card>
-        </div>
-      </v-dialog>
-
-      <proyectoSelector
-          :dialogProyectoSelector.sync="projectsFilterDialog"
-          :proyectoSelected.sync="projectsSelected"
-          :singleSelection="false"
-          @cancel="projectsFilterDialog = false;"
-          @save="saveProyectoSelector"
-          class="elevation-2"
-      />
-
-      <v-dialog v-model="executionUnitsFilterDialog" persistent max-width="75%">
-        <v-card tile>
-          <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
-          <v-card-text>
-            <v-container>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="6"
-                >
-                  <v-text-field
-                    v-model="executionUnitsSearch"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterEUCode')"
-                    single-line
-                    hide-details
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-data-table
-                    v-model="executionUnitsSelected"
-                    fixed-header
-                    disable-pagination
-                    :headers="executionUnitsHeaders"
-                    height="35vh"
-                    :hide-default-footer="true"
-                    :items="executionUnits"
-                    item-key="idUnidadEjecucion"
-                    :search="executionUnitsSearch"
-                    :loading="this.executionUnits.length === 0"
-                    :loading-text="$t('lLoading')"
-                    show-select
-                    :single-select=false
-                    sort-by="idUnidadEjecucion"
-                  ></v-data-table>
-                </v-col>
-              </v-row>
-            </v-container>
-          </v-card-text>
-
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="secondary" @click="executionUnitsFilterDialog = false;">{{ $t('bCancel') }}</v-btn>
-            <v-btn color="primary" @click="assignIdsFromFilter(3)">Asignar</v-btn>
-            <v-spacer></v-spacer>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-
-      <v-dialog v-model="activitiesFilterDialog" persistent max-width="75%">
-        <v-card tile>
-          <v-card-title>
-            <span class="headline">{{$t('tAssignEU')}}</span></v-card-title>
-          <v-card-text>
-            <v-container>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="6"
-                >
-                  <v-text-field
-                    v-model="activitiesSearch"
-                    class="mr-6"
-                    append-icon="mdi-magnify"
-                    :label="$t('lFilterEUCode')"
-                    single-line
-                    hide-details
-                  ></v-text-field>
-                </v-col>
-              </v-row>
-              <v-row justify="space-between">
-                <v-col
-                  cols="12"
-                  md="12"
-                >
-                  <v-data-table
-                    v-model="activitiesSelected"
-                    fixed-header
-                    disable-pagination
-                    :headers="activitiesHeaders"
-                    height="35vh"
-                    :hide-default-footer="true"
-                    :items="activities"
-                    item-key="idTipoActividad"
-                    :search="activitiesSearch"
-                    :loading="this.activities.length === 0"
-                    :loading-text="$t('lLoading')"
-                    show-select
-                    :single-select=false
-                    sort-by="idTipoActividad"
-                  ></v-data-table>
-                </v-col>
-              </v-row>
-            </v-container>
-          </v-card-text>
-
-          <v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn color="secondary" @click="activitiesFilterDialog = false;">{{ $t('bCancel') }}</v-btn>
-            <v-btn color="primary" @click="assignIdsFromFilter(4)">Asignar</v-btn>
-            <v-spacer></v-spacer>
-          </v-card-actions>
-        </v-card>
-      </v-dialog>
-
-      <v-card-actions>
-        <v-row>
-          <v-spacer></v-spacer>
-          <v-col style="margin-left: auto; margin-right: auto">
-            <div class="row">
-              <div class="col">
-                <v-btn color="primary"
-                  min-width="122.73"
-                  type="reset"
-                  class="px-2"
-                  @click="resetForm()"
-                >Resetear</v-btn>
-              </div>
-              <div class="col">
-                <v-btn
-                    color="primary"
-                  @click="getProductivityReport()"
-                >Consultar</v-btn>
-              </div>
-              <div class="col">
-                <v-btn
-                    color="primary"
-                  :min-width="122.73"
-                >Exportar</v-btn>
-              </div>
-            </div>
-          </v-col>
-          <v-spacer></v-spacer>
-        </v-row>
-      </v-card-actions>
-
-      <v-divider style="margin-left: 5%; margin-right: 5%"></v-divider>
-      <div class="pa-5" v-if="this.productivityReports.length > 0">
-        <v-card v-for="report in productivityReports" :key="report.empleado.idCiaEmpleado" class="ma-5">
-          <v-card-title class="pb-1">{{ report.empleado.idCiaEmpleado }} - {{ report.empleado.nombre }} {{ getSurnames(report.empleado) }}</v-card-title>
-          <v-divider style="margin-left: 1%; margin-right: 70%"></v-divider>
-            <v-card-text>
-              <v-simple-table>
-                <thead>
-                  <tr>
-                    <th rowspan="2">Unidad de Ejecución</th>
-                    <th rowspan="2">Proy. Padre</th>
-                    <th rowspan="2">Cód. Proyecto</th>
-                    <th rowspan="2">Proyecto</th>
-                    <th rowspan="2">Cliente</th>
-                    <th rowspan="2" v-show="withActivity">Actividad</th>
-                    <th class="text-center" :colspan="mes.imputaciones.length" v-for="mes in report.imputacionesSemanales[0].imputacionesMes" :key="mes.month + mes.year">
-                      {{ mes.month }} {{ mes.year }}
-                    </th>
-                    <th v-for="(mes) in report.imputacionesSemanales[0].imputacionesMes" :key="mes + Math.random()"></th>
-                  </tr>
-                  <tr>
-                    <th :class="getEstadoClass(imputacion)" v-for="(imputacion,indexHE) in report.estados" :key="indexHE + imputacion">
-                      <span style="color: rgba(0,0,0,.6)">{{indexHE + 1}}ª</span> <br> {{ imputacion.charAt(0) }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(imputacion,index) in report.imputacionesSemanales" :key="index + imputacion.idProyecto + imputacion.actividad">
-                      <td>{{ imputacion.unidadEjecucion }}</td>
-                      <td>{{ imputacion.idProyectoPadre }}</td>
-                      <td>{{ imputacion.idProyecto }}</td>
-                      <td>{{ imputacion.proyecto}}</td>
-                      <td>{{ imputacion.cliente }}</td>
-                      <td v-show="withActivity">{{ imputacion.actividad }}</td>
-                      <template v-for="(imputacionMes) in imputacion.imputacionesMes">
-                        <td v-for="(totalHoras,indexH) in imputacionMes.imputaciones" :key="indexH + Math.random() + totalHoras.totalHoras">
-                          {{ totalHoras.totalHoras }}
-                        </td>
-                      </template>
-                    </tr>
-                </tbody>
-              </v-simple-table>
-            </v-card-text>
-        </v-card>
-      </div>
-    </v-card>
+    <load-spinner
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
+    <dialog-avisos
+        ref="modalDialog"
+        :string="stringAviso"
+        :title="titleAviso"
+        :flag-button-yes-or-no="buttonYesOrNo"
+        :icon="icon"
+        :flag-button-cancel-or-reject="buttonAccpetOrReject"
+        :flag-text-area="flagTextArea"
+        :text-area-validation="textAreaValidation"
+        :text-area-label="labelTextArea"
+        :persistent="isPersistent"
+    >
+    </dialog-avisos>
+    <componente-cabecera
+                  ref="componenteCabecera"
+                  :pageTitle="this.pageTitle"
+                  :flagInitialMonth="true"
+                  :flagFinalMonth="true"
+                  :flagSelectorEmployee="true"
+                  :flagUE="true"
+                  :flagSelectorProject="true"
+                  :flagSelectorActividad="false"
+                  :flagConActividad="true"
+                  :flagReset="false"
+                  :filterActiveFunction="toggleCheckbox"
+                  :consultFunction="getProductivityReport"
+                  :exportFunction="confirmExport"
+                  />
+    <componente-tabla-informe-productividad
+      v-if="productivityReports && productivityReports.length > 0"
+      :elements="productivityReports"
+      :with-activity="withActivity"
+    />
   </div>
 </template>
 
 <script>
-import {empleadosService} from "@/services/mantenimiento/empleados.service";
-import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion.service";
-import {tipoActividadService} from "@/services/mantenimiento/tipoActividades.service";
-import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
-import validations from '@/mixins/validations'
-import proyectoSelector from "@/components/ProyectoSelector";
-import {gestionarAvisos} from "@/mixins/gestionAvisos";
+import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
+import validations from "@/mixins/validations";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaInformeProductividad from "@/components/ComponenteTablaInformeProductividad";
+import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
+  mixins:[dateFormatting],
   components: {
-    proyectoSelector
+    ComponenteTablaInformeProductividad,
+    ComponenteCabecera,
+    LoadSpinner,
+    dialogAvisos
   },
-  name: 'informeProductividad',
-  data () {
+  name: "informeProductividad",
+
+  data() {
     return {
-      activities: [],
-      activitiesSearch: '',
-      activitiesSelected: [],
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
       activitiesIdsSelected: [],
-      activitiesFilterDialog: false,
-      activeFilters: false,
-      employees: [],
-      employeesSearch: '',
-      employeesSelected: [],
       employeesIdsCiaSelected: [],
-      employeesFilterDialog: false,
-      executionUnits:[],
-      executionUnitsFilterDialog: false,
-      executionUnitsSearch: '',
-      executionUnitsSelected: [],
       executionUnitsIdsSelected: [],
-      projects: [],
-      projectsSelected: [],
       projectsIdsSelected: [],
-      projectsFilterDialog: false,
       productivityReports: [],
-      fechaInicio: '',
-      fechaInicioAux: '',
-      fechaFin: '',
-      fechaFinAux: '',
-      maxEndDate:'',
+      fechaInicioAux: "",
+      fechaFinAux: "",
       rules: validations,
       withActivity: false,
+      colspanTotal: 6,
+      totalColumna: Array.from(Array(99), _ => Array(99).fill(0)),
       footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        "items-per-page-text": this.$t("lRowsPerPage"),
+        "items-per-page-options": [
+          5,
+          10,
+          20,
+          { text: this.$t("lAll"), value: -1 },
+        ],
       },
-      activitiesHeaders: [
-        { text: this.$t('lCode'), value: 'idTipoActividad', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
-      ],
-      employeesHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSurname'), value: 'primerApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lSecondSurname'), value: 'segundoApellido', align: 'start', sortable: true, filterable: true, width: 'auto' },
-        { text: this.$t('lEmail'), value: 'email', align: 'start', sortable: true, filterable: true, width: 'auto' }
-      ],
-      executionUnitsHeaders: [
-        { text: this.$t('lCode'), value: 'idUnidadEjecucion', align: 'start', sortable: true, filterable: true, width: '20%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: true, filterable: true, width: '80%' },
-      ],
       productivityReportsHeaders: [
-        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        { text: 'Proyecto', value: 'proyecto.nombre', align: 'start'},
-        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        { text: this.$t('lCode'), value: 'idProyecto', align: 'start'},
-        ]
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'10%',class: "headerTableColor"},
+        { text: this.$t("lProject"), value: "proyecto.nombre", align: "start", width:'25%',class: "headerTableColor" },
+        { text: this.$t("lCode"), value: "idProyecto", align: "start", width:'35%' ,class: "headerTableColor"},
+        { text: this.$t("lCode"), value: "idProyecto", align: "start" , width:'20%',class: "headerTableColor"},
+      ],
     }
   },
   computed: {
-    itemDialogTitle () {
-      return this.editedIndex === -1 ? this.$t('tNewDocument') : this.$t('tEditDocument')
+    itemDialogTitle() {
+      return this.editedIndex === -1
+        ? this.$t("tNewDocument")
+        : this.$t("tEditDocument");
     },
-    pageTitle () {
-      return this.$route.meta.title
-    }
+    pageTitle() {
+      return this.$route.meta.title;
+    },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
     getEstadoClass(estado) {
-      let color
-      switch(estado) {
+      let color;
+      switch (estado) {
         case "Validada":
-          color = "green--text"
-          break
+          color = "green--text";
+          break;
         case "Rechazada":
-          color = "red--text"
-          break
+          color = "red--text";
+          break;
         case "Completada":
-          color = "blue--text"
-          break
+          color = "blue--text";
+          break;
         default:
-          color = ""
+          color = "";
       }
-      return "text-center " + color
+      return "text-center " + color;
     },
-    saveProyectoSelector(item) {
-      this.projectsSelected = item
-      this.assignIdsFromFilter(2)
+    sumaFilaMes(listaHoras) {
+      let total = 0;
+      listaHoras.forEach((horas) => {
+        total += horas.totalHoras;
+      });
+      return total;
     },
-    assignIdsFromFilter(filter){
-      switch (filter){
-        case 1:
-          this.employeesFilterDialog = false
-          this.employeesIdsCiaSelected= []
-          for (let employee of this.employeesSelected){
-            this.employeesIdsCiaSelected.push(employee.idCiaEmpleado)
-          }
-          break
-        case 2:
-          this.projectsFilterDialog = false
-          this.projectsIdsSelected = []
-          for (let project of this.projectsSelected){
-            this.projectsIdsSelected.push(project.idProyecto)
-          }
-          break
-        case 3:
-          this.executionUnitsFilterDialog = false
-          this.executionUnitsIdsSelected = []
-          for (let executionUnit of this.executionUnitsSelected){
-            this.executionUnitsIdsSelected.push(executionUnit.idUnidadEjecucion)
-          }
-          break
-        case 4:
-          this.activitiesFilterDialog = false
-            this.activitiesIdsSelected = []
-          for (let activity of this.activitiesSelected){
-            this.activitiesIdsSelected.push(activity.idTipoActividad)
-          }
-          break
-        default:
-          console.log("invalid filter")
-          console.log(filter)
+    sumaColumna(tableId, col) {
+      if (this.productivityReports.length === 0) {
+        return;
       }
-    },
-    assignIdsFromTextField(filter){
+      let div = this.$refs[tableId][0];
+      let tab = div.getElementsByTagName("TABLE")[0];
+      let n = tab.rows.length;
+      let i,
+        s = null,
+        tr,
+        td;
 
-      let idsSelected
-      let filtersData
-
-      switch(filter){
-        case 1:
-          idsSelected = this.employeesIdsCiaSelected
-          filtersData = this.employees
-          this.employeesSelected = []
-          this.employeesFilterDialog = true
-          break
-        case 2:
-          idsSelected = this.projectsIdsSelected
-          filtersData = this.projects
-          this.projectsSelected = []
-          this.projectsFilterDialog = true
-          break
-        case 3:
-          idsSelected = this.executionUnitsIdsSelected;
-          filtersData = this.executionUnits
-          this.executionUnitsSelected = []
-          this.executionUnitsFilterDialog = true
-          break
-        case 4:
-          idsSelected = this.activitiesIdsSelected;
-          filtersData = this.activities
-          this.activitiesSelected = []
-          this.activitiesFilterDialog = true
-          break
-        default:
-          idsSelected = []
-          filtersData = []
-          console.log("invalid filter")
+      if (col < 0) {
+        return null;
       }
 
-      let arrayIds = []
-
-      if( typeof idsSelected === 'string' ) {
-        arrayIds = idsSelected.split(',').map(Number);
-      } else {
-        arrayIds = idsSelected
-      }
-
-      for (let id of arrayIds){
-        if(!Number.isNaN(id) && Number.isInteger(id)){
-
-          let result
-          switch (filter) {
-            case 1:
-              result = filtersData.find((filterData) => { return filterData.idCiaEmpleado === id })
-              if(result !== undefined){
-                this.employeesSelected.push(result)
-              }
-              break
-            case 2:
-              result = filtersData.find((filterData) => { return  filterData.idProyecto === id })
-              if(result !== undefined){
-                this.projectsSelected.push(result)
-              }
-              break
-            case 3:
-              result = filtersData.find((filterData) => { return filterData.idUnidadEjecucion === id })
-              if(result !== undefined){
-                this.executionUnitsSelected.push(result)
-              }
-              break
-            case 4:
-              result = filtersData.find((filterData) => { return filterData.idTipoActividad === id })
-              if(result !== undefined){
-                this.activitiesSelected.push(result)
-              }
-              break
-            default:
-              console.log("invalid filter")
-          }
+      s = 0;
+      for (i = 2; i < n - 1; i++) {
+        tr = tab.rows[i];
+        if (tr.cells.length > col + 7) {
+          td = tr.cells[col + 7];
+          s += parseFloat(td.innerText);
         }
       }
+      return s;
     },
-    employeesFilter (fechaInicio, fechaFin) {
+    confirmExport() {
+        this.gestionAvisos(
+          "question",
+          this.$t("tExportIAs"),
+          this.$t("lExportIAs"),
+          true, true
+        )
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+              if (result.isConfirmed) {
+                this.exportConsulta();
+              }
+            });
+    },
+    exportConsulta() {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t("lProcessingExcel");
+      //establecemos el valor de las variables accediendo al valor del componente hijo
+      this.fechaInicioAux = this.$refs.componenteCabecera.filterStartMonth + '-01'
+      this.fechaFinAux = this.$refs.componenteCabecera.filterFinalMonth + '-31'
+      this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
+      this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
+      this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+      this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
+      
+      let consulta = {
+        fechaInicio: this.fechaInicioAux,
+        fechaFin: this.fechaFinAux,
+        idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
+        idsProyectos: this.projectsIdsSelected.toString(),
+        idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
+        conActividad: this.withActivity,
+        idsTiposActividad: this.activitiesIdsSelected.toString(),
+      };
+      if (typeof this.selectEstado === "undefined") this.selectEstado = "";
 
-      empleadosService.getAllActiveEmployeesOnDateRange(fechaInicio, fechaFin)
+      imputacionesActividadService.exportIAsInformeProductividad(consulta)
         .then((response) => {
-          console.log(response)
-          this.employees = response.data
+          this.dialogLoadSpinner = false;
+          const url = window.URL.createObjectURL(new Blob([response.data]))
+          const link = document.createElement("a")
+          link.href = url;
+          link.setAttribute("download","IAsInformeProductividad." + this.fechaInicioAux +"-"+ this.fechaFinAux +".xlsx")
+          document.body.appendChild(link)
+          link.click()
         })
         .catch((error) => {
-          console.log(error)
-        })
+          this.gestionAvisos(
+            "error",
+            this.$t("tErrorAlert"),
+            this.$t("e" + error.response.headers["errorKey"]),
+              false,
+              false
+          );
+          this.dialogLoadSpinner = false;
+        });
     },
-    executionUnitsFilter(fechaInicio, fechaFin) {
+    getProductivityReport() {
+        //activamos el LoadSpinner
+        this.dialogLoadSpinner = true
+        this.message = this.$t('lPerformingSearch')
+        //establecemos el valor de las variables accediendo al valor del componente hijo
+        this.employeesIdsCiaSelected = this.$refs.componenteCabecera.selectedIdsEmployees || [];
+        this.projectsIdsSelected = this.$refs.componenteCabecera.selectedProyectoId || [];
+        this.executionUnitsIdsSelected = this.$refs.componenteCabecera.unidadesEjecucionSelectedIds || [];
+        this.activitiesIdsSelected = this.$refs.componenteCabecera.activitiesIdsSelected || [];
 
-      unidadesEjecucionService.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin)
-          .then((response) => {
-            console.log(response)
-            this.executionUnits = response.data
-          })
-          .catch((error) => {
-            console.log(error)
-          })
-    },
-    activitiesFilter(fechaInicio, fechaFin) {
-
-      tipoActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin)
-        .then((response) => {
-          console.log(response)
-          this.activities = response.data
-        })
-        .catch((error) => {
-          console.log(error)
-        })
-    },
-    getProductivityReport(){
-      if(this.$refs.form.validate()){
         let consulta = {
-          fechaInicio: this.fechaInicioAux,
-          fechaFin: this.fechaFinAux,
-          idsCiaEmpleados: (this.employeesIdsCiaSelected).toString(),
-          idsProyectos: (this.projectsIdsSelected).toString(),
-          idsUnidadesEjecucion: (this.executionUnitsIdsSelected).toString(),
+          fechaInicio: this.$refs.componenteCabecera.filterStartMonth + '-01',
+          fechaFin: this.$refs.componenteCabecera.filterFinalMonth +'-31',
+          idsCiaEmpleados: this.employeesIdsCiaSelected.toString(),
+          idsProyectos: this.projectsIdsSelected.toString(),
+          idsUnidadesEjecucion: this.executionUnitsIdsSelected.toString(),
           conActividad: this.withActivity,
-          idsTiposActividad: (this.activitiesIdsSelected).toString()
-        }
+          idsTiposActividad: this.activitiesIdsSelected.toString(),
+        };
 
         imputacionesActividadService.getProductivityReports(consulta)
           .then((response) => {
-            console.log(response)
             this.productivityReports = response.data
+
             if (response.data.length === 0) {
-              gestionarAvisos('warning', this.$t('tNoDataFound'))
+              this.dialogLoadSpinner = false
+              this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
+            }else{
+              this.dialogLoadSpinner = false
             }
           })
           .catch((error) => {
-            gestionarAvisos('warning', this.$t('tNoDataFound'))
+            this.dialogLoadSpinner = false
+            this.gestionAvisos("warning", this.$t("tNoDataFound"), '', false, false)
             console.log(error)
-          })
-      }
+            
+          });
+
     },
-    toggleActiveFilters () {
-
-      if (this.fechaInicio !== '' && this.fechaFin !== ''){
-
-        console.log(this.fechaInicio)
-        let fecha1 = new Date(this.fechaInicio)
-        let day1 = 1
-        let month1 = fecha1.getMonth()+1
-        let year1 = fecha1.getFullYear()
-
-        this.fechaInicioAux = String(year1+'-'+month1+'-'+day1)
-
-        //TODO: modificar cuando esté listo el back, ya no será necesario calcular el último día del mes
-        let fecha2 = new Date (this.fechaFin)
-        let month2 = fecha2.getMonth()+1
-        let year2 = fecha2.getFullYear()
-        let day2 = (new Date(fecha2.getFullYear(), fecha2.getMonth()+1,0)).getDate()
-
-        this.fechaFinAux = String(year2+'-'+month2+'-'+day2)
-
-        this.employeesFilter(this.fechaInicioAux, this.fechaFinAux)
-
-        this.executionUnitsFilter(this.fechaInicioAux, this.fechaFinAux)
-
-        this.activitiesFilter(this.fechaInicioAux, this.fechaFinAux)
-
-        this.activeFilters = true
-
-      } else {
-
-        this.activeFilters = false
-      }
+    toggleCheckbox () {
+      this.withActivity=this.$refs.componenteCabecera.withActivity
     },
-    resetForm () {
-      this.$refs.form.reset()
-      this.fechaInicio = ''
-      this.fechaFin = ''
-      this.employees = []
-      this.projects = []
-      this.executionUnits = []
-      this.activities = []
-      this.productivityReports = []
-      this.withActivity = false
-      this.activeFilters = false
-      console.log(this.fechaInicio+' - '+this.fechaFin)
-    },
-    getSurnames(empleado){
-      let apellidos = empleado.primerApellido
-      if(empleado.segundoApellido !== null && empleado.segundoApellido !== ''){
-        apellidos= empleado.primerApellido+' '+empleado.segundoApellido
+    getSurnames(empleado) {
+      let apellidos = empleado.primerApellido;
+      if (
+        empleado.segundoApellido !== null &&
+        empleado.segundoApellido !== ""
+      ) {
+        apellidos = empleado.primerApellido + " " + empleado.segundoApellido;
       }
-      return apellidos
+      return apellidos;
     },
-    getExecutionUnitName(proyecto){
-      let nombreUnidadEjecucion= ''
-      if(proyecto.idProyecto !== 0){
-        nombreUnidadEjecucion = proyecto.unidadEjecucion.nombre
-      }
-      return nombreUnidadEjecucion
-    },
-    getParentProjectCode(proyecto){
-      let idProyectoPadre = '-'
-      if(proyecto.idProyectoPadre !== null){
-        idProyectoPadre = proyecto.idProyectoPadre
-      }
-      return idProyectoPadre
-    },
-    getMaxEndDate(){
-      let now = new Date();
-      let month = now.getMonth()+1
-      let year = now.getFullYear()
-      if(month < 10){
-        month = '0'+month
-      }
-
-      this.maxEndDate= (year+'-'+month)
-      console.log(this.maxEndDate)
-    }
   },
   watch: {
-    withActivity: function (){
-      if(this.withActivity === false) {
-        this.activitiesIdsSelected = []
+    withActivity: function() {
+      if (this.withActivity === false) {
+        this.activitiesIdsSelected = [];
+        this.colspanTotal = 6;
+      } else {
+        this.colspanTotal = 7;
       }
-    }
+    },
   },
-  mounted() {
-    this.getMaxEndDate()
-  }
-}
-
+};
 </script>
 
 <style scoped>
-
+.columnaTotal {
+  text-align: center;
+}
+.noMargin {
+  max-width: 100%;
+}
 </style>

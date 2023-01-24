@@ -1,0 +1,51 @@
+package es.futurespace.intranet.mocks;
+
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
+import es.futurespace.intranet.entity.security.CurrentUser;
+import org.mockito.Mockito;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class MockSecurityTest {
+
+    /**
+     * Servicio que mockea la seguridad
+     */
+    public static void mockSecurity() {
+        //Mock de la autenticación del usuario
+        List<GrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        CurrentUser user = new CurrentUser("user", "pass", authorities, 0);
+        user.setEmpleado(mockEmEmpleados());
+
+        Authentication authentication = Mockito.mock(Authentication.class);
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.getPrincipal()).thenReturn(user);
+        SecurityContextHolder.setContext(securityContext);
+    }
+
+    /**
+     * Servicio encargado de generar un empleado
+     * @return
+     */
+    private static EmEmpleados mockEmEmpleados() {
+        CtOficinas ctOficinas = new CtOficinas();
+        ctOficinas.setIdOficina(1);
+        ctOficinas.setNombre("Oficina A");
+
+        EmEmpleados emEmpleados = new EmEmpleados();
+        emEmpleados.setOficina(ctOficinas);
+        emEmpleados.setIdCiaEmpleado(0);
+        return emEmpleados;
+    }
+
+}

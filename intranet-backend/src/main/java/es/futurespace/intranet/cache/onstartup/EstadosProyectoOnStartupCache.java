@@ -18,8 +18,8 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
     //la referencia a este objeto se utiliza para el control de acceso a esta clase entre varios hilos distintos
     private static final Object lock = new Object();
 
-    private static Logger log = FsLogManager.getLogger(EstadosProyectoOnStartupCache.class);
-    private static Logger logError = FsLogManager.getErrorLog();
+    private static final Logger log = FsLogManager.getLogger(EstadosProyectoOnStartupCache.class);
+    private static final Logger logError = FsLogManager.getErrorLog();
 
     //instancia única de la clase
     private static EstadosProyectoOnStartupCache instance = null;
@@ -52,7 +52,7 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
         return instance;
     }
 
-    private synchronized void initMaps(){
+    private synchronized void initMaps() {
         long startTime = System.currentTimeMillis();
 
         //se crean estructuras auxiliares que llevarán los nuevos datos
@@ -70,7 +70,7 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
         long endTime = System.currentTimeMillis();
     }
 
-    private List<CtEstadosProyecto> getEstadosProyectoList(){
+    private List<CtEstadosProyecto> getEstadosProyectoList() {
         EstadosProyectoRepository estadosProyectoRepository = ApplicationContextHolder.getContext().getBean(EstadosProyectoRepository.class);
         List<CtEstadosProyecto> ctEstadosProyectoList = estadosProyectoRepository.findByOrderByNombreAsc();
         return ctEstadosProyectoList;
@@ -93,19 +93,21 @@ public class EstadosProyectoOnStartupCache implements ObserverInterface {
     }
 
 
-    public CtEstadosProyecto getEstadosProyectoById(Integer id){
+    public CtEstadosProyecto getEstadosProyectoById(Integer id) {
         synchronized (lock) {
             return estadosProyectoHashMapById.get(id);
         }
     }
-    public CtEstadosProyecto getEstadosProyectoByName(String nombre){
+
+    public CtEstadosProyecto getEstadosProyectoByName(String nombre) {
         synchronized (lock) {
             return estadosProyectoHashMapByName.get(nombre);
         }
     }
-    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive){
+
+    public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) {
         synchronized (lock) {
-            if (filterActive){
+            if (filterActive) {
                 List<CtEstadosProyecto> listaResultado = new ArrayList<>();
                 for (CtEstadosProyecto ctEstadosProyecto : ctEstadosProyectoList) {
                     if (ctEstadosProyecto.getFechaBaja() == null)

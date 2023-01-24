@@ -1,170 +1,100 @@
 <template>
 <div>
-  <div class="mt-5 ml-5" v-if=this.pageTitle>
-      <h2>{{ this.pageTitle }}</h2>
-  </div>
-  <v-card  class="ma-5" elevation="4" tile>
-    <v-card-title>
-      <v-text-field v-model="search" append-icon="mdi-magnify" single-line :label="$t('lFilter')"></v-text-field>
-      <v-spacer></v-spacer>
-      <v-spacer></v-spacer>
-      <v-btn
-      right
-      color="primary"
-      @click="editItem(defaultCoverValue)">{{ $t('bAdd') }}</v-btn>
-    </v-card-title>
-    <v-data-table
-    :headers="headers"
-    :items="videos"
-    :search="search"
-    :loading="this.videos.length === 0"
-    :footer-props="footerProps"
-    sort-by="fechaPublicacion"
-    sort-desc
-    >
-      <template v-slot:[`item.portada`]="{ item }">
-        <span>
-           <v-icon color="green" v-if="item.portada === true">mdi-check-circle-outline</v-icon>
-        </span>
-      </template>
-
-      <template v-slot:[`item.fechaPublicacion`]="{ item }">
-          <span v-if="item.fechaPublicacion != null">{{ item.fechaPublicacion.split('-').reverse().join('/') }}</span>
-      </template>
-
-      <template v-slot:[`item.nombre`]="{ item }">
-        <v-tooltip max-width="50%" top>
-          <template v-slot:activator="{ on, attrs }">
-          <p v-bind="attrs" v-on="on">{{ item.nombre }}</p>
-          </template>
-          <span top v-if="item.descripcion !=null">{{ item.descripcion }}</span>
-          <span top v-else>{{ $t('lNoVideoDescription')}}</span>
-        </v-tooltip>
-      </template>
-
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon color="primary" v-bind="attrs" class="mr-2" v-on="on" @click="editItem(item)">mdi-pencil</v-icon>
-          </template>
-          <span>{{ $t('ttEdit') }}</span>
-        </v-tooltip>
-
-        <v-tooltip top>
-          <template v-slot:activator="{ on, attrs }">
-            <v-icon color="error" v-bind="attrs" class="mr-2" v-on="on" @click="deleteItem(item)">mdi-delete</v-icon>
-          </template>
-          <span>Eliminar</span>
-        </v-tooltip>
-      </template>
-
-      <template v-slot:top>
-        <v-dialog v-model="dialogEdit" persistent max-width="45%">
-          <v-form ref="form">
-            <v-card tile>
-              <v-card-title>
-                <span class="headline">{{ itemDialogTitle }}</span></v-card-title>
-              <v-card-text>
-                <v-container>
-                  <v-row>
-                    <v-col cols="auto" class="ml-12">
-                      <v-text-field
-                      v-model="editedItem.fechaPublicacion"
-                      :rules="[rules.required]"
-                      :label="$t('lPublicationDate')"
-                      type="date"
-                      ></v-text-field>
-                    </v-col>
-
-                    <v-col cols="auto" class="ml-10">
-                      <v-checkbox
-                        v-model="editedItem.portada"
-                        :label="$t('lCoverVideo')"
-                        append-icon="mdi-film"
-                      >
-                      </v-checkbox>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
-                        v-model="editedItem.nombre"
-                        :rules="[rules.required,rules.notEmptyText]"
-                        :label="$t('lName')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                  <v-row>
-                      <v-col>
-                        <v-textarea
-                          v-model="editedItem.descripcion"
-                          :rules="[(editedItem.portada === false) || rules.required ]"
-                          :label="$t('lDescription')"
-                          :counter="600"
-                          rows="1"
-                        ></v-textarea>
-                      </v-col>
-                  </v-row>
-                  <v-row>
-                    <v-col>
-                      <v-text-field
-                        v-model="editedItem.url"
-                        :rules="[rules.required,rules.notEmptyText]"
-                        :label="$t('lUrl')"
-                        :placeholder="$t('lRequiredPlaceholder')"
-                      ></v-text-field>
-                    </v-col>
-                  </v-row>
-                </v-container>
-              </v-card-text>
-
-              <v-card-actions>
-                <v-spacer></v-spacer>
-                  <v-btn color="secondary" @click="dialogEdit = false; $refs.form.reset()">{{ $t('bCancel') }}</v-btn>
-                  <v-btn color="primary" @click="actionSelection(editedItem)">{{ $t('bSave') }}</v-btn>
-                <v-spacer></v-spacer>
-              </v-card-actions>
-            </v-card>
-          </v-form>
-        </v-dialog>
-      </template>
-
-      <template v-slot:[`footer.page-text`]="props">
-        {{props.pageStart}}-{{props.pageStop}} {{$t('lFooterOf')}} {{props.itemsLength}}
-      </template>
-    </v-data-table>
-  </v-card>
+  <dialog-avisos
+      ref="modalDialog"
+      :string="stringAviso"
+      :title="titleAviso"
+      :flag-button-yes-or-no="buttonYesOrNo"
+      :icon="icon"
+      :flag-button-cancel-or-reject="buttonAccpetOrReject"
+      :flag-text-area="flagTextArea"
+      :text-area-validation="textAreaValidation"
+      :text-area-label="labelTextArea"
+      :persistent="isPersistent"
+  >
+  </dialog-avisos>
+  <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+  />
+  <componente-cabecera  :page-title="pageTitle"
+                        :flag-search="true"
+                        :search="search"
+                        :filter-search-function="filterSearchFunction"
+                        :add-function="addItem">
+  </componente-cabecera>
+  <componente-dialogo ref="componenteDialogo"
+                      :ancho="ancho" 
+                      :cerrar="close" 
+                      :dialogo="dialogEdit"
+                      :flagVideo="true"
+                      :flagNombre="true"
+                      @guardarDatos="actionSelection"
+                      :tiposVideo="tiposVideo"
+                      :titulo="itemDialogTitle">
+  </componente-dialogo>
+  <componente-tabla v-if="videos && videos.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                    :call-delete="deleteItem"></componente-tabla>
 </div>
 </template>
 
 <script>
 import { comunicacionService } from '@/services/comunicacion/comunicacion.service.js'
-import validations from '@/mixins/validations'
-import {gestionarErrores, gestionarAvisos,mostrarSolicitudConfirmarOperacion} from "@/mixins/gestionAvisos";
+import componenteTabla from "@/components/ComponenteTabla";
+import dateFormatting from "../../mixins/dateFormatting";
+import ComponenteCabecera from "@/components/ComponenteCabecera"
+import LoadSpinner from '../../components/LoadSpinner.vue'
+import dialogAvisos from "@/components/Avisos/Dialog";
+import ComponenteDialogo from "../../components/ComponenteDialogo.vue"
 
 export default {
   name: 'videos',
+  mixins:[dateFormatting],
+  components:{
+    componenteTabla,
+    ComponenteCabecera,
+    ComponenteDialogo,
+    LoadSpinner,
+    dialogAvisos
+  },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+      //Avisos
+      stringAviso: '',
+      titleAviso: '',
+      icon: '',
+      buttonYesOrNo: false,
+      labelTextArea : '',
+      flagTextArea : false,
+      textAreaValidation:'',
+      isPersistent : false,
+      buttonAccpetOrReject: false,
+
+      nuevo: false,
+      ancho: '560px',
       dialogEdit: false,
-      defaultCoverValue: { portada: false },
+      fechaPublicacion: null,
       editedIndex: -1,
-      editedItem: {},
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      editedItem: {
+        idVideo: null,
+        nombre: null,
+        descripcion: null,
+        url: null,
+        idTipoVideo: null,
+        fechaPublicacion: null,
       },
       headers: [
-        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: true, align: 'center', width: '15%' },
-        { text: this.$t('lName'), value: 'nombre', align: 'start', sortable: false, filterable: true, width: '30%' },
-        { text: this.$t('lCover'), value: 'portada', align: 'center', sortable: false, width: '5%' },
-        { text: this.$t('lUrl'), value: 'url', sortable: false, width: '30%' },
-        { text: this.$t('lActions'), value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' }
+        { text: this.$t('lPublicationDate'), value: 'fechaPublicacion', sortable: false, align: 'left', width: 100,class: "headerTableColor" },
+        { text: this.$t('lName'), value: 'nombre', align: 'left', sortable: false, filterable: true, cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
+        { text: this.$t('lUrl'), value: 'url', sortable: false, align: 'left', cellClass: 'text-truncate truncate-config', width: 100,class: "headerTableColor" },
+        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor" }
       ],
-      rules: validations,
       search: '',
-      videos: []
+      videos: [],
+      tiposVideo: [],
+       tiposVideoSelector: []
     }
   },
   computed: {
@@ -173,85 +103,151 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    }
+    },
+    filteredElements(){
+      return this.videos.filter((element) => {
+          let toSearch = element.nombre
+
+          return (this.search ? !this.search.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p)) : ' ')
+
+        })
+    },
+    isDark(){
+      return this.$vuetify.theme.dark;
+    },
   },
   methods: {
+    gestionAvisos(icon, title, message, persistent, buttons){
+      this.icon = icon
+      this.titleAviso = title
+      this.stringAviso = message
+      this.isPersistent = persistent
+      this.buttonYesOrNo = buttons
+      this.flagTextArea = false
+      !this.buttonYesOrNo ?
+          this.$refs.modalDialog.popUp(): ''
+    },
+    filterSearchFunction(search) {
+      this.search = search
+    },
     getVideos () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
       const originView = 'cmVideos'
-
       comunicacionService.getVideos(originView)
         .then((response) => {
           this.videos = response.data
+          this.dialogLoadSpinner = false
         })
-
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     actionSelection (editedItem) {
-      if (this.$refs.form.validate()) {
-        this.dialogEdit = false
-
-        if (editedItem.idVideo != null) {
-          this.updateVideo(editedItem)
-        } else {
-          this.newVideo(editedItem)
-        }
-        this.$refs.form.reset()
+      this.dialogEdit = false
+      if (editedItem.idVideo != null) {
+        this.updateVideo(editedItem)
+      } else {
+        this.newVideo(editedItem)
       }
+      this.close()
+    },
+    addItem () {
+      this.nuevo = true
+      this.editItem(this.editedItem)
     },
     editItem (item) {
-      this.editedIndex = this.videos.indexOf(item)
-      this.editedItem = Object.assign({}, item)
+      if(!this.nuevo){
+        this.editedIndex = this.videos.indexOf(item)
+        this.editedItem = Object.assign({}, item)
+      }
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
+      this.$refs.componenteDialogo.editedItem = this.editedItem
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex
+      this.$refs.componenteDialogo.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.$refs.componenteDialogo.editedItem.fechaPublicacion)
       this.dialogEdit = true
     },
     deleteItem (item) {
       this.editedIndex = this.videos.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      mostrarSolicitudConfirmarOperacion('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
-          this.$t('bCancel').toUpperCase(), this.$t('bDelete').toUpperCase()).then((result) => {
-        if (result.isConfirmed) {
-          this.deleteVideo(item)
-        }
-      })
-      this.$refs.form.reset()
+      this.gestionAvisos('question', this.$t('tDeleteItem'), this.$t('lDeleteVideo'),
+          true, true)
+          this.$refs.modalDialog.popUpPromise()
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.deleteVideo(item)
+                }
+              })
     },
     newVideo (editedItem) {
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'))
+          this.resetearEditedItem()
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     updateVideo (editedItem) {
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'))
+          this.resetearEditedItem()
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deleteVideo (item) {
       const idVideo = item.idVideo
-
       comunicacionService.deleteVideo(idVideo)
         .then(() => {
           this.getVideos()
-          gestionarAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'))
+          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch((error) => {
-          gestionarErrores(error, 'error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["x-intranetbaseapp-errorkey"]))
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
-      this.$refs.form.reset()
+    },
+    getTiposVideo(){
+      comunicacionService.getTiposVideo()
+        .then((response) => {
+          this.tiposVideo = response.data
+        })
+        .catch((error) => {
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    close () {
+      if(!this.nuevo){
+        this.editedIndex = -1
+        this.editedItem = Object.assign({}, {})
+      }
+      this.nuevo = false
+      this.dialogEdit = false
+    },
+    resetearEditedItem(){
+      this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, {})
+      this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
+      this.$refs.componenteDialogo.fechaPublicacionFormateada = null
     }
   },
   mounted () {
     this.getVideos()
+    this.getTiposVideo()
   }
 }
 </script>

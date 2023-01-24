@@ -28,7 +28,7 @@ public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, 
             "SET ca.horas = :horas, ca.idCiaUsuarioModi = :idCiaUsuarioModi " +
             "WHERE ca.idTipoJornada = :idTipoJornada ")
     void updateHoursById(@Param("idTipoJornada") Integer idTipoJornada,
-                                    @Param("horas") BigDecimal horas,
-                                    @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+                         @Param("horas") BigDecimal horas,
+                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
 }

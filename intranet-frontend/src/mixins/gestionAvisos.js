@@ -1,21 +1,18 @@
-import Swal from 'sweetalert2/dist/sweetalert2.js'
-import { i18n } from "@/plugins/i18n"
+import swal from 'sweetalert2';
 
 export const gestionarAvisos = (icono,titulo,texto) => {
-  Swal.fire({
+  swal.fire({
     icon: icono,
     title: titulo,
     text: texto,
-    customClass: {
-      confirmButton: "swal-button-ok",
-    },
+    showConfirmButton:false
   })
 };
 
 export const gestionarErrores = (error,icono,titulo,texto) => {
-  console.log('error', error.status);
+
   if (error.status === 401) {
-      this.$router.push('/').then();
+      //this.$router.push('/').then();
   } else {
       console.error('error', error);
   }
@@ -27,19 +24,19 @@ export const mostrarMensajeError = (mensaje) => {
 };
 
 export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButtonText, confirmButtonText)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
     showCancelButton: true,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
     customClass: {
-      confirmButton: "swal-button-accept",
+      confirmButton: "swal-button-accept-primary",
       cancelButton: "swal-button-cancel",
     },
+    cancelButtonText: cancelButtonText,
     buttonsStyling: true,
-    reverseButtons: true,
+    reverseButtons: false,
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,
@@ -47,34 +44,32 @@ export const mostrarSolicitudConfirmarOperacion = (icon, title, text, cancelButt
   })
 };
 
-export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, cancelButtonText, confirmButtonText, denyButtonText)=>{
-  return Swal.fire({
+export const mostrarSolicitudConfirmarOperacionDeny = (icon, title, text, confirmButtonText, denyButtonText)=>{
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
-    showCancelButton: true,
+    showConfirmButton: true,
     showDenyButton: true,
-    denyButtonText: denyButtonText,
-    cancelButtonText: cancelButtonText,
     confirmButtonText: confirmButtonText,
+    denyButtonText: denyButtonText,
     customClass: {
       confirmButton: "swal-button-accept-primary",
-      cancelButton: "swal-button-cancel",
       denyButton: "swal-button-accept"
     },
     buttonsStyling: true,
-    reverseButtons: true,
+    reverseButtons: false,
     focusCancel: false,
     focusConfirm: false,
     allowEscapeKey: false,
-    allowOutsideClick: false
+    allowOutsideClick: true
   })
 };
 
 export const mostrarSolicitudConfirmarOperacionButtonStyle = (icon, title, text,
                                                     cancelButtonText, confirmButtonText,
                                                     cancelButtonStyle, confirmButtonStyle)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     icon: icon,
@@ -96,7 +91,7 @@ export const mostrarSolicitudConfirmarOperacionButtonStyle = (icon, title, text,
 
 export const mostrarSolicitudConfirmarOperacionConTextArea = (icon, title, text, inputPlaceholder,validationText,cancelButtonText,
                                                               confirmButtonText)=>{
-  return Swal.fire({
+  return swal.fire({
     title: title,
     text: text,
     input:'textarea',
