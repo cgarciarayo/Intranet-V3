@@ -2227,6 +2227,15 @@ export default {
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       // Primero se actualiza la oferta y luego el fichero
                       // Subida del fichero adjunto a la oferta
+                      console.log("update urlOffer : " + this.urlOffer)
+                      console.log("update offerFile : " + this.offerFile)
+
+                      if(this.offerFile != null){
+                        console.log("offerFile no nulo")
+                      }else{
+                        console.log("offerFile nulo")
+                      }
+
                       ofertasService.uploadOffer(this.offerFile).then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       }).catch((error) => {
