@@ -1017,7 +1017,6 @@ export default {
         if (index !== -1) {
           if (element.idTipoDia !== null) {
             if (element.idTipoDia === 1 || element.idTipoDia === 2) {
-              console.log('entro!')
               this.diasFestivosOFuture.push({dia: element.fechaCalendario, idTipoDia: element.idTipoDia});
             }
           }
@@ -1026,7 +1025,6 @@ export default {
     },
     creaImputacionFestiva(fechaFestiva){
 
-      console.log('ha entrado:', fechaFestiva)
       let diaSemanal = []
       //Objeto dias referente a la semana
       let dias = {
@@ -1053,7 +1051,6 @@ export default {
             }else{
               //Relleno con el dia festivo o future
               diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoDia.nombre}
-              console.log(element.tipoDia.nombre)
             }
             //Relleno con los colores de tipo de jornada
           }else if(element.tipoJornada !== null){

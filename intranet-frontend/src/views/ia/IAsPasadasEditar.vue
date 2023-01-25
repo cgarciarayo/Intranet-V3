@@ -404,7 +404,7 @@ export default {
         imputacion = {}
         imputacion.idProyecto = row.idProyecto
         imputacion.idTipoActividad = row.actividad.idTipoActividad
-        if (row.idEstado != 3 && rechazada) {
+        if (row.idEstado !== 3 && rechazada) {
           row.idEstado = 5
         }
         imputacion.idEstado = row.idEstado
@@ -608,7 +608,6 @@ export default {
       return aux
     },
     addDefaultDayTime(item, horasDefault, rechazada) {
-      console.log('ha entrado')
       let diaSemanal = []
       let dias = {
         L:{hora:'', tipoJornada: ''},
@@ -678,7 +677,6 @@ export default {
       item.dias = dias
       item.dias = [item.dias]
 
-      console.log('retorna', item)
 
       return item
     },
@@ -840,13 +838,13 @@ export default {
 
     Date.prototype.GetDaysOfWeek = function(date) {
       let fechas = []
-      fechas[0] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) )).toISOString().substring(0,10)
-      fechas[1] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 1)).toISOString().substring(0,10)
-      fechas[2] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 2)).toISOString().substring(0,10)
-      fechas[3] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 3)).toISOString().substring(0,10)
-      fechas[4] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 4)).toISOString().substring(0,10)
-      fechas[5] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 5)).toISOString().substring(0,10)
-      fechas[6] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() == 0 ? -6:1) + 6)).toISOString().substring(0,10)
+      fechas[0] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) )).toISOString().substring(0,10)
+      fechas[1] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 1)).toISOString().substring(0,10)
+      fechas[2] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 2)).toISOString().substring(0,10)
+      fechas[3] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 3)).toISOString().substring(0,10)
+      fechas[4] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 4)).toISOString().substring(0,10)
+      fechas[5] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 5)).toISOString().substring(0,10)
+      fechas[6] = new Date(date.setDate(date.getDate() - date.getDay()+ (date.getDay() === 0 ? -6:1) + 6)).toISOString().substring(0,10)
 
       return fechas
     }
@@ -892,7 +890,6 @@ export default {
                                 this.estadoIA = resultIA.data.estadoImputacion.nombre;
                                 resultIA.data.imputacionesProyectos.forEach((ia) => {
 
-                                  console.log(ia)
 
                                   let proyecto = {...ia.proyecto}
                                   if (proyecto.idProyecto === 0) {
@@ -912,10 +909,7 @@ export default {
                                   proyecto.dias[0].V.hora = ia.horas[2].toString().replace(".",",")
                                   proyecto.dias[0].S.hora = ia.horas[1].toString().replace(".",",")
                                   proyecto.dias[0].D.hora = ia.horas[0].toString().replace(".",",")
-
                                   proyecto.dias[0].sumaFila = this.sumaFila(proyecto.dias[0], false);
-
-                                  console.log(proyecto)
 
                                   this.rows.push(JSON.parse(JSON.stringify({...proyecto})))
 
