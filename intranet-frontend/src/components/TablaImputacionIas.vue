@@ -27,8 +27,8 @@
         :class="isDark ? 'headerTablaDark' : 'headerTablaLight'"
         @input="deleteRows()"
         id="tabla-principal"
-
     >
+
       <template v-slot:[`header.actividad`] ="{header}">
         <div class="d-flex flex-row justify-start help-button" >
           <v-icon class="mr-2" @click="infoHelp = true" :color="isDark ? 'white' : '#1B1B1B'" >mdi-help-circle</v-icon>
@@ -36,53 +36,50 @@
         </div>
       </template>
       <template v-slot:[`item.idProyecto`]="{ item }">
-      <td :class="{'iarechazada': item.idEstado===4}">
-
+      <td :class="{'iaRechazada': item.idEstado===4}">
         <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                       solo flat background-color="transparent" value="0"
-                      class="text-field-class inputCode pl-0" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
+                      class="text-field-class inputCode pl-0 mr-3" @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                       @blur="setProjectTextField(item)">
           <template v-slot:append>
-            <v-icon color="#026FC1" @click="openProyectoSelector(item, rows.indexOf(item))">
+            <v-icon color="#026FC1" class="mt-2" @click="openProyectoSelector(item, rows.indexOf(item))">
               mdi-pencil
             </v-icon>
           </template>
         </v-text-field>
-        </td>
+      </td>
       </template>
       <template v-slot:[`item.nombre`]="{ item }">
-        <td :class="{'iarechazada': item.idEstado===4}">
-        <tooltip-tabla
-            :tooltipText= "item.nombre"
-            textMaxLength= 25
-        ></tooltip-tabla>
+        <td :class="{'iaRechazada': item.idEstado===4}">
+          <tooltip-tabla
+              :tooltipText= "item.nombre"
+              textMaxLength= 25
+          ></tooltip-tabla>
         </td>
       </template>
       <template v-slot:[`item.actividad`]="{ item }">
-        <td :class="{'iarechazada': item.idEstado===4}">
-        <v-select
-            solo  flat background-color="transparent"
-            v-model="item.actividad"
-            :items="item.activities"
-            :item-disabled="activitiesDisabled"
-            item-text="nombre"
-            return-object class="inputActivity desplegable"
-            :label="$t('lSelectActivity')"
-            autowidth  :menu-props="{ bottom: true, offsetY: true }"
-            :error="item.actividadNull"
-            @change="item.actividadNull = false;checkActivityNotNull();"
-            append-icon="mdi-triangle-small-down" 
-        >
+        <td :class="{'iaRechazada': item.idEstado===4}">
+          <v-select
+              solo  flat background-color="transparent"
+              v-model="item.actividad"
+              :items="item.activities"
+              :item-disabled="activitiesDisabled"
+              item-text="nombre"
+              return-object class="inputActivity desplegable"
+              :label="$t('lSelectActivity')"
+              autowidth  :menu-props="{ bottom: true, offsetY: true }"
+              :error="item.actividadNull"
+              @change="item.actividadNull = false;checkActivityNotNull();"
+              append-icon="mdi-triangle-small-down"
+          >
       </v-select>
     </td>
       </template>
-
       <template v-slot:[`item.dias`]="{ item }">
-        <td :class="{'iarechazada': item.idEstado===4}">
         <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
           <template v-slot:[`item.L`]="{ item }">
             <td class="td-width"
-                :class="{
+                :class="{'iaRechazada': item.idEstado===4,
               'diaFuture': item.L.tipoJornada === 'Dia Future',
               'diaFestivo': item.L.tipoJornada == 'Dia Festivo',
               'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -103,12 +100,13 @@
           <template v-slot:[`item.M`]="{ item }">
             <td class="td-width"
                 :class="{
-              'diaFuture': item.M.tipoJornada === 'Dia Future',
-              'diaFestivo': item.M.tipoJornada === 'Dia Festivo',
-              'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Intensiva' && !isDark,
-              'jornadaIntensivaClassDark': item.M.tipoJornada === 'Jornada Intensiva' && isDark,
-               'jornadaReducidaClass': item.M.tipoJornada === 'Jornada Reducida' && !isDark,
-               'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark,}">
+              'iaRechazada': item.idEstado===4,
+              'diaFuture': item.M.tipoJornada === 'Dia Future' && item.idEstado !== 4,
+              'diaFestivo': item.M.tipoJornada === 'Dia Festivo'&& item.idEstado !== 4,
+              'jornadaIntensivaClass': item.M.tipoJornada === 'Jornada Intensiva' && !isDark && item.idEstado !== 4,
+              'jornadaIntensivaClassDark': item.M.tipoJornada === 'Jornada Intensiva' && isDark && item.idEstado !== 4,
+              'jornadaReducidaClass': item.M.tipoJornada === 'Jornada Reducida' && !isDark && item.idEstado !== 4,
+              'jornadaReducidaClassDark': item.M.tipoJornada === 'Jornada Reducida' && isDark && item.idEstado !== 4}">
               <v-subheader>{{ $t('hDays.Tuesday') }}</v-subheader>
               <v-text-field placeholder="0"
                             @input="sumaFila(item);checkActivityNotNull()"
@@ -121,6 +119,7 @@
           </template>
           <template v-slot:[`item.X`]="{ item }">
             <td class="td-width" :class="{
+              'iaRechazada': item.idEstado===4,
               'diaFuture': item.X.tipoJornada === 'Dia Future',
               'diaFestivo': item.X.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.X.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -146,6 +145,7 @@
           <template v-slot:[`item.J`]="{ item }">
             <td class="td-width"
                 :class="{
+              'iaRechazada': item.idEstado===4,
               'diaFuture': item.J.tipoJornada === 'Dia Future',
               'diaFestivo': item.J.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.J.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -171,6 +171,7 @@
           </template>
           <template v-slot:[`item.V`]="{ item }">
             <td class="td-width" :class="{
+              'iaRechazada': item.idEstado===4,
               'diaFuture': item.V.tipoJornada === 'Dia Future',
               'diaFestivo': item.V.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.V.tipoJornada === 'Jornada Intensiva' && !isDark,
@@ -197,8 +198,7 @@
           <template v-slot:[`item.S`]="{ item }" >
             <td
             :class="{
-                     'iarechazada': isDark & item.idEstado===4,
-                     'iarechazada': !isDark & item.idEstado===4,
+              'iaRechazada': item.idEstado===4,
                      'td-dark td-width text-center': item.idEstado !==4 & isDark ,
                      'td-light td-width text-center':item.idEstado !==4 & !isDark
                      }"
@@ -222,7 +222,9 @@
           </td>
           </template>
           <template v-slot:[`item.D`]="{ item }">
-            <td :class="isDark ? 'td-dark td-width text-center' : 'td-light td-width text-center'">
+            <td :class="{ 'td-dark td-width text-center': isDark,
+             'td-light td-width text-center': !isDark ,
+             'iaRechazada': item.idEstado===4}">
               <div class="pa-0">
                 <v-subheader>{{ $t('hDays.Sunday') }}</v-subheader>
                 <v-text-field
@@ -246,8 +248,9 @@
               <p v-else>--</p>
             </td>
           </template>
+
         </v-data-table>
-      </td>
+
       </template>
       <template v-slot:[`header.dias`]="{ header}">
         <v-row>
@@ -382,6 +385,7 @@ export default {
       idProyectoInput:'',
       dialogProyectoSelector:false,
       subheaders: [
+        { text: '', value: 'data-table-select' },
         { text: this.$t('hDays.Monday'), value: 'L', sortable: false, width: '1%', align: 'center' },
         { text: this.$t('hDays.Tuesday'), value: 'M', sortable: false, width: '%', align: 'center' },
         { text: this.$t('hDays.Wednesday'), value: 'X', sortable: false, width: '%', align: 'center' },
@@ -436,9 +440,9 @@ export default {
         V:this.sumaColumnaV(this.idRows) || 0,
         S:this.sumaColumnaS(this.idRows) || 0,
         D:this.sumaColumnaD(this.idRows) || 0,
-        sumaFila: Number(this.sumaColumnaL(this.idRows)) + 
-                  Number(this.sumaColumnaM(this.idRows)) + 
-                  Number(this.sumaColumnaX(this.idRows)) + 
+        sumaFila: Number(this.sumaColumnaL(this.idRows)) +
+                  Number(this.sumaColumnaM(this.idRows)) +
+                  Number(this.sumaColumnaX(this.idRows)) +
                   Number(this.sumaColumnaJ(this.idRows)) +
                   Number(this.sumaColumnaV(this.idRows)) +
                   Number(this.sumaColumnaS(this.idRows)) +
@@ -839,7 +843,7 @@ export default {
       this.$forceUpdate()
     },
     totalColor(num) {
-      return parseFloat(num.toString().replace(",", ".")) > 24.0 
+      return parseFloat(num.toString().replace(",", ".")) > 24.0
         ? 'warnColor'
         : ''
     },
@@ -942,23 +946,6 @@ export default {
 .warnColor input{
   color: #dd5555 !important;
 }
-.jornadaIntensivaClass{
-  background-color:#E6FBFE;
-}
-.jornadaIntensivaClassDark{
-  background-color: #123142;
-}
-.jornadaReducidaClass{
-  background-color: #efe6ff;
-}
-.jornadaReducidaClassDark{
-  background-color: #150038;
-}
-.diaFuture{
-  background-color: rgba(2, 111, 193, 0.5)
-}
-.diaFestivo{
-  background-color: rgba(245, 32, 124, 0.5);
-}
+
 
 </style>
