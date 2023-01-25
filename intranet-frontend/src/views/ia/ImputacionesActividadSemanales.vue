@@ -227,6 +227,7 @@ import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
 const ESTADO_VALIDADA = 3
+const PENDIENTE = 'Pendiente'
 
 
 export default {
@@ -1163,7 +1164,7 @@ export default {
                 }
                 this.$forceUpdate()
               })
-              this.diasFutureOFestivos(true)
+
             }
             this.desactivaSpinner()
           })
@@ -1193,11 +1194,12 @@ export default {
               resultRechazada.data.imputacionesProyectos.forEach((ia) => {
                 let proyecto = {...ia.proyecto}
                 proyecto.actividad = ia.actividad
+
                 if (proyecto.idProyecto === 0) {
-                  proyecto.activities = resultActivities.data
+                  proyecto.activities = this.proyecto0.activities
                 } else {
                   proyecto.activities = []
-                  proyecto.activities.push(resultActivities.data[2])
+                  proyecto.activities.push(ia.actividad)
                 }
 
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
@@ -1224,67 +1226,75 @@ export default {
               })
             }
           })
+    },
+    cargarFechas(){
+      Date.prototype.GetDaysOfWeek = function (actual) {
+        let fechas = []
+        if (actual) {
+          fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
+          fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+          fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+          fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+          fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+          fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+          fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+        } else {
+          fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
+          fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
+          fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
+          fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
+          fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
+          fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
+          fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
+        }
+        return fechas
+      }
+
+      let fecha = new Date();
+      this.fechas = fecha.GetDaysOfWeek(true);
+      this.fechasActual = fecha.GetDaysOfWeek(true);
+      this.fechasAnterior = fecha.GetDaysOfWeek(false);
+    },
+    cargarInformacionNecesariaParaLasIAs(){
+      //Información proyecto 0
+      let today = new Date()
+      proyectoService.retrieveProjectInfo(0)
+          .then((result) => {
+            this.proyecto0 = result.data.proyecto
+            this.proyecto0.idEstado = 2
+            this.proyecto0.actividad = null
+
+            //Actividades de los proyectos
+            tipoActividadService.retrieveActivities(true)
+                .then((resultActivities) => {
+                  this.proyecto0.activities = resultActivities.data
+
+                  //Calendario en base a la oficina del usuario
+                  calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, today.getFullYear())
+                      .then((resultCalendario) => {
+                        this.calendario = resultCalendario
+                        this.proyecto0 = this.addDefaultDayTime({...this.proyecto0}, true, true, false)
+                        this.resetDiasFestivos()
+
+                        this.getIASemanaActual()
+                        this.getIAsRechazadas()
+
+                      })
+                })
+          });
     }
   },
   created() {
 
     this.activaSpinner()
 
-    Date.prototype.GetDaysOfWeek = function (actual) {
-      let fechas = []
-      if (actual) {
-        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1))).toISOString().substring(0, 10)
-        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
-      } else {
-        fechas[0] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) - 7)).toISOString().substring(0, 10)
-        fechas[1] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 1)).toISOString().substring(0, 10)
-        fechas[2] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 2)).toISOString().substring(0, 10)
-        fechas[3] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 3)).toISOString().substring(0, 10)
-        fechas[4] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 4)).toISOString().substring(0, 10)
-        fechas[5] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 5)).toISOString().substring(0, 10)
-        fechas[6] = new Date(this.setDate(this.getDate() - this.getDay() + (this.getDay() === 0 ? -6 : 1) + 6)).toISOString().substring(0, 10)
-      }
-      return fechas
-    }
+    this.cargarFechas()
 
-    let fecha = new Date();
-    this.fechas = fecha.GetDaysOfWeek(true);
-    this.fechasActual = fecha.GetDaysOfWeek(true);
-    this.fechasAnterior = fecha.GetDaysOfWeek(false);
-    this.estadoIA = "Pendiente";
+    this.estadoIA = PENDIENTE;
     this.user = JSON.parse(this.$store.getters.user);
 
-    //Información proyecto 0
-    proyectoService.retrieveProjectInfo(0)
-        .then((result) => {
-          this.proyecto0 = result.data.proyecto
-          this.proyecto0.idEstado = 2
-          this.proyecto0.actividad = null
+    this.cargarInformacionNecesariaParaLasIAs()
 
-          //Actividades de los proyectos
-          tipoActividadService.retrieveActivities(true)
-              .then((resultActivities) => {
-                this.proyecto0.activities = resultActivities.data
-
-                //Calendario en base a la oficina del usuario
-                calendarioService.getCalendarByOfficeAndYear(this.user.oficina.idOficina, fecha.getFullYear())
-                    .then((resultCalendario) => {
-                      this.calendario = resultCalendario
-                      this.proyecto0 = this.addDefaultDayTime({...this.proyecto0}, true, true, false)
-                      this.resetDiasFestivos()
-
-                      //IAs
-                      this.getIASemanaActual()
-                      this.getIAsRechazadas()
-
-                    })
-              })
-        });
   }
 }
 </script>
