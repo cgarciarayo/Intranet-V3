@@ -1800,7 +1800,7 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            this.sinRentabilidad(response.data.proyecto.idTipoProyecto)
+            this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas
@@ -2442,7 +2442,7 @@ export default {
               //Guardado de los grados de ejecución
               this.$refs.rentabilidad.saveEjecuciones()
               //Recalculo de rentabilidad con las IAs
-              this.$refs.rentabilidad.volcadoIasRentabilidad()
+              //this.$refs.rentabilidad.volcadoIasRentabilidad()
             }
           }
         }
@@ -2523,10 +2523,11 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-    sinRentabilidad(idTipoProyecto) {
+    verificarSiTieneRentabilidad(idTipoProyecto) {
 
+      //Proyectos sin rentabilidad -> Tipo proyecto != cliente
       if (idTipoProyecto !== 1) {
-        //Se inicializa aquí tabitems porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
+        //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [this.$t("tProyectData"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
@@ -2534,6 +2535,7 @@ export default {
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
+       //Proyectos con rentabilidad Tipo proyecto = cliente
       } else {
         this.showRent = true
       }

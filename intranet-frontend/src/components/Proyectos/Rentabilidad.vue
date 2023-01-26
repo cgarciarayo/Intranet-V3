@@ -404,18 +404,6 @@ const CIERRE = 7
               return false
         })
       },
-      volcadoIasRentabilidad(){
-        consultasRentabilidadService.recalculoRentabilidadVolcadoIasProyecto(this.proyecto.idProyecto)
-            .then((response)=>{
-              console.log(response)
-              //Mostrar dialog de que se ha calculado correctamente
-              return true
-            }).
-            catch((error) => {
-              this.gestionAvisos( 'error', this.$t('lErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-      },
       save() {
         this.estadoProyecto.idEstadoProyecto = this.$attrs.estadoProyecto.proyecto.idEstadoProyecto
         /** PROPUESTA = 3 */
@@ -445,7 +433,7 @@ const CIERRE = 7
         //El presupuesto solo lo podrá añadir Admin, RC o Director
         return
         (this.roles.includes("ROLE_RESP_COMERCIAL") || this.roles.includes("ROLE_ADMIN") || this.roles.includes("ROLE_DIRECTOR")) &&
-        (this.estadoProyecto.idEstadoProyecto === ACUERDO || this.estadoProyecto.idEstadoProyecto == PEDIDO)
+        (this.estadoProyecto.idEstadoProyecto === ACUERDO || this.estadoProyecto.idEstadoProyecto === PEDIDO)
       },
 
       //////////////////// Métodos para calcular valores \\\\\\\\\\\\\\\\\\\\
