@@ -232,6 +232,9 @@ export default {
         .retrieveAlarmas(filterActive)
         .then((response) => {
           this.elements = response.data
+          this.elements.forEach(el => {
+            el.tooltip=el.descripcion
+          });
           this.shortenDateStringAndHours()
           this.dialogLoadSpinner = false
         })
