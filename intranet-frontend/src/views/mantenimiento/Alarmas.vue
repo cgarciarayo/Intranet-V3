@@ -109,13 +109,13 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
-        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
-        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "15%", align: 'left',class: "headerTableColor"},
-        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "15%", align: "left",class: "headerTableColor"},
-        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "20%",class: "headerTableColor"},
-        {text: this.$t("lState"), value: "estado", align: 'left', width: "25%", sortable: false,class: "headerTableColor"},
-        { value: "actions", align: 'left', sortable: false, filterable: false,class: "headerTableColor"},
+        {text: this.$t("lName"), value: "nombre",  width: "50%", align: 'left',class: "headerTableColor"},
+        //{text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "10%", align: 'left',class: "headerTableColor"},
+        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "10%", align: "left",class: "headerTableColor"},
+        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "10%",class: "headerTableColor"},
+        {text: this.$t("lState"), value: "estado", align: 'left', width: "20%", sortable: false,class: "headerTableColor"},
+        { value: "actions", align: 'center', sortable: false, filterable: false,class: "headerTableColor"},
       ],
       // alarmSend:{}
       editAlarm: false,
@@ -232,6 +232,9 @@ export default {
         .retrieveAlarmas(filterActive)
         .then((response) => {
           this.elements = response.data
+          this.elements.forEach(el => {
+            el.tooltip=el.descripcion
+          });
           this.shortenDateStringAndHours()
           this.dialogLoadSpinner = false
         })

@@ -172,16 +172,6 @@
                             type="text"
               ></v-text-field>
             </v-col>
-            <v-col v-if="flagCliente" cols="3">
-              <v-text-field class="text-field-class"
-                            outlined
-                            v-model.trim="editedItem.fax"
-                            :rules="[rules.validations.phoneNumber]"
-                            :label="$t('lFaxNumber')"
-                            append-icon="mdi-fax"
-                            type="text"
-              ></v-text-field>
-            </v-col>
             <v-col v-if="flagContacto" cols="3">
               <v-text-field outlined
                             class="text-field-class"
@@ -217,7 +207,7 @@
                             @click="abrirSelectorCliente"
               ></v-text-field>
             </v-col>
-            <v-col v-if="flagCliente" cols="3">
+            <v-col v-if="flagCliente" cols="6">
               <v-autocomplete class="text-field-class"
                               outlined
                               item-text="nombre"
