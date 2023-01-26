@@ -3,7 +3,14 @@
 }
 // Negrita código de proyecto
 #proyectname-ias-texfield {
+    width: 200px !important;
     font-weight: bold;
+}
+.iarechazada {
+    background-color: #ED273F;
+}
+.ianorechazada {
+    background-color: #EEF4FB;
 }
 // BOTONES REPORTE IAS
 .theme--light #ImputacionesActividadSemanal .card-consultas .btn-reporte-ias {
@@ -35,6 +42,28 @@
     border-radius: 6px;
     color: white !important;
     background-color: transparent !important;
+}
+//Colores la vista de imputacion actividad semanal, filas de las ias
+.iaRechazada{
+    background-color: rgb(247, 101, 101, 0.5);
+}
+.jornadaIntensivaClass{
+    background-color:#E6FBFE;
+}
+.jornadaIntensivaClassDark{
+    background-color: #123142;
+}
+.jornadaReducidaClass{
+    background-color: #efe6ff;
+}
+.jornadaReducidaClassDark{
+    background-color: #150038;
+}
+.diaFuture{
+    background-color: rgba(2, 111, 193, 0.5)
+}
+.diaFestivo{
+    background-color: rgba(245, 32, 124, 0.5);
 }
 
 // Colores estados

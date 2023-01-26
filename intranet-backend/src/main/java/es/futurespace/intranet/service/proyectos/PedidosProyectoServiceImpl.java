@@ -680,7 +680,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
-        String fileName = null;
+        String fileName = nombre;
 
         if (nombre.contains("\\")) {
             fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
@@ -700,9 +700,16 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateReservedFilenames(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+        String fileName = nombre;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (MATCHER.find()) {
             log.error(LogConstants.LOG_RESERVADO,
@@ -712,7 +719,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     }
 
     private void validateFilenameLength(String nombre, String userLoggedIn) throws IntranetException {
-        String fileName = null;
+        String fileName = nombre;
 
         if (nombre.contains("\\")) {
             fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
@@ -729,9 +736,16 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateFileExtension(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+        String fileName = nombre;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_EXTENSION,

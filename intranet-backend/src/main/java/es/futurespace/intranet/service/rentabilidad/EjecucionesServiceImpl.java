@@ -1144,12 +1144,14 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         for (Integer idProyecto2Update : idProyectos) {
+
             List<RtEjecuciones> ejecucionesList;
             double sumatorioAuxHorasPuesto = 0.0;
             double costeTotalProyecto = 0.0;
             double costePuesto = 0.0;
             double distribucionIngresos = 0.0;
             double rentabilidadActualFinal = 0.0;
+
             try {
                 log.info(LogConstants.LOG_CALCULAR_RENTABILIDAD,
                         userLogged, idProyecto2Update);
@@ -1160,6 +1162,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     sumatorioAuxHorasPuesto = sumatorioAuxHorasPuesto + ejecucion.getValor();
                 }
                 costePuesto = puestosRepository.getOne(SPECIALIST.getIdPuesto()).getCosteHora().doubleValue();
+
                 costeTotalProyecto = costeTotalProyecto + sumatorioAuxHorasPuesto * costePuesto;
                 log.info(LogConstants.LOG_COSTES_HORAS, userLogged, idProyecto2Update,
                         sumatorioAuxHorasPuesto * costePuesto);
@@ -1305,8 +1308,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 logError.error(LogConstants.ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 throw e;
             }
-
-
         }
     }
 
@@ -1382,24 +1383,29 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
                                         @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+
         //ID del usuario de alta o modificadión: 0
         int idCiaSistema = 0;
         log.info(LogConstants.LOG_INICIO_CRON, IA_CRON);
         log.info(LogConstants.LOG_INICIO_RANGO, IA_CRON, fechaInicioRango, fechaFinRango);
         SimpleDateFormat formato = new SimpleDateFormat("yyyy-MM-dd");
         List<Integer> idProyectosActualizados = new ArrayList<>();
+
         try {
             // Fecha a partir de la cual entra en Producción Rentabilidad
             String fRent = "2020-08-05";
             Date fInicioRent = null;
             fInicioRent = new Date((formato.parse(fRent)).getTime());
+
             List<RtEjecuciones> ejecuciones;
+
             //Si hubiese datos de horas habría que eliminarlos para actualizarlos a las IAs
             java.sql.Date fActual = new java.sql.Date(Calendar.getInstance().getTime().getTime());
             Date inicioRango = new Date((formato.parse(fechaInicioRango)).getTime());
             Date finRango = new Date((formato.parse(fechaFinRango)).getTime());
             List<Integer> idsProyectoInt = new ArrayList<>();
 
+            //Se obtienen los datos de ejecución para calcular la rentabilidad
             if (idsProyecto != null) {
                 for (Integer idP : idsProyecto) {
                     idsProyectoInt.add(idP);
@@ -1409,6 +1415,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 ejecuciones = ejecucionesRepository.findHorasToUpdate(fActual, inicioRango, finRango);
             }
 
+            //
             if (ejecuciones != null) {
                 for (RtEjecuciones ejecucion : ejecuciones) {
                     ejecucionesRepository.delete(ejecucion);
@@ -1417,9 +1424,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             // Fecha actual
             Calendar cActual = java.util.Calendar.getInstance();
+
             //Obtenemos el primer viernes del mes en curso
             Calendar primerViernesMes = primerViernesMes();
             log.info(LogConstants.LOG_PRIMER_VIERNES, IA_CRON, primerViernesMes.get(Calendar.DATE));
+
             //Si es el primer viernes de mes debemos eliminar los datos de esta columna de mes para horas total, horas pl...
             if (primerViernesMes.get(Calendar.YEAR) == cActual.get(Calendar.YEAR) && primerViernesMes.get(Calendar.MONTH) == cActual.get(Calendar.MONTH)
                     && primerViernesMes.get(Calendar.DAY_OF_MONTH) == cActual.get(Calendar.DAY_OF_MONTH)) {
@@ -1431,14 +1440,17 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 }
             }
 
+            //Se obtienen los proyectos padre
             List<Integer> idsPadres;
             idsPadres = proyectoRepository.getIdsPadres();
             idsPadres.removeIf(Objects::isNull);
+
             //Para la subida excepcional del 18/09/2020 (cuando se haga la subida se elimina)
             Calendar c = Calendar.getInstance();
             java.sql.Timestamp fechaInicioIAs = new Timestamp(c.getTimeInMillis());
 
             List<IaImputacionesHoras> ias = new ArrayList<>();
+
             //Se obtienen todas las IAs de proyectos activos a partir de Enero de 2019, cuyo tipo de actividad sea 21
             //(Desarrollo del proyecto)
             try {
@@ -1448,7 +1460,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                 } else {
                     ias = iaImputacionesHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
-
                 log.info(LogConstants.LOG_CRON_FIN);
                 log.info(LogConstants.LOG_CRON_ANALIZAR, ias.size());
             } catch (Exception e) {
@@ -1457,11 +1468,13 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
             for (IaImputacionesHoras ia : ias) {
                 try {
-
                     int idProyectoImputacion = ia.getImputacionProyecto().getIdProyecto();
+
                     if (!idProyectosActualizados.contains(idProyectoImputacion)) {
                         idProyectosActualizados.add(idProyectoImputacion);
                     }
+
+                    //Datos relacionados con la IA de ese dia
                     Integer idCiaEmpleado = ia.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado();
                     double valorIA = Double.parseDouble(ia.getHorasImputadas().toString());
                     Date fechaIA = ia.getFechaImputacion();
@@ -1474,9 +1487,11 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                     log.info(LogConstants.LOG_NUMERO_IA, IA_CRON,
                             ias.indexOf(ia), ia.getImputacionProyecto().getPeriodoImputacion().getIdCiaEmpleado(), idProyectoImputacion, fechaIA);
 
+                    //Se obtiene el tipo de calculo en base al puesto del empleado
                     int idTipocal = RentabilidadUtil.obtenerTipoCalPorPuesto(puesto);
 
                     boolean ejecucionesCount = ejecucionesRepository.ejecucionesCount(idProyectoImputacion, idTipocal, mes) <= 0;
+
                     if (ejecucionesCount) {
                         try {
                             RtEjecuciones ejecucion = new RtEjecuciones();

@@ -2227,12 +2227,16 @@ export default {
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       // Primero se actualiza la oferta y luego el fichero
                       // Subida del fichero adjunto a la oferta
+                      
+                      //Hacemos que si el documento de la oferta cambia se actualice
+                      if(this.offerFile != null){
                       ofertasService.uploadOffer(this.offerFile).then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       }).catch((error) => {
                         this.gestionAvisos('error', this.$t('tErrorAlert'),
                             this.$t('e' + error.response.headers["errorKey"]), false, false)
                       })
+                      }
 
                     }).catch((error) => {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),

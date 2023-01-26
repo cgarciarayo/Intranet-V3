@@ -171,10 +171,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                 // Cabeceras de cada bloque de proyecto
                 iRow++;
                 row = sheet.createRow(iRow);
-                // Cód. Proyecto
-                Cell cellCIdProyecto = row.createCell(iColumn);
-                cellCIdProyecto.setCellValue(LANGUAGE_FILE.getString("hProjectCode"));
-                cellCIdProyecto.setCellStyle(headerCellStyle);
+                // Cód. Empleado
+                Cell cellCIdEmpleado = row.createCell(iColumn);
+                cellCIdEmpleado.setCellValue(LANGUAGE_FILE.getString("lCode"));
+                cellCIdEmpleado.setCellStyle(headerCellStyle);
                 // Empleado
                 iColumn++;
                 Cell cellCEmp = row.createCell(iColumn);
@@ -215,9 +215,10 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     row = sheet.createRow(iRow);
                     iColumn = 0;
                     ImputacionesProyectoDTO imputacion = imp.get(i);
-                    // Cód. Proyecto
-                    Cell cellProyecto = row.createCell(iColumn);
-                    cellProyecto.setCellValue(imputacion.getIdProyecto().toString());
+                    // Cód. Empleado
+                    Cell cellEmpleado = row.createCell(iColumn);
+//                    cellEmpleado.setCellValue(imputacion.getIdProyecto().toString());
+                    cellEmpleado.setCellValue(imputacion.getEmpleados().getIdCiaEmpleado().toString());
                     // Empleado
                     iColumn++;
                     EmpleadosIaDTO empleado = imputacion.getEmpleados();

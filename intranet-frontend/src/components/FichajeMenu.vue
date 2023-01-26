@@ -24,15 +24,17 @@
           <!-- <v-divider class="py-2"></v-divider> -->
           <v-list-item>
             <v-list-item-title>{{ $t('menu.signingMenu.status') }}</v-list-item-title>
-            <v-switch color="green" v-model="conectado" disabled ></v-switch>
+              <v-avatar v-if="estadoFichaje === 0" size=20 color="green darken-2" ></v-avatar>
+              <v-avatar v-if="estadoFichaje === 1" size=20 color="orange darken-2" ></v-avatar>
+              <v-avatar v-if="estadoFichaje === 2" size=20 color=grey ></v-avatar>
           </v-list-item>
-          <v-list-item>
+          <v-list-item style="left:10px">
             <v-list-item-icon>
               <v-icon v-if = "estadoFichaje === 2"  color="red darken-2">mdi-history </v-icon>
               <v-icon v-if = "estadoFichaje === 0"  color="green darken-2">mdi-history </v-icon>
               <v-icon v-if = "estadoFichaje === 1"  color="orange darken-2">mdi-history </v-icon>
             </v-list-item-icon>
-            <v-list-item-title class="font-weight-bold">{{ $t('menu.signingMenu.title') }}</v-list-item-title>
+            <v-list-item-title  class="font-weight-bold">{{ $t('menu.signingMenu.title') }}</v-list-item-title>
           </v-list-item>
           <v-list-item v-if="estadoFichaje === 0 || estadoFichaje === 1">
             <v-list-item-title>{{$t('menu.signingMenu.connectionHour')}}:</v-list-item-title>
@@ -75,15 +77,16 @@
             <v-list-item-title class="font-weight-bold" align="right">{{horaConexionString}}</v-list-item-title>
           </v-list-item>
           <v-divider  class="py-2 my-2"></v-divider>
-          <v-list-item>
-            <v-row>
-              <v-col>
+          <v-list-item >
+            <v-row >
+              <v-col class='d-flex justify-space-between'>
                 <v-list-item-title>{{ $t('menu.signingMenu.personalStatus') }}</v-list-item-title>
               </v-col>
               <v-col align="right">
                 <v-btn-toggle v-model="estadoFichaje" rounded dense class="my-0">
                   <v-btn x-small @click="saveFichajeConexion" :disabled="disabledConnect"><v-text>ON</v-text></v-btn>
-                  <v-btn x-small @click="saveFichajePause" :disabled="disabledPause"><v-icon>mdi-pause</v-icon></v-btn>
+                  <v-btn v-if="isPause" x-small @click="saveFichajePause" :disabled="disabledPause"><v-icon>mdi-pause</v-icon></v-btn>
+                  <v-btn v-else x-small @click="saveFichajeConexion"><v-icon>mdi-play</v-icon></v-btn>
                   <v-btn x-small @click="saveFichajeDesconexion" :disabled="disabledDisconnect"><v-text>OFF</v-text></v-btn>
                 </v-btn-toggle>
               </v-col>
@@ -133,6 +136,8 @@ export default {
       textAreaValidation:'',
       isPersistent : false,
       buttonAccpetOrReject: false,
+
+      isPause: true,
 
       disabledConnect: false,
       disabledDisconnect: false,
@@ -314,27 +319,31 @@ export default {
               this.conectado=true
             }else{
               fichaje = response.data.acTipoFichaje.tipoFichaje
-              if (fichaje>2 || fichaje===1){
+              if (fichaje>2 || fichaje===1){ //estado 2 = OFF
                 this.estadoFichaje=2
                 this.conectado=false
                 this.disabledConnect=false
                 this.disabledPause=true
                 this.disabledDisconnect=true
+                this.isPause=true
               }
               else if(fichaje===2){
-                this.estadoFichaje=1
-                this.conectado=true
-                this.disabledConnect=false
-                this.disabledPause=true
-                this.disabledDisconnect=false
-              }
-              else{
-                this.estadoFichaje=0
+                this.isPause=true
+                this.estadoFichaje=1 //estado 1 = pausa
                 this.conectado=true
                 this.disabledConnect=true
                 this.disabledPause=false
                 this.disabledDisconnect=false
-              }
+                this.isPause=false
+                }
+              else{
+                this.estadoFichaje=0 //estado 0 = ON
+                this.conectado=true
+                this.disabledConnect=true
+                this.disabledPause=false
+                this.disabledDisconnect=false
+                this.isPause=true
+                }
             }
           this.$emit('getStatusColor', this.estadoFichaje)
           })
@@ -393,8 +402,8 @@ export default {
     saveFichajePause(){
       this.conectado=true
       this.overlay=true
-      this.disabledConnect=false
-      this.disabledPause=true
+      this.disabledConnect=true
+      this.disabledPause=false
       this.disabledDisconnect=false
       fichajesOnlineService.newFichajePausa()
           .then(() => {

@@ -601,7 +601,10 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                             imputacionActividadDTO.getIdCiaEmpleado(),
                             imputacionActividadDTO.getFechaInicio(),
                             imputacionActividadDTO.getFechaFin());
+
             IaPeriodoImputaciones periodoImputaciones = new IaPeriodoImputaciones();
+
+            //Comprobación de si existe la imputación para ese periodo o no
             if (null == periodosImputaciones) {
                 // Inserta un registro en iaPeriodoImputaciones con los datos recibidos
                 periodoImputaciones.setIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado());
@@ -620,27 +623,34 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 periodoImputaciones = periodosImputaciones;
             }
 
+            //Se obtienen las imputaciones a los proyectos
             List<IaImputacionesProyectos> imputacionProyecto =
                     imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(
                             periodoImputaciones.getIdPeriodoImputacion());
 
             List<Integer> listaImputacionesProyecto = new ArrayList<>();
+
             for (int i = 0; i < imputacionActividadDTO.getImputaciones().size(); i++) {
+
                 IaImputacionesProyectos imputacionesProyectos = new IaImputacionesProyectos();
                 boolean exists = false;
+
                 for (IaImputacionesProyectos imputacionesProyectosAux : imputacionProyecto) {
                     log.info(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad() + " - " +
                             imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
                     log.info(imputacionesProyectosAux.getTipoActividad().getIdTipoActividad() + " - " +
                             imputacionesProyectosAux.getIdProyecto());
+
                     if (imputacionesProyectosAux.getTipoActividad().getIdTipoActividad().equals(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad()) &&
                             imputacionesProyectosAux.getIdProyecto().equals(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto())) {
+
                         exists = true;
                         imputacionesProyectos = imputacionesProyectosAux;
                         listaImputacionesProyecto.add(imputacionesProyectos.getIdImputacionProyecto());
                         break;
                     }
                 }
+
                 // Si no hay registros inserta uno nuevo
                 if (!exists) {
                     // Inserta un registro en iaImputacionesProyectos con los datos recibidos
@@ -734,6 +744,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodoImputacionesRepository.updateIdEstado(periodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
                     imputacionesProyectosRepository.updateTipoActividad(imputacionesProyectos.getIdImputacionProyecto(),
                             imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
                     log.info(LogConstants.LOG_UPDATE_IMP_PROJECT, imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());

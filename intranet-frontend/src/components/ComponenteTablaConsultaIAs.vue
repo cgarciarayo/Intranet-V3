@@ -101,21 +101,8 @@
             >
               {{item[header.value] ? item[header.value].horas : ''}}
             </div>
-<!--            <div style="text-align: center" v-else>-->
-<!--              0-->
-<!--            </div>-->
           </td>
         </tr>
-<!--        <tr class=" header totalcol">-->
-<!--          <td colspan="4" class="text-center">-->
-<!--            <b class="px-4">{{ $t("lTotalHoursCalculated") }}</b>-->
-<!--          </td>-->
-<!--          <td v-for="(header, i) in headersFinal.slice(4,headersFinal.length)" :key="i" class="pt-3 pb-3 text-center">-->
-<!--            <div v-if="header.value === 'total'" class="px-4 pt-3 pb-3">-->
-<!--              {{ total.total }}-->
-<!--            </div>-->
-<!--          </td>-->
-<!--        </tr>-->
       </template>
 
       <template v-else-if="flagConsultaEmpleado" v-slot:body="{ items }">
