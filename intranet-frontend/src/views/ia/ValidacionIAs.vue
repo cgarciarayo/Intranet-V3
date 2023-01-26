@@ -42,13 +42,13 @@
           <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
         </v-row>
     <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
-            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasRechazadasItems" :key="i">
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item, key) in iasRechazadasItems" v-bind:key="key">
           <v-row class="d-flex flex-row justify-space-between">
-          <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
+          <h3 class="ma-5"> {{ createStringProject(item,key) }} </h3>
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(i)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(key)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -57,7 +57,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e" 
-            v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && btnProyectos.get(obj[0].imputacionProyecto.idProyecto.toString()) ^ btnProyectos.get(obj[0].imputacionProyecto.idProyecto.toString())">
+            v-show="logicaVShow(obj[0])">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :info-actividad="true"
@@ -279,6 +279,7 @@ export default {
       idProjectSelectedRechazada: null,
       isIAsLoadedRechazada: false,
       btnProyectos: new Map(),
+      proyectoaaaa: null,
 
       user: {},
       roles: [],
@@ -336,19 +337,17 @@ export default {
         this.isOpenRechazada=true
         this.idProjectSelectedRechazada = idProyecto
         this.funcionamientoBtn(idProyecto)
-        //this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
     },
-    a(prueba){
-      console.log(prueba)
+    logicaVShow(proyecto){
+      if(this.btnProyectos.get(proyecto.imputacionProyecto.idProyecto.toString())){return true}
+      else{return false}
     },
     funcionamientoBtn(idProyecto){
-      //console.log(this.btnProyectos.size)
       let existe = false
       if(this.btnProyectos.size==0){
         this.btnProyectos.set(idProyecto, true)
       }else{
         for (let [key, value] of this.btnProyectos) {
-          //console.log(key+"=="+idProyecto)
           if(key==idProyecto){
             existe=true
             if(value==true){ this.btnProyectos.set(idProyecto, false)}
@@ -357,8 +356,7 @@ export default {
         }
         if(!existe){this.btnProyectos.set(idProyecto, true)}
       }
-      //console.log(this.btnProyectos)
-      console.log(this.btnProyectos.get(idProyecto)+" == true")
+      this.$forceUpdate();
     },
 
     isProyect0(proyect){
@@ -1105,10 +1103,9 @@ export default {
     },
     isManager(){
       return this.$route.params.originView == 'Manager'
-    }
+    },
   },
   created(){
-
     //this.dateSelection(new Date())
     this.inicializacionFechas()
     this.userRoles()
