@@ -1983,7 +1983,7 @@ export default {
         };
       },
   },
-  mounted() {
+  mounted() { 
     let user = JSON.parse(this.$store.getters.user)
     user.roles.forEach((rol, index) => {
       this.rolesEmployee[index] = user.roles[index].nombre;

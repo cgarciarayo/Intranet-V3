@@ -143,6 +143,7 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
+  
   methods: {
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
