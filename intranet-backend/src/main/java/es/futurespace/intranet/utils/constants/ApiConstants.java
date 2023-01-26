@@ -1458,6 +1458,8 @@ public class ApiConstants {
      * The constant COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH.
      */
     public static final String COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH = "/compromiso/{id}";
+    public static final String COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH = "/alta_compromiso/{id}";
+
 
     /////////////////////////////COMPANIA CONTROLLER///////////////////////////////
 
