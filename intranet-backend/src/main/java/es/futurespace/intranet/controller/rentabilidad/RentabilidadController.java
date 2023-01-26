@@ -459,7 +459,7 @@ public class RentabilidadController {
         try {
             ejecucionesService.integrarIAsRentabilidadTrasGuardarProyecto(idProyecto);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
