@@ -1209,6 +1209,8 @@ public class ApiConstants {
      */
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
 
+    public static final String ESTADOS_PROYECTO_CONTROLLER_ALTA_ESTADO_PROYECTO_PATH = "/altaEstadosProyecto";
+
     /////////////////////////////ESTADOS OFERTA CONTROLLER///////////////////////////////
 
     /**

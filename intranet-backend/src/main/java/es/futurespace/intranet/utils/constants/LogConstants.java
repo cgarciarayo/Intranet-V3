@@ -399,6 +399,11 @@ public class LogConstants {
     public static final String LOG_ESTADOS_NOMBRE_EXIST  = "[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
     public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
+
+    public static final String LOG_UPDATE_ID_ESTADOS_OFERTA  = "[{}] Actualizando estados oferta con id[{}]";
+    public static final String LOG_CT_ESTADOS_OFERTA_ALTA  = "[{}] CtEstadosOferta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_ESTADOS_OFERTA_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosOferta. Throwing {}";
+
     public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
             " Lanzando {}";
     public static final String LOG_BAJA_CTESTADOOFERTA= "[{}] Dando de baja CtEstadosOferta con id[{}]";
@@ -415,6 +420,11 @@ public class LogConstants {
     public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
     public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
+    public static final String LOG_CT_ESTADOS_PROYECTO_ALTA  = "[{}] CtEstadosProyecto con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_ESTADOS_PROYECTO_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
+
+    public static final String LOG_UPDATE_ID_ESTADOS_PROYECTO  = "[{}] Actualizando estados proyecto con id[{}]";
+
     public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
     public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
             " Lanzando {}";
@@ -971,6 +981,8 @@ public class LogConstants {
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
+
+    public static final String LOG_ALTA_ESTADOPROYECTO = "[{}] {} -  alta estadoProyecto";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
     public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";

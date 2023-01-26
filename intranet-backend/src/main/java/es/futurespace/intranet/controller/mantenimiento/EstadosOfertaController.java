@@ -283,7 +283,7 @@ public class EstadosOfertaController {
         try {
             checkCurrentUserIsLogged(userLoggedIn);
             CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
             log.info(e);
             throw e;

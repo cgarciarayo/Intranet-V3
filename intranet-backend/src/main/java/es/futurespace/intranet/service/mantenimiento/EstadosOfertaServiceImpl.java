@@ -242,7 +242,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, estadoOferta);
                 validateIdEstadoOferta(estadoOferta);
                 validateNombreEstadoOferta(estadoOferta);
-                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, estadoOferta.getIdEstadoOferta());
+                log.debug(LogConstants.LOG_UPDATE_ID_ESTADOS_OFERTA, userLoggedIn, estadoOferta.getIdEstadoOferta());
 
 
                 //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
@@ -252,10 +252,10 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 oldEstadoOferta.setFechaAlta(new Date(System.currentTimeMillis()));
                 estadoOfertaRepository.save(oldEstadoOferta);
 
-                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, estadoOferta, estadoOferta.getIdCiaUsuarioAlta(), estadoOferta.getFechaAlta());
+                log.debug(LogConstants.LOG_CT_ESTADOS_OFERTA_ALTA, userLoggedIn, estadoOferta, estadoOferta.getIdCiaUsuarioAlta(), estadoOferta.getFechaAlta());
                 return oldEstadoOferta;
             }else{
-                log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                log.error(LogConstants.LOG_CT_ESTADOS_OFERTA_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
 
