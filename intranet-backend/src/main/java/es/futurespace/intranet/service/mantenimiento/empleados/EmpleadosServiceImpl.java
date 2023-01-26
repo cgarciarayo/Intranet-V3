@@ -130,10 +130,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @param userLoggedIn String con el usuario logado
      * @param fechaInicio  Date con la fecha de inicio que selecciona el usuario
      * @param fechaFin     Date con la fecha de final que selecciona el usuario
-     * @param userUidCia   Integer con la id del empleado en la compañía
      * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado
      */
-    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia, String userLoggedIn) {
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, String userLoggedIn) {
         List<EmEmpleados> empleados;
 
         try {
@@ -1191,8 +1190,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
 
                 //Solo Rol de Jefe de proyecto
-                if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.CONSULTA_PL) || originView.equals(Constants.CONSULTA_VACACIONES_RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
-
+                if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) &&
+                        (originView.equals(Constants.CONSULTA_IAS) || originView.equals(Constants.CONSULTA_VACACIONES))
+                        || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
                     if (activos) {
                         if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
@@ -1207,8 +1207,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
                     }
 
+                    if(emEmpleados.getContent().isEmpty()){
+                        throw new IntranetException(ErroresEnum.PL_DOES_NOT_EXIST_EMPLOYEES);
+                    }
+
                     //Rol de Manager
-                } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.CONSULTA_VACACIONES_MAN) || originView.equals(Constants.CONSULTA_MANAGER) || originView.equals(Constants.SOLIC_SOBREESFUERZO))) {
+                } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.CONSULTA_IAS) || originView.equals(Constants.CONSULTA_MANAGER) || originView.equals(Constants.SOLIC_SOBREESFUERZO))) {
 
                     if (activos) {
                         if (userTextFilter.isEmpty()) {
@@ -1223,8 +1227,12 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                             emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(page, userTextFilter, idCiaEmpleadoLogueado);
                         }
                     }
+
+                    if(emEmpleados.getContent().isEmpty()){
+                        throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
+                    }
                     //Rol de Validador
-                } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.CONSULTA_VALIDADOR))) {
+                } else if (listRoles.contains(ROLE_VALIDADOR.getNombre())) {
                     if (activos) {
                         if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
@@ -1240,7 +1248,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     }
 
                     //Rol de Resp comercial
-                } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.CONSULTA_RC)) {
+                } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
                     if (activos) {
                         if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);

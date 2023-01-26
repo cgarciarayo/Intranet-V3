@@ -160,13 +160,8 @@ public class EmpleadosController {
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(empleados, ENTITY_NAME);
             return ResponseEntity.ok().headers(headers).body(empleados);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(EmpleadoManagerSelectorDTO.class);

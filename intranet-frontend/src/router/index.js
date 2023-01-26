@@ -121,42 +121,6 @@ const routes = [
                 component: ConsultaIAsEmpleado,
                 meta: {requiresAuth: true, title: i18n.t('tConsultaEmpleado')}
             },
-            // {
-            //   path: '/intranet/ia/consulta/manager',
-            //   name: 'consultaManager',
-            //   component: ConsultaIAsManager,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaManager')}
-            // },
-            // {
-            //   path: '/intranet/ia/consulta/responsable_comercial',
-            //   name: 'consultaRC',
-            //   component: ConsultaIAsRC,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaRC')}
-            // },
-            // {
-            //   path: '/intranet/ia/consulta/responsable_tecnico',
-            //   name: 'consultaPL',
-            //   component: ConsultaIAsPL,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaPL')}
-            // },
-            // {
-            //   path: '/intranet/ia/consulta/validador',
-            //   name: 'consultaValidador',
-            //   component: ConsultaIAsValidador,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaValidador')}
-            // },
-            // {
-            //   path: '/intranet/ia/consulta/director',
-            //   name: 'consultaDirector',
-            //   component: ConsultaIAsDirector,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaDirector')}
-            // },
-            // {
-            //   path: '/intranet/ia/consulta/administracion',
-            //   name: 'consultaAdmin',
-            //   component: ConsultaIAsAdmin,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultaAdmin')}
-            // },
             {
                 path: '/intranet/ia/consulta/:originView',
                 name: 'consultaIAs',
@@ -169,12 +133,6 @@ const routes = [
                 component: ValidacionIAs,
                 meta: {requiresAuth: true, title: i18n.t('tValidacionIAs')}
             },
-            // {
-            //   path: '/intranet/ia/validacionManager',
-            //   name: 'validacionManager',
-            //   component: PaginaEnDesarrollo,
-            //   meta: { requiresAuth: true }
-            // },
             {
                 path: '/intranet/ia/administracion',
                 name: 'administracion',
@@ -234,24 +192,6 @@ const routes = [
                 component: SolicitudVacacionesAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tVacationRequest')}
             },
-            // {
-            //   path: '/intranet/vacaciones/consultaVacacionesAdmin',
-            //   name: 'consultaVacacionesAdmin',
-            //   component: ConsultaVacacionesAdmin,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultAdminVacations')}
-            // },
-            // {
-            //   path: '/intranet/vacaciones/consulta/consultaVacacionesDirector',
-            //   name: 'consultaVacacionesDirector',
-            //   component: ConsultaVacacionesDirector,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultDirectorVacations')}
-            // },
-            // {
-            //   path: '/intranet/vacaciones/consulta/consultasVacacionesManager',
-            //   name: 'consultasVacacionesManager',
-            //   component: ConsultaVacacionesManager,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultManagerVacations')}
-            // },
             {
                 path: '/intranet/vacaciones/consulta/consultasVacacionesResponsableTecnico',
                 name: 'consultasVacacionesPL_Val',
@@ -264,12 +204,6 @@ const routes = [
                 component: ConsultaVacacionesPasadas,
                 meta: {requiresAuth: true, title: i18n.t('tConsultPastVacationDays')},
             },
-            // {
-            //   path: '/intranet/vacaciones/consulta/consultaVacacionesRT',
-            //   name: 'consultaVacacionesRT',
-            //   component: ConsultaVacacionesRT,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultRtVacations')}
-            // },
             {
                 path: '/intranet/vacaciones/consulta/:originView',
                 name: 'consultaVacaciones',
@@ -319,12 +253,6 @@ const routes = [
                 component: ValidacionDiasSobreesfuerzo,
                 meta: {requiresAuth: true, title: i18n.t('tOverexertionDaysValidation')}
             },
-            // {
-            //   path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoManager',
-            //   name: 'consultaSobreesfuerzoManager',
-            //   component: ConsultaSobreesfuerzoManager,
-            //   meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
-            // },
             {
                 path: '/intranet/solicitudes/sobreesfuerzo/consulta/:originView',
                 name: 'consultaSobreesfuerzo',
@@ -355,30 +283,6 @@ const routes = [
                 component: Proyecto,
                 meta: {requiresAuth: true, title: i18n.t('tGestionProyectosProyecto')}
             },
-            // {
-            //   path: '/intranet/gestionProyectos/consulta/consultasProyectosAdminRentabilidad',
-            //   name: 'consultasProyectosAdminRentabilidad',
-            //   component: ConsultaRentabilidadAdmin,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultAdminCostEffectiveness')}
-            // },
-            // {
-            //   path: '/intranet/gestionProyectos/consulta/consultasProyectosDirectorRentabilidad',
-            //   name: 'consultasProyectosDirectorRentabilidad',
-            //   component: ConsultaRentabilidadDirector,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultDirectorCostEffectiveness')}
-            // },
-            // {
-            //   path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableComercialRentabilidad',
-            //   name: 'consultasProyectosResponsableComercialRentabilidad',
-            //   component: ConsultaRentabilidadRC,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultRcCostEffectiveness')}
-            // },
-            // {
-            //   path: '/intranet/gestionProyectos/consulta/consultasProyectosResponsableTecnicoRentabilidad',
-            //   name: 'consultasProyectosResponsableTecnicoRentabilidad',
-            //   component: ConsultaRentabilidadRT,
-            //   meta: {requiresAuth: true, title: i18n.t('tConsultRtCostEffectiveness')}
-            // },
             {
                 path: '/intranet/gestionProyectos/:originView',
                 name: 'consultaRentabilidad',
@@ -524,12 +428,6 @@ const routes = [
                 beforeEnter: requireAdmin,
                 meta: {requiresAuth: true, title: i18n.t('tMantenimientoEmpleadosManager')}
             },
-            // {
-            //   path: '/intranet/solicitudes/sobreesfuerzo/consultaSobreesfuerzoAdmin',
-            //   name: 'consultaSobreesfuerzoAdmin',
-            //   component: ConsultaSobreesfuerzoAdmin,
-            //   meta: {requiresAuth: true, title: i18n.t('tOverexertionQueriesDays')}
-            // },
             {
                 path: '/intranet/mantenimiento/tipoProyecto',
                 name: 'tipoProyecto',
