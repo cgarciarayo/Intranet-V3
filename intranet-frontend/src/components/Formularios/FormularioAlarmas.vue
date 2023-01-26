@@ -116,15 +116,17 @@
                 </v-row>
                 <v-row>
                   <!-- Cuadro de texto de descripcion-->
-                  <v-col cols="12" md="4">
+                  <v-col class="pb-2">
                     <v-textarea class="text-field-class" outlined rows="1" :counter="150"
                                 v-model.trim="editedAlarm.descripcion"
                                 :rules="[rules.val.required,rules.val.notEmptyText,rules.maxLengthDescripcion]"
                                 :placeholder="$t('lRequiredPlaceholder')" :label="$t('lDescription')"
                     ></v-textarea>
                   </v-col>
+                </v-row>
+                <v-row>
                   <!-- Campo de consulta SQL (Posiblemente se acabe cambiando)-->
-                  <v-col cols="12" md="8">
+                  <v-col class="pb-2">
                     <v-textarea class="text-field-class" outlined :label="$t('lQuery')"
                                 :counter="3000" :placeholder="$t('lRequiredPlaceholder')"
                                 rows="1" v-model="editedAlarm.consulta"

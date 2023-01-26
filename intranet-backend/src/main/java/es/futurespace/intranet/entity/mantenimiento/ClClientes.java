@@ -58,10 +58,6 @@ public class ClClientes {
     private String telefono2;
 
     @Type(type = "string")
-    @Column(name = "fax", length = 12)
-    private String fax;
-
-    @Type(type = "string")
     @Column(name = "web", length = 100)
     private String web;
 

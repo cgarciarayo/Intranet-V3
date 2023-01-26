@@ -49,7 +49,7 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     @Query(value = "UPDATE ClClientes ct SET " +
             "ct.nombre = :nombre, ct.cif=:cif, ct.direccion=:direccion, ct.localidad=:localidad, " +
             "ct.codigoPostal=:codigoPostal, ct.provincia=:provincia, ct.pais=:pais, " +
-            "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.fax=:fax, ct.web=:web, " +
+            "ct.telefono1=:telefono1, ct.telefono2=:telefono2, ct.web=:web, " +
             "ct.tipoCliente=:idTipoCliente, ct.sector=:idSector, ct.empleadoTAM=:idCiaEmpleadoTamSdm, " +
             "ct.exCliente=:exCliente, ct.idCiaUsuarioModi=:idCiaUsuarioModi " +
             "WHERE ct.idCliente=:idCliente")
@@ -63,7 +63,6 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
                        @Param("pais") CtPaises pais,
                        @Param("telefono1") String telefono1,
                        @Param("telefono2") String telefono2,
-                       @Param("fax") String fax,
                        @Param("web") String web,
                        @Param("idTipoCliente") CtTiposCliente idTipoCliente,
                        @Param("idSector") CtSectores idSector,

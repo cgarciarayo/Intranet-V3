@@ -105,7 +105,6 @@ export default {
         pais: null,
         telefono1: null,
         telefono2: null,
-        fax: null,
         web: null,
         exCliente: false,
         empleadoTAM: null,
@@ -123,7 +122,6 @@ export default {
         pais: null,
         telefono1: null,
         telefono2: null,
-        fax: null,
         web: null,
         exCliente: false,
         empleadoTAM: null,
@@ -145,6 +143,7 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
+  
   methods: {
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon

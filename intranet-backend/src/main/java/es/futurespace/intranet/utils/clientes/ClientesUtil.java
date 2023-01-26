@@ -27,7 +27,6 @@ public class ClientesUtil {
         clienteGenerado.setPais(cliente.getPais());
         clienteGenerado.setTelefono1(cliente.getTelefono1());
         clienteGenerado.setTelefono2(cliente.getTelefono2());
-        clienteGenerado.setFax(cliente.getFax());
         clienteGenerado.setWeb(cliente.getWeb());
         clienteGenerado.setTipoCliente(cliente.getTipoCliente());
         clienteGenerado.setSector(cliente.getSector());

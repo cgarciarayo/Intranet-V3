@@ -101,8 +101,7 @@ function createCliente (cliente) {
             provincia: cliente.provincia,
             pais: cliente.pais,
             telefono1: cliente.telefono1,
-            telefono2: cliente.telefono2,
-            fax: cliente.fax,
+            telefono2: cliente.telefono2,            
             web: cliente.web,
             exCliente: cliente.exCliente,
             idCiaEmpleadoTamSdm: cliente.empleadoTAM !== null ?

@@ -250,7 +250,7 @@ public class ClientesServiceImpl implements ClientesService {
             clienteRepository.updateCliente(cliente.getIdCliente(), cliente.getNombre(), cliente.getCif(),
                     cliente.getDireccion(), cliente.getLocalidad(), cliente.getCodigoPostal(),
                     cliente.getProvincia(), cliente.getPais(),
-                    cliente.getTelefono1(), cliente.getTelefono2(), cliente.getFax(),
+                    cliente.getTelefono1(), cliente.getTelefono2(),
                     cliente.getWeb(), cliente.getTipoCliente(), cliente.getSector(), cliente.getEmpleadoTAM(),
                     cliente.getExCliente(), cliente.getIdCiaUsuarioModi());
 
@@ -425,13 +425,7 @@ public class ClientesServiceImpl implements ClientesService {
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
         }
-        if (cliente.getFax() != null && cliente.getFax().length() > 12) {
-            log.error(LogConstants.LOG_FAX_LESS,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
 
-        }
         if (cliente.getWeb() != null && cliente.getWeb().length() > 100) {
             log.error(LogConstants.LOG_WEB_LESS,
                     SecurityUtils.getCurrentUserLogin(),
