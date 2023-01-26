@@ -207,7 +207,6 @@ public class CompromisosController {
         try {
             checkCurrentUserIsLogged(userLoggedIn);
             CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLoggedIn);
-            /*MIRAR*/
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
             log.info(e);

@@ -35,8 +35,8 @@
                         :flagNombre="true"
                         :flagCompromiso="true">
     </componente-dialogo>
-    <componente-tabla v-if="elements && elements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active="activateItem" ></componente-tabla>
+    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
+                      :call-delete="deleteItem" :call-active-item = "activateItem" ></componente-tabla>
   </div>
 </template>
 
@@ -147,15 +147,14 @@ export default {
       })
     },
     activateItem (item) {
-      this.editedIndex = this.elements.indexOf(item)
-      this.editedItem = Object.assign({}, item)
-      
-          this.$refs.modalDialog.popUpPromise()
+
+      this.gestionAvisos('warning', 'Info', '¿Desea dar de alta de nuevo este elemento?', true, true)
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.activateItemConfirm()
-            } else if (result.isDismissed) {
-              this.close()
+              this.activateCommitment(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
             }
       })
     },
@@ -173,10 +172,6 @@ export default {
     deleteItemConfirm () {
       this.deleteCommitment()
       this.closeDelete()
-    },
-    activateItemConfirm () {
-      this.activateCommitment()
-      this.close()
     },
     saveItemConfirm (editedItem) {
       this.sendCommitment(editedItem)
@@ -210,8 +205,8 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    activateCommitment () {
-      compromisosService.activateCommitment(this.editedItem.idCompromiso)
+    activateCommitment (item) {
+      compromisosService.activateCommitment(item)
         .then(() => {
           this.getCommitments()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)

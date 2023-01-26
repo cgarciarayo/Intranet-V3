@@ -1415,7 +1415,7 @@
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
-              <v-btn icon v-on="on" :disabled="item.fechaBaja != null || item.idCiaUsuarioBaja != null ? true : false">
+              <v-btn icon v-on="on">
                 <v-icon>mdi-dots-vertical</v-icon>
               </v-btn>
             </template>
@@ -1425,7 +1425,12 @@
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="deleteItem(item)" v-if="callDelete">
+              <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
+                <v-list-item-content>
+                  <v-list-item-title>Dar de alta</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
@@ -1490,6 +1495,7 @@ export default {
     headers:{type:Array, required:true},
     elements:{type:Array, required: true},
     callEdit:{type:Function},
+    callActiveItem:{type:Function},
     callDelete:{type:Function},
     search:{type:String},
     itemClass:{type:Function},
@@ -1755,6 +1761,9 @@ export default {
     },
     editItem(item){
       this.callEdit(item)
+    },
+    activeItem(item){
+      this.callActiveItem(item)
     },
     deleteItem(item){
       this.callDelete(item)

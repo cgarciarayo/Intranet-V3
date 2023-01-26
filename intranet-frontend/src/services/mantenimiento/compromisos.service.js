@@ -49,13 +49,14 @@ function deleteCommitment (id) {
   })
 }
 // executes the request to activate an existing commitment
-function activateCommitment (id) {
+function activateCommitment (commitment) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/alta_compromiso/' + id,
+    url: '/api/altaCompromiso',
+    data: commitment,
     headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
