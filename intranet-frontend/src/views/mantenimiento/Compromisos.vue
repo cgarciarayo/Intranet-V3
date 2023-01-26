@@ -147,9 +147,8 @@ export default {
       })
     },
     activateItem (item) {
-
-      this.gestionAvisos('warning', 'Info', '¿Desea dar de alta de nuevo este elemento?', true, true)
-      this.$refs.modalDialog.popUpPromise()
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+          this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.activateCommitment(item)

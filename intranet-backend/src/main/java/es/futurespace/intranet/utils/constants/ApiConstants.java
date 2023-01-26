@@ -1241,6 +1241,8 @@ public class ApiConstants {
      */
     public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH = "/estadoOferta/{idEstadoOferta}";
 
+    public static final String ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH = "/altaEstadoOferta";
+
     /////////////////////////////EMPLEADOS CONTROLLER///////////////////////////////
 
     /**
