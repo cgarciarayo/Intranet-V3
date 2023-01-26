@@ -36,7 +36,7 @@
                         :flagCompromiso="true">
     </componente-dialogo>
     <componente-tabla v-if="elements && elements.length > 0" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active="activateItem" ></componente-tabla>
   </div>
 </template>
 
@@ -146,6 +146,19 @@ export default {
             }
       })
     },
+    activateItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateItemConfirm()
+            } else if (result.isDismissed) {
+              this.close()
+            }
+      })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -160,6 +173,10 @@ export default {
     deleteItemConfirm () {
       this.deleteCommitment()
       this.closeDelete()
+    },
+    activateItemConfirm () {
+      this.activateCommitment()
+      this.close()
     },
     saveItemConfirm (editedItem) {
       this.sendCommitment(editedItem)
@@ -184,6 +201,17 @@ export default {
     },
     deleteCommitment () {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
+        .then(() => {
+          this.getCommitments()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    activateCommitment () {
+      compromisosService.activateCommitment(this.editedItem.idCompromiso)
         .then(() => {
           this.getCommitments()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)

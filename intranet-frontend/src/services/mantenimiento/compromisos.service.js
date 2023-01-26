@@ -4,7 +4,8 @@ export const compromisosService = {
   retrieveCommitments,
   addCommitment,
   deleteCommitment,
-  updateCommitment
+  updateCommitment,
+  activateCommitment
 }
 
 // executes the request to get all commitments
@@ -47,7 +48,18 @@ function deleteCommitment (id) {
     }
   })
 }
+// executes the request to activate an existing commitment
+function activateCommitment (id) {
 
+  return AXIOS({
+    method: 'put',
+    url: '/api/alta_compromiso/' + id,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 // executes the request to update an existing commitment
 function updateCommitment (commitment) {
   return AXIOS({
