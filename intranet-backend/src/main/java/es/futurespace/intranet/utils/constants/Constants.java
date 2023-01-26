@@ -141,13 +141,12 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
 
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
-    public static final String CONSULTA_PL = "consultaPL";
-    public static final String CONSULTA_VACACIONES_RT = "consultaVacacionesRT";
-    public static final String CONSULTA_VACACIONES_MAN = "consultasVacacionesManager";
+    public static final String CONSULTA_IAS = "consultaIAs";
+
+    public static final String CONSULTA_VACACIONES = "consultaVacaciones";
+
     public static final String CONSULTA_MANAGER = "consultaManager";
     public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
-    public static final String CONSULTA_VALIDADOR = "consultaValidador";
-    public static final String CONSULTA_RC ="consultaRC";
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
 
     public static final String FECHA_INPUT = "fechas";

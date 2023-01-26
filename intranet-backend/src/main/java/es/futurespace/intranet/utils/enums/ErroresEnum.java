@@ -378,6 +378,13 @@ public enum ErroresEnum {
     COMPANY_COUNTRY_NULL("1624", "Company country is null"),
     COMPANY_REGION_NULL("1625", "Company region is null"),
 
+    //Selector de proyectos
+    PL_DOES_NOT_EXIST_EMPLOYEES("1700", "No se han encontrado empleados en su equipo de trabajo o puede que no" +
+            "esté asignado a un proyecto como responsable técnico"),
+
+    MANAGER_DOES_NOT_EXIST_EMPLOYEES("1701", "No eres mánager de ningún empleado"),
+
+
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
