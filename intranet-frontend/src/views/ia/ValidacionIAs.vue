@@ -39,7 +39,7 @@
 
       <!-- Ias rechazadas -->
     <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
-          <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
+          <div><h2>{{ $t('lModifiedIAs') }}</h2></div>
         </v-row>
     <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
             class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item, key) in iasRechazadasItems" v-bind:key="key">
@@ -71,7 +71,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="isOpenRechazada">
+          <v-card-actions v-if="btnProyectos.get(key)">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
