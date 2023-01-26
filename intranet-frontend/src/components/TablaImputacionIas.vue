@@ -76,6 +76,8 @@
     </td>
       </template>
       <template v-slot:[`item.dias`]="{ item }">
+        <td :class="{'iaRechazada': item.idEstado===4}">
+
         <v-data-table id="inner-week-table" :headers="subheaders" :items="item.dias" hide-default-footer hide-default-header>
           <template v-slot:[`item.L`]="{ item }">
             <td class="td-width"
@@ -250,7 +252,7 @@
           </template>
 
         </v-data-table>
-
+        </td>
       </template>
       <template v-slot:[`header.dias`]="{ header}">
         <v-row>
