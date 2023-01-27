@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.ProbabilidadesVentaOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -40,9 +39,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(String userLoggedIn, boolean soloActivos) {
         try {
             ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartupCache = ProbabilidadesVentaOnStartupCache.getInstance();
-            List<CtProbabilidadesVenta> ctProbabilidadesVentaList = probabilidadesVentaOnStartupCache.getAllProbabilidadesVenta(soloActivos);
-
-            return ctProbabilidadesVentaList;
+            return probabilidadesVentaOnStartupCache.getAllProbabilidadesVenta(soloActivos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

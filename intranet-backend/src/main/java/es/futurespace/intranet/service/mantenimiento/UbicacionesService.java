@@ -1,11 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.IntranetException;
-
-import java.util.List;
 
 public interface UbicacionesService {
 

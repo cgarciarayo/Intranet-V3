@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -313,10 +312,10 @@ public class PuestosServiceImpl implements PuestosService {
         return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null && !puestos.getIdPuesto().equals(idPuesto);
     }
 
-    private boolean comprobarUsoPuesto(Integer idPuesto) {
-
+    private boolean comprobarUsoPuesto(Integer idPuesto) throws IntranetException {
         boolean encontrado = false;
         List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
+
         try {
             if (idPuesto != null) {
                 for (EmEmpleados e : empleados) {
@@ -327,8 +326,9 @@ public class PuestosServiceImpl implements PuestosService {
                 }
             }
         } catch (Exception e) {
-            throw e;
+            throw new IntranetException(e);
         }
+
         return encontrado;
     }
 

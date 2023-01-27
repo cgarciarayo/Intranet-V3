@@ -89,10 +89,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             List<IAsPasadasDTO> list;
 
             if (estadosIAs.isEmpty()) {
-                ias = iaPeriodoImputacionesRepository.getIAsEmployeeBetween(idCiaEmpleado, fechaInicio, fechaFin);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechas(idCiaEmpleado, fechaInicio, fechaFin);
                 list = this.builderIAPasadaDTO(ias);
             } else {
-                ias = iaPeriodoImputacionesRepository.getIAsEmployeeDateState(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorRangoFechasEstado(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
                 list = this.builderIAPasadaDTO(ias);
             }
 
@@ -116,9 +116,9 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
             if (estadosIAs.isEmpty()) {
-                ias = iaPeriodoImputacionesRepository.findAllIasEmployee(idCiaEmpleado);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesEmpleado(idCiaEmpleado);
             } else {
-                ias = iaPeriodoImputacionesRepository.getDataWithOutDates(idCiaEmpleado, estadosIAs);
+                ias = iaPeriodoImputacionesRepository.obtenerImputacionesPorIdEstado(idCiaEmpleado, estadosIAs);
             }
 
             return ias;
@@ -169,7 +169,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 List<IaImputacionesProyectos> imputacionesProyectos = imputacionesProyectosRepository.getImputedProjectsByPeriodoImputaciones(ia.getIdPeriodoImputacion());
                 List<Float> arrayList = new ArrayList<>();
                 for (IaImputacionesProyectos imputacionesProyecto : imputacionesProyectos) {
-                    List<Float> horasProyecto = imputacionesHorasRepository.getHorasImputadasByIdImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
+                    List<Float> horasProyecto = imputacionesHorasRepository.obtenerNumeroHorasImputadasPorFechaImputacionProyecto(fechaInicio, fechaFin, imputacionesProyecto.getIdImputacionProyecto());
                     arrayList.addAll(horasProyecto);
                 }
 
@@ -246,7 +246,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             mapIdEmpleadoImputaciones = new TreeMap<>();
 
             //Accedo a las imputaciones del emplado al proyecto 0
-            List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectos, 0);
+            List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, 0);
 
 
             //En el caso de que existan imputaciones..
@@ -413,11 +413,11 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         for (Integer idProyecto : idProyectosPeriodo) {
             mapIdEmpleadoImputaciones = new TreeMap<>();
-            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(idProyecto, idImputacionesProyectos);
+            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.obtenerEmpleadosPorIdProyectoImputacionProyecto(idProyecto, idImputacionesProyectos);
 
             for (Integer idEmpleado : idEmpleadosProyecto) {
 
-                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
+                List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectos, idProyecto);
 
                 for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
 
@@ -644,7 +644,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
             //Empleados que han imputado al proy 0
 
-            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.getEmployeesIdByIdProyectoAndProyectoImputado(0, idPeriodoImputacionP0Manager);
+            List<Integer> idEmpleadosProyecto = imputacionesHorasRepository.obtenerEmpleadosPorIdProyectoImputacionProyecto(0, idPeriodoImputacionP0Manager);
 
             //Lista de otros proyectos a los que se han imputado en el mismo periodo
 
@@ -656,7 +656,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
                 for (Integer idProyecto : idOtrosProyectos) {
 
-                    List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.getIasEmployeeByIdAndImputacionProyectoAndIdProyecto(idEmpleado, idImputacionesProyectosManager, idProyecto);
+                    List<ValidacionIAsHorasDTO> iaHorasEmpleado = imputacionesHorasRepository.obtenerIasEmpleadosPorIdImputacionProyectoIdProyecto(idEmpleado, idImputacionesProyectosManager, idProyecto);
 
                     for (ValidacionIAsHorasDTO validacionHoras : iaHorasEmpleado) {
 
@@ -708,7 +708,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
-                    iaPeriodoImputacionesRepository.postIdEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
+                    iaPeriodoImputacionesRepository.actualizarEstadoImputacion(Constants.RECHAZADA, idPeriodoImputacion);
                     Integer numeroRegistrosPendientes = imputacionesProyectosRepository.validateImputacionProyectoByIdPeriodo(idImputacionProyecto, idPeriodoImputacion, Constants.COMPLETADA);
                     log.info(LogConstants.LOG_INFO_COONTADOR_IMP, numeroRegistrosPendientes);
                 }

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;

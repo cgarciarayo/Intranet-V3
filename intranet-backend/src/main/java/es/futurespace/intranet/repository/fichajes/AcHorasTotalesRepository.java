@@ -14,8 +14,14 @@ import java.util.List;
 @Transactional
 public interface AcHorasTotalesRepository extends JpaRepository<AcFichajesHorasTotales, Integer> {
 
-
+    /**
+     * Obtiene las horas totales por rango de fechas y empleado
+     * @param fechaInicio fecha de inicio
+     * @param fechaFin fecha de fin
+     * @param idCiaEmpleado id del empleado
+     * @return lista de horas totales
+     */
     @Query("SELECT ac FROM AcFichajesHorasTotales ac WHERE ac.fechaJornada BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado")
-    List<AcFichajesHorasTotales> getHorasTotalesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
+    List<AcFichajesHorasTotales> obtenerHorasTotalesPorFechasIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
 }

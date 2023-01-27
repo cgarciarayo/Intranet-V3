@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
 import es.futurespace.intranet.utils.HeaderUtil;

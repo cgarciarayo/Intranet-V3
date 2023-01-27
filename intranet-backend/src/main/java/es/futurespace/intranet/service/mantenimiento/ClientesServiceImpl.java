@@ -245,13 +245,12 @@ public class ClientesServiceImpl implements ClientesService {
         CtPaises pais = cliente.getPais();
 
         //Validación Pais
-        if (pais==null){
+        if (pais == null){
             log.error(LogConstants.LOG_PAIS_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        }
-        else{
+        } else{
             //Validación Provincia, el numero 79 es la valor asignado a spain
             if(pais.getIdPais() == 79 && provincia == null){
                 log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,

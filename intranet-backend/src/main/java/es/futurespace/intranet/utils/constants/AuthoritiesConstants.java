@@ -1,12 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 /**
  * Constantes relativas a roles.
  */
-@NoArgsConstructor
 public final class AuthoritiesConstants {
+
+    private AuthoritiesConstants() {}
 
     /**
      * The constant ADMIN.

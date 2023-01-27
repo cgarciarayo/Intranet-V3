@@ -104,7 +104,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         acFichajes.setAcTipoFichaje(acTipoFichaje);
 
         try {
-            AcFichajes lastAcFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+            AcFichajes lastAcFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                     empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
             if (lastAcFichaje == null) {
                 acFichajesRepository.save(acFichajes);
@@ -156,7 +156,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK
                 , userLoggedIn, empleado.getIdCiaEmpleado());
         try {
-            lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(empleado.getIdCiaEmpleado(),
+            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(empleado.getIdCiaEmpleado(),
                     idProcedencia);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
@@ -190,7 +190,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         log.info(LogConstants.LOG_IDCIA_CHECKOUT
                 , userLoggedIn, empleado.getIdCiaEmpleado());
         try {
-            lastFichaje = acFichajesRepository.getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(
+            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
                     empleado.getIdCiaEmpleado(), idProcedencia, idCheckOutType);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
@@ -199,7 +199,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 return null;
             }
             if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
-                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.getFirstFichajeOfPeriod(
+                AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
                         empleado.getIdCiaEmpleado(), idProcedencia);
                 if (fichajeConexionAfterDesconexion != null) {
                     lastFichaje = fichajeConexionAfterDesconexion;
@@ -221,7 +221,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      */
 
     public Date getDatabaseCurrentTimestamp() {
-        return acFichajesRepository.getDatabaseCurrentTimestamp();
+        return acFichajesRepository.obtenerFechaActualServidor();
     }
 
     /**
@@ -247,7 +247,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         boolean fichajeAnteriorPausa = false;
 
         try {
-            fichajesList = acFichajesRepository.getFichajesOnDate(id, idProcedencia);
+            fichajesList = acFichajesRepository.obtenerFichajeHoy(id, idProcedencia);
             if (!fichajesList.isEmpty()) {
                 for (AcFichajes fichajes : fichajesList) {
                     if (fichajes.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()
@@ -300,7 +300,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 log.info(LogConstants.LOG_FICHAJES_ID, userLogin, id);
                 EmEmpleados emp = empleadosService.findEmpleadoByIdCia(id);
                 key = Pair.of(emp.getIdCiaEmpleado(), emp.getNombre() + " " + emp.getPrimerApellido() + " " + emp.getSegundoApellido());
-                result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, id)));
+                result.add(Pair.of(key, acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(fechaInicio, fechaFin, id)));
             }
         } else {
             List<EmEmpleados> empleadosList = empleadosService.getAllEmployees(true, Constants.FICHAJES_LITERAL);
@@ -308,7 +308,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             for (EmEmpleados e : empleadosList) {
                 log.info(LogConstants.LOG_FICHAJES_ID, userLogin, e.getIdCiaEmpleado());
                 key = Pair.of(e.getIdCiaEmpleado(), e.getNombre() + " " + e.getPrimerApellido() + " " + e.getSegundoApellido());
-                result.add(Pair.of(key, acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
+                result.add(Pair.of(key, acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(fechaInicio, fechaFin, e.getIdCiaEmpleado())));
             }
 
         }
@@ -330,7 +330,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     public List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException {
         List<AcFichajesErroneos> list;
         validateDatesParameters(fechaInicio, fechaFin);
-        list = acFichajesErroneosRepository.getFichajesErroneosByFechas(fechaInicio, fechaFin);
+        list = acFichajesErroneosRepository.obtenerFichajesErroneosEntreFechas(fechaInicio, fechaFin);
 
         return list;
     }
@@ -356,7 +356,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 cal.setTime(fechaFin);
                 cal.set(Calendar.DATE, cal.getActualMaximum(Calendar.DATE));
                 fechaFin = cal.getTime();
-                acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                acFichajesHorasTotalesList = acHorasTotalesRepository.obtenerHorasTotalesPorFechasIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
                 AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO = new AcFichajesHorasTotalesDTO();
                 acFichajesHorasTotalesDTO.setIdCiaEmpleado(idCiaEmpleado);
                 acFichajesHorasTotalesDTO.setTiempoTotal(calculateTiempoTotal(acFichajesHorasTotalesList));
@@ -366,7 +366,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                 acFichajesHorasTotalesDTO.setNombreCompleto(fullName);
                 result.add(acFichajesHorasTotalesDTO);
             } else {
-                acFichajesHorasTotalesList = acHorasTotalesRepository.getHorasTotalesByFechasAndIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
+                acFichajesHorasTotalesList = acHorasTotalesRepository.obtenerHorasTotalesPorFechasIdCiaEmpleado(fechaInicio, fechaFin, idCiaEmpleado);
                 AcFichajesHorasTotalesDTO acFichajesHorasTotalesDTO = new AcFichajesHorasTotalesDTO();
                 acFichajesHorasTotalesDTO.setIdCiaEmpleado(idCiaEmpleado);
                 acFichajesHorasTotalesDTO.setTiempoTotal(calculateTiempoTotal(acFichajesHorasTotalesList));

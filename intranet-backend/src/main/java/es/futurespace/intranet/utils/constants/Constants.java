@@ -1,15 +1,14 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
  * Constantes de la aplicación.
  */
-@NoArgsConstructor
 public final class Constants {
+
+    private Constants() {}
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";

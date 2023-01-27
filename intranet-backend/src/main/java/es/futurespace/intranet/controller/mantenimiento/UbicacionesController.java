@@ -1,8 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
-import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.UbicacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -22,8 +20,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
-import java.util.List;
-
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
@@ -33,8 +29,12 @@ public class UbicacionesController {
     private static final String ENTITY_NAME_COUNTRY = "CtPaises";
     private static final String ENTITY_NAME_PROVINCE = "CtPaises";
 
+    private final UbicacionesService ubicacionesService;
+
     @Autowired
-    private UbicacionesService ubicacionesService;
+    public UbicacionesController(UbicacionesService ubicacionesService) {
+        this.ubicacionesService = ubicacionesService;
+    }
 
     /**
      * GET  /clientes/ubicaciones: Devuelve DTO con listas de paises y provincias.

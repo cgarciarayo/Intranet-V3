@@ -115,7 +115,9 @@ public class RentabilidadServiceImpl implements RentabilidadService {
      */
     public BigDecimal ingresosMenosGastos(Integer idProyecto) {
         //Variables para el gasto total del proyecto y los ingresos
-        BigDecimal gastos, ingresos;
+        BigDecimal gastos;
+        BigDecimal ingresos;
+
         try {
             //Obtenemos los costes por puesto: 0:specialist, 1:pl, 2:developer, 3:designer, 4:becario
             List<BigDecimal> costesPuesto = ejecucionesService.getCostePuestosMedio(idProyecto);
@@ -193,14 +195,12 @@ public class RentabilidadServiceImpl implements RentabilidadService {
                 BigDecimal ingresosMenosGastos = this.ingresosMenosGastos(idProyecto);
                 if (estadosRentabilidad != null && ingresosMenosGastos != null) {
                     BigDecimal valorOferta = estadosRentabilidad.getValorOferta();
-                    if (valorOferta != null) {
-                        if (!valorOferta.equals(cero) && !ingresosMenosGastos.equals(cero)) {
-                            BigDecimal rentFinal = ingresosMenosGastos.divide(valorOferta, 4, RoundingMode.HALF_DOWN);
-                            rentFinal = rentFinal.multiply(new BigDecimal(100));
-                            if (rentFinal.compareTo(new BigDecimal(1000)) < 0 && rentFinal.compareTo(new BigDecimal(-1000)) > 0) {
-                                estadosRentabilidad.setRentabilidadActualFinal(rentFinal);
-                                rtEstadosRentabilidadRepository.save(estadosRentabilidad);
-                            }
+                    if (valorOferta != null && !valorOferta.equals(cero) && !ingresosMenosGastos.equals(cero)) {
+                        BigDecimal rentFinal = ingresosMenosGastos.divide(valorOferta, 4, RoundingMode.HALF_DOWN);
+                        rentFinal = rentFinal.multiply(new BigDecimal(100));
+                        if (rentFinal.compareTo(new BigDecimal(1000)) < 0 && rentFinal.compareTo(new BigDecimal(-1000)) > 0) {
+                            estadosRentabilidad.setRentabilidadActualFinal(rentFinal);
+                            rtEstadosRentabilidadRepository.save(estadosRentabilidad);
                         }
                     }
                 }

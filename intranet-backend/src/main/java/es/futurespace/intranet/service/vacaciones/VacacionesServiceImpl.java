@@ -15,9 +15,6 @@ import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
 import es.futurespace.intranet.excel.ConsultaAdminVacacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaDiasVacacionesPasadasExcelView;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
 import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
@@ -33,6 +30,8 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.proyectos.EquiposTrabajoService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -256,7 +255,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userUidCia);
 
                 /* Save projects of employee */
-                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), proyectsEmployeeList, empleadoSolicitante);
+                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), proyectsEmployeeList);
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
@@ -354,7 +353,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                     if(idPeriodoImputacion != null && idImputacionProyecto != null){
                         //Borrado de filas en IAs de la solicitud de vacaciones cancelada
-                        imputacionesHorasRepository.deleteIaImputacionHorasByIdImputacionProyecto(idImputacionProyecto);
+                        imputacionesHorasRepository.borrarIaImputacionHorasPorIdImputacionProyecto(idImputacionProyecto);
                         imputacionesProyectosRepository.deleteIaImputacionProyectoByIdImputacionProyecto(idImputacionProyecto);
                         periodoImputacionesRepository.deleteById(idPeriodoImputacion);
                     }
@@ -411,7 +410,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param idSolicitud      el id de la solicitud a la que se quieren asociar los proyectos
      * @param projectsEmployee lista de de proyectos asociados al empleado que ha solicitado las vacaciones
      */
-    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee, EmEmpleados empleado) {
+    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee) {
         Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
 
         for (PrProyectos proyecto : projectsEmployee) {
@@ -1494,7 +1493,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                 } else {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
-            default: return null;
+            default: return new ArrayList<>();
         }
     }
 

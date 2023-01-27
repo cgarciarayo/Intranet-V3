@@ -28,7 +28,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 public class SolicitudCambioCuentaBancariaController {
 
     private static final Logger log = FsLogManager.getLogger(SolicitudCambioCuentaBancariaController.class);
-    private static final Logger logError = FsLogManager.getErrorLog();
 
     private final CuentaBancariaService cuentaBancariaService;
 
@@ -37,6 +36,7 @@ public class SolicitudCambioCuentaBancariaController {
     @Autowired
     public SolicitudCambioCuentaBancariaController(CuentaBancariaService cuentaBancariaService,
                                                    EmpleadosService empleadosService) {
+
         this.cuentaBancariaService = cuentaBancariaService;
         this.empleadosService = empleadosService;
     }
@@ -95,7 +95,6 @@ public class SolicitudCambioCuentaBancariaController {
 //    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
-        HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLoggedIn);
 

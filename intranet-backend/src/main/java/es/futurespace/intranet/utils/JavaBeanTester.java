@@ -9,7 +9,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
-import java.lang.reflect.*;
+import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.util.*;
@@ -21,6 +24,8 @@ import static org.junit.Assert.fail;
  * This helper class can be used to unit test the get/set methods of JavaBean-style Value Objects.
  */
 public class JavaBeanTester {
+
+    private JavaBeanTester() {}
 
     /**
      * Tests the get/set methods of the specified class.
@@ -80,21 +85,7 @@ public class JavaBeanTester {
         }
     }
 
-    private static Object buildMockValue(Class<?> clazz) {
-        if (!Modifier.isFinal(clazz.getModifiers())) {
-            // Insert a call to your favourite mocking framework here
-            return null;
-        } else {
-            return null;
-        }
-    }
-
     private static Object buildValue(Class<?> clazz) throws InstantiationException, IllegalAccessException, IllegalArgumentException, SecurityException, InvocationTargetException {
-        // If we are using a Mocking framework try that first...
-        final Object mockedObject = buildMockValue(clazz);
-        if (mockedObject != null) {
-            return mockedObject;
-        }
 
         // Next check for a no-arg constructor
         final Constructor<?>[] ctrs = clazz.getConstructors();

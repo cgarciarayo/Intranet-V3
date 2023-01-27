@@ -6,7 +6,6 @@ import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -18,7 +17,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class IaImputacionesHorasControllerTest{

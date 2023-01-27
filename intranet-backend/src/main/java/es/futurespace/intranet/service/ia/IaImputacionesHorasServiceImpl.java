@@ -62,7 +62,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
         List<ImputacionesEmpleadoDTO> listIAsEmployee = new ArrayList<>();
         try {
-            List<IaImputacionesHoras> ias = imputacionesHorasRepository.getIAsEmployeeIAs(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+            List<IaImputacionesHoras> ias = imputacionesHorasRepository.obtenerImputacionesEmpleado(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
             for (IaImputacionesHoras ia : ias) {
                 if (ia.getHorasImputadas() > 0) { //si tiene horas imputadas se crea el objeto
                     ImputacionesEmpleadoDTO iaEmployee = new ImputacionesEmpleadoDTO();
@@ -141,11 +141,11 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
         if (idProyecto != 0) {
             //Empleados período actual
-            empleadosPeriodoActual = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
+            empleadosPeriodoActual = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, Date.valueOf(fechaInicio), Date.valueOf(fechaFin));
             //Empleados último período
-            empleadosPeriodoAnterior = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
+            empleadosPeriodoAnterior = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, ultimoPeriodoFechaInicio, ultimoPeriodoFechaFin);
             //Empleados penúltimo período
-            empleadosPeriodoAnterior2 = imputacionesHorasRepository.getIdCiaEmpleadosByPeriodAndProject(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
+            empleadosPeriodoAnterior2 = imputacionesHorasRepository.obtenerIdEmpleadosPorFechasProyecto(idProyecto, penultimoPeriodoFechaInicio, penultimoPeriodoFechaFin);
             // Me quedo con los empleados que aparecen en el ultimo período y en el anterior
             empleadosPeriodoAnterior.retainAll(empleadosPeriodoAnterior2);
 

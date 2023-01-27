@@ -52,7 +52,6 @@ public class SolicitudesServiceImpl implements SolicitudesService {
      */
     @Override
     public List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoPendienteValidar() throws IntranetException {
-        //this.checkAdminPermissions();
 
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
@@ -109,7 +108,6 @@ public class SolicitudesServiceImpl implements SolicitudesService {
 
     @Override
     public void validarSolicitudSobreesfuerzo(EmDiasSobreesfuerzo solicitudSobreesfuerzo, String motivoRechazo) throws IntranetException {
-        //this.checkAdminPermissions();
 
         EmDiasSobreesfuerzo sobreesfuerzo =
                 solicitudesSobreesfuerzoRepository.getSolicitudSobreesfuerzoById(solicitudSobreesfuerzo.getIdSolicitudSE());

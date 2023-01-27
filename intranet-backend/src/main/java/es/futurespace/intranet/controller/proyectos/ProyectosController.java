@@ -10,7 +10,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
-
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
@@ -259,8 +258,6 @@ public class ProyectosController {
             Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
 
-        // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLogged);
 
@@ -673,11 +670,6 @@ public class ProyectosController {
 
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
-        if (empleados == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }

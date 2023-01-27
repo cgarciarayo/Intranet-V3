@@ -24,17 +24,15 @@ import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
-
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 public class TipoGestorDocumentacionController {
     private static final Logger log = LogManager.getLogger(TipoGestorDocumentacionController.class);
 
-
     private final TipoGestorDocumentacionService tipoGestorDocumentacionService;
 
     @Autowired
-    TipoGestorDocumentacionController(TipoGestorDocumentacionService tipoGestorDocumentacionService) {
+    public TipoGestorDocumentacionController(TipoGestorDocumentacionService tipoGestorDocumentacionService) {
         this.tipoGestorDocumentacionService = tipoGestorDocumentacionService;
     }
 

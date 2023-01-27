@@ -1,12 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 /**
  * Contiene las constantes utilizadas para mandar correos
  */
-@NoArgsConstructor
 public class MailConstants {
+
+    private MailConstants() {}
 
     public static final String CORREO_INTERNO = "mail.interno";
 
@@ -128,26 +127,29 @@ public class MailConstants {
             "validadores de los proyectos han validado tu solicitud de vacaciones con código %s para los periodos %s. " +
             "Solo te queda recibir la validación de RRHH. <br/><br/>";
 
-    public static final String VACATION_REQUEST_REJECTED_BY_PL_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+    public static final String VACATION_REQUEST_HEADER = "[AVISO] Vacaciones - Solicitud %s ";
+
+    public static final String VACATION_REQUEST_REJECTED_BY_PL_SUBJECT = VACATION_REQUEST_HEADER +
             "rechazada por el PL/validador";
     public static final String VACATION_REQUEST_REJECTED_BY_PL_BODY = "El PL/validador %s ha rechazado tu solicitud de " +
             "vacaciones con código %s para los periodos %s. Argumenta el siguiente motivo: <br/><br/>  <i>%s</i> <br/><br/>";
 
-    public static final String VACATION_REQUEST_VALIDATED_BY_MANAGER_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+    public static final String VACATION_REQUEST_VALIDATED_BY_MANAGER_SUBJECT = VACATION_REQUEST_HEADER +
             "validada por el manager";
     public static final String VACATION_REQUEST_VALIDATED_BY_MANAGER_BODY = "Tu manager %s ha validado tu solicitud de " +
             "vacaciones con código %s para los periodos %s. Solo te queda recibir la validación de RRHH. <br/><br/>";
 
-    public static final String VACATION_REQUEST_REJECTED_BY_MANAGER_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+    public static final String VACATION_REQUEST_REJECTED_BY_MANAGER_SUBJECT = VACATION_REQUEST_HEADER +
             "rechazada por el manager";
     public static final String VACATION_REQUEST_REJECTED_BY_MANAGER_BODY = "Tu manager %s ha rechazado tu solicitud de " +
             "vacaciones con código %s para los periodos %s. Argumenta el siguiente motivo: <br/><br/>  <i>%s</i> <br/><br/>";
 
-    public static final String VACATION_REQUEST_VALIDATED_BY_RRHH_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+    public static final String VACATION_REQUEST_VALIDATED_BY_RRHH_SUBJECT = VACATION_REQUEST_HEADER +
             "validada por RRHH";
-    public static final String VACATION_REQUEST_VALIDATED_BY_RRHH_BODY = "Vacaciones validadas por RRHH correspondientes a los periodos %s, disfrute de sus vacaciones. <br>";
+    public static final String VACATION_REQUEST_VALIDATED_BY_RRHH_BODY = "Vacaciones validadas por RRHH correspondientes a los periodos %s, " +
+            "disfrute de sus vacaciones. <br>";
 
-    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_SUBJECT = "[AVISO] Vacaciones - Solicitud %s " +
+    public static final String VACATION_REQUEST_REJECTED_BY_RRHH_SUBJECT = VACATION_REQUEST_HEADER +
             "rechazadas por RRHH";
     public static final String VACATION_REQUEST_REJECTED_BY_RRHH_BODY = "Vacaciones rechazadas por RRHH correspondientes a los periodos %s. Argumenta el siguiente motivo:  <br/><br/>  <i>%s</i> <br/><br/>";
 

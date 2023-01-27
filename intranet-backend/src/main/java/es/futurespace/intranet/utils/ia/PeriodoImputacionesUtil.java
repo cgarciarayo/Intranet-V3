@@ -8,6 +8,8 @@ import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
  */
 public class PeriodoImputacionesUtil {
 
+    private PeriodoImputacionesUtil() {}
+
     /**
      * Método de utilidad que genera un objeto del tipo IAsPasadasDTO a partir
      * de un objeto del tipo IaPeriodoImputaciones

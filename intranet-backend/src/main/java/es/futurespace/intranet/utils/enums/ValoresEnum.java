@@ -17,7 +17,6 @@ public enum ValoresEnum {
     PERIODO_NOTIFICACION_CONEXION_PROLONGADA(12, 6, "Periodo de notificación por permanecer en estado conectado", "ROLE_USER", "2"),
     UMBRAL_CORTE_CONEXION(13, 7, "Umbral de corte de fichaje", "ROLE_USER", "16");
 
-
     private final int id;
     private final Integer tipo;
     private final String descripcion;
