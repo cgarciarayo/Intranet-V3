@@ -1329,6 +1329,11 @@ const messages = {
     e1694: 'La probabilidad de venta no es un número',
     e1695: 'Id de probabilidad de venta no válido',
     e1696: 'Probabilidad de venta por encima del 100%',
+    // ====== Selector empleados (1700 - 1709) ======
+
+    e1700: "No se han encontrado empleados en su equipo de trabajo o puede que no esté asignado a un proyecto como responsable técnico",
+    e1701: "No eres mánager de ningún empleado",
+
     // ====== Módulo CtPuestos (1710 - 1719) ======
     e1710: 'Puesto no encontrado',
     e1711: 'Puesto ya existente',

@@ -450,21 +450,6 @@ public class RentabilidadController {
     }
 
     /**
-     * Rest que se lanzará cuando se guarde un proyecto para iniciar el cálculo de rentabilidad de ese proyecto
-     */
-    @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_TRASGUARDARPROYECTO_PATH)
-    public void integrarIAsRentabilidad(@RequestParam Integer idProyecto) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
-        try {
-            ejecucionesService.integrarIAsRentabilidadTrasGuardarProyecto(idProyecto);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        }
-    }
-
-    /**
      * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
      */
     @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")

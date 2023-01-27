@@ -487,9 +487,13 @@
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
-          <tooltip-tabla v-else
+          <tooltip-tabla v-else-if="item.nombre != undefined && item.nombre.primerApellido != undefined"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido"
             textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+                         :tooltipText= "item.empleado"
+                         textMaxLength= 25
           ></tooltip-tabla>
         </template>
         <template v-slot:[`item.manager`]="{ item }">
