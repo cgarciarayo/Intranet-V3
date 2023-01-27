@@ -1,6 +1,7 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -193,6 +194,25 @@ public class TiposActividadController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CtTiposActividad.class, idTipoActividad);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposActividad> altaTiposActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_TIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
+        try {
+            CtTiposActividad retrievedTipoActividad = tiposActividadService.altaTiposActividad(tipoActividad, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(), tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtTiposActividad.class, tipoActividad);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

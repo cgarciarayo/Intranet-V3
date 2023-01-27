@@ -6,7 +6,8 @@ export const tipoActividadService = {
   getAllActiveActivityTypesOnDateRange,
   addActivity,
   deleteActivity,
-  updateActivity
+  updateActivity,
+  activateTipoActividad
 }
 
 // executes the request to get all activities
@@ -42,6 +43,18 @@ function  getAllActiveActivityTypesOnDateRange (startDate, endDate) {
     params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function activateTipoActividad (tipoActividad) {
+
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaTipoActividad',
+    data: tipoActividad,
+    headers: {
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })

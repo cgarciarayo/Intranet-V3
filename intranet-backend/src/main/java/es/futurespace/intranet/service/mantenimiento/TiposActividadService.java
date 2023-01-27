@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.sql.Date;
@@ -34,4 +35,6 @@ public interface TiposActividadService {
 
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                                 String userLoggedIn);
+
+    CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws Exception;
 }

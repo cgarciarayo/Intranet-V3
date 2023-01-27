@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
@@ -14,6 +15,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -152,6 +154,37 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
+    @Override
+    public CtTiposCliente altaTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente()).get();
+
+            if(tipoCliente != null){
+                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                oldTipoCliente.setFechaBaja(null);
+                oldTipoCliente.setIdCiaUsuarioBaja(null);
+                oldTipoCliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldTipoCliente.setFechaAlta(new Date(System.currentTimeMillis()));
+                tipoClienteRepository.save(oldTipoCliente);
+
+                log.debug(LogConstants.LOG_ALTA_TIPOCLIENTE, userLoggedIn, tipoCliente, tipoCliente.getIdCiaUsuarioAlta(), tipoCliente.getFechaAlta());
+                return oldTipoCliente;
+            }else{
+                log.error(LogConstants.LOG_TIPOCLIENTE_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
