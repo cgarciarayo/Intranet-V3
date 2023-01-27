@@ -913,6 +913,7 @@ public class ApiConstants {
      * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH.
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH = "/unidadesEjecucionFromProjectsByCurrentUser";
+    public static final String UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH = "/unidadesEjecucionActivar";
 
 /////////////////////////////UBICACIONES CONTROLLER///////////////////////////////
 
@@ -962,6 +963,8 @@ public class ApiConstants {
      * The constant TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH.
      */
     public static final String TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH = "/tipoActividad";
+
+        public static final String TIPOSACTIVIDAD_ALTA_PATH = "/altaTipoActividad";
 
     /**
      * The constant TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH.
@@ -1024,6 +1027,8 @@ public class ApiConstants {
      */
     public static final String TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH = "/tipoDesarrollo";
 
+    public static final String TIPOSDESARROLLOCONTROLLER_ALTA_PATH = "/altaTipoDesarrollo";
+
     /**
      * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH.
      */
@@ -1043,6 +1048,7 @@ public class ApiConstants {
      * The constant TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH.
      */
     public static final String TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH = "/tiposCliente";
+    public static final String TIPOSCLIENTECONTROLLER_ALTA_PATH = "/altaTipoCliente";
 
     /**
      * The constant TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH.

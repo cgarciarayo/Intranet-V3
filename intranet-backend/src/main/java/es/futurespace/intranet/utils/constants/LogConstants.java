@@ -517,10 +517,16 @@ public class LogConstants {
     //TipoGestorDocumentacionServiceImpl
     public static final String LOG_TGESTDOC_SIZE= "[{}] tiposGestorDocumentacionList.size = {}";
 
+    //TiposDesarrolloServiceImplm
+    public static final String LOG_CTTIPOSDESARROLLO_ALTA  = "[{}] CtTiposDesarrollo con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
+    public static final String LOG_CTTIPOSDESARROLLO_NOT_EXIST  = "[{}] Trying to update non existent CtTiposDesarrollo. Throwing {}";
+
     //TiposActividadServiceImpl
     public static final String LOG_TACTIV_SEARCH= "[{}] Buscando ctTiposActividad con nombre=[{}]";
     public static final String LOG_TACTIV_EXIST= "[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CT_TACTIV= "[{}] CtTiposActividad = {}";
+    public static final String LOG_TIPOSACTIVIDAD_ALTA  = "[{}] CtTiposActividad con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
+    public static final String LOG_TIPOACTIVIDAD_NOT_EXIST  = "[{}] Trying to update non existent CtTiposActividad. Throwing {}";
     public static final String LOG_UPDATE_TACTIV_ID= "[{}] Actualizando ctTiposActividad con id[{}]";
     public static final String LOG_TRY_BAJA_TACTIV= "[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}";
     public static final String LOG_BAJA_TACTIV= "[{}] Dando de baja ctTiposActividad con id[{}]";
@@ -1031,10 +1037,12 @@ public class LogConstants {
     public static final String LOG_CREATE_TIPOCLIENTE = "[{}] {} -  create tiposCliente";
     public static final String LOG_GET_ALLTIPOCLIENTE = "[{}] {} -  getAll tipoCliente";
     public static final String LOG_GET_TIPOCLIENTE = "[{}] {} -  get tipoCliente";
+    public static final String LOG_ALTA_TIPOCLIENTE = "[{}] {} - alta cliente id[{}]";
     public static final String LOG_DELETE_TIPOCLIENTE = "[{}] {} -  discharge tipoCliente";
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
     public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
+    public static final String LOG_ALTA_TIPODESARROLLO = "[{}] {} - alta tipo desarrollo id[{}]";
     public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
     public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
     public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
@@ -1046,6 +1054,7 @@ public class LogConstants {
     public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create ctTiposActividad";
     public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  update ctTiposActividad";
     public static final String LOG_DELETE_TIPOACTIVIDADID = "[{}] {} -  baja tipoActividad id[{}]";
+    public static final String LOG_ALTA_TIPOACTIVIDAD = "[{}] {} - alta tipo actividad id[{}]";
     public static final String LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD = "[{}] {} Elapsed time = {}ms";
     public static final String LOG_GET_ALLTIPOACTIVIDAD = "[{}] {} -  all tipoActividad";
     public static final String LOG_GET_TIPOACTIVIDAD = "[{}] {} -  tipoActividad [{}]";
@@ -1075,6 +1084,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_UNIDADEJECUCION = "[{}] {} -  update unidadEjecucion";
     public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  GET unidadEjecucion";
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  baja unidadEjecucion id[{}]";
+    public static final String LOG_ALTA_UNIDADEJECUCION = "[{}] {} - alta unidad ejecucion id[{}]";
     public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
     public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
 

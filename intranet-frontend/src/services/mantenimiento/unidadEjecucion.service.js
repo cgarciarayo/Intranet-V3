@@ -9,6 +9,7 @@ export const unidadesEjecucionService = {
   deleteEU,
   getListEUByEmployee,
   getListEUFromProjectsByCurrentUser,
+  activateUnidadEjecucion
 }
 
 //
@@ -44,6 +45,19 @@ function  getAllActiveExecutionUnitsOnDateRange (startDate, endDate) {
     params: { fechaInicio: startDate, fechaFin: endDate },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+function activateUnidadEjecucion (unidadEjecucion) {
+
+  return AXIOS({
+    method: 'put',
+    url: '/api/unidadesEjecucionActivar',
+    data: unidadEjecucion,
+    headers: {
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
