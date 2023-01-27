@@ -205,7 +205,7 @@ export default {
       estadosProyectoService.activateEstadoProyecto(item)
         .then(() => {
           this.getEstadosProyecto()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

@@ -1427,7 +1427,7 @@
               </v-list-item>
               <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
                 <v-list-item-content>
-                  <v-list-item-title>Dar de alta</v-list-item-title>
+                  <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
               <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">

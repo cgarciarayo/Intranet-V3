@@ -441,6 +441,11 @@ public class LogConstants {
     public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
     public static final String LOG_INFO_DISCHARGE_PROB= "[{}] - discharged probabilidad";
     public static final String LOG_INFO_UPDATE_PROB= "[{}] - updated probabilidad";
+    public static final String LOG_UPDATE_ID_PROB_VENTAS  = "[{}] Actualizando probabildad de ventas con id[{}]";
+    public static final String LOG_CT_PROB_VENTAS_ALTA  = "[{}] CtProbabilidadesVenta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_PROB_VENTAS_NOT_EXIST  = "[{}] Trying to update non existent CtProbabilidadesVenta. Throwing {}";
+    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta de probabilidad de venta";
+
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
 
@@ -482,6 +487,10 @@ public class LogConstants {
     public static final String LOG_SECTOR_NOMBRE_EXIST= "[{}] sector con nombre[{}] ya existe. Lanzando {}";
     public static final String LOG_INFO_DELETE_SECTOR= "[{}] - deleted sector with idSector:{}";
     public static final String LOG_INFO_UPDATE_SECTOR= "[{}] - updated sector with idSector:{}";
+    public static final String LOG_UPDATE_ID_SECTOR  = "[{}] Actualizando sectores con id[{}]";
+    public static final String LOG_CT_SECTORES_ALTA  = "[{}] CtSectores con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_SECTORES_NOT_EXIST  = "[{}] Trying to update non existent CtSectores. Throwing {}";
+
     public static final String LOG_INFO_CREATE_SECTOR= "[{}] - created sector with nombre:{}";
 
     //TipoClienteServiceImpl
@@ -995,7 +1004,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  update probabilidadesVenta";
     public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  delete probabilidadesVenta";
 
-    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta probabilidadVenta";
 
     //////////////////////Puestos controller//////////////////////
 
@@ -1014,6 +1022,9 @@ public class LogConstants {
 
     //////////////////////Sectores controller//////////////////////
     public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
+
+    public static final String LOG_ALTA_SECTOR = "[{}] {} -  alta sectores";
+
     public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
     public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
     //////////////////////TipoCliente controller//////////////////////

@@ -1071,6 +1071,8 @@ public class ApiConstants {
      */
     public static final String SECTORESCONTROLLER_OBTENERSECTORES_PATH = "/sectores";
 
+    public static final String SECTORESCONTROLLER_ALTA_SECTORES_PATH = "/altaSectores";
+
     /**
      * The constant SECTORESCONTROLLER_OBTENERSECTORID_PATH.
      */
@@ -1165,6 +1167,7 @@ public class ApiConstants {
      */
     public static final String PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH = "/probabilidadesVenta";
 
+    public static final String PROBABILIDADVENTACONTROLLER_ALTA_PROBABILIDAD_VENTA_PATH = "/altaProbabilidadesVenta";
 
     /**
      * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH.

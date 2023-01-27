@@ -1,6 +1,8 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
+import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -165,6 +167,25 @@ public class ProbabilidadesVentaController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
+    @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ALTA_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtProbabilidadesVenta> altaProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
+        try {
+            CtProbabilidadesVenta retrievedProbabilidadesVenta = probabilidadesVentaService.altaProbabilidadesVenta(ctProbabilidadesVenta, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(), ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtEstadosProyecto.class, ctProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

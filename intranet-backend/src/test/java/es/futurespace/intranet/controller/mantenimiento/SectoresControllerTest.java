@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -142,5 +143,26 @@ public class SectoresControllerTest{
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
+
+    @Test
+    public void testAltaSector() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtSectores> result = null;
+
+        try {
+            CtSectores ctSectores = new CtSectores();
+            ctSectores.setIdSector(0);
+
+            Mockito.when(sectoresService.altaSector(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(ctSectores);
+
+            result = sectoresController.altaSector(ctSectores);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 }

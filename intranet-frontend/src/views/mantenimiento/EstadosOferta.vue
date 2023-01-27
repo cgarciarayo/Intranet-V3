@@ -196,7 +196,7 @@ export default {
       estadosOfertaService.activateEstadoOferta(item)
         .then(() => {
           this.retrieveEstadosOferta()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

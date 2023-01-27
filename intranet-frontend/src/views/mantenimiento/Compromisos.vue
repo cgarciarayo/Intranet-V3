@@ -208,7 +208,7 @@ export default {
       compromisosService.activateCommitment(item)
         .then(() => {
           this.getCommitments()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
