@@ -1141,6 +1141,9 @@ public class ApiConstants {
      */
     public static final String PUESTOSCONTROLLER_CREARPUESTO_PATH = "/puestos";
 
+    public static final String PUESTOSCONTROLLER_ALTA_PUESTO_PATH = "/altaPuestos";
+
+
     /**
      * The constant PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH.
      */
@@ -1167,6 +1170,7 @@ public class ApiConstants {
      * The constant PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH.
      */
     public static final String PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH = "/probabilidadesVenta";
+
 
     /**
      * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH.

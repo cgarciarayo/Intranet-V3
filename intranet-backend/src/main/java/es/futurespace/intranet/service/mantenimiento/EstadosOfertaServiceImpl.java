@@ -245,7 +245,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 log.debug(LogConstants.LOG_UPDATE_ID_ESTADOS_OFERTA, userLoggedIn, estadoOferta.getIdEstadoOferta());
 
 
-                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
                 oldEstadoOferta.setFechaBaja(null);
                 oldEstadoOferta.setIdCiaUsuarioBaja(null);
                 oldEstadoOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
@@ -258,8 +258,6 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
                 log.error(LogConstants.LOG_CT_ESTADOS_OFERTA_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
-
-
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
