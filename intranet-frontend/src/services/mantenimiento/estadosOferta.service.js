@@ -5,7 +5,8 @@ export const estadosOfertaService = {
     createEstadoOferta,
     dischargeEstadoOferta,
     updateEstadoOferta,
-    getEstadoOfertaByName
+    getEstadoOfertaByName,
+    activateEstadoOferta
 }
 
 // executes the request to get all items
@@ -33,7 +34,18 @@ function createEstadoOferta (estadoOferta) {
         }
     })
 }
+function activateEstadoOferta (estadoOferta) {
 
+    return AXIOS({
+      method: 'put',
+      url: '/api/altaEstadoOferta',
+      data: estadoOferta,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
+  }
 // executes the request to delete an item
 function dischargeEstadoOferta (idEstadoOferta) {
     return AXIOS({

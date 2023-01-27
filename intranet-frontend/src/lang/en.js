@@ -502,7 +502,7 @@ const messages = {
   tDaysConsumed: 'Days consumed',
   tDeactivateItem: 'Deactivate record',
   tDeleteImputation: '',
-  tDeleteItem: 'Cancel record',
+  tDeleteItem: 'Cancel record', 
   tDocuments: 'Documents',
   tEditActivity: 'Edit Activity',
   tEditCard: 'Edit Card',

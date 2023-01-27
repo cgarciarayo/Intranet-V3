@@ -5,6 +5,7 @@ export const puestosService = {
   addPosition,
   deletePosition,
   updatePosition,
+  activatePosition,
   retrievePositionById
 }
 
@@ -53,6 +54,18 @@ function updatePosition (position) {
     method: 'put',
     url: '/api/puestos',
     // data: JSON.stringify({ id: position.idPuesto, descripcion: position.descripcion, costeHora: position.costeHora }),
+    data: position,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function activatePosition (position) {
+
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaPuestos',
     data: position,
     headers: {
       'Content-Type': 'application/json',

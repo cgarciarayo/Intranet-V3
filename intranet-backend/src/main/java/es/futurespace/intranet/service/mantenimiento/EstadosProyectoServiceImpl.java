@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.EstadosProyectoOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -202,6 +203,41 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         }
     }
 
+    @Override
+    public CtEstadosProyecto altaEstadosProyecto(CtEstadosProyecto estadoProyecto, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtEstadosProyecto oldEstadoProyecto = estadosProyectoRepository.findById(estadoProyecto.getIdEstadoProyecto()).get();
+
+            if(estadoProyecto != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, estadoProyecto);
+                validateidEstadoProyecto(estadoProyecto.getIdEstadoProyecto(), userLoggedIn);
+                validateNameEstadosProyecto(estadoProyecto.getNombre(), userLoggedIn);
+                log.debug(LogConstants.LOG_UPDATE_ID_ESTADOS_PROYECTO, userLoggedIn, estadoProyecto.getIdEstadoProyecto());
+
+
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
+                oldEstadoProyecto.setFechaBaja(null);
+                oldEstadoProyecto.setIdCiaUsuarioBaja(null);
+                oldEstadoProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldEstadoProyecto.setFechaAlta(new Date(System.currentTimeMillis()));
+                estadosProyectoRepository.save(oldEstadoProyecto);
+
+                log.debug(LogConstants.LOG_CT_ESTADOS_PROYECTO_ALTA, userLoggedIn, estadoProyecto, estadoProyecto.getIdCiaUsuarioAlta(), estadoProyecto.getFechaAlta());
+                return oldEstadoProyecto;
+            }else{
+                log.error(LogConstants.LOG_CT_ESTADOS_PROYECTO_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
     /**
      * Método para dar de baja un estadosProyecto  sin borrarlo de la base de datos
      *

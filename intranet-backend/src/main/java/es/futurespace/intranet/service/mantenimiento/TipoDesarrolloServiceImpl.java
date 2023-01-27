@@ -1,8 +1,10 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoDesarrolloOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoDesarrolloRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -13,6 +15,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
@@ -189,6 +192,36 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
+            throw e;
+        }
+    }
+
+    @Override
+    public CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo()).get();
+
+            if(tipoDesarrollo != null){
+                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                oldTipoDesarrollo.setFechaBaja(null);
+                oldTipoDesarrollo.setIdCiaUsuarioBaja(null);
+                oldTipoDesarrollo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldTipoDesarrollo.setFechaAlta(new Date(System.currentTimeMillis()));
+                tipoDesarrolloRepository.save(oldTipoDesarrollo);
+
+                log.debug(LogConstants.LOG_CTTIPOSDESARROLLO_ALTA, userLoggedIn, tipoDesarrollo, tipoDesarrollo.getIdCiaUsuarioAlta(), tipoDesarrollo.getFechaAlta());
+                return oldTipoDesarrollo;
+            }else{
+                log.error(LogConstants.LOG_CTTIPOSDESARROLLO_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

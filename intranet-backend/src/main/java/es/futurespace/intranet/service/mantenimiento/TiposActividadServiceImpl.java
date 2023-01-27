@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
@@ -275,6 +276,36 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             return tipoActividadCache.getTipoActividadByIdTipoActIsNotInList(idProNoSeleccionables);
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtTiposActividad oldTipoActividad = tiposActividadRepository.findById(tipoActividad.getIdTipoActividad()).get();
+
+            if(tipoActividad != null){
+                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                oldTipoActividad.setFechaBaja(null);
+                oldTipoActividad.setIdCiaUsuarioBaja(null);
+                oldTipoActividad.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldTipoActividad.setFechaAlta(new Date(System.currentTimeMillis()));
+                tiposActividadRepository.save(oldTipoActividad);
+
+                log.debug(LogConstants.LOG_CTTIPOSDESARROLLO_ALTA, userLoggedIn, tipoActividad, tipoActividad.getIdCiaUsuarioAlta(), tipoActividad.getFechaAlta());
+                return oldTipoActividad;
+            }else{
+                log.error(LogConstants.LOG_TIPOACTIVIDAD_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

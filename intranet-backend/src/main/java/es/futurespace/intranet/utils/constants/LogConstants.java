@@ -352,6 +352,8 @@ public class LogConstants {
     public static final String LOG_CTCOMPROMISOS_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}";
     public static final String LOG_CTCOMPROMISOS_BAJA_ID  = "[{}] Dando de baja CtCompromisos con id[{}]";
     public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+
+    public static final String LOG_CTCOMPROMISOS_ALTA  = "[{}] CtCompromisos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_COMPROMISOS  = "[{}] compromiso = ";
     public static final String LOG_COMPROMISOS_ID_NULL  = "[{}] compromiso con id[{}] = null. Lanzando {}";
     public static final String LOG_NOMBRE_VALID  = "[{}] Validando nombre [{}]";
@@ -397,6 +399,11 @@ public class LogConstants {
     public static final String LOG_ESTADOS_NOMBRE_EXIST  = "[{}] Estado con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
     public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
+
+    public static final String LOG_UPDATE_ID_ESTADOS_OFERTA  = "[{}] Actualizando estados oferta con id[{}]";
+    public static final String LOG_CT_ESTADOS_OFERTA_ALTA  = "[{}] CtEstadosOferta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_ESTADOS_OFERTA_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosOferta. Throwing {}";
+
     public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
             " Lanzando {}";
     public static final String LOG_BAJA_CTESTADOOFERTA= "[{}] Dando de baja CtEstadosOferta con id[{}]";
@@ -413,6 +420,11 @@ public class LogConstants {
     public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
     public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
+    public static final String LOG_CT_ESTADOS_PROYECTO_ALTA  = "[{}] CtEstadosProyecto con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_ESTADOS_PROYECTO_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
+
+    public static final String LOG_UPDATE_ID_ESTADOS_PROYECTO  = "[{}] Actualizando estados proyecto con id[{}]";
+
     public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
     public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
             " Lanzando {}";
@@ -429,9 +441,19 @@ public class LogConstants {
     public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
     public static final String LOG_INFO_DISCHARGE_PROB= "[{}] - discharged probabilidad";
     public static final String LOG_INFO_UPDATE_PROB= "[{}] - updated probabilidad";
+    public static final String LOG_UPDATE_ID_PROB_VENTAS  = "[{}] Actualizando probabildad de ventas con id[{}]";
+    public static final String LOG_CT_PROB_VENTAS_ALTA  = "[{}] CtProbabilidadesVenta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_PROB_VENTAS_NOT_EXIST  = "[{}] Trying to update non existent CtProbabilidadesVenta. Throwing {}";
+    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta de probabilidad de venta";
+
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
+
     //PuestosServiceImpl
+    public static final String LOG_UPDATE_ID_PUESTOS  = "[{}] Actualizando puestos con id[{}]";
+    public static final String LOG_CT_PUESTOS_ALTA  = "[{}] CtPuestos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_PUESTOS_NOT_EXIST  = "[{}] Trying to update non existent CtPuestos. Throwing {}";
+
     public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
     public static final String LOG_PUESTO  = "[{}] puestos = ";
@@ -465,6 +487,10 @@ public class LogConstants {
     public static final String LOG_SECTOR_NOMBRE_EXIST= "[{}] sector con nombre[{}] ya existe. Lanzando {}";
     public static final String LOG_INFO_DELETE_SECTOR= "[{}] - deleted sector with idSector:{}";
     public static final String LOG_INFO_UPDATE_SECTOR= "[{}] - updated sector with idSector:{}";
+    public static final String LOG_UPDATE_ID_SECTOR  = "[{}] Actualizando sectores con id[{}]";
+    public static final String LOG_CT_SECTORES_ALTA  = "[{}] CtSectores con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_SECTORES_NOT_EXIST  = "[{}] Trying to update non existent CtSectores. Throwing {}";
+
     public static final String LOG_INFO_CREATE_SECTOR= "[{}] - created sector with nombre:{}";
 
     //TipoClienteServiceImpl
@@ -491,10 +517,16 @@ public class LogConstants {
     //TipoGestorDocumentacionServiceImpl
     public static final String LOG_TGESTDOC_SIZE= "[{}] tiposGestorDocumentacionList.size = {}";
 
+    //TiposDesarrolloServiceImplm
+    public static final String LOG_CTTIPOSDESARROLLO_ALTA  = "[{}] CtTiposDesarrollo con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
+    public static final String LOG_CTTIPOSDESARROLLO_NOT_EXIST  = "[{}] Trying to update non existent CtTiposDesarrollo. Throwing {}";
+
     //TiposActividadServiceImpl
     public static final String LOG_TACTIV_SEARCH= "[{}] Buscando ctTiposActividad con nombre=[{}]";
     public static final String LOG_TACTIV_EXIST= "[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CT_TACTIV= "[{}] CtTiposActividad = {}";
+    public static final String LOG_TIPOSACTIVIDAD_ALTA  = "[{}] CtTiposActividad con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
+    public static final String LOG_TIPOACTIVIDAD_NOT_EXIST  = "[{}] Trying to update non existent CtTiposActividad. Throwing {}";
     public static final String LOG_UPDATE_TACTIV_ID= "[{}] Actualizando ctTiposActividad con id[{}]";
     public static final String LOG_TRY_BAJA_TACTIV= "[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}";
     public static final String LOG_BAJA_TACTIV= "[{}] Dando de baja ctTiposActividad con id[{}]";
@@ -920,6 +952,8 @@ public class LogConstants {
     public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
+    public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
+
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
     public static final String LOG_UPDATE_CTCONTACTO = "[{}] {} - update ctContactos";
@@ -961,10 +995,14 @@ public class LogConstants {
     public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
     public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
     public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
+    public static final String LOG_ALTA_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
+
     public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
+
+    public static final String LOG_ALTA_ESTADOPROYECTO = "[{}] {} -  alta estadoProyecto";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
     public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
@@ -972,8 +1010,10 @@ public class LogConstants {
     public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  update probabilidadesVenta";
     public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  delete probabilidadesVenta";
 
+
     //////////////////////Puestos controller//////////////////////
 
+    public static final String LOG_ALTA_PUESTOS = "[{}] {} -  alta puestos";
     public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
     public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
@@ -988,16 +1028,21 @@ public class LogConstants {
 
     //////////////////////Sectores controller//////////////////////
     public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
+
+    public static final String LOG_ALTA_SECTOR = "[{}] {} -  alta sectores";
+
     public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
     public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
     //////////////////////TipoCliente controller//////////////////////
     public static final String LOG_CREATE_TIPOCLIENTE = "[{}] {} -  create tiposCliente";
     public static final String LOG_GET_ALLTIPOCLIENTE = "[{}] {} -  getAll tipoCliente";
     public static final String LOG_GET_TIPOCLIENTE = "[{}] {} -  get tipoCliente";
+    public static final String LOG_ALTA_TIPOCLIENTE = "[{}] {} - alta cliente id[{}]";
     public static final String LOG_DELETE_TIPOCLIENTE = "[{}] {} -  discharge tipoCliente";
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
     public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
+    public static final String LOG_ALTA_TIPODESARROLLO = "[{}] {} - alta tipo desarrollo id[{}]";
     public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
     public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
     public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
@@ -1009,6 +1054,7 @@ public class LogConstants {
     public static final String LOG_CREATE_CTTIPOACTIVIDAD = "[{}] {} -  create ctTiposActividad";
     public static final String LOG_UPDATE_CTTIPOACTIVIDAD = "[{}] {} -  update ctTiposActividad";
     public static final String LOG_DELETE_TIPOACTIVIDADID = "[{}] {} -  baja tipoActividad id[{}]";
+    public static final String LOG_ALTA_TIPOACTIVIDAD = "[{}] {} - alta tipo actividad id[{}]";
     public static final String LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD = "[{}] {} Elapsed time = {}ms";
     public static final String LOG_GET_ALLTIPOACTIVIDAD = "[{}] {} -  all tipoActividad";
     public static final String LOG_GET_TIPOACTIVIDAD = "[{}] {} -  tipoActividad [{}]";
@@ -1038,6 +1084,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_UNIDADEJECUCION = "[{}] {} -  update unidadEjecucion";
     public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  GET unidadEjecucion";
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  baja unidadEjecucion id[{}]";
+    public static final String LOG_ALTA_UNIDADEJECUCION = "[{}] {} - alta unidad ejecucion id[{}]";
     public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
     public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
 

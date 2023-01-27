@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.ProbabilidadesVentaOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -176,6 +177,49 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
                     RequestMethod.POST);
 
             return probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(ctProbabilidadesVenta.getIdProbabilidadesVenta());
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public CtProbabilidadesVenta altaProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
+        try {
+            ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartupCache = ProbabilidadesVentaOnStartupCache.getInstance();
+            Integer idProbabilidadesVenta = ctProbabilidadesVenta.getIdProbabilidadesVenta();
+            Integer probabilidad = ctProbabilidadesVenta.getProbabilidad();
+            CtProbabilidadesVenta result = probabilidadesVentaOnStartupCache.getProbabilidadesVentaById(idProbabilidadesVenta);
+
+            if (result == null) {
+                throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE);
+            }
+
+            CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta()).get();
+
+            if(ctProbabilidadesVenta != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctProbabilidadesVenta);
+                validateProbabilidad(userLoggedIn, probabilidad);
+                log.debug(LogConstants.LOG_UPDATE_ID_PROB_VENTAS, userLoggedIn, ctProbabilidadesVenta.getIdProbabilidadesVenta());
+
+
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
+                oldCtProbabilidadesVenta.setFechaBaja(null);
+                oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(null);
+                oldCtProbabilidadesVenta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldCtProbabilidadesVenta.setFechaAlta(new Date(System.currentTimeMillis()));
+                probabilidadesVentaRepository.save(oldCtProbabilidadesVenta);
+
+                log.debug(LogConstants.LOG_CT_PROB_VENTAS_ALTA, userLoggedIn, ctProbabilidadesVenta, ctProbabilidadesVenta.getIdCiaUsuarioAlta(), ctProbabilidadesVenta.getFechaAlta());
+                return oldCtProbabilidadesVenta;
+            }else{
+                log.error(LogConstants.LOG_CT_PROB_VENTAS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

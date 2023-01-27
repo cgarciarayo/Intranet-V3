@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.SectoresOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -160,6 +161,47 @@ public class SectoresServiceImpl implements SectoresService {
         }
     }
 
+    @Override
+    public CtSectores altaSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
+        try {
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctSectores);
+            SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
+            Integer idSector = ctSectores.getIdSector();
+            String nombre = ctSectores.getNombre();
+            CtSectores result = sectoresCache.getSectoresById(ctSectores.getIdSector());
+            if (result == null) {
+                throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND_TO_UPDATE);
+            }
+            CtSectores oldCtSectores = sectoresRepository.findById(ctSectores.getIdSector()).get();
+
+            if(ctSectores != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctSectores);
+                validateIdSector(idSector, userLoggedIn);
+                validateNameSector(nombre, userLoggedIn);
+                validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
+                log.debug(LogConstants.LOG_UPDATE_ID_SECTOR, userLoggedIn, ctSectores.getIdSector());
+
+
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
+                oldCtSectores.setFechaBaja(null);
+                oldCtSectores.setIdCiaUsuarioBaja(null);
+                oldCtSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldCtSectores.setFechaAlta(new Date(System.currentTimeMillis()));
+                sectoresRepository.save(oldCtSectores);
+
+                log.debug(LogConstants.LOG_CT_SECTORES_ALTA, userLoggedIn, ctSectores, ctSectores.getIdCiaUsuarioAlta(), ctSectores.getFechaAlta());
+                return oldCtSectores;
+            }else{
+                log.error(LogConstants.LOG_CT_SECTORES_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
     /**
      * Método para dar de baja un Sector  sin borrarlo de la base de datos
      *

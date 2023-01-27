@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -144,5 +145,25 @@ public class EstadosProyectoControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result);
 
+    }
+    @Test
+    public void testAltaEstadosProyecto() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtEstadosProyecto> result = null;
+
+        try {
+            CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
+            estadosProyecto.setIdEstadoProyecto(0);
+
+            Mockito.when(estadosProyectoService.altaEstadosProyecto(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(estadosProyecto);
+
+            result = estadosProyectoController.altaEstadosProyecto(estadosProyecto);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 }

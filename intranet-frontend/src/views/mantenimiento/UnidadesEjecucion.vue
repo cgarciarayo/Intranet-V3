@@ -38,7 +38,7 @@
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
 
   </div>
 </template>
@@ -162,6 +162,17 @@ export default {
             }
           })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateUnidadEjecucion(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -192,6 +203,17 @@ export default {
           this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
+    },
+    activateUnidadEjecucion (item) {
+      unidadesEjecucionService.activateUnidadEjecucion(item)
+          .then(() => {
+            this.getEU()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
     saveEU (editedItem) {
       this.editedItem = editedItem

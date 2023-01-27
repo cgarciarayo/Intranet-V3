@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;
@@ -73,4 +74,6 @@ public interface TipoClienteService {
      * @throws IntranetException
      */
     CtTiposCliente getTipoClienteById(Integer idTipoCliente) throws IntranetException;
+
+    CtTiposCliente altaTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws Exception;
 }

@@ -224,7 +224,41 @@ public class CompromisosServiceImpl implements CompromisosService {
         }
     }
 
+    @Override
+    public CtCompromisos altaCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
+        try {
 
+            CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
+
+            if(compromiso != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
+                validateNombre(compromiso.getNombre(), userLoggedIn);
+
+                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
+
+
+                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                oldCompromiso.setFechaBaja(null);
+                oldCompromiso.setIdCiaUsuarioBaja(null);
+                oldCompromiso.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldCompromiso.setFechaAlta(new Date(System.currentTimeMillis()));
+                compromisoRepository.save(oldCompromiso);
+
+                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, compromiso, compromiso.getIdCiaUsuarioAlta(), compromiso.getFechaAlta());
+                return oldCompromiso;
+            }else{
+                log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
     /**
      * Metodo que obtiene un compromiso a partir de su id
      *

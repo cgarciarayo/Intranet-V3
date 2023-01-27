@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -27,6 +28,8 @@ public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integ
     void updateCompromisos(@Param("idCompromiso") Integer idCompromiso,
                            @Param("nombre") String nombre,
                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+
 
     CtCompromisos findCtCompromisosByNombre(String nombre);
 }
