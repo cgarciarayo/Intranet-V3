@@ -83,7 +83,7 @@
             <td class="td-width"
                 :class="{'iaRechazada': item.idEstado===4,
               'diaFuture': item.L.tipoJornada === 'Dia Future',
-              'diaFestivo': item.L.tipoJornada == 'Dia Festivo',
+              'diaFestivo': item.L.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Intensiva' && !isDark,
               'jornadaIntensivaClassDark': item.L.tipoJornada === 'Jornada Intensiva' && isDark,
                'jornadaReducidaClass': item.L.tipoJornada === 'Jornada Reducida' && !isDark,
@@ -529,11 +529,8 @@ export default {
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
                   result.data.proyecto.actividad = this.actividadDesarrollo;
                   result.data.proyecto.activities = [this.actividadDesarrollo];
-                  if (result.data.proyecto.idCiaRT === this.user.idCiaEmpleado) {
-                    result.data.proyecto.idEstado = 3;
-                  } else {
-                    result.data.proyecto.idEstado = 2;
-                  }
+                  result.data.proyecto.idEstado = 2;
+
                   this.rows.splice(
                       this.rows.indexOf(item),
                       1,
@@ -605,11 +602,7 @@ export default {
             proyecto.idCiaRT=result.data.idCiaRT
             proyecto.idCliente=result.data.idCliente
             proyecto.idEstadoProyecto=result.data.idEstadoProyecto
-            if (result.data.idCiaRT === this.user.idCiaEmpleado) {
-              proyecto.idEstado = 3
-            } else {
-              proyecto.idEstado = 2
-            }
+            proyecto.idEstado = 2
             this.rows.splice(this.indexItemSelected, 1, this.addDefaultDayTime({...proyecto}, true, true))
             this.rowsBeginning = this.rows
           }).catch(error => {
