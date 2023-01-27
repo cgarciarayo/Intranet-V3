@@ -753,7 +753,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     log.info(LogConstants.LOG_UPDATE_IMP_PROJECT, imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
 
-                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(this.verificarSiIAValidada(imputacionActividadDTO, i), imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.getImputedHoursByImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -798,6 +798,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /**
+     * En caso de que no exista imputación a un proyecto, se comprueba que el usuario sea
+     * validador/PL si es así la IA pasará a validada, si no, seguirá en completada
+     * @param proyecto
+     * @param imputacionesProyectos
+     * @return el estado de la imputación (Integer)
+     */
     public Integer autovalidarIASiEmpleadoEsRToValidador(PrProyectos proyecto, IaImputacionesProyectos imputacionesProyectos){
 
         List<PrValidadores> validadoresProyecto = validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
@@ -815,14 +822,19 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * En el caso de que la IA esté validada se retornará el estado validada
-     * En el caso de que la IA estuviese completada, se retornará modificada.
-     * @return
-
-    public Integer verificarSiIAValidada(ImputacionDTO){
+     * Si ya existe imputación al proyecto, y se modifican las horas:
+     *  -En el caso de que la IA esté validada se retornará el estado validada
+     *  -En el caso de que la IA estuviese completada, se retornará modificada.
+     * @return el estado de la imputación(Integer)
+     */
+    public Integer verificarSiIAValidada(ImputacionActividadDTO imputacionActividadDTO, int i){
+        if(imputacionActividadDTO.getImputaciones().get(i).getIdEstado().equals(VALIDADA))
+            return VALIDADA;
+        else
+            return MODIFICADA;
 
     }
-      */
+
 
     public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO){
 
