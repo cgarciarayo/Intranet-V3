@@ -144,4 +144,26 @@ public class CompromisosControllerTest{
         Assert.assertNotNull(result);
 
     }
+
+    @Test
+    public void testAltaCompromiso() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtCompromisos> result = null;
+
+        try {
+            CtCompromisos compromisos = new CtCompromisos();
+            compromisos.setIdCompromiso(0);
+
+            Mockito.when(compromisosService.altaCompromiso(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(compromisos);
+
+            result = compromisosController.altaCompromiso(compromisos);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
+
 }

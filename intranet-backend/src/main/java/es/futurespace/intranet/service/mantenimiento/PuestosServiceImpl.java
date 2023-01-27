@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -215,6 +216,46 @@ public class PuestosServiceImpl implements PuestosService {
         }
     }
 
+    @Override
+    public CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
+        try {
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, puestos);
+            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
+            int idPuesto = puestos.getIdPuesto();
+            String nombre = puestos.getNombre();
+            CtPuestos result = puestosCache.getPuestosById(puestos.getIdPuesto());
+            if (result == null) {
+                throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
+            }
+
+            CtPuestos oldPuestos = puestosRepository.findById(puestos.getIdPuesto()).get();
+
+            if(puestos != null){
+                validateNombre(nombre, userLoggedIn);
+                validateNombreExists(puestosCache, idPuesto, nombre, userLoggedIn);
+                log.debug(LogConstants.LOG_UPDATE_ID_PUESTOS, userLoggedIn, puestos.getIdPuesto());
+
+
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
+                oldPuestos.setFechaBaja(null);
+                oldPuestos.setIdCiaUsuarioBaja(null);
+                oldPuestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldPuestos.setFechaAlta(new Date(System.currentTimeMillis()));
+                puestosRepository.save(oldPuestos);
+
+                log.debug(LogConstants.LOG_CT_PUESTOS_ALTA, userLoggedIn, puestos, puestos.getIdCiaUsuarioAlta(), puestos.getFechaAlta());
+                return oldPuestos;
+            }else{
+                log.error(LogConstants.LOG_CT_PUESTOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
     /**
      * Metodo para validar que el nombre de un puesto no sea nulo
      *

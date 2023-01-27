@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
@@ -220,5 +221,26 @@ public class TiposActividadControllerTest  {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
 
+    }
+
+    @Test
+    public void testAltaTipoActividad() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtTiposActividad> result = null;
+
+        try {
+            CtTiposActividad tiposActividad = new CtTiposActividad();
+            tiposActividad.setIdTiposActividad(0);
+
+            Mockito.when(tiposActividadService.altaTiposActividad(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(tiposActividad);
+
+            result = tiposActividadController.altaTiposActividad(tiposActividad);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 }

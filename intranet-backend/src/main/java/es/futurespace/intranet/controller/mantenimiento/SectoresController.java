@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
@@ -160,6 +161,25 @@ public class SectoresController {
         }
     }
 
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ALTA_SECTORES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtSectores> altaSector(@RequestBody CtSectores ctSectores) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_SECTOR, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtSectores retrievedSectores = sectoresService.altaSector(ctSectores, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(), ctSectores.getIdSector().toString())).body(retrievedSectores);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtSectores.class, ctSectores);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
     /**
      * DELETE /sectores/:id : metodo que da de baja el sector con "id" sin eliminarlo de la bbdd
      *

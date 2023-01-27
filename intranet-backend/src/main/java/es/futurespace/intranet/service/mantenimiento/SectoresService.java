@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -16,5 +17,7 @@ public interface SectoresService {
     CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
 
     CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception;
+
+    CtSectores altaSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
 
 }

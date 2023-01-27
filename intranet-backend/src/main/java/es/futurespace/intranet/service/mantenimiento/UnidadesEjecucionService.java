@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -36,6 +37,7 @@ public interface UnidadesEjecucionService {
             throws IntranetException;
 
     CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
 
     //Encuentra el empleado que es Director de una Unidad de ejecución
     EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;

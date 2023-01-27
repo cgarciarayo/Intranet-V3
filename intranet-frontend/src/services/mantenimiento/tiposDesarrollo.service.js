@@ -4,7 +4,8 @@ export const tipoDesarrolloService = {
     getAllTiposDesarrollo,
     createTipoDesarrollo,
     dischargeTipoDesarrollo,
-    updateTipoDesarrollo
+    updateTipoDesarrollo,
+    activateTipoDesarrollo
 }
 
 // executes the request to get all tipos de desarrollo
@@ -26,6 +27,18 @@ function createTipoDesarrollo (tipoDesarrollo) {
         method: 'post',
         url: '/api/tipoDesarrollo',
         data: JSON.stringify({ nombre: tipoDesarrollo.nombre }),
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: sessionStorage.getItem('token')
+        }
+    })
+}
+function activateTipoDesarrollo (tipoDesarrollo) {
+
+    return AXIOS({
+        method: 'put',
+        url: '/api/altaTipoDesarrollo',
+        data: tipoDesarrollo,
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

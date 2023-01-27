@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
@@ -274,7 +275,25 @@ public class EstadosOfertaController {
             throw new IntranetException(Void.class);
         }
     }
-
+    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> altaEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtEstadosOferta.class, estadoOferta);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -286,6 +305,7 @@ public class EstadosOfertaController {
             throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
+
 
 
 }

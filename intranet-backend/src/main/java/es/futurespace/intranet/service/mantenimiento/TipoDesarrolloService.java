@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -28,4 +29,5 @@ public interface TipoDesarrolloService {
 
     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
     CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+    CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws Exception;
 }

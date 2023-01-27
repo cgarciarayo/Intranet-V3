@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 
 import java.util.List;
@@ -23,5 +24,7 @@ public interface EstadosProyectoService {
     CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception;
 
     List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive);
+
+    CtEstadosProyecto altaEstadosProyecto(CtEstadosProyecto estadoPoyecto, String userLoggedIn) throws Exception;
 
 }

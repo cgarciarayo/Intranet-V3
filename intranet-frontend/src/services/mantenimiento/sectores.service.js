@@ -4,6 +4,7 @@ export const sectoresService = {
   retrieveSectors,
   addSector,
   deleteSector,
+  activateSector,
   updateSector
 }
 
@@ -44,7 +45,18 @@ function deleteSector (idSector) {
     }
   })
 }
+function activateSector (sector) {
 
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaSectores',
+    data: sector,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 // executes the request to update a Sector
 function updateSector (sector) {
   return AXIOS({

@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -28,4 +29,8 @@ public interface EstadosOfertaService {
 
     /* Da de baja el estado de oferta asociado al objeto estadoOferta  */
     CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception;
+
+    /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
+    CtEstadosOferta altaEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws Exception;
+
 }

@@ -4,7 +4,8 @@ export const tipoclientesService = {
   getAllTipoCliente,
   createTipoCliente,
   bajaTipoCliente,
-  updateTipoCliente
+  updateTipoCliente,
+  activateTipoCliente
 }
 
 // executes the request to get all positions
@@ -39,6 +40,18 @@ function bajaTipoCliente (idTipoCliente) {
     method: 'delete',
     url: '/api/tiposCliente/' + idTipoCliente,
     headers: {
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+function activateTipoCliente (tipoCliente) {
+
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaTipoCliente',
+    data: tipoCliente,
+    headers: {
+      'Content-Type': 'application/json',
       Authorization: sessionStorage.getItem('token')
     }
   })
