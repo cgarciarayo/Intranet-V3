@@ -142,7 +142,7 @@ export default {
           .then((response) => {
             this.empleadosVacaciones = [];
             this.empleadosVacaciones = response.data
-
+            console.log(this.empleadosVacaciones)
             if(this.empleadosVacaciones.length === 0){
               this.dialogLoadSpinner= false
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoHolidays'), false, false)
