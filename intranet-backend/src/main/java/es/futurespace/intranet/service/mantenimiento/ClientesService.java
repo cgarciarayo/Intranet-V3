@@ -44,11 +44,8 @@ public interface ClientesService {
 
     List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO();
 
-    List<ClienteLimitedDTO> getClientesByIdProjectsDTO(List<Integer> idProyectos) throws IntranetException;
-
     List<ClienteLimitedDTO> getClientesByRT(Integer idCiaRT) throws IntranetException;
 
-    List<ClienteLimitedDTO> getClientesByRC(Integer idCiaRC) throws IntranetException;
 
     List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

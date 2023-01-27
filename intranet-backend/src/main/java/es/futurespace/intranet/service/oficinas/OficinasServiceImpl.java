@@ -42,15 +42,4 @@ public class OficinasServiceImpl implements OficinasService {
         return listOficinas;
     }
 
-    @Override
-    public CtOficinas getOfficeById(Integer idOficina) {
-        CtOficinas office;
-        try {
-            office = oficinasRepository.findOfficeById(idOficina);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_OFICINA_GETOFFICEID, e);
-            throw e;
-        }
-        return office;
-    }
 }

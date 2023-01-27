@@ -310,27 +310,6 @@ public class EmpleadosControllerTest {
         Assert.assertTrue(!result.getBody().isEmpty());
     }
 
-    @Test
-    public void testGetAllEmpleadosPorManager() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<List<List<EmEmpleados>>> result = null;
-        List<Integer> idsManager = Arrays.asList(0);
-        EmEmpleados empleado = new EmEmpleados();
-        empleado.setIdCiaManager(0);
-        List<EmEmpleados> empleadosList = Arrays.asList(empleado);
-        List<List<EmEmpleados>> empleadosList2 = Arrays.asList(empleadosList);
-
-        try {
-            Mockito.when(empleadosService.getAllEmpleadoPorManager(Mockito.anyList()))
-                    .thenReturn(empleadosList2);
-            result = empleadosController.getAllEmpleadosPorManager(idsManager);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
-    }
 
     @Test
     public void testGetEmployeesByIdCiaManager() {

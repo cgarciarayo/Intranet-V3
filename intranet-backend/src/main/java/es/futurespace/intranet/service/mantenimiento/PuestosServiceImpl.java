@@ -67,35 +67,6 @@ public class PuestosServiceImpl implements PuestosService {
     }
 
     /**
-     * Metodo que obtiene un puesto en función del id pasado por parámetro
-     *
-     * @param idPuesto     id del puesto que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto que coincide con el id pasado por parámetro
-     * @throws IntranetException si no encuentra el puesto
-     */
-    @Override
-    public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException {
-        try {
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            //validacion
-            validateId(idPuesto, userLoggedIn);
-            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_PUESTO, puestos);
-            if (puestos == null) {
-                log.error(LogConstants.LOG_PUESTO_IDNULL, userLoggedIn, idPuesto,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
-            }
-            return puestos;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
      * Metodo para dar de alta un nuevo puesto
      *
      * @param puestos      Puesto que se va a insertar en Base de Datos

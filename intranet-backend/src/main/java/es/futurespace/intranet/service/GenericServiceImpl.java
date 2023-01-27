@@ -43,6 +43,9 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
     }
 
 
+    /*
+    Búsqueda por especificaciones, por si acaso se muda a ello en un futuro
+
     public Page<T> findAllBySpecification(String search, Pageable page) {
         SpecificationBuilder builder = new SpecificationBuilder();
         String operationSetExper = String.join("|", SearchOperation.SIMPLE_OPERATION_SET);
@@ -55,6 +58,8 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         Specification<T> spec = builder.build();
         return genericRepository.findAll(spec, page);
     }
+
+     */
 
     /**
      * Actualiza la fecha de Baja del Objeto a partir de su id

@@ -57,8 +57,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
-public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, ProyectoRepository>
-        implements ProyectoService {
+public class ProyectoServiceImpl implements ProyectoService {
 
     // Constant class
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
@@ -100,7 +99,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository) {
-        super(proyectoRepository, entityManager);
+        super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -573,9 +572,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
 
-                //Guardar Proyecto
-                super.updateObject(proyecto);
-
                 //Guardar Responsables y validadores
                 validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
@@ -695,42 +691,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para obtener los RTs de los proyectos identificados por su id.
-     *
-     * @return lista con los RTs.
-     */
-    public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
-        this.checkDirectorPermissions();
-        try {
-            return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para obtener los RCs de los proyectos identificados por su id.
-     *
-     * @return lista con los RTs.
-     */
-    public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
-        this.checkDirectorPermissions();
-        try {
-            return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -1144,10 +1104,4 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         return result;
     }
 
-    /**
-     * Método para llamar a búsqueda por especificaciones
-     **/
-    public Page<PrProyectos> findAllBySpecification(String search, Pageable page) {
-        return super.findAllBySpecification(search, page);
-    }
 }

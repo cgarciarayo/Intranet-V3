@@ -6,7 +6,6 @@ export const puestosService = {
   deletePosition,
   updatePosition,
   activatePosition,
-  retrievePositionById
 }
 
 // executes the request to get all positions
@@ -73,13 +72,4 @@ function activatePosition (position) {
     }
   })
 }
-function retrievePositionById (id) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/puestos/' + id,
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
+

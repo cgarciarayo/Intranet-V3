@@ -96,28 +96,6 @@ public class PuestosControllerTest{
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
         Assert.assertTrue(!result2.getBody().isEmpty());
     }
-
-    @Test
-    public void testTestGetPuestos() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CtPuestos> result = null;
-
-        try{
-            CtPuestos ctPuestos = new CtPuestos();
-            ctPuestos.setIdPuesto(0);
-
-            Mockito.when(puestosService.getPuestos(Mockito.any(),Mockito.any()))
-                    .thenReturn(ctPuestos);
-
-            result = puestosController.getPuestos(Integer.valueOf(0));
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-
-    }
-
     @Test
     public void testBajaPuestos() {
         MockSecurityTest.mockSecurity();

@@ -17,21 +17,5 @@ public interface UbicacionesService {
      */
     UbicacionesDTO getUbicaciones() throws IntranetException;
 
-    /**
-     * Metodo que devuelve una lista con paises
-     *
-     * @return List<CtPaises> lista con todos los paises
-     * @throws IntranetException IntranetException
-     */
-    List<CtPaises> getPaises() throws IntranetException;
-
-    /**
-     * Metodo que devuelve una lista con las provincias de España
-     *
-     * @return List<CtProvincias> Lista con todas las provincias de España
-     * @throws IntranetException IntranetException
-     */
-    List<CtProvincias> getProvincias() throws IntranetException;
-
 
 }
