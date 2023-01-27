@@ -1,5 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -68,5 +69,7 @@ public interface PuestosService {
      * @throws IntranetException en el caso de que no pueda recuperarse el listado de puestos activos
      */
     List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException;
+
+    CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
 
 }

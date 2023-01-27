@@ -443,7 +443,12 @@ public class LogConstants {
     public static final String LOG_INFO_UPDATE_PROB= "[{}] - updated probabilidad";
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
+
     //PuestosServiceImpl
+    public static final String LOG_UPDATE_ID_PUESTOS  = "[{}] Actualizando puestos con id[{}]";
+    public static final String LOG_CT_PUESTOS_ALTA  = "[{}] CtPuestos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CT_PUESTOS_NOT_EXIST  = "[{}] Trying to update non existent CtPuestos. Throwing {}";
+
     public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
     public static final String LOG_PUESTO  = "[{}] puestos = ";
@@ -990,8 +995,11 @@ public class LogConstants {
     public static final String LOG_UPDATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  update probabilidadesVenta";
     public static final String LOG_DELETE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  delete probabilidadesVenta";
 
+    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta probabilidadVenta";
+
     //////////////////////Puestos controller//////////////////////
 
+    public static final String LOG_ALTA_PUESTOS = "[{}] {} -  alta puestos";
     public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
     public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
