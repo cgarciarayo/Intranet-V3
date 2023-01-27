@@ -229,6 +229,7 @@ public final class Constants {
 
     public static final String NOMBRE_DIA_FUTURE = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
+    public static final Integer ESTADO_PENDIENTE=1;
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;

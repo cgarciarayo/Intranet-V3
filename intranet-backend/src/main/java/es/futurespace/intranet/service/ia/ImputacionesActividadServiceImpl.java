@@ -1,6 +1,7 @@
 package es.futurespace.intranet.service.ia;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaImputacionesProyectos;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
@@ -790,6 +791,16 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         } catch (Exception e) {
             log.error(e + " - " + e.getStackTrace()[0].getLineNumber());
             throw e;
+        }
+    }
+
+    public Integer autovalidarIASiEmpleadoRT(PrProyectos proyecto, IaImputacionesProyectos imputacionesProyectos, CtEstadosImputaciones estadosImputaciones){
+
+        if(proyecto.getIdCiaRT().equals(imputacionesProyectos.getIdCiaUsuarioAlta())){
+            imputacionesProyectos.setEstadoImputacion(estadosImputaciones);
+            return COMPLETADA;
+        }else{
+            return ESTADO_PENDIENTE;
         }
     }
 
