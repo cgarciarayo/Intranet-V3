@@ -2,8 +2,7 @@ import { AXIOS } from '@/plugins/axios'
 
 export const ubicacionesService = {
   getUbicaciones,
-  getPaises,
-  getProvincias,
+
 }
 
 function getUbicaciones () {

@@ -221,7 +221,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
+        if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
             //Obtengo los id's de los periodos de imputación desde una semana atrás, en estado pendiente, al proy 0, de la lista de empleados de los que soy manager
             List<Integer> idPeriodosImputacionesManager = periodoImputacionesRepository.getIdPeriodoImputacionesPendientesValidar(sqlLastWeekDate, idEstadoImputacion, 0, idEmpleadosManager);
             //Obtengo los id's de las imputaciones al proyecto 0 de los periodos anteriores
@@ -339,16 +339,16 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             nombreRoles.add(nombreRol);
         }
 
-        if (nombreRoles.contains(Constants.ROLE_EMPLEADO2) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) {
+        if (nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) {
             idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if (nombreRoles.contains((Constants.ROLE_EMPLEADO3)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3)) {
+        if (nombreRoles.contains((Constants.ROLE_VALIDADOR)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3)) {
             idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
         }
 
-        if ((nombreRoles.contains(Constants.ROLE_EMPLEADO2) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) ||
-                (nombreRoles.contains((Constants.ROLE_EMPLEADO3)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3))) {
+        if ((nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) ||
+                (nombreRoles.contains((Constants.ROLE_VALIDADOR)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3))) {
             //      Definir constantes para los estados de las imputaciones
             List<Integer> idPeriodosImputaciones = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndState(fechaInicio, fechaFin, idEstadoImputacion, idProyectos);
             List<Integer> idImputacionesProyectosPLValidador = imputacionesProyectosRepository.getIdImputacionProyectoByProyectosAndIdImputacion(idPeriodosImputaciones, idProyectos, idEstadoImputacion);
@@ -356,7 +356,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
 
 //      Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
+        if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             Date nowDate = new Date(System.currentTimeMillis());
 
@@ -597,7 +597,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
-        if (nombreRoles.contains(Constants.ROLE_EMPLEADO) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
+        if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             //Obtengo los empleados de los que se es Manager
             List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());

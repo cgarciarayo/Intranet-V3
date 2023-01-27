@@ -156,37 +156,6 @@ public class PuestosController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    /**
-     * GET  /puestos/:id
-     * Metodo que devuelve un puesto a partir del id
-     *
-     * @param id el id del elemento CtPuestos a devolver
-     * @return ResponseEntity con status 200 (OK) y body con el puesto
-     * ResponseEntity con status 400 (Bad Request)
-     * ResponseEntity con status 500 (Internal Server Error)
-     */
-    @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOID_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try {
-            log.info(LogConstants.LOG_GET_PUESTOS, userLoggedIn, RequestMethod.GET, id);
-            CtPuestos puestos = puestosService.getPuestos(id, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(puestos, httpStatus);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtPuestos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
     /**
      * DELETE  /puestos/:id
      * Metodo que borra de manera logica el puesto a partir de su id

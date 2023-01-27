@@ -234,11 +234,11 @@ public final class Constants {
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
 
-    public static final String ROLE_EMPLEADO = "ROLE_MANAGER";
+    public static final String ROLE_MANAGER = "ROLE_MANAGER";
 
-    public static final String ROLE_EMPLEADO2 = "ROLE_JEFE_PROYECTO";
+    public static final String ROLE_JEFE_PROYECTO = "ROLE_JEFE_PROYECTO";
 
-    public static final String ROLE_EMPLEADO3 = "ROLE_VALIDADOR";
+    public static final String ROLE_VALIDADOR = "ROLE_VALIDADOR";
 
     public static final String ESTADO_EMPLEADO = "Manager";
 

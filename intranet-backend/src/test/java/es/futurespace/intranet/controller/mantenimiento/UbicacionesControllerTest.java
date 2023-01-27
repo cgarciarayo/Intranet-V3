@@ -49,42 +49,4 @@ public class UbicacionesControllerTest {
         Assert.assertNotNull(result.getBody());
     }
 
-    @Test
-    public void testGetPaises() {
-        MockSecurityTest.mockSecurity();
-        CtPaises pais = new CtPaises();
-        List<CtPaises> paisesList = Arrays.asList(pais);
-        ResponseEntity<List<CtPaises>> result  = null;
-
-        try {
-            Mockito.when(ubicacionesService.getPaises())
-                    .thenReturn(paisesList);
-            result = ubicacionesController.getPaises();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-
-    }
-
-    @Test
-    public void testGetProvincias() {
-        MockSecurityTest.mockSecurity();
-        CtProvincias provincia = new CtProvincias();
-        List<CtProvincias> provinciasList = Arrays.asList(provincia);
-        ResponseEntity<List<CtProvincias>> result  = null;
-
-        try {
-            Mockito.when(ubicacionesService.getProvincias())
-                    .thenReturn(provinciasList);
-            result = ubicacionesController.getProvincias();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-    }
 }

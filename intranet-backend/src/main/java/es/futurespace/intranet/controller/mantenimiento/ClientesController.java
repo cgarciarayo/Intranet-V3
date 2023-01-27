@@ -111,33 +111,6 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects)
-        throws IntranetException{
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
-        try {
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-            return ResponseEntity.ok().body(clientesService.getClientesByIdProjectsDTO(idProjects));
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            throw new IntranetException(ClClientes.class, idProjects);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
-     *
-     * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
-     */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO()
@@ -150,34 +123,6 @@ public class ClientesController {
             /* Check current user */
             checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
-     *
-     * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
-     */
-    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO()
-    throws IntranetException{
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaRC = SecurityUtils.getCurrentUserUidCia();
-        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
-        try {
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-            return ResponseEntity.ok().body(clientesService.getClientesByRC(idCiaRC));
         } catch (IntranetException e) {
             log.info(e);
             throw e;

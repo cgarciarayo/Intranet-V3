@@ -79,30 +79,6 @@ public class ClientesControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertFalse(result.getBody().isEmpty());
     }
-
-    @Test
-    public void testGetClientesByIdPojectsDTO() {
-        MockSecurityTest.mockSecurity();
-
-        ResponseEntity<List<ClienteLimitedDTO>> result = null;
-        List<ClienteLimitedDTO> clienteLimitedDTOS = new ArrayList<>();
-        ClienteLimitedDTO clienteLimitedDTO = new ClienteLimitedDTO();
-        clienteLimitedDTOS.add(clienteLimitedDTO);
-
-        try {
-            Mockito.when(clientesService.getClientesByIdProjectsDTO(Mockito.anyList()))
-                    .thenReturn(clienteLimitedDTOS);
-
-            result = clientesController.getClientesByIdPojectsDTO(Arrays.asList(0));
-
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertFalse(result.getBody().isEmpty());
-    }
-
     @Test
     public void testGetClientesByRTDTO() {
         MockSecurityTest.mockSecurity();
@@ -125,27 +101,6 @@ public class ClientesControllerTest {
         Assert.assertTrue(!result.getBody().isEmpty());
     }
 
-    @Test
-    public void testGetClientesByRCDTO() {
-        MockSecurityTest.mockSecurity();
-
-        ResponseEntity<List<ClienteLimitedDTO>> result = null;
-        ClienteLimitedDTO clienteLimitedDTO = new ClienteLimitedDTO();
-        List<ClienteLimitedDTO> clienteLimitedDTOList = new ArrayList<>();
-        clienteLimitedDTOList.add(clienteLimitedDTO);
-
-        try {
-            Mockito.when(clientesService.getClientesByRC(Mockito.anyInt()))
-                    .thenReturn(clienteLimitedDTOList);
-
-            result = clientesController.getClientesByRCDTO();
-        } catch (IntranetException e) {
-            throw new RuntimeException(e);
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertFalse(result.getBody().isEmpty());
-    }
 
     @Test
     public void testGetClientesLimitedFromProjectsForCurrentUser() {

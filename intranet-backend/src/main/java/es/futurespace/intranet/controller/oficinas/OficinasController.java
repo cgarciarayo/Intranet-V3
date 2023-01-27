@@ -47,27 +47,6 @@ public class OficinasController {
 
     }
 
-    @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtOficinas> getOfficeById(@RequestParam Integer idOficina)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_GET_OFICINASBYID, userLoggedIn, RequestMethod.GET, idOficina);
-
-        try {
-            CtOficinas oficina = oficinasService.getOfficeById(idOficina);
-            return new ResponseEntity<>(oficina, httpStatus);
-        } catch (Exception e) {
-            throw new IntranetException(CtOficinas.class,idOficina);
-
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);

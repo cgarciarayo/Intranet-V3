@@ -8,5 +8,4 @@ public interface OficinasService {
 
     List<CtOficinas> getAllOffices(String vistaOrigen);
 
-    CtOficinas getOfficeById(Integer idOficina);
 }

@@ -254,30 +254,6 @@ public class RolesServiceImpl implements RolesService {
     }
 
     /**
-     * Metodo que recupera las diferentes opciones de filtrado de proyectos segun el rol del empleado
-     *
-     * @param idCiaEmpleado id del empleado del que se quieren ver las opciones de filtrado de proyectos
-     * @return listado de opciones de filtrado
-     */
-    @Override
-    public List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado) {
-        List<Integer> roles = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
-        List<Integer> filterOptions = new ArrayList<>();
-
-        if (roles.contains(RolesEnum.ROLE_ADMIN.getIdRol()) || roles.contains(RolesEnum.ROLE_DIRECTOR.getIdRol())) {
-            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
-            filterOptions.add(Constants.FILTER_OPTION_EU);
-            filterOptions.add(Constants.FILTER_OPTION_ALL);
-        } else if (roles.contains(RolesEnum.ROLE_JEFE_PROYECTO.getIdRol()) || roles.contains(RolesEnum.ROLE_RESP_COMERCIAL.getIdRol())) {
-            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
-        }
-        return filterOptions;
-    }
-
-
-    /**
      * Metodo para validar que el id de un rol no sea nulo o menor que cero
      *
      * @param idRol        id del rol
