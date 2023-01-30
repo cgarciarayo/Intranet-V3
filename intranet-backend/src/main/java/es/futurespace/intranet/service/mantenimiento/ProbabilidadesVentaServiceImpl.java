@@ -60,7 +60,6 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
         if (probabilidadesVentaRepository.existsByProbabilidad(ctProbabilidadesVenta.getProbabilidad())) {
             throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
         }
-        ProbabilidadesVentaOnStartupCache probabilidadesVentaOnStartUpCache = ProbabilidadesVentaOnStartupCache.getInstance();
         //We add the id of the user and a dummy date, to let the new register be inserted
         ctProbabilidadesVenta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
