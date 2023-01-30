@@ -44,7 +44,7 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     @Override
     public boolean primeraIncorporacion(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-        if (!emDatosSesionRepository.comprobarInicioSesionEmpleado(idCiaEmpleado) && idCiaEmpleado != null) {
+        if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
             emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
             return true;
         }

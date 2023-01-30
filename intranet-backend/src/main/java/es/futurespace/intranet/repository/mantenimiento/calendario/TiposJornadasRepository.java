@@ -31,4 +31,8 @@ public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, 
                          @Param("horas") BigDecimal horas,
                          @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+    CaTiposJornadas getJornadaByIdOficinaAnioYnombre(@Param("idOficina") Integer idOficina,
+                                                         @Param("periodoAplicacion") Integer periodoAplicacion,
+                                                         @Param("nombre") String nombre);
+
 }
