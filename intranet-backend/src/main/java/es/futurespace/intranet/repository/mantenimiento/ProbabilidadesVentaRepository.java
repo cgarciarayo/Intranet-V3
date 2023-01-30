@@ -14,26 +14,12 @@ import java.util.List;
 @Repository
 public interface ProbabilidadesVentaRepository extends JpaRepository<CtProbabilidadesVenta, Integer> {
 
-    List<CtProbabilidadesVenta> findByOrderByProbabilidadAsc();
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE CtProbabilidadesVenta ct SET ct.probabilidad = :probabilidad, " +
-            "ct.idCiaUsuarioModi = :idCiaUsuarioModi " +
-            "WHERE ct.idProbabilidadesVenta = :idProbabilidadesVenta")
-    void updateProbabilidadesVenta(@Param("idProbabilidadesVenta") Integer idProbabilidadesVenta,
-                                   @Param("probabilidad") Integer probabilidad,
-                                   @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE CtProbabilidadesVenta ct SET ct.fechaBaja = :fechaBaja, " +
-            "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
-            "WHERE ct.idProbabilidadesVenta = :idProbabilidadesVenta")
-    void dischargeProbabilidadesVenta(@Param("idProbabilidadesVenta") Integer idProbabilidadesVenta,
-                                      @Param("fechaBaja") Date fechaBaja,
-                                      @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
-
 
     boolean existsByProbabilidad(Integer probabilidad);
+
+
+    List<CtProbabilidadesVenta> findCtProbabilidadesVentaByFechaBajaIsNull();
+
+
+
 }
