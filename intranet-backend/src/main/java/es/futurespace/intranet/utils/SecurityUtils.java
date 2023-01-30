@@ -28,15 +28,14 @@ import java.util.*;
  */
 public final class SecurityUtils {
 
-    static final long EXPIRATIONTIME = 60;
-    static final String SECRET = Constants.SECURITYUTILS_SECRET;
-    static final String TOKEN_PREFIX = Constants.SECURITYUTILS_TOKEN_PREFIX;
-    static final String HEADER_STRING = Constants.SECURITYUTILS_HEADER_STRING;
+    private static final String SECRET = Constants.SECURITYUTILS_SECRET;
+    private static final String TOKEN_PREFIX = Constants.SECURITYUTILS_TOKEN_PREFIX;
 
     /**
      * Instance of logger
      */
     private final static Logger log = LoggerFactory.getLogger(SecurityUtils.class);
+
     /**
      * Bytes of the key
      */
@@ -53,7 +52,7 @@ public final class SecurityUtils {
      * 1 -> Key: ipClient - Value: ipClientAdress
      * 2 -> Key: userAgent - Value: userAgentName
      */
-    static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
+    private static final Map<String, Object> clientCredentials = new HashMap<>();
 
 
     private SecurityUtils() {
