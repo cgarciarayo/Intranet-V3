@@ -778,6 +778,7 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
+      this.editedItem = []
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
