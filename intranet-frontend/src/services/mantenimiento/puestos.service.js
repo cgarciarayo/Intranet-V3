@@ -3,7 +3,7 @@ import { AXIOS } from '@/plugins/axios'
 export const puestosService = {
   retrievePositions,
   addPosition,
-  deletePosition,
+  eliminarPuesto,
   updatePosition,
   activatePosition,
 }
@@ -35,7 +35,7 @@ function addPosition (position) {
 }
 
 // executes the request to delete an existing position
-function deletePosition (id) {
+function eliminarPuesto (id) {
 
   return AXIOS({
     method: 'delete',
