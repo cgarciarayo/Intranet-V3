@@ -17,7 +17,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.Arrays;
 import java.util.List;
 
-public class PuestosControllerTest{
+public class PuestosControllerTest {
 
     @InjectMocks
     private PuestosController puestosController;
@@ -27,7 +27,8 @@ public class PuestosControllerTest{
 
     @Before
     public void init() {
-        MockitoAnnotations.initMocks(this); }
+        MockitoAnnotations.initMocks(this);
+    }
 
     @Test
     public void testCreatePuestos() {
@@ -36,11 +37,11 @@ public class PuestosControllerTest{
         CtPuestos ctPuestos = new CtPuestos();
         ctPuestos.setIdPuesto(0);
         try {
-            Mockito.when(puestosService.createPuestos(Mockito.any(),Mockito.any()))
+            Mockito.when(puestosService.createPuesto(Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.createPuestos(ctPuestos);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -57,11 +58,11 @@ public class PuestosControllerTest{
         ctPuestos.setIdPuesto(0);
 
         try {
-            Mockito.when(puestosService.updatePuestos(Mockito.any(),Mockito.any()))
+            Mockito.when(puestosService.updatePuestos(Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.updatePuestos(ctPuestos);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -79,14 +80,14 @@ public class PuestosControllerTest{
         List<CtPuestos> ctPuestosList = Arrays.asList(ctPuestos);
 
         try {
-            Mockito.when(puestosService.getPuestosActivosList(Mockito.any()))
+            Mockito.when(puestosService.getAllPuestosActivos())
                     .thenReturn(ctPuestosList);
-            Mockito.when(puestosService.getAllPuestos(Mockito.any()))
+            Mockito.when(puestosService.getAllPuestos())
                     .thenReturn(ctPuestosList);
 
             result1 = puestosController.getPuestos(true);
             result2 = puestosController.getPuestos(false);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
@@ -95,6 +96,7 @@ public class PuestosControllerTest{
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
         Assert.assertTrue(!result2.getBody().isEmpty());
     }
+
     @Test
     public void testBajaPuestos() {
         MockSecurityTest.mockSecurity();
@@ -102,10 +104,10 @@ public class PuestosControllerTest{
         CtPuestos ctPuestos = new CtPuestos();
         ctPuestos.setIdPuesto(0);
 
-        try{
+        try {
             Integer id = Integer.valueOf(0);
 
-            Mockito.when(puestosService.bajaPuestos(Mockito.any(),Mockito.any()))
+            Mockito.when(puestosService.bajaPuestos(Mockito.any()))
                     .thenReturn(ctPuestos);
 
             result = puestosController.bajaPuestos(id);
@@ -116,6 +118,7 @@ public class PuestosControllerTest{
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
+
     @Test
     public void testAltaPuestos() {
         MockSecurityTest.mockSecurity();
@@ -125,7 +128,7 @@ public class PuestosControllerTest{
             CtPuestos puestos = new CtPuestos();
             puestos.setIdPuesto(0);
 
-            Mockito.when(puestosService.altaPuestos(Mockito.any(), Mockito.anyString()))
+            Mockito.when(puestosService.enablePuesto(Mockito.any()))
                     .thenReturn(puestos);
 
             result = puestosController.altaPuestos(puestos);

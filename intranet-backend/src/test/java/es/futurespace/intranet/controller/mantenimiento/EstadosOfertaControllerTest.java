@@ -61,7 +61,7 @@ public class EstadosOfertaControllerTest {
         try{
             Mockito.when(estadosOfertaService.getAllEstadosOferta())
                     .thenReturn(ctEstadosOfertaList);
-            Mockito.when(estadosOfertaService.getAllEstadosOfertaFilterActive())
+            Mockito.when(estadosOfertaService.getAllEstadosOfertaActivas())
                     .thenReturn(ctEstadosOfertaList);
 
             result1 = estadosOfertaController.getAllEstadosOferta(true);
@@ -147,7 +147,7 @@ public class EstadosOfertaControllerTest {
             Mockito.when(estadosOfertaService.bajaEstadosOferta(Mockito.anyInt()))
                     .thenReturn(ctEstadosOferta);
 
-            result = estadosOfertaController.BajaEstadoOferta(Integer.valueOf(0));
+            result = estadosOfertaController.bajaEstadoOferta(Integer.valueOf(0));
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
@@ -165,7 +165,7 @@ public class EstadosOfertaControllerTest {
             CtEstadosOferta estadosOferta = new CtEstadosOferta();
             estadosOferta.setIdEstadoOferta(0);
 
-            Mockito.when(estadosOfertaService.altaEstadosOferta(Mockito.any(), Mockito.anyString()))
+            Mockito.when(estadosOfertaService.enableEstadosOferta(Mockito.any()))
                     .thenReturn(estadosOferta);
 
             result = estadosOfertaController.altaEstadosOferta(estadosOferta);

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento.calendario;
 
-import es.futurespace.intranet.cache.onstartup.CalendarioOnStartUpCache;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaTiposJornadas;
@@ -64,26 +63,10 @@ public class CalendarioServiceImpl implements CalendarioService {
      * @param idOffice identificador de la oficina
      * @param year     año del que se quiere obtener el calendario
      * @return List<CaCalendarios> lista de objetos calendario correspondientes al año y la oficina
-     * @throws IntranetException INVALID_OFFICE, INVALID_YEAR
      */
     @Override
-    public List<CaCalendarios> getCalendarByIdOfficeAndYear(Integer idOffice, Integer year) throws IntranetException {
-        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        log.info(LogConstants.LOG_CALENDAR_ID_YEAR, userLoggedIn, idOffice, year);
-
-        try {
-            // Validaciones
-            validateIdOffice(idOffice, userLoggedIn);
-            validateYear(year, userLoggedIn);
-
-            return calendarioCache.findCalendarByOfficeAndYear(idOffice, year);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CaCalendarios> getCalendarByIdOfficeAndYear(Integer idOffice, Integer year) {
+        return calendarioRepository.findByIdOfficeAndYear(idOffice, year);
     }
 
     /**
@@ -94,23 +77,8 @@ public class CalendarioServiceImpl implements CalendarioService {
      * @return List<CaTiposJornadas>
      * @throws IntranetException INVALID_OFFICE, INVALID_YEAR
      */
-    public List<CaTiposJornadas> getWorkdayTypesByIdOfficeAndYear(Integer idOffice, Integer year) throws IntranetException {
-        CalendarioOnStartUpCache calendarioCache = CalendarioOnStartUpCache.getInstance();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        log.info(LogConstants.LOG_WORKDAY_ID_YEAR, userLoggedIn, idOffice, year);
-
-        try {
-            // Validaciones
-            validateIdOffice(idOffice, userLoggedIn);
-            validateYear(year, userLoggedIn);
-
-            return calendarioCache.findWorkdayTypesByIdOfficeAndYear(idOffice, year);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CaTiposJornadas> getWorkdayTypesByIdOfficeAndYear(Integer idOffice, Integer year) {
+        return tiposJornadasRepository.findByIdOfficeAndYear(idOffice, year);
     }
 
     /**

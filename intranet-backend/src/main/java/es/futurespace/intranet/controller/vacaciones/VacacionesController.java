@@ -140,7 +140,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver la lista
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
@@ -196,7 +196,7 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se
      * pudieron crear las solicitudes
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_CREARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
@@ -681,8 +681,8 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQuery(
             @PathVariable String originView,
@@ -756,8 +756,8 @@ public class VacacionesController {
      * @param response        El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_EXPORTARCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@PathVariable String originView,
                                          @RequestParam(required = false) List<Integer> idEmpleadosList,

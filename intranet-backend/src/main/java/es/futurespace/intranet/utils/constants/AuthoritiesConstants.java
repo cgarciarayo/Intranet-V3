@@ -10,7 +10,7 @@ public final class AuthoritiesConstants {
     /**
      * The constant ADMIN.
      */
-    public static final String ADMIN = "ROLE_ADMIN";
+    public static final String RRHH_ADMIN = "ROLE_ADMIN";
 
     /**
      * The constant ADMINIQA.
@@ -30,7 +30,7 @@ public final class AuthoritiesConstants {
     /**
      * The constant COMERCIAL.
      */
-    public static final String COMERCIAL = "ROLE_RESP_COMERCIAL";
+    public static final String RESPONSABLE_COMERCIAL = "ROLE_RESP_COMERCIAL";
 
     /**
      * The constant MANAGER.
@@ -45,7 +45,7 @@ public final class AuthoritiesConstants {
     /**
      * The constant JEFE_PROYECTO.
      */
-    public static final String JEFE_PROYECTO = "ROLE_JEFE_PROYECTO";
+    public static final String PROJECT_LEADER = "ROLE_JEFE_PROYECTO";
 
     /**
      * The constant VALIDADOR.

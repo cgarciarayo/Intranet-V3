@@ -44,6 +44,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -60,11 +61,11 @@ public class ProyectoServiceImpl implements ProyectoService {
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final Integer PEDIDO = Constants.PEDIDO;
-    private static final Integer PROPUESTA = Constants.INICIOS_FALLIDOS_PERMITIDOS ;
+    private static final Integer PROPUESTA = Constants.INICIOS_FALLIDOS_PERMITIDOS;
     private static final Integer ACUERDO = Constants.FILTER_OPTION_ALL;
     private static final Integer PERDIDA = Constants.PERDIDA;
     private static final Integer CIERRE = Constants.CIERRE;
-    private static final Integer FINALIZADA =Constants.FINALIZADA;
+    private static final Integer FINALIZADA = Constants.FINALIZADA;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
 
@@ -275,12 +276,15 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
             // Obtener datos de RT y RC
-            EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-            EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+            Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+            if (responsableTecnicoOptional.isPresent()) {
+                emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
+            }
+            Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+            if (responsableComercialOptional.isPresent()) {
+                emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
+            }
 
-            //Enviar correo a los responsables
-            emailService.avisoRT(userLoggedIn, responsableTecnico, proyectoCreado);
-            emailService.avisoRC(userLoggedIn, responsableComercial, proyectoCreado);
             return proyectosDTO;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -352,14 +356,15 @@ public class ProyectoServiceImpl implements ProyectoService {
                 proyectosDTO.setOfertas(new ArrayList<>());
                 proyectosDTO.setEquiposTrabajo(new ArrayList<>());
 
-                // Obtener datos de RT y RC
-                EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-                EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
-
-                //Enviar correo a los responsables
-                emailService.avisoRT(userLoggedIn, responsableTecnico, proyectoCreado);
-                emailService.avisoRC(userLoggedIn, responsableComercial, proyectoCreado);
-
+                // Enviar correo a RT y RC
+                Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                if (responsableTecnicoOptional.isPresent()) {
+                    emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
+                }
+                Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                if (responsableComercialOptional.isPresent()) {
+                    emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
+                }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
                 errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -486,12 +491,16 @@ public class ProyectoServiceImpl implements ProyectoService {
 
             //Enviar correos a los responsables si corresponde
             if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
-                EmEmpleados rt = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-                emailService.avisoRT(userLoggedIn, rt, proyecto);
+                Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                if (rtOptional.isPresent()) {
+                    emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                }
             }
             if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
-                EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
-                emailService.avisoRC(userLoggedIn, rc, proyecto);
+                Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+                if (rcOptional.isPresent()) {
+                    emailService.avisoRC(userLoggedIn, rcOptional.get(), proyecto);
+                }
             }
             return proyectosDTO;
         } catch (Exception e) {
@@ -577,12 +586,16 @@ public class ProyectoServiceImpl implements ProyectoService {
 
                 //Enviar correos a los responsables si corresponde
                 if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
-                    EmEmpleados rt = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-                    emailService.avisoRT(userLoggedIn, rt, proyecto);
+                    Optional<EmEmpleados> rtOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
+                    if (rtOptional.isPresent()) {
+                        emailService.avisoRT(userLoggedIn, rtOptional.get(), proyecto);
+                    }
                 }
                 if (!idCiaCurrentRc.equals(proyectosDTO.getProyecto().getIdCiaRC())) {
-                    EmEmpleados rc = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
-                    emailService.avisoRC(userLoggedIn, rc, proyecto);
+                    Optional<EmEmpleados> rcOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRC());
+                    if (rcOptional.isPresent()) {
+                        emailService.avisoRC(userLoggedIn, rcOptional.get(), proyecto);
+                    }
                 }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -608,31 +621,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Método para saber si el usuario tiene el rol de ADMIN
-     *
-     * @return un empleado
-     */
-    public EmEmpleados getAdminUser() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            //Guarda el usuario si es ADMIN o DIRECTOR
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-            if (rolesUser.contains(ROLE_ADMIN.getIdRol())) {
-                return empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-
-            } else {
-                return null;
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
     }
 
     /**
@@ -800,12 +788,11 @@ public class ProyectoServiceImpl implements ProyectoService {
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_VALIDAR_LISTA, userLoggedIn, proyecto.getIdProyecto());
-        EmEmpleados responsableTecnico;
         Date currentDate = Date.valueOf(LocalDate.now());
 
         if (proyecto.getIdCiaRT() != null) {
-            responsableTecnico = empleadosRepository.findByIdCiaEmpleado(
-                    proyecto.getIdCiaRT());
+            EmEmpleados responsableTecnico = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRT())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             if (responsableTecnico.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null) {
                 log.error(LogConstants.LOG_EMPLOYEE_CODE, userLoggedIn,
@@ -832,12 +819,11 @@ public class ProyectoServiceImpl implements ProyectoService {
     private void validateResponsableComercial(@NotNull PrProyectos proyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_VALIDAR_RC, userLoggedIn, proyecto.getIdProyecto());
-        EmEmpleados responsableComercial;
         Date currentDate = Date.valueOf(LocalDate.now());
 
         if (proyecto.getIdCiaRC() != null) {
-            responsableComercial = empleadosRepository.findByIdCiaEmpleado(
-                    proyecto.getIdCiaRC());
+            EmEmpleados responsableComercial = empleadosRepository.findByIdCiaEmpleado(proyecto.getIdCiaRC())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             if (responsableComercial.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
                 log.error(LogConstants.LOG_VALIDAR_RC2, userLoggedIn,

@@ -473,7 +473,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
@@ -545,7 +545,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)

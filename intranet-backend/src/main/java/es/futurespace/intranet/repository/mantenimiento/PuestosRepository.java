@@ -19,7 +19,7 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
     //Query para obtener los puestos activos, aquellos que no están dados de baja
     @Query(value = "SELECT p FROM CtPuestos p" +
             " WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
-    List<CtPuestos> searchActives();
+    List<CtPuestos> findAllActive();
 
     //Query para actualizar un puesto seleccionándolo por id
     @Modifying
@@ -40,5 +40,7 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
     @Query("SELECT ct.costeHora FROM CtPuestos ct WHERE ct.idPuesto = :id")
     BigDecimal costeHoraByCategoria(@Param("id") Integer id);
+
+    boolean existsByNombre(String nombre);
 
 }

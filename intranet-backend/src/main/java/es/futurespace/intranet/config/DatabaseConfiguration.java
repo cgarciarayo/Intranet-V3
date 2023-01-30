@@ -1,5 +1,10 @@
 package es.futurespace.intranet.config;
 
+import java.util.Properties;
+
+import javax.sql.DataSource;
+
+import es.futurespace.intranet.utils.constants.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -15,10 +20,9 @@ import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
 import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import javax.sql.DataSource;
-import java.util.Properties;
+import es.futurespace.intranet.utils.SecurityUtils;
 
-@Profile({"pre", "pro", "dev"})
+@Profile({Constants.SPRING_PROFILE_PRODUCTION, Constants.SPRING_PROFILE_PREPRODUCTION, Constants.SPRING_PROFILE_DEVELOPMENT })
 @Configuration
 @EnableJpaAuditing
 @EnableTransactionManagement
@@ -45,8 +49,7 @@ public class DatabaseConfiguration {
     @Bean
     @ConfigurationProperties(prefix = "spring.datasource")
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
-        LocalContainerEntityManagerFactoryBean entityManagerFactory =
-                new LocalContainerEntityManagerFactoryBean();
+        LocalContainerEntityManagerFactoryBean entityManagerFactory = new LocalContainerEntityManagerFactoryBean();
 
         entityManagerFactory.setDataSource(dataSourceIntranet());
 
@@ -86,4 +89,3 @@ public class DatabaseConfiguration {
         return new PersistenceExceptionTranslationPostProcessor();
     }
 }
-

@@ -6,60 +6,55 @@ import es.futurespace.intranet.exception.IntranetException;
 import java.util.List;
 
 /**
- * Interfaz con los metodos para la gestion de operaciones relativas a Puestos
+ * Interfaz con los Métodos para la gestion de operaciones relativas a Puestos
  */
 public interface PuestosService {
 
     /**
-     * Metodo que obtiene una lista con todos los puestos de la Base de Datos
+     * Método que obtiene una lista con todos los puestos de la Base de Datos
      *
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de CtPuestos
      */
-    List<CtPuestos> getAllPuestos(String userLoggedIn);
+    List<CtPuestos> getAllPuestos();
 
 
     /**
-     * Metodo para dar de alta un nuevo puesto
+     * Método para dar de alta un nuevo puesto
      *
-     * @param puestos      Puesto que se va a insertar en Base de Datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param puestos Puesto que se va a insertar en Base de Datos
      * @return el puesto que se da de alta
-     * @throws Exception en el caso de que no se pueda dar de alta (nombre o costeHora nulos, o ya
-     *                   exista el puesto)
+     * @throws IntranetException en el caso de que no se pueda dar de alta (nombre o costeHora nulos, o ya
+     *                           exista el puesto)
      */
-    CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
+    CtPuestos createPuesto(CtPuestos puestos) throws IntranetException;
 
     /**
-     * Metodo para actualizar un Puesto
+     * Método para actualizar un Puesto
      *
-     * @param puestos      Puesto modificado para actualizar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param puestos Puesto modificado para actualizar en Base de datos
      * @return el puesto modificado
-     * @throws Exception en el caso de que no se pueda modificar (nombre o costeHora nulos, o ya
-     *                   exista la nombre)
+     * @throws IntranetException en el caso de que no se pueda modificar (nombre o costeHora nulos, o ya
+     *                           exista la nombre)
      */
-    CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
+    CtPuestos updatePuestos(CtPuestos puestos) throws IntranetException;
 
     /**
-     * Metodo para dar de baja de manera logica un Puesto
+     * Método para dar de baja de manera logica un Puesto
      *
-     * @param idPuesto     id del puesto al que se quiere dar de baja
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @param idPuesto id del puesto al que se quiere dar de baja
      * @return el puesto dado de baja
-     * @throws Exception en el caso de que no se pueda dar de baja un puesto porque no exista
+     * @throws IntranetException en el caso de que no se pueda dar de baja un puesto porque no exista
      */
-    CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception;
+    CtPuestos bajaPuestos(Integer idPuesto) throws IntranetException;
 
     /**
-     * Metodo que obtiene todos los puestos activos
+     * Método que obtiene todos los puestos activos
      *
-     * @param userLoggedIn String con el usuario logado
      * @return listado de objetos Ctpuestos con los puestos activos
      * @throws IntranetException en el caso de que no pueda recuperarse el listado de puestos activos
      */
-    List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException;
+    List<CtPuestos> getAllPuestosActivos() throws IntranetException;
 
-    CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
+    CtPuestos enablePuesto(CtPuestos puesto) throws IntranetException;
 
 }

@@ -28,7 +28,7 @@ public interface TipoClienteService {
      * @return Tipocliente con los datos necesarios para que esté dado de alta en la BDD
      * @throws IntranetException
      */
-    CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws Exception;
+    CtTiposCliente createTipoCliente(CtTiposCliente tipoCliente) throws IntranetException;
 
     /**
      * Modifica un objeto de TipoCliente y devuelve su valor.
@@ -37,24 +37,24 @@ public interface TipoClienteService {
      * @return TipoCliente con fechaModi y iCiaUsuarioModificacion cambiados.
      * @throws IntranetException
      */
-    CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws Exception;
+    CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws IntranetException;
 
     /**
      * Función que da de baja un tipoCliente, modificando su fecha de baja y el usuario que ha realizado la operacion
      *
-     * @param tipoCliente Iinteger con el identificador único del tipocliente para buscarlo en la lista de la base de datos
+     * @param idTipoCliente Integer con el identificador único del tipocliente para buscarlo en la lista de la base de datos
      *                    del tipo de cliente
      * @return TipoCliente con fechaBaja modificado con la fecha en la que se da de baja y el ususario que ha realizado la accioón
      * @throws IntranetException
      */
-    CtTiposCliente bajaTipoCliente(CtTiposCliente tipoCliente) throws Exception;
+    CtTiposCliente bajaTipoCliente(Integer idTipoCliente) throws IntranetException;
 
     /**
      * Función que devuelve solo los tipo cliente que estan activos, es decir, fecha de baja null
      *
      * @return TipoCliente que fechabaja es null
      */
-    List<CtTiposCliente> getTipoClienteFiltereActive();
+    List<CtTiposCliente> getTiposClienteActivos();
 
     /**
      * Devuelve el tipo cliente que contenga le nombre pasado por parámetro
@@ -74,5 +74,5 @@ public interface TipoClienteService {
      */
     CtTiposCliente getTipoClienteById(Integer idTipoCliente) throws IntranetException;
 
-    CtTiposCliente altaTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws Exception;
+    CtTiposCliente enableTipoCliente(CtTiposCliente tipoCliente) throws IntranetException;
 }

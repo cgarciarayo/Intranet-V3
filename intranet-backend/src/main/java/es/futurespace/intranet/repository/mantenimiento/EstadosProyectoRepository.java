@@ -29,6 +29,9 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto = :idEstadoProyecto")
     CtEstadosProyecto getEstadoProyectoById(@Param("idEstadoProyecto") Integer idEstadoProyecto);
 
+    @Query(value = "SELECT ep FROM CtEstadosProyecto ep WHERE ep.idEstadoProyecto IN (:ids)")
+    List<CtEstadosProyecto> getEstadosProyectoById(@Param("ids") Integer... estados);
+
     @Modifying
     @Transactional
     @Query(value = "UPDATE CtEstadosProyecto ct SET ct.nombre = :nombre, " +
@@ -51,4 +54,6 @@ public interface EstadosProyectoRepository extends JpaRepository<CtEstadosProyec
     void dischargeEstadosProyecto(@Param("idEstadoProyecto") Integer idEstadoProyecto,
                                   @Param("fechaBaja") Date fechaBaja,
                                   @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+
+    boolean existsByNombre(String nombre);
 }

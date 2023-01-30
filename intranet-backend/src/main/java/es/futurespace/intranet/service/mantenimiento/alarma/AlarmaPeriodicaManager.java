@@ -69,7 +69,7 @@ public class AlarmaPeriodicaManager {
     @PostConstruct
     public void init() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActiveHilo();
+        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActivas();
         if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
             for (AlAlarmas alarma : alarmasListEncendidas)
                 arrancarHiloAlarma(alarma);

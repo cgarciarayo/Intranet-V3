@@ -16,6 +16,8 @@ public class LogConstants {
     public static final String LOG_ERROR_RESPONSE = "[{}] {} : {}";
     // Formato log.info para los finally
     public static final String FINALLY_RESPONSE = "[{}] Response {}";
+    // Formato para peticiones ([usuario] método ruta respuesta
+    public static final String LOG_REQUEST = "[{}] {} {} {} - {}ms";
 
     // Formato error.log para los error logs
     public static final String ERROR_LOG = "[{}] - {}";

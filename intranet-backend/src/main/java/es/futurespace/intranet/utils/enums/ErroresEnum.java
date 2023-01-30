@@ -244,11 +244,11 @@ public enum ErroresEnum {
     ID_ESTADO_OFERTA_NULL("1672", "Id of offer status cannot be null"),
 
     //Modulo CtEstadosProyecto (1680-1689)
-    ESTADOS_PROYECTO_NOT_FOUND("1680", "Proyect state not found"),
-    ESTADOS_PROYECTO_ALREADY_EXISTS("1681", "Proyect state already exists"),
-    ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE("1682", "Modifying non-existing Proyect state"),
-    ESTADOS_PROYECTO_NAME_NULL("1683", " Proyect states name is null"),
-    INVALID_ID_ESTADOS_PROYECTO("1684", "Invalid Proyect state id"),
+    ESTADOS_PROYECTO_NOT_FOUND("1680", "Project state not found"),
+    ESTADOS_PROYECTO_ALREADY_EXISTS("1681", "Project state already exists"),
+    ESTADOS_PROYECTO_NOT_FOUND_TO_UPDATE("1682", "Modifying non-existing Project state"),
+    ESTADOS_PROYECTO_NAME_NULL("1683", " Project states name is null"),
+    INVALID_ID_ESTADOS_PROYECTO("1684", "Invalid Project state id"),
 
     //Modulo CtProbabilidadesVenta (1690-1699)
     PROBABILIDAD_VENTAS_NOT_FOUND("1690", "Sell Probability not found"),
@@ -290,11 +290,11 @@ public enum ErroresEnum {
     INVALID_ID_TIPO_ACTIVIDAD("1743", "Invalid Activity id"),
 
     //TipoCliente(1750-1759)
-    TIPOCLIENTE_NOT_FOUND("1750", "TipoCliente no encontrado"),
-    TIPOCLIENTE_ALREADY_EXIST("1751", "El tipo Cliente ya existe"),
-    TIPOCLIENTE_NOT_FOUND_TO_UPDATE("1752", "Modificando tipo cliente inexistente"),
-    TIPOCLIENTE_NAME_NULL("1753", "Nombre del tipo cliente nula"),
-    INVALID_ID_TIPOCLIENTE("1754", "Id de tipo cliente inválido"),
+    TIPO_CLIENTE_NOT_FOUND("1750", "TipoCliente no encontrado"),
+    TIPO_CLIENTE_ALREADY_EXIST("1751", "El tipo Cliente ya existe"),
+    TIPO_CLIENTE_NOT_FOUND_TO_UPDATE("1752", "Modificando tipo cliente inexistente"),
+    TIPO_CLIENTE_NAME_NULL("1753", "Nombre del tipo cliente nula"),
+    INVALID_ID_TIPO_CLIENTE("1754", "Id de tipo cliente inválido"),
 
     //Mantenimiento tipo desarrollo (1760- 1769)
     TIPO_DESARROLLO_NOT_FOUND("1760", "Development type not found"),
@@ -388,7 +388,7 @@ public enum ErroresEnum {
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),
 
-    NOT_FOUND("9999", "Ha habido un error");
+    UNKNOWN_INTERNAL_ERROR("9999", "Ha ocurrido un error no controlado. Revisar log de la aplicación.");
 
     private final String code;
     private final String value;

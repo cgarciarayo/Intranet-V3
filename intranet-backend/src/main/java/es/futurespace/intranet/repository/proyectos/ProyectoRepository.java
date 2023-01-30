@@ -2,10 +2,10 @@ package es.futurespace.intranet.repository.proyectos;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.repository.GenericRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,7 +18,7 @@ import java.util.Optional;
 
 @Repository
 @Transactional
-public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaRepository<PrProyectos, Integer> {
+public interface ProyectoRepository extends JpaRepository<PrProyectos, Integer>, JpaSpecificationExecutor<PrProyectos> {
 
     ////////////////Obtener lista de proyectos //////////////////////
     @Query(value = "SELECT * FROM PR_PROYECTOS as pr INNER JOIN CL_CLIENTES as cl on pr.idCliente=cl.idCliente " +

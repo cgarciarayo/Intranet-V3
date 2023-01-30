@@ -27,12 +27,12 @@ public class NavBarController {
 
     // TODO: SUSTITUIR POR ENUM DE ROLES
     /*Conjunto de Roles*/
-    private static final CtRoles ROLE_ADMIN = new CtRoles(1, AuthoritiesConstants.ADMIN);
+    private static final CtRoles ROLE_ADMIN = new CtRoles(1, AuthoritiesConstants.RRHH_ADMIN);
     private static final CtRoles ROLE_COMUNICACION = new CtRoles(3, AuthoritiesConstants.COMUNICACION);
     private static final CtRoles ROLE_DIRECTOR = new CtRoles(4, AuthoritiesConstants.DIRECTOR);
-    private static final CtRoles ROLE_JEFE_PROYECTO = new CtRoles(5, AuthoritiesConstants.JEFE_PROYECTO);
+    private static final CtRoles ROLE_JEFE_PROYECTO = new CtRoles(5, AuthoritiesConstants.PROJECT_LEADER);
     private static final CtRoles ROLE_MANAGER = new CtRoles(6, AuthoritiesConstants.MANAGER);
-    private static final CtRoles ROLE_RESP_COMERCIAL = new CtRoles(7, AuthoritiesConstants.COMERCIAL);
+    private static final CtRoles ROLE_RESP_COMERCIAL = new CtRoles(7, AuthoritiesConstants.RESPONSABLE_COMERCIAL);
     private static final CtRoles ROLE_VALIDADOR = new CtRoles(9, AuthoritiesConstants.VALIDADOR);
 
     /*Conjunto de Menús*/

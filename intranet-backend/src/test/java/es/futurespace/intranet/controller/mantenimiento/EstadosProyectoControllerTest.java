@@ -51,7 +51,7 @@ public class EstadosProyectoControllerTest {
             List<CtEstadosProyecto> ctEstadosProyectoList = new ArrayList<>();
             ctEstadosProyectoList.add(mockCtEstadosProyecto());
 
-            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.anyString(), Mockito.anyBoolean()))
+            Mockito.when(estadosProyectoService.getAllEstadosProyecto(Mockito.anyBoolean()))
                     .thenReturn(ctEstadosProyectoList);
 
             result1 = estadosProyectoController.getAllEstadosProyecto(true);
@@ -71,7 +71,7 @@ public class EstadosProyectoControllerTest {
         ctEstadosProyectoList.add(mockCtEstadosProyecto());
 
         try {
-            Mockito.when(estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(Mockito.anyString(), Mockito.anyBoolean()))
+            Mockito.when(estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(Mockito.anyBoolean()))
                     .thenReturn(ctEstadosProyectoList);
 
             result1 = estadosProyectoController.getEstadosProyectoForActiveProjectsOrAllProjects(false);
@@ -90,7 +90,7 @@ public class EstadosProyectoControllerTest {
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
         ctEstadosProyecto.setIdEstadoProyecto(0);
         try {
-            Mockito.when(estadosProyectoService.createEstadosProyecto(Mockito.any(),Mockito.any()))
+            Mockito.when(estadosProyectoService.createEstadosProyecto(Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
 
             result = estadosProyectoController.createEstadosProyecto(ctEstadosProyecto);
@@ -110,7 +110,7 @@ public class EstadosProyectoControllerTest {
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
         ctEstadosProyecto.setIdEstadoProyecto(0);
         try {
-            Mockito.when(estadosProyectoService.updateEstadosProyecto(Mockito.any(),Mockito.any()))
+            Mockito.when(estadosProyectoService.updateEstadosProyecto(Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
 
             result = estadosProyectoController.actualizarEstadoOferta(ctEstadosProyecto);
@@ -132,7 +132,7 @@ public class EstadosProyectoControllerTest {
 
         try{
             Integer idEstadoProyecto = Integer.valueOf(0);
-            Mockito.when(estadosProyectoService.bajaEstadosProyecto(Mockito.anyInt(), Mockito.any()))
+            Mockito.when(estadosProyectoService.bajaEstadosProyecto(Mockito.anyInt()))
                     .thenReturn(ctEstadosProyecto);
 
             result =  estadosProyectoController.darDeBajaEstadoProyecto(Integer.valueOf(0));
@@ -154,7 +154,7 @@ public class EstadosProyectoControllerTest {
             CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
             estadosProyecto.setIdEstadoProyecto(0);
 
-            Mockito.when(estadosProyectoService.altaEstadosProyecto(Mockito.any(), Mockito.anyString()))
+            Mockito.when(estadosProyectoService.enableEstadosProyecto(Mockito.any()))
                     .thenReturn(estadosProyecto);
 
             result = estadosProyectoController.altaEstadosProyecto(estadosProyecto);

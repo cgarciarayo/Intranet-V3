@@ -10,7 +10,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -24,8 +23,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -48,7 +45,7 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 
 @Service
-public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
+public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
@@ -70,7 +67,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     @Autowired
     public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
-        super(pedidoRepository);
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -146,7 +142,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                             ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
 
                     // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))) {
+                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.RRHH_ADMIN)))) {
                         proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
                     }
 
@@ -352,7 +348,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                         pedidoNuevo.setUri(urlPedido);
                         pedidoNuevo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                         pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
+                        nuevosPedidos.add((PrPedidos) pedidoRepository.save(pedidoNuevo));
                     } catch (DataAccessException e) {
                         log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
                         throw new IntranetException(LogConstants.LOG_NOPEDIDO2);
@@ -501,7 +497,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             for (Integer idPedido : idPedidosList) {
                 log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
                 try {
-                    super.deleteById(idPedido);
+                    pedidoRepository.deleteById(idPedido);
                 } catch (NullPointerException npe) {
                     throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
                 }
@@ -550,12 +546,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
 
         if (empleadoPeticion != null) {
-            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN))
+            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RRHH_ADMIN))
                     || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.COMERCIAL)))
+            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RESPONSABLE_COMERCIAL)))
                 return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
         }
         return false;
@@ -731,10 +727,5 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }
-    }
-
-    @Override
-    public Page<PrPedidos> findAllBySpecification(String search, Pageable page) {
-        return null;
     }
 }

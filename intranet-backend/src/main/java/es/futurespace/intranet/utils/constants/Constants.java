@@ -14,6 +14,8 @@ public final class Constants {
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
+    public static final String SPRING_PROFILE_NO_AUTH = "no-auth";
+    public static final String SPRING_PROFILE_DOCKER = "docker";
 
     // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
     public static final String SPRING_PROFILE_CLOUD = "cloud";
@@ -146,7 +148,7 @@ public final class Constants {
 
     public static final String CONSULTA_MANAGER = "consultaManager";
     public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
-    public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
+    public static final String EMPLEADOS_MANAGER = "empleadosDeManager";
 
     public static final String FECHA_INPUT = "fechas";
 
@@ -211,8 +213,8 @@ public final class Constants {
     public static final String REPLACE_EMPLEADO = "&lt;EMPLEADO&gt;";
     public static final String REPLACE_PERIODO = "&lt;PERIODO&gt;";
     public static final String ESTADO_SUBIDA = "Estado_Subida";
-    public static final String API_URL ="/GestorArchivosOfertas";
-    public static final String FILE_PATH="filePath";
+    public static final String API_URL = "/GestorArchivosOfertas";
+    public static final String FILE_PATH = "filePath";
     public static final String ESTADO_FICHAJE = "Conexion";
 
     public static final String ESTADO_FICHAJE2 = "Desconexion";
@@ -254,9 +256,9 @@ public final class Constants {
     public static final String IDS_CIA_EMPLEADO = "idsCiaEmpleado";
     public static final String NOMBRE_EMPLEADO = "nombreEmpleado";
     public static final String ESTADO = "estado";
-    public static final String ERROR_STRING= "Error";
-    public static final String OK_STRING="OK";
-    public static final String OK_RUTA="ruta";
+    public static final String ERROR_STRING = "Error";
+    public static final String OK_STRING = "OK";
+    public static final String OK_RUTA = "ruta";
     public static final String ACTIVIDAD = "conActividad";
     public static final String MANAGER_NAMES = "managerNames";
     public static final String RT_NAMES = "rTNames";
@@ -352,19 +354,19 @@ public final class Constants {
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
     public static final String OFERTAS = "Ofertas";
-    public static final Integer FINALIZADA= 351;
+    public static final Integer FINALIZADA = 351;
     public static final Integer CIERRE = 7;
-    public  static final String BARRA = "file.separator";
-    public  static final String URI_OFERTA = "/ofertasProyecto";
-    public  static final String HEADER_OFERTA = "Crear_ofertas";
-    public  static final String HEADER_OFERTA2 = "Creando ofertas";
-    public  static final String OFERTA="/oferta";
-    public  static final String BORRAR_OFERTA="Borrado de ofertas";
-    public  static final String BORRAR_OFERTA2="Borrando ofertas";
-    public  static final String UPDATE_OFERTA="PrOfertas actualizadas";
-    public  static final String BARRA1="20 Confeccion de la Oferta";
-    public  static final String BARRA2="21 Propuesta Tecnica-Oferta";
-    public  static final String BARRA3="25 Pedido de Cliente";
+    public static final String BARRA = "file.separator";
+    public static final String URI_OFERTA = "/ofertasProyecto";
+    public static final String HEADER_OFERTA = "Crear_ofertas";
+    public static final String HEADER_OFERTA2 = "Creando ofertas";
+    public static final String OFERTA = "/oferta";
+    public static final String BORRAR_OFERTA = "Borrado de ofertas";
+    public static final String BORRAR_OFERTA2 = "Borrando ofertas";
+    public static final String UPDATE_OFERTA = "PrOfertas actualizadas";
+    public static final String BARRA1 = "20 Confeccion de la Oferta";
+    public static final String BARRA2 = "21 Propuesta Tecnica-Oferta";
+    public static final String BARRA3 = "25 Pedido de Cliente";
 
 
     //////////////////////////////CONTROLADORES/////////////////////////
@@ -465,7 +467,7 @@ public final class Constants {
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPASADO = "Dias de vacaciones pendientes del año pasado";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESPRESENTE = "Dias de vacaciones pendientes del año en curso";
     public static final String PETICIONESVACACIONES_DIASPENDIENTESFUTURO = "Dias de vacaciones pendientes del proximo año";
-    public static final String PETICIONESVACACIONES_PETICIONES ="Peticiones ";
+    public static final String PETICIONESVACACIONES_PETICIONES = "Peticiones ";
     public static final String PETICIONESVACACIONES_VALORES = "valores";
 
     ////////////////////CryptographyUtils/////////////////////////
@@ -489,7 +491,7 @@ public final class Constants {
     public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_50 = "50 Diseño Detallado y Realización";
     public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_70 = "70 Pruebas de Sistema";
     public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_80 = "80 Soporte en Campo";
-    public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_90 =  "90 Fin de Proyecto";
+    public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_90 = "90 Fin de Proyecto";
     public static final String PATHCREATOR_SUB_DIRECTORY_PRINCIPAL_FUERA = "Fuera de Fases";
     public static final String PATHCREATOR_SUB_DIRECTORY1_10 = "10 Documento no Oficial";
     public static final String PATHCREATOR_SUB_DIRECTORY1_11 = "11 Análisis de Viabilidad";

@@ -1,23 +1,25 @@
 package es.futurespace.intranet.specification;
 
+import org.springframework.data.jpa.domain.Specification;
+
 import java.util.ArrayList;
 import java.util.List;
 
-public class SpecificationBuilder {
+public class GenericSpecificationsBuilder<U> {
 
     private final List<SearchCriteria> params;
 
-    public SpecificationBuilder() {
+    public GenericSpecificationsBuilder() {
         params = new ArrayList<>();
     }
 
+    // API
 
-    public final SpecificationBuilder with(final String key, final String operation, final String value, final String prefix, final String suffix) {
+    public final GenericSpecificationsBuilder<U> with(final String key, final String operation, final Object value, final String prefix, final String suffix) {
         return with(null, key, operation, value, prefix, suffix);
     }
 
-
-    public final SpecificationBuilder with(final String orPredicate, final String key, final String operation, final String value, final String prefix, final String suffix) {
+    public final GenericSpecificationsBuilder<U> with(final String orPredicate, final String key, final String operation, final Object value, final String prefix, final String suffix) {
         SearchOperation op = SearchOperation.getSimpleOperation(operation.charAt(0));
         if (op != null) {
             if (op == SearchOperation.EQUALITY) { // the operation may be complex operation
@@ -37,23 +39,29 @@ public class SpecificationBuilder {
         return this;
     }
 
-    /**
-     * Método para construir la especificación de búsqueda, interpretando las cadenas de texto con los parámetros
-     *
-     * @param String
-     * @return this
-     **/
-    public <T> org.springframework.data.jpa.domain.Specification<T> build() {
-        if (params.isEmpty()) {
+    public Specification<U> build() {
+        if (params.size() == 0)
             return null;
-        }
-        org.springframework.data.jpa.domain.Specification<T> result = new Specification<>(params.get(0));
+
+        Specification<U> result = new SpecificationImpl<U>(params.get(0));
 
         for (int i = 1; i < params.size(); i++) {
             result = params.get(i).isOrPredicate()
-                    ? org.springframework.data.jpa.domain.Specification.where(result).or(new Specification<>(params.get(i)))
-                    : org.springframework.data.jpa.domain.Specification.where(result).and(new Specification<>(params.get(i)));
+                    ? Specification.where(result).or(new SpecificationImpl<U>(params.get(i)))
+                    : Specification.where(result).and(new SpecificationImpl<U>(params.get(i)));
         }
+
         return result;
     }
+
+    public final GenericSpecificationsBuilder<U> with(SpecificationImpl<U> spec) {
+        params.add(spec.getCriteria());
+        return this;
+    }
+
+    public final GenericSpecificationsBuilder<U> with(SearchCriteria criteria) {
+        params.add(criteria);
+        return this;
+    }
+
 }

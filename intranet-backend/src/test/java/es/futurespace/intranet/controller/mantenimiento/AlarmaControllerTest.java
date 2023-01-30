@@ -38,7 +38,7 @@ public class AlarmaControllerTest {
         try {
             AlAlarmas alAlarmas = new AlAlarmas();
             alAlarmas.setIdAlarma(0);
-            Mockito.when(alarmaService.createAlarma(Mockito.anyString(),Mockito.any())).thenReturn(alAlarmas);
+            Mockito.when(alarmaService.createAlarma(Mockito.any())).thenReturn(alAlarmas);
             result=alarmaController.createAlarm(new AlAlarmas());
         } catch (IntranetException e){
             Assert.fail();
@@ -55,14 +55,14 @@ public class AlarmaControllerTest {
         MockSecurityTest.mockSecurity();
         List<AlAlarmas> alAlarmasList = new ArrayList<>();
         alAlarmasList.add(new AlAlarmas());
-        Mockito.when(alarmaService.getAllAlarmas(Mockito.anyString(), Mockito.anyBoolean())).thenReturn(alAlarmasList);
+        Mockito.when(alarmaService.getAllAlarmas(Mockito.anyBoolean())).thenReturn(alAlarmasList);
         try {
-            result1 = alarmaController.getAllAlarmas(true);
+            result1 = alarmaController.getAllAlarmas(true).getBody();
         } catch (IntranetException e) {
             Assert.fail();
         }
         try {
-            result2 = alarmaController.getAllAlarmas(false);
+            result2 = alarmaController.getAllAlarmas(false).getBody();
         } catch (IntranetException e) {
             Assert.fail();
         }
@@ -80,7 +80,7 @@ public class AlarmaControllerTest {
         try{
             AlAlarmas alAlarmas = new AlAlarmas();
             alAlarmas.setIdAlarma(0);
-            Mockito.when(alarmaService.updateAlarma(Mockito.anyString(),Mockito.any())).thenReturn(alAlarmas);
+            Mockito.when(alarmaService.updateAlarma(Mockito.any())).thenReturn(alAlarmas);
             result = alarmaController.updateAlarma(new AlAlarmas());
         } catch(IntranetException e){
             Assert.fail();
@@ -96,7 +96,7 @@ public class AlarmaControllerTest {
         ResponseEntity<AlAlarmas> result = null;
         try {
             AlAlarmas alAlarmas = new AlAlarmas();
-            Mockito.when(alarmaService.getAlarma(Mockito.anyString(),Mockito.anyInt())).thenReturn(alAlarmas);
+            Mockito.when(alarmaService.getAlarma(Mockito.anyInt())).thenReturn(alAlarmas);
             result = alarmaController.getAlarma(0);
         } catch (IntranetException e){
             Assert.fail();
@@ -113,7 +113,7 @@ public class AlarmaControllerTest {
 
         try{
             AlAlarmas alAlarmas = new AlAlarmas();
-            Mockito.when(alarmaService.deleteAlarma(Mockito.anyString(),Mockito.anyInt())).thenReturn(alAlarmas);
+            Mockito.when(alarmaService.deleteAlarma(Mockito.anyInt())).thenReturn(alAlarmas);
             result=alarmaController.deleteAlarma(0);
         } catch (IntranetException e){
             Assert.fail();

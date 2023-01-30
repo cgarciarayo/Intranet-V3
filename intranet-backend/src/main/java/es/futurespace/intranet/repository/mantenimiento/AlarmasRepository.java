@@ -15,7 +15,7 @@ import java.util.List;
 @Transactional
 public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
     @Query("SELECT alarma FROM AlAlarmas alarma WHERE (alarma.fechaBaja IS NULL) AND (alarma.periodicidad > 0)")
-    List<AlAlarmas> findAllActiveHilo();
+    List<AlAlarmas> findAllActivas();
 
     @Modifying
     @Transactional
@@ -57,4 +57,6 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
     void dischargeAlarma(@Param("fechaBaja") Date fechaBaja,
                          @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja,
                          @Param("idAlarma") Integer idAlarma);
+
+    boolean existsByNombre(String nombre);
 }

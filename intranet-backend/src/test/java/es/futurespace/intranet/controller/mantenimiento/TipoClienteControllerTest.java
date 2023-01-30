@@ -91,7 +91,7 @@ public class TipoClienteControllerTest {
             Mockito.when(tipoClienteService.getAllTipoCliente())
                     .thenReturn(ctTiposClienteList);
 
-            result = tipoClienteController.getAlltipoCliente(true);
+            result = tipoClienteController.getAllTipoCliente(true);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -152,7 +152,7 @@ public class TipoClienteControllerTest {
             CtTiposCliente tiposCliente = new CtTiposCliente();
             tiposCliente.setIdTipoCliente(0);
 
-            Mockito.when(tipoClienteService.altaTipoCliente(Mockito.any(), Mockito.anyString()))
+            Mockito.when(tipoClienteService.enableTipoCliente(Mockito.any()))
                     .thenReturn(tiposCliente);
 
             result = tipoClienteController.altaTiposCliente(tiposCliente);
