@@ -1433,7 +1433,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)" v-if="callEdit">
+              <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
@@ -1446,7 +1446,7 @@
               <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
-                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
+                  <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
