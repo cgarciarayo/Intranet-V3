@@ -353,7 +353,7 @@ export default {
           if (primera) {
             totalColumnaAux.push(0)
           }
-          totalColumnaAux[(nMes * 5) + nSemana + nTotales] += totalMes
+          totalColumnaAux[(nMes * 5) + nSemana + nTotales] = totalMes
           nTotales++
           nMes++;
         }
