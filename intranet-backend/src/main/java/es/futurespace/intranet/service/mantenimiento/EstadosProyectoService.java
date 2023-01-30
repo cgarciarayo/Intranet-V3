@@ -24,4 +24,6 @@ public interface EstadosProyectoService {
 
     List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive);
 
+    CtEstadosProyecto altaEstadosProyecto(CtEstadosProyecto estadoPoyecto, String userLoggedIn) throws Exception;
+
 }

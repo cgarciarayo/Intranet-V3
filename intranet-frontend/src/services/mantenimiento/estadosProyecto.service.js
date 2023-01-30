@@ -5,7 +5,8 @@ export const estadosProyectoService = {
   addEstadosProyecto,
   deleteEstadosProyecto,
   updateEstadosProyecto,
-  getEstadosProyectoForActiveOrAllProjects
+  getEstadosProyectoForActiveOrAllProjects,
+  activateEstadoProyecto
 }
 
 // executes the request to get all Proyect states
@@ -32,7 +33,18 @@ function getEstadosProyectoForActiveOrAllProjects ( filterActive ) {
     }
   })
 }
+function activateEstadoProyecto (estadoProyecto) {
 
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaEstadosProyecto',
+    data: estadoProyecto,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 // executes the request to add a new Proyect state
 function addEstadosProyecto (estadosProyecto) {
 

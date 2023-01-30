@@ -771,10 +771,7 @@ public class ApiConstants {
      */
     public static final String PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH = "/proyecto/validadores";
 
-    /**
-     * The constant PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH.
-     */
-    public static final String PROYECTOCONTROLLER_OBTENERUSUARIOADMIN_PATH = "/proyecto/adminUser";
+
 
     /**
      * The constant PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH.
@@ -913,6 +910,7 @@ public class ApiConstants {
      * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH.
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERUNIDADESPROYECTOUSUARIO_PATH = "/unidadesEjecucionFromProjectsByCurrentUser";
+    public static final String UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH = "/unidadesEjecucionActivar";
 
 /////////////////////////////UBICACIONES CONTROLLER///////////////////////////////
 
@@ -962,6 +960,8 @@ public class ApiConstants {
      * The constant TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH.
      */
     public static final String TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH = "/tipoActividad";
+
+        public static final String TIPOSACTIVIDAD_ALTA_PATH = "/altaTipoActividad";
 
     /**
      * The constant TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH.
@@ -1024,6 +1024,8 @@ public class ApiConstants {
      */
     public static final String TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH = "/tipoDesarrollo";
 
+    public static final String TIPOSDESARROLLOCONTROLLER_ALTA_PATH = "/altaTipoDesarrollo";
+
     /**
      * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH.
      */
@@ -1043,6 +1045,7 @@ public class ApiConstants {
      * The constant TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH.
      */
     public static final String TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH = "/tiposCliente";
+    public static final String TIPOSCLIENTECONTROLLER_ALTA_PATH = "/altaTipoCliente";
 
     /**
      * The constant TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH.
@@ -1071,6 +1074,8 @@ public class ApiConstants {
      */
     public static final String SECTORESCONTROLLER_OBTENERSECTORES_PATH = "/sectores";
 
+    public static final String SECTORESCONTROLLER_ALTA_SECTORES_PATH = "/altaSectores";
+
     /**
      * The constant SECTORESCONTROLLER_OBTENERSECTORID_PATH.
      */
@@ -1092,11 +1097,6 @@ public class ApiConstants {
     public static final String SECTORESCONTROLLER_BORRARSECTORID_PATH = "/sectores/{idSector}";
 
     /////////////////////////////ROLES CONTROLLER///////////////////////////////
-
-    /**
-     * The constant ROLESCONTROLLER_OBTENERROLEMPLEADO_PATH.
-     */
-    public static final String ROLESCONTROLLER_OBTENERROLEMPLEADO_PATH = "/rolesEmpleadosWithIdRol";
 
     /**
      * The constant ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH.
@@ -1135,6 +1135,9 @@ public class ApiConstants {
      */
     public static final String PUESTOSCONTROLLER_CREARPUESTO_PATH = "/puestos";
 
+    public static final String PUESTOSCONTROLLER_ALTA_PUESTO_PATH = "/altaPuestos";
+
+
     /**
      * The constant PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH.
      */
@@ -1161,6 +1164,8 @@ public class ApiConstants {
      * The constant PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH.
      */
     public static final String PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH = "/probabilidadesVenta";
+
+    public static final String PROBABILIDADVENTACONTROLLER_ALTA_PROBABILIDAD_VENTA_PATH = "/altaProbabilidadesVenta";
 
     /**
      * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH.
@@ -1209,6 +1214,8 @@ public class ApiConstants {
      */
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
 
+    public static final String ESTADOS_PROYECTO_CONTROLLER_ALTA_ESTADO_PROYECTO_PATH = "/altaEstadosProyecto";
+
     /////////////////////////////ESTADOS OFERTA CONTROLLER///////////////////////////////
 
     /**
@@ -1241,6 +1248,8 @@ public class ApiConstants {
      */
     public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH = "/estadoOferta/{idEstadoOferta}";
 
+    public static final String ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH = "/altaEstadoOferta";
+
     /////////////////////////////EMPLEADOS CONTROLLER///////////////////////////////
 
     /**
@@ -1257,16 +1266,6 @@ public class ApiConstants {
      * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOIDCIA_PATH = "/empleados/idCia";
-
-    /**
-     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSBYIDCIA_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSBYIDCIA_PATH = "/empleados/getEmpleadosByIdsCia";
-
-    /**
-     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSACTIVOSRANGOFECHA_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSACTIVOSRANGOFECHA_PATH = "/empleados/activos/rangoFechas";
 
     /**
      * The constant EMPLEADOSCONTROLLER_INCORPORAREMPLEADO_PATH.
@@ -1304,29 +1303,17 @@ public class ApiConstants {
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH = "/empleados/managers";
 
     /**
-     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSASIGNABLESMANAGER_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSASIGNABLESMANAGER_PATH = "/empleados/empleadosManagerCanAssign";
-
-    /**
      * The constant EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH = "/empleados/countEmpleadosAssigned2Manager";
 
-    /**
-     * The constant EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH = "/empleadosDeManager";
+
 
     /**
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH = "/empleadosDeManager/employeeByManager";
 
-    /**
-     * The constant EMPLEADOSCONTROLLER_OBTENEREMPLEADOSLISTAMANAGERS_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENEREMPLEADOSLISTAMANAGERS_PATH = "/empleadosDeManager/managersList";
 
     /**
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH.
@@ -1458,6 +1445,8 @@ public class ApiConstants {
      * The constant COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH.
      */
     public static final String COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH = "/compromiso/{id}";
+    public static final String COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH = "/altaCompromiso";
+
 
     /////////////////////////////COMPANIA CONTROLLER///////////////////////////////
 
@@ -1498,10 +1487,6 @@ public class ApiConstants {
      */
     public static final String CLIENTESCONTROLLER_OBTENERLISTACLIENTESPAGINACION_PATH = "/clientes";
 
-    /**
-     * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH.
-     */
-    public static final String CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH = "/clientesByIdProjects";
 
     /**
      * The constant CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH.

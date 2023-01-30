@@ -8,6 +8,8 @@ import es.futurespace.intranet.entity.mantenimiento.CoCompania;
  */
 public class CompaniasUtil {
 
+    private CompaniasUtil() {}
+
     /**
      * Método de utilidad que genera un objeto del tipo CoCompania a partir
      * de un objeto del mismo tipo

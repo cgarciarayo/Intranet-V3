@@ -12,21 +12,23 @@ import java.util.Date;
 
 @Repository
 @Transactional
-
-/*
- * Esta clase es el repository de AcMantenimientoFichajes que sirve de interfaz para realizar operaciones con la base de datos y la tabla
- * AC_MANTENIMIENTO_FICHAJES
- */
-
 public interface AcMantenimientoFichajesRepository extends JpaRepository<AcMantenimientoFichajes, Integer> {
 
+    /**
+     * Obtiene mantenimiento fichaje por ID
+     * @param id identificador
+     * @return AcMantenimientoFichajes
+     */
     @Query(value = "SELECT ac FROM AcMantenimientoFichajes ac WHERE ac.idMantenimientoFichajes = :id")
-    AcMantenimientoFichajes findMantenimientoById(@Param("id") int id);
+    AcMantenimientoFichajes obtenerMantenimientoFichaje(@Param("id") int id);
 
+    /**
+     * Actualiza mantenimiento fichaje
+     * @param fechaRegistro fecha de registro
+     * @param idMantenimientoFichajes identificador
+     */
     @Modifying
     @Query(value = "UPDATE AcMantenimientoFichajes ac SET ac.fechaRegistro = :fechaRegistro WHERE ac.idMantenimientoFichajes = :idMantenimientoFichajes")
-    void update(@Param("fechaRegistro") Date fechaRegistro, @Param("idMantenimientoFichajes") Integer idMantenimientoFichajes);
+    void actualizarMantenimientoFichaje(@Param("fechaRegistro") Date fechaRegistro, @Param("idMantenimientoFichajes") Integer idMantenimientoFichajes);
 
-    @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
-    Date getCurrentTimestamp();
 }

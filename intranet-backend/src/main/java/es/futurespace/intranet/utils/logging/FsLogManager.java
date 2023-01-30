@@ -19,13 +19,10 @@ import org.apache.logging.log4j.Logger;
  */
 public class FsLogManager {
 
+    private FsLogManager() {}
 
     public static Logger getErrorLog() {
         return getLogger(LogConstants.ERRORLOG);
-    }
-
-    public static Logger getAccessLog() {
-        return getLogger(LogConstants.ACCESSLOG);
     }
 
     public static Logger getLogger(String logName) {

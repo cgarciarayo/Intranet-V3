@@ -28,5 +28,7 @@ public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integ
                            @Param("nombre") String nombre,
                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
+
+
     CtCompromisos findCtCompromisosByNombre(String nombre);
 }

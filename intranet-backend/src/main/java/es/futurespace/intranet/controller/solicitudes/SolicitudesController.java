@@ -13,6 +13,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -32,9 +33,9 @@ public class SolicitudesController {
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
     private static final String ADMINISTRACION = "administraciónRRHH";
     private static final String MANAGER = "mánager";
-
     private final SolicitudesService solicitudesService;
 
+    @Autowired
     public SolicitudesController(SolicitudesService solicitudesService) {
         this.solicitudesService = solicitudesService;
     }

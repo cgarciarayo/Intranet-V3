@@ -231,6 +231,40 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
         }
     }
 
+    @Override
+    public CtEstadosOferta altaEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtEstadosOferta oldEstadoOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta()).get();
+
+            if(estadoOferta != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, estadoOferta);
+                validateIdEstadoOferta(estadoOferta);
+                validateNombreEstadoOferta(estadoOferta);
+                log.debug(LogConstants.LOG_UPDATE_ID_ESTADOS_OFERTA, userLoggedIn, estadoOferta.getIdEstadoOferta());
+
+
+                //actualizamos fecha de alta y de baja y el usuario que la está realizando
+                oldEstadoOferta.setFechaBaja(null);
+                oldEstadoOferta.setIdCiaUsuarioBaja(null);
+                oldEstadoOferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldEstadoOferta.setFechaAlta(new Date(System.currentTimeMillis()));
+                estadoOfertaRepository.save(oldEstadoOferta);
+
+                log.debug(LogConstants.LOG_CT_ESTADOS_OFERTA_ALTA, userLoggedIn, estadoOferta, estadoOferta.getIdCiaUsuarioAlta(), estadoOferta.getFechaAlta());
+                return oldEstadoOferta;
+            }else{
+                log.error(LogConstants.LOG_CT_ESTADOS_OFERTA_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
 
     /**
      * Da de baja un estado de oferta con el estadoOferta de entrada

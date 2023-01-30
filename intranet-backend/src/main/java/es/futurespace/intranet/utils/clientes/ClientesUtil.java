@@ -8,6 +8,8 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
  */
 public class ClientesUtil {
 
+    private ClientesUtil() {}
+
     /**
      * Método de utilidad que genera un objeto del tipo ClClientes a partir
      * de un objeto del mismo tipo

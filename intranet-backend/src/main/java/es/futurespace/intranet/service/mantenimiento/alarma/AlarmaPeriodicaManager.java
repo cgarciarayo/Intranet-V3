@@ -113,7 +113,7 @@ public class AlarmaPeriodicaManager {
         aux.setTimeInMillis(proximoEnvio);
 
         log.info(LogConstants.LOG_ALARMA_ENVIO,
-                alarma.getAsunto(), alarma.getEstado() ? Constants.CONFIRMACION : Constants.NEGACION, aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
+                alarma.getAsunto(), Boolean.TRUE.equals(alarma.getEstado()) ? Constants.CONFIRMACION : Constants.NEGACION, aux.get(Calendar.DAY_OF_MONTH), aux.get(Calendar.MONTH) + 1,
                 aux.get(Calendar.YEAR), aux.get(Calendar.HOUR), aux.get(Calendar.MINUTE));
         log.info(LogConstants.LOG_ALARMA_ESTADO, alarma.getNombre(), alarma.getEstado());
 
@@ -149,29 +149,33 @@ public class AlarmaPeriodicaManager {
 
                 while (alarma.getFechaBaja() == null) {
                     await(tiempoDormido, alarma); // We put to sleep the thread
-                    while (alarma.getEstado()) {
-                        String consultaStr = alarma.getConsulta();
-                        log.info(LogConstants.LOG_EJEC_QUERY, consultaStr);
-
-                        Query query = entityManager.createNativeQuery(consultaStr); //Execution of the query
-                        List<Object[]> resultList = convertToObjectArray(query.getResultList()); //Retrieving the results and converting them to List<Object[]>
-                        log.info(LogConstants.LOG_INFO_RES_QUERY, new Gson().toJson(resultList));
-                        log.info(LogConstants.LOG_INFO_MAIL);
-                        for (Object[] result : resultList)
-                            log.info(result[alarma.getColumnasEmail()]); // Loggin the information
-                        try {
-                            enviarMails(alarma, resultList);
-                        } catch (IntranetException intranetException) {
-                            log.error(LogConstants.LOG_INFO_INT_EXCEPCION, intranetException);
-                        } catch (Exception exception) {
-                            log.error(LogConstants.LOG_INFO_EXCEPCION, exception);
-                        } finally {
-                            await(periodoEnMilis, alarma); // We put the thread again to sleep
-                        }
-                    }// End of the while, we repeat process until alarm is off or terminated
+                    arrancarHiloAlarmaDetalle(alarma, periodoEnMilis);
                 }// End of the outer while, we repeat until alarm is discharged or terminated
             }
         }.start();
+    }
+
+    private void arrancarHiloAlarmaDetalle(AlAlarmas alarma, long periodoEnMilis) {
+        while (Boolean.TRUE.equals(alarma.getEstado())) {
+            String consultaStr = alarma.getConsulta();
+            log.info(LogConstants.LOG_EJEC_QUERY, consultaStr);
+
+            Query query = entityManager.createNativeQuery(consultaStr); //Execution of the query
+            List<Object[]> resultList = convertToObjectArray(query.getResultList()); //Retrieving the results and converting them to List<Object[]>
+            log.info(LogConstants.LOG_INFO_RES_QUERY, new Gson().toJson(resultList));
+            log.info(LogConstants.LOG_INFO_MAIL);
+            for (Object[] result : resultList)
+                log.info(result[alarma.getColumnasEmail()]); // Loggin the information
+            try {
+                enviarMails(alarma, resultList);
+            } catch (IntranetException intranetException) {
+                log.error(LogConstants.LOG_INFO_INT_EXCEPCION, intranetException);
+            } catch (Exception exception) {
+                log.error(LogConstants.LOG_INFO_EXCEPCION, exception);
+            } finally {
+                await(periodoEnMilis, alarma); // We put the thread again to sleep
+            }
+        }// End of the while, we repeat process until alarm is off or terminated
     }
 
     /**
@@ -195,7 +199,7 @@ public class AlarmaPeriodicaManager {
                 sendAviso1ValidacionesJpVal(alarma, resultList);
                 break;
             case 17: //Alarma Ultimo Aviso Validaciones JP/Val
-                sendAvisoUltimoValidacioneJpVal(alarma, resultList);
+                enviarAvisoUltimaValidacionJp(alarma, resultList);
                 break;
             case 6: //Alarma 1º Aviso Validaciones Manager
                 sendAviso1ValidacionesManager(alarma, resultList);
@@ -213,7 +217,7 @@ public class AlarmaPeriodicaManager {
                 sendNotificacionRellenarGradoAvance(alarma, resultList);
                 break;
             default: // Alarmas de rellenar IA y las de por defecto
-                sendDefaultAlarm(alarma, resultList);
+                enviarAlarmaPorDefecto(alarma, resultList);
         }
 
     }
@@ -339,13 +343,11 @@ public class AlarmaPeriodicaManager {
      * @param resultList La query devuelta por la base de datos tras hacer la consulta
      * @throws IntranetException Si no encuentra en valor en el repositorio de valores
      */
-    private void sendAvisoUltimoValidacioneJpVal(AlAlarmas alarma, List<Object[]> resultList) throws IntranetException, MessagingException {
+    private void enviarAvisoUltimaValidacionJp(AlAlarmas alarma, List<Object[]> resultList)
+            throws IntranetException, MessagingException {
+
         // This map is used to store for every employee in the resultList, every project name that has asociated
-        HashMap<String, String> map = new HashMap<>();
-        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
         Integer columnaMail = alarma.getColumnasEmail();
-        String cabecera;
-        String mensaje = alarma.getPlantilla();
         log.info(Constants.SENDING_EMAILS, LogConstants.LOG_ALARMA_AVISO2);
         for (Object[] row : resultList) {
             if (row[columnaMail] != null) {
@@ -354,29 +356,41 @@ public class AlarmaPeriodicaManager {
                         ValoresEnum.DIAS_VALIDACION_RT.getTipo());
                 int valorInt = valor.getValor();
                 if (daysValidation(empleado, (Date) row[8]) == valorInt) {
-                    String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
-                    log.info(LogConstants.LOG_INFO_RECORDATORIO, nombreEmpleado);
-                    LocalDate fechaInicio = LocalDate.parse(row[6].toString());
-                    String sFechaInicio = dateFormater.format(fechaInicio);
-                    LocalDate fechaFinal = LocalDate.parse(row[6].toString());
-                    String sFechaFinal = dateFormater.format(fechaFinal);
-                    String nombreProyecto = row[4] + " - " + row[5] + " del periodo: " + sFechaInicio
-                            + " - " + sFechaFinal;
-                    //Same procedure as the sendAviso1ValidacionJpVal
-                    if (!map.containsKey(row[0].toString()))
-                        cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
-                    else
-                        cabecera = map.get(row[0].toString());
-                    cabecera = cabecera.replace(Constants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + Constants.PROYECTOS);
-                    map.put(row[0].toString(), cabecera);
-                    if (resultList.indexOf(row) == (resultList.size() - 1)) {
-                        sendEmailsWithProyectos(map, alarma);
-                    }
+                    enviarAvisoUltimaValidacionJpDetalle(row, alarma, resultList);
                 } // If he/she got the days validated
             } else {
                 log.info(Constants.EMPTY_EMAIL_COLUMN, Arrays.toString(row), columnaMail);
             }
         }// End of for loop thogh items in row
+    }
+
+    private void enviarAvisoUltimaValidacionJpDetalle(Object[] row, AlAlarmas alarma, List<Object[]> resultList)
+            throws MessagingException {
+
+        HashMap<String, String> map = new HashMap<>();
+        SimpleDateFormat dateFormater = new SimpleDateFormat(Constants.DATE_FORMAT);
+
+        String nombreEmpleado = row[2] + " " + row[3] + " " + row[4];
+        log.info(LogConstants.LOG_INFO_RECORDATORIO, nombreEmpleado);
+        LocalDate fechaInicio = LocalDate.parse(row[6].toString());
+        String sFechaInicio = dateFormater.format(fechaInicio);
+        LocalDate fechaFinal = LocalDate.parse(row[6].toString());
+        String sFechaFinal = dateFormater.format(fechaFinal);
+        String nombreProyecto = row[4] + " - " + row[5] + " del periodo: " + sFechaInicio
+                + " - " + sFechaFinal;
+        //Same procedure as the sendAviso1ValidacionJpVal
+
+        String cabecera;
+        String mensaje = alarma.getPlantilla();
+        if (!map.containsKey(row[0].toString()))
+            cabecera = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
+        else
+            cabecera = map.get(row[0].toString());
+        cabecera = cabecera.replace(Constants.PROYECTOS, Constants.FALLO_PROCEDENCIA5 + nombreProyecto + Constants.PROYECTOS);
+        map.put(row[0].toString(), cabecera);
+        if (resultList.indexOf(row) == (resultList.size() - 1)) {
+            sendEmailsWithProyectos(map, alarma);
+        }
     }
 
     /**
@@ -532,7 +546,7 @@ public class AlarmaPeriodicaManager {
         }
     }
 
-    private void sendDefaultAlarm(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException {
+    private void enviarAlarmaPorDefecto(AlAlarmas alarma, List<Object[]> resultList) throws MessagingException {
         int count = 0;
         ArrayList<String> emails = new ArrayList<>();
         Integer columnaMail = alarma.getColumnasEmail();

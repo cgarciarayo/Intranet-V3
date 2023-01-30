@@ -143,4 +143,25 @@ public class SectoresControllerTest{
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
+
+    @Test
+    public void testAltaSector() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtSectores> result = null;
+
+        try {
+            CtSectores ctSectores = new CtSectores();
+            ctSectores.setIdSector(0);
+
+            Mockito.when(sectoresService.altaSector(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(ctSectores);
+
+            result = sectoresController.altaSector(ctSectores);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
 }

@@ -1164,6 +1164,10 @@ import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue'
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
+const PROPUESTA = 3;
+const PEDIDO = 6;
+const ACUERDO = 4;
+
 const originView = "Proyecto";
 export default {
   name: "Proyecto",
@@ -2424,11 +2428,11 @@ export default {
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
 
           /** PROPUESTA = 3 */
-          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3) {
+          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PROPUESTA) {
             this.$refs.rentabilidad.saveEstadosOferta()
           }
           /** ACUERDO = 4, PEDIDO = 6 */
-          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6) &&
+          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === ACUERDO || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PEDIDO) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
@@ -2441,8 +2445,6 @@ export default {
             } else {
               //Guardado de los grados de ejecución
               this.$refs.rentabilidad.saveEjecuciones()
-              //Recalculo de rentabilidad con las IAs
-              //this.$refs.rentabilidad.volcadoIasRentabilidad()
             }
           }
         }

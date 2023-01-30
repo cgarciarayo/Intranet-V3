@@ -217,7 +217,6 @@ public class ConsultaIAsExcelView extends AbstractXlsxView {
                     ImputacionesProyectoDTO imputacion = imp.get(i);
                     // Cód. Empleado
                     Cell cellEmpleado = row.createCell(iColumn);
-//                    cellEmpleado.setCellValue(imputacion.getIdProyecto().toString());
                     cellEmpleado.setCellValue(imputacion.getEmpleados().getIdCiaEmpleado().toString());
                     // Empleado
                     iColumn++;

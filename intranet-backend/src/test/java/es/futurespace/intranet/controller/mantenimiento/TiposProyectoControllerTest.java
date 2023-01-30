@@ -1,14 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -120,7 +117,7 @@ public class TiposProyectoControllerTest {
             Mockito.when(tiposProyectoService.bajaTipoProyectos(Mockito.anyInt(), Mockito.anyString()))
                     .thenReturn(proyectos);
 
-            result = tiposProyectoController.BajaTiposProyecto(0);
+            result = tiposProyectoController.bajaTiposProyecto(0);
         } catch (Exception e) {
             Assert.fail();
         }

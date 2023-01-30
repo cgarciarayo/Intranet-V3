@@ -35,7 +35,6 @@ public class ContactoController {
     private static final Logger log = LogManager.getLogger(ContactoController.class);
     private static final String URI = "/api/contactos/";
 
-
     private final ContactosService contactosService;
 
     @Autowired

@@ -109,8 +109,8 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre",  width: "50%", align: 'left',class: "headerTableColor"},
-        //{text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
+        {text: this.$t("lName"), value: "nombre",cellClass: 'text-truncate truncate-config',  width: "20%", align: 'left',class: "headerTableColor"},
+        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: "30%",class: "headerTableColor"},
         {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "10%", align: 'left',class: "headerTableColor"},
         {text: this.$t("lPeriodicity"), value: "periodicidad", width: "10%", align: "left",class: "headerTableColor"},
         {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "10%",class: "headerTableColor"},

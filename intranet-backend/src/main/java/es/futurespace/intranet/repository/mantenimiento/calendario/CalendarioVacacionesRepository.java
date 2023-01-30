@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 
 import javax.transaction.Transactional;
 import java.sql.Date;
-import java.time.Year;
 
 @Transactional
 public interface CalendarioVacacionesRepository extends JpaRepository<CaCalendariosVacaciones, Integer> {

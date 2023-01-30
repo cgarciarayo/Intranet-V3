@@ -11,7 +11,7 @@
                 v-bind="attr"
                 v-on="on"
             >
-                <span class="truncate-table-control" :style="{maxWidth: textMaxLength*12 +'px', textDecoration: lineThroughText ? lineThrough : none}">{{ tooltipText }}</span>
+                <span class="truncate-table-control" :style="{maxWidth: textMaxLength*18 +'px', textDecoration: lineThroughText ? lineThrough : none}">{{ tooltipText }}</span>
             </span>
         </template>  
         <span>{{ conditionalText ? conditionalText : tooltipText }}</span>

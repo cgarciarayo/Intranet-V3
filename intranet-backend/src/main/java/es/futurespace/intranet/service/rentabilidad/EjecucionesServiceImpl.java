@@ -394,8 +394,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                             dateEjecucion, ejecucion.getValue());
                 }
                 //Si se intenta guardar a pasado sin rol de administrador se lanza una excepción
-                else if (ejecucion.getValue() == null && (!dateEjecucion.toLocalDate().isBefore(limitDate2Update) ||
-                        (userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin))) {
+                else if (!dateEjecucion.toLocalDate().isBefore(limitDate2Update) || userPermissions.equals(ROLE_ADMIN.getIdRol()) && isEditableAPasadoPorAdmin) {
                     log.info(LogConstants.LOG_NULL_EXCEPTION,
                             userLoggedIn, idProyecto, tiposRentabilidadCache.getTipoRentabilidadById(idTipoRentabilidad).getDescripcion(),
                             dateEjecucion);
@@ -1148,9 +1147,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             List<RtEjecuciones> ejecucionesList;
             double sumatorioAuxHorasPuesto = 0.0;
             double costeTotalProyecto = 0.0;
-            double costePuesto = 0.0;
+            double costePuesto;
             double distribucionIngresos = 0.0;
-            double rentabilidadActualFinal = 0.0;
+            double rentabilidadActualFinal;
 
             try {
                 log.info(LogConstants.LOG_CALCULAR_RENTABILIDAD,
@@ -1343,42 +1342,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         }
     }
 
-    /**
-     * Servicio ejecutado tras guardar un proyecto con rentabilidad
-     * @param idProyecto
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void integrarIAsRentabilidadTrasGuardarProyecto(Integer idProyecto) throws IntranetException {
-        log.info(LogConstants.LOG_VOLCADO);
-        try {
-            LocalDate inicioMesAnterior = LocalDate.now().minusMonths(1).withDayOfMonth(1);
-            LocalDate inicioMesActual = LocalDate.now().withDayOfMonth(1);
-            LocalDateTime fechaFinIAs = LocalDateTime.now().minusWeeks(1);
-
-            //Si es primer viernes del mes actual, borramos las horas volcadas en rentabilidad
-            LocalDate primerViernesMes = LocalDate.now().with(TemporalAdjusters.firstInMonth(DayOfWeek.FRIDAY));
-            if (LocalDate.now().equals(primerViernesMes)) {
-                log.info(LogConstants.LOG_REINICIAR_CAMPOS);
-                List<Integer> idsProyectos = ejecucionesRepository.findIds();
-                for (int idProject : idsProyectos) {
-                    this.resetGradoAvance(idProject, Date.valueOf(inicioMesActual));
-                    log.info(LogConstants.LOG_HORAS_TABLA,
-                            idProject, inicioMesActual.getMonth().getDisplayName(TextStyle.FULL, Locale.forLanguageTag("es")));
-                }
-            }
-
-            this.integrarIAsRentabilidad(Date.valueOf(inicioMesAnterior).toString(), Date.valueOf(fechaFinIAs.toLocalDate()).toString(), Arrays.asList(idProyecto));
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_VOLCADO, e.getMessage());
-            logError.error(LogConstants.LOG_ERROR_RENTABILIDAD, Utilities.printStackTrace(e));
-            throw new IntranetException(LogConstants.LOG_ERROR_VOLCADO);
-        }
-    }
-
-
-
-
     @Transactional(rollbackFor = Exception.class)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
@@ -1394,7 +1357,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         try {
             // Fecha a partir de la cual entra en Producción Rentabilidad
             String fRent = "2020-08-05";
-            Date fInicioRent = null;
+            Date fInicioRent;
             fInicioRent = new Date((formato.parse(fRent)).getTime());
 
             List<RtEjecuciones> ejecuciones;
@@ -1455,10 +1418,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             //(Desarrollo del proyecto)
             try {
                 if (idsProyecto != null) {
-                    ias = iaImputacionesHorasRepository.imputacionesProyectoActivoByFechaInicioAndIdsProyectos(fInicioRent, idsPadres,
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos(fInicioRent, idsPadres,
                             fechaInicioIAs, inicioRango, finRango, idsProyecto);
                 } else {
-                    ias = iaImputacionesHorasRepository.imputacionesProyectoActivoByFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
                 log.info(LogConstants.LOG_CRON_FIN);
                 log.info(LogConstants.LOG_CRON_ANALIZAR, ias.size());

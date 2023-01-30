@@ -23,8 +23,7 @@ public interface AcFichajesErroneosRepository extends JpaRepository<AcFichajesEr
      * @return lista con los fichajes erróneos.
      */
     @Query("SELECT ac FROM AcFichajesErroneos ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin ORDER BY ac.horaFichaje ASC")
-    List<AcFichajesErroneos> getFichajesErroneosByFechas(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
-
+    List<AcFichajesErroneos> obtenerFichajesErroneosEntreFechas(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 
     /**
      * Query para obtener el registro del ultimo fichaje
@@ -32,6 +31,6 @@ public interface AcFichajesErroneosRepository extends JpaRepository<AcFichajesEr
      * @return el objeto AcFichajesErroneos del ultimo registro
      */
     @Query(value = "SELECT * FROM AC_FICHAJES_ERRONEOS ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajesErroneos getLastFichaje();
+    AcFichajesErroneos obtenerUltimoFichaje();
 
 }

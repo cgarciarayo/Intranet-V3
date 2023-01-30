@@ -11,7 +11,6 @@ import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepositor
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -26,7 +25,6 @@ import java.util.Optional;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 /**
@@ -166,36 +164,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             throw e;
         }
     }
-
-    /**
-     * Metodo que obtiene las unidades de ejecución activas en un período de tiempo
-     *
-     * @param userLoggedIn String con el usuario logado
-     * @param fechaInicio  Date con la fecha de inicio que selecciona el usuario
-     * @param fechaFin     Date con la fecha de final que selecciona el usuario
-     * @param userUidCia   Integer con la id del empleado en la compañía
-     * @return listado de objetos CtUnidadesEjecucion con las unidades de ejecución activas en el período seleccionado
-     */
-    public List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(java.sql.Date fechaInicio,
-                                                                           java.sql.Date fechaFin, Integer userUidCia,
-                                                                           String userLoggedIn) {
-        try {
-            List<CtUnidadesEjecucion> unidadesEjecucion;
-
-            unidadesEjecucion = unidadEjecucionRepository.getAllActiveExecutionUnitsOnDateRange(fechaInicio, fechaFin);
-            log.debug(LogConstants.LOG_EJECUACION_SIZE, userLoggedIn, unidadesEjecucion.size());
-
-            return unidadesEjecucion;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
-
-    }
-
     /**
      * Metodo que obtiene una lista con todos las unidades de ejecucion en formato no pageable
      *
@@ -362,22 +330,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
     }
 
-    /**
-     * Metodo que obtiene una listado de ids de unidades de ejecucion a partir del idCia del empleado
-     *
-     * @param idCiaEmpleado idCia del empleado
-     * @return la lista de ids de unidades de ejecucion asociadas al empleado
-     */
-    @Override
-    public List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn) {
-        try {
-            return unidadEjecucionRepository.findUnidadEjecucionByIdCiaDirector(idCiaEmpleado);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 
     /**
      * Metodo para dar de baja de manera logica una Unidad de Ejecucion
@@ -407,6 +359,42 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
             log.debug(LogConstants.LOG_UNDS_EJEC_BAJA_MOD, userLoggedIn,
                     idUnidadEjecucion, deleteUnidadEjecucion.getIdCiaUsuarioBaja(), deleteUnidadEjecucion.getFechaBaja());
             return deleteUnidadEjecucion;
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    @Override
+    public CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
+        try {
+
+            CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion()).get();
+
+            if(unidadEjecucion != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
+                validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
+
+                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
+
+
+                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                oldUnidadEjecucion.setFechaBaja(null);
+                oldUnidadEjecucion.setIdCiaUsuarioBaja(null);
+                oldUnidadEjecucion.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldUnidadEjecucion.setFechaAlta(new Date(System.currentTimeMillis()));
+                unidadEjecucionRepository.save(oldUnidadEjecucion);
+
+                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, unidadEjecucion, unidadEjecucion.getIdCiaUsuarioAlta(), unidadEjecucion.getFechaAlta());
+                return oldUnidadEjecucion;
+            }else{
+                log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            }
+
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -502,55 +490,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
     }
 
-    /**
-     * Busca todos los proyectos en los que el empleado participa o participó como RT, RC, Director o TAM/SDM y
-     * obtiene las unidades de ejecución de esos proyectos
-     *
-     * @param fromActiveProjects si esta a true solo busca entre los proyectos activos y si está a false busca entre todos
-     * @return una lista con las unidades de ejecución encontradas
-     * @throws IntranetException si el usuario no tiene los roles necesarios
-     */
-    public List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        if (empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
-                && empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-                && empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null
-                && empleado.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
-                && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
-        }
-        try {
-            if (empleado.getRoles().stream().filter(
-                    rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-                log.info(LogConstants.LOG_EMPLOYEE_ADMIN_RCS, userLoggedIn);
-                if (fromActiveProjects) {
-                    log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT, userLoggedIn);
-                    return unidadEjecucionRepository.getAllEUFromActiveProjects();
-                } else {
-                    log.info(LogConstants.LOG_GET_RC_ALL_PROJECT, userLoggedIn);
-                    return unidadEjecucionRepository.getAllEUFromAllProjects();
-                }
-            }
-
-            if (fromActiveProjects) {
-                log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT_USER, userLoggedIn);
-                return unidadEjecucionRepository.getAllEUFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
-            } else {
-                log.info(LogConstants.LOG_GET_RC_ALL_PROJECT_USER, userLoggedIn);
-                return unidadEjecucionRepository.getAllEUFromAllProjectsByUser(empleado.getIdCiaEmpleado());
-            }
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
 }
 
 

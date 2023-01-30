@@ -141,8 +141,7 @@ public class ContactosServiceImpl implements ContactosService {
             ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
             contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
 
-            CtContactos contactoReturn = contactosRepository.getContactoById(ctContactos.getIdContacto());
-            return contactoReturn;
+            return contactosRepository.getContactoById(ctContactos.getIdContacto());
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -212,13 +211,13 @@ public class ContactosServiceImpl implements ContactosService {
      * @param ctContactos -  CtContactos
      * @throws IntranetException Si no pasa la validacion se lanza la excepcion
      */
-    private void validateContacto(CtContactos ctContactos, Boolean esNuevo) throws IntranetException {
+    private void validateContacto(CtContactos ctContactos, boolean esNuevo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_VALID_CT_CONTACT,userLoggedIn, ctContactos);
 
         List<CtContactos> contactoSameEmail = contactosRepository.getCtContactosByEmail(ctContactos.getEmail());
         log.info(contactoSameEmail.size());
-        if(contactoSameEmail.size()>0 && esNuevo){
+        if(!contactoSameEmail.isEmpty() && esNuevo){
             log.error(LogConstants.LOG_EXIST_CONTACT, userLoggedIn,
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CONTACTO_ALREADY_EXISTS);

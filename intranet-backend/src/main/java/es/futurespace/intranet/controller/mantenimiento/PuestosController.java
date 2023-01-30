@@ -1,5 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
@@ -101,6 +102,24 @@ public class PuestosController {
         }
     }
 
+    @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ALTA_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtPuestos> altaPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_PUESTOS, userLoggedIn, RequestMethod.PUT);
+        try {
+            CtPuestos retrievedPuestos = puestosService.altaPuestos(puestos, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), puestos.getIdPuesto().toString())).body(retrievedPuestos);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtEstadosProyecto.class, puestos);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
     /**
      * GET  /puestos
      * Metodo que devuelve todos los puestos activos o totales en funcion del parametro de entrada
@@ -137,37 +156,6 @@ public class PuestosController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    /**
-     * GET  /puestos/:id
-     * Metodo que devuelve un puesto a partir del id
-     *
-     * @param id el id del elemento CtPuestos a devolver
-     * @return ResponseEntity con status 200 (OK) y body con el puesto
-     * ResponseEntity con status 400 (Bad Request)
-     * ResponseEntity con status 500 (Internal Server Error)
-     */
-    @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOID_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> getPuestos(@PathVariable Integer id) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try {
-            log.info(LogConstants.LOG_GET_PUESTOS, userLoggedIn, RequestMethod.GET, id);
-            CtPuestos puestos = puestosService.getPuestos(id, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(puestos, httpStatus);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtPuestos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
     /**
      * DELETE  /puestos/:id
      * Metodo que borra de manera logica el puesto a partir de su id

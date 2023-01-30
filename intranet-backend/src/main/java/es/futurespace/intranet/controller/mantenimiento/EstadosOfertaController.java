@@ -29,8 +29,12 @@ public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
     private static final String URI_BASE = "/api/estadoOferta/";
 
+    private final EstadosOfertaService estadosOfertaService;
+
     @Autowired
-    EstadosOfertaService estadosOfertaService;
+    public EstadosOfertaController(EstadosOfertaService estadosOfertaService) {
+        this.estadosOfertaService = estadosOfertaService;
+    }
 
 
     /**
@@ -274,7 +278,25 @@ public class EstadosOfertaController {
             throw new IntranetException(Void.class);
         }
     }
-
+    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> altaEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtEstadosOferta.class, estadoOferta);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
@@ -286,6 +308,7 @@ public class EstadosOfertaController {
             throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
+
 
 
 }

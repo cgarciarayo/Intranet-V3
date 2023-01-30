@@ -95,28 +95,6 @@ public class PuestosControllerTest{
         Assert.assertEquals(HttpStatus.OK, result2.getStatusCode());
         Assert.assertTrue(!result2.getBody().isEmpty());
     }
-
-    @Test
-    public void testTestGetPuestos() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CtPuestos> result = null;
-
-        try{
-            CtPuestos ctPuestos = new CtPuestos();
-            ctPuestos.setIdPuesto(0);
-
-            Mockito.when(puestosService.getPuestos(Mockito.any(),Mockito.any()))
-                    .thenReturn(ctPuestos);
-
-            result = puestosController.getPuestos(Integer.valueOf(0));
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-
-    }
-
     @Test
     public void testBajaPuestos() {
         MockSecurityTest.mockSecurity();
@@ -137,5 +115,25 @@ public class PuestosControllerTest{
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+    }
+    @Test
+    public void testAltaPuestos() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtPuestos> result = null;
+
+        try {
+            CtPuestos puestos = new CtPuestos();
+            puestos.setIdPuesto(0);
+
+            Mockito.when(puestosService.altaPuestos(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(puestos);
+
+            result = puestosController.altaPuestos(puestos);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
     }
 }
