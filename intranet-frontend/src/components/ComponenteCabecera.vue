@@ -785,6 +785,7 @@ export default {
   props:{
     pageTitle:{type: String, required: true},
     search:{type: String},
+    originView:{type: String},
     filterSearchFunction:{type: Function},
     filterActiveFunction:{type: Function},
     addTarjInvFunction:{type: Function},
