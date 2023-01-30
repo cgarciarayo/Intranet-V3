@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull;
 @Table(name="CT_CONTACTOS")
 public class CtContactos {
 	@Id
-	@Column(name="idContacto",length = 6, nullable = false)
+	@Column(name="idContacto",length = 6)
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idContacto;
 	
