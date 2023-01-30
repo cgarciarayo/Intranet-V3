@@ -119,6 +119,12 @@ export default {
     this.getDirectores()
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -243,16 +249,17 @@ export default {
     },
     getEU () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
       unidadesEjecucionService.getEU(this.filterActive)
         .then((response) => {
           this.elements = response.data
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -262,9 +269,10 @@ export default {
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
         .then((response) => {
           this.productManagers = response.data
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -273,11 +281,11 @@ export default {
       let idRolDirector = 4
       empleadosService.getEmployeesByIdRol(idRolDirector)
         .then((response) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.directores = response.data
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
