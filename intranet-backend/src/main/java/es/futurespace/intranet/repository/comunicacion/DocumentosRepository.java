@@ -40,7 +40,4 @@ public interface DocumentosRepository extends JpaRepository<CmDocumentos, Intege
                         @Param("fechaPublicacion") Date fechaPublicacion,
                         @Param("idCiaEmpleado") Integer idCiaEmpleado);
 
-    @Modifying
-    @Query(value = "DELETE FROM CmDocumentos d WHERE d.idDocumento = :idDocumento")
-    void deleteDocumentByID(@Param("idDocumento") Integer idDocumento);
 }

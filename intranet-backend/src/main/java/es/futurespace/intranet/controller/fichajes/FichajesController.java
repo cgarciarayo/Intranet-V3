@@ -36,9 +36,7 @@ public class FichajesController {
 
     private static final Logger log = FsLogManager.getLogger(FichajesController.class);
 
-
     private final FichajeOnlineService fichajeOnlineService;
-
 
     @Autowired
     public FichajesController(FichajeOnlineService fichajeOnlineService) {

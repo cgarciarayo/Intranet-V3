@@ -161,8 +161,8 @@ public class CompaniaServiceImpl implements CompaniaService {
             log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_COMPANY,
                     userLoggedIn,
                     RequestMethod.POST);
-            CoCompania cl = companiaRepository.getOne(compania.getIdCompania());
-            return cl;
+
+            return companiaRepository.getOne(compania.getIdCompania());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

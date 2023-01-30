@@ -33,4 +33,7 @@ public interface ProbabilidadesVentaRepository extends JpaRepository<CtProbabili
     void dischargeProbabilidadesVenta(@Param("idProbabilidadesVenta") Integer idProbabilidadesVenta,
                                       @Param("fechaBaja") Date fechaBaja,
                                       @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
+
+
+    boolean existsByProbabilidad(Integer probabilidad);
 }

@@ -33,7 +33,7 @@
                         :flagNombre="true">
       </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
   </div>
 </template>
 
@@ -146,6 +146,17 @@ export default {
                 }
               })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateEstadoOferta(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+      })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -180,6 +191,17 @@ export default {
             this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+    },
+    activateEstadoOferta (item) {
+      estadosOfertaService.activateEstadoOferta(item)
+        .then(() => {
+          this.retrieveEstadosOferta()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     dischargeEstadoOferta () {
       this.dialogLoadSpinner = true

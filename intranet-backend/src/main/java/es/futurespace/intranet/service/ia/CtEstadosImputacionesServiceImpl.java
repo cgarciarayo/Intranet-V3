@@ -10,16 +10,16 @@ import java.util.List;
 @Service
 public class CtEstadosImputacionesServiceImpl implements CtEstadosImputacionesService {
 
+    private final CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
 
     @Autowired
-    CtEstadosImputacionesRepository ctEstadosImputacionesRepository;
+    public CtEstadosImputacionesServiceImpl(CtEstadosImputacionesRepository ctEstadosImputacionesRepository) {
+        this.ctEstadosImputacionesRepository = ctEstadosImputacionesRepository;
+    }
 
     @Override
     public List<CtEstadosImputaciones> getAll() {
-
-        List<CtEstadosImputaciones> estadosIAs = ctEstadosImputacionesRepository.findAll();
-        return estadosIAs;
-
+        return ctEstadosImputacionesRepository.findAll();
     }
 
 }

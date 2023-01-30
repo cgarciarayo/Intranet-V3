@@ -33,9 +33,12 @@ public class TiposActividadController {
 
     private static final Logger log = FsLogManager.getLogger(TiposActividadController.class);
 
+    private final TiposActividadService tiposActividadService;
 
     @Autowired
-    private TiposActividadService tiposActividadService;
+    public TiposActividadController(TiposActividadService tiposActividadService) {
+        this.tiposActividadService = tiposActividadService;
+    }
 
     /**
      * POST  /ctTipoActividad : Crear un nuevo TipoActividad
@@ -135,7 +138,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
-    public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) {
+    public List<CtTiposActividad> getAllTipoActividad(boolean filterActive) throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LOG_INFO + "all tipoActividad", userLoggedIn, RequestMethod.GET);
@@ -158,7 +161,7 @@ public class TiposActividadController {
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<CtTiposActividad> getAllTipoActividadIA() {
+    public List<CtTiposActividad> getAllTipoActividadIA() throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_ALLTIPOACTIVIDAD, userLoggedIn, RequestMethod.GET);
@@ -198,6 +201,25 @@ public class TiposActividadController {
         }
     }
 
+    @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposActividad> altaTiposActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_TIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
+        try {
+            CtTiposActividad retrievedTipoActividad = tiposActividadService.altaTiposActividad(tipoActividad, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(), tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtTiposActividad.class, tipoActividad);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+
     /**
      * GET  /tipoActividad : devuelve Actividad comercial/ Preventa & Desarrollo de proyecto/Producto
      *
@@ -207,7 +229,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
-    public List<CtTiposActividad> getAllTipoActividadIQA() {
+    public List<CtTiposActividad> getAllTipoActividadIQA() throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_TIPOACTIVIDAD20_21, userLoggedIn, RequestMethod.GET);
@@ -226,7 +248,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
-    public List<CtTiposActividad> getAllTipoActividadIQAFuture() {
+    public List<CtTiposActividad> getAllTipoActividadIQAFuture() throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_TIPOACTIVIDAD1_21, userLoggedIn, RequestMethod.GET);
@@ -245,7 +267,7 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN +"')") // se llama desde Largo Plazo
-    public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo() {
+    public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo() throws IntranetException {
         long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_TIPOACTIVIDAD21, userLoggedIn, RequestMethod.GET);

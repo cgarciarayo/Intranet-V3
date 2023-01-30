@@ -28,4 +28,5 @@ public interface TipoDesarrolloService {
 
     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
     CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
+    CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws Exception;
 }

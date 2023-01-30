@@ -146,23 +146,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
             @Param("idEstadoImputacion") Integer idEstadoImputacion);
 
     /**
-     * Queery para traer todas las imputaciones de Ia periodo imputaciones, igual que el anterior pero con el estado
-     * para la vista de IAs Administracion
-     *
-     * @param fechaInicio        fecha inicio del intervalo
-     * @param fechaFin           fecha fin del intervalo>
-     * @param idEstadoImputacion estado de la imputación
-     * @return lista con los registros obtenidos
-     **/
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio = :fechaInicio AND ia.fechaFin = :fechaFin AND " +
-            "ia.idEstadoImputacion = :idEstadoImputacion AND ia.idCiaEmpleado = :idCiaEmpleado")
-    IaPeriodoImputaciones getImputacionesByDateIdImputacionIdCia(
-            @Param("fechaInicio") Date fechaInicio,
-            @Param("fechaFin") Date fechaFin,
-            @Param("idEstadoImputacion") Integer idEstadoImputacion,
-            @Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    /**
      * Query para obtener las imputaciones de un periodo, estado y empleados determinados
      *
      * @param idEmpleados id de los empleados a obtener
@@ -203,16 +186,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
 
 
     ////////////// CONSULTA DE ESTADO DE VALIDACIONES RESPONSABLES TÉCNICOS ////////////////
-
-    /**
-     * Consulta para obtener el estado de las IAs dentro de un rango de fechas y con responsable técnico
-     **/
-    @Query(value = "SELECT ia FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
-            "AND ia.idCiaValidador IN (:idRT)")
-    List<IaPeriodoImputaciones> getValidationStatusWithRT(@Param("fechaInicio") Date fechaInicio,
-                                                          @Param("fechaFin") Date fechaFin,
-                                                          @Param("idRT") List<Integer> idRT);
-
 
     /**
      * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado
@@ -260,20 +233,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                                     @Param("idProyecto") Integer idProyecto,
                                                                     @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
 
-
-    /**
-     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas  para el proyecto 0 sin importar estado
-     **/
-    @Query(value = "SELECT ia.imputacionProyecto.periodoImputacion.idPeriodoImputacion FROM IaImputacionesHoras ia WHERE " +
-            "ia.imputacionProyecto.periodoImputacion.fechaInicio >= :fechaInicio AND ia.imputacionProyecto.periodoImputacion.fechaFin <= :fechaFin " +
-            "AND ia.imputacionProyecto.idProyecto = :idProyecto " +
-            "AND ia.imputacionProyecto.periodoImputacion.idCiaEmpleado IN (:idCiaEmpleados)")
-    List<Integer> getIdPeriodosByDatesAndEmployee(@Param("fechaInicio") Date fechaInicio,
-                                                  @Param("fechaFin") Date fechaFin,
-                                                  @Param("idProyecto") Integer idProyecto,
-                                                  @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
-
-
     /**
      * Consultar los idImputacion de los periodos anteriores de IAs pendientes por validar de un manager
      */
@@ -285,14 +244,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
                                                             @Param("idEstadoImputacion") Integer idEstadoImputacion,
                                                             @Param("idProyecto") Integer idProyecto,
                                                             @Param("idCiaEmpleados") List<Integer> idCiaEmpleados);
-
-
-    /**
-     * Consultar los idImputacion de las imputaciones dentro de un rango de fechas de un estado determinado
-     **/
-    @Query(value = "SELECT ia.idCiaEmpleado FROM IaPeriodoImputaciones ia WHERE ia.idPeriodoImputacion IN (:idPeriodosImputacion)")
-    List<Integer> getIdEmpleadosByIdsPeriodos(@Param("idPeriodosImputacion") List<Integer> idPeriodosImputacion);
-
     /**
      * Query para actualizar el estado de una imputación
      *
@@ -316,7 +267,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
 
     ////////////////  CONSULTAS PARA ESTADO VALIDACIONES MANAGERS ///////////
 
-
     /**
      * Consulta dinámica para obetener los managers en un rango de fechas de periodos de validaciones
      * tiene un parámetro opcional que es una lista de ids de los managers que deseamos consultar para filtrar mas la consulta
@@ -325,7 +275,6 @@ public interface PeriodoImputacionesRepository extends JpaRepository<IaPeriodoIm
      * @param fechaFin    fecha donde acaba la búsqueda
      * @param idsManagers este parámetro es opcional, es una lista de ids de los managers que queremos conultar
      **/
-
     @Query(value = "SELECT ia.empleado.manager FROM IaPeriodoImputaciones ia WHERE ia.fechaInicio >= :fechaInicio AND ia.fechaFin <= :fechaFin " +
             "AND ( :#{#idsManagers.isEmpty()} = true OR ia.empleado.idCiaManager IN (:idsManagers))")
     Set<EmEmpleados> getManagersStatusValidations(@Param("fechaInicio") Date fechaInicio,

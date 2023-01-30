@@ -20,7 +20,7 @@
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="getPositions"
+                         :filter-active-function="getPuestos"
                          :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
@@ -34,7 +34,7 @@
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
   </div>
 </template>
 
@@ -107,6 +107,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -132,9 +138,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -152,6 +156,17 @@ export default {
               }
       })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activarPuesto(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+      })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -164,7 +179,7 @@ export default {
       this.resetearEditedItem()
     },
     deleteItemConfirm () {
-      this.deletePosition()
+      this.eliminarPuesto()
       this.closeDelete()
     },
     saveItemConfirm (editedItem) {
@@ -173,48 +188,67 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
                 if (result.isConfirmed) {
-                    this.sendPosition(editedItem)
+                    this.crearPuesto(editedItem)
                     this.close()
                 } else if (result.isDismissed) {
                   this.close()
                 }
         })
     },
-    getPositions () {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+    getPuestos () {
+
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
       puestosService.retrievePositions(this.filterActive)
         .then((response) => {
           this.elements = response.data
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    deletePosition () {
+    eliminarPuesto () {
+      this.activaSpinner()
       this.editedItem.conRentabilidad=false
-      puestosService.deletePosition(this.editedItem.idPuesto)
+      puestosService.eliminarPuesto(this.editedItem.idPuesto)
         .then(() => {
-          this.getPositions()
+          this.desactivaSpinner()
+          this.getPuestos()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
+          this.desactivaSpinner()
           this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    sendPosition (editedItem) {
+    activarPuesto (item) {
+      this.activaSpinner()
+      puestosService.activatePosition(item)
+        .then(() => {
+          this.getPuestos()
+          this.desactivaSpinner()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.desactivaSpinner()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    crearPuesto (editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idPuesto === -1) {
+        this.activaSpinner()
         puestosService.addPosition(this.editedItem)
           .then(() => {
-            this.getPositions()
+            this.desactivaSpinner()
+            this.getPuestos()
             this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
@@ -223,9 +257,11 @@ export default {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)          })
       } else {
+        this.desactivaSpinner()
         puestosService.updatePosition(this.editedItem)
           .then(() => {
-            this.getPositions()
+            this.desactivaSpinner()
+            this.getPuestos()
             this.resetearEditedItem()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
@@ -259,7 +295,7 @@ export default {
     },
   },
   mounted () {
-    this.getPositions()
+    this.getPuestos()
   }
 }
 </script>

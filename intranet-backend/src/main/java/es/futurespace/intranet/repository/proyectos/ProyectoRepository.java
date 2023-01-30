@@ -320,12 +320,6 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
     @Query(value = "SELECT COUNT(p) FROM PrPedidos p WHERE p.idProyecto =:idProyecto AND p.fechaBaja IS NULL")
     Integer checkActiveDelivery(@Param("idProyecto") Integer idProyecto);
 
-    //@Query(value="SELECT p.idCliente FROM PrProyectos P WHERE p.idCliente IN(:idsCliente)" +
-    //        "AND p.idUnidadEjecucion IN(SELECT ue.idUnidadEjecucion FROM CtUnidadesEjecucion ue " +
-    //        "WHERE ue.idCiaPM =:idCiaPM)")
-    //List<Integer> getAllIdCiaClientFromPM(@Param("idsCliente") List<Integer> idsCliente,
-    //                                      @Param("idCiaPM") Integer idCiaPM);
-
     ///////////////////////////////// Vacaciones ////////////////////////////////////
 
     @Query(value = "SELECT p FROM PrProyectos as p WHERE p.idProyecto IN ( " +
@@ -390,10 +384,10 @@ public interface ProyectoRepository extends GenericRepository<PrProyectos>, JpaR
 
 
     /**
-     * Querys para selctor de proyectos siendo RT
+     * Querys para selector de proyectos siendo RT
      *
      * @param pageable
-     * @param idCiaRT
+     * @param idCiaEmpleado
      * @return
      */
     @Query(value = "SELECT * FROM PR_PROYECTOS p WHERE p.idCiaRT=:idCiaEmpleado", nativeQuery = true)

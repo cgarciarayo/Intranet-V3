@@ -10,10 +10,8 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.enums.RolesEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
@@ -241,41 +239,13 @@ public class RolesServiceImpl implements RolesService {
                 if (optionalProyectosRT.isPresent()) {//Verifico si es RT de algun proyecto
                     idRoles.add(rol); //Lo añado a la lista
                 }
-            } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol())) {
-                if (optionalProyectosRC.isPresent()) {
-                    idRoles.add(rol);
-                }
+            } else if (rol.equals(ROLE_RESP_COMERCIAL.getIdRol()) && optionalProyectosRC.isPresent()) {
+                idRoles.add(rol);
             }
         });
 
-        EmpleadosDTO empleadoAsignaciones = new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve
-
-        return empleadoAsignaciones;
+        return new EmpleadosDTO(idCiaEmpleado, idRoles); //Objeto que se devuelve
     }
-
-    /**
-     * Metodo que recupera las diferentes opciones de filtrado de proyectos segun el rol del empleado
-     *
-     * @param idCiaEmpleado id del empleado del que se quieren ver las opciones de filtrado de proyectos
-     * @return listado de opciones de filtrado
-     */
-    @Override
-    public List<Integer> getFilterOptionsByIdCia(Integer idCiaEmpleado) {
-        List<Integer> roles = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(idCiaEmpleado);
-        List<Integer> filterOptions = new ArrayList<>();
-
-        if (roles.contains(RolesEnum.ROLE_ADMIN.getIdRol()) || roles.contains(RolesEnum.ROLE_DIRECTOR.getIdRol())) {
-            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
-            filterOptions.add(Constants.FILTER_OPTION_EU);
-            filterOptions.add(Constants.FILTER_OPTION_ALL);
-        } else if (roles.contains(RolesEnum.ROLE_JEFE_PROYECTO.getIdRol()) || roles.contains(RolesEnum.ROLE_RESP_COMERCIAL.getIdRol())) {
-            filterOptions.add(Constants.FILTER_OPTION_RESP_TECNICO);
-            filterOptions.add(Constants.FILTER_OPTION_RESP_COMERCIAL);
-        }
-        return filterOptions;
-    }
-
 
     /**
      * Metodo para validar que el id de un rol no sea nulo o menor que cero

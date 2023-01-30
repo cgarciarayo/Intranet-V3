@@ -137,4 +137,24 @@ public class ProbabilidadesVentaControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         //Assert.assertNotNull(result.getBody());
     }
+    @Test
+    public void testAltaProbabilidadesVenta() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtProbabilidadesVenta> result = null;
+
+        try {
+            CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
+            ctProbabilidadesVenta.setIdProbabilidadesVenta(0);
+
+            Mockito.when(probabilidadesVentaService.altaProbabilidadesVenta(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(ctProbabilidadesVenta);
+
+            result = probabilidadesVentaController.altaProbabilidadesVenta(ctProbabilidadesVenta);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
 }

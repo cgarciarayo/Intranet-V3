@@ -2,12 +2,7 @@ package es.futurespace.intranet.service;
 
 
 import es.futurespace.intranet.repository.GenericRepository;
-import es.futurespace.intranet.specification.SearchOperation;
-import es.futurespace.intranet.specification.SpecificationBuilder;
 import es.futurespace.intranet.utils.constants.Constants;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import javax.persistence.Column;
@@ -24,8 +19,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Optional;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Service
 public abstract class GenericServiceImpl<T, J extends GenericRepository> implements GenericService<T, Long> {
@@ -43,6 +36,9 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
     }
 
 
+    /*
+    Búsqueda por especificaciones, por si acaso se muda a ello en un futuro
+
     public Page<T> findAllBySpecification(String search, Pageable page) {
         SpecificationBuilder builder = new SpecificationBuilder();
         String operationSetExper = String.join("|", SearchOperation.SIMPLE_OPERATION_SET);
@@ -55,6 +51,8 @@ public abstract class GenericServiceImpl<T, J extends GenericRepository> impleme
         Specification<T> spec = builder.build();
         return genericRepository.findAll(spec, page);
     }
+
+     */
 
     /**
      * Actualiza la fecha de Baja del Objeto a partir de su id

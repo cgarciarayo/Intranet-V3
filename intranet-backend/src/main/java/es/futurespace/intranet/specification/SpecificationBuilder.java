@@ -44,7 +44,7 @@ public class SpecificationBuilder {
      * @return this
      **/
     public <T> org.springframework.data.jpa.domain.Specification<T> build() {
-        if (params.size() == 0) {
+        if (params.isEmpty()) {
             return null;
         }
         org.springframework.data.jpa.domain.Specification<T> result = new Specification<>(params.get(0));

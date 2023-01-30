@@ -30,11 +30,10 @@ public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
     private static final String URI_BASE = "/api/tiposDesarrollo/";
 
-
     private final TipoDesarrolloService tipoDesarrolloService;
 
     @Autowired
-    TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService) {
+    public TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService) {
         this.tipoDesarrolloService = tipoDesarrolloService;
     }
 
@@ -227,6 +226,26 @@ public class TipoDesarrolloController {
             throw new IntranetException(CtTiposDesarrollo.class);
         } finally {
             log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), HttpStatus.OK);
+        }
+    }
+
+    @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> altaTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_TIPODESARROLLO, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtTiposDesarrollo retrievedTipoDesarrollo = tipoDesarrolloService.altaTipoDesarrollo(tipoDesarrollo, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposDesarrollo.class.getName(), tipoDesarrollo.getIdTipoDesarrollo().toString())).body(retrievedTipoDesarrollo);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtTiposDesarrollo.class, tipoDesarrollo);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {

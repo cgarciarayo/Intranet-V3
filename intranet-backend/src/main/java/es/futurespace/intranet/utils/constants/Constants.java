@@ -1,15 +1,14 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
  * Constantes de la aplicación.
  */
-@NoArgsConstructor
 public final class Constants {
+
+    private Constants() {}
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
@@ -234,11 +233,11 @@ public final class Constants {
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
 
-    public static final String ROLE_EMPLEADO = "ROLE_MANAGER";
+    public static final String ROLE_MANAGER = "ROLE_MANAGER";
 
-    public static final String ROLE_EMPLEADO2 = "ROLE_JEFE_PROYECTO";
+    public static final String ROLE_JEFE_PROYECTO = "ROLE_JEFE_PROYECTO";
 
-    public static final String ROLE_EMPLEADO3 = "ROLE_VALIDADOR";
+    public static final String ROLE_VALIDADOR = "ROLE_VALIDADOR";
 
     public static final String ESTADO_EMPLEADO = "Manager";
 
@@ -572,5 +571,8 @@ public final class Constants {
     public static final String FECHA_BAJA = "fechaBaja";
     public static final String GET = "get";
     public static final String SET = "set";
+
+    public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
+
 }
 

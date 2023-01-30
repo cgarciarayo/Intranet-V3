@@ -10,9 +10,6 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
@@ -23,16 +20,16 @@ import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,14 +48,13 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
-public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, ProyectoRepository>
-        implements ProyectoService {
+public class ProyectoServiceImpl implements ProyectoService {
 
     // Constant class
     private static final Logger log = LogManager.getLogger(ProyectoServiceImpl.class);
@@ -66,7 +62,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     private static final Integer PEDIDO = Constants.PEDIDO;
     private static final Integer PROPUESTA = Constants.INICIOS_FALLIDOS_PERMITIDOS ;
     private static final Integer ACUERDO = Constants.FILTER_OPTION_ALL;
-    private static final Integer PERDIDA = Constants.PERDIDA;;
+    private static final Integer PERDIDA = Constants.PERDIDA;
     private static final Integer CIERRE = Constants.CIERRE;
     private static final Integer FINALIZADA =Constants.FINALIZADA;
 
@@ -100,7 +96,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                                ValidadoresService validadoresService, ClienteRepository clienteRepository,
                                PedidoRepository pedidoRepository,
                                EmailService emailService, RolesEmpleadoRepository rolesEmpleadoRepository, RtEstadosRentabilidadRepository rtEstadosRentabilidadRepository) {
-        super(proyectoRepository, entityManager);
+        super();
         this.proyectoRepository = proyectoRepository;
         this.equiposTrabajoRepository = equiposTrabajoRepository;
         this.equiposTrabajoService = equiposTrabajoService;
@@ -573,20 +569,11 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
                     throw new IntranetException(OFFER_VALUE_IS_NULL);
                 }
 
-                //Guardar Proyecto
-                super.updateObject(proyecto);
-
                 //Guardar Responsables y validadores
                 validadoresService.updateValidadoresProyecto(proyectosDTO.getValidadores(), idProyecto);
 
-                //Equipos de trabajo
-                //equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEquiposTrabajo(), proyectosDTO.getProyecto().getIdProyecto());
-
                 //Empleados equipo de trabajo
                 equiposTrabajoService.updateEquipoTrabajo(proyectosDTO.getEmpleadosEquipo(), proyectosDTO.getProyecto().getIdProyecto());
-
-                //Gestionar Documentación
-
 
                 //Enviar correos a los responsables si corresponde
                 if (!idCiaCurrentRt.equals(proyectosDTO.getProyecto().getIdCiaRT())) {
@@ -695,42 +682,6 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
         this.checkRTPermissions();
         try {
             return equiposTrabajoRepository.getEmployeesByProjectsIds(projectsIds);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para obtener los RTs de los proyectos identificados por su id.
-     *
-     * @return lista con los RTs.
-     */
-    public List<EmEmpleados> getRTsByIdProjects(List<Integer> projectsIds) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
-        this.checkDirectorPermissions();
-        try {
-            return proyectoRepository.getRTsByIdProjectsLimited(projectsIds);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método para obtener los RCs de los proyectos identificados por su id.
-     *
-     * @return lista con los RTs.
-     */
-    public List<EmEmpleados> getRCsByIdProjects(List<Integer> projectsIds) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_LIST_PROYECTOS3, userLoggedIn, projectsIds);
-        this.checkDirectorPermissions();
-        try {
-            return proyectoRepository.getRCsByIdProjectsLimited(projectsIds);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -1039,13 +990,13 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
     }
 
     private void validateReservedNames(ProyectosDTO proyectosDTO) throws IntranetException {
-        final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+        final String regex = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
         String nombre = proyectosDTO.getProyecto().getNombre();
 
-        final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+        final Matcher matcher = pattern.matcher(nombre);
 
-        if (MATCHER.find()) {
+        if (matcher.find()) {
             log.error(LogConstants.LOG_VALID_NOMBRE3,
                     SecurityUtils.getCurrentUserLogin(), IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);
@@ -1140,14 +1091,7 @@ public class ProyectoServiceImpl extends GenericServiceImpl<PrProyectos, Proyect
      **/
     private String formatDate(Date fecha) {
         SimpleDateFormat formato = new SimpleDateFormat(Constants.FORMAT_STRING);
-        String result = formato.format(fecha);
-        return result;
+        return formato.format(fecha);
     }
 
-    /**
-     * Método para llamar a búsqueda por especificaciones
-     **/
-    public Page<PrProyectos> findAllBySpecification(String search, Pageable page) {
-        return super.findAllBySpecification(search, page);
-    }
 }

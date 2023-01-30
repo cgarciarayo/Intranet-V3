@@ -266,7 +266,7 @@ public class FichajesCron {
         LocalDateTime ldtHoy = LocalDate.now().atStartOfDay();
 
         // Obtengo la fecha del último registro de cálculo de horas
-        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.findMantenimientoById(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+        AcMantenimientoFichajes mantenimientoFichajes = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         Date dateUltimoRegistro = mantenimientoFichajes.getFechaRegistro();
 
         // Convierto a LocalDateTime la fecha del último registro para poder incrementar en días su valor
@@ -286,7 +286,7 @@ public class FichajesCron {
 
             // actualizar la fecha de ldPuntero con la fecha de hoy a las 00:00 que es hasta donde se han calculado las horas totales
             Date fechaMantenimiento = java.util.Date.from(ldFechaPuntero.atZone(ZoneId.systemDefault()).toInstant());
-            acMantenimientoFichajesRepository.update(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
+            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaMantenimiento, MANTENIMIENTO_FICHAJES_HORAS_TOTALES);
         }
     }
 
@@ -300,7 +300,7 @@ public class FichajesCron {
     private void saveEmpleadosXDia(LocalDateTime fechaPuntero, List<EmEmpleados> listaEmpleados) {
 
         for (EmEmpleados empleado : listaEmpleados) {
-            List<AcFichajes> listaFichajes = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
+            List<AcFichajes> listaFichajes = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
                     java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
                     , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                     , empleado.getIdCiaEmpleado());
@@ -397,7 +397,7 @@ public class FichajesCron {
         int contadorDias = 0;
         do {
             fechaPuntero = fechaPuntero.minusDays(1);
-            fichajesList = acFichajesRepository.getFichajesByFechasAndIdCiaEmpleado(
+            fichajesList = acFichajesRepository.obtenerFichajesPorFechasIdCiaEmpleado(
                     java.util.Date.from(fechaPuntero.atZone(ZoneId.systemDefault()).toInstant())
                     , java.util.Date.from(fechaPuntero.plusDays(1).atZone(ZoneId.systemDefault()).toInstant())
                     , idCiaEmpleado);
@@ -486,13 +486,13 @@ public class FichajesCron {
         AcFichajes lastFichajeOficina;
         AcFichajes lastFichajeOnline;
         AcFichajes firstFichajeOnlinePeriod;
-        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
+        Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
 
         try {
             for (EmEmpleados empleado : listEmpleadosActivos) {
-                lastFichajeOficina = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                lastFichajeOficina = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                         empleado.getIdCiaEmpleado(), empleado.getIdOficina());
-                lastFichajeOnline = acFichajesRepository.getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(
+                lastFichajeOnline = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
                         empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
 
                 //Si existe un fichaje en la oficina se envía a la función que comprueba el fichaje
@@ -505,7 +505,7 @@ public class FichajesCron {
                 if ((lastFichajeOnline != null) &&
                         (lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje() ||
                                 lastFichajeOnline.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje())) {
-                    firstFichajeOnlinePeriod = acFichajesRepository.getFirstFichajeOfPeriod(empleado.getIdCiaEmpleado(),
+                    firstFichajeOnlinePeriod = acFichajesRepository.obtenerPrimerFichajeDePeriodo(empleado.getIdCiaEmpleado(),
                             ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
                     if (firstFichajeOnlinePeriod != null) {
                         this.checkConnectionTime(firstFichajeOnlinePeriod, empleado);
@@ -514,7 +514,7 @@ public class FichajesCron {
                     }
                 }
             }
-            acMantenimientoFichajesRepository.update(currentTimestamp, 2);
+            acMantenimientoFichajesRepository.actualizarMantenimientoFichaje(currentTimestamp, 2);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(),
                     e.getMessage());
@@ -527,8 +527,8 @@ public class FichajesCron {
     public int checkConnectionTime(@NotNull AcFichajes fichaje, @NotNull EmEmpleados empleado) throws MessagingException {
         ZoneId currentZoneId = ZoneId.of(Objects.requireNonNull(env.getProperty("spring.server.timezone")));
 
-        Date currentTimestamp = acFichajesRepository.getCurrentTimestamp();
-        Date lastCheckTimestamp = acMantenimientoFichajesRepository.findMantenimientoById(2).getFechaRegistro();
+        Date currentTimestamp = acFichajesRepository.obtenerFechaActualServidor();
+        Date lastCheckTimestamp = acMantenimientoFichajesRepository.obtenerMantenimientoFichaje(2).getFechaRegistro();
         ZonedDateTime currentDateTime = ZonedDateTime.ofInstant(currentTimestamp.toInstant(), currentZoneId);
         ZonedDateTime lastFichajeDateTime;
         AcFichajes cutOfSign;

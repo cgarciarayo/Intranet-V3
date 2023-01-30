@@ -1,16 +1,11 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TipoClienteService;
-import junit.framework.TestCase;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -145,6 +140,27 @@ public class TipoClienteControllerTest {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
+
+    @Test
+    public void testAltaTipoClientes() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtTiposCliente> result = null;
+
+        try {
+            CtTiposCliente tiposCliente = new CtTiposCliente();
+            tiposCliente.setIdTipoCliente(0);
+
+            Mockito.when(tipoClienteService.altaTipoCliente(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(tiposCliente);
+
+            result = tipoClienteController.altaTiposCliente(tiposCliente);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 }

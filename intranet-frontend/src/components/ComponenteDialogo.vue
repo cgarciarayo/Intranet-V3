@@ -129,6 +129,8 @@
                               :label="$t('lProvince')"
                               append-icon="mdi-map-marker-outline"
                               :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              :required="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              :rules="[rules.validations.required]"
                               return-object>
               </v-autocomplete>
             </v-col>
@@ -778,6 +780,7 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
+      this.editedItem = []
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []

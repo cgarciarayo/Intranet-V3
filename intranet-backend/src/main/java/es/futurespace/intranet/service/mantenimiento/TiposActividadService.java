@@ -18,20 +18,22 @@ public interface TiposActividadService {
 
     CtTiposActividad bajaTipoActividad(Integer idTipoActividad, String userLoggedIn) throws Exception;
 
-    List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive);
+    List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive) throws IntranetException;
 
-    List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn);
+    List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) throws IntranetException;
 
-    List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive);
+    List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) throws IntranetException;
 
     CtTiposActividad getTipoActividad(Integer idTipoActividad, String userLoggedIn) throws IntranetException;
 
-    List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn);
+    List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) throws IntranetException;
 
-    List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn);
+    List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) throws IntranetException;
 
-    List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn);
+    List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) throws IntranetException;
 
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
-                                                                String userLoggedIn);
+                                                                String userLoggedIn) throws IntranetException;
+
+    CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws Exception;
 }

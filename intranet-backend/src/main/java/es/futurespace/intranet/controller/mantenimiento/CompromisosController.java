@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -194,6 +193,25 @@ public class CompromisosController {
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, id);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtCompromisos> altaCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }

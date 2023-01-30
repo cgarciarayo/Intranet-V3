@@ -13,6 +13,8 @@ import static es.futurespace.intranet.utils.enums.RentabilidadEnum.*;
  */
 public class RentabilidadUtil {
 
+    private RentabilidadUtil() {}
+
     /**
      * Obtener la lista de ids de Tipo Calculo rentabilidad
      *

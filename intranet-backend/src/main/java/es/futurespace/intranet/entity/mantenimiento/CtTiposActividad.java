@@ -44,4 +44,5 @@ public class CtTiposActividad {
 
     @Column(name = "idCiaUsuarioBaja")
     private Integer idCiaUsuarioBaja;
+
 }

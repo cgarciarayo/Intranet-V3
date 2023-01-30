@@ -33,8 +33,12 @@ public class SectoresController {
 
     private static final Logger log = LogManager.getLogger(SectoresController.class);
 
+    private final SectoresService sectoresService;
+
     @Autowired
-    private SectoresService sectoresService;
+    public SectoresController(SectoresService sectoresService) {
+        this.sectoresService = sectoresService;
+    }
 
     /**
      * GET /sectores : método que devuelve todos los sectores
@@ -52,8 +56,7 @@ public class SectoresController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLoggedIn);
 
-        List<CtSectores> resultList = sectoresService.getAllSectores(userLoggedIn, filterActive);
-        return resultList;
+        return sectoresService.getAllSectores(userLoggedIn, filterActive);
     }
 
     /**
@@ -160,6 +163,25 @@ public class SectoresController {
         }
     }
 
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ALTA_SECTORES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtSectores> altaSector(@RequestBody CtSectores ctSectores) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_SECTOR, userLoggedIn, RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CtSectores retrievedSectores = sectoresService.altaSector(ctSectores, userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(), ctSectores.getIdSector().toString())).body(retrievedSectores);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CtSectores.class, ctSectores);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
     /**
      * DELETE /sectores/:id : metodo que da de baja el sector con "id" sin eliminarlo de la bbdd
      *
@@ -178,11 +200,8 @@ public class SectoresController {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
-
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
-            httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("sector", ctSectores.toString())).build();
-
         } catch (IntranetException e) {
             log.error(e);
             throw e;

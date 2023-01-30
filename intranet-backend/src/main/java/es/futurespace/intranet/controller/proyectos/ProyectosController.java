@@ -10,7 +10,6 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
-
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
@@ -259,8 +258,6 @@ public class ProyectosController {
             Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
 
-        // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
         String userLogged = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLogged);
 
@@ -659,112 +656,20 @@ public class ProyectosController {
     }
 
     /**
-     * GET/AllEmployeesByProjects
-     *
-     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
-     * @return Empleados de los proyectos asociados a unos proyectos determinados
-     */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
-    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSIDPROYECTO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployeessByProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        try {
-           checkCurrentUserIsLogged(userLogin);
-            List<EmEmpleados> empleados = proyectoService.getAllEmployeesByProjectsIds(projectsIds);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(empleados, httpStatus);
-
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            throw new IntranetException(EmEmpleados.class, projectsIds);
-
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET/AllEmployeesByProjects
-     *
-     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
-     * @return Empleados de los proyectos asociados a unos proyectos determinados
-     */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR')")
-    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERRTIDPROYECTOS_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRTsByIdProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        try {
-            checkCurrentUserIsLogged(userLogin);
-
-            List<EmEmpleados> empleados = proyectoService.getRTsByIdProjects(projectsIds);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(empleados, httpStatus);
-
-        } catch (IntranetException e) {
-          log.info(e);
-          throw e;
-        } catch (Exception e) {
-            throw new IntranetException(EmEmpleados.class, projectsIds);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET/AllEmployeesByProjects
-     *
-     * @param projectsIds Lista con los ids de los proyectos seleccionados para obtener sus empleados
-     * @return Empleados de los proyectos asociados a unos proyectos determinados
-     */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_JEFE_PROYECTO')" +
-            "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_MANAGER')")
-    @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERRCIDPROYECTOS_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getRCsByIdProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        try {
-           checkCurrentUserIsLogged(userLogin);
-            List<EmEmpleados> empleados = proyectoService.getRCsByIdProjects(projectsIds);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(empleados, httpStatus);
-
-        } catch (IntranetException e) {
-          log.info(e);
-          throw e;
-        } catch (Exception e) {
-            throw new IntranetException(EmEmpleados.class, projectsIds);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
+     * Busqueda por especificaciones para futuro
      * GET/getbyspecs
      *
      * @param search parámetro que contiene las condiciones de búsqueda, page permite devolver la lista por páginas
      * @return Proyectos asociados a los parámetros de búsqueda
-     */
-    @GetMapping(ApiConstants.PROYECTOCONTROLLER_OBTENERASOCIADOSPARAMETROS_PATH)
+
     @ResponseBody
     public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
         return proyectoService.findAllBySpecification(search, page);
     }
+     */
 
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
-        if (empleados == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }

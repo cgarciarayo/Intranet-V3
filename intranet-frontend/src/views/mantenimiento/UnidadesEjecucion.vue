@@ -38,7 +38,7 @@
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
 
   </div>
 </template>
@@ -119,6 +119,12 @@ export default {
     this.getDirectores()
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -162,6 +168,17 @@ export default {
             }
           })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateUnidadEjecucion(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -193,6 +210,17 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
+    activateUnidadEjecucion (item) {
+      unidadesEjecucionService.activateUnidadEjecucion(item)
+          .then(() => {
+            this.getEU()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+    },
     saveEU (editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idUnidadEjecucion === -1) {
@@ -221,16 +249,17 @@ export default {
     },
     getEU () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
       unidadesEjecucionService.getEU(this.filterActive)
         .then((response) => {
           this.elements = response.data
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -240,9 +269,10 @@ export default {
       empleadosService.getEmployeesByIdPuesto(idPuestoPM)
         .then((response) => {
           this.productManagers = response.data
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -251,11 +281,11 @@ export default {
       let idRolDirector = 4
       empleadosService.getEmployeesByIdRol(idRolDirector)
         .then((response) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.directores = response.data
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })

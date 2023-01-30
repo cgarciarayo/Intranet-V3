@@ -63,7 +63,10 @@ public class ImputacionesActividadController {
 
     @Autowired
     public ImputacionesActividadController(ImputacionesActividadService imputacionesActividadService, EmpleadosService empleadosService,
-                                           EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository, CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService, IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService) {
+                                           EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository,
+                                           CtEstadosImputacionesService ctEstadosImputacionesService, IaPeriodoImputacionesService iaPeriodoImputacionesService,
+                                           IaImputacionesHorasService iaImputacionesHorasService, EmailService emailService) {
+
         this.imputacionesActividadService = imputacionesActividadService;
         this.empleadosService = empleadosService;
         this.empleadosRepository = empleadosRepository;

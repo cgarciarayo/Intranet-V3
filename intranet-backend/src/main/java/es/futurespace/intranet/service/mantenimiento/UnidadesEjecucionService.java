@@ -5,7 +5,6 @@ import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 
-import java.sql.Date;
 import java.util.List;
 
 /**
@@ -36,6 +35,7 @@ public interface UnidadesEjecucionService {
             throws IntranetException;
 
     CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
 
     //Encuentra el empleado que es Director de una Unidad de ejecución
     EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
@@ -44,10 +44,4 @@ public interface UnidadesEjecucionService {
 
     List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion, String userLoggedIn);
 
-    List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
-                                                                    String userLoggedIn);
-
-    List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
-
-    List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

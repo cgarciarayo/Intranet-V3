@@ -28,4 +28,8 @@ public interface EstadosOfertaService {
 
     /* Da de baja el estado de oferta asociado al objeto estadoOferta  */
     CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception;
+
+    /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
+    CtEstadosOferta altaEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws Exception;
+
 }

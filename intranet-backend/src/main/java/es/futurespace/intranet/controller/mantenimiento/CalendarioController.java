@@ -37,6 +37,7 @@ public class CalendarioController {
     private static final Logger log = LogManager.getLogger(CalendarioController.class);
 
     private static final String URI_BASE = "/api/calendario/";
+
     private final CalendarioService calendarioService;
 
     @Autowired
@@ -45,7 +46,7 @@ public class CalendarioController {
     }
 
     /**
-     * GET  /calendario
+     * GET /calendario
      * Devuelve una lista con los objetos de tipo CaCalendario correspondientes a la oficina y el año especificados
      *
      * @return - ResponseEntity con status 200 (OK) y body con List<CaCalendarios>,

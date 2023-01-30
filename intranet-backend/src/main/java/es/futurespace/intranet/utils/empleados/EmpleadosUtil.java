@@ -8,6 +8,8 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
  */
 public class EmpleadosUtil {
 
+    private EmpleadosUtil() {}
+
     /**
      * Método de utilidad que genera un objeto del tipo EmpleadoManagerSelectorDTO a partir
      * de un objeto del tipo EmEmpleados

@@ -1,9 +1,7 @@
 package es.futurespace.intranet.service.proyectos;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -25,25 +23,14 @@ public class ProyectosCron {
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
-
-    private static final String MAIL_DATE_FORMAT = Constants.FORMAT_STRING;
-
     private static final String USER_LOGGED = Constants.USER_LOGGED;
-    private static final Integer USER_UIDCIA = 0;
-
-    //private final EmailService emailService;
-    //private final Environment env;
-    private final CalendarioService calendarioService;
-    private final EmpleadosRepository empleadosRepository;
 
     private final ProyectoRepository proyectoRepository;
 
     private static final Integer FINALIZADA =Constants.FINALIZADA;
 
 
-    public ProyectosCron(CalendarioService calendarioService, EmpleadosRepository empleadosRepository, ProyectoRepository proyectoRepository) {
-        this.calendarioService = calendarioService;
-        this.empleadosRepository = empleadosRepository;
+    public ProyectosCron(ProyectoRepository proyectoRepository) {
         this.proyectoRepository = proyectoRepository;
     }
 
@@ -56,16 +43,14 @@ public class ProyectosCron {
 
         try { //Acceder a todos los proyectos y actualizar
             LocalDate today = LocalDate.now();
-            Date SQLToday = Date.valueOf(today);
+            Date sqlToday = Date.valueOf(today);
 
             List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
 
             for (PrProyectos proyecto : listaProyectos) {
-                if (proyecto.getFechaFin() != null) {
-                    if (proyecto.getFechaFin().before(SQLToday)) {
-                        proyectoRepository.projectFinished(proyecto.getIdProyecto(), FINALIZADA);
-                        log.info(LogConstants.LOG_CRON, USER_LOGGED);
-                    }
+                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
+                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), FINALIZADA);
+                    log.info(LogConstants.LOG_CRON, USER_LOGGED);
                 }
             }
         } catch (Exception e) {

@@ -13,7 +13,7 @@ import javax.validation.constraints.NotNull;
 @Table(name="CT_CONTACTOS")
 public class CtContactos {
 	@Id
-	@Column(name="idContacto",length = 6, nullable = false)
+	@Column(name="idContacto",length = 6)
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer idContacto;
 	
@@ -87,7 +87,7 @@ public class CtContactos {
     private java.util.Date fechaAlta;
 	
 	@NotNull
-	@Column(name="idCiaUsuarioAlta",length = 4,nullable = false)
+	@Column(name="idCiaUsuarioAlta",length = 4)
 	@Type(type = "integer")
 	private Integer idCiaUsuarioAlta;
 

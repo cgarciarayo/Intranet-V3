@@ -34,7 +34,7 @@
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers"
                       :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
     </div>
 </template>
 
@@ -134,7 +134,7 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lActivateItem'),
           true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
@@ -191,6 +191,17 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateTipoDesarrollo(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
     addTipoDesarrollo (editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idTipoDesarrollo === -1) {
@@ -216,6 +227,17 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
+    },
+    activateTipoDesarrollo(item) {
+      tipoDesarrolloService.activateTipoDesarrollo(item)
+          .then(() => {
+            this.getAllTiposDesarrollo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateItem'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
     resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

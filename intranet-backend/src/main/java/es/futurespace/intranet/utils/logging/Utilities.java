@@ -11,6 +11,8 @@ public class Utilities {
 
     private static final Logger log = FsLogManager.getLogger(Utilities.class);
 
+    private Utilities(){}
+
     /**
      * Devuelve una cadena con la pila de ejecucion
      * USAR CON CUIDADO: PUEDE CARGAR EL SISTEMA

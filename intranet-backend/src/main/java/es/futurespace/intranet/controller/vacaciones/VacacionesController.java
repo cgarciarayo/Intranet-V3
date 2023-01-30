@@ -18,6 +18,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
@@ -54,16 +55,13 @@ public class VacacionesController {
     private final CalendarioService calendarioService;
     private final EmpleadosService empleadosService;
 
+    @Autowired
     public VacacionesController(VacacionesService vacacionesService, CalendarioService calendarioService,
                                 EmpleadosService empleadosService) {
         this.vacacionesService = vacacionesService;
         this.calendarioService = calendarioService;
         this.empleadosService = empleadosService;
     }
-
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    //////////////////////////////////////////////// SOLICITUDES/////////////////////////////////////////////////////////
-    ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
      * GET /vacaciones/calendario

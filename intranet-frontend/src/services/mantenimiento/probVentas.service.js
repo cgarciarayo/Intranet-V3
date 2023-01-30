@@ -4,6 +4,7 @@ export const probVentasService = {
     retrieveProbVentas,
     addProbVentas,
     deleteProbVentas,
+    activateProbVentas,
     updateProbVentas
 }
 
@@ -44,7 +45,17 @@ function deleteProbVentas (id) {
         }
     })
 }
-
+function activateProbVentas (probabilidadesVenta) {
+  return AXIOS({
+    method: 'put',
+    url: '/api/altaProbabilidadesVenta',
+    data: probabilidadesVenta,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
 // executes the request to update a probabilidadesVenta
 function updateProbVentas (probabilidadesVenta) {
     return AXIOS({

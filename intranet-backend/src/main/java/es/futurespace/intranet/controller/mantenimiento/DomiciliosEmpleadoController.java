@@ -2,13 +2,10 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.solicitudes.DomicilioDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.DomiciliosEmpleadoRepository;
 import es.futurespace.intranet.service.mantenimiento.DomicilioEmpleadoService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
@@ -22,7 +19,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
@@ -36,8 +32,12 @@ public class DomiciliosEmpleadoController {
 
     private static final Logger log = LogManager.getLogger(DomiciliosEmpleadoController.class);
 
+    private final DomicilioEmpleadoService domicilioEmpleadoService;
+
     @Autowired
-    private DomicilioEmpleadoService domicilioEmpleadoService;
+    public DomiciliosEmpleadoController(DomicilioEmpleadoService domicilioEmpleadoService) {
+        this.domicilioEmpleadoService = domicilioEmpleadoService;
+    }
 
 
     /**
@@ -164,7 +164,7 @@ public class DomiciliosEmpleadoController {
         checkCurrentUserIsLogged(userLoggedIn);
 
         try {
-            domicilioEmpleadoService.newAdress(domicilio, userUidCia);
+            domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             log.error(e);

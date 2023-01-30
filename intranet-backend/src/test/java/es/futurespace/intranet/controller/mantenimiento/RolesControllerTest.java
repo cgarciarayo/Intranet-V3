@@ -1,14 +1,12 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 
-import es.futurespace.intranet.entity.mantenimiento.*;
-import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.dto.EmpleadosDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
+import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
-import es.futurespace.intranet.service.mantenimiento.PuestosService;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
-import junit.framework.TestCase;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -171,21 +169,5 @@ public class RolesControllerTest{
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-    }
-    @Test
-    public void testGetFilterOptions() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<List<Integer>> result = null;
-        List<Integer> filterOptionsByIdRolList = Arrays.asList(0);
-       try {
-           Mockito.when(rolesService.getFilterOptionsByIdCia(Mockito.any()))
-                   .thenReturn(filterOptionsByIdRolList);
-           result = rolesController.getFilterOptions();
-       }catch (Exception e){
-           Assert.fail();
-       }
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
-
     }
 }

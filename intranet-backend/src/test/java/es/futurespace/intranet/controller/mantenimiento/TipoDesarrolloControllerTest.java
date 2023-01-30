@@ -139,4 +139,25 @@ public class TipoDesarrolloControllerTest {
         Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
+
+    @Test
+    public void testAltaTiposDesarrollo() {
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CtTiposDesarrollo> result = null;
+
+        try {
+            CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
+            tipoDesarrollo.setIdTipoDesarrollo(0);
+
+            Mockito.when(tipoDesarrolloService.altaTipoDesarrollo(Mockito.any(), Mockito.anyString()))
+                    .thenReturn(tipoDesarrollo);
+
+            result = tipoDesarrolloController.altaTipoDesarrollo(tipoDesarrollo);
+        } catch (Exception e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+    }
 }

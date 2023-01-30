@@ -33,7 +33,7 @@
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
   </div>
 </template>
 
@@ -144,6 +144,17 @@ export default {
                 }
               })
     },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateTipoActividad(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
     close () {
       if(!this.nuevo){
         this.editedIndex = -1
@@ -193,7 +204,7 @@ export default {
     },
     sendActivity (editedItem) {
       this.editedItem = editedItem
-      if (this.editedItem.idTipoActividad === -1) {
+      if (!this.editedItem.idTipoActividad) {
         tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities()
@@ -216,6 +227,17 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
+    },
+    activateTipoActividad(item) {
+      tipoActividadService.activateTipoActividad(item)
+          .then(() => {
+            this.getActivities()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateItem'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
     resetearEditedItem(){
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)

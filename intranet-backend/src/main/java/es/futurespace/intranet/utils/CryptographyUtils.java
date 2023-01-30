@@ -27,11 +27,12 @@ import java.security.spec.KeySpec;
 public class CryptographyUtils {
 
     // Constantes para el encriptado/desencriptado
-    public static final String password = Constants.CRYPTOGRAPHY_PASSWORD; // Usada en Front
-    public static final String salt = Constants.CRYPTOGRAPHY_SALT; // Usada en Front
-    public static final String iv = Constants.CRYPTOGRAPHY_IV; // Usada en Front
-    public static final int keySizeFront = 128; // Usada en Front
-    public static final int iterationCountFront = 1000; // Usada en Front
+    public static final String PASSWORD = Constants.CRYPTOGRAPHY_PASSWORD; // Usada en Front
+    public static final String SALT = Constants.CRYPTOGRAPHY_SALT; // Usada en Front
+    public static final String IV = Constants.CRYPTOGRAPHY_IV; // Usada en Front
+
+    public static final int KEY_SIZE_FRONT = 128; // Usada en Front
+    public static final int ITERATION_COUNT_FRONT = 1000; // Usada en Front
 
     private final Cipher cipher;
 
@@ -97,9 +98,8 @@ public class CryptographyUtils {
                     Constants.CRYPTOGRAPHY_GENERATE_KEY);
             KeySpec spec = new PBEKeySpec(keyWord.toCharArray(),
                     hex(salt), iterationCount, keySize);
-            SecretKey key = new SecretKeySpec(factory.
+            return new SecretKeySpec(factory.
                     generateSecret(spec).getEncoded(), Constants.CIFRADO_BYTES);
-            return key;
         } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
             throw fail(e);
         }
