@@ -87,7 +87,7 @@ public class CtContactos {
     private java.util.Date fechaAlta;
 	
 	@NotNull
-	@Column(name="idCiaUsuarioAlta",length = 4,nullable = false)
+	@Column(name="idCiaUsuarioAlta",length = 4)
 	@Type(type = "integer")
 	private Integer idCiaUsuarioAlta;
 
