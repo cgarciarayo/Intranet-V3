@@ -17,9 +17,6 @@ public interface ProbabilidadesVentaRepository extends JpaRepository<CtProbabili
 
     boolean existsByProbabilidad(Integer probabilidad);
 
-
     List<CtProbabilidadesVenta> findCtProbabilidadesVentaByFechaBajaIsNull();
-
-
 
 }
