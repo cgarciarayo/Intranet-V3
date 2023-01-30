@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
@@ -30,8 +29,12 @@ public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
     private static final String URI_BASE = "/api/estadoOferta/";
 
+    private final EstadosOfertaService estadosOfertaService;
+
     @Autowired
-    EstadosOfertaService estadosOfertaService;
+    public EstadosOfertaController(EstadosOfertaService estadosOfertaService) {
+        this.estadosOfertaService = estadosOfertaService;
+    }
 
 
     /**

@@ -11,6 +11,8 @@ import java.text.SimpleDateFormat;
  */
 public class TarjetasUtil {
 
+    private TarjetasUtil() {}
+
     /**
      * Método de utilidad que genera un objeto del tipo AcTarjetasDTO a partir
      * de un objeto del mismo tipo

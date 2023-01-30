@@ -1,11 +1,9 @@
 package es.futurespace.intranet.controller.comunicacion;
 
-import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;

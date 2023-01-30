@@ -250,7 +250,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         try {
             // Obtiene los empleados activos
-            tarjetasEmpleados = gestionTarjetasRepository.getAllActiveEmployeeCards();
+            tarjetasEmpleados = gestionTarjetasRepository.obtenerTarjetasEmpleadosActivos();
 
             int i;
             for (i = 0; i < tarjetasEmpleados.size(); i++) {
@@ -309,7 +309,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         List<AcTarjetasDTO> listaDTO;
         try {
             // Obtiene los usuarios externos activos
-            tarjetasInvitados = gestionTarjetasRepository.getAllActiveExternalUserCards();
+            tarjetasInvitados = gestionTarjetasRepository.obtenerTarjetasUsuariosExternosActivos();
             listaDTO = tarjetasInvitados.stream().map(t -> TarjetasUtil.generarAcTarjetasDTO(t)).collect(Collectors.toList());
 
         } catch (Exception e) {
@@ -366,7 +366,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             acTarjetas.setIdCiaEmpleado(null);
             acTarjetas.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            acTarjetas.setIdUsuario(gestionTarjetasRepository.getLastGenerateUserId() + 1);
+            acTarjetas.setIdUsuario(gestionTarjetasRepository.obtenerUltimoUsuarioGenerado() + 1);
 
             //Añade la tarjeta  a la raspberry indicada
             addCard2RaspBerry(Integer.toString(acTarjetas.getIdUsuario()), acTarjetas.getTarjeta(), acTarjetas.getProcedencia(), userLoggedIn);
@@ -412,7 +412,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
 
             //validación
-            AcTarjetas deleteTarjeta = gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado());
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(acTarjetas.getIdCiaEmpleado());
 
 
             //Borra la tarjeta permanente de la tabla AC_TARJETAS y de la raspberry en caso de que existiera
@@ -472,7 +472,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 Date fechaBaja = calendarBaja.getTime();
                 acTarjetas.setFechaBajaTarjeta(fechaBaja);
             }
-            gestionTarjetasRepository.updateExternalUserCard(
+            gestionTarjetasRepository.actualizarTarjetaUsuarioExterno(
                     acTarjetas.getIdUsuario(),
                     acTarjetas.getTipoTarjeta(),
                     acTarjetas.getDescripcion(),
@@ -484,7 +484,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     RequestMethod.POST);
 
 
-            return gestionTarjetasRepository.findExternalUserCardById(acTarjetas.getIdUsuario());
+            return gestionTarjetasRepository.obtenerTarjetaPorIdUsuarioExterno(acTarjetas.getIdUsuario());
 
 
         } catch (Exception e) {
@@ -524,7 +524,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             Date fechaAlta = calendarAlta.getTime();
             acTarjetas.setFechaAltaTarjeta(fechaAlta);
 
-            gestionTarjetasRepository.updateEmployeeCard(
+            gestionTarjetasRepository.actualizarTajetaEmpleado(
                     acTarjetas.getIdCiaEmpleado(),
                     acTarjetas.getTarjeta(),
                     acTarjetas.getDescripcion(),
@@ -552,7 +552,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                     RequestMethod.POST);
 
 
-            return gestionTarjetasRepository.findEmployeeCardByIdCia(acTarjetas.getIdCiaEmpleado());
+            return gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(acTarjetas.getIdCiaEmpleado());
 
 
         } catch (Exception e) {
@@ -573,7 +573,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
     public AcTarjetas deleteCardForEmployee(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException {
         try {
             //validación
-            AcTarjetas deleteTarjeta = gestionTarjetasRepository.findEmployeeCardByIdCia(idCiaEmpleado);
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(idCiaEmpleado);
             if (deleteTarjeta == null) {
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
             }
@@ -617,7 +617,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public AcTarjetas deleteCardForExternalUser(Integer idUsuario, String userLoggedIn) throws IntranetException {
         try {
-            AcTarjetas tarjeta = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
+            AcTarjetas tarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdUsuarioExterno(idUsuario);
             if (tarjeta == null) {
                 throw new IntranetException(EXTERNAL_USER_CARD_NOT_FOUND);
             }
@@ -649,6 +649,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public AcTarjetas registerPermanentCardForEmployee(EmEmpleados empleado, String userLoggedIn, int userLoggedIdCia)
             throws IntranetException {
+
         try {
             //validación
             if (empleado == null) {
@@ -657,7 +658,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             if (empleado.getTarjeta() == null) {
                 throw new IntranetException(CARD_NULL);
             }
-            AcTarjetas deleteTarjeta = gestionTarjetasRepository.getEmployeeCardById(empleado.getIdCiaEmpleado());
+            AcTarjetas deleteTarjeta = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(empleado.getIdCiaEmpleado());
             if (deleteTarjeta != null) {
                 throw new IntranetException(CARD_ALREADY_REGISTER_FOR_EMPLOYEE);
             }
@@ -672,7 +673,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } else {
                 newTarjeta.setProcedencia(Constants.CONTROL_LOCALIZACION);
             }
-
 
             newTarjeta.setTipoTarjeta("1");
             newTarjeta.setIdCiaUsuarioAlta(userLoggedIdCia);
@@ -956,7 +956,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
     public void deleteExpiredTemporalCards(String userLogged, int userLoggedIdCia) {
 
-        List<AcTarjetas> expiredCards = gestionTarjetasRepository.findAllExpiredCardsForCurrentTimestamp();
+        List<AcTarjetas> expiredCards = gestionTarjetasRepository.obtenerTarjetasUsuarioExternoCaducadas();
         ResponseEntity<String> response;
         EmEmpleados empleado = null;
         AcTarjetas tarjetaRegistered;
@@ -1080,7 +1080,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public void deleteDischargedEmployeeCards(String userLogged, Integer userLoggedIdCia) {
         EmEmpleados empleado;
-        List<AcTarjetas> tarjetasDDBB = gestionTarjetasRepository.findCardsOfDischargedEmployees();
+        List<AcTarjetas> tarjetasDDBB = gestionTarjetasRepository.obtenerTarjetasEmpleadosBaja();
 
         //Primero se revisan las tarjetas que hay en la raspberry
         try {
@@ -1167,8 +1167,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         int iteracion = 0;
         for (List<TarjetasControlAccesoDTO> tarjetasProcedencia : listasTarjetasProcedencia) {
             for (TarjetasControlAccesoDTO tarjetaDTO : tarjetasProcedencia) {
-                tarjetaEmpleado = gestionTarjetasRepository.findEmployeeCardByIdCia(tarjetaDTO.getIdUsuario());
-                tarjetaUsuarioExterno = gestionTarjetasRepository.findExternalUserCardById(tarjetaDTO.getIdUsuario());
+                tarjetaEmpleado = gestionTarjetasRepository.obtenerTarjetaPorIdCiaEmpleado(tarjetaDTO.getIdUsuario());
+                tarjetaUsuarioExterno = gestionTarjetasRepository.obtenerTarjetaPorIdUsuarioExterno(tarjetaDTO.getIdUsuario());
                 try {
                     if (tarjetaEmpleado != null) {
                         if (!tarjetaEmpleado.getTarjeta().equals(tarjetaDTO.getTarjetaControlAcceso())) {
@@ -1241,8 +1241,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         boolean cpdFailed = false;
         boolean almacenFailed = false;
 
-        AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.findMantenimientoById(1);
-        fechaHoraActual = mantenimientoFichajesRepository.getCurrentTimestamp();
+        AcMantenimientoFichajes ultimoVolcado = mantenimientoFichajesRepository.obtenerMantenimientoFichaje(1);
+        fechaHoraActual = fichajesRepository.obtenerFechaActualServidor();
+
         if (ultimoVolcado != null) {
             ultimaFechaFichajesCorrectos = ultimoVolcado.getFechaRegistro();
         } else {
@@ -1255,9 +1256,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         Date fechaInicio;
 
-        AcFichajes lastFichaje = fichajesRepository.getLastFichajeNotOnline();
-        AcFichajesErroneos lastFichajeErroneo = fichajesErroneosRepository.getLastFichaje();
-        AcFichajesExternos lastFichajeExterno = fichajesExternosRepository.getLastFichaje();
+        AcFichajes lastFichaje = fichajesRepository.obtenerUltimoFichaje();
+        AcFichajesErroneos lastFichajeErroneo = fichajesErroneosRepository.obtenerUltimoFichaje();
+        AcFichajesExternos lastFichajeExterno = fichajesExternosRepository.obtenerUltimoFichaje();
 
         Date dateLastFichaje = new Date();
         Date dateLastFichajeErroneo = new Date();
@@ -1441,7 +1442,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         if (raspDondeHaFallado.length() > 0) {
             emailService.avisoTarjetasErrorSignsRaspberry(userLogged, raspDondeHaFallado);
         } else {
-            this.mantenimientoFichajesRepository.update(fechaHoraActual, 1);
+            this.mantenimientoFichajesRepository.actualizarMantenimientoFichaje(fechaHoraActual, 1);
         }
     }
 
@@ -1489,7 +1490,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.NAME_NULL);
             }
-            tarjetaAux = gestionTarjetasRepository.findExternalUserCardById(idUsuario);
+            tarjetaAux = gestionTarjetasRepository.obtenerTarjetaPorIdUsuarioExterno(idUsuario);
 
             if (tarjetaAux == null) {
                 log.error(LogConstants.LOG_EXTERNAL_UDER_NOT_EXIST,

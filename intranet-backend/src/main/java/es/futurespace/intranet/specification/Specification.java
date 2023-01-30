@@ -5,7 +5,6 @@ import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
 import javax.persistence.criteria.Root;
 
-
 public class Specification<E> implements org.springframework.data.jpa.domain.Specification<E> {
 
     /**

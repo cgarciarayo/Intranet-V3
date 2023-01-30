@@ -93,24 +93,6 @@ public class ClientesServiceImpl implements ClientesService {
     }
 
     /**
-     * Método que recupera una lista con los clientes de los proyectos identificados por su id en un DTO.
-     *
-     * @return una lista de objetos tipo ClienteLimitedDTO
-     */
-    public List<ClienteLimitedDTO> getClientesByIdProjectsDTO(List<Integer> idProyectos) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        this.checkDirectorOrAdminPermissions();
-        try {
-            List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
-            return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
      * Método que recupera una lista con los clientes de los proyectos de los que se es RT.
      *
      * @return una lista de objetos tipo ClienteLimitedDTO
@@ -120,25 +102,6 @@ public class ClientesServiceImpl implements ClientesService {
         this.checkRTPermissions();
         try {
             List<Integer> idProyectos = proyectoRepository.findIdsProyectoByRT(idCiaRT);
-            List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
-            return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Método que recupera una lista con los clientes de los proyectos de los que se es RC.
-     *
-     * @return una lista de objetos tipo ClienteLimitedDTO
-     */
-    public List<ClienteLimitedDTO> getClientesByRC(Integer idCiaRC) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        this.checkRCPermissions();
-        try {
-            List<Integer> idProyectos = proyectoRepository.findIdsProyectoByRC(idCiaRC);
             List<ClClientes> clientes = clienteRepository.getClientesByIdProjects(idProyectos);
             return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
         } catch (Exception e) {
@@ -282,13 +245,12 @@ public class ClientesServiceImpl implements ClientesService {
         CtPaises pais = cliente.getPais();
 
         //Validación Pais
-        if (pais==null){
+        if (pais == null){
             log.error(LogConstants.LOG_PAIS_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        }
-        else{
+        } else{
             //Validación Provincia, el numero 79 es la valor asignado a spain
             if(pais.getIdPais() == 79 && provincia == null){
                 log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,

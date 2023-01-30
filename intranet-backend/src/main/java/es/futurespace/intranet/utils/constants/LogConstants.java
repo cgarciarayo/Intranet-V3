@@ -1,12 +1,11 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 /**
  * Constantes para el formato de los logs
  */
-@NoArgsConstructor
 public class LogConstants {
+
+    private LogConstants() {}
 
     ////////////////////  \\\\\\\\\\\\\\\\\\\\\\\
     // Formato log.info para los log

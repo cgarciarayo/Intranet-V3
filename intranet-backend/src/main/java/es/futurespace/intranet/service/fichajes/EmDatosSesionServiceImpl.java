@@ -32,19 +32,19 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
 
     @Override
     public Date getUltimoInicioSesion(Integer idCiaEmpleado) {
-        return emDatosSesionRepository.getUltimoInicioSesion(idCiaEmpleado);
+        return emDatosSesionRepository.obtenerUltimoInicioSesion(idCiaEmpleado);
     }
 
     @Override
     public void updateUltimaFecha(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-        emDatosSesionRepository.updateUltimaFecha(idCiaEmpleado);
+        emDatosSesionRepository.actualizarUltimaFechaAutenticacion(idCiaEmpleado);
     }
 
     @Override
     public boolean primeraIncorporacion(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-        if (!emDatosSesionRepository.existsByEmpleado_IdCiaEmpleadoEquals(idCiaEmpleado) && idCiaEmpleado != null) {
+        if (!emDatosSesionRepository.comprobarInicioSesionEmpleado(idCiaEmpleado) && idCiaEmpleado != null) {
             emDatosSesionRepository.primeraIncorporacion(idCiaEmpleado);
             return true;
         }
@@ -61,26 +61,26 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     public boolean updateInicioSesionFallidos(String username) {
         try {
             Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-            Integer numeroIniciosFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
-            Integer habilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
+            Integer numeroIniciosFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
+            Integer habilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
             Date fechaDesbloqueo = null;
 
             if (numeroIniciosFallidos == null) numeroIniciosFallidos = 0;
 
             if (numeroIniciosFallidos <= Constants.INICIOS_FALLIDOS_PERMITIDOS && habilitada == Constants.CUENTA_HABILITADA) {
                 numeroIniciosFallidos++;
-                emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
+                emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
                 log.error(LogConstants.LOG_ERROR_INICIO_FALLIDO, numeroIniciosFallidos);
             }
             if (numeroIniciosFallidos == (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_HABILITADA) {
                 fechaDesbloqueo = new Date(System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(Constants.TIEMPO_BLOQUEO));
-                emDatosSesionRepository.updateFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
-                emDatosSesionRepository.updateHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
+                emDatosSesionRepository.actualizarFechaDesbloqueo(fechaDesbloqueo, idCiaEmpleado);
+                emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_DESHABILITADA, idCiaEmpleado);
                 log.error(LogConstants.LOG_ERROR_BLOQUEO_CUENTA, username, fechaDesbloqueo);
 
             } else if (numeroIniciosFallidos >= (Constants.INICIOS_FALLIDOS_PERMITIDOS + 1) && habilitada == Constants.CUENTA_DESHABILITADA) {
                 numeroIniciosFallidos++;
-                emDatosSesionRepository.updateInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
+                emDatosSesionRepository.actualizarInicioSesionFallido(numeroIniciosFallidos, idCiaEmpleado);
                 log.error(LogConstants.LOG_ERROR_CONTADOR_FALLOS, username, numeroIniciosFallidos);
             }
         } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
@@ -102,24 +102,24 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     @Override
     public boolean desbloqueaCuentaByUsername(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
-        Integer cuentaHabilitada = emDatosSesionRepository.getHabilitada(idCiaEmpleado);
-        Date fechaDesbloqueo = emDatosSesionRepository.getFechaDesbloqueo(idCiaEmpleado);
+        Integer cuentaHabilitada = emDatosSesionRepository.estaHabilitada(idCiaEmpleado);
+        Date fechaDesbloqueo = emDatosSesionRepository.obtenerFechaDesbloqueo(idCiaEmpleado);
 
         if (fechaDesbloqueo != null && cuentaHabilitada == Constants.CUENTA_DESHABILITADA && idCiaEmpleado != null
                 && fechaDesbloqueo.before(new Date(System.currentTimeMillis()))) {
             // Inicio de sesion correcto con la cuenta bloqueada posterior a la fecha de desbloqueo
-            emDatosSesionRepository.updateHabilitada(Constants.CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
-            emDatosSesionRepository.updateInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
+            emDatosSesionRepository.actualizarHabilitada(Constants.CUENTA_HABILITADA, idCiaEmpleado);  // Se habilita la cuenta
+            emDatosSesionRepository.actualizarInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             log.info(LogConstants.LOG_INFO_CUENTA, username);
             return true;
-        } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
+        } else if ((cuentaHabilitada == Constants.CUENTA_HABILITADA) && (emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado) <= 3)) {
             // Inicio de sesion correcto con la cuenta desbloqueada
-            emDatosSesionRepository.updateInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
+            emDatosSesionRepository.actualizarInicioSesionFallido(0, idCiaEmpleado);     // Se resetean los inicios de sesion
             return true;
         } else {
             // Inicio de sesion correcto con la cuenta bloqueada anterior a la fecha de desbloqueo
-            Integer iniciosSesionFallidos = emDatosSesionRepository.getIniciosSesionFallidos(idCiaEmpleado);
-            emDatosSesionRepository.updateInicioSesionFallido((iniciosSesionFallidos + 1), idCiaEmpleado);
+            Integer iniciosSesionFallidos = emDatosSesionRepository.obtenerIniciosSesionFallidos(idCiaEmpleado);
+            emDatosSesionRepository.actualizarInicioSesionFallido((iniciosSesionFallidos + 1), idCiaEmpleado);
         }
         return false;
     }

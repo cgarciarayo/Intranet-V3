@@ -176,7 +176,7 @@ public class TiposProyectoController {
      */
     @DeleteMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> BajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
+    public ResponseEntity<CtTiposProyecto> bajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_DELETE_TIPOSPROYECTO, userLoggedIn, RequestMethod.DELETE);

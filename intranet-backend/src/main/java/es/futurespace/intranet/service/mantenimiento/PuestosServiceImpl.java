@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -59,35 +58,6 @@ public class PuestosServiceImpl implements PuestosService {
                 puestosList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
             }
             return puestosList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo que obtiene un puesto en función del id pasado por parámetro
-     *
-     * @param idPuesto     id del puesto que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto que coincide con el id pasado por parámetro
-     * @throws IntranetException si no encuentra el puesto
-     */
-    @Override
-    public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException {
-        try {
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            //validacion
-            validateId(idPuesto, userLoggedIn);
-            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_PUESTO, puestos);
-            if (puestos == null) {
-                log.error(LogConstants.LOG_PUESTO_IDNULL, userLoggedIn, idPuesto,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
-            }
-            return puestos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -342,10 +312,10 @@ public class PuestosServiceImpl implements PuestosService {
         return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null && !puestos.getIdPuesto().equals(idPuesto);
     }
 
-    private boolean comprobarUsoPuesto(Integer idPuesto) {
-
+    private boolean comprobarUsoPuesto(Integer idPuesto) throws IntranetException {
         boolean encontrado = false;
         List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
+
         try {
             if (idPuesto != null) {
                 for (EmEmpleados e : empleados) {
@@ -356,8 +326,9 @@ public class PuestosServiceImpl implements PuestosService {
                 }
             }
         } catch (Exception e) {
-            throw e;
+            throw new IntranetException(e);
         }
+
         return encontrado;
     }
 

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 

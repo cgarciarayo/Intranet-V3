@@ -17,6 +17,6 @@ public interface DomicilioEmpleadoService {
 
     void update(DomicilioDTO domicilio, Integer userUidCia);
 
-    void newAdress(DomicilioDTO domicilio, Integer userUidCia);
+    void guardarDomicilio(DomicilioDTO domicilio, Integer userUidCia);
 
 }

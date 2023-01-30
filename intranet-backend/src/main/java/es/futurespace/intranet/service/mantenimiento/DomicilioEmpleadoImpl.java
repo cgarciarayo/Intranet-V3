@@ -22,7 +22,6 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
 
     private final EmailService emailService;
 
-
     private final EmpleadosRepository empleadosRepository;
 
 
@@ -70,23 +69,6 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
         updatedAdress.setFechaModi(new Date(System.currentTimeMillis()));
         updatedAdress.setIdCiaUsuarioModi(userUidCia);
 
-        /*
-        domiciliosEmpleadoRepository.updateAdress(updatedAdress.getIdDomicilio(),
-                updatedAdress.getIdCiaEmpleado(),
-                updatedAdress.getIdPais(),
-                updatedAdress.getIdProvincia(),
-                updatedAdress.getLocalidad(),
-                updatedAdress.getCodigoPostal(),
-                updatedAdress.getDireccion(),
-                updatedAdress.getFechaInicio(),
-                updatedAdress.getFechaFin(),
-                updatedAdress.getIdTipoDomicilio(),
-                updatedAdress.getFechaAlta(),
-                updatedAdress.getIdCiaUsuarioAlta(),
-                updatedAdress.getFechaModi(),
-                updatedAdress.getIdCiaUsuarioModi());
-
-         */
         domiciliosEmpleadoRepository.save(updatedAdress);
 
         EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia);
@@ -97,12 +79,10 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
                 throw new RuntimeException(e);
             }
         }
-
-
     }
 
     @Override
-    public void newAdress(DomicilioDTO dom, Integer userUidCia) {
+    public void guardarDomicilio(DomicilioDTO dom, Integer userUidCia) {
         EmDomiciliosEmpleado domicilio = new EmDomiciliosEmpleado();
         domicilio.setIdCiaEmpleado(dom.getIdCiaEmpleado());
         domicilio.setIdPais(dom.getIdPais());
@@ -115,7 +95,6 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
         domicilio.setIdTipoDomicilio(dom.getIdTipoDomicilio());
         domicilio.setFechaAlta(new Date(System.currentTimeMillis()));
         domicilio.setIdCiaUsuarioAlta(userUidCia);
-
         domiciliosEmpleadoRepository.save(domicilio);
     }
 

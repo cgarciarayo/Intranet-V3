@@ -190,7 +190,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         try {
             // Encriptamos la cuenta con el algoritmo  que se utiliza en front
             CryptographyUtils crypto = new CryptographyUtils();
-            String cuentaEncriptadaFront = crypto.encrypt(CryptographyUtils.salt, CryptographyUtils.iv, CryptographyUtils.password, CryptographyUtils.iterationCountFront, CryptographyUtils.keySizeFront, nCuenta);
+            String cuentaEncriptadaFront = crypto.encrypt(CryptographyUtils.SALT, CryptographyUtils.IV, CryptographyUtils.PASSWORD, CryptographyUtils.ITERATION_COUNT_FRONT, CryptographyUtils.KEY_SIZE_FRONT, nCuenta);
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLAVE,
                     userLoggedIn,
@@ -217,7 +217,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
         try {
             // Desencriptamos la Cuenta cifrada con el algoritmo utilizado en front
             CryptographyUtils crypto = new CryptographyUtils();
-            String desencriptadaFront = crypto.decrypt(CryptographyUtils.salt, CryptographyUtils.iv, CryptographyUtils.password, CryptographyUtils.iterationCountFront, CryptographyUtils.keySizeFront, nCuentaCifrado);
+            String desencriptadaFront = crypto.decrypt(CryptographyUtils.SALT, CryptographyUtils.IV, CryptographyUtils.PASSWORD, CryptographyUtils.ITERATION_COUNT_FRONT, CryptographyUtils.KEY_SIZE_FRONT, nCuentaCifrado);
 
             log.info(LOG_INFO + LogConstants.LOG_INFO_ENCRYPT_CUENTABAN_FRONT,
                     userLoggedIn,

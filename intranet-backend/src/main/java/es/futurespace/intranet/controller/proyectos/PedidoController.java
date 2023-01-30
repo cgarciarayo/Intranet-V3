@@ -36,8 +36,6 @@ import java.util.List;
 public class PedidoController {
 
     private final Logger log = FsLogManager.getLogger(PedidoController.class);
-
-
     @Autowired
     private ServletContext servletContext;
 

@@ -2,14 +2,12 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
-import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -221,32 +219,6 @@ public class ProbabilidadesVentaController {
             throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    /**
-     * Método que maneja la excepción de IntranetExcepcion, y cambia el httpStatus en funcion de que error de, retornando la respuesta pertinente
-     *
-     * @param e La IntranetExcepcion encontrada
-     * @return ResponseEntity con el error que marcaba la intranetException
-     */
-    private ResponseEntity<CtProbabilidadesVenta> handleException(IntranetException e) {
-        HttpStatus httpStatus;
-        if (e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL.getCode()) ||
-                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS.getCode())) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-            // We catch the exception
-        } else if (e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND.getCode()) ||
-                e.getErrorKey().equals(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND_TO_UPDATE.getCode())) {
-            httpStatus = HttpStatus.NOT_FOUND;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
-        } else {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-            return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(),
-                    e.getDefaultMessage())).body(null);
         }
     }
 

@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CompaniaService;
@@ -38,8 +37,12 @@ public class CompaniaController {
 
     private static final String URI_BASE = "/api/compania/";
 
+    private final CompaniaService companiaService;
+
     @Autowired
-    private CompaniaService companiaService;
+    public CompaniaController(CompaniaService companiaService) {
+        this.companiaService = companiaService;
+    }
 
     /**
      * GET  /compania: Devuelve la lista de compañías con paginación dependiendo del
