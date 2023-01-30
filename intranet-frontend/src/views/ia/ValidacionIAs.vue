@@ -39,20 +39,16 @@
 
       <!-- Ias rechazadas -->
     <v-row class="ma-5 pb-2" v-if="mostrarIAsRechazadas">
-          <div><h2>{{ $t('lRejectedIAs') }}</h2></div>
+          <div><h2>{{ $t('lModifiedIAs') }}</h2></div>
         </v-row>
     <v-card  elevation="0" color="background3" v-show="mostrarIAsRechazadas"
-            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item,i) in iasRechazadasItems" :key="i">
+            class="rounded-xl ma-5 pb-2 card-formValidacionIA" tile v-for="(item, key) in iasRechazadasItems" v-bind:key="key">
           <v-row class="d-flex flex-row justify-space-between">
-          <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
+          <h3 class="ma-5"> {{ createStringProject(item,key) }} </h3>
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon 
-                  class="mr-4 mt-5" 
-                  v-bind="attrs" 
-                  v-on="on" 
-                  @click="loadIAsRechazadasCard(i)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(key)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -61,7 +57,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelectedRechazada && isIAsLoadedRechazada">
+            v-show="logicaVShow(obj[0])">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :info-actividad="true"
@@ -75,7 +71,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="isOpenRechazada">
+          <v-card-actions v-if="btnProyectos.get(key)">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -155,6 +151,9 @@
                   </componente-tabla>
                 </v-col>
               </v-row>
+           <!--
+            <v-btn class="mb-5" :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="dialogEmployeesIAs = false; ">{{ $t('bClose') }}</v-btn>
+           -->
           </v-card>
         </v-dialog>
 
@@ -177,6 +176,40 @@
         ></componente-tabla>
       </v-card>
     </v-card>
+
+    <!-- Pendiente de afinar. Sacar Ias pendientes de validar que están en estado modificadas-->
+    <!--
+    <v-row class="ma-5 pb-2" v-show="iasPendientesValidarManager">
+      <div><h2>{{ $t('lValidatorProject') }}</h2></div>
+    </v-row>
+    <v-card elevation="0" color="background3" v-show="iasPendientesValidarManager" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
+            tile v-for="(item,i) in iasPendientesManager" :key="i">
+
+      <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e">
+        <v-row class="d-flex flex-row justify-space-between">
+          <h3 class="ma-5" > {{ e }} </h3>
+        </v-row>
+        <v-card elevation="0" color="background3" class="mb-5" v-for="(imp, periodo) in obj" :key="periodo">
+          <h4 class="ml-2">{{periodo}}</h4>
+          <componente-tabla
+            v-if="iasPendientesValidarManager"
+            :headers="getHeaders(imp)"
+            :elements="loadDataPro0(imp)"
+            :callReject="confirmRejectIAPro0"
+            :callAccept="confirmValidatePro0"
+            :loading-data="showLoading"
+            :flag-validacion-ia-rt-val="true"
+            :no-paginacion="true"
+            :obj="imp"
+        ></componente-tabla>
+        </v-card>
+
+
+      </v-card>
+      <v-card-actions v-if="isOpen">
+        <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
+      </v-card-actions>
+    </v-card>-->
   </div>
 </template>
 <script>
@@ -245,6 +278,8 @@ export default {
       isOpenRechazada: false,
       idProjectSelectedRechazada: null,
       isIAsLoadedRechazada: false,
+      btnProyectos: new Map(),
+      proyectoaaaa: null,
 
       user: {},
       roles: [],
@@ -301,7 +336,27 @@ export default {
     loadIAsRechazadasCard(idProyecto){
         this.isOpenRechazada=true
         this.idProjectSelectedRechazada = idProyecto
-        this.isIAsLoadedRechazada = this.isIAsLoadedRechazada === false;
+        this.funcionamientoBtn(idProyecto)
+    },
+    logicaVShow(proyecto){
+      if(this.btnProyectos.get(proyecto.imputacionProyecto.idProyecto.toString())){return true}
+      else{return false}
+    },
+    funcionamientoBtn(idProyecto){
+      let existe = false
+      if(this.btnProyectos.size==0){
+        this.btnProyectos.set(idProyecto, true)
+      }else{
+        for (let [key, value] of this.btnProyectos) {
+          if(key==idProyecto){
+            existe=true
+            if(value==true){ this.btnProyectos.set(idProyecto, false)}
+            else{ this.btnProyectos.set(idProyecto, true)}
+          }
+        }
+        if(!existe){this.btnProyectos.set(idProyecto, true)}
+      }
+      this.$forceUpdate();
     },
 
     isProyect0(proyect){
@@ -1048,10 +1103,9 @@ export default {
     },
     isManager(){
       return this.$route.params.originView == 'Manager'
-    }
+    },
   },
   created(){
-
     //this.dateSelection(new Date())
     this.inicializacionFechas()
     this.userRoles()
