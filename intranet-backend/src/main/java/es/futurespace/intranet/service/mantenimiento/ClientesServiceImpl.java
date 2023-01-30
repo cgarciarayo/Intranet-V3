@@ -82,7 +82,6 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-
             return clienteRepository.getAllClientesLimited();
 
         } catch (Exception e) {
@@ -258,15 +257,6 @@ public class ClientesServiceImpl implements ClientesService {
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CLIENT_REGION_NULL);
             }
-        }
-
-        // Validación idCliente
-        if (idCliente == null || idCliente < -1) {
-            log.error(LogConstants.LOG_ID_NOT_VALID,
-                    SecurityUtils.getCurrentUserLogin(),
-                    idCliente,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
         }
 
         // Validación nombre
