@@ -335,11 +335,11 @@ public final class Constants {
 
     public static final String EMPLEADOS_INFO2 = "employee found";
 
-    public static final String SELECTOR_RESPONSABLE = "getResponsablesComerciales";
+    public static final String SELECTOR_RESPONSABLES_COMERCIALES = "getResponsablesComerciales";
 
-    public static final String SELECTOR_RESPONSABLE2 = "getResponsablesTecnicos";
+    public static final String SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS = "getResponsablesTecnicos";
 
-    public static final String SELECTOR_RESPONSABLE3 = "getManagers";
+    public static final String SELECTOR_MANAGERS = "getManagers";
 
     public static final Integer COMPANIA_DEF = 1;
 

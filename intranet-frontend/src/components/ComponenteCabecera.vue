@@ -648,20 +648,13 @@
                                :unidadesSelected.sync="unidadesEjecucionSelected" :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
     </UnidadesEjecucionSelector>
-     <!--
-    <empleado-selector v-if="flagRC"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
-        :empleadosList.sync="rcsList" :page-title="this.$t('tSelectRC')" :singleSelection="false"
-        @cancel="dialogRCsSelector = false;" @save="saveRCsSelector">
-    </empleado-selector>-->
-     <empleado-selector v-if="flagRC" :flag-selector-r-c="true"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
+
+     <empleado-selector  v-if="flagRC" :flag-selector-r-c="true"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
                         :page-title="this.$t('tSelectRC')" :singleSelection="false" @save="saveRCsSelector"
                         @cancel="dialogRCsSelector = false;">
      </empleado-selector>
 
-    <!--<empleado-selector v-if="flagRT" :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
-         :page-title="this.$t('tSelectRT')" :singleSelection="false"
-        @cancel="dialogRTsSelector = false;">
-    </empleado-selector>-->
+
 
      <empleado-selector v-if="flagRT" :flag-selector-r-t="true"  :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
                         :page-title="this.$t('tSelectRT')" :singleSelection="false" @save="saveRTsSelector"
@@ -785,7 +778,6 @@ export default {
   props:{
     pageTitle:{type: String, required: true},
     search:{type: String},
-    originView:{type: String},
     filterSearchFunction:{type: Function},
     filterActiveFunction:{type: Function},
     addTarjInvFunction:{type: Function},

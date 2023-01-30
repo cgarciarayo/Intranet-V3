@@ -123,7 +123,8 @@ export default {
     },
     flagManagers:{
       type:Boolean,
-      default: false}
+      default: false
+    },
   },
   data() {
     return {
@@ -194,7 +195,7 @@ export default {
       ],
 
       filterActive: true,
-      originView: "" ,
+      vistaOrigen: "" ,
       idCiaEmpleado: null,
     }
   },
@@ -237,7 +238,7 @@ export default {
         if(this.flagManagers){
           this.originView = GET_MANAGERS
         }else{
-          this.originView = this.$route.name
+          this.originView = this.$route.params.originView
         }
 
       }
