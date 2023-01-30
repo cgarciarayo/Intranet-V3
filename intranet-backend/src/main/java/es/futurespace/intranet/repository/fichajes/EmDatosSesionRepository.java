@@ -108,6 +108,6 @@ public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, In
      * @param idCiaEmpleado Id del empleado
      * @return boolean
      */
-    boolean comprobarInicioSesionEmpleado(Integer idCiaEmpleado);
+    boolean existsByEmpleado_IdCiaEmpleadoEquals(Integer idCiaEmpleado);
 
 }
