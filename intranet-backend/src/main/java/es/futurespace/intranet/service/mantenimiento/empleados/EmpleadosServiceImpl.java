@@ -1167,7 +1167,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         Page<EmEmpleados> emEmpleados;
 
 
-        //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
 
         //Solo Rol de Jefe de proyecto
         if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
