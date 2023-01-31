@@ -1,7 +1,6 @@
 package es.futurespace.intranet.repository.mantenimiento.calendario;
 
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
-import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendariosVacaciones;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -15,7 +14,6 @@ import java.util.List;
 @Repository
 @Transactional
 public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integer> {
-
 
 
     @Query("SELECT ca FROM CaCalendarios ca " +
