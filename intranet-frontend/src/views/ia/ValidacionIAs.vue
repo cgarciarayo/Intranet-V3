@@ -48,7 +48,7 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsRechazadasCard(key)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="funcionamientoBtn(key,0)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -57,7 +57,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-            v-show="logicaVShow(obj[0])">
+            v-show="logicaVShow(obj[0], 0)">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :info-actividad="true"
@@ -71,7 +71,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="btnProyectos.get(key)">
+          <v-card-actions v-if="mapProyectos.get([key, 0].toString())">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -81,17 +81,17 @@
           <div><h2>{{ $t('lValidatorProject') }}</h2></div>
         </v-row>
     <v-card elevation="0" color="background3" v-show="mostrarIAs" class="rounded-xl ma-5 pb-2 card-formValidacionIA"
-            tile v-for="(item,i) in iasItems" :key="i">
+            tile v-for="(item,key) in iasItems" :key="key">
           <v-row class="d-flex flex-row justify-space-between">
-            <h3 class="ma-5"> {{ createStringProject(item,i) }} </h3>
+            <h3 class="ma-5"> {{ createStringProject(item,key) }} </h3>
             <div>
-              <v-tooltip v-if="!isProyect0(i)" content-class="custom-tooltip" top>
+              <v-tooltip v-if="!isProyect0(key)" content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon
                       class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
-                      @click="getEmployeesWithoutIA(i, fechas[0], fechas[6])"
+                      @click="getEmployeesWithoutIA(key, fechas[0], fechas[6])"
                   >
                     info
                   </v-icon>
@@ -104,7 +104,7 @@
                       class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
-                      @click="loadIAsCard(i)"
+                      @click="funcionamientoBtn(key,1)"
                   >
                     mdi-pencil
                   </v-icon>
@@ -114,7 +114,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
-              v-show="obj[0].imputacionProyecto.idProyecto.toString() === idProjectSelected && isIAsLoaded">
+              v-show="logicaVShow(obj[0], 1)">
             <componente-tabla
               v-if="mostrarIAs"
               :info-actividad="true"
@@ -128,7 +128,7 @@
               :obj="obj"
               ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="isOpen">
+          <v-card-actions v-if="mapProyectos.get([key, 1].toString())">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -248,7 +248,6 @@ export default {
 
       //current day
       today : new Date(),
-      isOpen:false,
       iasItems: [],
       iasRechazadasItems: [],
       idProyectoSeleccionado: null,
@@ -270,16 +269,12 @@ export default {
       mostrarIAs: false,
       mostrarIAsRechazadas: false,
 
-      isIAsLoaded: false,
-      idProjectSelected: null,
       disableSearch: false,
       showIAs: false,
 
-      isOpenRechazada: false,
-      idProjectSelectedRechazada: null,
-      isIAsLoadedRechazada: false,
+      mapProyectos: new Map(),
       btnProyectos: new Map(),
-      proyectoaaaa: null,
+      btnProyectos2: new Map(),
 
       user: {},
       roles: [],
@@ -332,33 +327,26 @@ export default {
     }
   },
   methods: {
-
-    loadIAsRechazadasCard(idProyecto){
-        this.isOpenRechazada=true
-        this.idProjectSelectedRechazada = idProyecto
-        this.funcionamientoBtn(idProyecto)
-    },
-    logicaVShow(proyecto){
-      if(this.btnProyectos.get(proyecto.imputacionProyecto.idProyecto.toString())){return true}
-      else{return false}
-    },
-    funcionamientoBtn(idProyecto){
+    funcionamientoBtn(idProyecto,idTipoIAValidar){
       let existe = false
-      if(this.btnProyectos.size==0){
-        this.btnProyectos.set(idProyecto, true)
+      if(this.mapProyectos.size==0){
+        this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
       }else{
-        for (let [key, value] of this.btnProyectos) {
-          if(key==idProyecto){
+        for (let [key, value] of this.mapProyectos) {
+          if(key == [idProyecto, idTipoIAValidar].toString()){
             existe=true
-            if(value==true){ this.btnProyectos.set(idProyecto, false)}
-            else{ this.btnProyectos.set(idProyecto, true)}
+            if(value==true){ this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), false)}
+            else{ this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)}
           }
         }
-        if(!existe){this.btnProyectos.set(idProyecto, true)}
+        if(!existe){this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)}
       }
       this.$forceUpdate();
     },
-
+    logicaVShow(proyecto, idTipoIAValidar){
+      if(this.mapProyectos.get([proyecto.imputacionProyecto.idProyecto, idTipoIAValidar].toString())){return true}
+      else{return false}
+    },
     isProyect0(proyect){
       if(proyect == 0){
         return true
@@ -456,7 +444,6 @@ export default {
       this.iasPendientesValidarManager = false
       this.showIAs = true
       this.showLoading = true
-      this.isIAsLoaded = false
       if(this.$refs.componenteCabecera.periodOfValidation.first.length === 0){
         this.gestionAvisos('warning', 'Introduce una fecha', 'No ha introducido ninguna fecha para realizar la consulta', false, false)
       }else{
@@ -919,11 +906,6 @@ export default {
       return imputacionHeaders
     },
 
-    loadIAsCard(idProyecto){
-      this.isOpen=true
-      this.idProjectSelected = idProyecto
-      this.isIAsLoaded = this.isIAsLoaded === false;
-    },
     //Método para cargar los dias de la consulta en los headers de la tabla
     loadDaysOnTable(){
       this.imputacionHeaders[3].text = "L - " + this.fechas[0].split('-')[2]
