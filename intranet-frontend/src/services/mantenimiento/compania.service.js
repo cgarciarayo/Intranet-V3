@@ -5,6 +5,7 @@ export const companiaService = {
     createCompania,
     updateCompania,
     getCompaniasLimited,
+    deleteCommitment,
     getCompaniaDefault
 }
 
@@ -87,4 +88,16 @@ function getCompaniaDefault() {
       }
   })
 }
+// executes the request to delete an existing commitment
+function deleteCommitment (id) {
+
+    return AXIOS({
+      method: 'delete',
+      url: '/api/compania/' + id,
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
+  }
 

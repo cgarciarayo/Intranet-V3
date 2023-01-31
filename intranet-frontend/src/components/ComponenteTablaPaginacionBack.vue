@@ -62,6 +62,12 @@
                   <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
+              <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                <v-list-item-content>
+                  <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
+                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
             </v-list>
           </v-menu>
         </template>
@@ -283,6 +289,7 @@ export default {
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
     callReject: {type: Function},
+    callDelete:{type:Function},
     loadingData:{type: Boolean},
     flagRechazoSobreesfuerzoManager:{Type:Boolean},
   },
@@ -318,6 +325,9 @@ export default {
     },
     downloadOrder(nameFileFromUrl){
       this.$emit('downloadOrderEvent', nameFileFromUrl)
+    },
+    deleteItem(item){
+      this.callDelete(item)
     },
     confirmarRechazo(item){
       this.callReject(item)

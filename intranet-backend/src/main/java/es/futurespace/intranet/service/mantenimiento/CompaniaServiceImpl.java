@@ -170,6 +170,11 @@ public class CompaniaServiceImpl implements CompaniaService {
         }
     }
 
+    @Override
+    public CoCompania bajaCompania(Integer idCompania, String userLoggedIn) throws IntranetException {
+     return null;
+    }
+
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
         CoCompania companiaAux;
