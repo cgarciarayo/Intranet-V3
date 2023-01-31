@@ -1,7 +1,7 @@
 <template>
   <div class="fullHeigth">
     <v-container  fluid>
-      <BarraHerramientas  :user="user" :menu="menu" :mini="mini" @miniSwitch="miniSwitch">
+      <BarraHerramientas  :user="user" :mini="mini" @miniSwitch="miniSwitch">
       </BarraHerramientas>
     </v-container>
     <v-container fluid class="pa-1 ma-0 pt-16  fullHeigth">
@@ -16,7 +16,7 @@
         :mini-variant.sync="mini" 
         mini-variant-width="70"
       >
-        <LateralMenuIcon class="mainMenuScrollBar" :menu="menu" :mini="mini" :user="user" :communications="documents"
+        <LateralMenuIcon class="mainMenuScrollBar" :mini="mini" :user="user" :communications="documents"
         :class="{mainMenuScrollBarDark: isDark, mainMenuScrollBarLight: !isDark}"></LateralMenuIcon>
       </v-navigation-drawer>
       <main class="pl-3 fullHeigth d-flex flex-column justify-space-between" :style="{ marginLeft: responsiveMargin + 'px'}">
@@ -35,7 +35,6 @@
 </template>
 
 <script>
-import {menuService} from "@/services/menu.service";
 import LateralMenuIcon from "@/components/LateralMenuIcons";
 import AppFooter from "@/components/AppFooter";
 import BarraHerramientas from "@/components/BarraHerramientas";
@@ -61,7 +60,6 @@ export default {
       drawer: true,
       mini: true,
       user: [],
-      menu:[],
       documents:[],
       fab: false,
       expired: this.$store.getters.expiredSessionDialog
@@ -82,20 +80,11 @@ export default {
     }
   },
   created() {
-    this.getMenu()
     this.user = JSON.parse(this.$store.getters.user)
   },
   methods: {
     miniSwitch() {
       this.mini = !this.mini
-    },
-    getMenu () {
-      menuService.navBar()
-          .then((response) => {
-            this.menu = response.data
-          })
-          .catch(() => {
-          })
     },
     onScroll (e) {
       if (typeof window === 'undefined') return

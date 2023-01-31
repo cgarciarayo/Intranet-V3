@@ -925,7 +925,6 @@
 import { AUTH_LOGOUT } from '@/store/actions/auth';
 export default {
   props: {
-    menu: { type: Array, required: true },
     mini: { type: Boolean },
     user: { type: Object, required: true },
     communications: { type: Array },
