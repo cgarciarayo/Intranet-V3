@@ -1166,7 +1166,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
         Page<EmEmpleados> emEmpleados;
 
-
+        if(originView == null){
+            originView = "";
+        }
 
         //Solo Rol de Jefe de proyecto
         if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
