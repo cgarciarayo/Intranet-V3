@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.UnidadesEjecucionOnStartupCache;
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
@@ -416,7 +415,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     }
 
     @Override
-    public CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
+    public CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
         try {
 
             CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion()).get();
@@ -432,10 +431,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 oldUnidadEjecucion.setFechaBaja(null);
                 oldUnidadEjecucion.setIdCiaUsuarioBaja(null);
                 oldUnidadEjecucion.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldUnidadEjecucion.setFechaAlta(new Date(System.currentTimeMillis()));
                 unidadEjecucionRepository.save(oldUnidadEjecucion);
-
-                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, unidadEjecucion, unidadEjecucion.getIdCiaUsuarioAlta(), unidadEjecucion.getFechaAlta());
                 return oldUnidadEjecucion;
             }else{
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
