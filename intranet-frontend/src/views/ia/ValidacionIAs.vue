@@ -48,7 +48,7 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsModificadasCard(key)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(key,0)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -57,7 +57,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" v-for="(obj,e) in item" :key="e"
-            v-show="logicaVShowIAsModificadas(obj[0])">
+            v-show="logicaVShow(obj[0], 0)">
             <componente-tabla
               v-if="mostrarIAsRechazadas"
               :info-actividad="true"
@@ -71,7 +71,7 @@
               :obj="obj"
             ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="btnProyectos.get(key)">
+          <v-card-actions v-if="mapProyectos.get([key, 0].toString())">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -104,7 +104,7 @@
                       class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
-                      @click="loadIAsPendientesValidarCard(key)"
+                      @click="loadIAsCard(key,1)"
                   >
                     mdi-pencil
                   </v-icon>
@@ -114,7 +114,7 @@
             </div>
           </v-row>
           <v-card elevation="0" color="background3" class="mb-5" v-for="(obj,e) in item" :key="e"
-              v-show="logicaVShowIAsPendientesValidar(obj[0])">
+              v-show="logicaVShow(obj[0], 1)">
             <componente-tabla
               v-if="mostrarIAs"
               :info-actividad="true"
@@ -128,7 +128,7 @@
               :obj="obj"
               ></componente-tabla>
           </v-card>
-          <v-card-actions v-if="btnProyectos2.get(key)">
+          <v-card-actions v-if="mapProyectos.get([key, 1].toString())">
             <v-btn color="primary" @click="validateAll(item)">Validar todas</v-btn>
           </v-card-actions>
         </v-card>
@@ -248,7 +248,6 @@ export default {
 
       //current day
       today : new Date(),
-      isOpen:false,
       iasItems: [],
       iasRechazadasItems: [],
       idProyectoSeleccionado: null,
@@ -270,12 +269,10 @@ export default {
       mostrarIAs: false,
       mostrarIAsRechazadas: false,
 
-      idProjectSelected: null,
       disableSearch: false,
       showIAs: false,
 
-      isOpenRechazada: false,
-      idProjectSelectedRechazada: null,
+      mapProyectos: new Map(),
       btnProyectos: new Map(),
       btnProyectos2: new Map(),
 
@@ -330,58 +327,29 @@ export default {
     }
   },
   methods: {
-
-    loadIAsModificadasCard(idProyecto){
-        this.isOpenRechazada=true
-        this.idProjectSelectedRechazada = idProyecto
-        this.funcionamientoBtnIAsModificadas(idProyecto)
+    loadIAsCard(idProyecto,idTipoIAValidar){
+      this.funcionamientoBtn(idProyecto,idTipoIAValidar)
     },
-    loadIAsPendientesValidarCard(idProyecto){
-      this.isOpen=true
-      this.idProjectSelected = idProyecto
-      this.funcionamientoBtnIAsPendientesValidar(idProyecto)
-    },
-    logicaVShowIAsModificadas(proyecto){
-      if(this.btnProyectos.get(proyecto.imputacionProyecto.idProyecto.toString())){return true}
-      else{return false}
-    },
-    logicaVShowIAsPendientesValidar(proyecto){
-      if(this.btnProyectos2.get(proyecto.imputacionProyecto.idProyecto.toString())){return true}
-      else{return false}
-    },
-    funcionamientoBtnIAsModificadas(idProyecto){
+    funcionamientoBtn(idProyecto,idTipoIAValidar){
       let existe = false
-      if(this.btnProyectos.size==0){
-        this.btnProyectos.set(idProyecto, true)
+      if(this.mapProyectos.size==0){
+        this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)
       }else{
-        for (let [key, value] of this.btnProyectos) {
-          if(key==idProyecto){
+        for (let [key, value] of this.mapProyectos) {
+          if(key == [idProyecto, idTipoIAValidar].toString()){
             existe=true
-            if(value==true){ this.btnProyectos.set(idProyecto, false)}
-            else{ this.btnProyectos.set(idProyecto, true)}
+            if(value==true){ this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), false)}
+            else{ this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)}
           }
         }
-        if(!existe){this.btnProyectos.set(idProyecto, true)}
+        if(!existe){this.mapProyectos.set([idProyecto, idTipoIAValidar].toString(), true)}
       }
       this.$forceUpdate();
     },
-    funcionamientoBtnIAsPendientesValidar(idProyecto){
-      let existe = false
-      if(this.btnProyectos2.size==0){
-        this.btnProyectos2.set(idProyecto, true)
-      }else{
-        for (let [key, value] of this.btnProyectos2) {
-          if(key==idProyecto){
-            existe=true
-            if(value==true){ this.btnProyectos2.set(idProyecto, false)}
-            else{ this.btnProyectos2.set(idProyecto, true)}
-          }
-        }
-        if(!existe){this.btnProyectos2.set(idProyecto, true)}
-      }
-      this.$forceUpdate();
+    logicaVShow(proyecto, idTipoIAValidar){
+      if(this.mapProyectos.get([proyecto.imputacionProyecto.idProyecto, idTipoIAValidar].toString())){return true}
+      else{return false}
     },
-
     isProyect0(proyect){
       if(proyect == 0){
         return true
