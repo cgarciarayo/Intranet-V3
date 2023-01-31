@@ -964,7 +964,7 @@ public class ApiConstants {
      */
     public static final String TIPOSACTIVIDADCONTROLLER_CREARTIPOACTIVIDAD_PATH = "/tipoActividad";
 
-        public static final String TIPOSACTIVIDAD_ALTA_PATH = "/altaTipoActividad";
+        public static final String TIPOSACTIVIDAD_ACTIVAR_PATH = "/altaTipoActividad";
 
     /**
      * The constant TIPOSACTIVIDADCONTROLLER_ACTUALIZARTIPOACTIVIDAD_PATH.
@@ -1027,7 +1027,7 @@ public class ApiConstants {
      */
     public static final String TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH = "/tipoDesarrollo";
 
-    public static final String TIPOSDESARROLLOCONTROLLER_ALTA_PATH = "/altaTipoDesarrollo";
+    public static final String TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH = "/altaTipoDesarrollo";
 
     /**
      * The constant TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH.
@@ -1048,7 +1048,7 @@ public class ApiConstants {
      * The constant TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH.
      */
     public static final String TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH = "/tiposCliente";
-    public static final String TIPOSCLIENTECONTROLLER_ALTA_PATH = "/altaTipoCliente";
+    public static final String TIPOSCLIENTECONTROLLER_ACTIVAR_PATH = "/altaTipoCliente";
 
     /**
      * The constant TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH.
@@ -1077,7 +1077,7 @@ public class ApiConstants {
      */
     public static final String SECTORESCONTROLLER_OBTENERSECTORES_PATH = "/sectores";
 
-    public static final String SECTORESCONTROLLER_ALTA_SECTORES_PATH = "/altaSectores";
+    public static final String SECTORESCONTROLLER_ACTIVAR_SECTORES_PATH = "/altaSectores";
 
     /**
      * The constant SECTORESCONTROLLER_OBTENERSECTORID_PATH.

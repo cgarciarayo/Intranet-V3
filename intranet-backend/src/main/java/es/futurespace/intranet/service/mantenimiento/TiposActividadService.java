@@ -36,5 +36,5 @@ public interface TiposActividadService {
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
                                                                 String userLoggedIn);
 
-    CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad activarTipoActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws Exception;
 }

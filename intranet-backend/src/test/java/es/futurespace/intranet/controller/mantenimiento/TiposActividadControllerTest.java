@@ -232,10 +232,10 @@ public class TiposActividadControllerTest  {
             CtTiposActividad tiposActividad = new CtTiposActividad();
             tiposActividad.setIdTiposActividad(0);
 
-            Mockito.when(tiposActividadService.altaTiposActividad(Mockito.any(), Mockito.anyString()))
+            Mockito.when(tiposActividadService.activarTipoActividad(Mockito.any(), Mockito.anyString()))
                     .thenReturn(tiposActividad);
 
-            result = tiposActividadController.altaTiposActividad(tiposActividad);
+            result = tiposActividadController.activarTipoActividad(tiposActividad);
         } catch (Exception e) {
             Assert.fail();
         }

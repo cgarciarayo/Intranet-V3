@@ -150,10 +150,10 @@ public class TipoDesarrolloControllerTest {
             CtTiposDesarrollo tipoDesarrollo = new CtTiposDesarrollo();
             tipoDesarrollo.setIdTipoDesarrollo(0);
 
-            Mockito.when(tipoDesarrolloService.altaTipoDesarrollo(Mockito.any(), Mockito.anyString()))
+            Mockito.when(tipoDesarrolloService.activarTipoDesarrollo(Mockito.any(), Mockito.anyString()))
                     .thenReturn(tipoDesarrollo);
 
-            result = tipoDesarrolloController.altaTipoDesarrollo(tipoDesarrollo);
+            result = tipoDesarrolloController.activarTipoDesarrollo(tipoDesarrollo);
         } catch (Exception e) {
             Assert.fail();
         }

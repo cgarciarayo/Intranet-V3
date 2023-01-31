@@ -1030,6 +1030,7 @@ public class LogConstants {
     public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
 
     public static final String LOG_ALTA_SECTOR = "[{}] {} -  alta sectores";
+    public static final String LOG_ACTIVAR_SECTOR = "[{}] {} -  alta sectores";
 
     public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
     public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
@@ -1038,6 +1039,7 @@ public class LogConstants {
     public static final String LOG_GET_ALLTIPOCLIENTE = "[{}] {} -  getAll tipoCliente";
     public static final String LOG_GET_TIPOCLIENTE = "[{}] {} -  get tipoCliente";
     public static final String LOG_ALTA_TIPOCLIENTE = "[{}] {} - alta cliente id[{}]";
+    public static final String LOG_ACTIVAR_TIPOCLIENTE = "[{}] {} - activar cliente id[{}]";
     public static final String LOG_DELETE_TIPOCLIENTE = "[{}] {} -  discharge tipoCliente";
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";

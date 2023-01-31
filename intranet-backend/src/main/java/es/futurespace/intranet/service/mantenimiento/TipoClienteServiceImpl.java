@@ -160,7 +160,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
 
 
     @Override
-    public CtTiposCliente altaTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws IntranetException {
+    public CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws IntranetException {
         try {
 
             CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente()).get();
@@ -170,17 +170,12 @@ public class TipoClienteServiceImpl implements TipoClienteService {
                 oldTipoCliente.setFechaBaja(null);
                 oldTipoCliente.setIdCiaUsuarioBaja(null);
                 oldTipoCliente.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldTipoCliente.setFechaAlta(new Date(System.currentTimeMillis()));
                 tipoClienteRepository.save(oldTipoCliente);
-
-                log.debug(LogConstants.LOG_ALTA_TIPOCLIENTE, userLoggedIn, tipoCliente, tipoCliente.getIdCiaUsuarioAlta(), tipoCliente.getFechaAlta());
                 return oldTipoCliente;
             }else{
                 log.error(LogConstants.LOG_TIPOCLIENTE_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
-
-
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

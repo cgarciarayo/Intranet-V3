@@ -202,14 +202,14 @@ public class TipoClienteController {
         }
     }
 
-    @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposCliente> altaTiposCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
+    @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposCliente> activarTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_TIPOCLIENTE, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_TIPOCLIENTE, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtTiposCliente retrievedTipoCliente = tipoClienteService.altaTipoCliente(tipoCliente, userLoggedIn);
+            CtTiposCliente retrievedTipoCliente = tipoClienteService.activarTipoCliente(tipoCliente, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposCliente.class.getName(), tipoCliente.getIdTipoCliente().toString())).body(retrievedTipoCliente);
         } catch (IntranetException e) {
             log.info(e);

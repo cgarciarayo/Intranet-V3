@@ -155,10 +155,10 @@ public class TipoClienteControllerTest {
             CtTiposCliente tiposCliente = new CtTiposCliente();
             tiposCliente.setIdTipoCliente(0);
 
-            Mockito.when(tipoClienteService.altaTipoCliente(Mockito.any(), Mockito.anyString()))
+            Mockito.when(tipoClienteService.activarTipoCliente(Mockito.any(), Mockito.anyString()))
                     .thenReturn(tiposCliente);
 
-            result = tipoClienteController.altaTiposCliente(tiposCliente);
+            result = tipoClienteController.activarTipoCliente(tiposCliente);
         } catch (Exception e) {
             Assert.fail();
         }
