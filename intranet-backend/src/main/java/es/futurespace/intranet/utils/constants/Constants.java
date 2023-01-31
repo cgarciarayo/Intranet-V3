@@ -1,15 +1,14 @@
 package es.futurespace.intranet.utils.constants;
 
-import lombok.NoArgsConstructor;
-
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /**
  * Constantes de la aplicación.
  */
-@NoArgsConstructor
 public final class Constants {
+
+    private Constants() {}
 
     // Spring profile for development and production, see http://jhipster.github.io/profiles/
     public static final String SPRING_PROFILE_DEVELOPMENT = "dev";
@@ -141,13 +140,12 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
 
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
-    public static final String CONSULTA_PL = "consultaPL";
-    public static final String CONSULTA_VACACIONES_RT = "consultaVacacionesRT";
-    public static final String CONSULTA_VACACIONES_MAN = "consultasVacacionesManager";
+    public static final String CONSULTA_IAS = "consultaIAs";
+
+    public static final String CONSULTA_VACACIONES = "consultaVacaciones";
+
     public static final String CONSULTA_MANAGER = "consultaManager";
     public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
-    public static final String CONSULTA_VALIDADOR = "consultaValidador";
-    public static final String CONSULTA_RC ="consultaRC";
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
 
     public static final String FECHA_INPUT = "fechas";
@@ -235,11 +233,11 @@ public final class Constants {
 
     public static final Integer SOLICITUD_VACACIONES_VALIDADA = 18;
 
-    public static final String ROLE_EMPLEADO = "ROLE_MANAGER";
+    public static final String ROLE_MANAGER = "ROLE_MANAGER";
 
-    public static final String ROLE_EMPLEADO2 = "ROLE_JEFE_PROYECTO";
+    public static final String ROLE_JEFE_PROYECTO = "ROLE_JEFE_PROYECTO";
 
-    public static final String ROLE_EMPLEADO3 = "ROLE_VALIDADOR";
+    public static final String ROLE_VALIDADOR = "ROLE_VALIDADOR";
 
     public static final String ESTADO_EMPLEADO = "Manager";
 
@@ -337,11 +335,11 @@ public final class Constants {
 
     public static final String EMPLEADOS_INFO2 = "employee found";
 
-    public static final String SELECTOR_RESPONSABLE = "getResponsablesComerciales";
+    public static final String SELECTOR_RESPONSABLES_COMERCIALES = "getResponsablesComerciales";
 
-    public static final String SELECTOR_RESPONSABLE2 = "getResponsablesTecnicos";
+    public static final String SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS = "getResponsablesTecnicos";
 
-    public static final String SELECTOR_RESPONSABLE3 = "getManagers";
+    public static final String SELECTOR_MANAGERS = "getManagers";
 
     public static final Integer COMPANIA_DEF = 1;
 
@@ -573,5 +571,8 @@ public final class Constants {
     public static final String FECHA_BAJA = "fechaBaja";
     public static final String GET = "get";
     public static final String SET = "set";
+
+    public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
+
 }
 

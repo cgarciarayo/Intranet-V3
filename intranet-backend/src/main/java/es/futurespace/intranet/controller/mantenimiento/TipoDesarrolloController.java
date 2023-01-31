@@ -1,7 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TipoDesarrolloService;
@@ -32,11 +30,10 @@ public class TipoDesarrolloController {
     private static final Logger log = LogManager.getLogger(TipoDesarrolloController.class);
     private static final String URI_BASE = "/api/tiposDesarrollo/";
 
-
     private final TipoDesarrolloService tipoDesarrolloService;
 
     @Autowired
-    TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService) {
+    public TipoDesarrolloController(TipoDesarrolloService tipoDesarrolloService) {
         this.tipoDesarrolloService = tipoDesarrolloService;
     }
 

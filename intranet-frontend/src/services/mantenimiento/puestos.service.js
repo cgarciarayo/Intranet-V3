@@ -3,10 +3,9 @@ import { AXIOS } from '@/plugins/axios'
 export const puestosService = {
   retrievePositions,
   addPosition,
-  deletePosition,
+  eliminarPuesto,
   updatePosition,
   activatePosition,
-  retrievePositionById
 }
 
 // executes the request to get all positions
@@ -36,7 +35,7 @@ function addPosition (position) {
 }
 
 // executes the request to delete an existing position
-function deletePosition (id) {
+function eliminarPuesto (id) {
 
   return AXIOS({
     method: 'delete',
@@ -65,7 +64,7 @@ function activatePosition (position) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaPuestos',
+    url: '/api/activarPuestos',
     data: position,
     headers: {
       'Content-Type': 'application/json',
@@ -73,13 +72,4 @@ function activatePosition (position) {
     }
   })
 }
-function retrievePositionById (id) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/puestos/' + id,
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
+

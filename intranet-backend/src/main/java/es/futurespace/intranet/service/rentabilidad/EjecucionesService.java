@@ -34,5 +34,4 @@ public interface EjecucionesService {
 
     void integrarIAsRentabilidadCron();
 
-    void integrarIAsRentabilidadTrasGuardarProyecto(Integer idProyecto) throws IntranetException;
 }

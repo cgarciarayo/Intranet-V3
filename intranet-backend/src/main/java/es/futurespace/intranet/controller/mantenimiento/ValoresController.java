@@ -30,18 +30,14 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @RequestMapping(ApiConstants.API_PATH)
 public class ValoresController {
 
-
     private static final Logger log = LogManager.getLogger(ValoresController.class);
     private static final String URI_BASE = "/api/valores/";
-
-
     private final ValoresService valoresService;
 
     @Autowired
     public ValoresController(ValoresService valoresService) {
         this.valoresService = valoresService;
     }
-
 
     /**
      * POST /valores

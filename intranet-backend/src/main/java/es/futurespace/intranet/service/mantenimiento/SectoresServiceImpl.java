@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.SectoresOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
@@ -47,8 +46,7 @@ public class SectoresServiceImpl implements SectoresService {
     public List<CtSectores> getAllSectores(String userLoggedIn, boolean filterActive) {
         try {
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
-            List<CtSectores> ctSectoresList = sectoresCache.getAllSectores(filterActive);
-            return ctSectoresList;
+            return sectoresCache.getAllSectores(filterActive);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

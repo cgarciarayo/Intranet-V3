@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
@@ -130,10 +131,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @param userLoggedIn String con el usuario logado
      * @param fechaInicio  Date con la fecha de inicio que selecciona el usuario
      * @param fechaFin     Date con la fecha de final que selecciona el usuario
-     * @param userUidCia   Integer con la id del empleado en la compañía
      * @return listado de objetos EmEmpleados con los emepleados activas en el período seleccionado
      */
-    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia, String userLoggedIn) {
+    public List<EmEmpleados> getAllActiveEmployeesOnDateRange(Date fechaInicio, Date fechaFin, String userLoggedIn) {
         List<EmEmpleados> empleados;
 
         try {
@@ -478,7 +478,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         LocalDate fechaInicioCalculo = empleado.getFechaAltaCia().toLocalDate().getYear() >= LocalDate.now().getYear() ?
                 empleado.getFechaAltaCia().toLocalDate() : LocalDate.ofYearDay(LocalDate.now().getYear(), 1).minusDays(1);
 
-        LocalDate fechaBaja = null;
+        LocalDate fechaBaja;
 
         if (empleado.getFechaBajaCia() != null) {
             fechaBaja = empleado.getFechaBajaCia().toLocalDate();
@@ -960,23 +960,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    /**
-     * Método que devuelve la lista de emplados de un manager
-     *
-     * @param idCiaManager idCia del manager
-     * @return lista de empleados del manager
-     */
-    public List<Integer> getEmpleadosByManager(Integer idCiaManager) {
-        List<Integer> listaEmpleados;
-        try {
-            listaEmpleados = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(idCiaManager);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_IDCIA);
-            throw e;
-        }
-        return listaEmpleados;
-    }
-
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
@@ -1179,171 +1162,223 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     @Override
     public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
-        Page<EmEmpleados> emEmpleados = null;
+        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
+        Page<EmEmpleados> emEmpleados;
 
-        try {
-
-            //Se evaluará en función de los roles y la procedencia
-            if (userLoggedIn != null && page != null) {
-                //Primero se evaluará si el usuario es administrador para tener acceso a todos los empleados
-
-                //Solo Rol de Jefe de proyecto
-                if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.CONSULTA_PL) || originView.equals(Constants.CONSULTA_VACACIONES_RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
-
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
-                        }
-                    }
-
-                    //Rol de Manager
-                } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.CONSULTA_VACACIONES_MAN) || originView.equals(Constants.CONSULTA_MANAGER) || originView.equals(Constants.SOLIC_SOBREESFUERZO))) {
-
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(page, userTextFilter, idCiaEmpleadoLogueado);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(page, userTextFilter, idCiaEmpleadoLogueado);
-                        }
-                    }
-                    //Rol de Validador
-                } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.CONSULTA_VALIDADOR))) {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosValidadores(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosValidadoresByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    }
-
-                    //Rol de Resp comercial
-                } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.CONSULTA_RC)) {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleadoLogueado);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
-                        }
-                    }
-
-                    /**
-                     * Gestión de proyectos
-                     */
-                    //Selector de empleados
-                } else if (originView.equals(Constants.SELECTOR_RESPONSABLE)) {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getResponsablesComercialesActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getResponsablesComercialesActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getResponsablesComerciales(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getResponsablesComercialesAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    }
-                } else if (originView.equals(Constants.SELECTOR_RESPONSABLE2)) {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getResponsablesTecnicosActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getResponsablesTecnicosActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getResponsablesTecnicos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getResponsablesTecnicosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    }
-                } else if (originView.equals(Constants.SELECTOR_RESPONSABLE3)) {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getManagersActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getManagersActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    } else {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getManagers(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
-                        }
-                    }
-                    //Obtener los empleados que pueden ser asignados al manager seleccionado
-                } else if (originView.equals(Constants.EMPLEADOS_MANAGER) && idCiaEmpleado != null) {
-
-                    List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
-
-                    final int start = (int) page.getOffset();
-                    final int end = Math.min((start + page.getPageSize()), empleadosQuePuedenSerManager.size());
-
-                    emEmpleados = new PageImpl<>(empleadosQuePuedenSerManager.subList(start, end), page, empleadosQuePuedenSerManager.size());
-
-                }
-                //En caso de combinación de roles todos los empleados
-                else {
-                    if (activos) {
-                        if (userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleadosActivos(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
-                        }
-                    } else {
-                        if (!userTextFilter.isEmpty()) {
-                            emEmpleados = empleadosRepository.getEmpleados(page);
-                        } else {
-                            emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(page, userTextFilter);
-                        }
-                    }
-                }
-
-                return new PageImpl<>(emEmpleados.getContent().stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
-            } else {
-                log.error(LogConstants.LOG_ERROR_USER_NOT_LOQ);
-                return null;
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+        if(originView == null){
+            originView = "";
         }
+
+        //Solo Rol de Jefe de proyecto
+        if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
+
+            emEmpleados = this.getEmpleadosPorRT(userTextFilter, page, idCiaEmpleadoLogueado, activos);
+
+            if (emEmpleados.getContent().isEmpty()) {
+                throw new IntranetException(ErroresEnum.PL_DOES_NOT_EXIST_EMPLOYEES);
+            }
+
+            //Rol de Manager
+        } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.MANAGER))) {
+
+            emEmpleados = this.getEmpleadosPorManager(userTextFilter, page, idCiaEmpleadoLogueado, activos);
+
+            if (emEmpleados.getContent().isEmpty()) {
+                throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
+            }
+
+            //Rol de Validador
+        } else if (listRoles.contains(ROLE_VALIDADOR.getNombre()) && (originView.equals(Constants.VALIDADOR))) {
+            emEmpleados = this.getEmpleadosPorValidador(userTextFilter, page, activos);
+
+            //Rol de Resp comercial
+        } else if (listRoles.contains(ROLE_RESP_COMERCIAL.getNombre()) && originView.equals(Constants.RC)) {
+
+            emEmpleados = this.getEmpleadosPorRC(userTextFilter, page, idCiaEmpleadoLogueado, activos);
+
+            //Selector de responsables comerciales
+        } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALES)) {
+            emEmpleados = this.getResponsablesComerciales(userTextFilter, page, activos);
+
+            //Selector de responsables tecnicos
+        } else if (originView.equals(Constants.SELECTOR_RESPONSABLES_COMERCIALESS_TECNICOS)) {
+            emEmpleados = this.getResponsablesTecnicos(userTextFilter, page, activos);
+
+            //Selector de managers
+        } else if (originView.equals(Constants.SELECTOR_MANAGERS)) {
+            emEmpleados = this.getManagers(userTextFilter, page, activos);
+
+            //Obtener los empleados que pueden ser asignados al manager seleccionado
+        } else if (originView.equals(Constants.EMPLEADOS_MANAGER) && idCiaEmpleado != null) {
+
+            List<EmEmpleados> empleadosQuePuedenSerManager = getEmpleadosQuePuedenSerManager(idCiaEmpleado, activos, userTextFilter);
+            final int start = (int) page.getOffset();
+            final int end = Math.min((start + page.getPageSize()), empleadosQuePuedenSerManager.size());
+            emEmpleados = new PageImpl<>(empleadosQuePuedenSerManager.subList(start, end), page, empleadosQuePuedenSerManager.size());
+
+        }
+        //En caso de combinación de roles todos los empleados
+        else {
+            emEmpleados = this.getEmpleadosPorAdmin(userTextFilter, page, activos);
+        }
+
+        if (emEmpleados != null) {
+            return new PageImpl<>(emEmpleados.getContent().stream().map(EmpleadosUtil::generarEmpleadoManagerSelectorDTO).collect(Collectors.toList()), page, emEmpleados.getTotalElements());
+        } else {
+            throw new IntranetException(ErroresEnum.THERE_ARE_NOT_EMPLOYEES);
+        }
+
 
     }
 
+    public Page<EmEmpleados> getEmpleadosPorRT(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByRTAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosByRT(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosByRTAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getEmpleadosPorManager(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByManager(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(page, userTextFilter, idCiaEmpleadoLogueado);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmEmpleadosByManager(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleadoAndManagerAndApellidos(page, userTextFilter, idCiaEmpleadoLogueado);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getEmpleadosPorRC(String userTextFilter, Pageable page, Integer idCiaEmpleadoLogueado, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByRC(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByRCAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosByRC(page, idCiaEmpleadoLogueado);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosByRCAndNombreAndIdCiaEmpleadoAndApellidos(page, idCiaEmpleadoLogueado, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getEmpleadosPorValidador(String userTextFilter, Pageable page, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivos(page);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosValidadoresActivosByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosValidadores(page);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosValidadoresByNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getEmpleadosPorAdmin(String userTextFilter, Pageable page, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleadosActivos(page);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(page, userTextFilter);
+            }
+        } else {
+            if (!userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getEmpleados(page);
+            } else {
+                emEmpleados = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(page, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getResponsablesComerciales(String userTextFilter, Pageable page, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getResponsablesComercialesActivos(page);
+            } else {
+                emEmpleados = empleadosRepository.getResponsablesComercialesActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getResponsablesComerciales(page);
+            } else {
+                emEmpleados = empleadosRepository.getResponsablesComercialesAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getResponsablesTecnicos(String userTextFilter, Pageable page, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getResponsablesTecnicosActivos(page);
+            } else {
+                emEmpleados = empleadosRepository.getResponsablesTecnicosActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getResponsablesTecnicos(page);
+            } else {
+                emEmpleados = empleadosRepository.getResponsablesTecnicosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+    public Page<EmEmpleados> getManagers(String userTextFilter, Pageable page, boolean activos) {
+        Page<EmEmpleados> emEmpleados;
+        if (activos) {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getManagersActivos(page);
+            } else {
+                emEmpleados = empleadosRepository.getManagersActivosAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        } else {
+            if (userTextFilter.isEmpty()) {
+                emEmpleados = empleadosRepository.getManagers(page);
+            } else {
+                emEmpleados = empleadosRepository.getManagersAndNombreAndIdCiaEmpleadoAndApellidos(page, userTextFilter);
+            }
+        }
+        return emEmpleados;
+    }
+
+
     @Override
-    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
+    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado){
         EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado);
         //Obtener días de vacaciones a pagar
         return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());

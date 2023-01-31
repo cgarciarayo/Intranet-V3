@@ -18,15 +18,6 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
 
 
     /**
-     * Método para obtener un registro de ejecuciones por su id
-     *
-     * @param idEjecucion el id del registro
-     * @return un objeto RtEjecuciones
-     */
-    @Query(value = "SELECT re FROM RtEjecuciones re WHERE re.idEjecucion = :idEjecucion ")
-    RtEjecuciones getEjecucionById(@Param("idEjecucion") Integer idEjecucion);
-
-    /**
      * Método para obtener la lista de ejecuciones de un proyecto
      *
      * @param idProyecto el id del proyecto
@@ -209,13 +200,6 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
     @Query(value = "DELETE FROM RtEjecuciones rt WHERE rt.idProyecto = :idProyecto and rt.mes IN (:mes)")
     void deleteEjecucionesByIdProyectoAndMonth(@Param("idProyecto") Integer idPRoyecto,
                                                @Param("mes") List<Date> mes);
-
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE RtEjecuciones rt SET rt.valor = :valorRent  WHERE rt.idProyecto = :idProyecto")
-    void updateValuesRtEjecuiones(@Param("idProyecto") int idPRoyecto,
-                                  @Param("valorRent") double valorRent);
 
 
 }

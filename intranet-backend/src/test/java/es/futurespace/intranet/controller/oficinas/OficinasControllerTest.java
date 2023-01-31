@@ -48,19 +48,4 @@ public class OficinasControllerTest{
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
-    @Test
-    public void testGetOfficeById() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CtOficinas> response = null;
-        CtOficinas oficinas = new CtOficinas();
-
-        Mockito.when(oficinasService.getOfficeById(Mockito.anyInt()))
-                .thenReturn(oficinas);
-        try {
-            response = oficinasController.getOfficeById(0);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-    }
 }

@@ -1,12 +1,10 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO;
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ClientesService;
 import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -18,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -39,8 +36,12 @@ public class ClientesController {
 
     private static final String URI_BASE = "/api/clientes/";
 
+    private final ClientesService clientesService;
+
     @Autowired
-    private ClientesService clientesService;
+    public ClientesController(ClientesService clientesService) {
+        this.clientesService = clientesService;
+    }
 
     /**
      * GET  /clientes: Devuelve la lista de clientes con paginación dependiendo del
@@ -111,33 +112,6 @@ public class ClientesController {
      *
      * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
      */
-    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORIDPROYECTO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByIdPojectsDTO(@RequestParam List<Integer> idProjects)
-        throws IntranetException{
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
-        try {
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-            return ResponseEntity.ok().body(clientesService.getClientesByIdProjectsDTO(idProjects));
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            throw new IntranetException(ClClientes.class, idProjects);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
-     *
-     * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
-     */
     @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRTDTO()
@@ -150,34 +124,6 @@ public class ClientesController {
             /* Check current user */
             checkCurrentUserIsLogged(userLogin);
             return ResponseEntity.ok().body(clientesService.getClientesByRT(idCiaRT));
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ClClientes.class, HttpStatus.INTERNAL_SERVER_ERROR);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * GET : obtiene una lista con todos los clientes de los proyectos identificadots por su id
-     *
-     * @return devuelve una lista con todos los clientes pero en un objeto ClienteLimitedDTO
-     */
-    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_OBTENERLISTATODOSCLIENTESPORRC_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ClienteLimitedDTO>> getClientesByRCDTO()
-    throws IntranetException{
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaRC = SecurityUtils.getCurrentUserUidCia();
-        log.info(LogConstants.LOG_GET_ALLCLIENTS, userLogin);
-        try {
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-            return ResponseEntity.ok().body(clientesService.getClientesByRC(idCiaRC));
         } catch (IntranetException e) {
             log.info(e);
             throw e;

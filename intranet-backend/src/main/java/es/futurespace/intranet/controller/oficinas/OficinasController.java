@@ -13,7 +13,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
@@ -24,8 +27,12 @@ public class OficinasController {
 
     private static final Logger log = LogManager.getLogger(OficinasController.class);
 
+    private final OficinasService oficinasService;
+
     @Autowired
-    private OficinasService oficinasService;
+    public OficinasController(OficinasService oficinasService) {
+        this.oficinasService = oficinasService;
+    }
 
     @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERTODAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtOficinas>> getAllOffices(String vistaOrigen)
@@ -47,27 +54,6 @@ public class OficinasController {
 
     }
 
-    @GetMapping(value = ApiConstants.OFICINASCONTROLLER_OBTENERID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtOficinas> getOfficeById(@RequestParam Integer idOficina)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_GET_OFICINASBYID, userLoggedIn, RequestMethod.GET, idOficina);
-
-        try {
-            CtOficinas oficina = oficinasService.getOfficeById(idOficina);
-            return new ResponseEntity<>(oficina, httpStatus);
-        } catch (Exception e) {
-            throw new IntranetException(CtOficinas.class,idOficina);
-
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);

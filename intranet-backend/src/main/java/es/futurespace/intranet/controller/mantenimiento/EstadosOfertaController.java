@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
@@ -30,8 +29,12 @@ public class EstadosOfertaController {
     private static final Logger log = LogManager.getLogger(EstadosOfertaController.class);
     private static final String URI_BASE = "/api/estadoOferta/";
 
+    private final EstadosOfertaService estadosOfertaService;
+
     @Autowired
-    EstadosOfertaService estadosOfertaService;
+    public EstadosOfertaController(EstadosOfertaService estadosOfertaService) {
+        this.estadosOfertaService = estadosOfertaService;
+    }
 
 
     /**
@@ -275,14 +278,24 @@ public class EstadosOfertaController {
             throw new IntranetException(Void.class);
         }
     }
-    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> altaEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+
+    /**
+     * PUT  /estadoOferta : Activar un estado de oferta.
+     *
+     * @param estadoOferta Objeto estado de oferta a activar
+     * @return - ResponseEntity con status 200 (OK) y body con el estado de oferta activado,
+     * - ResponseEntity con status 400 (Bad Request) si estadoOferta no es válido,
+     * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
+     * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo activarse
+     */
+    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> activarEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
+            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.activarEstadosOferta(estadoOferta, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
             log.info(e);

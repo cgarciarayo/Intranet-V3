@@ -147,8 +147,6 @@ public class EntitiesTest {
         JavaBeanTester.test(PrPedidos.class);
         JavaBeanTester.test(PrProyectos.class);
         JavaBeanTester.test(PrValidadores.class);
-        JavaBeanTester.test(RtOfertas.class);
-        JavaBeanTester.test(RtOfertasPk.class);
     }
 
     @Test

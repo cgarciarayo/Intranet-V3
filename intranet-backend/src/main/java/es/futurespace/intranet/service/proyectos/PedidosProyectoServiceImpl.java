@@ -24,6 +24,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -31,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.mail.MessagingException;
-import javax.persistence.EntityManager;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,7 +50,6 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 @Service
 public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
 
-
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
@@ -62,8 +62,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "/";
     private static String urlPedidoNew;
 
-    private final EntityManager entityManager;
-
     private final ClienteRepository clienteRepository;
 
     private final PedidoRepository pedidoRepository;
@@ -71,10 +69,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     private final ProyectoRepository proyectoRepository;
 
     @Autowired
-    public PedidosProyectoServiceImpl(EntityManager entityManager, ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
-
-        super(pedidoRepository, entityManager);
-        this.entityManager = entityManager;
+    public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
+        super(pedidoRepository);
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -102,9 +98,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             if (!pedidosEliminados.isEmpty()) {
                 deleteAllPedidos(pedidosEliminados, userLoggedIn);
             }
-//            if(!pedidosModificados.isEmpty()){
-//                updatePedido(pedidosModificados, userLoggedIn);
-//            }
             log.info(LogConstants.LOG_PEDIDOS2, userLoggedIn);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -142,14 +135,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 validateFileExtension(fileName, userLoggedIn);
 
                 if (empleadoLogado != null) {
-                    //if (tieneAutorizacionParaSubirPedido(empleadoLogado, idProyecto)) {
-
                     PrPedidos prPedidosAGuardar = new PrPedidos();
 
                     //Obteción de los datos del proyecto
                     PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
-                    //Si el poryecto no está activo o no está en estado pedido, se abortará el guradado
+                    //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
                     EmEmpleados empleado = SecurityUtils.getCurrentUser();
                     PrProyectos proyectoFinalizadoSinEstadoFinalizado =
                             ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
@@ -162,17 +153,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
                     // si no que sigue en PEDIDO, se permite el guardado
                     else if (proyectoFinalizadoSinEstadoFinalizado != null) {
-                        //proyectoFinalizadoSinEstadoFinalizado.getEstadoproyecto().getidEstadoProyecto()== 6 ){
-                        proyecto =
-                                ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    } else {
-                        //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                        //if ((proyecto == null || proyecto.getEstadoproyecto().getidEstadoProyecto() != 6L)) {
-                        //    throw new IntranetInvalidParamException("El Estado del proyecto No admite Pedidos");
-                        //}
+                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
                     }
 
-                    //String nombreCliente = proyecto.getCliente().getNombre();
                     String nombreCliente = null;
                     prPedidosAGuardar.setProyecto(proyecto);
                     prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
@@ -188,7 +171,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     saveAndFlush(prPedidosAGuardar);
                 } else {
                     controlErrores(userLoggedIn, idProyecto);
-                    //}
                 }
             }
         } catch (Exception e) {
@@ -299,7 +281,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         } else if (urlFichero.contains("/")) {
             fileName = urlFichero.substring(urlFichero.lastIndexOf('/') + 1);
         }
-        //fileName = urlFichero.substring(urlFichero.lastIndexOf('\\')+1);
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
         Path uploadDirectory = Paths.get(rootDirectory + urlFicheroSinNombre);
@@ -309,14 +290,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
         Files.list(uploadDirectory).forEach(file -> {
             if (finalFileName.contains(file.getFileName().toString())) {
                 ficheroEncontrado = file;
-                return;
             }
         });
 
         if (ficheroEncontrado != null) {
-            UrlResource prueba = new UrlResource(ficheroEncontrado.toUri());
-            return prueba;
+            return new UrlResource(ficheroEncontrado.toUri());
         }
+
         return null;
     }
 
@@ -556,8 +536,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
      * @return el empleado logeado o null si no está conectado
      */
     public EmEmpleados validarUsuario() {
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        return empleado;
+        return SecurityUtils.getCurrentUser();
     }
 
     /**
@@ -615,8 +594,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public List<PrPedidos> getAllPedidos(Integer idProyecto, String userLoggedIn) {
         try {
             log.info(LogConstants.LOG_PEDIDO8, userLoggedIn);
-            List<PrPedidos> prPedidosList = pedidoRepository.findActiveByIdPro(idProyecto);
-            return prPedidosList;
+            return pedidoRepository.findActiveByIdPro(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
@@ -670,6 +648,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             return PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                     projectDescription + BARRA + Constants.BARRA1 + BARRA + Constants.BARRA3 + BARRA + fileName;
         }
+
         return "";
    /*     return BARRA + PEDIDOS + BARRA + firstCharRoot + BARRA + nombreCliente + BARRA + projectID + "-" +
                 projectDescription + BARRA + "20 Confeccion de la Oferta" + BARRA + "25 Pedido de Cliente" + BARRA + fileName;
@@ -680,7 +659,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateSpecialCharactersFilename(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^[\\w-]+\\.{1}[\\w-]+$";
-        String fileName = null;
+        String fileName = nombre;
 
         if (nombre.contains("\\")) {
             fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
@@ -700,9 +679,16 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateReservedFilenames(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*$|^(?:CON|PRN|AUX|CLOCK\\$|NUL|COM\\d|LPT\\d|LST|KEYBD\\$|SCREEN\\$|\\$IDLE\\$|CONFIG\\$|\\$Mft|\\$MftMirr|\\$LogFile|\\$Volume|\\$AttrDef|\\$Bitmap|\\$Boot|\\$BadClus|\\$Secure|\\$Upcase|\\$Extend|\\$Quota|\\$ObjId|\\$Reparse|\\$Config|\\$Delete|\\$Repair|\\$Repair\\.log|\\$RmMetadata|\\$Tops|\\$Txf|\\$TxfLog|pagefile\\.sys|\\$Recycle\\.Bin)\\s*\\.+.*$";
+        String fileName = nombre;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (MATCHER.find()) {
             log.error(LogConstants.LOG_RESERVADO,
@@ -712,7 +698,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     }
 
     private void validateFilenameLength(String nombre, String userLoggedIn) throws IntranetException {
-        String fileName = null;
+        String fileName = nombre;
 
         if (nombre.contains("\\")) {
             fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
@@ -729,14 +715,26 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     private void validateFileExtension(String nombre, String userLoggedIn) throws IntranetException {
         final String REGEX = "^.*\\s*\\.+(?:XLSX|DOCX|PDF){1}$";
+        String fileName = nombre;
+
+        if (nombre.contains("\\")) {
+            fileName = nombre.substring(nombre.lastIndexOf('\\') + 1);
+        } else if (nombre.contains("/")) {
+            fileName = nombre.substring(nombre.lastIndexOf('/') + 1);
+        }
 
         final Pattern PATTERN = Pattern.compile(REGEX, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(nombre);
+        final Matcher MATCHER = PATTERN.matcher(fileName);
 
         if (!MATCHER.find()) {
             log.error(LogConstants.LOG_EXTENSION,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }
+    }
+
+    @Override
+    public Page<PrPedidos> findAllBySpecification(String search, Pageable page) {
+        return null;
     }
 }

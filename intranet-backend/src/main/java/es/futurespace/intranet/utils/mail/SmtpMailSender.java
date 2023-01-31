@@ -243,8 +243,6 @@ public class SmtpMailSender implements MailSender {
      * @return Final bodyURL text
      */
     private String getBodyConcatUrl(String body) {
-        String bodyURL = body + "\n\n" + urlBody;
-
-        return bodyURL;
+        return body + "\n\n" + urlBody;
     }
 }

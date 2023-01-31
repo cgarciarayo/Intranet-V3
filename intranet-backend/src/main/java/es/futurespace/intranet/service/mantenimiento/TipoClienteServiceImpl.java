@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoClienteOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;

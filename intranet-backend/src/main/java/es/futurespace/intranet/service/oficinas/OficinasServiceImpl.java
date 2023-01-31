@@ -7,7 +7,6 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.apache.tomcat.util.bcel.Const;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -42,15 +41,4 @@ public class OficinasServiceImpl implements OficinasService {
         return listOficinas;
     }
 
-    @Override
-    public CtOficinas getOfficeById(Integer idOficina) {
-        CtOficinas office;
-        try {
-            office = oficinasRepository.findOfficeById(idOficina);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_OFICINA_GETOFFICEID, e);
-            throw e;
-        }
-        return office;
-    }
 }

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtSectores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
@@ -34,8 +33,12 @@ public class SectoresController {
 
     private static final Logger log = LogManager.getLogger(SectoresController.class);
 
+    private final SectoresService sectoresService;
+
     @Autowired
-    private SectoresService sectoresService;
+    public SectoresController(SectoresService sectoresService) {
+        this.sectoresService = sectoresService;
+    }
 
     /**
      * GET /sectores : método que devuelve todos los sectores
@@ -53,8 +56,7 @@ public class SectoresController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLoggedIn);
 
-        List<CtSectores> resultList = sectoresService.getAllSectores(userLoggedIn, filterActive);
-        return resultList;
+        return sectoresService.getAllSectores(userLoggedIn, filterActive);
     }
 
     /**
@@ -198,11 +200,8 @@ public class SectoresController {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
-
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
-            httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("sector", ctSectores.toString())).build();
-
         } catch (IntranetException e) {
             log.error(e);
             throw e;

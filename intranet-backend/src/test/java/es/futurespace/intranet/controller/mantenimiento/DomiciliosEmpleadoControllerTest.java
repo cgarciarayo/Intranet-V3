@@ -103,7 +103,7 @@ public class DomiciliosEmpleadoControllerTest{
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
         try {
-            Mockito.doNothing().when(domicilioEmpleadoService).newAdress(Mockito.any(),Mockito.anyInt());
+            Mockito.doNothing().when(domicilioEmpleadoService).guardarDomicilio(Mockito.any(),Mockito.anyInt());
             result = domiciliosEmpleadoController.newAdress(mockDomicilioDTO());
         } catch (Exception e){
             Assert.fail();

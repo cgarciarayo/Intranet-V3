@@ -214,7 +214,7 @@ export default {
     },
     sendSector (editedItem) {
       this.editedItem = editedItem
-      if (this.editedItem.idSector === -1) {
+      if (!this.editedItem.idSector) {
         sectoresService.addSector(this.editedItem)
           .then(() => {
             this.getSector()

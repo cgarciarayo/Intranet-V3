@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 
@@ -19,15 +18,6 @@ public interface PuestosService {
      */
     List<CtPuestos> getAllPuestos(String userLoggedIn);
 
-    /**
-     * Metodo que obtiene un puesto en función del id pasado por parámetro
-     *
-     * @param idPuesto     id del puesto que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto que coincide con el id pasado por parámetro
-     * @throws IntranetException si no encuentra el puesto
-     */
-    CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException;
 
     /**
      * Metodo para dar de alta un nuevo puesto
@@ -70,6 +60,6 @@ public interface PuestosService {
      */
     List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException;
 
-    CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
+    CtPuestos activarPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
 
 }

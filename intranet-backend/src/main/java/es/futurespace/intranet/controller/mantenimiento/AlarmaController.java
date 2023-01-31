@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.dto.proyectos.ProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
@@ -9,7 +8,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,8 +25,16 @@ import java.util.List;
 public class AlarmaController {
     private static final Logger log = LogManager.getLogger(AlarmaController.class);
 
+    private final AlarmaService alarmaService;
+
+    /**
+     * Constructor del controlador
+     * @param alarmaService alarmaService
+     */
     @Autowired
-    private AlarmaService alarmaService;
+    public AlarmaController(AlarmaService alarmaService) {
+        this.alarmaService = alarmaService;
+    }
 
     /**
      * Metodo que acepta la peticion REST de POST para crear una nueva alarma en la base de datos

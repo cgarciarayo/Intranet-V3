@@ -29,9 +29,12 @@ public class IaImputacionesHorasController {
 
     private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);
 
+    private final IaImputacionesHorasService imputacionesHorasService;
 
     @Autowired
-    private IaImputacionesHorasService imputacionesHorasService;
+    public IaImputacionesHorasController(IaImputacionesHorasService imputacionesHorasService) {
+        this.imputacionesHorasService = imputacionesHorasService;
+    }
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_OBTENERIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)

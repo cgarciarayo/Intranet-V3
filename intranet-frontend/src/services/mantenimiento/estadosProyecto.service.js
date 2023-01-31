@@ -37,7 +37,7 @@ function activateEstadoProyecto (estadoProyecto) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaEstadosProyecto',
+    url: '/api/activarEstadosProyecto',
     data: estadoProyecto,
     headers: {
       'Content-Type': 'application/json',

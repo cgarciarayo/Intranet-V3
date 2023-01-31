@@ -80,12 +80,12 @@ public class CompromisosServiceImpl implements CompromisosService {
     }
 
     /**
-     * Metodo que da de alta un compromiso
+     * Metodo que crea un compromiso
      *
-     * @param compromiso   objeto CtCompromisos con la informacion del compromiso a dar de alta
+     * @param compromiso   objeto CtCompromisos con la informacion del compromiso a crear
      * @param userLoggedIn String con el usuario logado
      * @return objeto CtCompromiso creado
-     * @throws IntranetException si ya existe un compromiso con el mismo nombre al dar el alta el compromiso
+     * @throws IntranetException si ya existe un compromiso con el mismo nombre al crear el compromiso
      */
     @Override
     public CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
@@ -224,27 +224,28 @@ public class CompromisosServiceImpl implements CompromisosService {
         }
     }
 
+    /**
+     * Metodo que da de alta un compromiso
+     *
+     * @param compromiso   objeto CtCompromisos con la informacion del compromiso a dar de alta
+     * @param userLoggedIn String con el usuario logado
+     * @return objeto CtCompromiso dado de alta
+     * @throws IntranetException si ya existe un compromiso con el mismo nombre al dar de alta el compromiso
+     */
     @Override
-    public CtCompromisos altaCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
+    public CtCompromisos activarCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException {
         try {
 
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
             if(compromiso != null){
-                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
                 validateNombre(compromiso.getNombre(), userLoggedIn);
 
-                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
-
-
-                //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
+                //Actualizamos fecha de baja
                 oldCompromiso.setFechaBaja(null);
                 oldCompromiso.setIdCiaUsuarioBaja(null);
-                oldCompromiso.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldCompromiso.setFechaAlta(new Date(System.currentTimeMillis()));
                 compromisoRepository.save(oldCompromiso);
 
-                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, compromiso, compromiso.getIdCiaUsuarioAlta(), compromiso.getFechaAlta());
                 return oldCompromiso;
             }else{
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());

@@ -1164,6 +1164,10 @@ import ComponenteTablaSelecable from '@/components/ComponenteTablaSelecable.vue'
 import ComponenteTabla from '@/components/ComponenteTabla.vue';
 import {consultasRentabilidadService} from "@/services/proyectos/consultasRentabilidad.service";
 
+const PROPUESTA = 3;
+const PEDIDO = 6;
+const ACUERDO = 4;
+
 const originView = "Proyecto";
 export default {
   name: "Proyecto",
@@ -1800,7 +1804,7 @@ export default {
     getProjectInfo() {
       proyectoService.retrieveProjectInfo(this.$route.params.id)
           .then((response) => {
-            this.sinRentabilidad(response.data.proyecto.idTipoProyecto)
+            this.verificarSiTieneRentabilidad(response.data.proyecto.idTipoProyecto)
             this.proyectoDTO = response.data
             this.workTeamSelected = this.proyectoDTO.empleadosEquipo
             this.offers = this.proyectoDTO.ofertas
@@ -2227,12 +2231,16 @@ export default {
                       this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       // Primero se actualiza la oferta y luego el fichero
                       // Subida del fichero adjunto a la oferta
+                      
+                      //Hacemos que si el documento de la oferta cambia se actualice
+                      if(this.offerFile != null){
                       ofertasService.uploadOffer(this.offerFile).then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                       }).catch((error) => {
                         this.gestionAvisos('error', this.$t('tErrorAlert'),
                             this.$t('e' + error.response.headers["errorKey"]), false, false)
                       })
+                      }
 
                     }).catch((error) => {
                       this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -2420,11 +2428,11 @@ export default {
         if ((typeof this.$refs.rentabilidad) != 'undefined') {
 
           /** PROPUESTA = 3 */
-          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 3) {
+          if (this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PROPUESTA) {
             this.$refs.rentabilidad.saveEstadosOferta()
           }
           /** ACUERDO = 4, PEDIDO = 6 */
-          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 4 || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === 6) &&
+          if ((this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === ACUERDO || this.$refs.rentabilidad.estadoProyecto.idEstadoProyecto === PEDIDO) &&
               (this.roles.includes("ROLE_RESP_COMERCIAL") ||
                   this.roles.includes("ROLE_JEFE_PROYECTO") ||
                   this.roles.includes("ROLE_DIRECTOR") ||
@@ -2437,8 +2445,6 @@ export default {
             } else {
               //Guardado de los grados de ejecución
               this.$refs.rentabilidad.saveEjecuciones()
-              //Recalculo de rentabilidad con las IAs
-              this.$refs.rentabilidad.volcadoIasRentabilidad()
             }
           }
         }
@@ -2519,10 +2525,11 @@ export default {
 
       return date.split('-').reverse().join('/')
     },
-    sinRentabilidad(idTipoProyecto) {
+    verificarSiTieneRentabilidad(idTipoProyecto) {
 
+      //Proyectos sin rentabilidad -> Tipo proyecto != cliente
       if (idTipoProyecto !== 1) {
-        //Se inicializa aquí tabitems porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
+        //Se inicializa aquí tab items porque en caso de que se llame a getProjectInfo se borrará siempre un item del tab
         this.tabItems = [this.$t("tProyectData"),
           this.$t("tResponsible"),
           this.$t("tProyectWorkTeam"),
@@ -2530,6 +2537,7 @@ export default {
           this.$t("tProyectDocumentation")]
         this.tabItems.splice(3, 1)
         this.showRent = false
+       //Proyectos con rentabilidad Tipo proyecto = cliente
       } else {
         this.showRent = true
       }

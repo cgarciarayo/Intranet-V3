@@ -32,10 +32,7 @@ public class PathCreator {
     private static final Logger log = FsLogManager.getLogger(PathCreator.class);
     private static final Logger logError = FsLogManager.getErrorLog();
 
-    private static String rutaFicheroAntiguo;
-
-    private PathCreator() {
-    }
+    private PathCreator() {}
 
     /**
      * Este constructor mueve la posible estructura de carpetas asociada a un proyecto (donde estan los documento de
@@ -105,11 +102,10 @@ public class PathCreator {
         File ficheroAntiguo = new File(rutaFicheroAntiguo);
         File ficheroEditado = new File(rutaFicheroAntiguo.concat(".edit"));
         File ficheroNuevo = new File(ficheroAntiguo.getParent().concat(BARRA + nombreFicheroNuevo));
-        if (ficheroAntiguo.exists()) {
-            if (ficheroAntiguo.renameTo(ficheroEditado))
-                try (FileOutputStream fos = new FileOutputStream(ficheroNuevo)) {
-                    IOUtils.write(bytes, fos);
-                }
+        if (ficheroAntiguo.exists() && ficheroAntiguo.renameTo(ficheroEditado)) {
+            try (FileOutputStream fos = new FileOutputStream(ficheroNuevo)) {
+                IOUtils.write(bytes, fos);
+            }
         }
         return ficheroNuevo.getAbsolutePath();
     }
@@ -268,10 +264,8 @@ public class PathCreator {
     private static String createDirectory(String directory) {
         try {
             File directoryRoot = new File(directory);
-            if (!directoryRoot.exists()) {
-                if (!directoryRoot.isDirectory()) {
-                    directoryRoot.mkdir();
-                }
+            if (!directoryRoot.exists() && !directoryRoot.isDirectory()) {
+                directoryRoot.mkdir();
             }
         } catch (Exception se) {
             log.error(LogConstants.LOG_ERROR_NO_PERMISOS_ESCRITURA, se.getMessage());
@@ -290,19 +284,14 @@ public class PathCreator {
 
         try {
             File directoryRoot = new File(directory);
-            if (!directoryRoot.exists()) {
-                if (!directoryRoot.isDirectory()) {
-                    creado = creado && directoryRoot.mkdir();
-                }
+            if (!directoryRoot.exists() && !directoryRoot.isDirectory()) {
+                creado = creado && directoryRoot.mkdir();
             }
             // Creamos el subdirectorio principal dentro del proyecto y lo recorremos
             for (int i = 0; i <= subDirectoriesPrincipal.length - 1; i++) {
                 File directorio = new File(directory + BARRA + subDirectoriesPrincipal[i]);
-                if (!directorio.exists()) {
-                    if (!directorio.isDirectory()) {
-                        creado = creado && directorio.mkdir();
-
-                    }
+                if (!directorio.exists() && !directorio.isDirectory()) {
+                    creado = creado && directorio.mkdir();
                 }
                 /*Se puede mejorar creando un fichero externo de directorios y crearlos todos con un for*/
                 // Con este switch elegimos para cada directorio principal su lista de subdirectorios a crear

@@ -1,13 +1,8 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.PuestosOnStartupCache;
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -34,13 +29,10 @@ public class PuestosServiceImpl implements PuestosService {
 
     private final PuestosRepository puestosRepository;
 
-    private final EmpleadosService empleadosService;
-
     @Autowired
-    public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService) {
+    public PuestosServiceImpl(PuestosRepository puestosRepository) {
         this.puestosRepository = puestosRepository;
 
-        this.empleadosService = empleadosService;
     }
 
     /**
@@ -51,48 +43,7 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public List<CtPuestos> getAllPuestos(String userLoggedIn) {
-        try {
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            List<CtPuestos> puestosList = puestosCache.getAllPuestos();
-            log.debug(LogConstants.LOG_PUESTO_SIZE, userLoggedIn, puestosList.size());
-            if (log.isTraceEnabled()) {
-                puestosList.forEach(e -> log.trace(LOG_DEBUG_IN, userLoggedIn, e));
-            }
-            return puestosList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo que obtiene un puesto en función del id pasado por parámetro
-     *
-     * @param idPuesto     id del puesto que se quiere obtener
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto que coincide con el id pasado por parámetro
-     * @throws IntranetException si no encuentra el puesto
-     */
-    @Override
-    public CtPuestos getPuestos(Integer idPuesto, String userLoggedIn) throws IntranetException {
-        try {
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            //validacion
-            validateId(idPuesto, userLoggedIn);
-            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_PUESTO, puestos);
-            if (puestos == null) {
-                log.error(LogConstants.LOG_PUESTO_IDNULL, userLoggedIn, idPuesto,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
-            }
-            return puestos;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+        return puestosRepository.findAll();
     }
 
     /**
@@ -108,23 +59,14 @@ public class PuestosServiceImpl implements PuestosService {
     public CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
             log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
 
-            String nombre = puestos.getNombre();
-            validateNombre(nombre, userLoggedIn);
-            log.debug(LogConstants.LOG_PUESTO_SEARCH, userLoggedIn, nombre);
-            if (puestosCache.getPuestosByDesc(nombre) != null) {
-                log.error(LogConstants.LOG_PUESTO_EXIST,
-                        userLoggedIn, nombre, puestos.getIdPuesto(), IntranetException.class.getSimpleName());
+            if (puestosRepository.existsCtPuestosByNombre(puestos.getNombre())) {
+                log.error(LogConstants.LOG_PUESTO_EXIST, userLoggedIn, puestos.getNombre(), puestos.getIdPuesto(), IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
             }
             puestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            puestos = puestosRepository.save(puestos);
-            log.debug(LogConstants.LOG_CTPUESTO, userLoggedIn, puestos);
-            puestosCache.reconfigure();
-
-            return puestos;
+            return puestosRepository.save(puestos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -145,29 +87,17 @@ public class PuestosServiceImpl implements PuestosService {
     public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
         try {
             log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            int idPuesto = puestos.getIdPuesto();
-            String nombre = puestos.getNombre();
-            CtPuestos result = puestosCache.getPuestosById(puestos.getIdPuesto());
-            if (result == null) {
+            Optional<CtPuestos> result = puestosRepository.findById(puestos.getIdPuesto());
+
+            if (!result.isPresent()) {
                 throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
             }
-            //validacion
-            validateNombre(nombre, userLoggedIn);
-            validateNombreExists(puestosCache, idPuesto, nombre, userLoggedIn);
-            log.debug(LogConstants.LOG_UPDATE_PUESTO, userLoggedIn, puestos.getIdPuesto());
 
             Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
             puestos.setIdCiaUsuarioModi(usuarioModificacion);
             log.debug(LogConstants.LOG_IDCIA_MODIF, userLoggedIn, puestos.getIdCiaUsuarioModi());
-            puestosRepository.updatePuestos(puestos.getIdPuesto(), puestos.getNombre(), puestos.getConRentabilidad(),
-                    puestos.getCosteHora(), puestos.getIdCiaUsuarioModi());
 
-            puestosCache.reconfigure();
-            Optional<CtPuestos> puestosReturn = puestosRepository.findById(result.getIdPuesto());
-
-            log.debug(LogConstants.LOG_CTPUESTO, userLoggedIn, puestos);
-            return puestosReturn.orElseGet(CtPuestos::new);
+            return puestosRepository.save(puestos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -185,130 +115,39 @@ public class PuestosServiceImpl implements PuestosService {
      */
     @Override
     public CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception {
-        try {
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            CtPuestos puestos = puestosCache.getPuestosById(idPuesto);
-            log.debug(LogConstants.LOG_ID, userLoggedIn, idPuesto);
-            if (!comprobarUsoPuesto(idPuesto)) {
-                if (puestos == null) {
-                    log.error(LogConstants.LOG_TRY_BAJA_CTPUESTO,
-                            userLoggedIn, idPuesto, IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND);
-                }
-                log.debug(LogConstants.LOG_BAJA_CTPUESTO, userLoggedIn, idPuesto);
 
-                puestos.setFechaBaja(new Date(System.currentTimeMillis()));
-                puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-                puestos.setConRentabilidad(false);
-                puestosRepository.save(puestos);
-                log.debug(LogConstants.LOG_BAJA_CTPUESTO2,
-                        userLoggedIn, idPuesto, puestos.getIdCiaUsuarioModi(), puestos.getFechaBaja());
+        CtPuestos puestos = puestosRepository.findById(idPuesto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
-                puestosCache.reconfigure();
-            } else {
-                throw new IntranetException(ErroresEnum.POSITION_ID_FOUND);
-            }
-            return puestos;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+        puestos.setFechaBaja(new Date(System.currentTimeMillis()));
+        puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+        puestos.setConRentabilidad(false);
+
+        return puestosRepository.save(puestos);
     }
 
+    /**
+     * Metodo para activar un Puesto
+     *
+     * @param puestos      Puesto modificado para activar en Base de datos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return el puesto activado
+     * @throws Exception en el caso de que no se pueda activar (nombre o costeHora nulos, o ya
+     *                   exista la nombre)
+     */
     @Override
-    public CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
-        try {
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, puestos);
-            PuestosOnStartupCache puestosCache = PuestosOnStartupCache.getInstance();
-            int idPuesto = puestos.getIdPuesto();
-            String nombre = puestos.getNombre();
-            CtPuestos result = puestosCache.getPuestosById(puestos.getIdPuesto());
-            if (result == null) {
-                throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
-            }
+    public CtPuestos activarPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
 
-            CtPuestos oldPuestos = puestosRepository.findById(puestos.getIdPuesto()).get();
+        CtPuestos oldPuestos = puestosRepository.findById(puestos.getIdPuesto())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
-            if(puestos != null){
-                validateNombre(nombre, userLoggedIn);
-                validateNombreExists(puestosCache, idPuesto, nombre, userLoggedIn);
-                log.debug(LogConstants.LOG_UPDATE_ID_PUESTOS, userLoggedIn, puestos.getIdPuesto());
+        //Actualizamos fecha de baja
+        oldPuestos.setFechaBaja(null);
+        oldPuestos.setIdCiaUsuarioBaja(null);
+        oldPuestos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
 
 
-                //actualizamos fecha de alta y de baja y el usuario que la está realizando
-                oldPuestos.setFechaBaja(null);
-                oldPuestos.setIdCiaUsuarioBaja(null);
-                oldPuestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldPuestos.setFechaAlta(new Date(System.currentTimeMillis()));
-                puestosRepository.save(oldPuestos);
-
-                log.debug(LogConstants.LOG_CT_PUESTOS_ALTA, userLoggedIn, puestos, puestos.getIdCiaUsuarioAlta(), puestos.getFechaAlta());
-                return oldPuestos;
-            }else{
-                log.error(LogConstants.LOG_CT_PUESTOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
-            }
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-    /**
-     * Metodo para validar que el nombre de un puesto no sea nulo
-     *
-     * @param nombre       nombre del puesto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException si el nombre es nulo o su tamaño es superior al permitido
-     */
-    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
-        if (nombre == null) {
-            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NAME_NULL);
-        }
-        if (nombre.length() > 60) {
-            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-        }
-    }
-
-    /**
-     * Metodo para validar que el id de un puesto no sea nulo
-     *
-     * @param idPuesto     id del puesto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException si el id no existe
-     */
-    private void validateId(Integer idPuesto, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, idPuesto);
-        if (idPuesto == null || idPuesto < 0) {
-            log.error(LogConstants.LOG_ID_LESS, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_PUESTOS);
-        }
-    }
-
-    /**
-     * Metodo para validar si la nombre de un puesto que se va a modificar ya existe en un puesto no dado de baja
-     *
-     * @param puestosCache lista con todos los puestos en caché
-     * @param idPuesto     id del puesto
-     * @param nombre       nombre del puesto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException excepcion por validacion de nombre de puesto existente
-     */
-    private void validateNombreExists(PuestosOnStartupCache puestosCache, int idPuesto, String nombre, String userLoggedIn) throws IntranetException {
-        CtPuestos puestos = puestosCache.getPuestosByDesc(nombre);
-        if (puestos != null && nombreExists(puestos, nombre, idPuesto)) {
-            log.error(LogConstants.LOG_PUESTO_EXIST,
-                    userLoggedIn, nombre, idPuesto, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
-        }
+        return puestosRepository.save(oldPuestos);
     }
 
     /**
@@ -330,35 +169,5 @@ public class PuestosServiceImpl implements PuestosService {
         }
     }
 
-    /**
-     * Metodo que define si un nombre es valido
-     *
-     * @param puestos  el puesto que se quiere comprobar
-     * @param nombre   el nombre del puesto
-     * @param idPuesto id del puesto
-     * @return true si el nombre existe para un puesto no dado de baja
-     */
-    private static boolean nombreExists(CtPuestos puestos, String nombre, int idPuesto) {
-        return puestos.getNombre().equals(nombre) && puestos.getFechaBaja() == null && !puestos.getIdPuesto().equals(idPuesto);
-    }
-
-    private boolean comprobarUsoPuesto(Integer idPuesto) {
-
-        boolean encontrado = false;
-        List<EmEmpleados> empleados = empleadosService.getAllEmployees(true, "empleados");
-        try {
-            if (idPuesto != null) {
-                for (EmEmpleados e : empleados) {
-                    if (idPuesto.equals(e.getIdPuesto())) {
-                        log.debug(LogConstants.LOG_EMPLEADO_PUESTO, e.getIdEmpleado());
-                        encontrado = true;
-                    }
-                }
-            }
-        } catch (Exception e) {
-            throw e;
-        }
-        return encontrado;
-    }
 
 }

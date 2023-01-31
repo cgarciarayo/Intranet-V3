@@ -146,7 +146,7 @@ public class CompromisosControllerTest{
     }
 
     @Test
-    public void testAltaCompromiso() {
+    public void testActivarCompromiso() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtCompromisos> result = null;
 
@@ -154,10 +154,10 @@ public class CompromisosControllerTest{
             CtCompromisos compromisos = new CtCompromisos();
             compromisos.setIdCompromiso(0);
 
-            Mockito.when(compromisosService.altaCompromiso(Mockito.any(), Mockito.anyString()))
+            Mockito.when(compromisosService.activarCompromiso(Mockito.any(), Mockito.anyString()))
                     .thenReturn(compromisos);
 
-            result = compromisosController.altaCompromiso(compromisos);
+            result = compromisosController.activarCompromiso(compromisos);
         } catch (Exception e) {
             Assert.fail();
         }

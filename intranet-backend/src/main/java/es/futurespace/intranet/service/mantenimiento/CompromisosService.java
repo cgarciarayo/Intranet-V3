@@ -25,8 +25,7 @@ public interface CompromisosService {
 
     CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
 
-    CtCompromisos altaCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
-
+    CtCompromisos activarCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
 
     CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws Exception;
 }

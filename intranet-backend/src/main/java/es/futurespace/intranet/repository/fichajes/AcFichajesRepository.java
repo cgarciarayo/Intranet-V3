@@ -12,12 +12,6 @@ import java.util.List;
 
 @Repository
 @Transactional
-
-/*
- * Esta clase es el repository de AccessFichaje que sirve de interfaz para realizar operaciones con la base de datos y la tabla
- * ACCESS_FICHAJES
- */
-
 public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer> {
 
     /**
@@ -28,7 +22,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return el AccessFichaje que contiene el último fichaje del empleado
      */
     @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes getLastAcFichajesByIdCiaEmpleadoAndIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
+    AcFichajes obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
     /**
      * Query para obtener el último fichaje de una determinada procedencia y tipo
@@ -40,7 +34,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      */
     @Query(value = "SELECT * FROM AC_FICHAJES WHERE idCiaEmpleado = :idCiaEmpleado AND idProcedencia = :idProcedencia " +
             "AND tipoFichaje = :idTipoFichaje ORDER BY idFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes getLastAcFichajesByIdCiaAndIdProcedenciaAndIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
+    AcFichajes obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia, @Param("idTipoFichaje") Integer idTipoFichaje);
 
     /**
      * Método para obtener el primer fichaje de conexión después de un fichaje de desconexión o desconexión forzosa.
@@ -56,7 +50,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
             "AND horaFichaje > (SELECT ac.horaFichaje FROM AC_FICHAJES ac WHERE ac.idCiaEmpleado = :idCiaEmpleado AND " +
             "(ac.tipoFichaje = 1 OR ac.tipoFichaje=3) ORDER BY horaFichaje DESC LIMIT 1) ORDER BY horaFichaje LIMIT 1",
             nativeQuery = true)
-    AcFichajes getFirstFichajeOfPeriod(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
+    AcFichajes obtenerPrimerFichajeDePeriodo(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
     /**
      * Query para obtener los fichajes de un empleado y de un tipo de procedencia para el dia actual
@@ -66,7 +60,7 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return lista con los fichajes del dia actual
      */
     @Query("SELECT at FROM AcFichajes at WHERE at.horaFichaje >= CURRENT_DATE AND at.idCiaEmpleado = :idCiaEmpleado AND at.acTipoProcedencia.idProcedencia= :idProcedencia ORDER BY at.idFichaje ASC")
-    List<AcFichajes> getFichajesOnDate(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
+    List<AcFichajes> obtenerFichajeHoy(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("idProcedencia") Integer idProcedencia);
 
     /**
      * Query para obtener la hora y fecha actual del servidor de la base de datos
@@ -74,16 +68,10 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return Date con el timestamp actual
      */
     @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
-    Date getDatabaseCurrentTimestamp();
+    Date obtenerFechaActualServidor();
 
     @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado ORDER BY ac.horaFichaje ASC")
-    List<AcFichajes> getFichajesByFechasAndIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
-
-    @Query("SELECT ac FROM AcFichajes ac WHERE ac.horaFichaje BETWEEN :fechaInicio AND :fechaFin AND ac.idCiaEmpleado = :idCiaEmpleado AND ac.acTipoProcedencia.idProcedencia BETWEEN 0 AND 2 ORDER BY ac.horaFichaje DESC")
-    List<AcFichajes> getFichajesByFechasAndIdCiaEmpleadoOnlyOffice(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
-
-    @Query("SELECT DISTINCT ac.idCiaEmpleado FROM AcFichajes ac WHERE ac.horaFichaje >= :fecha")
-    List<Integer> getDisctinctIdsEmpleadosCia(@Param("fecha") Date fecha);
+    List<AcFichajes> obtenerFichajesPorFechasIdCiaEmpleado(@Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin, @Param("idCiaEmpleado") int idCiaEmpleado);
 
     /**
      * Query para obtener el registro del ultimo fichaje
@@ -91,13 +79,6 @@ public interface AcFichajesRepository extends JpaRepository<AcFichajes, Integer>
      * @return el objeto AcFichajes del ultimo registro
      */
     @Query(value = "SELECT * FROM AC_FICHAJES WHERE idProcedencia != 0 ORDER BY horaFichaje DESC LIMIT 1", nativeQuery = true)
-    AcFichajes getLastFichajeNotOnline();
+    AcFichajes obtenerUltimoFichaje();
 
-    /**
-     * Método para obtener la fecha y hora actual de la base de datos
-     *
-     * @return devuelve el current timestamp en un objeto Date
-     */
-    @Query(value = "SELECT CURRENT_TIMESTAMP", nativeQuery = true)
-    Date getCurrentTimestamp();
 }

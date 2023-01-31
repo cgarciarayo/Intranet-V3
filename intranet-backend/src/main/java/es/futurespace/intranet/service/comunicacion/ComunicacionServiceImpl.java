@@ -233,7 +233,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             if (vistaOrigen.equals(Constants.VIDEOS)) {
                 listVideos = videosRepository.findAll();
             } else if (vistaOrigen.equals(Constants.HOME)) {
-                listVideos = videosRepository.getAllVideosHome(idTipoVideo);
+                listVideos = videosRepository.obtenerVideosHome(idTipoVideo);
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_GET_LIST_VIDEOS, vistaOrigen, e);
@@ -290,7 +290,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
                 String url = video.getUrl();
                 Integer idTipoVideo = video.getIdTipoVideo();
 
-                videosRepository.updateVideo(idVideo, nombre, descripcion, url, fechaPublicacion, idTipoVideo, userUidCia);
+                videosRepository.actualizarVideo(idVideo, nombre, descripcion, url, fechaPublicacion, idTipoVideo, userUidCia);
 
                 log.info(Constants.VIDEO_UPDATED);
             }
@@ -361,7 +361,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
 
         List<CtTiposVideo> tiposVideo;
         try {
-            tiposVideo = videosRepository.getTiposVideo();
+            tiposVideo = videosRepository.obtenerTiposVideo();
         } catch (Exception e) {
             throw e;
         }

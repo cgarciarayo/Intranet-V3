@@ -16,23 +16,40 @@ import java.util.List;
 @Transactional
 public interface VideosRepository extends JpaRepository<CmVideos, Integer> {
 
-    // Obtiene los últimos 10 vídeos subidos desde Comunicación/Vídeos para mostrarlos en la pantalla Home
+    /**
+     * Obtiene los últimos 10 vídeos subidos desde Comunicación/Vídeos para mostrarlos en la pantalla Home
+     * @param idTipoVideo Tipo de video
+     * @return lista de videos
+     */
     @Query(value = "SELECT v FROM CmVideos v WHERE v.idTipoVideo = :idTipoVideo ORDER BY v.fechaPublicacion DESC")
-    List<CmVideos> getAllVideosHome(@Param("idTipoVideo") Integer idTipoVideo);
+    List<CmVideos> obtenerVideosHome(@Param("idTipoVideo") Integer idTipoVideo);
 
-    // Actualiza un vídeo existente
+    /**
+     * Actualiza un video existente
+     * @param idVideo idVideo
+     * @param nombre nombre
+     * @param descripcion descripcion
+     * @param url url
+     * @param fechaPublicacion fechaPublicacion
+     * @param idTipoVideo idTipoVideo
+     * @param userUidCia userUidCia
+     */
     @Modifying
     @Query(value = "UPDATE CmVideos v SET v.nombre = :nombre, v.descripcion = :descripcion, " +
             "v.url = :url, v.fechaPublicacion = :fechaPublicacion, v.idTipoVideo = :idTipoVideo, v.idCiaUsuarioModi = :userUidCia " +
             "WHERE v.idVideo = :idVideo ")
-    void updateVideo(@Param("idVideo") Integer idVideo,
-                     @Param("nombre") String nombre,
-                     @Param("descripcion") String descripcion,
-                     @Param("url") String url,
-                     @Param("fechaPublicacion") Date fechaPublicacion,
-                     @Param("idTipoVideo") Integer idTipoVideo,
-                     @Param("userUidCia") Integer userUidCia);
+    void actualizarVideo(@Param("idVideo") Integer idVideo,
+                         @Param("nombre") String nombre,
+                         @Param("descripcion") String descripcion,
+                         @Param("url") String url,
+                         @Param("fechaPublicacion") Date fechaPublicacion,
+                         @Param("idTipoVideo") Integer idTipoVideo,
+                         @Param("userUidCia") Integer userUidCia);
 
+    /**
+     * Obtiene los tipos de video
+     * @return lista de tipos de video
+     */
     @Query(value = "SELECT v FROM CtTiposVideo v")
-    List<CtTiposVideo> getTiposVideo();
+    List<CtTiposVideo> obtenerTiposVideo();
 }

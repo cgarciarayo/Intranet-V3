@@ -1,12 +1,10 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
-import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 
-import java.sql.Date;
 import java.util.List;
 
 /**
@@ -46,10 +44,4 @@ public interface UnidadesEjecucionService {
 
     List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion, String userLoggedIn);
 
-    List<CtUnidadesEjecucion> getAllActiveExecutionUnitsOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
-                                                                    String userLoggedIn);
-
-    List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
-
-    List<CtUnidadesEjecucion> getEUFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

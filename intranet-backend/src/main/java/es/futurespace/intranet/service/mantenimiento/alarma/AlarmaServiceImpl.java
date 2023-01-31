@@ -40,7 +40,7 @@ public class AlarmaServiceImpl implements AlarmaService {
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
         }
         // If the alarm is periodic and its init date is before the current, we dismiss it
-        if (alarma.getTipoAlarma() && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
+        if (Boolean.TRUE.equals(alarma.getTipoAlarma()) && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
             log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
@@ -57,7 +57,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
         log.debug(LogConstants.LOG_ALARMA_ID, userLoggedIn, alarma.getIdAlarma());
 
-        if (alarma.getTipoAlarma()) //If the alarm is periodic we start it
+        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) //If the alarm is periodic we start it
             alarmaPeriodicaManager.arrancarHiloAlarma(alarma);
         return result;
     }
@@ -79,7 +79,7 @@ public class AlarmaServiceImpl implements AlarmaService {
 
         alarmasList = alarmasOnStartUpCache.getAllAlarmas(true);
         alarmasList.forEach(alarma -> {
-            if (alarma.getEstado())
+            if (Boolean.TRUE.equals(alarma.getEstado()))
                 alarmasListEncendidas.add(alarma);
         });
         log.debug(LogConstants.LOG_ALARMA_LIST_SIZE, userLoggedIn, alarmasListEncendidas.size());
@@ -130,14 +130,7 @@ public class AlarmaServiceImpl implements AlarmaService {
             throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_UPDATE);
         }
 
-        if (alarma.getTipoAlarma()) { //If the alarm is periodic
-            // If the alarm has been updated, we check if the new time is less than the actual
-            if ((alarma.getFechaInicio().getTime() != alarmaAux.getFechaInicio().getTime())
-                    && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
-                log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_ALARM_DATE);
-            }
+        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) { //If the alarm is periodic
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
             log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
@@ -192,7 +185,7 @@ public class AlarmaServiceImpl implements AlarmaService {
         alarma.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
         alarma.setFechaBaja(new Date(System.currentTimeMillis()));
         alarma.setEstado(false);
-        if (alarma.getTipoAlarma()) { //If the alarm is periodic
+        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) { //If the alarm is periodic
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
             log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
@@ -220,7 +213,7 @@ public class AlarmaServiceImpl implements AlarmaService {
     }
 
     private boolean camposNoNulos(AlAlarmas alarma) {
-        if (alarma.getTipoAlarma()) {
+        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) {
             return (
                     alarma.getNombre() == null
                             || alarma.getDescripcion() == null

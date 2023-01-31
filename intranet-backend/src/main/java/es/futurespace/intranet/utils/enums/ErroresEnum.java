@@ -1,6 +1,8 @@
 package es.futurespace.intranet.utils.enums;
 
 
+import es.futurespace.intranet.utils.constants.Constants;
+
 /**
  * Esta clase es un enumerado de los tipos de errores del back
  *
@@ -114,15 +116,15 @@ public enum ErroresEnum {
     PROJECT_RC_IS_DISCHARGED("1346", "Employee assigned as RC to this project has been discharged an can not be assigned as RC"),
     PROJECT_VALIDATOR_HAS_NO_ROLE("1347", "One validator assigned to this project has no validator role"),
     PROJECT_RT_HAS_NO_ROLE("1348", "Employee assigned as RT to this project has no project leader role"),
-    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", "Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_PERMITS_VALIDATION("1349", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
-    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", "Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION("1350", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado. Error Empleado logeado"),
     PROJEC_DELETE_PEDIDO_GENERAL_ERROR("1351", "Error durante el guardado, No ha sido posible eliminar el pedido asociado"),
-    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", "Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_DATES_ERROR("1352", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.Revise que las fechas del proyecto no estén excedidas."),
-    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", "Error durante el guardado, No ha sido posible guardar el pedido" +
+    PROJEC_DELETE_PEDIDO_PERMITS_ERROR("1353", Constants.PROJECT_DELETE_PEDIDO_HEADER +
             " perteneciente al proyecto. Se ha encontrado un error durante el guardado.No tiene los permisos adecuados." +
             " Debe ser administrador, director o el responsable comercial del proyecto"),
     PROJEC_PEDIDO_SAVE_GENERAL_ERROR("1354", "Se ha encontrado un error durante el guardado del pedido"),
@@ -259,6 +261,13 @@ public enum ErroresEnum {
     INVALID_ID_PROBABILIDAD_VENTAS("1695", "Invalid Sell Probability id"),
     PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED("1696", "Sell Probability above 100%"),
 
+    //Selector de empleados (1700-1709)
+    PL_DOES_NOT_EXIST_EMPLOYEES("1700", "No se han encontrado empleados en su equipo de trabajo o puede que no" +
+            "esté asignado a un proyecto como responsable técnico"),
+
+    MANAGER_DOES_NOT_EXIST_EMPLOYEES("1701", "No eres mánager de ningún empleado"),
+    THERE_ARE_NOT_EMPLOYEES("1702", "No hay empleados para esta consulta"),
+
     //Modulo CtPuestos (1710 - 1719)
     PUESTOS_NOT_FOUND("1710", "Position not found"),
     PUESTO_ALREADY_EXISTS("1711", "Position already exists"),
@@ -275,6 +284,8 @@ public enum ErroresEnum {
     EM_ROLES_EMPLEADO_NOT_FOUND("1724", "Rol-Empleado relation not found"),
     INVALID_ID_EMPLOYEE("1725", "invalid idCia employee"),
     EMPLOYEE_IS_RESPONSIBLE("1726", "Employee asigned as a Responsabile"),
+
+
 
     //CtSectores (1730 - 1739)
     SECTOR_NOT_FOUND("1730", "Sector not found"),
@@ -377,6 +388,10 @@ public enum ErroresEnum {
     INVALID_ID_COMPANY("1623", "Invalid company id"),
     COMPANY_COUNTRY_NULL("1624", "Company country is null"),
     COMPANY_REGION_NULL("1625", "Company region is null"),
+
+
+
+
 
 
     FILE_NOT_FOUND("8000", "Fichero no encontrado"),

@@ -1,8 +1,8 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
-                         :flag-search="true"
+                         :flag-search-with-pagination="true"
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
@@ -129,7 +129,6 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCliente', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
@@ -143,7 +142,14 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
+  
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -154,8 +160,8 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    filterSearchFunction(search) {
-      this.userTextFilter = search
+    filterSearchFunction() {
+      this.userTextFilter = this.$refs.componenteCabecera.searchFinal
       this.retrieveClientes()
     },
     addItem() {
@@ -167,9 +173,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -188,7 +192,7 @@ export default {
     },
     retrieveClientes(options) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       if(options === undefined){
         options ={
@@ -207,10 +211,10 @@ export default {
               this.elements = response.data.content
               this.totalPages = response.data.totalPages
               this.totalItems = response.data.totalElements
-              this.dialogLoadSpinner = false
+              this.desactivaSpinner()
             })
             .catch((error) => {
-              this.dialogLoadSpinner = false
+              this.desactivaSpinner()
               if(error.response)
                 console.log(error.response)
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -240,12 +244,12 @@ export default {
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
-            this.dialogLoadSpinner = false
+            this.desactivaSpinner()
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
+            this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
           })

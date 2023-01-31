@@ -1,7 +1,6 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
-import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -19,7 +18,6 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.Date;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
@@ -199,14 +197,24 @@ public class CompromisosController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtCompromisos> altaCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
+
+    /**
+     * PUT  /activarCompromiso
+     * Metodo que da de alta el compromiso pasado por parametro
+     *
+     * @param compromiso el compromiso a actualizar
+     * @return ResponseEntity con status 200 (OK) y body del compromiso actualizado
+     * ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
+     * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
+     */
+    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtCompromisos> activarCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLoggedIn);
+            CtCompromisos retrievedCompromiso = compromisosService.activarCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
             log.info(e);

@@ -416,21 +416,34 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     }
 
     @Override
-    public CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
+    public CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
         try {
+
             CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion()).get();
+
             if(unidadEjecucion != null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
                 validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
+
+                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
+
+
                 //actualizamos fecha de alta y de baja ,insertamos última fecha de modificación y el usuario que la está realizando
                 oldUnidadEjecucion.setFechaBaja(null);
                 oldUnidadEjecucion.setIdCiaUsuarioBaja(null);
                 oldUnidadEjecucion.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldUnidadEjecucion.setFechaAlta(new Date(System.currentTimeMillis()));
                 unidadEjecucionRepository.save(oldUnidadEjecucion);
+
+                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, unidadEjecucion, unidadEjecucion.getIdCiaUsuarioAlta(), unidadEjecucion.getFechaAlta());
                 return oldUnidadEjecucion;
             }else{
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
+
+
+
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

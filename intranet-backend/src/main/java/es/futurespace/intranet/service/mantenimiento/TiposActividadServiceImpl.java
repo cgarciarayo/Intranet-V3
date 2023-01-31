@@ -2,7 +2,6 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.cache.onstartup.TipoActividadOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
-import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
@@ -49,7 +48,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @throws Exception en el caso de que no se pueda dar de alta (nombre nulo o repetido)
      */
     @Override
-    public CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
+    public CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws IntranetException {
         try {
             log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
@@ -75,7 +74,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -88,7 +87,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o repetido)
      */
     @Override
-    public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception {
+    public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws IntranetException {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             Integer idTipoActividad = ctTiposActividad.getIdTipoActividad();
@@ -123,7 +122,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -159,7 +158,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -171,7 +170,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad
      */
     @Override
-    public List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive) {
+    public List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive) throws IntranetException {
         try {
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             List<CtTiposActividad> ctTiposActividadList = tipoActividadCache.getAllTipoActividad();
@@ -183,7 +182,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -194,7 +193,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad
      */
     @Override
-    public List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) {
+    public List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) throws IntranetException {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadIA();
             log.debug(LogConstants.LOG_CT_TACTIV_SIZE, userLoggedIn, ctTiposActividadList.size());
@@ -205,7 +204,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -217,7 +216,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return la lista de tipoActividad
      */
     @Override
-    public List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) {
+    public List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) throws IntranetException {
         try {
             List<CtTiposActividad> ctTiposActividadList = tiposActividadRepository.findTiposActividadActivos();
             log.debug(LogConstants.LOG_CT_TACTIV_SIZE, userLoggedIn, ctTiposActividadList.size());
@@ -228,7 +227,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -257,7 +256,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -267,7 +266,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 20 y 21
      */
-    public List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) {
+    public List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_DEBUG_GET_IQA);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 20L);
@@ -278,7 +277,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -314,7 +313,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 1 y 21
      */
-    public List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) {
+    public List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 1L);
@@ -325,7 +324,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -335,7 +334,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipoActividad con id 21
      */
-    public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) {
+    public List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) throws IntranetException {
         log.debug(LogConstants.LOG_DEBUG_GET_IQA_FUTURE2);
         List<Integer> idProNoSeleccionables = new ArrayList<>();
         idProNoSeleccionables.add((int) 21L);
@@ -345,7 +344,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
@@ -359,7 +358,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
      * @return listado de objetos CtTiposActividad con las actividades activas en un rango de fechas
      */
     public List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(java.sql.Date fechaInicio, java.sql.Date fechaFin,
-                                                                       Integer userUidCia, String userLoggedIn) {
+                                                                       Integer userUidCia, String userLoggedIn) throws IntranetException {
         List<CtTiposActividad> tiposActividad;
         try {
             tiposActividad = tiposActividadRepository.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
@@ -367,7 +366,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(e);
         }
     }
 
