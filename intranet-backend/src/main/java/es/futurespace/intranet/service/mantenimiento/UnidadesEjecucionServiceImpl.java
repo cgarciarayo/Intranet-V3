@@ -8,6 +8,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -33,6 +34,7 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
 @Service
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
+    private final IAuthenticationFacade principal;
     private static final Logger log = FsLogManager.getLogger(UnidadesEjecucionServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
@@ -42,101 +44,61 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository) {
+    UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository, IAuthenticationFacade principal) {
         this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.empleadosRepository = empleadosRepository;
+        this.principal = principal;
     }
 
     /**
      * Metodo para dar de alta una nueva unidad de ejecucion
      *
      * @param unidadEjecucion Unidad de ejecucion a insertar en Base de Datos
-     * @param userLoggedIn    usuario persistido en sesion (usuario logeado)
      * @return la unidad de ejecucion dada de alta
      * @throws IntranetException en el caso de que no se pueda dar de alta
      */
     @Override
-    public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
-        try {
-            UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
-
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
-            // validacion
-            String nombre = unidadEjecucion.getNombre().toLowerCase();
-            log.debug(LogConstants.LOG_UNEJEC_SEARCH, userLoggedIn, nombre);
-            List<String> uEVerification = unidadEjecucionRepository.verification(nombre);
-            validateNombre(nombre, userLoggedIn);
-            if (uEVerification.contains(nombre)) {
-                log.error(LogConstants.LOG_UNEJEC_EXIST,
-                        userLoggedIn, nombre, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
-
-            } else if (unidadEjecucion.getIdCiaDirector() == null) {
-                log.error(LogConstants.LOG_UNEJEC_DIRECTOR,
-                        userLoggedIn, nombre, unidadEjecucion.getIdUnidadEjecucion());
-                throw new IntranetException(ErroresEnum.ID_CIA_DIRECTOR_NULL);
-            }
-            unidadEjecucion = unidadEjecucionRepository.save(unidadEjecucion);
-            unidadesEjecucionCache.reconfigure();
-
-            log.debug(LogConstants.LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
-            return unidadEjecucion;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+    public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
+        // comprobar si ya existe una UE con el id dado
+        if(unidadEjecucionRepository.existsById(unidadEjecucion.getIdUnidadEjecucion())){
+            throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
+        //guardamos la nueva unidad de ejecución asignando como autor el usuario autenticado
+        unidadEjecucion.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return unidadEjecucionRepository.save(unidadEjecucion);
     }
 
     /**
      * Metodo para actualizar una unidad de ejecucion
      *
-     * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos
      * @param userLoggedIn    usuario persistido en sesion (usuario logeado)
+     * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos
+     * @param s
      * @return la unidad de ejecucion actualizada
      * @throws IntranetException en el caso de que no se pueda modificar
      */
     @Override
-    public CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException {
-        try {
-            UnidadesEjecucionOnStartupCache unidadesEjecucionCache = UnidadesEjecucionOnStartupCache.getInstance();
-
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, unidadEjecucion);
+    public CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String s) throws IntranetException {
             //validacion
-            validateNombre(unidadEjecucion.getNombre(), userLoggedIn);
-            CtUnidadesEjecucion result = unidadesEjecucionCache.getUnidadEjecucionById(unidadEjecucion.getIdUnidadEjecucion());
-            if (result == null) {
-                log.error(LogConstants.LOG_UNEJEC_TRY_UPDATE, userLoggedIn,
-                        IntranetInvalidParamException.class.getSimpleName());
+            validateNombre(unidadEjecucion.getNombre());
+            if (unidadEjecucion.getIdUnidadEjecucion() == null) {
                 throw new IntranetException(ErroresEnum.EU_NOT_FOUND_TO_UPDATE);
             }
-            log.debug(LogConstants.LOG_UNEJEC_UPDATE, userLoggedIn, unidadEjecucion.getIdUnidadEjecucion());
-
-            if (!unidadEjecucion.getNombre().equals(result.getNombre())) {
-                result.setNombre(unidadEjecucion.getNombre());
+            if (!unidadEjecucion.getNombre().equals(unidadEjecucion.getNombre())) {
+                unidadEjecucion.setNombre(unidadEjecucion.getNombre());
             }
-            if (!unidadEjecucion.getIdCiaDirector().equals(result.getIdCiaDirector())) {
-                result.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
+            if (!unidadEjecucion.getIdCiaDirector().equals(unidadEjecucion.getIdCiaDirector())) {
+                unidadEjecucion.setIdCiaDirector(unidadEjecucion.getIdCiaDirector());
             }
-            if (unidadEjecucion.getIdCiaPM() == null || !unidadEjecucion.getIdCiaPM().equals(result.getIdCiaPM())) {
-                result.setIdCiaPM(unidadEjecucion.getIdCiaPM());
+            if (unidadEjecucion.getIdCiaPM() == null || !unidadEjecucion.getIdCiaPM().equals(unidadEjecucion.getIdCiaPM())) {
+                unidadEjecucion.setIdCiaPM(unidadEjecucion.getIdCiaPM());
             }
-
             //insertamos última fecha de modificación y el usuario que la está realizando
-            result.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-            unidadEjecucionRepository.updateUnidadEjecucion(result.getIdUnidadEjecucion(), result.getNombre(),
-                    result.getIdCiaDirector(), result.getIdCiaPM(), result.getIdCiaUsuarioModi());
-            unidadesEjecucionCache.reconfigure();
-            Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(result.getIdUnidadEjecucion());
-
-            log.debug(LogConstants.LOG_DEBUG_OUT, userLoggedIn, unidadEjecucion);
+            unidadEjecucion.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+            unidadEjecucionRepository.updateUnidadEjecucion(unidadEjecucion.getIdUnidadEjecucion(), unidadEjecucion.getNombre(),
+                    unidadEjecucion.getIdCiaDirector(), unidadEjecucion.getIdCiaPM(), unidadEjecucion.getIdCiaUsuarioModi());
+            Optional<CtUnidadesEjecucion> unidadEjecucionReturn = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion());
             return unidadEjecucionReturn.orElseGet(CtUnidadesEjecucion::new);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
     }
 
     @Override
@@ -458,19 +420,13 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      * Metood auxiliar que valida que el nombre a asignar no este vacio y no supere la longitud maxima
      *
      * @param nombre       campo nombre sobre el que se realiza la validacion
-     * @param userLoggedIn usuario logado
      * @throws IntranetException error de validacion si la longitud supera el maximo establecido
      */
-    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
+    private void validateNombre(String nombre) throws IntranetException {
         if (nombre == null) {
-            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.NAME_NULL);
         }
         if (nombre.length() > 60) {
-            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
@@ -479,13 +435,10 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      * Metodo auxiliar que valida el campo id de tipo Integer de la unidad de ejecucion
      *
      * @param id           id a validar
-     * @param userLoggedIn usuario logado
      * @throws IntranetException excepcion si no pasa validacion
      */
-    private void validateId(Integer id, String userLoggedIn) throws IntranetException {
-        log.debug(LogConstants.LOG_ID_VALID, userLoggedIn, id);
+    private void validateId(Integer id) throws IntranetException {
         if (id <= 0) {
-            log.error(LogConstants.LOG_ID_LESS, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EU_NOT_FOUND);
         }
     }

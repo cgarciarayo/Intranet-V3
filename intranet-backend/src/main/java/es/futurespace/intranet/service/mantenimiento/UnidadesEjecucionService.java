@@ -12,9 +12,9 @@ import java.util.List;
  */
 public interface UnidadesEjecucionService {
 
-    CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
-    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String s) throws IntranetException;
 
     List<CtUnidadesEjecucion> getAllUnits();
 
