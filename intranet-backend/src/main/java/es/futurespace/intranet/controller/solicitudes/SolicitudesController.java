@@ -7,10 +7,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,7 +46,7 @@ public class SolicitudesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
                 userLoggedIn, RequestMethod.GET);
 
@@ -68,7 +68,7 @@ public class SolicitudesController {
         HttpStatus httpStatus = HttpStatus.OK;
         Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = null;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
                 userLoggedIn, RequestMethod.GET);
         try {
@@ -152,7 +152,7 @@ public class SolicitudesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
                 userLoggedIn, RequestMethod.PUT);
         if (motivoRechazo == null) {
@@ -183,7 +183,8 @@ public class SolicitudesController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
                 userLoggedIn, RequestMethod.POST);
         try {
@@ -195,11 +196,4 @@ public class SolicitudesController {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
 }

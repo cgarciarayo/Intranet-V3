@@ -924,8 +924,7 @@ public class LogConstants {
     //public static final String LOG_ERROR_RETRIEVING_PUBLIC_FEEDS = "[{}] - {}  - Error retrieving public feeds";
 
     //////////////////////Alarma controller//////////////////////
-    public static final String LOG_CREATE_PROBABILIDADESVENTA = "[{}] {} - create probabilidadesVenta";
-    //public static final String LOG_ERROR_500 = "Exception - {} Throw returning 500";
+    public static final String LOG_CREATE_ALARMA = "[{}] {} - create alarma";
     public static final String LOG_GET_ALARMA = "[{}] {} - get alarmas";
     public static final String LOG_ALARMA_ELAPSEDTIME = "[{}] Elapsed time = {}ms";
     public static final String LOG_UPDATE_ALARMA = "[{}] {} - update alarmas";

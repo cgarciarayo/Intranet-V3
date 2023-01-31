@@ -36,7 +36,7 @@ class VacacionesCron {
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
 
-    private static final String MAIL_DATE_FORMAT = Constants.FORMAT_STRING;
+    private static final String MAIL_DATE_FORMAT = Constants.DATE_FORMAT_DDMMYYYY;
 
     private static final String USER_LOGGED = Constants.USER_LOGGED;
     private static final Integer USER_UIDCIA = 0;

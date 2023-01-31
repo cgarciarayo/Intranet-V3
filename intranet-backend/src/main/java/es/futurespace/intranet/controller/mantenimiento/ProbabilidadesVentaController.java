@@ -6,6 +6,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
@@ -54,7 +55,7 @@ public class ProbabilidadesVentaController {
         log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.POST);
         try {
             // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
-            checkCurrentUserIsLogged(idCiaUserLogged);
+            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
             // In other case, we create the new type, calling the service class
             CtProbabilidadesVenta result = probabilidadesVentaService.createProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
             // If everything went good, we return the new object and a 201 response
@@ -118,7 +119,7 @@ public class ProbabilidadesVentaController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            checkCurrentUserIsLogged(idCiaUserLogged);
+            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
             // The service will check the object
             CtProbabilidadesVenta result = probabilidadesVentaService.updateProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
             // In case everything went ok, we return ok
@@ -154,7 +155,7 @@ public class ProbabilidadesVentaController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            checkCurrentUserIsLogged(idCiaUserLogged);
+            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
             // We call the service to give us the project type
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaService.getProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
             httpStatus = HttpStatus.OK;
@@ -206,7 +207,7 @@ public class ProbabilidadesVentaController {
         try {
             // If the user logged doesnt exists we throw an exception
             Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            checkCurrentUserIsLogged(idCiaUserLogged);
+            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
             // The service will do the comprobations of the object
             CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
 
@@ -219,12 +220,6 @@ public class ProbabilidadesVentaController {
             throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
-        if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
         }
     }
 }

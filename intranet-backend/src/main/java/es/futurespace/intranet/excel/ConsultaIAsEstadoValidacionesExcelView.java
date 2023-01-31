@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.ia.*;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -61,10 +62,10 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
         cellCFIni.setCellValue(LANGUAGE_FILE.getString("lStartDate"));
         cellCFIni.setCellStyle(headerCellStyle);
 
-        Date fechaInicioConsulta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicio);
+        Date fechaInicioConsulta = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaInicio);
         java.sql.Date fInicioConsulta = new java.sql.Date(fechaInicioConsulta.getTime());
 
-        Date fechaFinalConuslta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicio);
+        Date fechaFinalConuslta = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaInicio);
         java.sql.Date fFinalConsulta = new java.sql.Date(fechaFinalConuslta.getTime());
 
 
@@ -140,8 +141,8 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                         iColumn++;
                         String fIni = periodo.getPeriodo().substring(0, 10);
                         String fFin = periodo.getPeriodo().substring(13, 23);
-                        Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
-                        Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
+                        Date fInicioUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fIni);
+                        Date fFinUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fFin);
                         java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());
                         java.sql.Date fFinalManager = new java.sql.Date(fFinUtil.getTime());
                         Cell cellPeriodo = row.createCell(iColumn);
@@ -154,7 +155,7 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
                     iColumn = 1;
                     for (PeriodoDTO periodo : periodos) {
                         Cell cellEstadoPeriodo = row.createCell(iColumn++);
-                        cellEstadoPeriodo.setCellValue(periodo.getEstado().equals("Validada") ? periodo.getEstado() : LANGUAGE_FILE.getString("lPending"));
+                        cellEstadoPeriodo.setCellValue(periodo.getEstado().equals(Constants.VALIDADA_STR) ? periodo.getEstado() : LANGUAGE_FILE.getString("lPending"));
                         cellEstadoPeriodo.setCellStyle(setBackgroundStyle(periodo.getEstado().equals("Validada") ? periodo.getEstado() : PENDIENTE, workbook));
                     }
                 }
@@ -219,11 +220,11 @@ public class ConsultaIAsEstadoValidacionesExcelView extends AbstractXlsxView {
 
                         String fIni = periodo.getPeriodo().substring(0, 10);
                         String fFin = periodo.getPeriodo().substring(13, 23);
-                        Date fInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fIni);
-                        Date fFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fFin);
+                        Date fInicioUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fIni);
+                        Date fFinUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fFin);
                         java.sql.Date fInicioManager = new java.sql.Date(fInicioUtil.getTime());
                         java.sql.Date fFinalManager = new java.sql.Date(fFinUtil.getTime());
-                        Cell cellPeriodo = row.createCell(iColumn);
+                        row.createCell(iColumn);
                         cellFechasPro.setCellValue(formatter.format(fInicioManager) + " - " + formatter.format(fFinalManager));
                         cellFechasPro.setCellStyle(headers);
 

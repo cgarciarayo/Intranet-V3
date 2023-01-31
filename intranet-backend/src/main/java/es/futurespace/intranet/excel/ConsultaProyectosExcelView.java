@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -24,7 +25,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
         Sheet sheet = workbook.createSheet(LANGUAGE_FILE.getString("tConsultaProyectos"));
 
         // Vista de datos
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());

@@ -15,17 +15,6 @@ public final class Constants {
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
 
-    // Spring profile used when deploying with Spring Cloud (used when deploying to CloudFoundry)
-    public static final String SPRING_PROFILE_CLOUD = "cloud";
-    // Spring profile used when deploying to Heroku
-    public static final String SPRING_PROFILE_HEROKU = "heroku";
-    // Spring profile used to disable swagger
-    public static final String SPRING_PROFILE_NO_SWAGGER = "no-swagger";
-    // Spring profile used to disable running liquibase
-    public static final String SPRING_PROFILE_NO_LIQUIBASE = "no-liquibase";
-
-    public static final String SYSTEM_ACCOUNT = "system";
-
     //Representación del formato para obtener un string de un ZonedDateTime
     public static final String DATE_TIME_FORMAT_EMAIL_FICHAJES = "dd/MM/uu HH:mm";
 
@@ -59,18 +48,11 @@ public final class Constants {
     public static final String INSERT_HORAS_IA = "INSERT INTO `IA_IMPUTACIONES_HORAS` (`idImputacionProyecto`, " +
             "`fechaImputacion`, `horasImputadas`, `idCiaUsuarioAlta`, `fechaAlta`, `idCiaUsuarioModi`, `fechaModi`) VALUES";
     public static final String SEPARADOR = "','";
-    public static final String FIN_SENTENCIA = "');";
     public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
 
 
     public static final Locale LANGUAGE = new Locale("es", "ES");
     public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang/lang", LANGUAGE);
-
-    ///////////////////////////////////// FICHAJES /////////////////////////////////////
-    //Tipos de fichaje online
-    public static final String CONNECT_CHECK_OUT = "fichajeConexion";
-    public static final String PAUSE_CHECK_OUT = "fichajePausa";
-    public static final String DISCONNECT_CHECK_OUT = "fichajeDesconexion";
 
     ////// SERVICE ////
     public static final String TEMPORAL = "Temporal";
@@ -140,16 +122,8 @@ public final class Constants {
     public static final String CONTENIDO_LITERAL = "contenido";
 
     public static final String CONTENT_DISPOSITION = "Content-Disposition";
-    public static final String CONSULTA_IAS = "consultaIAs";
-
-    public static final String CONSULTA_VACACIONES = "consultaVacaciones";
-
-    public static final String CONSULTA_MANAGER = "consultaManager";
-    public static final String SOLIC_SOBREESFUERZO = "solicitudSobreesfurzo";
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
-
     public static final String FECHA_INPUT = "fechas";
-
     public static final String USER_LOGGED = "FUTURE SPACE";
 
     public static final Integer USER_UIDCIA = 0;
@@ -159,8 +133,6 @@ public final class Constants {
     public static final Integer ESTADO_PRIMERO = -1;
 
     public static final Integer MANTENIMIENTO_FICHAJES_HORAS_TOTALES = 0;
-
-    public static final Integer MANTENIMIENTO_FICHAJES_VOLCADO_FICHAJES = 1;
 
     public static final String ESTADO_VALIDACION = "Incongruente";
 
@@ -201,15 +173,8 @@ public final class Constants {
     public static final String CONTROL_ACCESO = "AccessControll.madrid";
     public static final String CONTROL_ACCESO2 = "AccessControll.CPD";
     public static final String CONTROL_ACCESO3 = "AccessControll.Almacen";
-    public static final String FALLO_PROCEDENCIA = "<br/>-Madrid";
-    public static final String FALLO_PROCEDENCIA2 = "<br/>-Cuenca";
-    public static final String FALLO_PROCEDENCIA3 = "<br/>-CPD";
-    public static final String FALLO_PROCEDENCIA4 = "<br/>-Almacén";
     public static final String FALLO_PROCEDENCIA5 = "<br>";
     public static final String SEND_MASS = "sendMass";
-    public static final String REPLACE_PROYECTO = "&lt;PROYECTO&gt;";
-    public static final String REPLACE_EMPLEADO = "&lt;EMPLEADO&gt;";
-    public static final String REPLACE_PERIODO = "&lt;PERIODO&gt;";
     public static final String ESTADO_SUBIDA = "Estado_Subida";
     public static final String API_URL ="/GestorArchivosOfertas";
     public static final String FILE_PATH="filePath";
@@ -262,8 +227,8 @@ public final class Constants {
     public static final String RT_NAMES = "rTNames";
     public static final String LISTA_RTS = "listaRts";
     public static final String LISTA_MANAGERS = "listaManagers";
-    public static final String PENDIENTE = "Pendiente";
-    public static final String VALIDADA2 = "Validada";
+    public static final String PENDIENTE_STR = "Pendiente";
+    public static final String VALIDADA_STR = "Validada";
     public static final String LUNES = "MONDAY";
     public static final String MARTES = "TUESDAY";
     public static final String MIERCOLES = "WEDNESDAY";
@@ -344,10 +309,6 @@ public final class Constants {
     public static final Integer COMPANIA_DEF = 1;
 
     public static final String KEY_CIFRADO_BBDD = "cuentabancaria";
-
-    public static final int FILTER_OPTION_RESP_TECNICO = 1;
-    public static final int FILTER_OPTION_RESP_COMERCIAL = 2;
-    public static final int FILTER_OPTION_EU = 3;
     public static final int FILTER_OPTION_ALL = 4;
     public static final String CORREO_FUTURE = ".+@futurespace.(com|es)";
 
@@ -384,15 +345,8 @@ public final class Constants {
     public static final String ENTITY_NAME_CLIENTES = "ClClientes";
     //////////////////////Compania controller//////////////////////
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
-    //////////////////////Empleados controller//////////////////////
-    public static final String EMPLOYEES = "EmEmpleados";
     //////////////////////EstadosOferta controller//////////////////////
     public static final String ENTITY_NAME_ESTADOSOFERTA = "CtEstadosOferta";
-    //////////////////////ProbabilidadesVenta controller//////////////////////
-    public static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidades Venta Controller";
-    //////////////////////Sectores controller//////////////////////
-    public static final String SECTORES_CONTROLLER_ENTITY = "sectores";
-    public static final String CTSECTORES_CONTROLLER_ENTITY = "CtSectores";
     //////////////////////TipoCliente controller//////////////////////
     public static final String TIPOCLIENTE_ENTITY_NAME = "CtTiposCliente";
 
@@ -400,16 +354,6 @@ public final class Constants {
     public static final String TIPODESARROLLO_ENTITY_NAME = "CtTiposDesarrollo";
     //////////////////////TipoGestorDocumentacion controller//////////////////////
     public static final String TIPOGESTORDOCUMENTACION_ENTITY_NAME = "CtTiposGestorDocumentacion";
-    public static final String STRING_DEFAULT_DEBUG = "";
-    //////////////////////TiposActividad controller//////////////////////
-    public static final String CTTIPOSACTIVIDAD_ENTITY_NAME = "CtTiposActividad";
-    public static final String TIPOSACTIVIDAD_ENTITY_NAME = "tipoActividad";
-    //////////////////////TiposProyecto controller//////////////////////
-    public static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
-    //////////////////////Ubicaciones controller//////////////////////
-    public static final String ENTITY_NAME_COUNTRY = "CtPaises";
-    public static final String ENTITY_NAME_PROVINCE = "CtPaises";
-
     //////////////////////Valores controller//////////////////////
     public static final String VALORES_ENTITY_NAME = "CtValores";
     //////////////////////Pedido controller//////////////////////
@@ -417,31 +361,22 @@ public final class Constants {
     public static final String MINE_TYPE_OFFICE_SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String MINE_TYPEMSWORD = "application/msword";
     public static final String DOWNLOAD_FILE_NAME = "DownloadFileName";
-    //////////////////////Proyectos controller//////////////////////
-    public static final String PROYECTOS_ENTITY_NAME = "PrProyectos";
     //////////////////////Ofertas controller//////////////////////
     public static final String FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS = "Fichero %s guardado correctamente";
     public static final String MINE_TYPE_OFFICE_SHEET_OFERTAS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String MINE_TYPEMSWORD_OFERTAS = "application/msword";
     public static final String DOWNLOAD_FILE_NAME_OFERTAS = "DownloadFileName";
-    //////////////////////Solicitudes controller//////////////////////
-    public static final String ADMINISTRACION_CONTROLLER = "administraciónRRHH";
-    public static final String MANAGER_CONTROLLER = "mánager";
-    //////////////////////Vacaciones controller//////////////////////
-    public static final String ENTITY_NAME_SOLICITUDES_VACACIONES = "VC_SOLICITUDES_VACACIONES";
-    public static final String ENTITY_NAME_VALIDACIONES_VACACIONES = "VC_VALIDACIONES";
-    public static final String NOMBRE_DIA_FUTURE_VACACIONES = "Dia Future";
-    public static final String NOMBRE_DIA_FESTIVO_VACACIONES = "Dia Festivo";
-    public static final String NOMBRE_DIA_CADUCIDAD_VACACIONES = "Caducidad";
 
     ///////////////////////PROYECTOS////////////////////////////
-    public static final String FORMAT_STRING = "dd/MM/yyyy";
+    public static final String DATE_FORMAT_DDMMYYYY = "dd/MM/yyyy";
+    public static final String MONTH_FORMAT_MMMMYYYY = "MMMM-yyyy";
     public static final String WHERE_STRING = " WHERE";
     public static final String AND_STRING = " AND";
     public static final String FECHA_INICIO_PROYECTOS = "p.fechaInicio";
     public static final String FECHA_FIN_PROYECTOS = "p.fechaFin";
     public static final String FECHA_GARANTIA = "p.fechaGarantia";
     public static final String FECHA_KICKOFF = "p.fechaKickOff";
+
     ///////////////////////UTILS////////////////////////////
     ////////////////////Mail>SmtpMailSender/////////////////////////
     public static final String SPRING_PROFILE_PREPRODUCTIONMAIL = "INTRANET PRE -";
@@ -535,22 +470,9 @@ public final class Constants {
 
     ////////////////////SecurityUtils/////////////////////////
     public static final String SECURITYUTILS_SECRET = "secretBackTemplate";
-    public static final String SECURITYUTILS_TOKEN_PREFIX = "Bearer";
-    public static final String SECURITYUTILS_HEADER_STRING = "Authorization";
-
     ////////////////////Rentabilidad/////////////////////////
     public static final String CONTENT_DISPOSITION2 = "CONTENT_DISPOSITION";
     public static final String PRO_NAMES = "proNames";
-
-    public static final String INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
-    public static final String INGRESOSGASTOSFINALES = "[ingresosMenosGastos]" + "Gastos finales del hijo: [{}] son: [{}]";
-    public static final String RENTABILIDADPADRE = "[rentabilidadPadre] Inicio Calculo Rentabilidad Final: [{}]";
-    public static final String OFERTAPADREHIJO = "[rentabilidadPadre] Oferta del padre: [{}] Oferta hijos: [{}]";
-    public static final String HIJOIGUALPADRE = "[rentabilidadPadre] Oferta hijos == oferta Padre: [{}]";
-    public static final String INGRESOSMENOSGASTOSHIJO = "[rentabilidadPadre]" + "Ingresos-gastos del hijo: [{}] es: [{}]";
-    public static final String RENTABILIDADPADRE2 = "[rentabilidadPadre] Rentabilidad del padre: [{}]";
-    public static final String RENTABILIDADFIN = "Fin Calculo Rentabilidad Final: [{}]";
-    public static final String DELETEEJECUTION = "[{}] - deleteEjectuion";
 
     ///////////////////Solicitudes/////////////////////////
     public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
@@ -571,8 +493,42 @@ public final class Constants {
     public static final String FECHA_BAJA = "fechaBaja";
     public static final String GET = "get";
     public static final String SET = "set";
-
     public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
+
+    ////////////////////////////ESTADOS DE LAS IAS //////////////////////
+
+    public static final Integer ESTADO_IA_PENDIENTE = 1;
+    public static final Integer ESTADO_IA_COMPLETADA = 2;
+    public static final Integer ESTADO_IA_VALIDADA = 3;
+    public static final Integer ESTADO_IA_RECHAZDA = 4;
+    public static final Integer ESTADO_IA_MODIFICADA = 5;
+    public static final Integer ESTADO_IA_DESCONOCIDO = 6;
+
+    /////////////////////////////TOKEN///////////////////////////////
+    /**
+     * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
+     */
+    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 60;
+    /**
+     * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
+     */
+    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 70;
+    /**
+     * The constant SECRET, clave para codificar el token.
+     */
+    public static final String SECRET = "secretBackTemplate";
+    /**
+     * The constant TOKEN_PREFIX, Prefijo del token.
+     */
+    public static final String TOKEN_PREFIX = "Bearer";
+    /**
+     * The constant Prefijo del access token.
+     */
+    public static final String HEADER_STRING = "Authorization";
+    /**
+     * The constant Clave del refresh token.
+     */
+    public static final String REFRESH_TOKEN = "refreshtoken";
 
 }
 

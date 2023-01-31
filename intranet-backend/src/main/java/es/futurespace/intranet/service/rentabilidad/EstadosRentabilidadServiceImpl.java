@@ -497,7 +497,7 @@ public class EstadosRentabilidadServiceImpl implements EstadosRentabilidadServic
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         return formato.format(fecha);
     }
 

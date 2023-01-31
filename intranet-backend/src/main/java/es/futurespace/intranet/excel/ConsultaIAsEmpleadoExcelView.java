@@ -2,6 +2,7 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -34,7 +35,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
 
         List<ImputacionesEmpleadoDTO> imputaciones = (List<ImputacionesEmpleadoDTO>) mapAuxiliar.get("contenido");
         Collections.sort(imputaciones, Comparator.comparing(ImputacionesEmpleadoDTO::getCodigo).thenComparing(ImputacionesEmpleadoDTO::getUnidad).thenComparing(ImputacionesEmpleadoDTO::getActividad).thenComparing(ImputacionesEmpleadoDTO::getFecha));

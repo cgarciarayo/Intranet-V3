@@ -5,25 +5,24 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 @CrossOrigin
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class AlarmaController {
-    private static final Logger log = LogManager.getLogger(AlarmaController.class);
 
     private final AlarmaService alarmaService;
 
@@ -45,24 +44,17 @@ public class AlarmaController {
     @PostMapping(value = ApiConstants.ALARMACONTROLLER_CREARALARMA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTA, userLoggedIn, RequestMethod.POST);
-        checkCurrentUserIsLogged(idCiaUserLogged);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_CREATE_ALARMA, userLoggedIn, RequestMethod.POST);
             AlAlarmas result = alarmaService.createAlarma(userLoggedIn, alAlarmas);
-            return ResponseEntity.created(new URI("/api/alarmas/" + result.getIdAlarma()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.ALARMA_CONTROLLER_ENTITY_NAME,
-                            result.getIdAlarma().toString()))
-                    .body(result);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn);
         }
@@ -72,18 +64,17 @@ public class AlarmaController {
      * GET  /alarmas : Devuelve todas las alarmas <br>
      *
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
-     * @return ResponseEntity con la lista de todas los probabilidades
+     * @return ResponseEntity con la lista de todas las probabilidades
      */
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERTODASALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
     public List<AlAlarmas> getAllAlarmas(@RequestParam boolean filterActive) throws IntranetException {
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         // We measure the execution time of this petition
         long startTime = System.currentTimeMillis();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        checkCurrentUserIsLogged(idCiaUserLogged);
         log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
         // We call the service that will get us the filtered sell probabilities
         List<AlAlarmas> results = alarmaService.getAllAlarmas(userLoggedIn, filterActive);
@@ -93,7 +84,7 @@ public class AlarmaController {
     }
 
     /**
-     * PUT  /alarmas : Actualizar alarmas <br>
+     * PUT  /alarmas: Actualizar alarmas <br>
      * Devuelve OK si la actualizacion ha sido exitosa <br>
      * Devuelve UNATHORIZED si el usuario que la realiza no existe <br>
      * Devuelve BAD_REQUEST si el id de la alarma no existe en la BBDD
@@ -103,30 +94,23 @@ public class AlarmaController {
      */
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTUALIZARALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
-        // Variables for the logs
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_ALARMA, userLoggedIn, RequestMethod.PUT);
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        checkCurrentUserIsLogged(idCiaUserLogged);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            // The service will check the object
+            log.info(LogConstants.LOG_UPDATE_ALARMA, userLoggedIn, RequestMethod.PUT);
+
             AlAlarmas result = alarmaService.updateAlarma(userLoggedIn, alAlarmas);
-            // In case everything went ok, we return ok
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AlAlarmas.class, alAlarmas);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
 
     }
@@ -141,26 +125,21 @@ public class AlarmaController {
      */
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        checkCurrentUserIsLogged(idCiaUserLogged);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            // We call the service to give us the project type
+            log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
+
             AlAlarmas result = alarmaService.getAlarma(userLoggedIn, idAlarma);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(result, httpStatus);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -173,39 +152,23 @@ public class AlarmaController {
      */
     @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_ALARMA, userLoggedIn, RequestMethod.DELETE);
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        checkCurrentUserIsLogged(idCiaUserLogged);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            // The service will do the comprobations of the object
+            log.info(LogConstants.LOG_DELETE_ALARMA, userLoggedIn, RequestMethod.DELETE);
+
             AlAlarmas result = alarmaService.deleteAlarma(userLoggedIn, idAlarma);
             return ResponseEntity.ok().headers(
-                    HeaderUtil.createEntityDeletionAlert(
-                            Constants.ALARMA_CONTROLLER_ENTITY_NAME,
-                            result.toString()))
+                    HeaderUtil.createEntityDeletionAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.toString()))
                     .build();
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AlAlarmas.class, idAlarma);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
-
-    /**
-     * Check if current user is logged
-     */
-    private void checkCurrentUserIsLogged(Integer idCiaUserLogged) throws IntranetException {
-        if (idCiaUserLogged == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
-        }
-    }
-
 }

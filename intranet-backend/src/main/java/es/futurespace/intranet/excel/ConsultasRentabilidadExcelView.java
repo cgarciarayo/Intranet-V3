@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.RentabilidadProyectoDTO;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
@@ -44,12 +45,12 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
         List<RentabilidadProyectoDTO> proyectosSinRentabilidad = listaProyectos.getSecond();
 
         String fechaInicioConsulta = (String) map.get("fechaInicio");
-        Date fechaInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicioConsulta);
+        Date fechaInicioUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaInicioConsulta);
         java.sql.Date fechaInicio = new java.sql.Date(fechaInicioUtil.getTime());
 
 
         String fechaFinConsulta = (String) map.get("fechaFin");
-        Date fechaFinalUtil = new SimpleDateFormat("dd/MM/yyyy").parse(fechaFinConsulta);
+        Date fechaFinalUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaFinConsulta);
         java.sql.Date fechaFin = new java.sql.Date(fechaFinalUtil.getTime());
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd.MM.yyyy");
@@ -215,14 +216,14 @@ public class ConsultasRentabilidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellFechaIni = row.createCell(iColumn);
-                Date fechaInicioUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaInicio());
+                Date fechaInicioUtilProyecto = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(projecto.getFechaInicio());
                 java.sql.Date fechaInicioProyecto = new java.sql.Date(fechaInicioUtilProyecto.getTime());
                 cellFechaIni.setCellValue(formatter.format(fechaInicioProyecto));
                 cellFechaIni.setCellStyle(cellStyleDate);
                 iColumn++;
 
                 Cell cellFechaF = row.createCell(iColumn);
-                Date fechaFinalUtilProyecto = new SimpleDateFormat("dd/MM/yyyy").parse(projecto.getFechaFin());
+                Date fechaFinalUtilProyecto = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(projecto.getFechaFin());
                 java.sql.Date fechaFinalProyecto = new java.sql.Date(fechaFinalUtilProyecto.getTime());
                 cellFechaF.setCellValue(formatter.format(fechaFinalProyecto));
                 cellFechaF.setCellStyle(cellStyleDate);

@@ -5,12 +5,11 @@ import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -25,9 +24,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.IMPUTACIONESHORASCONTROLLER_PATH)
+@Log4j2
 public class IaImputacionesHorasController {
-
-    private static final Logger log = LogManager.getLogger(IaImputacionesHorasController.class);
 
     private final IaImputacionesHorasService imputacionesHorasService;
 
@@ -45,19 +43,16 @@ public class IaImputacionesHorasController {
                                                          @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
-            return new ResponseEntity<>(ias, httpStatus);
-
+            return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(ImputacionesEmpleadoDTO.class, idCiaEmpleado);
         } finally {
-            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLoggedIn, httpStatus);
+            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -83,19 +78,14 @@ public class IaImputacionesHorasController {
                                                     HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+
         try {
             return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
         } catch (IntranetException e) {
             throw new IntranetException(ModelAndView.class);
         } finally {
-            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, httpStatus);
+            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, HttpStatus.OK);
         }
     }
 
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
 }
