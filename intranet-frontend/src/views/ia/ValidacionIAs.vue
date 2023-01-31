@@ -48,7 +48,7 @@
             <div>
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
-                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="loadIAsCard(key,0)">
+                  <v-icon class="mr-4 mt-5" v-bind="attrs" v-on="on" @click="funcionamientoBtn(key,0)">
                     mdi-pencil
                   </v-icon>
                 </template>
@@ -104,7 +104,7 @@
                       class="mr-4 mt-5"
                       v-bind="attrs"
                       v-on="on"
-                      @click="loadIAsCard(key,1)"
+                      @click="funcionamientoBtn(key,1)"
                   >
                     mdi-pencil
                   </v-icon>
@@ -327,9 +327,6 @@ export default {
     }
   },
   methods: {
-    loadIAsCard(idProyecto,idTipoIAValidar){
-      this.funcionamientoBtn(idProyecto,idTipoIAValidar)
-    },
     funcionamientoBtn(idProyecto,idTipoIAValidar){
       let existe = false
       if(this.mapProyectos.size==0){
