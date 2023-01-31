@@ -71,7 +71,7 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
 
         domiciliosEmpleadoRepository.save(updatedAdress);
 
-        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia);
+        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
         if (emp != null) {
             try {
                 emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
