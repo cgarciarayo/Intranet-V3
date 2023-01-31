@@ -625,6 +625,35 @@ public class EmpleadosController {
     }
 
     /**
+     * GET/empleadosDeManager
+     *
+     * @param idManager Array con los manager seleccionados para obtener sus empleados
+     * @return Empleados de los managers
+     */
+    @PostMapping(value = ApiConstants.EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<List<EmEmpleados>>> getAllEmpleadosPorManager(@RequestBody List<Integer> idManager) throws IntranetException {
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        try {
+            checkCurrentUserIsLogged(userLogin);
+            List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
+            httpStatus = HttpStatus.OK;
+            return ResponseEntity.ok().body(empleados);
+
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        } catch (Exception e) {
+            log.error(e);
+            throw new IntranetException(EmEmpleados.class);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+        }
+    }
+
+
+    /**
      * POST/empleadosdeManager/exportarInforme
      *
      * @param idsEmpleadosManager empleados de manager
