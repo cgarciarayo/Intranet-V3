@@ -1135,7 +1135,7 @@ public class ApiConstants {
      */
     public static final String PUESTOSCONTROLLER_CREARPUESTO_PATH = "/puestos";
 
-    public static final String PUESTOSCONTROLLER_ALTA_PUESTO_PATH = "/altaPuestos";
+    public static final String PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH = "/activarPuestos";
 
 
     /**
@@ -1165,7 +1165,7 @@ public class ApiConstants {
      */
     public static final String PROBABILIDADVENTACONTROLLER_CREARPROBABILIDADVENTA_PATH = "/probabilidadesVenta";
 
-    public static final String PROBABILIDADVENTACONTROLLER_ALTA_PROBABILIDAD_VENTA_PATH = "/altaProbabilidadesVenta";
+    public static final String PROBABILIDADVENTACONTROLLER_ACTIVAR_PROBABILIDAD_VENTA_PATH = "/activarProbabilidadesVenta";
 
     /**
      * The constant PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTA_PATH.
@@ -1214,7 +1214,7 @@ public class ApiConstants {
      */
     public static final String ESTADOSPROYECTOCONTROLLER_BORRARESTADOPROYECTOID_PATH = "/estadosProyecto/{idEstadoProyecto}";
 
-    public static final String ESTADOS_PROYECTO_CONTROLLER_ALTA_ESTADO_PROYECTO_PATH = "/altaEstadosProyecto";
+    public static final String ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH = "/activarEstadosProyecto";
 
     /////////////////////////////ESTADOS OFERTA CONTROLLER///////////////////////////////
 
@@ -1248,7 +1248,7 @@ public class ApiConstants {
      */
     public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH = "/estadoOferta/{idEstadoOferta}";
 
-    public static final String ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH = "/altaEstadoOferta";
+    public static final String ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH = "/activarEstadoOferta";
 
     /////////////////////////////EMPLEADOS CONTROLLER///////////////////////////////
 
@@ -1445,7 +1445,7 @@ public class ApiConstants {
      * The constant COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH.
      */
     public static final String COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH = "/compromiso/{id}";
-    public static final String COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH = "/altaCompromiso";
+    public static final String COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH = "/activarCompromiso";
 
 
     /////////////////////////////COMPANIA CONTROLLER///////////////////////////////

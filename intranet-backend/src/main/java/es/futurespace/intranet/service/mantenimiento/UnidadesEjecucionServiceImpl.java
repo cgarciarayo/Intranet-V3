@@ -386,7 +386,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
                 oldUnidadEjecucion.setFechaAlta(new Date(System.currentTimeMillis()));
                 unidadEjecucionRepository.save(oldUnidadEjecucion);
 
-                log.debug(LogConstants.LOG_CTCOMPROMISOS_ALTA, userLoggedIn, unidadEjecucion, unidadEjecucion.getIdCiaUsuarioAlta(), unidadEjecucion.getFechaAlta());
+                log.debug(LogConstants.LOG_CTCOMPROMISOS_ACTIVAR, userLoggedIn, unidadEjecucion, unidadEjecucion.getIdCiaUsuarioAlta(), unidadEjecucion.getFechaAlta());
                 return oldUnidadEjecucion;
             }else{
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());

@@ -157,7 +157,7 @@ public class EstadosOfertaControllerTest {
         Assert.assertNotNull(result);
     }
     @Test
-    public void testAltaEstadosOferta() {
+    public void testActivarEstadosOferta() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosOferta> result = null;
 
@@ -165,10 +165,10 @@ public class EstadosOfertaControllerTest {
             CtEstadosOferta estadosOferta = new CtEstadosOferta();
             estadosOferta.setIdEstadoOferta(0);
 
-            Mockito.when(estadosOfertaService.altaEstadosOferta(Mockito.any(), Mockito.anyString()))
+            Mockito.when(estadosOfertaService.activarEstadosOferta(Mockito.any(), Mockito.anyString()))
                     .thenReturn(estadosOferta);
 
-            result = estadosOfertaController.altaEstadosOferta(estadosOferta);
+            result = estadosOfertaController.activarEstadosOferta(estadosOferta);
         } catch (Exception e) {
             Assert.fail();
         }

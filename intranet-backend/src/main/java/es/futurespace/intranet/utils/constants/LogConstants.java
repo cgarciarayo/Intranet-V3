@@ -352,7 +352,7 @@ public class LogConstants {
     public static final String LOG_CTCOMPROMISOS_BAJA_ID  = "[{}] Dando de baja CtCompromisos con id[{}]";
     public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
 
-    public static final String LOG_CTCOMPROMISOS_ALTA  = "[{}] CtCompromisos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CTCOMPROMISOS_ACTIVAR  = "[{}] CtCompromisos con id[{}] activado. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_COMPROMISOS  = "[{}] compromiso = ";
     public static final String LOG_COMPROMISOS_ID_NULL  = "[{}] compromiso con id[{}] = null. Lanzando {}";
     public static final String LOG_NOMBRE_VALID  = "[{}] Validando nombre [{}]";
@@ -399,8 +399,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
     public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
 
-    public static final String LOG_UPDATE_ID_ESTADOS_OFERTA  = "[{}] Actualizando estados oferta con id[{}]";
-    public static final String LOG_CT_ESTADOS_OFERTA_ALTA  = "[{}] CtEstadosOferta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_ESTADOS_OFERTA_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosOferta. Throwing {}";
 
     public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
@@ -419,10 +417,7 @@ public class LogConstants {
     public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
     public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
-    public static final String LOG_CT_ESTADOS_PROYECTO_ALTA  = "[{}] CtEstadosProyecto con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_ESTADOS_PROYECTO_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
-
-    public static final String LOG_UPDATE_ID_ESTADOS_PROYECTO  = "[{}] Actualizando estados proyecto con id[{}]";
 
     public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
     public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
@@ -440,19 +435,12 @@ public class LogConstants {
     public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
     public static final String LOG_INFO_DISCHARGE_PROB= "[{}] - discharged probabilidad";
     public static final String LOG_INFO_UPDATE_PROB= "[{}] - updated probabilidad";
-    public static final String LOG_UPDATE_ID_PROB_VENTAS  = "[{}] Actualizando probabildad de ventas con id[{}]";
-    public static final String LOG_CT_PROB_VENTAS_ALTA  = "[{}] CtProbabilidadesVenta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
-    public static final String LOG_CT_PROB_VENTAS_NOT_EXIST  = "[{}] Trying to update non existent CtProbabilidadesVenta. Throwing {}";
-    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta de probabilidad de venta";
+    public static final String LOG_ACTIVAR_PROBABILIDAD_VENTA = "[{}] {} -  activar probabilidad de venta";
 
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
 
     //PuestosServiceImpl
-    public static final String LOG_UPDATE_ID_PUESTOS  = "[{}] Actualizando puestos con id[{}]";
-    public static final String LOG_CT_PUESTOS_ALTA  = "[{}] CtPuestos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
-    public static final String LOG_CT_PUESTOS_NOT_EXIST  = "[{}] Trying to update non existent CtPuestos. Throwing {}";
-
     public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
     public static final String LOG_PUESTO  = "[{}] puestos = ";
@@ -951,7 +939,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
-    public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
+    public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso id[{}]";
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
@@ -994,14 +982,14 @@ public class LogConstants {
     public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
     public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
     public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
-    public static final String LOG_ALTA_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
+    public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  activar estadoOferta";
 
     public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
-    public static final String LOG_ALTA_ESTADOPROYECTO = "[{}] {} -  alta estadoProyecto";
+    public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar estadoProyecto";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
     public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
@@ -1012,7 +1000,7 @@ public class LogConstants {
 
     //////////////////////Puestos controller//////////////////////
 
-    public static final String LOG_ALTA_PUESTOS = "[{}] {} -  alta puestos";
+    public static final String LOG_ACTIVAR_PUESTOS = "[{}] {} -  activar puestos";
     public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
     public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";

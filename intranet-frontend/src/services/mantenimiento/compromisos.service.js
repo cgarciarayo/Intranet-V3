@@ -53,7 +53,7 @@ function activateCommitment (commitment) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaCompromiso',
+    url: '/api/activarCompromiso',
     data: commitment,
     headers: {
       'Content-Type': 'application/json',

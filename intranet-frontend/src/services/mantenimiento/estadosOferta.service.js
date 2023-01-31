@@ -38,7 +38,7 @@ function activateEstadoOferta (estadoOferta) {
 
     return AXIOS({
       method: 'put',
-      url: '/api/altaEstadoOferta',
+      url: '/api/activarEstadoOferta',
       data: estadoOferta,
       headers: {
         'Content-Type': 'application/json',

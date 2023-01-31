@@ -97,8 +97,17 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
         return probabilidadesVentaRepository.save(oldProbabilidadesVenta);
     }
 
+    /**
+     * Método para activar un tipos de proyecto
+     *
+     * @param ctProbabilidadesVenta tipos de proyecto modificado para activar en Base de datos
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
+     * @return el tipos de proyecto activado
+     * @throws IntranetException en el caso de que no se pueda activar (nombre  o ya
+     *                           existe el nombre)
+     */
     @Override
-    public CtProbabilidadesVenta altaProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
+    public CtProbabilidadesVenta activarProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
         CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 

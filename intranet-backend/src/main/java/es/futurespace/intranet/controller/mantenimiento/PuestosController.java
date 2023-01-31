@@ -102,13 +102,22 @@ public class PuestosController {
         }
     }
 
-    @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ALTA_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> altaPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
+    /**
+     * PUT  /puestos
+     * Metodo que activa el puesto de empleado pasado por parametro
+     *
+     * @param puestos Parametro con la informacion del puesto a activar
+     * @return ResponseEntity con status 200 (OK) y body del puesto activado
+     * ResponseEntity con status 400 (Bad Request) si el puesto no es valido
+     * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo activar
+     */
+    @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_PUESTOS, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_PUESTOS, userLoggedIn, RequestMethod.PUT);
         try {
-            CtPuestos retrievedPuestos = puestosService.altaPuestos(puestos, userLoggedIn);
+            CtPuestos retrievedPuestos = puestosService.activarPuestos(puestos, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), puestos.getIdPuesto().toString())).body(retrievedPuestos);
         } catch (IntranetException e) {
             log.info(e);

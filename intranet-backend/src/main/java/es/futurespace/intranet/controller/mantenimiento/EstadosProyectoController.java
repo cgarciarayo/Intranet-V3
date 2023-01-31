@@ -139,14 +139,23 @@ public class EstadosProyectoController {
         }
     }
 
-    @PutMapping(value = ApiConstants.ESTADOS_PROYECTO_CONTROLLER_ALTA_ESTADO_PROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosProyecto> altaEstadosProyecto(@RequestBody CtEstadosProyecto estadoProyecto) throws IntranetException {
+    /**
+     * PUT  /estadoProyecto : Activar un estados proyecto existente
+     *
+     * @param estadoProyecto el estado proyecto que se va a activar
+     * @return el ResponseEntity con status 200 (OK) y el cuerpo del estado proyecto activado
+     * o status 400 (Bad Request) su el estado proyecto no es valido
+     * o status 500 (Internal Server Error) si el estado proyecto no se ha podido activar
+     * @throws IntranetException si el susuario loggeado es null
+     */
+    @PutMapping(value = ApiConstants.ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosProyecto> activarEstadosProyecto(@RequestBody CtEstadosProyecto estadoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.altaEstadosProyecto(estadoProyecto, userLoggedIn);
+            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.avtivarEstadosProyecto(estadoProyecto, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), estadoProyecto.getIdEstadoProyecto().toString())).body(retrievedEstadosProyecto);
         } catch (IntranetException e) {
             log.info(e);
