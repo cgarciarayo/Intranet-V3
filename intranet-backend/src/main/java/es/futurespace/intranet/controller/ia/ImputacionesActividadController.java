@@ -871,10 +871,8 @@ public class ImputacionesActividadController {
             Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen);
             return new ResponseEntity<>(ias, httpStatus);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
+            log.error(e);
+            throw e;
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(ImputacionesActividadController.class);

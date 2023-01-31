@@ -1418,10 +1418,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             //(Desarrollo del proyecto)
             try {
                 if (idsProyecto != null) {
-                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos(fInicioRent, idsPadres,
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos( idsPadres,
                             fechaInicioIAs, inicioRango, finRango, idsProyecto);
                 } else {
-                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicio( idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
                 log.info(LogConstants.LOG_CRON_FIN);
                 log.info(LogConstants.LOG_CRON_ANALIZAR, ias.size());

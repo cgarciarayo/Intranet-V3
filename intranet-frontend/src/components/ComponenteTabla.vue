@@ -588,6 +588,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+
         <template v-slot:[`item.descripcion`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.descripcion"
@@ -861,7 +862,7 @@
         </template>
 
          
-        <template v-slot:[`item.nombre`]="{ item }">
+        <template v-if="!viewAlarm" v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if ="(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
             :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
@@ -871,6 +872,14 @@
             v-else
             :tooltipText= "item.nombre"
             textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+
+        <template v-if="viewAlarm" v-slot:[`item.nombre`]="{ item }">
+          <tooltip-tabla
+              :tooltipText= "item.nombre"
+              :conditional-text = "item.descripcion"
+              textMaxLength= 25
           ></tooltip-tabla>
         </template>
 
@@ -1230,19 +1239,19 @@
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
-          <badge v-if="item.nombreEstado == 'Pendiente'"
+          <badge v-if="item.nombreEstado === 'Pendiente'"
                  :title="item.nombreEstado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Cancelada'"
+          <badge v-if="item.nombreEstado === 'Cancelada'"
                  :title="item.nombreEstado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Validada'"
+          <badge v-if="item.nombreEstado === 'Validada'"
                  :title="item.nombreEstado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Completada'"
+          <badge v-if="item.nombreEstado === 'Completada'"
                  :title="item.nombreEstado"
                  :type="'solicitudDisfrutada'">
           </badge>
@@ -1424,7 +1433,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)" v-if="callEdit">
+              <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
@@ -1437,7 +1446,7 @@
               <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
-                  <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
+                  <v-list-item-title v-else>{{ $t('ttDeactivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>

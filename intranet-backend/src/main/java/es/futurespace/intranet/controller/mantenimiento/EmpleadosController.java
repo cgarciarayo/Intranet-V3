@@ -155,10 +155,10 @@ public class EmpleadosController {
         try {
             checkCurrentUserIsLogged(userLogged);
 
+
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
 
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(empleados, ENTITY_NAME);
-            return ResponseEntity.ok().headers(headers).body(empleados);
+            return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
             log.error(e);
             throw e;

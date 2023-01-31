@@ -385,7 +385,7 @@ const messages = {
     lRechazado: 'Rechazado',
     lRejected: 'Rechazada',
     lRejectedIA: 'IA Rechazada',
-    lRejectedIAs: 'IAs Modificadas',
+    lRejectedIAs: 'IAs Rechazadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
     lRequired: 'Campo obligatorio',
@@ -1338,6 +1338,7 @@ const messages = {
 
     e1700: "No se han encontrado empleados en su equipo de trabajo o puede que no esté asignado a un proyecto como responsable técnico",
     e1701: "No eres mánager de ningún empleado",
+    e1702: "No existen empleados para esta consulta",
 
     // ====== Módulo CtPuestos (1710 - 1719) ======
     e1710: 'Puesto no encontrado',

@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.ProbabilidadesVentaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ProbabilidadesVentaRepository;
@@ -29,7 +28,11 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(String userLoggedIn, boolean soloActivos) {
-        return probabilidadesVentaRepository.findAll();
+        if(soloActivos){
+            return probabilidadesVentaRepository.findCtProbabilidadesVentaByFechaBajaIsNull();
+        }else{
+            return probabilidadesVentaRepository.findAll();
+        }
     }
 
     /**

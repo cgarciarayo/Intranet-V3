@@ -109,19 +109,24 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre",cellClass: 'text-truncate truncate-config',  width: "20%", align: 'left',class: "headerTableColor"},
-        {text: this.$t("lDescription"), value: "descripcion", cellClass: 'text-truncate truncate-config', align: 'left', width: "30%",class: "headerTableColor"},
-        {text: this.$t("lAlarmType"), value: "tipoAlarma", width: "10%", align: 'left',class: "headerTableColor"},
-        {text: this.$t("lPeriodicity"), value: "periodicidad", width: "10%", align: "left",class: "headerTableColor"},
-        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', width: "10%",class: "headerTableColor"},
-        {text: this.$t("lState"), value: "estado", align: 'left', width: "20%", sortable: false,class: "headerTableColor"},
-        { value: "actions", align: 'center', sortable: false, filterable: false,class: "headerTableColor"},
+        {text: this.$t("lName"), value: "nombre",cellClass: 'text-truncate truncate-config', align: 'left',class: "headerTableColor"},
+        {text: this.$t("lAlarmType"), value: "tipoAlarma",  align: 'left',class: "headerTableColor"},
+        {text: this.$t("lPeriodicity"), value: "periodicidad",  align: "left",class: "headerTableColor"},
+        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left',class: "headerTableColor"},
+        {text: this.$t("lState"), value: "estado", align: 'left', sortable: false,class: "headerTableColor"},
+        { value: "actions", align: 'right', sortable: false, filterable: false,class: "headerTableColor"},
       ],
       // alarmSend:{}
       editAlarm: false,
     }
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -176,6 +181,7 @@ export default {
      * @param item item que se pretende eliminar
      */
     deleteItem(item) {
+
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
@@ -202,12 +208,15 @@ export default {
     closeDelete() {
       this.editedAlarm = {}
       this.editedIndex = -1
-      this.clearValidations()
+      this.desactivarSpinner()
+      //this.clearValidations()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
     deleteItemConfirm() {
+      this.message = this.$t('lDeleting')
+      this.activarSpinner()
       this.deleteAlarm()
       this.closeDelete()
     },
@@ -225,7 +234,7 @@ export default {
      */
     getAlarms(filterActive) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
 
       alarmaService
@@ -236,10 +245,10 @@ export default {
             el.tooltip=el.descripcion
           });
           this.shortenDateStringAndHours()
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
@@ -252,10 +261,12 @@ export default {
      * Metodo que llama al servicio de eliminar los tipos de proyecto, mostrando un mensaje si ha ido bien o mal
      */
     deleteAlarm() {
+
       alarmaService
         .deleteAlarma(this.editedAlarm.idAlarma)
         .then(() => {
           this.getAlarms(this.filterActive)
+          this.desactivarSpinner()
           this.gestionAvisos(
             "success",
             this.$t("tOkAlert"),
@@ -265,6 +276,7 @@ export default {
           );
         })
         .catch((error) => {
+          this.desactivarSpinner()
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
