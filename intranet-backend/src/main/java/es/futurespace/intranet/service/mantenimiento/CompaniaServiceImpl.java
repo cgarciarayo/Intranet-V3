@@ -171,8 +171,26 @@ public class CompaniaServiceImpl implements CompaniaService {
     }
 
     @Override
-    public CoCompania bajaCompania(Integer idCompania, String userLoggedIn) throws IntranetException {
-     return null;
+    public CoCompania bajaCompania(Integer idCompania, String userLoggedIn)
+            throws IntranetException {
+
+        try{
+            CoCompania compania = companiaRepository.findById(idCompania).get();
+            if(compania==null){
+                log.error(LogConstants.LOG_COCOMPANIA_TRY_BAJA_ID,userLoggedIn,idCompania,IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
+            }
+            log.debug(LogConstants.LOG_COCOMPANIA_BAJA_ID,userLoggedIn,idCompania);
+            compania.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+            compania.setFechaBaja(new Date(System.currentTimeMillis()));
+            companiaRepository.save(compania);
+            log.debug(LogConstants.LOG_COCOMPANIA_BAJA,userLoggedIn,idCompania,compania.getIdCiaUsuarioBaja(),compania.getFechaBaja());
+            return compania;
+        }catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,userLoggedIn,e.getClass().getSimpleName(),e.getMessage());
+            errorLog.error(ERROR_LOG,userLoggedIn,Utilities.printStackTrace(e));
+            throw e;
+        }
     }
 
     private void validateCompania(CoCompania compania) throws IntranetException {

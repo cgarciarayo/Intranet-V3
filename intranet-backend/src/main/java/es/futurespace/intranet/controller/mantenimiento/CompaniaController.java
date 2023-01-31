@@ -223,6 +223,26 @@ public class CompaniaController {
         }
     }
 
+    @DeleteMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        log.info(LogConstants.LOG_DELETE_COMPANIAID,userLoggedIn,RequestMethod.DELETE,id);
+        try{
+            checkCurrentUserIsLogged(userLoggedIn);
+            CoCompania compania=companiaService.bajaCompania(id,userLoggedIn);
+            httpStatus=HttpStatus.OK;
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CoCompania.class.getName(),compania.toString())).build();
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        } catch (Exception e){
+            log.info(e);
+            throw new IntranetException(CoCompania.class,id);
+        } finally {
+            log.info(FINALLY_RESPONSE,userLoggedIn,httpStatus);
+        }
+    }
 
     /**
      * Valida que el usuario que llame al método sea valido
