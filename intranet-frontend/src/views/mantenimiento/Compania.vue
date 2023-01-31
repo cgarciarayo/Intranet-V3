@@ -35,6 +35,7 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
+                                   :call-delete="deleteItem" 
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
@@ -139,6 +140,15 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       loadingData: false,
+      defaultCommitment: {
+        nombre: '',
+        fechaAlta: 0,
+        fechaBaja: null,
+        fechaModi: 0,
+        idCompania: -1,
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: ''
+      }
     }
   },
   methods: {
@@ -159,6 +169,20 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+    },
+    deleteItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+      true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+      })
     },
     editItem (item) {
       if(!this.nuevo){
@@ -237,11 +261,13 @@ export default {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
+          
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          
     },
     saveCompania(editedItem) {
       this.editedItem = editedItem
@@ -268,6 +294,26 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
+    },
+    closeDelete () {
+      this.resetearEditedItem()
+    },
+    deleteCommitment () {
+      companiaService.deleteCommitment(this.editedItem.idCompania)
+        .then(() => {
+          this.retrieveCompanias()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    
+    },
+    deleteItemConfirm () {
+      this.deleteCommitment()
+      this.closeDelete()
     },
     resetearEditedItem(){
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)

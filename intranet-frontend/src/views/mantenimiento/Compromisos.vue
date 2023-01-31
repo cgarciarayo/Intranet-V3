@@ -35,8 +35,11 @@
                         :flagNombre="true"
                         :flagCompromiso="true">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item = "activateItem" ></componente-tabla>
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"
+                      :call-delete="deleteItem" 
+                      :call-active-item = "activateItem" ></componente-tabla>
   </div>
 </template>
 

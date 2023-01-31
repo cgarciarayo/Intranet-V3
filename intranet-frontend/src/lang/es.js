@@ -55,7 +55,7 @@ const messages = {
     lCif: 'CIF',
     lCity: 'Ciudad',
     lClient: 'Cliente',
-    lCompany: 'Compañias',
+    lCompany: 'Compañías',
     lCode: 'Código',
     lCodeManager: 'Código Mánager',
     lCodeEmployee: 'Código empleado',
@@ -638,7 +638,7 @@ const messages = {
     tMantenimientoAlarmas: 'Alarmas',
     tMantenimientoCalendario: 'Calendario',
     tMantenimientoClientes: 'Clientes',
-    tMantenimientoCompañia: 'Compañias',
+    tMantenimientoCompañia: 'Compañías',
     tMantenimientoCompromisos: 'Compromisos',
     tMantenimientoContactos: 'Contactos',
     tMantenimientoEmpleadosManager: 'Empleados por Mánager',
@@ -1440,7 +1440,7 @@ const messages = {
     e1914: 'El valor de la rentabilidad inicial no puede ser nulo',
 
     // ====== Compañía (1915 - 1919) ======
-    e1915: 'Compañia no encontrada',
+    e1915: 'Compañía no encontrada',
     e1916: 'La compañía ya existe',
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',

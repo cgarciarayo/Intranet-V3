@@ -801,6 +801,11 @@
           $t("menu.others.maintenance.alerts")
         }}</v-list-item-title>
       </v-list-item>
+      <v-list-item link :to="{ name: 'rentabilidad' }">
+        <v-list-item-title style="color:white">{{
+            $t("menu.others.maintenance.profitability")
+          }}</v-list-item-title>
+      </v-list-item>
       <v-list-item link :to="{ name: 'clientes' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.clients")
@@ -854,11 +859,7 @@
           $t("menu.others.maintenance.stalls")
         }}</v-list-item-title>
       </v-list-item>
-      <v-list-item link :to="{ name: 'rentabilidad' }">
-        <v-list-item-title style="color:white">{{
-          $t("menu.others.maintenance.profitability")
-        }}</v-list-item-title>
-      </v-list-item>
+
       <v-list-item link :to="{ name: 'roles' }">
         <v-list-item-title style="color:white">{{
           $t("menu.others.maintenance.roles")
@@ -924,7 +925,6 @@
 import { AUTH_LOGOUT } from '@/store/actions/auth';
 export default {
   props: {
-    menu: { type: Array, required: true },
     mini: { type: Boolean },
     user: { type: Object, required: true },
     communications: { type: Array },
