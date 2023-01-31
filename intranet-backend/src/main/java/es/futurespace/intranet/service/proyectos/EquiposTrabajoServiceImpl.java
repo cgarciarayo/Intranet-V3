@@ -32,7 +32,7 @@ import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
 
 
@@ -311,7 +311,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
             log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
-            throw new IntranetException(INVALID_ID_PROYECT);
+            throw new IntranetException(INVALID_ID_PROJECT);
         }
     }
 }

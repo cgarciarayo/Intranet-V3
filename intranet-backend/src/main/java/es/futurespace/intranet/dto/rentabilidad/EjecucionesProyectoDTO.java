@@ -2,6 +2,7 @@ package es.futurespace.intranet.dto.rentabilidad;
 
 import lombok.Data;
 
+import javax.validation.constraints.NotNull;
 import java.util.Map;
 
 @Data

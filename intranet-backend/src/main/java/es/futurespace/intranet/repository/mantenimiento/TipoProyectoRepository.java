@@ -42,5 +42,5 @@ public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, I
                                @Param("fechaBaja") Date fechaBaja,
                                @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
-
+    boolean existsByNombre(String nombre);
 }

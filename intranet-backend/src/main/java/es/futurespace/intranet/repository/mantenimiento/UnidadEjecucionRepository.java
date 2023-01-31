@@ -102,4 +102,6 @@ public interface UnidadEjecucionRepository extends JpaRepository<CtUnidadesEjecu
             "WHERE (p.idCiaRT = :idCiaEmpleado OR p.idCiaRC = :idCiaEmpleado OR ue.idCiaDirector = :idCiaEmpleado" +
             " OR cl.idCiaEmpleadoTamSdm=:idCiaEmpleado))")
     List<CtUnidadesEjecucion> getAllEUFromAllProjectsByUser(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    boolean existsByNombre(String nombre);
 }

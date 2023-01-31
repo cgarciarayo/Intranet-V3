@@ -69,7 +69,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
     public CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto estadoProyecto) throws IntranetException {
         // comprobar si ya existe un estado proyecto con el nombre dado
         if (estadosProyectoRepository.existsByNombre(estadoProyecto.getNombre())) {
-            throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
+            throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
         }
         // guardamos el nuevo estado proyecto asignando como autor el usuario autenticado
         estadoProyecto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
@@ -91,6 +91,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         if (estadosProyectoRepository.existsByNombre(estadosProyecto.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_ALREADY_EXISTS);
         }
+        oldEstadosProyecto.setNombre(estadosProyecto.getNombre());
         // insertamos el usuario que le está realizando la modificación
         oldEstadosProyecto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos

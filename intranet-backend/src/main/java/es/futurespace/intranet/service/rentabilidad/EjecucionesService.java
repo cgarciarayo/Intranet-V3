@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.rentabilidad;
 import es.futurespace.intranet.dto.rentabilidad.CostePuestosDTO;
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.EjecucionesProyectoDTO;
+import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.exception.IntranetException;
 
 import java.math.BigDecimal;
@@ -16,11 +17,11 @@ public interface EjecucionesService {
 
     CostePuestosDTO getCostePuestos();
 
-    List<BigDecimal> getCostePuestosMedio(Integer idProyecto);
+    List<BigDecimal> getCostePuestosMedio(Integer idProyecto) throws IntranetException;
 
     void revisarGuardarEjecuciones(EjecucionesProyectoDTO ejecucionesProyectoDTO) throws IntranetException;
 
-    void actualizarDistribucionIngresos(Integer idProyecto) throws IntranetException;
+    List<RtEjecuciones> actualizarDistribucionIngresos(Integer idProyecto) throws IntranetException;
 
     void updateCostesTotales(Integer idProyecto) throws IntranetException;
 

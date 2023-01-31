@@ -78,7 +78,7 @@ public enum ErroresEnum {
     N_REVISION_NOT_NULL("1310", "NRevision no puede ser nulo"),
     ID_RESPONSABLE_COMERCIAL_NOT_NULL("1311", "ID del responsable comercial no puede ser nulo"),
     OFERTA_NOT_FOUND("1312", "Oferta no encontrada"),
-    INVALID_ID_PROYECT("1313", "invalid id proyect"),
+    INVALID_ID_PROJECT("1313", "invalid id proyect"),
     ID_PROYECT_NULL("1314", "id proyect null"),
     FECHA_INICIO_NULL("1315", "null start date"),
     FECHA_FIN_NULL("1316", "null end date"),

@@ -14,34 +14,22 @@ public interface UnidadesEjecucionService {
 
     CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
-    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String s) throws IntranetException;
+    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
     List<CtUnidadesEjecucion> getAllUnits();
 
-    List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn) throws IntranetException;
+    List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList() throws IntranetException;
 
-    List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage(String userLoggedIn) throws IntranetException;
+    List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage() throws IntranetException;
 
-    List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority(EmEmpleados empleado, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion) throws IntranetException;
 
-    CtUnidadesEjecucion getUnidadEjecucionById(Integer id, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion enableUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws Exception;
 
-    List<Integer> getAllIdsUnidadesEjecucion(String userLoggedIn) throws IntranetException;
+    EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u);
 
-    //Obtención de las Unidades de Ejecución para un empleado por su id
-    CtUnidadesEjecucion findUnidadEjecucionByName(String nombre, String userLoggedIn) throws IntranetException;
+    EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u) throws IntranetException;
 
-    List<CtUnidadesEjecucion> getUnidadesEjecucionWithouthDirector(List<Integer> idsUnidadesEjecucionConDirector, String userLoggedIn)
-            throws IntranetException;
-
-    CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
-    CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
-
-    //Encuentra el empleado que es Director de una Unidad de ejecución
-    EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
-
-    EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
-
-    List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion, String userLoggedIn);
+    List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion);
 
 }

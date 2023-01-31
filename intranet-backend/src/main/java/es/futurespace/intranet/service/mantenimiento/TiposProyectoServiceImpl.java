@@ -1,84 +1,53 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
-import es.futurespace.intranet.cache.onstartup.TipoProyectoOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-
 @Service
 public class TiposProyectoServiceImpl implements TiposProyectoService {
 
-
-    private static final Logger log = FsLogManager.getLogger(TiposProyectoServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
+    private final IAuthenticationFacade principal;
 
     private final TipoProyectoRepository tipoProyectoRepository;
 
     @Autowired
-    public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository) {
+    public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository, IAuthenticationFacade principal) {
         this.tipoProyectoRepository = tipoProyectoRepository;
+        this.principal = principal;
     }
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
      *
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de tipos de proyectos
      */
     @Override
-    public List<CtTiposProyecto> getAllTipoProyectos(String userLoggedIn, boolean soloActivos) {
-        try {
-            TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
-            List<CtTiposProyecto> ctTiposProyectoList = tipoProyectoOnStartupCache.getAllTipoProyecto(soloActivos);
-            log.debug(LogConstants.LOG_CT_TPROYECTO_SIZE, userLoggedIn, ctTiposProyectoList.size());
-            if (log.isTraceEnabled()) {
-                ctTiposProyectoList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, userLoggedIn, e));
-            }
-            return ctTiposProyectoList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CtTiposProyecto> getAllTipoProyectos(boolean soloActivos) {
+        return soloActivos ? tipoProyectoRepository.findAllWhereFechaBajaIsNull() : tipoProyectoRepository.findAll()
     }
 
     /**
      * Método que obtiene un tipos de proyecto en función del id pasado por parámetro
      *
      * @param idTipoProyecto id del tipos de proyecto que se quiere obtener
-     * @param userLoggedIn   usuario persistido en sesión (usuario logeado)
      * @return el tipos de proyecto que coincide con el id pasado por parámetro
      * @throws IntranetException si no encuentra el tipos de proyecto
      */
     @Override
-    public CtTiposProyecto getTipoProyectos(Integer idTipoProyecto, String userLoggedIn) throws IntranetException {
-        TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
-        //validacion
-        validateId(idTipoProyecto, userLoggedIn);
-        CtTiposProyecto ctTiposProyecto = tipoProyectoOnStartupCache.getTipoProyectoById(idTipoProyecto);
-        log.debug(LogConstants.LOG_TPROYECTO, ctTiposProyecto);
-        if (ctTiposProyecto == null) {
-            log.error(LogConstants.LOG_TPROYECTO_IDNULL, userLoggedIn, idTipoProyecto,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND);
-        }
-        return ctTiposProyecto;
-
+    public CtTiposProyecto getTipoProyectos(Integer idTipoProyecto) throws IntranetException {
+        return tipoProyectoRepository.findById(idTipoProyecto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROJECT_TYPE_NOT_FOUND));
     }
 
     /**
@@ -92,30 +61,12 @@ public class TiposProyectoServiceImpl implements TiposProyectoService {
      */
     @Override
     public CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException {
-
-        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposProyecto);
-        TipoProyectoOnStartupCache tipoProyectoOnStartupCache = TipoProyectoOnStartupCache.getInstance();
-        //validation of the name given
-        String nombre = ctTiposProyecto.getNombre();
-        validateNombre(nombre, userLoggedIn);
-        log.debug(LogConstants.LOG_TPROYECTO_SEARCH, userLoggedIn, nombre);
-        // if the tupe already exists in the cache we throw an exception
-        CtTiposProyecto ctTiposProyectoAux = tipoProyectoOnStartupCache.getTipoProyectoByNombre(nombre);
-        if (ctTiposProyectoAux != null && ctTiposProyectoAux.getFechaBaja() == null) {
-            log.error(LogConstants.LOG_TPROYECTO_EXIST,
-                    userLoggedIn, nombre, ctTiposProyecto.getIdTipoProyecto(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.PROJECT_TYPE_ALREADY_EXISTS);
+        // TODO: Cambiar error por uno propio para los tipos de proyecto
+        if (tipoProyectoRepository.existsByNombre(ctTiposProyecto.getNombre())) {
+            throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
         }
-        //We add the id of the user and a dummy date, to let the new register be inserted
-        ctTiposProyecto.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-        // we save the new type in the repository and reconfigure the cache to have the new type in it
-        ctTiposProyecto = tipoProyectoRepository.save(ctTiposProyecto);
-        log.debug(LogConstants.LOG_TPROYECTO2, userLoggedIn, ctTiposProyecto);
-        tipoProyectoOnStartupCache.reconfigure();
-
-        return ctTiposProyecto;
-
+        ctTiposProyecto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return tipoProyectoRepository.save(ctTiposProyecto);
     }
 
     /**

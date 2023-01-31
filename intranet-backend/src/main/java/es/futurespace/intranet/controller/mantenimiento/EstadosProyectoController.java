@@ -49,8 +49,6 @@ public class EstadosProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
         return estadosProyectoService.getAllEstadosProyecto(filterActive);
     }
 

@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Transactional
 public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
@@ -46,4 +47,8 @@ public interface ValoresRepository extends JpaRepository<CtValores, Integer> {
                        @Param("clave") String clave,
                        @Param("valor") Integer valor,
                        @Param("idCiaUsuarioModificacion") Integer idCiaUsuarioModificacion);
+
+    Optional<CtValores> findByClaveAndTipo(String clave, Integer tipo);
+
+    boolean existsByClave(String clave);
 }

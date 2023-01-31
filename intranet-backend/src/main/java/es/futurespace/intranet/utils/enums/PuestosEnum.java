@@ -6,7 +6,7 @@ package es.futurespace.intranet.utils.enums;
 public enum PuestosEnum {
     NINGUNO(0, "Ninguno", "XXX"),
     ADMINISTRATIVO(1, "Administrativo", "XXX"),
-    ANALISTA_JUNIOR(2, "Analista Junior de Inteligencia", "XXX"),
+    ANALISTA_JUNIOR_INTELIGENCIA(2, "Analista Junior de Inteligencia", "XXX"),
     ASISTENTE_MARKETING(3, "Asistente de Marketing y Comunicación", "XXX"),
     BECARIO(4, "Becario", "XXX"),
     CONSULTANT(5, "Consultant/BDM", "XXX"),

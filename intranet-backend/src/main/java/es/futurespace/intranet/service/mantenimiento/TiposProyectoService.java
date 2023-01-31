@@ -16,6 +16,10 @@ public interface TiposProyectoService {
 
     CtTiposProyecto getTipoProyectos(Integer idTipoProyecto, String userLoggedIn) throws IntranetException;
 
+    List<CtTiposProyecto> getAllTipoProyectos(boolean soloActivos);
+
+    CtTiposProyecto getTipoProyectos(Integer idTipoProyecto) throws IntranetException;
+
     CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException;
 
     CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException;

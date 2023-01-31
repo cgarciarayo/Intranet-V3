@@ -61,7 +61,7 @@ public class ValoresControllerTest{
         List<CtValores> valoresList = new ArrayList<>();
 
         try {
-            Mockito.when(valoresService.getValoresFiltereActive()).thenReturn(valoresListActive);
+            Mockito.when(valoresService.getValoresFilteredActive()).thenReturn(valoresListActive);
             Mockito.when(valoresService.getAllValores()).thenReturn(valoresList);
 
             result1 = valoresController.getAllValores(true);

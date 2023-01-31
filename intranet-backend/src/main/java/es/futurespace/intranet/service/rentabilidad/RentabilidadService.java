@@ -16,9 +16,9 @@ public interface RentabilidadService {
                                                                  Double rentabilidadInicial,
                                                                  Double rentabilidadMinimaObjetivo) throws IntranetException;
 
-    BigDecimal ingresosMenosGastos(Integer idProyecto);
+    BigDecimal ingresosMenosGastos(Integer idProyecto) throws IntranetException;
 
-    void getProyectosHijosToUpdateProyectoPadre();
+    void getProyectosHijosToUpdateProyectoPadre() throws IntranetException;
 
     void deleteEjecution(List<Date> meses, Integer idProyecto);
 

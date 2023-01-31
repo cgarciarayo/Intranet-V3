@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.IntranetException;
 
-import java.sql.Date;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -12,28 +12,17 @@ import java.util.List;
 public interface TiposActividadService {
 
 
-    CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException;
 
-    CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException;
 
-    CtTiposActividad bajaTipoActividad(Integer idTipoActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad bajaTipoActividad(Integer idTipoActividad) throws IntranetException;
 
-    List<CtTiposActividad> getAllTipoActividad(String userLoggedIn, boolean filterActive) throws IntranetException;
+    List<CtTiposActividad> getAllTipoActividad(boolean filterActive);
 
-    List<CtTiposActividad> getAllTipoActividadIA(String userLoggedIn) throws IntranetException;
+    CtTiposActividad getTipoActividad(Integer idTipoActividad) throws IntranetException;
 
-    List<CtTiposActividad> getTipoActividadActivas(String userLoggedIn, boolean filterActive) throws IntranetException;
+    List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin);
 
-    CtTiposActividad getTipoActividad(Integer idTipoActividad, String userLoggedIn) throws IntranetException;
-
-    List<CtTiposActividad> getAllTipoActividadIQA(String userLoggedIn) throws IntranetException;
-
-    List<CtTiposActividad> getAllTipoActividadIQAFuture(String userLoggedIn) throws IntranetException;
-
-    List<CtTiposActividad> getAllTipoActividadIQAFutureLargoPlazo(String userLoggedIn) throws IntranetException;
-
-    List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin, Integer userUidCia,
-                                                                String userLoggedIn) throws IntranetException;
-
-    CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws Exception;
+    CtTiposActividad enableTiposActividad(CtTiposActividad tipoActividad) throws IntranetException;
 }
