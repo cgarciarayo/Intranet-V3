@@ -1321,6 +1321,11 @@ public class ApiConstants {
     public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH = "/empleadosDeRT/RTList";
 
     /**
+     * The constant EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH.
+     */
+    public static final String EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH = "/empleadosDeManager";
+
+    /**
      * The constant EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH = "/empleadosDeManager/managerUser";

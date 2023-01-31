@@ -1339,7 +1339,6 @@ export default {
       }
       },
       openDialogSelectorManager(){
-      //this.getManagers()
       this.dialogManagerSelector=true
       },
       getActivities(fechaInicio, fechaFin) {
