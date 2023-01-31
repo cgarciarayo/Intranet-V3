@@ -85,4 +85,10 @@ public class CoCompania {
     @Type(type = "integer")
     @Column(name = "idCiaUsuarioModi", length = 4)
     private Integer idCiaUsuarioModi;
+
+    @Column(name = "idCiaUsuarioBaja")
+    private Integer idCiaUsuarioBaja;
+
+    @Column(name = "fechaBaja")
+    private Date fechaBaja;
 }

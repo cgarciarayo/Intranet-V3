@@ -1449,7 +1449,10 @@ public class ApiConstants {
 
 
     /////////////////////////////COMPANIA CONTROLLER///////////////////////////////
-
+    /**
+     * The constant COMPANIACONTROLLER_BORRARCOMPANIAID_PATH.
+     */
+    public static final String COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH = "/compania/{id}";
     /**
      * The constant COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH.
      */
