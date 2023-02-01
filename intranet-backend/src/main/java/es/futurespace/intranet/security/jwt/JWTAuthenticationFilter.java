@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 /**
  * JWTLoginFilter

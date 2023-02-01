@@ -284,10 +284,8 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CIF_NULL);
-        }
-        else{*/
-        //En el caso de que se quiera establecer la obligatoriedad de introducir el CIF solo habría que descomentar
-        //el código de arriba y borrar el if de abajo.
+        }*/
+
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {

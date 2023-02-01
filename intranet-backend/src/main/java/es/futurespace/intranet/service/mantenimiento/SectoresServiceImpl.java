@@ -166,6 +166,7 @@ public class SectoresServiceImpl implements SectoresService {
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
             Integer idSector = ctSectores.getIdSector();
             String nombre = ctSectores.getNombre();
+
             CtSectores result = sectoresCache.getSectoresById(ctSectores.getIdSector());
             if (result == null) {
                 throw new IntranetException(ErroresEnum.SECTOR_NOT_FOUND_TO_UPDATE);

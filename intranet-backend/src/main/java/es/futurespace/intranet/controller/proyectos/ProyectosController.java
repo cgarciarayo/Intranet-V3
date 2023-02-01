@@ -12,6 +12,7 @@ import es.futurespace.intranet.service.proyectos.GestionProyectosService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -68,7 +69,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoDTO(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -100,7 +101,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getProyectoInfoIA(idProyecto, userLoggedIn), HttpStatus.OK);
@@ -127,20 +128,20 @@ public class ProyectosController {
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_PROYECTO, idProyecto, userLoggedIn, RequestMethod.PUT);
 
         try {
-            return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), httpStatus);
+            return new ResponseEntity<>(proyectoService.updateProyectoDTO(idProyecto, proyectosDTO), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
         } catch (Exception e) {
             throw new IntranetException(ProyectosDTO.class, idProyecto);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
 
     }
@@ -160,19 +161,18 @@ public class ProyectosController {
     @ResponseBody
     public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_PROYECTOS, proyectosDTOList.size(), userLoggedIn, RequestMethod.PUT);
 
         try {
-            return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), httpStatus);
+            return new ResponseEntity<>(proyectoService.updateProyectosDTO(proyectosDTOList), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
         } catch (Exception e) {
             throw new IntranetException(ProyectosDTO.class, proyectosDTOList);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
 
     }
@@ -191,7 +191,7 @@ public class ProyectosController {
     public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
@@ -221,7 +221,7 @@ public class ProyectosController {
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
 
         try {
@@ -259,7 +259,7 @@ public class ProyectosController {
             throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         String url = ApiConstants.API_PATH + ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSPAG_PATH;
         HttpStatus httpStatus = HttpStatus.OK;
@@ -300,7 +300,7 @@ public class ProyectosController {
             throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-       checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -367,7 +367,7 @@ public class ProyectosController {
         log.info(LogConstants.LOG_GET_ALLPROYECTOSTOSETINFO, userLogged);
 
         try {
-            checkCurrentUserIsLogged(userLogged);
+            ValidationUtils.comprobarLoginUsuario(userLogged);
 
             Page<SelectorProyectosDTO> selectorProyectosDTOS =
                     gestionProyectosService.getSelectorProjectsPageable(page, userTextFilter, activos, originView);
@@ -400,7 +400,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_EMPLEADOSVALIDADORES, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getEmpleadosCanBeValidators(), HttpStatus.OK);
@@ -424,7 +424,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTOHIJO, userLoggedIn, RequestMethod.GET);
             return new ResponseEntity<>(proyectoService.getHijos(idProyecto), HttpStatus.OK);
@@ -472,7 +472,7 @@ public class ProyectosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         try {
             log.info(LogConstants.LOG_GET_PROYECTOIDCIART, userLoggedIn, RequestMethod.GET, idCiaRT);
             return new ResponseEntity<>(proyectoService.getProjectsIdsByIdRT(idCiaRT), HttpStatus.OK);
@@ -496,7 +496,7 @@ public class ProyectosController {
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException {
         // Comprobamos el usuario en sesion
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDSUE, userLogged, idsUE);
@@ -524,7 +524,7 @@ public class ProyectosController {
 
         // Comprobamos el usuario en sesion
         String userLogged = SecurityUtils.getCurrentUserLogin();
-       checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -552,13 +552,12 @@ public class ProyectosController {
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException {
         // Comprobamos el usuario en sesion
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
         HttpStatus httpStatus = HttpStatus.OK;
 
         log.info(LogConstants.LOG_GET_PROYECTOBYIDCIARC, userLogged, idCiaRC);
         try {
             return new ResponseEntity<>(proyectoService.getAllProjectsByIdRC(idCiaRC), HttpStatus.OK);
-
         } catch (Exception e) {
             throw new IntranetException(SelectorProyectosDTO.class, idCiaRC);
         } finally {
@@ -579,7 +578,7 @@ public class ProyectosController {
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
         // Comprobamos el usuario en sesion
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -609,7 +608,7 @@ public class ProyectosController {
         // Comprobamos el usuario en sesion
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
-        checkCurrentUserIsLogged(userLogged);
+        ValidationUtils.comprobarLoginUsuario(userLogged);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -638,7 +637,7 @@ public class ProyectosController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         String userLogin = SecurityUtils.getCurrentUserLogin();
         try {
-          checkCurrentUserIsLogged(userLogin);
+            ValidationUtils.comprobarLoginUsuario(userLogin);
 
             List<Integer> empleadosIds = proyectoService.getAllEmployeesIdsByProjectsIds(projectsIds);
             httpStatus = HttpStatus.OK;
@@ -652,25 +651,6 @@ public class ProyectosController {
 
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    /**
-     * Busqueda por especificaciones para futuro
-     * GET/getbyspecs
-     *
-     * @param search parámetro que contiene las condiciones de búsqueda, page permite devolver la lista por páginas
-     * @return Proyectos asociados a los parámetros de búsqueda
-
-    @ResponseBody
-    public Page<PrProyectos> getAllBySpecification(@RequestParam(value = "search") String search, Pageable page) {
-        return proyectoService.findAllBySpecification(search, page);
-    }
-     */
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

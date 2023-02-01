@@ -7,29 +7,26 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class GestionTarjetasController {
 
-    private static final Logger log = FsLogManager.getLogger(GestionTarjetasController.class);
     private final GestionTarjetasService gestionTarjetasService;
-    private static final String URI = "/api/tarjetas/";
 
     @Autowired
     public GestionTarjetasController(GestionTarjetasService gestionTarjetasService) {
@@ -48,22 +45,18 @@ public class GestionTarjetasController {
     public ResponseEntity<List<AcTarjetas>> getAllActiveEmployeeCards() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
             List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
-            return new ResponseEntity<>(tarjetasEmpleados, httpStatus);
-
+            return new ResponseEntity<>(tarjetasEmpleados, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(AcTarjetas.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
-
     }
 
     /**
@@ -78,22 +71,18 @@ public class GestionTarjetasController {
     public ResponseEntity<List<TarjetasControlAccesoDTO>> getAllCardsFromRaspberrys() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_GET_ALLCARDSFROMRASPBERRYS, userLoggedIn, RequestMethod.GET);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_GET_ALLCARDSFROMRASPBERRYS, userLoggedIn, RequestMethod.GET);
             List<TarjetasControlAccesoDTO> tarjetasRaspberrys = gestionTarjetasService.getAllCardsFromRaspberrys();
-            return new ResponseEntity<>(tarjetasRaspberrys, httpStatus);
-
+            return new ResponseEntity<>(tarjetasRaspberrys, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(TarjetasControlAccesoDTO.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
-
     }
 
     /**
@@ -108,22 +97,18 @@ public class GestionTarjetasController {
     public ResponseEntity<List<AcTarjetasDTO>> getAllActiveExternalUserCards() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_GET_ALLACTIVEEXTERNALUSERSCARDS, userLoggedIn, RequestMethod.GET);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_GET_ALLACTIVEEXTERNALUSERSCARDS, userLoggedIn, RequestMethod.GET);
             List<AcTarjetasDTO> acTarjetas = gestionTarjetasService.getAllActiveExternalUserCards();
-            return new ResponseEntity<>(acTarjetas, httpStatus);
-
+            return new ResponseEntity<>(acTarjetas, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(AcTarjetasDTO.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
-
     }
 
     /**
@@ -136,26 +121,19 @@ public class GestionTarjetasController {
      */
     @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_CREARTARJETASTEMPORALES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createTemporaryEmployeeCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_CREATE_TEMPORARYEMPLOYEECARD, userLogin, RequestMethod.POST);
-
-            //* Check current user *//*
-           checkCurrentUserIsLogged(userLogin);
-
             AcTarjetas temporaryEmployeeCard = gestionTarjetasService.createTemporaryEmployeeCard(acTarjetas);
-
-            return ResponseEntity.created(new URI(URI + temporaryEmployeeCard.getIdCiaEmpleado()))
-                    .body(temporaryEmployeeCard);
+            return new ResponseEntity<>(temporaryEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(AcTarjetas.class, acTarjetas);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -167,28 +145,21 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta para usuarios externos
      */
-    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_CREARTARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_CREATE_EXTERNALUSERCARD, userLogin, RequestMethod.POST);
-
-            //* Check current user *//*
-            checkCurrentUserIsLogged(userLogin);
-
             AcTarjetas externalUserCard = gestionTarjetasService.createExternalUserCard(acTarjetas);
-
-            return ResponseEntity.created(new URI(URI + externalUserCard.getIdUsuario()))
-                    .body(externalUserCard);
+            return new ResponseEntity<>(externalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AcTarjetas.class, acTarjetas);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -200,30 +171,23 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
-    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASINVITADOS_PATH,
+    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
-
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             AcTarjetas updateExternalUserCard = gestionTarjetasService.updateExternalUserCard(acTarjetas);
-
-            return ResponseEntity.created(new URI(URI + updateExternalUserCard.getIdUsuario()))
-                    .body(updateExternalUserCard);
+            return new ResponseEntity<>(updateExternalUserCard, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AcTarjetas.class, acTarjetas);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -238,27 +202,20 @@ public class GestionTarjetasController {
     @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateEmployeeCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
             log.info(LogConstants.LOG_UPDATE_EXTERNALUSERCARD, userLogin, RequestMethod.PUT);
-
-            /* Check current user */
-           checkCurrentUserIsLogged(userLogin);
-
             acTarjetas.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
             AcTarjetas updateEmployeeCard = gestionTarjetasService.updateEmployeeCard(acTarjetas);
-
-            return ResponseEntity.created(new URI(URI + updateEmployeeCard.getIdUsuario()))
-                    .body(updateEmployeeCard);
+            return new ResponseEntity<>(updateEmployeeCard, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(AcTarjetas.class, acTarjetas);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -274,21 +231,20 @@ public class GestionTarjetasController {
     @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAINVITADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasUsuarioExterno(@PathVariable Integer idUsuario) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idUsuario);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idUsuario);
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForExternalUser(idUsuario, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(),
+                    tarjeta.toString())).build();
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(Void.class, idUsuario);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -304,12 +260,13 @@ public class GestionTarjetasController {
     @DeleteMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_BORRARTARJETAEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteTarjetasEmpleados(@PathVariable Integer idCiaEmpleado) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_DELETE_TARJETAID, userLoggedIn, RequestMethod.DELETE, idCiaEmpleado);
             AcTarjetas tarjeta = gestionTarjetasService.deleteCardForEmployee(idCiaEmpleado, userLoggedIn);
-            httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(AcTarjetas.class.getName(), tarjeta.toString())).build();
         } catch (IntranetException e) {
             log.info(e);
@@ -318,12 +275,7 @@ public class GestionTarjetasController {
             log.error(e);
             throw new IntranetException(Void.class, idCiaEmpleado);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }

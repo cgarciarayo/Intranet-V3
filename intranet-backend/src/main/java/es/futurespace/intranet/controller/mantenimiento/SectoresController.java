@@ -5,9 +5,9 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.SectoresService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ public class SectoresController {
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
     public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         return sectoresService.getAllSectores(userLoggedIn, filterActive);
     }
@@ -73,7 +73,7 @@ public class SectoresController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> getSector(@PathVariable Integer idSector) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         HttpStatus httpStatus = HttpStatus.OK;
 
@@ -108,7 +108,7 @@ public class SectoresController {
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String nuevoSector = ctSectores.getNombre();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_CREATE_SECTOR, userLoggedIn, RequestMethod.POST, nuevoSector);
@@ -144,7 +144,7 @@ public class SectoresController {
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         String idSectorUpdate = ctSectores.getIdSector().toString();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_UPDATE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSectorUpdate);
@@ -169,7 +169,7 @@ public class SectoresController {
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_ALTA_SECTOR, userLoggedIn, RequestMethod.PUT);
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
             CtSectores retrievedSectores = sectoresService.altaSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(), ctSectores.getIdSector().toString())).body(retrievedSectores);
         } catch (IntranetException e) {
@@ -193,10 +193,9 @@ public class SectoresController {
      */
     @DeleteMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> deleteSector(@PathVariable Integer idSector) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
@@ -210,11 +209,6 @@ public class SectoresController {
             throw new IntranetException(CtSectores.class, idSector);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

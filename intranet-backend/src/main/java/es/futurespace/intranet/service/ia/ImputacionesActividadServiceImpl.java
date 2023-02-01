@@ -62,7 +62,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.ESTADO_IA_MODIFICADA;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -233,7 +232,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
                         Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                        String estadoAux = PENDIENTE;
+                        String estadoAux = PENDIENTE_STR;
                         for (IaPeriodoImputaciones periodo : periodoImputaciones) {
                             if (mes.getMonth().getValue() == periodo.getFechaInicio().getMonth() + 1 &&
                                     (fechaInicioSemana.equals(periodo.getFechaInicio()))) {
@@ -1889,13 +1888,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacion : imputacionList) {
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio()) + " - " + this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA2) ? VALIDADA2 : PENDIENTE);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA_STR) ? VALIDADA_STR : PENDIENTE_STR);
                     //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
                     if (!periodos.isEmpty()) {
                         for (int i = 0; i < periodos.size(); i++) {
                             if (periodos.get(i).getPeriodo().equals(periodo.getPeriodo())) {
-                                if (!periodos.get(i).getEstado().equals(VALIDADA2)) {
-                                    periodo.setEstado(PENDIENTE);
+                                if (!periodos.get(i).getEstado().equals(VALIDADA_STR)) {
+                                    periodo.setEstado(PENDIENTE_STR);
                                     if (!periodos.contains(periodo)) periodos.add(periodo);
                                 }
                             } else if (!periodos.contains(periodo)) {
@@ -2164,7 +2163,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         String result = formato.format(fecha);
         return result;
     }
@@ -2178,10 +2177,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Para poder ejecutar este servicio, es necesario que el empleado sea ADMINISTRADOR
      *
      * @return 0 si la operación se completa sin excepciones
-     * @throws IntranetException cuando el usuario no tiene autorización para iniciar la migración de los datos
      */
     @Override
-    public Integer migrarDatosV2() throws IntranetException {
+    public Integer migrarDatosV2() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 

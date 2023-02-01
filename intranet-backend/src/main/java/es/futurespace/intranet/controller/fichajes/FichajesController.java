@@ -6,14 +6,12 @@ import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.http.HttpStatus;
@@ -32,16 +30,14 @@ import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class FichajesController {
-
-    private static final Logger log = FsLogManager.getLogger(FichajesController.class);
 
     private final FichajeOnlineService fichajeOnlineService;
 
     @Autowired
     public FichajesController(FichajeOnlineService fichajeOnlineService) {
         this.fichajeOnlineService = fichajeOnlineService;
-
     }
 
     /**
@@ -63,15 +59,12 @@ public class FichajesController {
     public ResponseEntity<AcFichajes> newAcFichajesRegister(@PathVariable String tipoFichaje) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            checkCurrentUserIsLogged(userLoggedIn);
-            return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje), httpStatus);
+            return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -79,7 +72,7 @@ public class FichajesController {
             log.info(e);
             throw new IntranetException(AcFichajes.class, tipoFichaje);
         } finally {
-            log.info(LogConstants.LOG_RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
     }
 
@@ -93,35 +86,14 @@ public class FichajesController {
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERESTADOCONEXION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcFichajes> checkConnectionState() throws IntranetException {
-
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        AcFichajes ultimoFichaje;
-
-        int idProcedencia = 0;
-
-        try {
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if (empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-            ultimoFichaje = fichajeOnlineService.getLastConnexion(empleadoLogueado, idProcedencia);
-            return new ResponseEntity<>(ultimoFichaje, httpStatus);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AcFichajes.class);
-        } finally {
-            log.info(LogConstants.LOG_RESPONSE, httpStatus);
-        }
-
+        EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
+        int idProcedencia = 0; //TODO: POR QUE ESTO ESTÁ HARDCODEADO
+        AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(empleadoLogueado, idProcedencia);
+        return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
     }
 
     /**
@@ -134,20 +106,19 @@ public class FichajesController {
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERHORAACTUAL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Date> getDatabaseCurrentTimestamp() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
-        HttpStatus httpStatus = HttpStatus.OK;
         try {
+            log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
             Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
-            return new ResponseEntity<>(currentTimestamp, httpStatus);
+            return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(Date.class);
         } finally {
-            log.info(LogConstants.LOG_RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
     }
 
@@ -161,34 +132,24 @@ public class FichajesController {
      * ResponseEntity with status 500 (Internal Server Error) Si la consulta no se puede realizar
      * @throws IntranetException salta una excepción cuando el usuario no está conectado o su sesión ha caducado
      */
-
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERULTIMOFICHAJETIPO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Date> lastSignInByType(@RequestParam Integer connectionType) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        Date lastFichaje;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
             EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            checkCurrentUserIsLogged(userLoggedIn);
-            lastFichaje = fichajeOnlineService.getLastConnectionDateByType(empleadoLogueado, 0, connectionType);
-
-            return new ResponseEntity<>(lastFichaje, httpStatus);
+            Date lastFichaje = fichajeOnlineService.getLastConnectionDateByType(empleadoLogueado, 0, connectionType);
+            return new ResponseEntity<>(lastFichaje, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(Date.class, connectionType);
         } finally {
-            log.info(LogConstants.LOG_RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
     }
 
@@ -205,34 +166,18 @@ public class FichajesController {
     public ResponseEntity<List<Date>> tiemposPausa() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, RequestMethod.GET);
-
-        List<Date> tiemposPausa;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            if (empleadoLogueado == null || empleadoLogueado.getIdCiaEmpleado() == null) {
-                throw new IntranetException(ErroresEnum.FORBIDDEN);
-            }
-            tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
-            return new ResponseEntity<>(tiemposPausa, httpStatus);
-
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+            log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, RequestMethod.GET);
+            List<Date> tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
+            return new ResponseEntity<>(tiemposPausa, HttpStatus.OK);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(Date.class);
         } finally {
-            log.info(LogConstants.LOG_RESPONSE, httpStatus);
+            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
-
     }
 
     /***** FUNCIONES CONSULTA DE FICHAJES *****/
@@ -252,16 +197,18 @@ public class FichajesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Pair<Integer, String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
                                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+
         try {
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            String userLogged = SecurityUtils.getCurrentUserLogin();
-            checkCurrentUserIsLogged(idCiaUserLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET, listaIds);
-            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin,
+                    listaIds, userLogged), HttpStatus.OK);
+
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-
         }
     }
 
@@ -277,13 +224,16 @@ public class FichajesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERERRONEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin) throws IntranetException {
+    public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio,
+                                                                           @RequestParam java.sql.Date fechaFin) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+
         try {
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            String userLogged = SecurityUtils.getCurrentUserLogin();
-            checkCurrentUserIsLogged(idCiaUserLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_ERRONEO, userLogged, RequestMethod.GET);
-            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin, userLogged), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.getAllFichajesErroneosByFechas(fechaInicio, fechaFin,
+                    userLogged), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -306,8 +256,10 @@ public class FichajesController {
     public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
                                          @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
                                          HttpServletResponse response) throws IntranetException {
+
+        String userLogged = SecurityUtils.getCurrentUserLogin();
+
         try {
-            String userLogged = SecurityUtils.getCurrentUserLogin();
             List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado = fichajeOnlineService.getAllFichajesByFechasAndId(fechaInicio, fechaFin, listaIds, userLogged);
             log.info(LogConstants.LOG_EXCEL_FICHAJE_EMPLEADOS, SecurityUtils.getCurrentUserLogin(),
                     fichajesPorEmpleado.stream().map(f -> f.getFirst().getFirst()).collect(Collectors.toList()));
@@ -336,11 +288,12 @@ public class FichajesController {
                                                                                      @RequestParam java.sql.Date fechaInicio, @RequestParam java.sql.Date fechaFin,
                                                                                      @RequestParam Boolean desglose) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogged);
+
         try {
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            checkCurrentUserIsLogged(userLogged);
             log.info(LogConstants.LOG_CONSULTA_FICHAJE_EMPLEADOS, userLogged, RequestMethod.GET);
-            return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin, listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.getAllHorasTotalesByFechasAndId(fechaInicio, fechaFin,
+                    listaIds, desglose, SecurityUtils.getCurrentUserLogin()), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -366,33 +319,6 @@ public class FichajesController {
                                                      HttpServletResponse response) {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
-
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);
-    }
-
-
-    private ResponseEntity handleException(IntranetException intranetException) {
-        HttpStatus httpStatus;
-        if (intranetException.getErrorKey().equals(ErroresEnum.REPEATED_EMPLOYEES_IDS.getCode()) ||
-                intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_ACTUAL.getCode()) ||
-                intranetException.getErrorKey().equals(ErroresEnum.INIT_DATE_AFTER_FINAL.getCode())) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            // We catch the exception
-        } else {
-            httpStatus = HttpStatus.UNAUTHORIZED;
-        }
-        return ResponseEntity.status(httpStatus).headers(HeaderUtil.createFailureAlert(intranetException.getEntityName(), intranetException.getErrorKey(),
-                intranetException.getDefaultMessage())).body(null);
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
-        if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
-        }
     }
 }

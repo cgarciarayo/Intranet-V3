@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.PedidosProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -151,7 +152,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.POST);
@@ -174,7 +175,6 @@ public class PedidoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> altaPedido(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         try {
             if (!multipartFile.isEmpty()) {
@@ -205,11 +205,10 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_EXPORTAR_PATH)
     public ResponseEntity<InputStreamSource> descargaPedido(@RequestParam String urlFichero) throws IOException, IntranetException {
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        Resource resource = null;
+
+        Resource resource;
         try {
             resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
-            httpStatus = HttpStatus.OK;
         } catch (IOException e) {
             throw new IntranetException(ErroresEnum.NOT_FOUND);
         }
@@ -250,7 +249,7 @@ public class PedidoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_PEDIDO, userLoggedIn, RequestMethod.PUT);
@@ -306,10 +305,4 @@ public class PedidoController {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
 }

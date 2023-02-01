@@ -3,6 +3,7 @@ package es.futurespace.intranet.excel;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Component;
@@ -35,7 +36,7 @@ public class ConsultaFichajesExcelView extends AbstractXlsxView {
                 LANGUAGE_FILE.getString("lProcedence"), LANGUAGE_FILE.getString("lCard")};
 
         SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy - hh:mm");
-        SimpleDateFormat formatterNoHours = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatterNoHours = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());

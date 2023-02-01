@@ -32,8 +32,7 @@ public class IntranetUserDetailsMapper implements UserDetailsContextMapper {
     private EmpleadosRepository empleadosRepository;
 
     public String getUidFromLdap(DirContextOperations ctx) {
-        String res = ctx.getStringAttribute("uid");
-        return res;
+        return ctx.getStringAttribute("uid");
     }
 
     @Override

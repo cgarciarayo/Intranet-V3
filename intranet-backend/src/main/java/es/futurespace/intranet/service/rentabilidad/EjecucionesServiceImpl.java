@@ -18,6 +18,7 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -1074,12 +1075,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * Método para formatear las fechas a nombre de mes y año
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("MMMM-yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.MONTH_FORMAT_MMMMYYYY);
         return formato.format(fecha);
     }
 
     private String formatFullDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         return formato.format(fecha);
     }
 
