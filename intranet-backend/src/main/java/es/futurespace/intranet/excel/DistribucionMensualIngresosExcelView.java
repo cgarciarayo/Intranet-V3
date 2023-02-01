@@ -2,6 +2,7 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.DistribucionRentabilidadDTO;
 import es.futurespace.intranet.dto.rentabilidad.MesEjecucionDTO;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -29,7 +30,7 @@ public class DistribucionMensualIngresosExcelView extends AbstractXlsxView {
         CellStyle headerCellStyle = workbook.createCellStyle(); // Creación de estilo de celda de cabecera
         headerCellStyle.setFont(headerFont); // Estilo de celda de cabecera con fuente de cabecera
 
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         SimpleDateFormat dateFormatter = new SimpleDateFormat("dd.MM.yyyy");
 
 

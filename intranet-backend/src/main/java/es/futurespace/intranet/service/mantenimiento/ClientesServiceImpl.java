@@ -82,7 +82,6 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-
             return clienteRepository.getAllClientesLimited();
 
         } catch (Exception e) {
@@ -260,15 +259,6 @@ public class ClientesServiceImpl implements ClientesService {
             }
         }
 
-        // Validación idCliente
-        if (idCliente == null || idCliente < -1) {
-            log.error(LogConstants.LOG_ID_NOT_VALID,
-                    SecurityUtils.getCurrentUserLogin(),
-                    idCliente,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
-        }
-
         // Validación nombre
         if (nombre == null) {
             log.error(LogConstants.LOG_CLIENTE_NOT_NULL,
@@ -294,10 +284,8 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CIF_NULL);
-        }
-        else{*/
-        //En el caso de que se quiera establecer la obligatoriedad de introducir el CIF solo habría que descomentar
-        //el código de arriba y borrar el if de abajo.
+        }*/
+
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {

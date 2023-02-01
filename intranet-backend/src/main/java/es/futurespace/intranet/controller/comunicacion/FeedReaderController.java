@@ -5,8 +5,7 @@ import es.futurespace.intranet.service.rss.FeedReaderService;
 import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.rss.RssPosts;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,9 +22,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.FEEDREADERCONTROLLER_PATH)
+@Log4j2
 public class FeedReaderController {
 
-    private static final Logger log = LogManager.getLogger(FeedReaderController.class);
     private static final String FEED_RSS_PUBLIC = "rss.public";
     private static final String FEED_INTERNAL_CATEGORY = "rss.internal.parametro";
 

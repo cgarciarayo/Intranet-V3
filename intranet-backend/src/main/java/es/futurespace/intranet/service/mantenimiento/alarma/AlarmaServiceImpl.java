@@ -131,13 +131,6 @@ public class AlarmaServiceImpl implements AlarmaService {
         }
 
         if (Boolean.TRUE.equals(alarma.getTipoAlarma())) { //If the alarm is periodic
-            // If the alarm has been updated, we check if the new time is less than the actual
-            if ((alarma.getFechaInicio().getTime() != alarmaAux.getFechaInicio().getTime())
-                    && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
-                log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.INVALID_ALARM_DATE);
-            }
             Set<Thread> listThread = Thread.getAllStackTraces().keySet();
             //We have to search for the thread and stop it
             log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());

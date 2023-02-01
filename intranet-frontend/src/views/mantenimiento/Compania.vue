@@ -1,8 +1,8 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
-                         :flag-search="true"
+                         :flag-search-with-pagination="true"
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
@@ -35,6 +35,7 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
+                                   :call-delete="deleteItem" 
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
@@ -129,7 +130,6 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
@@ -140,6 +140,15 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       loadingData: false,
+      defaultCommitment: {
+        nombre: '',
+        fechaAlta: 0,
+        fechaBaja: null,
+        fechaModi: 0,
+        idCompania: -1,
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: ''
+      }
     }
   },
   methods: {
@@ -153,22 +162,34 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    filterSearchFunction(search) {
-      this.userTextFilter = search
+    filterSearchFunction() {
+      this.userTextFilter = this.$refs.componenteCabecera.searchFinal
       this.retrieveCompanias()
     },
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
+    deleteItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+      true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+      })
+    },
     editItem (item) {
       if(!this.nuevo){
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -197,7 +218,7 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-      if(pageOptions == undefined){
+      if(pageOptions === undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
       } else{
@@ -208,6 +229,7 @@ export default {
       optionsAux.page = optionsAux.page-1
       this.elements = []
       this.loadingData = true
+
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
@@ -239,11 +261,13 @@ export default {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
+          
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          
     },
     saveCompania(editedItem) {
       this.editedItem = editedItem
@@ -271,6 +295,26 @@ export default {
             })
       }
     },
+    closeDelete () {
+      this.resetearEditedItem()
+    },
+    deleteCommitment () {
+      companiaService.deleteCommitment(this.editedItem.idCompania)
+        .then(() => {
+          this.retrieveCompanias()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    
+    },
+    deleteItemConfirm () {
+      this.deleteCommitment()
+      this.closeDelete()
+    },
     resetearEditedItem(){
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
@@ -282,13 +326,6 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return !this.userTextFilter.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;

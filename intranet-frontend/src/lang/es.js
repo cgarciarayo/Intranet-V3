@@ -55,7 +55,7 @@ const messages = {
     lCif: 'CIF',
     lCity: 'Ciudad',
     lClient: 'Cliente',
-    lCompany: 'Compañias',
+    lCompany: 'Compañías',
     lCode: 'Código',
     lCodeManager: 'Código Mánager',
     lCodeEmployee: 'Código empleado',
@@ -111,6 +111,7 @@ const messages = {
     lDeleteItem: '¿Desea eliminar este registro?',
     lDeleteItemDefinitely: '¿Desea eliminar este registro definitivamente? No se podra recuperar.',
     lDeleteVideo: '¿Desea eliminar este vídeo?',
+    lDeleting: 'Dando de baja registro...',
     lDepartment: 'Departamento',
     lDescription: 'Descripción',
     lDescriptionEventModifiedProject: 'Avisa al manager de un jefe de proyecto cuando modifica un proyecto y lo abre de nuevo',
@@ -384,7 +385,7 @@ const messages = {
     lRechazado: 'Rechazado',
     lRejected: 'Rechazada',
     lRejectedIA: 'IA Rechazada',
-    lRejectedIAs: 'IAs Modificadas',
+    lRejectedIAs: 'IAs Rechazadas',
     lRejectAlert: 'Operación de rechazo realizada correctamente',
     lRentability: 'Rentabilidad',
     lRequired: 'Campo obligatorio',
@@ -439,6 +440,7 @@ const messages = {
     lSelectRol: 'Seleccione un Rol',
     lSelectActivity: 'Seleccione un tipo de actividad',
     lSigningDate: 'Fecha Fichaje',
+    lSignUp: 'Dando de alta registro...',
     lStartDate: 'Fecha de inicio',
     lState: 'Estado',
     lSubject: 'Asunto',
@@ -636,7 +638,7 @@ const messages = {
     tMantenimientoAlarmas: 'Alarmas',
     tMantenimientoCalendario: 'Calendario',
     tMantenimientoClientes: 'Clientes',
-    tMantenimientoCompañia: 'Compañias',
+    tMantenimientoCompañia: 'Compañías',
     tMantenimientoCompromisos: 'Compromisos',
     tMantenimientoContactos: 'Contactos',
     tMantenimientoEmpleadosManager: 'Empleados por Mánager',
@@ -1336,6 +1338,7 @@ const messages = {
 
     e1700: "No se han encontrado empleados en su equipo de trabajo o puede que no esté asignado a un proyecto como responsable técnico",
     e1701: "No eres mánager de ningún empleado",
+    e1702: "No existen empleados para esta consulta",
 
     // ====== Módulo CtPuestos (1710 - 1719) ======
     e1710: 'Puesto no encontrado',
@@ -1437,7 +1440,7 @@ const messages = {
     e1914: 'El valor de la rentabilidad inicial no puede ser nulo',
 
     // ====== Compañía (1915 - 1919) ======
-    e1915: 'Compañia no encontrada',
+    e1915: 'Compañía no encontrada',
     e1916: 'La compañía ya existe',
     e1917: 'Id de la compañía no es válido',
     e1918: 'El país de la compañía es nulo',

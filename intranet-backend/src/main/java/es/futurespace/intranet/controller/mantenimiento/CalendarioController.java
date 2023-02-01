@@ -8,12 +8,11 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -21,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.sql.Date;
 import java.util.List;
 
@@ -32,11 +30,8 @@ import java.util.List;
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
+@Log4j2
 public class CalendarioController {
-
-    private static final Logger log = LogManager.getLogger(CalendarioController.class);
-
-    private static final String URI_BASE = "/api/calendario/";
 
     private final CalendarioService calendarioService;
 
@@ -58,28 +53,22 @@ public class CalendarioController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> getCalendarByOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                           @RequestParam("periodo") Integer periodo) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_CALENDARBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             List<CaCalendarios> result = calendarioService.getCalendarByIdOfficeAndYear(idOficina, periodo);
-
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendarios.class, idOficina);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -97,27 +86,21 @@ public class CalendarioController {
     public ResponseEntity<List<CaTiposJornadas>> getWorkdayTypesByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                                   @RequestParam("periodo") Integer periodoAplicacion) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_WORKDAYBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
 
             List<CaTiposJornadas> result = calendarioService.getWorkdayTypesByIdOfficeAndYear(idOficina, periodoAplicacion);
-
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaTiposJornadas.class, idOficina);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -135,27 +118,20 @@ public class CalendarioController {
     public ResponseEntity<CaCalendariosVacaciones> getVacationsDataByIdOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                                      @RequestParam("periodo") Integer periodo) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_EXPIRATIONBYOFFICEANDYEAR, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             CaCalendariosVacaciones result = calendarioService.getVacationDataByIdOfficeAndYear(idOficina, periodo);
-
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendariosVacaciones.class, idOficina);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -171,30 +147,20 @@ public class CalendarioController {
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARTIPOSJORNADA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaTiposJornadas>> updateWorkdayTypes(@RequestBody List<CaTiposJornadas> tiposJornadasList) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_WORKDAYTYPES, userLogin, RequestMethod.PUT);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             List<CaTiposJornadas> resultList = calendarioService.saveOrUpdateWorkdayTypes(tiposJornadasList);
-
-            return ResponseEntity.created(new URI(URI_BASE + resultList.size()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.ENTITY_NAME_TIPOS_JORNADAS,
-                            String.valueOf(resultList.size())))
-                    .body(resultList);
+            return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaTiposJornadas.class, tiposJornadasList);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -211,79 +177,54 @@ public class CalendarioController {
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARDATOSVACACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CaCalendariosVacaciones> updateVacationData(@RequestBody CaCalendariosVacaciones datosVacaciones) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDEXPIRATIONS, userLogin, RequestMethod.PUT);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             CaCalendariosVacaciones result = calendarioService.saveOrUpdateVacationData(datosVacaciones);
-
-            return ResponseEntity.created(new URI(URI_BASE + result.getIdCalendarioVacaciones()))
-                    .headers(HeaderUtil.createEntityCreationAlert(
-                            Constants.ENTITY_NAME_CALENDARIO_VACACIONES,
-                            String.valueOf(result.getIdCalendarioVacaciones())))
-                    .body(result);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendariosVacaciones.class, datosVacaciones);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
-
 
     @ResponseBody
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARFORMULARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<TiposJornadaDatosVacacionesDTO> updateWorkdayTypesAndVacationData(@RequestBody TiposJornadaDatosVacacionesDTO dto) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_VACATIONDAYSANDWORKOUTHOURS, userLogin, RequestMethod.PUT);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
-            List<CaTiposJornadas> tiposJornadasList = dto.getTiposJornadasList();
-            CaCalendariosVacaciones datosVacaciones = dto.getDatosVacaciones();
-
             /* Actualizamos los tipos de jornada */
-            List<CaTiposJornadas> tiposJornadasActualizadasList = calendarioService.saveOrUpdateWorkdayTypes(tiposJornadasList);
-
+            List<CaTiposJornadas> tiposJornadasActualizadasList = calendarioService.saveOrUpdateWorkdayTypes(dto.getTiposJornadasList());
             /* Actualizamos datos de vacaciones */
-            CaCalendariosVacaciones datosVacacionesActualizados = calendarioService.saveOrUpdateVacationData(datosVacaciones);
+            CaCalendariosVacaciones datosVacacionesActualizados = calendarioService.saveOrUpdateVacationData(dto.getDatosVacaciones());
 
             /* Generamos DTO de respuesta */
             TiposJornadaDatosVacacionesDTO result = new TiposJornadaDatosVacacionesDTO();
             result.setTiposJornadasList(tiposJornadasActualizadasList);
             result.setDatosVacaciones(datosVacacionesActualizados);
-
-            return ResponseEntity.created(new URI(URI_BASE))
-                    .headers(HeaderUtil.createEntityUpdateAlert(
-                            Constants.ENTITY_NAME_CALENDARIO_VACACIONES + '-' + Constants.ENTITY_NAME_TIPOS_JORNADAS,
-                            String.valueOf(result.hashCode())))
-                    .body(result);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(TiposJornadaDatosVacacionesDTO.class, dto);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
     /**
-     * PUT  /calendario
+     * PUT /calendario
      * Actualiza el calendario con los objetos calendarios de la lista
      *
      * @return - ResponseEntity con status 201 (CREATED),
@@ -294,28 +235,20 @@ public class CalendarioController {
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARCALENDARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_UPDATE_CALENDARDAYS, userLogin, RequestMethod.PUT);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
-            return ResponseEntity.created(new URI(URI_BASE))
-                    .headers(HeaderUtil.createEntityUpdateAlert(
-                            Constants.ENTITY_NAME_CALENDARIO, String.valueOf(resultList.size())))
-                    .body(resultList);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+            return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CaCalendarios.class, calendariosList);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -331,29 +264,20 @@ public class CalendarioController {
     @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_BORRAREVENTOSCALENDARIO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> deleteCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_DELETE_CALENDAREVENTS, userLogin, RequestMethod.DELETE);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             List<CaCalendarios> resultList = calendarioService.deleteCalendar(calendariosList);
-
-            return ResponseEntity.created(new URI(URI_BASE))
-                    .headers(HeaderUtil.createEntityUpdateAlert(
-                            Constants.ENTITY_NAME_CALENDARIO, String.valueOf(resultList.size())))
-                    .body(resultList);
+            return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendarios.class, calendariosList);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -371,28 +295,20 @@ public class CalendarioController {
     ResponseEntity<List<CaCalendarios>> getCalendarsByEmployeeAndDates(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado,
                                                                        @RequestParam("fechaInicio") Date fechaInicio,
                                                                        @RequestParam("fechaFin") Date fechaFin) throws Exception {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_CALENDARBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             List<CaCalendarios> result = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
-
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
-                    .body(result);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e){
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendarios.class, idCiaEmpleado);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -409,42 +325,20 @@ public class CalendarioController {
     ResponseEntity<Integer> findWorkingDaysBetweenDates(@RequestParam("fechaInicio") Date fechaInicio,
                                                         @RequestParam("fechaFin") Date fechaFin,
                                                         @RequestParam("idOficina") Integer idOficina) throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_FESTIVESBYEMPLOYEEANDDATE, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
-
             Integer result = calendarioService.findWorkingDaysBetweenDates(fechaInicio, fechaFin, idOficina);
-
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_CALENDARIO))
-                    .body(result);
+            return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendarios.class, fechaInicio);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
-
-    /**
-     * Valida que el usuario que llame al método sea valido
-     *
-     * @param userLoggedIn String con el nombre del usuario
-     * @throws IntranetException UNAUTHORIZED
-     */
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
-
 }

@@ -4,9 +4,9 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.oficinas.OficinasService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +40,7 @@ public class OficinasController {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
         try {
@@ -50,13 +50,6 @@ public class OficinasController {
             throw new IntranetException(CtOficinas.class, vistaOrigen);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

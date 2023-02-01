@@ -8,11 +8,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -26,9 +25,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
 @RestController
 @RequestMapping(ApiConstants.COMUNICACIONCONTROLLER_PATH)
+@Log4j2
 public class ComunicacionController {
-
-    private static final Logger log = LogManager.getLogger(ComunicacionController.class);
 
     private final ComunicacionService comunicacionService;
 
@@ -49,17 +47,16 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está logado
      *                           o su sesión ha caducado.
      */
-    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERDOCUMENTOS_PATH)
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
 
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
-        List<CmDocumentos> cmDocumentosList;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        checkCurrentUserIsLogged(empleado);
-        String procedencia = empleado.getOficina().getNombre();
         try {
-            cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
-
+            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+            String procedencia = empleado.getOficina().getNombre();
+            List<CmDocumentos> cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
             return new ResponseEntity<>(cmDocumentosList, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
@@ -80,18 +77,17 @@ public class ComunicacionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmDocumentos> newDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String nombre = documento.getNombre();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
+            String nombre = documento.getNombre();
             log.info(LOG_NEW_DOCUMENT, userLoggedIn, RequestMethod.POST, nombre);
 
+            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmDocumentos result = comunicacionService.newDocument(documento, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI("/api/communication/documents/new" + result.getIdDocumento()))
+            return ResponseEntity.created(new URI(ApiConstants.COMUNICACIONCONTROLLER_INCORPORARDOCUMENTOS_PATH + result.getIdDocumento()))
                     .headers(HeaderUtil.createEntityCreationAlert(Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
                     .body(result);
 
@@ -102,7 +98,7 @@ public class ComunicacionController {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -118,18 +114,17 @@ public class ComunicacionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmDocumentos> updateDocument(@RequestBody CmDocumentos documento) throws IntranetException {
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idDocument = documento.getIdDocumento();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userUidCia);
         try {
+            Integer idDocument = documento.getIdDocumento();
             log.info(LOG_UPDATE_DOCUMENT_ID, userLoggedIn, RequestMethod.POST, idDocument);
 
+            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmDocumentos result = comunicacionService.updateDocument(documento, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI("/api/communication/documents/update" + result.getIdDocumento()))
+            return ResponseEntity.created(new URI(ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARDOCUMENTOS_PATH + result.getIdDocumento()))
                     .headers(HeaderUtil.createEntityUpdateAlert
                             (Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
                     .body(result);
@@ -137,12 +132,11 @@ public class ComunicacionController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -158,12 +152,11 @@ public class ComunicacionController {
     public ResponseEntity<Void> deleteDocument(@RequestParam Integer idDocumento) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
         try {
-            log.info(LOG_DELETE_DOCUMENT_ID,
-                    userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idDocumento);
+            log.info(LOG_DELETE_DOCUMENT_ID, userLoggedIn, getClass().getSimpleName(),
+                    RequestMethod.DELETE, idDocumento);
 
             CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
 
@@ -173,25 +166,23 @@ public class ComunicacionController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERURLDOCUMENTOS_PATH)
     public ResponseEntity<String> getUrl(Integer idOficina, String tipoDocumento) throws IntranetException {
-        String url;
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
         try {
-            url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
+            String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
             return new ResponseEntity<>(url, HttpStatus.OK);
-
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
@@ -209,16 +200,14 @@ public class ComunicacionController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado.
      */
-    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_OBTENERVIDEOS_PATH)
+    @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_VIDEOS_PATH)
     public ResponseEntity<List<CmVideos>> getAllVideos(String vistaOrigen, Integer idTipoVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<CmVideos> cmVideosList;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
         try {
-            cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
-
+            List<CmVideos> cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
             return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
@@ -239,16 +228,14 @@ public class ComunicacionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmVideos> newVideo(@RequestBody CmVideos video) throws IntranetException {
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String nombre = video.getNombre();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
         try {
-            log.info(LOG_NEW_VIDEO,
-                    userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
+            String nombre = video.getNombre();
+            log.info(LOG_NEW_VIDEO, userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, nombre);
 
+            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmVideos result = comunicacionService.newVideo(video, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/communication/videos/new" + result.getIdVideo()))
@@ -263,7 +250,7 @@ public class ComunicacionController {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -279,16 +266,14 @@ public class ComunicacionController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CmVideos> updateVideo(@RequestBody CmVideos video) throws IntranetException {
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idVideo = video.getIdVideo();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userUidCia);
         try {
-            log.info(LOG_UPDATE_VIDEO_ID,
-                    userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, idVideo);
+            Integer idVideo = video.getIdVideo();
+            log.info(LOG_UPDATE_VIDEO_ID, userLoggedIn, getClass().getSimpleName(), RequestMethod.POST, idVideo);
 
+            Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmVideos result = comunicacionService.updateVideo(video, userUidCia, userLoggedIn);
 
             return ResponseEntity.created(new URI("/api/communication/videos/update" + result.getIdVideo()))
@@ -303,7 +288,7 @@ public class ComunicacionController {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -319,15 +304,12 @@ public class ComunicacionController {
     public ResponseEntity<Void> deleteVideo(@RequestParam Integer idVideo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        checkCurrentUserIsLogged(userLoggedIn);
         try {
-            log.info(LOG_DELETE_VIDEO_ID,
-                    userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
+            log.info(LOG_DELETE_VIDEO_ID, userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
 
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);
-
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
                     (Constants.VIDEOS_COM, result.toString())).build();
 
@@ -338,7 +320,7 @@ public class ComunicacionController {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -346,37 +328,19 @@ public class ComunicacionController {
     public ResponseEntity<List<CtTiposVideo>> getTiposVideo() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             List<CtTiposVideo> tiposVideo = comunicacionService.getTiposVideo();
-            return new ResponseEntity<>(tiposVideo, httpStatus);
-
+            return new ResponseEntity<>(tiposVideo, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(CmDocumentos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    private void checkCurrentUserIsLogged(EmEmpleados empleado) throws IntranetException {
-        if (empleado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
-        if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }

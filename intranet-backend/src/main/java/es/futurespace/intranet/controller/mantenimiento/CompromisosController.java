@@ -5,11 +5,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -17,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
@@ -27,9 +25,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
  */
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class CompromisosController {
-
-    private static final Logger log = LogManager.getLogger(CompromisosController.class);
 
     private final CompromisosService compromisosService;
 
@@ -37,8 +34,6 @@ public class CompromisosController {
     public CompromisosController(CompromisosService compromisosService) {
         this.compromisosService = compromisosService;
     }
-
-    private static final String URLCOMPROMISO = "/api/compromiso/";
 
     /**
      * POST  /compromiso
@@ -52,22 +47,18 @@ public class CompromisosController {
     @PostMapping(value = ApiConstants.COMPROMISOSCONTROLLER_CREARCOMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_CREATE_COMPROMISO, userLoggedIn, RequestMethod.POST);
-        try {
-            checkCurrentUserIsLogged(userLoggedIn);
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
-            CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLoggedIn);
-            return ResponseEntity.created(new URI(URLCOMPROMISO + retrievedCompromiso.getIdCompromiso())).headers(HeaderUtil.createEntityCreationAlert(CtCompromisos.class.getName(), retrievedCompromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+        try {
+            log.info(LogConstants.LOG_CREATE_COMPROMISO, userLogin, RequestMethod.POST);
+            CtCompromisos retrievedCompromiso = compromisosService.createCompromiso(compromiso, userLogin);
+            return ResponseEntity.ok().body(retrievedCompromiso);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -84,27 +75,26 @@ public class CompromisosController {
     @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_OBTENERLISTACOMPROMISOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLoggedIn, RequestMethod.GET);
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        List<CtCompromisos> compromisosList;
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
-            httpStatus = HttpStatus.OK;
+            log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLogin, RequestMethod.GET);
+
+            List<CtCompromisos> compromisosList;
             if (filtroActivo) {
-                compromisosList = compromisosService.getCompromisosActiveList(userLoggedIn);
+                compromisosList = compromisosService.getCompromisosActiveList(userLogin);
             } else {
-                compromisosList = compromisosService.getAllCompromisos(userLoggedIn);
+                compromisosList = compromisosService.getAllCompromisos(userLogin);
             }
-            return new ResponseEntity<>(compromisosList, httpStatus);
+
+            return new ResponseEntity<>(compromisosList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtCompromisos.class, filtroActivo);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -119,22 +109,20 @@ public class CompromisosController {
      */
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_COMPROMISO, userLoggedIn, RequestMethod.PUT);
-        try {
-            checkCurrentUserIsLogged(userLoggedIn);
-            CtCompromisos retrievedCompromiso = compromisosService.updateCompromiso(compromiso, userLoggedIn);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_UPDATE_COMPROMISO, userLogin, RequestMethod.PUT);
+            CtCompromisos retrievedCompromiso = compromisosService.updateCompromiso(compromiso, userLogin);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
+                    compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -149,22 +137,19 @@ public class CompromisosController {
      */
     @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_OBTENERCOMPROMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> getCompromisoProyecto(@PathVariable Integer id) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
-            log.info(LogConstants.LOG_GET_COMPROMISOS, userLoggedIn, RequestMethod.GET, id);
-            CtCompromisos compromiso = compromisosService.getCompromiso(id, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(compromiso, httpStatus);
+            log.info(LogConstants.LOG_GET_COMPROMISOS, userLogin, RequestMethod.GET, id);
+            CtCompromisos compromiso = compromisosService.getCompromiso(id, userLogin);
+            return new ResponseEntity<>(compromiso, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtCompromisos.class, id);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -179,53 +164,38 @@ public class CompromisosController {
      */
     @DeleteMapping(value = ApiConstants.COMPROMISOSCONTROLLER_BORRARCOMPROMISOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaCompromiso(@PathVariable Integer id) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_DELETE_COMPROMISOSID, userLoggedIn, RequestMethod.DELETE, id);
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
-            CtCompromisos compromiso = compromisosService.bajaCompromiso(id, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtCompromisos.class.getName(), compromiso.toString())).build();
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+            log.info(LogConstants.LOG_DELETE_COMPROMISOSID, userLogin, RequestMethod.DELETE, id);
+            CtCompromisos compromiso = compromisosService.bajaCompromiso(id, userLogin);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtCompromisos.class.getName(),
+                    compromiso.toString())).build();
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, id);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
     @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> altaCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
-            CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+            log.info(LogConstants.LOG_ALTA_COMPROMISOS, userLogin, RequestMethod.PUT);
+            CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLogin);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(),
+                    compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CtCompromisos.class, compromiso);
         } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-    }
-
-    /**
-     * Valida que el usuario que llame al método sea valido
-     *
-     * @param userLoggedIn String con el nombre del usuario
-     * @throws IntranetException UNAUTHORIZED
-     */
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

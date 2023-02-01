@@ -52,4 +52,5 @@ public interface CompaniaService {
      * @return
      */
     CoCompania updateCompania(CoCompania compania) throws IntranetException;
+    CoCompania bajaCompania(Integer idCompania, String userLoggedIn) throws IntranetException;
 }

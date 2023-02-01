@@ -5,10 +5,10 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ public class EstadosOfertaController {
         log.info(LogConstants.LOG_CREATE_COMPROMISOESTADOSOFERTA, userLoggedIn, RequestMethod.POST);
 
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
             /* Creating new estadoOferta */
             CtEstadosOferta estadoOfertaCreated = estadosOfertaService.createEstadoOferta(estadoOferta);
             return ResponseEntity.created(new URI(URI_BASE + estadoOfertaCreated.getIdEstadoOferta()))
@@ -95,7 +95,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            checkCurrentUserIsLogged(userLogin);
+            ValidationUtils.comprobarLoginUsuario(userLogin);
 
             List<CtEstadosOferta> estadosOfertaList = (filtroActivos) ?
                     estadosOfertaService.getAllEstadosOfertaFilterActive() :
@@ -137,7 +137,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             Integer idCiaUsuarioModi = SecurityUtils.getCurrentUserUidCia();
-            checkCurrentUserIsLogged(idCiaUsuarioModi);
+            ValidationUtils.comprobarLoginUsuario(idCiaUsuarioModi);
 
             /* Set params for estadoOferta new */
             estadoOferta.setIdCiaUsuarioModi(idCiaUsuarioModi);
@@ -182,7 +182,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-            checkCurrentUserIsLogged(userLogin);
+            ValidationUtils.comprobarLoginUsuario(userLogin);
 
             /* Getting estadoOfertaFind */
             CtEstadosOferta estadoOfertaFind = estadosOfertaService.getEstadoOfertaById(idEstadoOferta);
@@ -225,7 +225,7 @@ public class EstadosOfertaController {
 
             /* Check current user */
             String userLogin = SecurityUtils.getCurrentUserLogin();
-           checkCurrentUserIsLogged(userLogin);
+            ValidationUtils.comprobarLoginUsuario(userLogin);
 
             /* Getting estadoOfertaFind */
             CtEstadosOferta estadoOfertaFind = estadosOfertaService.getEstadoOfertaByName(nombreOferta);
@@ -265,7 +265,7 @@ public class EstadosOfertaController {
 
     public ResponseEntity<Void> BajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-       checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
@@ -284,7 +284,7 @@ public class EstadosOfertaController {
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_ALTA_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
         try {
-            checkCurrentUserIsLogged(userLoggedIn);
+            ValidationUtils.comprobarLoginUsuario(userLoggedIn);
             CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
@@ -297,18 +297,4 @@ public class EstadosOfertaController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
-    private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
-        if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
-        }
-    }
-
-
-
 }
