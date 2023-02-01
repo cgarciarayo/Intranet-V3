@@ -144,7 +144,7 @@ public class TipoClienteControllerTest {
     }
 
     @Test
-    public void testAltaTipoClientes() {
+    public void testActivarTipoClientes() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposCliente> result = null;
 
@@ -155,7 +155,7 @@ public class TipoClienteControllerTest {
             Mockito.when(tipoClienteService.activarTipoCliente(Mockito.any(), Mockito.anyString()))
                     .thenReturn(tiposCliente);
 
-            result = tipoClienteController.activarTipoCliente(tiposCliente);
+            result = tipoClienteController.activarTiposCliente(tiposCliente);
         } catch (Exception e) {
             Assert.fail();
         }
