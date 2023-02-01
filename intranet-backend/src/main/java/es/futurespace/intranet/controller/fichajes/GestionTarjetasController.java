@@ -145,7 +145,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo crear la tarjeta para usuarios externos
      */
-    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_CREARTARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> createExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -171,7 +171,7 @@ public class GestionTarjetasController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo modificar la tarjeta para usuarios externos
      */
-    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_ACTUALIZARTARJETASINVITADOS_PATH,
+    @PutMapping(value = ApiConstants.GESTIONTARJETASCONTROLLER_TARJETASINVITADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AcTarjetas> updateExternalUserCard(@RequestBody AcTarjetas acTarjetas) throws IntranetException {
 

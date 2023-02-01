@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
 @RestController
-@RequestMapping(ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_PATH)
+@RequestMapping(ApiConstants.IACONTROLLER_PATH)
 @Log4j2
 public class ImputacionesActividadController {
 

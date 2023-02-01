@@ -142,7 +142,7 @@ public class VacacionesController {
      * devolver la lista
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -198,7 +198,7 @@ public class VacacionesController {
      * pudieron crear las solicitudes
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_CREARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
