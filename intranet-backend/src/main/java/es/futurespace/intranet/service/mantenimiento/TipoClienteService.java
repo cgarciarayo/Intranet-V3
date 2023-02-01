@@ -74,5 +74,5 @@ public interface TipoClienteService {
      */
     CtTiposCliente getTipoClienteById(Integer idTipoCliente) throws IntranetException;
 
-    CtTiposCliente altaTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws Exception;
+    CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente, String userLoggedIn) throws Exception;
 }

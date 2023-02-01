@@ -89,7 +89,6 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     @Override
     public CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad, String userLoggedIn) throws IntranetException {
         try {
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctTiposActividad);
             TipoActividadOnStartupCache tipoActividadCache = TipoActividadOnStartupCache.getInstance();
             Integer idTipoActividad = ctTiposActividad.getIdTipoActividad();
             String nombre = ctTiposActividad.getNombre();
@@ -283,7 +282,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     }
 
     @Override
-    public CtTiposActividad altaTiposActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws IntranetException {
+    public CtTiposActividad activarTipoActividad(CtTiposActividad tipoActividad, String userLoggedIn) throws IntranetException {
         try {
 
             CtTiposActividad oldTipoActividad = tiposActividadRepository.findById(tipoActividad.getIdTipoActividad()).get();
@@ -293,16 +292,12 @@ public class TiposActividadServiceImpl implements TiposActividadService {
                 oldTipoActividad.setFechaBaja(null);
                 oldTipoActividad.setIdCiaUsuarioBaja(null);
                 oldTipoActividad.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldTipoActividad.setFechaAlta(new Date(System.currentTimeMillis()));
                 tiposActividadRepository.save(oldTipoActividad);
-
-                log.debug(LogConstants.LOG_CTTIPOSDESARROLLO_ALTA, userLoggedIn, tipoActividad, tipoActividad.getIdCiaUsuarioAlta(), tipoActividad.getFechaAlta());
                 return oldTipoActividad;
             }else{
                 log.error(LogConstants.LOG_TIPOACTIVIDAD_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
-
 
 
         } catch (Exception e) {

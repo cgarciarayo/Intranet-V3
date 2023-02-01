@@ -153,10 +153,10 @@ public class SectoresControllerTest{
             CtSectores ctSectores = new CtSectores();
             ctSectores.setIdSector(0);
 
-            Mockito.when(sectoresService.altaSector(Mockito.any(), Mockito.anyString()))
+            Mockito.when(sectoresService.activarSector(Mockito.any(), Mockito.anyString()))
                     .thenReturn(ctSectores);
 
-            result = sectoresController.altaSector(ctSectores);
+            result = sectoresController.activarSector(ctSectores);
         } catch (Exception e) {
             Assert.fail();
         }
