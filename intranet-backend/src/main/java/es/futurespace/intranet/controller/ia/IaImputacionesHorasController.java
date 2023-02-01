@@ -23,7 +23,7 @@ import java.sql.Date;
 import java.util.List;
 
 @RestController
-@RequestMapping(ApiConstants.IMPUTACIONESHORASCONTROLLER_PATH)
+@RequestMapping(ApiConstants.IACONTROLLER_PATH)
 @Log4j2
 public class IaImputacionesHorasController {
 

@@ -41,7 +41,7 @@ public class DomiciliosEmpleadoController {
      * obtiene todos los domicilios
      **/
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.DOMICILIOSEMPLEADOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmDomiciliosEmpleado>> getAll() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
