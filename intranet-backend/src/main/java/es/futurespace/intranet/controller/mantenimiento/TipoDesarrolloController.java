@@ -233,7 +233,7 @@ public class TipoDesarrolloController {
     public ResponseEntity<CtTiposDesarrollo> activarTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_TIPODESARROLLO, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_TIPODESARROLLO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
             CtTiposDesarrollo retrievedTipoDesarrollo = tipoDesarrolloService.activarTipoDesarrollo(tipoDesarrollo, userLoggedIn);

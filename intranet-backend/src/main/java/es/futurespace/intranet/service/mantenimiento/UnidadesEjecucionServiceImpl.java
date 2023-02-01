@@ -560,21 +560,21 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         try {
             if (empleado.getRoles().stream().filter(
                     rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
-                //log.info(LogConstants.LOG_EMPLOYEE_ADMIN_RCS, userLoggedIn);
+                log.info(LogConstants.LOG_EMPLOYEE_ADMIN_RCS, userLoggedIn);
                 if (fromActiveProjects) {
-                    //log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT, userLoggedIn);
+                    log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT, userLoggedIn);
                     return unidadEjecucionRepository.getAllEUFromActiveProjects();
                 } else {
-                    //log.info(LogConstants.LOG_GET_RC_ALL_PROJECT, userLoggedIn);
+                    log.info(LogConstants.LOG_GET_RC_ALL_PROJECT, userLoggedIn);
                     return unidadEjecucionRepository.getAllEUFromAllProjects();
                 }
             }
 
             if (fromActiveProjects) {
-                //log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT_USER, userLoggedIn);
+                log.info(LogConstants.LOG_GET_RC_ACTIVE_PROJECT_USER, userLoggedIn);
                 return unidadEjecucionRepository.getAllEUFromActiveProjectsByUser(empleado.getIdCiaEmpleado());
             } else {
-                //log.info(LogConstants.LOG_GET_RC_ALL_PROJECT_USER, userLoggedIn);
+                log.info(LogConstants.LOG_GET_RC_ALL_PROJECT_USER, userLoggedIn);
                 return unidadEjecucionRepository.getAllEUFromAllProjectsByUser(empleado.getIdCiaEmpleado());
             }
 
