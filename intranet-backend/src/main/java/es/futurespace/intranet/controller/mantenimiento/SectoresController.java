@@ -163,14 +163,14 @@ public class SectoresController {
         }
     }
 
-    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ALTA_SECTORES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ACTIVAR_SECTORES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtSectores> altaSector(@RequestBody CtSectores ctSectores) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_ALTA_SECTOR, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtSectores retrievedSectores = sectoresService.altaSector(ctSectores, userLoggedIn);
+            CtSectores retrievedSectores = sectoresService.activarSector(ctSectores, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtSectores.class.getName(), ctSectores.getIdSector().toString())).body(retrievedSectores);
         } catch (IntranetException e) {
             log.info(e);
