@@ -53,8 +53,8 @@ const actions = {
             commit(AUTH_ERROR, null)
             authService.authenticate(data.username, data.password)
                 .then(response => {
-                    sessionStorage.setItem('token', response.headers.authorization)
-                    sessionStorage.setItem('refreshToken', response.headers.refreshtoken)
+                    sessionStorage.setItem('token', response.data.token)
+                    // sessionStorage.setItem('refreshToken', response.headers.refreshtoken)
                     // commit the success auth
                     commit(AUTH_SUCCESS, response.data)
                     empleadosService.getUserLoggedIn().then((user) => {
@@ -130,28 +130,28 @@ const actions = {
         state.token = state.refreshToken
         return new Promise((resolve, reject) => {
             commit(AUTH_ERROR, null);
-            authService.refreshToken()
-                .then((response) => {
-                    //Session storage update
-                    sessionStorage.setItem('refreshToken', response.data.refreshtoken)
-                    sessionStorage.setItem('token', response.data.Authorization)
-
-                    //State update
-                    state.refreshToken = response.data.refreshtoken
-                    state.token = response.data.Authorization
-
-                    //commit(REFRESH_TOKEN_NEW, token);
-                    resolve(response);
-                    // and move to the home view
-                    //router.push('/intranet/inicio').then();
-                })
-                .catch(error => {
-                    commit(AUTH_ERROR, error.response.data.error)
-                    sessionStorage.removeItem('token')
-                    sessionStorage.removeItem('refreshToken')
-                    sessionStorage.removeItem('user')
-                    reject(error)
-                })
+            // authService.refreshToken()
+            //     .then((response) => {
+            //         //Session storage update
+            //         sessionStorage.setItem('refreshToken', response.data.refreshtoken)
+            //         sessionStorage.setItem('token', response.data.Authorization)
+            //
+            //         //State update
+            //         state.refreshToken = response.data.refreshtoken
+            //         state.token = response.data.Authorization
+            //
+            //         //commit(REFRESH_TOKEN_NEW, token);
+            //         resolve(response);
+            //         // and move to the home view
+            //         //router.push('/intranet/inicio').then();
+            //     })
+            //     .catch(error => {
+            //         commit(AUTH_ERROR, error.response.data.error)
+            //         sessionStorage.removeItem('token')
+            //         sessionStorage.removeItem('refreshToken')
+            //         sessionStorage.removeItem('user')
+            //         reject(error)
+            //     })
         })
     },
 

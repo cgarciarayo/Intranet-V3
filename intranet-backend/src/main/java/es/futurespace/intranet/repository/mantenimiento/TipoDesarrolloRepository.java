@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 import javax.transaction.Transactional;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -18,6 +19,10 @@ public interface TipoDesarrolloRepository extends JpaRepository<CtTiposDesarroll
     /* Devuelve una lista con los tipos de desarrollo activos (fechaBaja != null)*/
     @Query(value = "SELECT td FROM CtTiposDesarrollo td WHERE td.fechaBaja is null ORDER BY td.nombre ASC")
     List<CtTiposDesarrollo> findAllFilterActives();
+
+    Optional<CtTiposDesarrollo> findByNombre(String nombre);
+
+    boolean existsByNombre(String nombre);
 
     @Modifying
     @Transactional

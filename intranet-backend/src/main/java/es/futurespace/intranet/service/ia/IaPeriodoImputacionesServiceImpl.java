@@ -36,8 +36,7 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.OUT_OF_TIME_VALIDATION;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -130,7 +129,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     }
 
     @Override
-    public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) {
+    public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -149,7 +148,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
                 ImputacionesProyectoDTO imputacionesProyectoDTO = new ImputacionesProyectoDTO();
 
-                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado());
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
 
                 if (ia.getIdEstadoImputacion() == null) {

@@ -56,9 +56,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
 
             solicitud.setEmSolicitor(emSolitor);
@@ -73,9 +75,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta(pageable.previousOrFirst());
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
             if (userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
                 solicitud.setEmSolicitor(emSolitor);
@@ -95,9 +99,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
                 = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
 
             solicitud.setEmSolicitor(emSolitor);
@@ -123,7 +129,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         try {
             if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)) {
                 // Si la solicitud es validada por RRHH, se añaden dias de sobreesfuerzo a las vacaciones del empleado adjunto a la solicitud
-                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
+                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
                 emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
                 emp.setDiasVacacionesTotal(emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias());
                 empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());

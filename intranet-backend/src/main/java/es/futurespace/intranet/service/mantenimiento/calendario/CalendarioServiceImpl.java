@@ -129,7 +129,7 @@ public class CalendarioServiceImpl implements CalendarioService {
             for (CaTiposJornadas tipoJornada : tipoJornadasList) {
                 validateWorkdayType(tipoJornada, userLoggedIn);
 
-                CaTiposJornadas tipoJornadaAux = tiposJornadasRepository.getJornadaByIdOficinaAnioYnombre(
+                CaTiposJornadas tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                         tipoJornada.getIdOficina(), tipoJornada.getPeriodoAplicacion(), tipoJornada.getNombre());
 
                 if (tipoJornadaAux == null) {
@@ -290,7 +290,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                     calendarioAux.setTipoDia(tipoDiaAux);
                     calendarioAux.setIdTipoDia(tipoDiaAux.getIdTipoDia());
                 } else {                                       // Se esta guardando jornada
-                    tipoJornadaAux = tiposJornadasRepository.getJornadaByIdOficinaAnioYnombre(
+                    tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                             calendarioItem.getTipoJornada().getIdOficina(),
                             calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                             calendarioItem.getTipoJornada().getNombre());
@@ -364,7 +364,7 @@ public class CalendarioServiceImpl implements CalendarioService {
                         calendarioOld.setIdTipoDia(null);
                         calendarioOld.setTipoDia(null);
                     } else {                                       // Se esta borrando jornada especial
-                        tipoJornadaAux = tiposJornadasRepository.getJornadaByIdOficinaAnioYnombre(
+                        tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                                 calendarioItem.getTipoJornada().getIdOficina(),
                                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                                 Constants.NOMBRE_JORNADA_NORMAL);
@@ -611,7 +611,7 @@ public class CalendarioServiceImpl implements CalendarioService {
         }
 
         // Comprobamos que la jornada asociada al objeto calendario existe
-        CaTiposJornadas jornadaAux = tiposJornadasRepository.getJornadaByIdOficinaAnioYnombre(
+        CaTiposJornadas jornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                 calendarioItem.getTipoJornada().getIdOficina(),
                 calendarioItem.getTipoJornada().getPeriodoAplicacion(),
                 calendarioItem.getTipoJornada().getNombre());
@@ -726,7 +726,7 @@ public class CalendarioServiceImpl implements CalendarioService {
             throw new IntranetException(ErroresEnum.INVALID_WORKDAY_TYPE);
         }
 
-        CaTiposJornadas tiposJornadaOld = tiposJornadasRepository.getJornadaByIdOficinaAnioYnombre(
+        CaTiposJornadas tiposJornadaOld = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                 tipoJornada.getIdOficina(), tipoJornada.getPeriodoAplicacion(), tipoJornada.getNombre());
 
         if (tipoJornada.getHoras() == null

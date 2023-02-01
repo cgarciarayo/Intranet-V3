@@ -376,7 +376,7 @@ public class ComunicacionController {
     }
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

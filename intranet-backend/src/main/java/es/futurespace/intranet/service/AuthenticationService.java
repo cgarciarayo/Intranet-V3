@@ -34,27 +34,23 @@ public class AuthenticationService {
      */
     private final AuthenticationManager authenticationManager;
     /**
-     * Instancia del servicio de detalles del usuario
-     */
-    private final UserDetailsService userDetailsService;
-    /**
      * Instancia del registro de sesiones
      */
     private final SessionRegistry sessionRegistry;
+
+    private final UserDetailsService detailsService;
 
     /**
      * Crea una nueva instancia con las dependencias necesarias
      *
      * @param authenticationManager la instancia del gestor de autenticación
-     * @param userDetailsService    la instancia del servicio de detalles del usuario
      * @param sessionRegistry       la instancia del registro de sesiones
      */
     @Autowired
-    public AuthenticationService(AuthenticationManager authenticationManager,
-                                 UserDetailsService userDetailsService, SessionRegistry sessionRegistry) {
+    public AuthenticationService(AuthenticationManager authenticationManager, SessionRegistry sessionRegistry, UserDetailsService userDetailsService) {
         this.authenticationManager = authenticationManager;
-        this.userDetailsService = userDetailsService;
         this.sessionRegistry = sessionRegistry;
+        this.detailsService = userDetailsService;
     }
 
     /**
@@ -67,9 +63,9 @@ public class AuthenticationService {
      * @return el token generado si la autentificación fue exitosa. En caso contrario, lanza una excepción en tiempo de ejecución
      */
     @Transactional
-    public Token authenticate(String username, String password, String seed, boolean takeOver) throws IntranetException {
+    public Token authenticate(String username, String password, String seed) throws IntranetException {
         // try to locate credentials
-        AuthenticatedUser details = (AuthenticatedUser) this.userDetailsService.loadUserByUsername(username);
+        AuthenticatedUser details = (AuthenticatedUser) detailsService.loadUserByUsername(username);
 
         try {
             // execute the authentication
@@ -85,19 +81,16 @@ public class AuthenticationService {
             String loginFingerprint = SecurityUtils.getFingerprintFromToken(loginToken.getTokenString());
 
             // if takeOver is true, override fingerprint
-
-            if (!takeOver) {
-                Optional<User> userIsOnline = this.sessionRegistry.getAllPrincipals()
-                        .stream()
-                        .map(User.class::cast)
-                        .filter(principal -> principal.getUsername().split("@")[0].equalsIgnoreCase(username.split("@")[0]))
-                        .findFirst();
-                if (userIsOnline.isPresent() &&
-                        !this.sessionRegistry.getAllSessions(userIsOnline.get(), false).isEmpty()) {
-                    // throw an error
-                    throw new SessionAuthenticationException("Session already in use");
-                }
-            }
+//            Optional<User> userIsOnline = this.sessionRegistry.getAllPrincipals()
+//                    .stream()
+//                    .map(User.class::cast)
+//                    .filter(principal -> principal.getUsername().split("@")[0].equalsIgnoreCase(username.split("@")[0]))
+//                    .findFirst();
+//            if (userIsOnline.isPresent() &&
+//                    !this.sessionRegistry.getAllSessions(userIsOnline.get(), false).isEmpty()) {
+//                // throw an error
+//                throw new SessionAuthenticationException("Session already in use");
+//            }
 
             // update to user's token
             details.setFingerprint(loginFingerprint);

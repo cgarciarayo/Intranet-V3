@@ -16,7 +16,7 @@ public interface EmpleadosService {
     List<EmEmpleados> getAllEmployees(boolean active, String originView);
 
 
-    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado);
+    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException;
 
     List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
 
@@ -56,7 +56,7 @@ public interface EmpleadosService {
 
     Integer getIdEmpleadoByTarjeta(String tarjeta);
 
-    EmEmpleados getManagerUser();
+    EmEmpleados getManagerUser() throws IntranetException;
 
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

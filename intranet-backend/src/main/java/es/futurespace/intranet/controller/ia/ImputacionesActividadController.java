@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
 @RestController
 @RequestMapping(ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_PATH)
@@ -960,7 +961,8 @@ public class ImputacionesActividadController {
 
         checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
             emailService.emailRecordatorioRellenarIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(httpStatus);
@@ -989,7 +991,8 @@ public class ImputacionesActividadController {
 
         checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
             emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
@@ -1017,7 +1020,8 @@ public class ImputacionesActividadController {
 
         checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
-            EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+            EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager)
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             for (Integer idProyecto : idsProyectos) {
                 PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
                 if (idProyecto == 0) {
@@ -1044,12 +1048,12 @@ public class ImputacionesActividadController {
     }
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
     private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
         if (empleados == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

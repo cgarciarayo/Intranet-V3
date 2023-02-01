@@ -66,6 +66,7 @@ import static es.futurespace.intranet.utils.constants.ApiConstants.ESTADO_IA_MOD
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
@@ -796,13 +797,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO){
+    public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
 
         AtomicBoolean managerAvisado = new AtomicBoolean(false);
 
         //Obtengo el mánager del empleado que imputa
-        EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(
-                empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).getIdCiaManager());
+        EmEmpleados manager = empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));;
 
         //Recorro los proyectos para realizar el envío de correos
         for(ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()){

@@ -6,6 +6,7 @@ import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.PaginationUtil;
@@ -43,16 +44,18 @@ import static org.hibernate.id.IdentifierGenerator.ENTITY_NAME;
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 public class EmpleadosController {
-
     // Constantes de clase
     private static final Logger log = LogManager.getLogger(EmpleadosController.class);
+
+    private IAuthenticationFacade principal;
     private static final String EMPLOYEES = "EmEmpleados";
 
     private final EmpleadosService empleadosService;
 
     @Autowired
-    public EmpleadosController(EmpleadosService empleadosService) {
+    public EmpleadosController(EmpleadosService empleadosService, IAuthenticationFacade principal) {
         this.empleadosService = empleadosService;
+        this.principal = principal;
     }
 
     ////////////////////////////////////////////////// Login \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -65,10 +68,9 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
-        log.debug(LogConstants.LOG_DEBUG_LOGGED);
         EmpleadosLoginDTO empleadoDTO = null;
         try {
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(principal.getLoggedIdCia());
             empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                     empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
                     empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
@@ -128,6 +130,7 @@ public class EmpleadosController {
 
     /**
      * Método get para el selector de proyectos
+     *
      * @param userTextFilter
      * @param activos
      * @param originView
@@ -168,8 +171,7 @@ public class EmpleadosController {
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
-}
-
+    }
 
 
     /**
@@ -272,7 +274,7 @@ public class EmpleadosController {
         try {
             empleadosService.bajaEmpleado(id, userUidCia, userLoggedIn);
             httpStatus = HttpStatus.OK;
-            return  ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(), "")).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(), "")).build();
         } catch (IntranetException e) {
             httpStatus = HttpStatus.BAD_REQUEST;
             return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
@@ -357,7 +359,7 @@ public class EmpleadosController {
 
         } catch (IntranetException e) {
             log.error(e);
-            throw  e;
+            throw e;
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(EmEmpleados.class);
@@ -481,7 +483,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_ALLMANAGERS, userLoggedIn, RequestMethod.GET);
 
@@ -536,7 +538,6 @@ public class EmpleadosController {
     }
 
 
-
     /**
      * Método que devuelve una lista de empleados según el idCiaManager
      *
@@ -553,7 +554,7 @@ public class EmpleadosController {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        checkCurrentUserIsLogged(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idCiaManager);
 
@@ -570,7 +571,6 @@ public class EmpleadosController {
     }
 
     /**
-     *
      * @param idRTList una lista con los id de los responsable técnicos
      * @return devuelve una lista de empleados de los managers en la lista
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
@@ -748,8 +748,7 @@ public class EmpleadosController {
 
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
-
 }

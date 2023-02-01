@@ -1,6 +1,8 @@
 package es.futurespace.intranet.config;
 
-import es.futurespace.intranet.security.CustomUserDetailsContextMapper;
+import es.futurespace.intranet.security.LDAPAuthenticationProvider;
+import es.futurespace.intranet.security.NoAuthenticationProvider;
+import es.futurespace.intranet.security.UserDetailsServiceImpl;
 import es.futurespace.intranet.security.XAuthTokenFilter;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -12,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.ObjectPostProcessor;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
@@ -20,7 +23,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.access.channel.ChannelProcessingFilter;
@@ -37,8 +39,10 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
     private static final Logger log = LogManager.getLogger(SecurityConfig.class);
 
-    private final CustomUserDetailsContextMapper customUserDetailsContextMapper;
-    private final UserDetailsService userDetailsService;
+    /**
+     * La instancia del servicio de detalles del usuario
+     */
+    private final UserDetailsServiceImpl userDetailsService;
 
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
@@ -80,8 +84,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String rrhhAdminPassword;
 
     @Autowired
-    public SecurityConfig(CustomUserDetailsContextMapper customUserDetailsContextMapper, UserDetailsService userDetailsService) {
-        this.customUserDetailsContextMapper = customUserDetailsContextMapper;
+    public SecurityConfig(UserDetailsServiceImpl userDetailsService) {
         this.userDetailsService = userDetailsService;
     }
 
@@ -106,8 +109,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
         http
                 .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                .addFilterBefore(new XAuthTokenFilter(userDetailsService,
-                                AuthenticationConfig.getInstance().getIgnoredPaths()),
+                .addFilterBefore(new XAuthTokenFilter(userDetailsService, AuthenticationConfig.getInstance().getIgnoredPaths()),
                         UsernamePasswordAuthenticationFilter.class);
     }
 
@@ -120,6 +122,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
             auth.inMemoryAuthentication()
                     .withUser(standardUsername)
                     .password(passwordEncoder().encode(standardPassword))
+                    .roles(AuthoritiesConstants.USER)
                     .and()
                     .withUser(plUsername)
                     .password(passwordEncoder().encode(plPassword))
@@ -135,22 +138,19 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                     .and()
                     .withUser(directorUsername)
                     .password(passwordEncoder().encode(directorPassword))
-                    .roles(AuthoritiesConstants.RESPONSABLE_COMERCIAL)
+                    .roles(AuthoritiesConstants.DIRECTOR, AuthoritiesConstants.MANAGER)
                     .and()
                     .withUser(rrhhAdminUsername)
                     .password(passwordEncoder().encode(rrhhAdminPassword))
                     .roles(AuthoritiesConstants.RRHH_ADMIN);
         }
 
-        auth
-                .ldapAuthentication()
-                .contextSource()
-                .url(ldapUrl + "/" + ldapBaseDN)
-                .managerDn(ldapManagerDN)
-                .managerPassword(ldapManagerPass)
-                .and()
-                .userSearchFilter(userSearchFilter)
-                .userDetailsContextMapper(customUserDetailsContextMapper);
+        // si estamos en desarrollo, no utilizamos el LDAP, utilizamos un provider que autentique siempre
+        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_DEVELOPMENT)) {
+            auth.authenticationProvider(ldapAuthenticationProvider());
+        } else {
+            auth.authenticationProvider(fakeAuthenticationProvider());
+        }
 
         auth.objectPostProcessor(new ObjectPostProcessor<Object>() {
             @Override
@@ -160,6 +160,16 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
                 return object;
             }
         });
+    }
+
+    @Bean
+    public AuthenticationProvider ldapAuthenticationProvider() {
+        return new LDAPAuthenticationProvider(ldapUrl, ldapBaseDN, ldapManagerDN, ldapManagerPass, ldapManagerPass);
+    }
+
+    @Bean
+    public AuthenticationProvider fakeAuthenticationProvider() {
+        return new NoAuthenticationProvider();
     }
 
     @Bean

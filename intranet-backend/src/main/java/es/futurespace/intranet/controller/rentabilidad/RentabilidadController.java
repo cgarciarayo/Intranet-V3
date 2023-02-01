@@ -464,7 +464,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH)
-    public void actualizarRentabilidadProyectosPadre() {
+    public void actualizarRentabilidadProyectosPadre() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRE, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
@@ -474,7 +474,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void actualizarRentabilidadProyectosPadreCron() {
+    public void actualizarRentabilidadProyectosPadreCron() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();

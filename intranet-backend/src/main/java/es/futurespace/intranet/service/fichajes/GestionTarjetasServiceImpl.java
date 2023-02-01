@@ -539,7 +539,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             //Inserto un registro en la tabla de EM_EMPLEADOS
             EmEmpleados empleado;
-            empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado());
+            empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado())
+                            .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), acTarjetas.getTarjeta(), acTarjetas.getAccesoCPD(),
                     acTarjetas.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
@@ -589,7 +590,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
             //Pone a null el campo tarjeta de la tabla empleados
             EmEmpleados empleado;
-            empleado = empleadosRepository.findByIdCiaEmpleado(deleteTarjeta.getIdCiaEmpleado());
+            empleado = empleadosRepository.findByIdCiaEmpleado(deleteTarjeta.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), null, deleteTarjeta.getAccesoCPD(),
                     deleteTarjeta.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
@@ -971,7 +973,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             try {
                 boolean shouldBeModified = false;
                 if (expiredCard.getIdCiaEmpleado() != null) {
-                    empleado = empleadosRepository.findByIdCiaEmpleado(expiredCard.getIdCiaEmpleado());
+                    empleado = empleadosRepository.findByIdCiaEmpleado(expiredCard.getIdCiaEmpleado())
+                            .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
                     if (empleado != null) {
                         if (empleado.getFechaBajaCia() != null) {
                             LocalDate fechaBajaCia = empleado.getFechaBajaCia().toLocalDate();
@@ -1085,7 +1088,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         //Primero se revisan las tarjetas que hay en la raspberry
         try {
             for (AcTarjetas tarjetaDDBB : tarjetasDDBB) {
-                empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado());
+                empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado())
+                                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
                 log.info(LOG_EMPLOYEE_DISCHARGED +
                                 LogConstants.LOG_INFO_CARD_DISABLE, userLogged, empleado.getIdCiaEmpleado(),

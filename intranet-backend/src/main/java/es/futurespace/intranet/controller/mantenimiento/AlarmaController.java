@@ -46,12 +46,12 @@ public class AlarmaController {
      * GET  /alarmas : Devuelve todas las alarmas <br>
      *
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
-     * @return ResponseEntity con la lista de todas los probabilidades
+     * @return ResponseEntity con la lista de todas las probabilidades
      */
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERTODASALARMAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) throws IntranetException {
+    public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) {
         return ResponseEntity.ok(alarmaService.getAllAlarmas(filterActive));
     }
 

@@ -239,7 +239,8 @@ public class ValidadoresServiceImpl implements ValidadoresService {
         //Como solo se envían y reciben los datos de los empleados justos y necesarios hay que buscarlos todos para hacer
         //las comprobaciones
         for (EmEmpleados empleado : empleadosList) {
-            empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
             if (empleadoAValidar == null) {
                 log.error(LogConstants.NOEMPLOYEE, userLogged, empleado.getIdCiaEmpleado());

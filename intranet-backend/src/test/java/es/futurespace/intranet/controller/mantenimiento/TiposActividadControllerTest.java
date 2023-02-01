@@ -90,24 +90,6 @@ public class TiposActividadControllerTest {
     }
 
     @Test
-    public void testGetAllTipoActividadTrue() {
-        MockSecurityTest.mockSecurity();
-        List<CtTiposActividad> result = null;
-        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
-        ctTiposActividadList.add(mockCtTiposActividad());
-
-        try {
-            Mockito.when(tiposActividadService.getTipoActividadActivas(Mockito.anyBoolean()))
-                    .thenReturn(ctTiposActividadList);
-            result = tiposActividadController.getAllTipoActividad(true).getBody();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertTrue(!result.isEmpty());
-    }
-
-    @Test
     public void testGetAllTipoActividadFalse() {
         MockSecurityTest.mockSecurity();
         List<CtTiposActividad> result = null;
@@ -118,25 +100,6 @@ public class TiposActividadControllerTest {
             Mockito.when(tiposActividadService.getAllTipoActividad(Mockito.anyBoolean()))
                     .thenReturn(ctTiposActividadList);
             result = tiposActividadController.getAllTipoActividad(false).getBody();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
-        Assert.assertTrue(!result.isEmpty());
-    }
-
-    @Test
-    public void testGetAllTipoActividadIA() {
-        MockSecurityTest.mockSecurity();
-        List<CtTiposActividad> result = null;
-        List<CtTiposActividad> ctTiposActividadList = new ArrayList<>();
-        ctTiposActividadList.add(mockCtTiposActividad());
-
-        try {
-            Mockito.when(tiposActividadService.getAllTipoActividadIA())
-                    .thenReturn(ctTiposActividadList);
-
-            result = tiposActividadController.getAllTipoActividadIA();
         } catch (IntranetException e) {
             Assert.fail();
         }

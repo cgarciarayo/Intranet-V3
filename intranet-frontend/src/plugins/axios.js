@@ -9,7 +9,7 @@ AXIOS.interceptors.request.use((config) => {
   if (store.getters.token) {
     // add it to the header
     // eslint-disable-next-line
-    config.headers['Authorization'] = store.getters.token
+    config.headers['x-auth-token'] = store.getters.token
   }
   return config
 }, (error) => {

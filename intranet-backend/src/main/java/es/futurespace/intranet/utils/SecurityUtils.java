@@ -22,6 +22,7 @@ import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.codec.Hex;
+import org.springframework.util.StringUtils;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
@@ -424,7 +425,7 @@ public final class SecurityUtils {
         // split the token
         String[] parts = decrypted.split(":");
         // return the login
-        return parts[0];
+        return StringUtils.hasText(parts[0]) ? parts[0] : "sin-autenticar";
     }
 
     /**

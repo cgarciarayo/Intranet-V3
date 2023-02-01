@@ -66,17 +66,17 @@ public class AlarmaPeriodicaManager {
     /**
      * Metodo que cada vez que se crea una instancia de esta clase rearranca todos los hilos
      */
-    @PostConstruct
-    public void init() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActivas();
-        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
-            for (AlAlarmas alarma : alarmasListEncendidas)
-                arrancarHiloAlarma(alarma);
-            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
-        } else
-            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
-    }
+//    @PostConstruct
+//    public void init() {
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActivas();
+//        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
+//            for (AlAlarmas alarma : alarmasListEncendidas)
+//                arrancarHiloAlarma(alarma);
+//            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
+//        } else
+//            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
+//    }
 
     /**
      * Metodo que ajusta cuanto tiempo estara dormido en funcion de si hemos cambiado de hora
