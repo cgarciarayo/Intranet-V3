@@ -145,7 +145,7 @@ public class SectoresControllerTest{
     }
 
     @Test
-    public void testAltaSector() {
+    public void testActivarSector() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtSectores> result = null;
 
