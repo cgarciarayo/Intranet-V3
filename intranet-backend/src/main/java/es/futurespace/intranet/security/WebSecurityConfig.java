@@ -72,6 +72,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
 
       /**
        Configuración de la conexión ldap, descomentar cuando funcione correctamente
+       */
 
 
       auth
@@ -84,8 +85,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
         .userSearchFilter(userSearchFilter)
         .userDetailsContextMapper(intranetUserDetailsMapper);
 
-       */
 
+/*
       String encodedPassword =
               new BCryptPasswordEncoder().encode("arubio");
 
@@ -94,7 +95,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
               .withUser("arubio")
               .password(encodedPassword )
               .authorities(AuthoritiesConstants.USER, AuthoritiesConstants.ADMIN);
-
+*/
 
 
     } catch (Exception e) {
