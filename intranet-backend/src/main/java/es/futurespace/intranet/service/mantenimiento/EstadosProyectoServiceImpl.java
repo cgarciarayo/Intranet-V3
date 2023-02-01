@@ -93,6 +93,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         }
     }
 
+
     /**
      * Metodo que crea un nuevo estadosProyecto dado de alta en la base de datos
      *
@@ -212,7 +213,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @throws Exception en el caso de que no se pueda activar (nombre nulo o ya existe)
      */
     @Override
-    public CtEstadosProyecto avtivarEstadosProyecto(CtEstadosProyecto estadoProyecto, String userLoggedIn) throws IntranetException {
+    public CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoProyecto, String userLoggedIn) throws IntranetException {
         try {
 
             CtEstadosProyecto oldEstadoProyecto = estadosProyectoRepository.findById(estadoProyecto.getIdEstadoProyecto()).get();

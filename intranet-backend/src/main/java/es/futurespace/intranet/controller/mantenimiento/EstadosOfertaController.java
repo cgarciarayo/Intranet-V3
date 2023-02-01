@@ -278,14 +278,14 @@ public class EstadosOfertaController {
             throw new IntranetException(Void.class);
         }
     }
-    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosOferta> altaEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
+    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosOferta> activarEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.altaEstadosOferta(estadoOferta, userLoggedIn);
+            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.activarEstadosOferta(estadoOferta, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(), estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
         } catch (IntranetException e) {
             log.info(e);
@@ -305,7 +305,7 @@ public class EstadosOfertaController {
 
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(String.valueOf(HttpStatus.UNAUTHORIZED));
         }
     }
 
