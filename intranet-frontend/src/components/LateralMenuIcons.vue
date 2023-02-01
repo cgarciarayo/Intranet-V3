@@ -546,7 +546,7 @@
           $t("menu.others.managers.title")
         }}</v-list-item-title>
       </template>         
-        <v-list-item link :to="{ name: 'solicitudSobreesfurzo' }">
+        <v-list-item link :to="{ name: 'solicitudSobreesfuerzo' }">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.overexertion")
             }}</v-list-item-title>
@@ -567,17 +567,17 @@
               $t("menu.others.managers.consults.title")
             }}</v-list-item-title>
         </template>
-        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/mánager">
+        <v-list-item link to="/intranet/solicitudes/sobreesfuerzo/consulta/manager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.overexertion.consultoverexertion")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/ia/consulta/mánager">
+        <v-list-item link to="/intranet/ia/consulta/manager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.consults.IAs")
             }}</v-list-item-title>
         </v-list-item>
-        <v-list-item link to="/intranet/vacaciones/consulta/mánager">
+        <v-list-item link to="/intranet/vacaciones/consulta/manager">
           <v-list-item-title style="color:white">{{
               $t("menu.others.managers.consults.holidays")
             }}</v-list-item-title>

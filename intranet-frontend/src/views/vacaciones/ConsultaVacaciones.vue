@@ -206,7 +206,7 @@ export default {
         return this.$t('tConsultDirectorVacations')
       case "responsableTécnico":
         return this.$t('tConsultRtVacations')
-      case "mánager":
+      case "manager":
         return this.$t('tConsultManagerVacations')
       default: return ''
       }
