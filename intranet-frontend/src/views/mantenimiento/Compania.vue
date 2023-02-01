@@ -1,8 +1,8 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
-                         :flag-search="true"
+                         :flag-search-with-pagination="true"
                          :filter-search-function="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
@@ -153,8 +153,8 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    filterSearchFunction(search) {
-      this.userTextFilter = search
+    filterSearchFunction() {
+      this.userTextFilter = this.$refs.componenteCabecera.searchFinal
       this.retrieveCompanias()
     },
     addItem() {
@@ -166,9 +166,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -197,7 +195,7 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
 
-      if(pageOptions == undefined){
+      if(pageOptions === undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
       } else{
@@ -208,6 +206,7 @@ export default {
       optionsAux.page = optionsAux.page-1
       this.elements = []
       this.loadingData = true
+
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
@@ -282,13 +281,6 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return !this.userTextFilter.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;

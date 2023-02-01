@@ -1,5 +1,9 @@
 <template>
   <div>
+    <load-spinner 
+            :dialogLoadSpinner="dialogLoadSpinner"
+            :message="message"
+            />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -12,11 +16,7 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent"
     >
-    </dialog-avisos>
-    <load-spinner 
-            :dialogLoadSpinner="dialogLoadSpinner"
-            :message="message"
-            />
+  </dialog-avisos>
       <v-form ref="form" lazy-validation>
         <componente-cabecera  ref="componenteCabecera"
                               :page-title="pageTitle"
@@ -28,7 +28,14 @@
                               :flagMonthlyBreakdown="true"
                               />
 
-        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-8 mx-3">
+        <v-card v-if="employeesSelected" elevation="0" color="background3" class="rounded-xl card-consultas mt-8 mx-3">         
+        </v-card>
+        <v-tabs-items v-model="tab">
+          <v-tab-item v-for="items in empleadosFichajesMap" :key="items.idCiaEmpleado">
+            <v-row class="mt-6 ml-6">
+                <h3>{{$t('lTotalTime')}} - {{secondsToHms(items.tiempoTotal)}}</h3>
+                <p class="pl-5"></p>
+            </v-row>
             <v-row>
               <v-text-field v-if="employeesSelected"
                             v-model="search"
@@ -39,14 +46,14 @@
                             :label="$t('lFilterCiaCode')" 
                             outlined
                             >
-
               </v-text-field>
-            </v-row>
+            </v-row>      
+          </v-tab-item>
+        </v-tabs-items>
           <componente-tabla v-if="empleadosFichajesMap && empleadosFichajesMap.length > 0" :elements="listaFinal"
                             :headers="headersFinal" 
                             :search="search"
                             />
-        </v-card>
       </v-form>
     </div>
 </template>
@@ -82,12 +89,18 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
+      page:1,
+      pageCount:0,
+      itemsPerPage:10,
+      itemsPerPageList:[5,10,15,20],
       // Initial and final Month
       fechaInicio: '',
       fechaFin: '',
+      // Dialog of empleadoSelector
+      dialogEmpleadoSelector: false,
       //Employees selected
       selectedEmpleados: [],
-
+      empleadoSeleccionado: null,
       // Ids of selected employees
       selectedIds: [],
 
@@ -98,14 +111,23 @@ export default {
 
       // Map for signing of employees
       empleadosFichajesMap: [],
+      // Objeto que modela las tabulaciones
+      tab: null,
 
       // Boolean to model the v-card
       employeesSelected: false,
+      headers: [
+        {text: this.$t('lSigningDate'), value: 'fechaJornada', sortable: true, width: 'auto', align: 'left'},
+        {text: this.$t('lConnectionTime'), value: 'tiempoTotal', width: 'auto', align: 'left'},
+        {text: this.$t('lState'), value: 'estado', width: 'auto', align: 'left'},
+      ],
 
       // String for search
       search: '',
 
       loading: false,
+      loadingExcel: false,
+
       //LoadSpinner
       dialogLoadSpinner: false,
       message: '',
@@ -124,6 +146,13 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
+    getArrayNumPages(value){
+      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+      return range(1, value, 1);
+    },
+    deshabilitarPaginacion(pageCount){
+      return pageCount !== 1;
+    },
     /**
      * Mét0do que envia una petición al back para recoger los mét0dos de un empleado
      */
@@ -137,27 +166,32 @@ export default {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
+      this.loading = true
 
         consultasHorasTotales.getAllHorasTotalesByIdList(this.selectedIds.toString(), this.fechaInicio, this.fechaFin, false)
             .then((response) => {
               this.empleadosFichajesMap = [];
               this.empleadosFichajesMap = response.data
-              if (this.empleadosFichajesMap.length === 0) {
+              if (this.empleadosFichajesMap.length === 0) 
+                this.selectedIds = this.empleadosFichajesMap.map(x => {return x.idCiaEmpleado})
+              if (this.empleadoSeleccionado === null)
+              this.empleadoSeleccionado = this.selectedIds[0]  
                 this.dialogLoadSpinner = false
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tMonthlyBreakdown"), false, false)
-              } else {
-                this.filteredElements = true;
-              }
+                this.employeesSelected = true
+                this.loading = false
             })
             .catch((error) => {
               this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]), false, false)
               this.dialogLoadSpinner = false
         })
       }
-    },
-    
 
-    confirmExport(){
+    },
+    openDialogEmpleados(){
+      this.dialogEmpleadoSelector = true
+      this.empleadosFichajesMap = []
+    },
+   confirmExport(){
       /**Para acceder a variables del hijo */
       this.selectedIds=this.$refs.componenteCabecera.selectedIdsEmployees
       if(this.selectedIds.length===0){
@@ -173,6 +207,7 @@ export default {
       }
 
     },
+    
     /**
      * Mét0do que envía el mapa de fichajes por empleados que se esta manejando en el front para enviarlo al back
      * y que este devuelve la exportación a excel
@@ -202,6 +237,7 @@ export default {
               this.gestionAvisos( 'error', this.$t('tErrorAlert'),this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
+      
     },
 
 

@@ -110,6 +110,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -139,9 +145,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedProbVentas = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedProbVentas
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -210,19 +214,20 @@ export default {
      */
     getProbVentas () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
+      console.log(this.filterActive)
       probVentasService.retrieveProbVentas(this.filterActive)
         .then((response) => {
           this.elements = response.data
           for(let elemento of this.elements)
             elemento.probabilidad = String(elemento.probabilidad + '%')
-            this.dialogLoadSpinner = false
+            this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
@@ -231,8 +236,11 @@ export default {
      * Metodo que llama al servicio de eliminar las probabilidades de ventas, mostrando un mensaje si ha ido bien o mal
      */
     deleteProbVentas (idProbabilidadesVenta) {
+      this.message = this.$t('lDeleting')
+      this.activaSpinner()
       probVentasService.deleteProbVentas(idProbabilidadesVenta)
         .then(() => {
+          this.desactivaSpinner()
           this.getProbVentas()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
         })
@@ -242,10 +250,14 @@ export default {
         })
     },
     activateProbVentas (item) {
+      this.message = this.$t('lSignUp')
+      this.activaSpinner()
+      item.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       probVentasService.activateProbVentas(item)
         .then(() => {
-          this.getPositions()
+          this.desactivaSpinner()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          this.getPositions()
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

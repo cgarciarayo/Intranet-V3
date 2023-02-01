@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -33,6 +34,8 @@ public class TiposActividadControllerTest {
     private CtTiposActividad mockCtTiposActividad() {
         CtTiposActividad ctTiposActividad = new CtTiposActividad();
         ctTiposActividad.setIdTipoActividad(0);
+        ctTiposActividad.setNombre(StringUtils.EMPTY);
+        ctTiposActividad.setIdCiaUsuarioAlta(0);
         return ctTiposActividad;
     }
 
@@ -158,8 +161,7 @@ public class TiposActividadControllerTest {
         ResponseEntity<CtTiposActividad> result = null;
 
         try {
-            CtTiposActividad tiposActividad = new CtTiposActividad();
-            tiposActividad.setIdTiposActividad(0);
+            CtTiposActividad tiposActividad = mockCtTiposActividad();
 
             Mockito.when(tiposActividadService.enableTiposActividad(Mockito.any()))
                     .thenReturn(tiposActividad);
