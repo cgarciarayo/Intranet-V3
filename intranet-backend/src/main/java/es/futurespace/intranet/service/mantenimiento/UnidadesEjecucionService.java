@@ -34,8 +34,10 @@ public interface UnidadesEjecucionService {
     List<CtUnidadesEjecucion> getUnidadesEjecucionWithouthDirector(List<Integer> idsUnidadesEjecucionConDirector, String userLoggedIn)
             throws IntranetException;
 
+    List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
+
     CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
-    CtUnidadesEjecucion altaUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
+    CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
 
     //Encuentra el empleado que es Director de una Unidad de ejecución
     EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;

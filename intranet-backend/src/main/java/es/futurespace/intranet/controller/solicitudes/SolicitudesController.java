@@ -32,7 +32,7 @@ public class SolicitudesController {
 
     private static final Logger log = LogManager.getLogger(SolicitudesController.class);
     private static final String ADMINISTRACION = "administraciónRRHH";
-    private static final String MANAGER = "mánager";
+    private static final String MANAGER = "manager";
     private final SolicitudesService solicitudesService;
 
     @Autowired

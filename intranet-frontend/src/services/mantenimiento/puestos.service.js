@@ -64,7 +64,7 @@ function activatePosition (position) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaPuestos',
+    url: '/api/activarPuestos',
     data: position,
     headers: {
       'Content-Type': 'application/json',

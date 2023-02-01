@@ -1180,7 +1180,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
 
             //Rol de Manager
-        } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.MANAGER))) {
+        } else if (listRoles.contains(ROLE_MANAGER.getNombre()) && (originView.equals(Constants.MANAGER) ||
+                originView.equals(Constants.SOLICITUD_SOBREESFUERZO))) {
 
             emEmpleados = this.getEmpleadosPorManager(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
@@ -1514,17 +1515,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    /**
-     * Método para comprobar si el usuario tiene rol de responsable comercial
-     **/
-    private void checkRCPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 
     private void comprobarCorreo(EmEmpleados empleados, String userLoggedIn) throws IntranetException {
         final String regex = Constants.CORREO_FUTURE;

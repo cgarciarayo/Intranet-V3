@@ -435,6 +435,13 @@
                         :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []">
           </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
+          <!--          Filtro por responsables técnico-->
+          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
+                        type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
+                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
+          </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
           <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
@@ -450,22 +457,15 @@
                           clearable>
           </v-select>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
-          <!--          Filtro por responsables técnico-->
-          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
-                        type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
-          </v-text-field>
-        </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
           <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" :rules="[rules.val.numeric]"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
                         @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagOriginProject">
-          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
+          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" :rules="[rules.val.numeric]"
                         :label="headers[2].text" clearable :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon" 
                         @input="originProjectIconAux = ''" @change="originProjectIconAux = ''" @click:clear="originProjectIcon = 'mdi-magnify'" hide-details>
           </v-text-field>
@@ -802,9 +802,9 @@ export default {
     flagNumDiasSobreesfuerzo: {type:Boolean},
     flagJustificacionSobreesfuerzo: {type:Boolean},
     flagRC:{type:Boolean},
+    flagRT:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
-    flagRT:{type:Boolean},
     flagCode:{type:Boolean},
     flagOriginProject:{type:Boolean},
     flagCliente:{type:Boolean},
@@ -1383,7 +1383,7 @@ export default {
     },
     maxInitialLongTermDate(val) {
       if (this.filterFinalDate !== "") {
-        var finalDayOfWeek = new Date(
+        let finalDayOfWeek = new Date(
           new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
         ).getDay();
         if (finalDayOfWeek === 0) {
@@ -1402,7 +1402,7 @@ export default {
       }
     },
     minFinalLongTermDate(val) {
-      var initialDayOfWeek = new Date(
+      let initialDayOfWeek = new Date(
         new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
       ).getDay();
       if (initialDayOfWeek === 0) {
@@ -1420,8 +1420,8 @@ export default {
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth,this.flagFinalMonth,this.flagInitialDate,this.flagFinalDate,
-        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagName,this.flagStatus,
-        this.flagRT,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
+        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagRT,this.flagName,
+        this.flagStatus,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
         this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
         this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
         this.flagWarantyDateBetween,this.filterKickOffDate]

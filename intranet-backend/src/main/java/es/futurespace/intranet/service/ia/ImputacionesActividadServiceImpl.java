@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.iamigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsEstadoValidacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
@@ -24,6 +25,7 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -85,6 +87,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final EmpleadosRepository empleadosRepository;
+    private final ValidadoresRepository validadoresRepository;
     private final ProyectoRepository proyectosRepository;
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
@@ -105,7 +108,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             ImputacionesProyectosRepository imputacionesProyectosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository,
                                             EmpleadosRepository empleadosRepository,
-                                            ProyectoRepository proyectosRepository,
+                                            ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,
                                             CalendarioRepository calendarioRepository,
                                             TiposActividadRepository tiposActividadRepository,
                                             TipoProyectoRepository tipoProyectoRepository,
@@ -121,6 +124,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
         this.empleadosRepository = empleadosRepository;
+        this.validadoresRepository = validadoresRepository;
         this.proyectosRepository = proyectosRepository;
         this.calendarioRepository = calendarioRepository;
         this.tiposActividadRepository = tiposActividadRepository;
@@ -663,7 +667,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                     imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                    imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                    imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
 
                     IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
 
@@ -750,7 +754,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
                     log.info(LogConstants.LOG_UPDATE_IMP_PROJECT, imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
-                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
+
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(this.verificarSiIAValidada(imputacionActividadDTO, i), imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -794,6 +799,44 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             throw e;
         }
     }
+
+    /**
+     * En caso de que no exista imputación a un proyecto, se comprueba que el usuario sea
+     * validador/PL si es así la IA pasará a validada, si no, seguirá en completada
+     * @param proyecto
+     * @param imputacionesProyectos
+     * @return el estado de la imputación (Integer)
+     */
+    public Integer autovalidarIASiEmpleadoEsRToValidador(PrProyectos proyecto, IaImputacionesProyectos imputacionesProyectos){
+
+        List<PrValidadores> validadoresProyecto = validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
+
+        if(proyecto.getIdCiaRT().equals(imputacionesProyectos.getIdCiaUsuarioAlta())){
+            return VALIDADA;
+        }else if(!validadoresProyecto.isEmpty()){
+            for(PrValidadores validador: validadoresProyecto){
+                if(validador.getEmpleado().getIdCiaEmpleado().equals(imputacionesProyectos.getIdCiaUsuarioAlta())){
+                    return VALIDADA;
+                }
+            }
+        }
+        return COMPLETADA;
+    }
+
+    /**
+     * Si ya existe imputación al proyecto, y se modifican las horas:
+     *  -En el caso de que la IA esté validada se retornará el estado validada
+     *  -En el caso de que la IA estuviese completada, se retornará modificada.
+     * @return el estado de la imputación(Integer)
+     */
+    public Integer verificarSiIAValidada(ImputacionActividadDTO imputacionActividadDTO, int i){
+        if(imputacionActividadDTO.getImputaciones().get(i).getIdEstado().equals(VALIDADA))
+            return VALIDADA;
+        else
+            return MODIFICADA;
+
+    }
+
 
     public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO){
 

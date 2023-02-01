@@ -126,13 +126,22 @@ public class PuestosServiceImpl implements PuestosService {
         return puestosRepository.save(puestos);
     }
 
+    /**
+     * Metodo para activar un Puesto
+     *
+     * @param puestos      Puesto modificado para activar en Base de datos
+     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
+     * @return el puesto activado
+     * @throws Exception en el caso de que no se pueda activar (nombre o costeHora nulos, o ya
+     *                   exista la nombre)
+     */
     @Override
-    public CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
+    public CtPuestos activarPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
 
         CtPuestos oldPuestos = puestosRepository.findById(puestos.getIdPuesto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
 
-        //actualizamos fecha de alta y de baja y el usuario que la está realizando
+        //Actualizamos fecha de baja
         oldPuestos.setFechaBaja(null);
         oldPuestos.setIdCiaUsuarioBaja(null);
         oldPuestos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());

@@ -192,6 +192,7 @@ public final class Constants {
 
     public static final String NOMBRE_DIA_FUTURE = "Dia Future";
     public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
+    public static final Integer ESTADO_PENDIENTE=1;
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
@@ -241,7 +242,7 @@ public final class Constants {
     public static final String DIRECTOR = "director";
     public static final String RC = "responsableComercial";
     public static final String RT = "responsableTécnico";
-    public static final String MANAGER = "mánager";
+    public static final String MANAGER = "manager";
     public static final String VALIDADOR = "validador";
 
     public static final Integer MODIFICADA = 5;
@@ -475,6 +476,7 @@ public final class Constants {
     public static final String PRO_NAMES = "proNames";
 
     ///////////////////Solicitudes/////////////////////////
+    public static final String SOLICITUD_SOBREESFUERZO = "solicitudSobreesfuerzo";
     public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
     public static final String NOPAGINATION = "Reading posts without pagination";
     public static final String PAGINATION = "Reading posts with pagination";

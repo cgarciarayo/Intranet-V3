@@ -1,6 +1,6 @@
 <template>
   <div>
-    <dialog-avisos v-if="this.$route.params.originView === 'mánager'"
+    <dialog-avisos v-if="this.$route.params.originView === 'manager'"
         ref="modalDialog"
         :string="stringAviso"
         :title="titleAviso"
@@ -171,18 +171,6 @@ export default {
           })
       this.fetchSolicitudesSobreesfuerzoValidacion()
     },
-    statusColorRenderer: function (status) {
-      switch (status) {
-        case ESTADO_CANCELADA:
-          return this.estadosSolicitudes.cancelada.color
-        case ESTADO_VALIDADA:
-          return this.estadosSolicitudes.validada.color
-        case ESTADO_RECHAZADA:
-          return this.estadosSolicitudes.rechazada.color
-        case ESTADO_PENDIENTE:
-          return this.estadosSolicitudes.pendiente.color
-      }
-    },
     confirmarRechazo(solicitud) {
       this.confirmaOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
           this.$t('lVacationRefuseTextAreaMessage'),this.$t('lVacationRefuseTextAreaMessageCanNotBeEmpty'), true, true, true)
@@ -199,7 +187,7 @@ export default {
       switch(this.$route.params.originView){
         case "administraciónRRHH":
           return this.$t('tOverexertionQueriesDaysAdmin')
-        case "mánager":
+        case "manager":
           return this.$t('tOverexertionQueriesDaysManager')
         default: return ''
       }
@@ -213,7 +201,7 @@ export default {
         {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
         {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
       ]
-      if(this.$route.params.originView === 'mánager'){
+      if(this.$route.params.originView === 'manager'){
         let ob = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
         headers.push(ob)
       }
@@ -238,7 +226,7 @@ export default {
   },
   created() {
     this.$watch(
-      () => this.$route.params.originView, (toParams, previousParam) => {
+      () => this.$route.params.originView, () => {
         this.validacion = []
         this.vistaSolicitudes = false
         this.search = ''
