@@ -70,7 +70,7 @@
 </template>
 <script>
 
-import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
+import { imputacionesActividadService } from "@/services/ia/imputacionesActividad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -159,6 +159,12 @@ export default {
   },
 
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
 
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
@@ -240,7 +246,7 @@ export default {
         this.periodosManagers = response.data
       })
       .catch((error) => {
-        console.log(error)
+        this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
       })
     },
 
@@ -263,7 +269,7 @@ export default {
 
     exportFichajes() {
       this.message = this.$t('lProcessingExcel')
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       //establecemos el valor de las variables accediendo al valor del componente hijo
       this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
@@ -276,17 +282,17 @@ export default {
           link.setAttribute("download", "IAsEstadoValidaciones." + this.fechaInicio +"_"+this.fechaFin+".xlsx")
           document.body.appendChild(link)
           link.click()
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
-          console.log(error)
+          this.desactivaSpinner()
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
     },
 
     searchStatusValidations() {
       this.message = this.$t('lPerformingSearch')
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
 
       this.finalManagers = false
       this.finalRTs = false
@@ -306,12 +312,17 @@ export default {
           
       }else if(this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0){
           //consultamos manager
-          this.getManagerStatusValidations().then((response) => {
+          this.getManagerStatusValidations()
+              .then((response) => {
             if(response === 0){
-              this.dialogLoadSpinner = false
+              this.desactivaSpinner()
               this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
             }
             })
+              .catch((error)=>{
+                this.desactivaSpinner()
+                this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
+              })
           
       }else {
         // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
@@ -335,7 +346,7 @@ export default {
      return new Promise((resolve) => {
         imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
         .then((response) => {
-          this.dialogLoadSpinner = false
+         this.desactivaSpinner()
           this.statusValidationsManagers = response.data
             if (this.statusValidationsManagers.length !== 0) {
               this.finalManagers = true
@@ -345,7 +356,7 @@ export default {
             resolve(this.statusValidationsManagers.length)
         })
         .catch((error) => {
-          console.log(error); 
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
       })
 
      }) 
@@ -355,7 +366,7 @@ export default {
      return new Promise((resolve) => {
         imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
         .then((response) => {
-          this.dialogLoadSpinner = false
+          this.desactivaSpinner()
           this.statusValidationsRTs = response.data
           if(this.statusValidationsRTs.length !== 0){
             this.listaProyectosRTs()
@@ -365,7 +376,7 @@ export default {
          resolve(this.statusValidationsRTs.length)
         })
         .catch((error) =>{
-          console.log(error)
+          this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
         })
 
      }) 
@@ -375,16 +386,3 @@ export default {
 
 };
 </script>
-<style scoped>
-.Pendiente {
-  background-color: #F5B7B1;
-}
-
-.Validada {
-  background-color: #7DCEA0;
-}
-
-.Ninguno {
-  background-color: #e0dbd7;
-}
-</style>
