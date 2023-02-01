@@ -459,13 +459,13 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
           <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" :rules="[rules.val.numeric]"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
                         @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagOriginProject">
-          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
+          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" :rules="[rules.val.numeric]"
                         :label="headers[2].text" clearable :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon" 
                         @input="originProjectIconAux = ''" @change="originProjectIconAux = ''" @click:clear="originProjectIcon = 'mdi-magnify'" hide-details>
           </v-text-field>
@@ -1383,7 +1383,7 @@ export default {
     },
     maxInitialLongTermDate(val) {
       if (this.filterFinalDate !== "") {
-        var finalDayOfWeek = new Date(
+        let finalDayOfWeek = new Date(
           new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
         ).getDay();
         if (finalDayOfWeek === 0) {
@@ -1402,7 +1402,7 @@ export default {
       }
     },
     minFinalLongTermDate(val) {
-      var initialDayOfWeek = new Date(
+      let initialDayOfWeek = new Date(
         new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
       ).getDay();
       if (initialDayOfWeek === 0) {
