@@ -160,7 +160,7 @@ public class SectoresServiceImpl implements SectoresService {
     }
 
     @Override
-    public CtSectores altaSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
+    public CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
             log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctSectores);
             SectoresOnStartupCache sectoresCache = SectoresOnStartupCache.getInstance();
@@ -178,17 +178,12 @@ public class SectoresServiceImpl implements SectoresService {
                 validateIdSector(idSector, userLoggedIn);
                 validateNameSector(nombre, userLoggedIn);
                 validateNameSectorNotExists(sectoresCache, nombre, userLoggedIn);
-                log.debug(LogConstants.LOG_UPDATE_ID_SECTOR, userLoggedIn, ctSectores.getIdSector());
-
 
                 //actualizamos fecha de alta y de baja y el usuario que la está realizando
                 oldCtSectores.setFechaBaja(null);
                 oldCtSectores.setIdCiaUsuarioBaja(null);
                 oldCtSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldCtSectores.setFechaAlta(new Date(System.currentTimeMillis()));
                 sectoresRepository.save(oldCtSectores);
-
-                log.debug(LogConstants.LOG_CT_SECTORES_ALTA, userLoggedIn, ctSectores, ctSectores.getIdCiaUsuarioAlta(), ctSectores.getFechaAlta());
                 return oldCtSectores;
             }else{
                 log.error(LogConstants.LOG_CT_SECTORES_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());

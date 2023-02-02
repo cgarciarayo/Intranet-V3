@@ -64,7 +64,7 @@ public class ContactoController {
                     .body(retrievedContactos);
 
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);

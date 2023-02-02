@@ -220,9 +220,7 @@ export default {
         this.editedIndex = this.employees.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialog = true
@@ -274,7 +272,7 @@ export default {
 
       getDiasAPagar
           .then((response) => {
-            console.log("dado de baja")
+
             this.gestionAvisos('question',this.$t('tDeactivateItem'), '¿Desea dar de baja al empleado?' +
                 ' Se le deberán pagar los siguientes días de vacaciones: ' + response.toString(),
                 true, true)

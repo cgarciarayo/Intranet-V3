@@ -125,10 +125,10 @@ public class PuestosControllerTest{
             CtPuestos puestos = new CtPuestos();
             puestos.setIdPuesto(0);
 
-            Mockito.when(puestosService.altaPuestos(Mockito.any(), Mockito.anyString()))
+            Mockito.when(puestosService.activarPuestos(Mockito.any(), Mockito.anyString()))
                     .thenReturn(puestos);
 
-            result = puestosController.altaPuestos(puestos);
+            result = puestosController.activarPuestos(puestos);
         } catch (Exception e) {
             Assert.fail();
         }

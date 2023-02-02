@@ -196,7 +196,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     @Override
-    public CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws IntranetException {
+    public CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws IntranetException {
         try {
 
             CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo()).get();
@@ -206,17 +206,12 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
                 oldTipoDesarrollo.setFechaBaja(null);
                 oldTipoDesarrollo.setIdCiaUsuarioBaja(null);
                 oldTipoDesarrollo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oldTipoDesarrollo.setFechaAlta(new Date(System.currentTimeMillis()));
                 tipoDesarrolloRepository.save(oldTipoDesarrollo);
-
-                log.debug(LogConstants.LOG_CTTIPOSDESARROLLO_ALTA, userLoggedIn, tipoDesarrollo, tipoDesarrollo.getIdCiaUsuarioAlta(), tipoDesarrollo.getFechaAlta());
                 return oldTipoDesarrollo;
             }else{
                 log.error(LogConstants.LOG_CTTIPOSDESARROLLO_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
-
-
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());

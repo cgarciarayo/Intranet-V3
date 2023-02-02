@@ -130,7 +130,6 @@
                               append-icon="mdi-map-marker-outline"
                               :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
                               :required="editedItem.pais == null || editedItem.pais.idPais !== 79"
-                              :rules="[rules.validations.required]"
                               return-object>
               </v-autocomplete>
             </v-col>
@@ -854,6 +853,7 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+
     iconNombre() {
       if(this.flagVideo){
         return "mdi-video-outline"

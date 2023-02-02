@@ -242,7 +242,7 @@ public final class Constants {
     public static final String DIRECTOR = "director";
     public static final String RC = "responsableComercial";
     public static final String RT = "responsableTécnico";
-    public static final String MANAGER = "mánager";
+    public static final String MANAGER = "manager";
     public static final String VALIDADOR = "validador";
 
     public static final Integer MODIFICADA = 5;
@@ -476,6 +476,7 @@ public final class Constants {
     public static final String PRO_NAMES = "proNames";
 
     ///////////////////Solicitudes/////////////////////////
+    public static final String SOLICITUD_SOBREESFUERZO = "solicitudSobreesfuerzo";
     public static final String MOSTRANDOARTICULOS = "Mostrando artículo: \t{}";
     public static final String NOPAGINATION = "Reading posts without pagination";
     public static final String PAGINATION = "Reading posts with pagination";

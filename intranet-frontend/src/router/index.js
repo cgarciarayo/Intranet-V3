@@ -73,7 +73,6 @@ function requireAuth (to, from, next){
 }
 
 function requireAdmin (to, from, next){
-    console.log(isAdmin())
     if (!isAdmin()) {
         next('/error/403')
         return
@@ -242,8 +241,8 @@ const routes = [
                 meta: {requiresAuth: true, title: i18n.t('tAddressChange')}
             },
             {
-                path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo',
-                name: 'solicitudSobreesfurzo',
+                path: '/intranet/solicitudes/sobreesfuerzo/solicitudDiasSobreesfuerzo/:originView',
+                name: 'solicitudSobreesfuerzo',
                 component: SolicitudDiasSobreesfuerzo,
                 meta: {requiresAuth: true, title: i18n.t('tOverexertionDays')}
             },

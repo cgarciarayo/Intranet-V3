@@ -280,7 +280,7 @@ export default {
           return this.$t('tConsultaAdmin')
         case "director":
           return this.$t('tConsultaDirector')
-        case "mánager":
+        case "manager":
           return this.$t('tConsultaManager')
         case "responsableTécnico":
           return this.$t('tConsultaPL')

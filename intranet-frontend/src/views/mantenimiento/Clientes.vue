@@ -215,9 +215,7 @@ export default {
             })
             .catch((error) => {
               this.desactivaSpinner()
-              if(error.response)
-                console.log(error.response)
-                this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.data["errorKey"]), false, false)
             })
     },
@@ -256,14 +254,18 @@ export default {
     },
     saveCliente(editedItem) {
       this.editedItem = editedItem
+      this.message = this.$t('lSaving')
+      this.activaSpinner()
       if (this.editedItem.idCliente === -1) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.desactivaSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
@@ -271,10 +273,12 @@ export default {
         clientesService.updateCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
+              this.desactivaSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
+              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })

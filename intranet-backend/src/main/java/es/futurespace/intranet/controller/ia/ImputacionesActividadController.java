@@ -615,7 +615,7 @@ public class ImputacionesActividadController {
             List<EstadoValidacionManagerDTO> ias = imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers);
             return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(EstadoValidacionManagerDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);

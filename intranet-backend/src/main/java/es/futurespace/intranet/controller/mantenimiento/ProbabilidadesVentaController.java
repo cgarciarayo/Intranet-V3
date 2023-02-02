@@ -171,13 +171,22 @@ public class ProbabilidadesVentaController {
         }
     }
 
-    @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ALTA_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtProbabilidadesVenta> altaProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
+    /**
+     * PUT  /probabilidadesVenta : Activar probabilidades de ventas <br>
+     * Devuelve OK si la activación ha sido exitosa <br>
+     * Devuelve UNATHORIZED si el usuario que la realiza no existe <br>
+     * Devuelve BAD_REQUEST si el id de la probabilidad no existe en la BBDD
+     *
+     * @param ctProbabilidadesVenta probabilidad de ventas existente con datos nuevos
+     * @return ResponseEntity con el probabilidad de ventas creado y/o la respuesta pertinente
+     */
+    @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTIVAR_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtProbabilidadesVenta> activarProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
         try {
-            CtProbabilidadesVenta retrievedProbabilidadesVenta = probabilidadesVentaService.altaProbabilidadesVenta(ctProbabilidadesVenta, userLoggedIn);
+            CtProbabilidadesVenta retrievedProbabilidadesVenta = probabilidadesVentaService.activarProbabilidadesVenta(ctProbabilidadesVenta, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(), ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
         } catch (IntranetException e) {
             log.info(e);
