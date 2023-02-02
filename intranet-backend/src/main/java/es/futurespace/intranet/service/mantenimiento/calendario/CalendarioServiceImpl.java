@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.calendario.CtTiposDia;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposDiaRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
@@ -44,6 +45,7 @@ public class CalendarioServiceImpl implements CalendarioService {
     private final TiposJornadasRepository tiposJornadasRepository;
     private final CalendarioVacacionesRepository calendarioVacacionesRepository;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     private final TiposDiaRepository tiposDiaRepository;
 
@@ -52,12 +54,15 @@ public class CalendarioServiceImpl implements CalendarioService {
     public CalendarioServiceImpl(CalendarioRepository calendarioRepository,
                                  TiposJornadasRepository tiposJornadasRepository,
                                  CalendarioVacacionesRepository vacacionesDatosGeneralesRepository,
-                                 PeriodosVacacionesRepository periodosVacacionesRepository, TiposDiaRepository tiposDiaRepository) {
+                                 PeriodosVacacionesRepository periodosVacacionesRepository,
+                                 TiposDiaRepository tiposDiaRepository,
+                                 EmpleadosRepository empleadosRepository) {
         this.calendarioRepository = calendarioRepository;
         this.tiposJornadasRepository = tiposJornadasRepository;
         this.calendarioVacacionesRepository = vacacionesDatosGeneralesRepository;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
         this.tiposDiaRepository = tiposDiaRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
 
@@ -426,7 +431,9 @@ public class CalendarioServiceImpl implements CalendarioService {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_CALENDAR_EMPLOYEE, userLoggedIn, fechaInicio.toLocalDate(), fechaFin.toLocalDate());
-        Integer userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+        Integer userIdOffice = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
+                .getIdOficina();
 
         try {
             // Validaciones

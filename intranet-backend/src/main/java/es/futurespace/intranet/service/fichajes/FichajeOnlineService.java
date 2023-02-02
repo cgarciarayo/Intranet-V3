@@ -14,25 +14,25 @@ import java.util.List;
 
 public interface FichajeOnlineService {
 
-    AcFichajes setNewFichajeOnline(EmEmpleados empleado, String connectionType) throws IntranetException;
+    AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException;
 
-    AcFichajes getLastConnexion(EmEmpleados empleado, Integer idProcedencia);
+    AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException;
 
-    Date getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
+    Date getLastConnectionDateByType(Integer idCiaEmpleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException;
 
     Date getDatabaseCurrentTimestamp();
 
-    List<Date> getTimesPause(Integer id);
+    List<Date> getTimesPause(Integer id) throws IntranetException;
 
     /*CONSULTAS*/
 
     List<Pair<Pair<Integer, String>, List<AcFichajes>>> getAllFichajesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, String userLogin) throws IntranetException;
 
-    ModelAndView getConsultaExcel(List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response);
+    ModelAndView getConsultaExcel(List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response) throws IntranetException;
 
     List<AcFichajesHorasTotalesDTO> getAllHorasTotalesByFechasAndId(Date fechaInicio, Date fechaFin, List<Integer> idList, Boolean desglose, String userLogin) throws IntranetException;
 
-    ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged);
+    ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged) throws IntranetException;
 
     List<AcFichajesErroneos> getAllFichajesErroneosByFechas(Date fechaInicio, Date fechaFin, String userLogin) throws IntranetException;
 

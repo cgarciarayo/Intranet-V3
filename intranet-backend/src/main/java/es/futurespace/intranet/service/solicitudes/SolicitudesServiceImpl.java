@@ -158,16 +158,14 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
 
-    /**
+   /**
      * Método para comprobar si el empleado tiene rol de administrador
      *
      * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
      */
     private void checkAdminPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
@@ -180,9 +178,7 @@ public class SolicitudesServiceImpl implements SolicitudesService {
      */
     private void checkManagerPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_MANAGER.getNombre()))) {
             log.error(LogConstants.LOG_NOT_MANAGER_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }

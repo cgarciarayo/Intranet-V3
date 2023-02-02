@@ -79,7 +79,7 @@ public class SectoresServiceImpl implements SectoresService {
      * @throws Exception si no se puede crear el sector (nombre nulo o ya existe)
      */
     @Override
-    public CtSectores createSector(CtSectores ctSectores, String userLoggedIn){
+    public CtSectores createSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
 
             String nombre = ctSectores.getNombre();

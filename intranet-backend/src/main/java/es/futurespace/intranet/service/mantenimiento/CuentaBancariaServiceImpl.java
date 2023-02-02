@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -13,7 +14,6 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -36,17 +36,17 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     private static final Logger log = FsLogManager.getLogger(CuentaBancariaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
+    private final IAuthenticationFacade principal;
+
+    private final EmpleadosRepository empleadosRepository;
 
     private final EmailService emailService;
 
     @Autowired
-    private Environment env;
-
-    @Autowired
-    public CuentaBancariaServiceImpl(EmailService emailService) {
+    public CuentaBancariaServiceImpl(IAuthenticationFacade principal, EmailService emailService, EmpleadosRepository empleadosRepository) {
+        this.principal = principal;
         this.emailService = emailService;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -57,7 +57,9 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @return número de cuenta encriptado
      */
     public String updateCuentaBancaria(String nCuentaEncriptadaFront) throws Exception {
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogeado = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+        ;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {

@@ -444,7 +444,7 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
-                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException, IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
@@ -454,7 +454,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
      */
     @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
-    public void integrarIAsRentabilidadCron() {
+    public void integrarIAsRentabilidadCron() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDADCRON, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidadCron();

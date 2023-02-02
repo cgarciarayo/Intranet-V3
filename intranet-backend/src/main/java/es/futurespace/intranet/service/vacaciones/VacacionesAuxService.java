@@ -21,5 +21,5 @@ public interface VacacionesAuxService {
     CaCalendariosVacaciones getVacationDataByIdOfficeAndYear(Integer idOficina, Integer periodo) throws IntranetException;
 
     // Devuelve el bojeto calendario asociado a la fecha de entrada
-    CaCalendarios getCalendarByDate(@NonNull Date fecha, Integer idOficina);
+    CaCalendarios getCalendarByDate(@NonNull Date fecha, Integer idOficina) throws IntranetException;
 }

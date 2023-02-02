@@ -81,7 +81,7 @@ public class CompaniaServiceImpl implements CompaniaService {
      * de busqueda
      */
     @Override
-    public Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) {
+    public Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -124,7 +124,7 @@ public class CompaniaServiceImpl implements CompaniaService {
     }
 
     @Override
-    public CompaniaDTO getDefaultCompaniaDTO() {
+    public CompaniaDTO getDefaultCompaniaDTO() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         CompaniaDTO companiaDTO = new CompaniaDTO();
         try {

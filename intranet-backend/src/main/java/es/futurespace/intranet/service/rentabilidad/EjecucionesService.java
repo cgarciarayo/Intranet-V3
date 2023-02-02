@@ -31,7 +31,7 @@ public interface EjecucionesService {
 
     void integrarIAsRentabilidad(String fechaInicioRango,
                                  String fechaFinRango,
-                                 List<Integer> idsProyecto) throws ParseException;
+                                 List<Integer> idsProyecto) throws ParseException, IntranetException;
 
     void integrarIAsRentabilidadCron();
 

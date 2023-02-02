@@ -57,8 +57,6 @@ public class AlarmaPeriodicaManager {
 
     private static final Logger log = LogManager.getLogger(AlarmaPeriodicaManager.class);
 
-    public final String userLoggedin = SecurityUtils.getCurrentUserLogin();
-
     public AlarmaPeriodicaManager(EmailService emailService) {
         this.emailService = emailService;
     }
@@ -244,7 +242,7 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replace(Constants.PROYECTO, nombreProyecto);
                 mensaje = mensaje.replace(Constants.DIAS, dias);
                 try {
-                    emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
                     log.error(Constants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -411,7 +409,7 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                 mensaje = mensaje.replace(Constants.PERIODO, sFechaFinal);
                 try {
-                    emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
                     log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -458,7 +456,7 @@ public class AlarmaPeriodicaManager {
                     mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                     mensaje = mensaje.replace(Constants.PERIODO, sFechaInicio + " al " + sFechaFinal);
                     try {
-                        emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                        emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                     } catch (MessagingException messagingException) {
                         log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                         log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -597,7 +595,7 @@ public class AlarmaPeriodicaManager {
         for (Map.Entry<String, String> entry : map.entrySet()) {
             mensajeAEnviar = entry.getValue().replace(Constants.PROYECTOS, " ");
             try {
-                emailService.alarmaProyecto(userLoggedin, Arrays.asList(entry.getKey()), alarma.getAsunto(), mensajeAEnviar);
+                emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(entry.getKey()), alarma.getAsunto(), mensajeAEnviar);
             } catch (MessagingException messagingException) {
                 log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                 log.error(Constants.ERROR_IN_MAIL, entry.getKey());

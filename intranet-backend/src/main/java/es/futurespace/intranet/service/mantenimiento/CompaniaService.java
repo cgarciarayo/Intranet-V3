@@ -27,7 +27,7 @@ public interface CompaniaService {
      * @param userTextFilter String que se utiliza para filtrar por Código, Nombre, CIF,  o Sector. Input de busqueda.
      * @return Devuelve la lista de clientes con paginación dependiendo del filtro de busqueda
      */
-    Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter);
+    Page<CompaniaDTO> getCompaniaDTOPageable(Pageable pageable, String userTextFilter) throws IntranetException;
 
     /**
      * Metodo para dar de alta un nuevo cliente
@@ -43,7 +43,7 @@ public interface CompaniaService {
      *
      * @return CompaniaDTO
      */
-    CompaniaDTO getDefaultCompaniaDTO();
+    CompaniaDTO getDefaultCompaniaDTO() throws IntranetException;
 
     /**
      * Método que actualiza una compañia existente en BBDD a partir de un objeto  CoCompania

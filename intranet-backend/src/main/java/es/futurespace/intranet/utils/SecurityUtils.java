@@ -1,14 +1,13 @@
 package es.futurespace.intranet.utils;
 
 import es.futurespace.intranet.config.AuthenticationConfig;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.security.CurrentUser;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import io.jsonwebtoken.Jwts;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -210,7 +209,7 @@ public final class SecurityUtils {
      */
     public static boolean tokenExpired(String authToken) {
         // if the token is null, return true
-        if (null == authToken){
+        if (null == authToken) {
             return true;
         }
         // decrypt the auth token
@@ -274,14 +273,13 @@ public final class SecurityUtils {
      *
      * @return the current user
      */
-    public static EmEmpleados getCurrentUser() {
+    public static AuthenticatedUser getCurrentUser() throws IntranetException {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        EmEmpleados currentUser = null;
-        if (authentication != null) {
-            currentUser = ((CurrentUser) authentication.getPrincipal()).getEmpleado();
+        if (authentication == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        return currentUser;
+        return (AuthenticatedUser) authentication.getPrincipal();
     }
 
     /**
@@ -289,72 +287,12 @@ public final class SecurityUtils {
      *
      * @return the login of the current user
      */
-    public static String getCurrentUserLogin() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        String userName = null;
-        if (authentication != null) {
-            if (authentication.getPrincipal() instanceof UserDetails) {
-                UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
-                userName = springSecurityUser.getUsername();
-            } else if (authentication.getPrincipal() instanceof String) {
-                userName = (String) authentication.getPrincipal();
-            }
-        }
-        return userName;
+    public static String getCurrentUserLogin() throws IntranetException {
+        return getCurrentUser().getUsername();
     }
 
-    public static Integer getCurrentUserUidCia() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        Integer uidCia = null;
-        if (authentication != null) {
-            if (authentication.getPrincipal() instanceof CurrentUser) {
-                CurrentUser springSecurityUser = (CurrentUser) authentication.getPrincipal();
-                uidCia = springSecurityUser.getUidEmpleadoCIA();
-            } else if (authentication.getPrincipal() instanceof Integer) {
-                uidCia = (Integer) authentication.getPrincipal();
-            }
-        }
-        return uidCia;
-    }
-
-
-    /**
-     * Check if a user is authenticated.
-     *
-     * @return true if the user is authenticated, false otherwise
-     */
-    public static boolean isAuthenticated() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Collection<? extends GrantedAuthority> authorities = securityContext.getAuthentication().getAuthorities();
-        if (authorities != null) {
-            for (GrantedAuthority authority : authorities) {
-                if (authority.getAuthority().equals(AuthoritiesConstants.ANONYMOUS)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    /**
-     * If the current user has a specific authority (security role).
-     *
-     * <p>The name of this method comes from the isUserInRole() method in the Servlet API</p>
-     *
-     * @param authority the authorithy to check
-     * @return true if the current user has the authority, false otherwise
-     */
-    public static boolean isCurrentUserInRole(String authority) {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetails) {
-            UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
-            return springSecurityUser.getAuthorities().contains(new SimpleGrantedAuthority(authority));
-        }
-
-        return false;
+    public static Integer getCurrentUserUidCia() throws IntranetException {
+        return getCurrentUser().getUid();
     }
 
     /**

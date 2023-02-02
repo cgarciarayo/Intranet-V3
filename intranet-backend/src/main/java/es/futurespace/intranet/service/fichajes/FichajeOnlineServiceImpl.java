@@ -10,6 +10,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.fichajes.AcFichajesErroneosRepository;
 import es.futurespace.intranet.repository.fichajes.AcFichajesRepository;
 import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationService;
@@ -56,12 +57,14 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     private final DesgloseMensualExcelView desgloseMensualExcelView;
 
     private final EmpleadosService empleadosService;
+    private final EmpleadosRepository empleadosRepository;
 
     @Autowired
     public FichajeOnlineServiceImpl(AcFichajesRepository acFichajesRepository,
                                     AcFichajesErroneosRepository acFichajesErroneosRepository, AcHorasTotalesRepository acHorasTotalesRepository,
                                     ConsultaFichajesExcelView consultaFichajesExcelView, ConsultaHorasTotalesExcelView consultaHorasTotalesExcelView,
-                                    DesgloseMensualExcelView desgloseMensualExcelView, EmpleadosService empleadosService) {
+                                    DesgloseMensualExcelView desgloseMensualExcelView, EmpleadosService empleadosService,
+                                    EmpleadosRepository empleadosRepository) {
         this.acFichajesRepository = acFichajesRepository;
         this.acFichajesErroneosRepository = acFichajesErroneosRepository;
         this.acHorasTotalesRepository = acHorasTotalesRepository;
@@ -69,22 +72,22 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
         this.consultaHorasTotalesExcelView = consultaHorasTotalesExcelView;
         this.desgloseMensualExcelView = desgloseMensualExcelView;
         this.empleadosService = empleadosService;
+        this.empleadosRepository = empleadosRepository;
     }
 
 
     /**
      * Método para dar de alta una fichaje de cualquiera de los 3 tipos (conexión, desconexión y pausa)
      *
-     * @param empleado       que está haciendo el fichaje
      * @param connectionType tipo de fichaje
      * @return el accessFichaje que se da de alta
      * @throws IntranetException cuando se intenta hacer un fichaje con el mismo estado que el del último registro
      */
-    public AcFichajes setNewFichajeOnline(EmEmpleados empleado, String connectionType) throws IntranetException {
+    public AcFichajes setNewFichajeOnline(Integer idCiaEmpleado, String connectionType) throws IntranetException {
         AcFichajes acFichajes = new AcFichajes();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        acFichajes.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+        acFichajes.setIdCiaEmpleado(idCiaEmpleado);
 
         AcTipoProcedencia acTipoProcedencia = new AcTipoProcedencia();
         acTipoProcedencia.setIdProcedencia(ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
@@ -105,7 +108,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         try {
             AcFichajes lastAcFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(
-                    empleado.getIdCiaEmpleado(), ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
+                    idCiaEmpleado, ProcedenciaEnum.FICHAJE_ONLINE.getIdProcedencia());
             if (lastAcFichaje == null) {
                 acFichajesRepository.save(acFichajes);
                 return acFichajes;
@@ -115,27 +118,27 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             if (connectionType.equals(TipoFichajesEnum.CONEXION.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
                 log.error(LogConstants.LOG_EMPLOYEE_IDCIA_CONNECT,
-                        userLoggedIn, empleado.getIdCiaEmpleado());
+                        userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_CONNECTED_ERROR);
 
             } else if (connectionType.equals(TipoFichajesEnum.DESCONEXION.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.DESCONEXION.getIdTipoFichaje()) {
                 log.error(LogConstants.LOG_EMPLOYEE_IDCIA_DISCONNECT,
-                        userLoggedIn, empleado.getIdCiaEmpleado());
+                        userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_DISCONNECTED_ERROR);
 
             } else if (connectionType.equals(TipoFichajesEnum.PAUSA.getNombreTipoFichajes()) &&
                     lastAcFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.PAUSA.getIdTipoFichaje()) {
                 log.error(LogConstants.LOG_EMPLOYEE_IDCIA_PAUSED,
-                        userLoggedIn, empleado.getIdCiaEmpleado());
+                        userLoggedIn, idCiaEmpleado);
                 throw new IntranetException(ErroresEnum.ALREADY_PAUSED_ERROR);
 
             } else {
                 acFichajesRepository.save(acFichajes);
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, empleado, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, empleado, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, idCiaEmpleado, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, idCiaEmpleado, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -146,17 +149,18 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     /**
      * Método para obtener la ultima conexión del empleado
      *
-     * @param empleado empleado del que se quieren obtener los datos
      * @return el accessFichaje que se necesita para obtener el tiempo de la ultima conexion
      */
 
-    public AcFichajes getLastConnexion(EmEmpleados empleado, Integer idProcedencia) {
+    public AcFichajes getLastConnexion(Integer idCiaEmpleado, Integer idProcedencia) throws IntranetException {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         log.info(LogConstants.LOG_IDCIA_LAST_CHECK
-                , userLoggedIn, empleado.getIdCiaEmpleado());
+                , userLoggedIn, idCiaEmpleado);
         try {
-            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(empleado.getIdCiaEmpleado(),
+            lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaEmpleadoIdProcedencia(idCiaEmpleado,
                     idProcedencia);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
@@ -178,20 +182,21 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * Método para obtener el último registro de fichajes en función del empleado, el idProcedencia y el tipo
      * de fichaje
      *
-     * @param empleado       empleado sobre el que se quiere consultar los fichajes
      * @param idProcedencia  id del lugar en el que se ha hecho el fichaje
      * @param idCheckOutType id del tipo de fichaje
      * @return String en formato YYYY-MM-DD hh:mm:ss con la fecha y hora del registro mas reciente que cumple los
      * criterios de búsqueda
      */
-    public Date getLastConnectionDateByType(EmEmpleados empleado, Integer idProcedencia, Integer idCheckOutType) {
+    public Date getLastConnectionDateByType(Integer idCiaEmpleado, Integer idProcedencia, Integer idCheckOutType) throws IntranetException {
         AcFichajes lastFichaje;
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_IDCIA_CHECKOUT
-                , userLoggedIn, empleado.getIdCiaEmpleado());
+                , userLoggedIn, idCiaEmpleado);
         try {
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             lastFichaje = acFichajesRepository.obtenerUltimoAcFichajesPorIdCiaIdProcedenciaIdTipoFichaje(
-                    empleado.getIdCiaEmpleado(), idProcedencia, idCheckOutType);
+                    idCiaEmpleado, idProcedencia, idCheckOutType);
             if (lastFichaje == null) {
                 String user = empleado.getEmail();
                 user = user.substring(0, empleado.getEmail().indexOf('@'));
@@ -200,7 +205,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
             if (lastFichaje.getAcTipoFichaje().getTipoFichaje() == TipoFichajesEnum.CONEXION.getIdTipoFichaje()) {
                 AcFichajes fichajeConexionAfterDesconexion = acFichajesRepository.obtenerPrimerFichajeDePeriodo(
-                        empleado.getIdCiaEmpleado(), idProcedencia);
+                        idCiaEmpleado, idProcedencia);
                 if (fichajeConexionAfterDesconexion != null) {
                     lastFichaje = fichajeConexionAfterDesconexion;
                 }
@@ -232,7 +237,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * YYYY-MM-DD hh:mm:ss
      */
 
-    public List<Date> getTimesPause(Integer id) {
+    public List<Date> getTimesPause(Integer id) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_TIME_PAUSED, userLoggedIn);
@@ -407,7 +412,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
     }
 
     @Override
-    public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged) {
+    public ModelAndView getHorasTotalesExcel(List<Integer> idList, Date fechaInicio, Date fechaFin, Boolean desglose, HttpServletResponse response, String userLogged) throws IntranetException {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Integer> auxIdList = new ArrayList<>();
 
@@ -450,7 +455,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
      * @return El ModelAndView del excel
      */
     @Override
-    public ModelAndView getConsultaExcel(List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response) {
+    public ModelAndView getConsultaExcel(List<Pair<Pair<Integer, String>, List<AcFichajes>>> fichajesPorEmpleado, Date fechaInicio, Date fechaFin, HttpServletResponse response) throws IntranetException {
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<Date> listaFechas = new ArrayList<>();
         listaFechas.add(fechaInicio);

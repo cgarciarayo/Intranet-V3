@@ -59,7 +59,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
      * Metodo para actualizar una unidad de ejecucion
      *
      * @param unidadEjecucion CtUnidadesEjecucion para actualizar en Base de datos
-     * @param s
      * @return la unidad de ejecucion actualizada
      * @throws IntranetException en el caso de que no se pueda modificar
      */

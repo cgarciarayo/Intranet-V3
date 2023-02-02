@@ -42,7 +42,7 @@ public interface ClientesService {
      */
     ClClientes updateCliente(ClClientes cliente) throws IntranetException;
 
-    List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO();
+    List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO() throws IntranetException;
 
     List<ClienteLimitedDTO> getClientesByRT(Integer idCiaRT) throws IntranetException;
 

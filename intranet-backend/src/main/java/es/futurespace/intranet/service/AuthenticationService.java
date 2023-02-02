@@ -59,7 +59,6 @@ public class AuthenticationService {
      * @param username nombre de usuario
      * @param password contraseña
      * @param seed     semilla aleatoria para generar un token único para las credenciales dadas
-     * @param takeOver true si la sesión está siendo anulada por otro usuario
      * @return el token generado si la autentificación fue exitosa. En caso contrario, lanza una excepción en tiempo de ejecución
      */
     @Transactional

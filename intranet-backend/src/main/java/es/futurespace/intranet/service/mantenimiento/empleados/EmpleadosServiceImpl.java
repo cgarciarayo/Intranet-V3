@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento.empleados;
 
 import es.futurespace.intranet.dto.EmpleadosDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.excel.EmpleadosPorManagerExcelView;
 import es.futurespace.intranet.exception.IntranetException;
@@ -22,7 +23,6 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
-import jdk.nashorn.internal.runtime.regexp.joni.exception.InternalException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,7 +98,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      *                   de los empleados capados o no.
      * @return devuelve una lista de empleados según las condiciones de la petición
      */
-    public List<EmEmpleados> getAllEmployees(boolean active, String originView) {
+    public List<EmEmpleados> getAllEmployees(boolean active, String originView) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<EmEmpleados> empleados;
@@ -594,12 +594,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      *                       managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmpleadosDTO> getAllManager(boolean managersActive) {
+    public List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
-            if (log.isTraceEnabled()) {
-                managers.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
-            }
             return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
 
         } catch (Exception e) {
@@ -800,7 +797,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @return Lista de empleados con el mismo idCiaManager
      */
     @Override
-    public List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) {
+    public List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) throws IntranetException {
 
         try {
             return empleadosRepository.getEmployeeByIdCiaManager(idCiaManager);
@@ -819,7 +816,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @return Lista de empleados con el mismo idCiaManager
      */
     @Override
-    public List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) {
+    public List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) throws IntranetException {
 
         try {
             return empleadosRepository.getEmployeesByRTList(idRTList);
@@ -841,10 +838,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         try {
             //Guarda el usuario si es MANAGER
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid());
             if (rolesUser.contains(ROLE_MANAGER.getIdRol())) {
-                EmEmpleados a = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado())
-                                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+                EmEmpleados a = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 log.info(a);
                 return a;
 
@@ -1134,7 +1131,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public List<EmEmpleados> getRts() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
@@ -1158,7 +1156,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public List<EmEmpleados> getRcs() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
@@ -1179,7 +1178,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+        List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
+                .getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
         Page<EmEmpleados> emEmpleados = null;
 
         try {
@@ -1191,7 +1192,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 //Solo Rol de Jefe de proyecto
                 if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) &&
                         (originView.equals(Constants.CONSULTA_IAS) || originView.equals(Constants.CONSULTA_VACACIONES))
-                        || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
+                        || (originView.isEmpty() && listRoles.contains(ROLE_JEFE_PROYECTO))) {
                     if (activos) {
                         if (userTextFilter.isEmpty()) {
                             emEmpleados = empleadosRepository.getEmpleadosActivosByRT(page, idCiaEmpleadoLogueado);
@@ -1206,7 +1207,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
                     }
 
-                    if(emEmpleados.getContent().isEmpty()){
+                    if (emEmpleados.getContent().isEmpty()) {
                         throw new IntranetException(ErroresEnum.PL_DOES_NOT_EXIST_EMPLOYEES);
                     }
 
@@ -1227,7 +1228,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                         }
                     }
 
-                    if(emEmpleados.getContent().isEmpty()){
+                    if (emEmpleados.getContent().isEmpty()) {
                         throw new IntranetException(ErroresEnum.MANAGER_DOES_NOT_EXIST_EMPLOYEES);
                     }
                     //Rol de Validador
@@ -1482,21 +1483,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      **/
     private void checkValidatorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error(LogConstants.LOG_NOT_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el usuario tiene rol de responsable comercial
-     **/
-    private void checkRCPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

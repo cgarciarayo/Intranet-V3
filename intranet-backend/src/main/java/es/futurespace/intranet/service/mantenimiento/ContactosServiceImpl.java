@@ -41,7 +41,7 @@ public class ContactosServiceImpl implements ContactosService {
      * Método que obtiene una lista con todos los Contactos de la Base de Datos
      * @return La lista de Contactos
      */
-    public List<CtContactos> getAllContactos(){
+    public List<CtContactos> getAllContactos() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_ALL_CONTACTS, userLoggedIn);
         try {

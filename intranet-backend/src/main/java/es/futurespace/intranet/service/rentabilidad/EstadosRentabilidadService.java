@@ -37,7 +37,7 @@ public interface EstadosRentabilidadService {
     void saveEstadosOferta(Integer idProyecto, Double valorOferta, Double rentabilidadInicial,
                            Double rentabilidadMinimaObjetivo) throws IntranetException;
 
-    void updateRentabilidadActualFinal(Integer idProyecto);
+    void updateRentabilidadActualFinal(Integer idProyecto) throws IntranetException;
 
     ///////////////////////////////// Calidad ////////////////////////////////////
     List<CalidadDTO> getCalidadProject(Date fechaInicio, Date fechaFin, List<Integer> idsProjects, List<Integer> idsRT);

@@ -24,6 +24,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,10 +35,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -114,9 +112,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public void savePedido(List<PedidoDTO> pedidosNuevos, Integer idProyecto, String userLoggedIn) throws Exception {
         try {
-            final EmEmpleados empleadoLogado;
-            empleadoLogado = validarUsuario();
-
             log.info(LogConstants.LOG_PEDIDO, userLoggedIn);
             InputStream input;
 
@@ -130,44 +125,42 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 validateFilenameLength(fileName, userLoggedIn);
                 validateFileExtension(fileName, userLoggedIn);
 
-                if (empleadoLogado != null) {
-                    PrPedidos prPedidosAGuardar = new PrPedidos();
+                PrPedidos prPedidosAGuardar = new PrPedidos();
 
-                    //Obteción de los datos del proyecto
-                    PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
+                //Obteción de los datos del proyecto
+                PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
-                    //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                    EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                    PrProyectos proyectoFinalizadoSinEstadoFinalizado =
-                            ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
+                //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
+                PrProyectos proyectoFinalizadoSinEstadoFinalizado =
+                        ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
 
-                    // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.RRHH_ADMIN)))) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
-                    // si no que sigue en PEDIDO, se permite el guardado
-                    else if (proyectoFinalizadoSinEstadoFinalizado != null) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    String nombreCliente = null;
-                    prPedidosAGuardar.setProyecto(proyecto);
-                    prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                    prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
-                    prPedidosAGuardar.setUri(fileName);
-
-                    //Guardado del documento del pedido
-                    input = multipartFile.getInputStream();
-                    String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
-                    input.close();
-                    log.info(LogConstants.LOG_FICHERO);
-                    prPedidosAGuardar.setUri(Paths.get(filePath).toString());
-                    saveAndFlush(prPedidosAGuardar);
-                } else {
-                    controlErrores(userLoggedIn, idProyecto);
+                boolean isAdmin = SecurityUtils.getCurrentUser().getAuthorities()
+                        .stream()
+                        .map(GrantedAuthority::getAuthority).anyMatch(role -> Objects.equals(role, AuthoritiesConstants.RRHH_ADMIN));
+                // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
+                if (proyecto == null && isAdmin) {
+                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
                 }
+
+                //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
+                // si no que sigue en PEDIDO, se permite el guardado
+                else if (proyectoFinalizadoSinEstadoFinalizado != null) {
+                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
+                }
+
+                String nombreCliente = null;
+                prPedidosAGuardar.setProyecto(proyecto);
+                prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
+                prPedidosAGuardar.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                prPedidosAGuardar.setUri(fileName);
+
+                //Guardado del documento del pedido
+                input = multipartFile.getInputStream();
+                String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
+                input.close();
+                log.info(LogConstants.LOG_FICHERO);
+                prPedidosAGuardar.setUri(Paths.get(filePath).toString());
+                saveAndFlush(prPedidosAGuardar);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -524,15 +517,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             log.warn(LogConstants.LOG_PRPEDIDO2, e.getMessage(), e);
             throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
         }
-    }
-
-    /**
-     * Método para validar si el usuario está conectado
-     *
-     * @return el empleado logeado o null si no está conectado
-     */
-    public EmEmpleados validarUsuario() {
-        return SecurityUtils.getCurrentUser();
     }
 
     /**

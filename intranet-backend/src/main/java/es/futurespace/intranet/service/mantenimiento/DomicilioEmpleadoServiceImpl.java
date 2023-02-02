@@ -16,7 +16,7 @@ import java.sql.Date;
 import java.util.List;
 
 @Service
-public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
+public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
 
     private final DomiciliosEmpleadoRepository domiciliosEmpleadoRepository;
 
@@ -26,7 +26,7 @@ public class DomicilioEmpleadoImpl implements DomicilioEmpleadoService {
 
 
     @Autowired
-    public DomicilioEmpleadoImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository) {
+    public DomicilioEmpleadoServiceImpl(DomiciliosEmpleadoRepository domiciliosEmpleadoRepository, EmailService emailService, EmpleadosRepository empleadosRepository) {
         this.domiciliosEmpleadoRepository = domiciliosEmpleadoRepository;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;

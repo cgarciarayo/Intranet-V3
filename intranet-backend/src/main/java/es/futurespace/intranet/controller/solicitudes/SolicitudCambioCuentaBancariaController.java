@@ -50,7 +50,7 @@ public class SolicitudCambioCuentaBancariaController {
             method = RequestMethod.GET)
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogeado = empleadosService.findEmpleadoByIdCia(SecurityUtils.getCurrentUserUidCia());
         String encriptadaBBDD;
         String encriptadaFront;
 
@@ -59,12 +59,7 @@ public class SolicitudCambioCuentaBancariaController {
                 SecurityUtils.getCurrentUserLogin(),
                 RequestMethod.GET);
         try {
-            if (idCiaEmpleado != null) {
-                EmEmpleados empleadoConsultado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
-                encriptadaBBDD = empleadoConsultado.getCuentaBancaria();
-            } else {
-                encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
-            }
+            encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
             if (encriptadaBBDD == null || encriptadaBBDD.equals("")) {
                 encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
             } else {

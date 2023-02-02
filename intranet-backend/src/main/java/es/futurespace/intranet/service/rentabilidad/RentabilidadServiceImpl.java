@@ -268,7 +268,7 @@ public class RentabilidadServiceImpl implements RentabilidadService {
     }
 
     @Override
-    public void deleteEjecution(List<Date> meses, Integer idProyecto) {
+    public void deleteEjecution(List<Date> meses, Integer idProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_INFO_DELETEEJECUTION, userLoggedIn);
         ejecucionesRepository.deleteEjecucionesByIdProyectoAndMonth(idProyecto, meses);

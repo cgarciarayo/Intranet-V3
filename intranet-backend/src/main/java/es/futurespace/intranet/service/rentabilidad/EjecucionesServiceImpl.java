@@ -579,7 +579,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
     ////////////////////////////////////////////////Revisión de permisos//////////////////////////////////////////////
 
-    public Calendar primerViernesMes() {
+    public Calendar primerViernesMes() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_PRIMER_VIERNES, userLoggedIn);
 
@@ -715,7 +715,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      *
      * @param idProyectos los id de los proyectos cuyos estados de rentabilidad hay que recalcular
      */
-    private void recalcularEstadosRentabilidad(List<Integer> idProyectos) {
+    private void recalcularEstadosRentabilidad(List<Integer> idProyectos) throws IntranetException {
 
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
@@ -921,7 +921,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
     @Transactional(rollbackFor = Exception.class)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
-                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException, IntranetException {
 
         //ID del usuario de alta o modificadión: 0
         int idCiaSistema = 0;

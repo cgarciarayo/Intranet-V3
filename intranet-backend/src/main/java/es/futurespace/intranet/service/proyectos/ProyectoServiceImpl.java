@@ -130,16 +130,15 @@ public class ProyectoServiceImpl implements ProyectoService {
                 idProyecto);
 
         ProyectosDTO proyectosDTO = new ProyectosDTO();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
 
-        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
-                || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRT()) || empleadoLogged.getIdCiaEmpleado().equals(pr.getIdCiaRC()) ||
-                empleadoLogged.getIdCiaEmpleado().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
+                || SecurityUtils.getCurrentUserUidCia().equals(pr.getIdCiaRT()) || SecurityUtils.getCurrentUserUidCia().equals(pr.getIdCiaRC()) ||
+                SecurityUtils.getCurrentUserUidCia().equals(pr.getUnidadEjecucion().getIdCiaPM())) {
 
 
             String nombreCliente = pr.getCliente() != null ? pr.getCliente().getNombre() : null;
@@ -379,10 +378,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Override
     public ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        //Empleado logueado
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
         //Lista de roles del empleado
-        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(empleadoLogged.getIdCiaEmpleado());
+        List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         log.info(LogConstants.LOG_UPDATEPROYECTO, userLoggedIn);
         try {
@@ -611,7 +608,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      *
      * @return lista con los empleados
      */
-    public List<EmEmpleados> getEmpleadosCanBeValidators() {
+    public List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_VALIDAR_LIST_EMPLOYEE, userLoggedIn);
         try {
@@ -993,7 +990,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * Método para obtener los proyectos hijos de un proyecto
      */
     @Override
-    public List<PrProyectos> getHijos(Integer idProyecto) {
+    public List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException {
         log.info(LogConstants.LOG_VALID_PROYECTOSHIJOS, SecurityUtils.getCurrentUserLogin(), idProyecto);
         return proyectoRepository.getProyectosHijosCompletos(idProyecto);
     }
@@ -1005,11 +1002,8 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     private void checkRTPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))
+                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
@@ -1020,9 +1014,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      **/
     private void checkRCPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_RESP_COMERCIAL.getNombre()))) {
             log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
@@ -1035,11 +1027,10 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     private void checkDirectorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().filter(
+                rol -> rol.getAuthority().equals(ROLE_DIRECTOR.getNombre())).findAny().orElse(null) == null
+                && SecurityUtils.getCurrentUser().getAuthorities().stream().filter(
+                rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre())).findAny().orElse(null) == null) {
             log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
@@ -1047,9 +1038,9 @@ public class ProyectoServiceImpl implements ProyectoService {
 
     private void checkValidatorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_VALIDADOR.getNombre()))
+                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
@@ -1062,11 +1053,8 @@ public class ProyectoServiceImpl implements ProyectoService {
      */
     private void checkManagerPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
+        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_MANAGER.getNombre()))
+                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }

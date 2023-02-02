@@ -25,6 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -81,7 +82,8 @@ public class VacacionesController {
         Integer userIdOffice;
         if (idCiaEmpleado == -1) {
             userLogin = SecurityUtils.getCurrentUserLogin();
-            userIdOffice = SecurityUtils.getCurrentUser().getIdOficina();
+            EmEmpleados loggedEmpleado = empleadosService.findEmpleadoByIdCia(SecurityUtils.getCurrentUserUidCia());
+            userIdOffice = loggedEmpleado.getIdOficina();
         } else {
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
             userLogin = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
@@ -117,7 +119,7 @@ public class VacacionesController {
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
-           throw e;
+            throw e;
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(VcSolicitudesVacaciones.class, idCiaEmpleado);
@@ -148,10 +150,12 @@ public class VacacionesController {
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre())
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        checkCurrentUserIsLogged(userLoggedIn);
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
@@ -272,11 +276,11 @@ public class VacacionesController {
                             String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.info(e);
+            throw e;
         } catch (Exception e) {
-           log.info(e);
-           throw new IntranetException(e);
+            log.info(e);
+            throw new IntranetException(e);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -639,7 +643,7 @@ public class VacacionesController {
             @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-       checkCurrentUserIsLogged(userLoggedIn);
+        checkCurrentUserIsLogged(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
 
         try {
@@ -817,6 +821,7 @@ public class VacacionesController {
         if (idCiaEmpleado != SecurityUtils.getCurrentUserUidCia())
             throw new IntranetException(ErroresEnum.USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
     }
+
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
         if (userLoggedIn == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);

@@ -39,8 +39,6 @@ public class TipoGestorDocumentacionServiceImpl implements TipoGestorDocumentaci
         try {
             List<CtTiposGestorDocumentacion> tiposGestorDocumentacionList = tipoGestorDocumentacionRepository.findAll();
             log.debug(LogConstants.LOG_TGESTDOC_SIZE, SecurityUtils.getCurrentUserLogin(), tiposGestorDocumentacionList.size());
-            if (log.isTraceEnabled())
-                tiposGestorDocumentacionList.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
             return tiposGestorDocumentacionList;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());

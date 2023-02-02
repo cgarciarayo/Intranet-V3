@@ -26,12 +26,13 @@ public class ProbabilidadesVentaControllerTest {
     private ProbabilidadesVentaService probabilidadesVentaService;
 
     @Before
-    public void init(){
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
     /**
      * Mock CtProbabilidadesVenta
+     *
      * @return CtProbabilidadesVenta
      */
     private CtProbabilidadesVenta mockCtProbabilidadesVenta() {
@@ -49,7 +50,7 @@ public class ProbabilidadesVentaControllerTest {
                     .thenReturn(mockCtProbabilidadesVenta());
 
             result = probabilidadesVentaController.createProbabilidadesVenta(mockCtProbabilidadesVenta());
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -66,11 +67,15 @@ public class ProbabilidadesVentaControllerTest {
         List<CtProbabilidadesVenta> ctProbabilidadesVentaList = new ArrayList<>();
         ctProbabilidadesVentaList.add(mockCtProbabilidadesVenta());
 
-        Mockito.when(probabilidadesVentaService.getAllProbabilidadesVenta(Mockito.anyString(),Mockito.anyBoolean()))
+        Mockito.when(probabilidadesVentaService.getAllProbabilidadesVenta(Mockito.anyString(), Mockito.anyBoolean()))
                 .thenReturn(ctProbabilidadesVentaList);
 
-        result = probabilidadesVentaController.getAllProbabilidadesVenta(true);
-        Assert.assertTrue(!result.isEmpty());
+        try {
+            result = probabilidadesVentaController.getAllProbabilidadesVenta(true);
+            Assert.assertTrue(!result.isEmpty());
+        } catch (IntranetException e) {
+            Assert.fail(e.getLocalizedMessage());
+        }
     }
 
     @Test
@@ -79,11 +84,11 @@ public class ProbabilidadesVentaControllerTest {
         ResponseEntity<CtProbabilidadesVenta> result = null;
 
         try {
-            Mockito.when(probabilidadesVentaService.updateProbabilidadesVenta(Mockito.any(),Mockito.any()))
+            Mockito.when(probabilidadesVentaService.updateProbabilidadesVenta(Mockito.any(), Mockito.any()))
                     .thenReturn(mockCtProbabilidadesVenta());
 
             result = probabilidadesVentaController.updateProbabilidadesVenta(mockCtProbabilidadesVenta());
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -102,11 +107,11 @@ public class ProbabilidadesVentaControllerTest {
             Integer idProbabilidadesVenta = Integer.valueOf(0);
             CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
 
-            Mockito.when(probabilidadesVentaService.getProbabilidadesVenta(Mockito.any(),Mockito.any()))
+            Mockito.when(probabilidadesVentaService.getProbabilidadesVenta(Mockito.any(), Mockito.any()))
                     .thenReturn(ctProbabilidadesVenta);
 
             result = probabilidadesVentaController.getProbabilidadesVenta(idProbabilidadesVenta);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -125,11 +130,11 @@ public class ProbabilidadesVentaControllerTest {
         try {
             Integer idProbabilidadesVenta = Integer.valueOf(0);
 
-            Mockito.when(probabilidadesVentaService.bajaProbabilidadesVenta(Mockito.any(),Mockito.any()))
+            Mockito.when(probabilidadesVentaService.bajaProbabilidadesVenta(Mockito.any(), Mockito.any()))
                     .thenReturn(ctProbabilidadesVenta);
 
             result = probabilidadesVentaController.bajaProbabilidadesVenta(idProbabilidadesVenta);
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {
             Assert.fail();
@@ -137,6 +142,7 @@ public class ProbabilidadesVentaControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         //Assert.assertNotNull(result.getBody());
     }
+
     @Test
     public void testAltaProbabilidadesVenta() {
         MockSecurityTest.mockSecurity();

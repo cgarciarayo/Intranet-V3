@@ -85,7 +85,7 @@ public class ProbabilidadesVentaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
-    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) {
+    public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) throws IntranetException {
         // We measure the execution time of this petition
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 

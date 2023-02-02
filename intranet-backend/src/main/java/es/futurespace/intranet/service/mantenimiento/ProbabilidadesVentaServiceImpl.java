@@ -210,7 +210,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      * @return el tipo de proyecto dado de baja
      */
     @Override
-    public CtProbabilidadesVenta bajaProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) {
+    public CtProbabilidadesVenta bajaProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
 
 
         CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaRepository.findById(idProbabilidadesVenta).get();

@@ -26,6 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -99,9 +100,9 @@ public class ImputacionesActividadController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
 
-       checkCurrentUserIsLogged(userLoggedIn);
+        checkCurrentUserIsLogged(userLoggedIn);
         if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
             throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -169,7 +170,6 @@ public class ImputacionesActividadController {
         log.info(LOG_SAVE_IA, userLogin, RequestMethod.POST);
 
 
-
         checkCurrentUserIsLogged(userLoggedIn);
 
         try {
@@ -210,8 +210,8 @@ public class ImputacionesActividadController {
             boolean saveIALargoPlazo = imputacionesActividadService.saveIALargoPlazo(imputacionLargoPlazo);
             return new ResponseEntity<>(saveIALargoPlazo, httpStatus);
         } catch (Exception e) {
-          log.info(e);
-          throw new IntranetException(ImputacionesActividadController.class, imputacionLargoPlazo);
+            log.info(e);
+            throw new IntranetException(ImputacionesActividadController.class, imputacionLargoPlazo);
         } finally {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -293,8 +293,8 @@ public class ImputacionesActividadController {
                     (fechaInicio, fechaFin, estado, idEmpleadosPorManager);
             return new ResponseEntity<>(consultaEstado, httpStatus);
         } catch (Exception e) {
-          log.info(e);
-          throw new IntranetException(ConsultaEstadoDTO.class);
+            log.info(e);
+            throw new IntranetException(ConsultaEstadoDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
@@ -570,8 +570,8 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList, idRTList, response, userLogged);
 
         } catch (IntranetException e) {
-           log.info(e);
-           throw e;
+            log.info(e);
+            throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -617,10 +617,7 @@ public class ImputacionesActividadController {
                                                             @RequestParam java.sql.Date fechaInicio,
                                                             @RequestParam java.sql.Date fechaFin,
                                                             @RequestParam List<Integer> estadosIAs) throws IntranetException {
-
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer userIdCia = empleadoLogeado.getIdCiaEmpleado();
+        Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
         HttpStatus httpStatus = HttpStatus.OK;
         //comprueba que el empleado que ha iniciado consulta su propia IA
         if (userIdCia == null || userIdCia != idCiaEmpleado.intValue()) {
@@ -634,7 +631,7 @@ public class ImputacionesActividadController {
             log.info(e);
             throw new IntranetException(IAsPasadasDTO.class);
         } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -644,22 +641,7 @@ public class ImputacionesActividadController {
      **/
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERTODASIASEMPLEADOESTADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<IaPeriodoImputaciones>> getAllIaEstados(@RequestParam List<Integer> estadosIAs) throws IntranetException {
-
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleado);
-        try {
-            List<IaPeriodoImputaciones> ias = iaPeriodoImputacionesService.getDataWithOutDates(idCiaEmpleado, estadosIAs);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(IaPeriodoImputaciones.class,estadosIAs);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getDataWithOutDates(SecurityUtils.getCurrentUserUidCia(), estadosIAs));
     }
 
     /**
@@ -674,43 +656,13 @@ public class ImputacionesActividadController {
     ResponseEntity<List<EstadoValidacionManagerDTO>> getSatusManagers(@RequestParam Date fechaInicio,
                                                                       @RequestParam Date fechaFin,
                                                                       @RequestParam List<Integer> idsManagers) throws IntranetException {
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        if (empleadoLogeado == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-
-        try {
-            List<EstadoValidacionManagerDTO> ias = imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(EstadoValidacionManagerDTO.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(imputacionesActividadService.getValidationsManagers(fechaInicio, fechaFin, idsManagers));
     }
 
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPERIODOSMANAGERS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<LinkedHashSet<String>> getFechasManagers(@RequestParam Date fechaInicio,
                                                             @RequestParam Date fechaFin) throws IntranetException {
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(empleadoLogeado);
-
-        try {
-            LinkedHashSet<String> fechas = imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin);
-            return new ResponseEntity<>(fechas, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesActividadController.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin));
     }
 
     /**
@@ -725,48 +677,7 @@ public class ImputacionesActividadController {
     ResponseEntity<List<EstadoValidacionRTDTO>> getSatusRT(@RequestParam Date fechaInicio,
                                                            @RequestParam Date fechaFin,
                                                            @RequestParam List<Integer> idsRT) throws IntranetException {
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(empleadoLogeado);
-
-        try {
-            List<EstadoValidacionRTDTO> ias = imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(EstadoValidacionRTDTO.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
-    }
-
-
-    ///////////////////////////////////////Migración///////////////////////////////////////////
-
-    /**
-     * GET  /ia/migracion
-     * Activa el proceso de migracion de los datos de ia
-     */
-    @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPROCESOMIGRACION_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<String> migracionV2() throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            log.info(LOG_GET_V2IAMIGRATION, userLogin, RequestMethod.GET);
-            Integer result = imputacionesActividadService.migrarDatosV2();
-            return new ResponseEntity<>(HttpStatus.OK);
-        } catch (IntranetException e) {
-          log.info(e);
-          throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesActividadController.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, httpStatus);
-        }
+        return ResponseEntity.ok(imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT));
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////
@@ -781,19 +692,7 @@ public class ImputacionesActividadController {
             @RequestParam java.sql.Date fechaFin,
             @RequestParam(required = false) List<Integer> estadosIAs) throws IntranetException {
 
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(empleadoLogeado);
-        try {
-            List<ImputacionesProyectoDTO> ias = iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, estadosIAs);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesProyectoDTO.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, estadosIAs));
     }
 
     /**
@@ -803,20 +702,7 @@ public class ImputacionesActividadController {
     @GetMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_OBTENERIMPUTACIONESPENDIENTES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>>> getAllIAsFromPastManager(@RequestParam Integer idEstadoImputacion,
                                                                                                                          String vistaOrigen) throws IntranetException {
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleado);
-        try {
-            Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> ias = iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesActividadController.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesPendientesValidar(idEstadoImputacion, vistaOrigen));
     }
 
     /**
@@ -831,21 +717,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getImputationOtherProjects(@RequestParam Date fechaInicio,
                                                                                                               @RequestParam Date fechaFin,
                                                                                                               String vistaOrigen) throws IntranetException {
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleado);
-        try {
-            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> iasOtherProjects = iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen);
-            return new ResponseEntity<>(iasOtherProjects, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesProyectoDTO.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getImputationOtherProjectsInfo(fechaInicio, fechaFin, vistaOrigen));
     }
 
 
@@ -861,27 +733,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>>> getAllIAsForValidationByWeek(@RequestParam java.sql.Date fechaInicio,
                                                                                                                 @RequestParam java.sql.Date fechaFin,
                                                                                                                 @RequestParam Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
-
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleado);
-        try {
-            Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> ias = iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen);
-            return new ResponseEntity<>(ias, httpStatus);
-        } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(e.getEntityName(), e.getErrorKey(), e.getDefaultMessage()))
-                    .body(null);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesActividadController.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, idCiaEmpleado, httpStatus);
-        }
+        return ResponseEntity.ok(iaPeriodoImputacionesService.getImputacionesByPeriodAndState(fechaInicio, fechaFin, idEstadoImputacion, vistaOrigen));
     }
 
     /**
@@ -895,28 +747,15 @@ public class ImputacionesActividadController {
     @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_GUARDARIMPUTACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<HttpStatus> validateIA(@RequestBody List<IaImputacionesHoras> ias, @RequestParam Boolean estado, @RequestParam String comentario)
             throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        try {
-            List<Integer> listaIdImputacion = new ArrayList<>();
-            for (IaImputacionesHoras ia : ias) {
-                if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
-                    listaIdImputacion.add(ia.getIdImputacionProyecto());
-                }
+        List<Integer> listaIdImputacion = new ArrayList<>();
+        for (IaImputacionesHoras ia : ias) {
+            if (!listaIdImputacion.contains(ia.getIdImputacionProyecto())) {
+                listaIdImputacion.add(ia.getIdImputacionProyecto());
             }
-
-            iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado, comentario);
-            return new ResponseEntity<>(httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesActividadController.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
+
+        iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado, comentario);
+        return ResponseEntity.ok().build();
     }
 
     /**
@@ -926,22 +765,7 @@ public class ImputacionesActividadController {
     public ResponseEntity<List<EmEmpleados>> getEmpleadosSinImputacion(@RequestParam Integer idProyecto,
                                                                        @RequestParam String fechaInicio,
                                                                        @RequestParam String fechaFin) throws IntranetException {
-
-
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleado = empleadoLogeado.getIdCiaEmpleado();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleado);
-        try {
-            List<EmEmpleados> empleadosSinImputacion = iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin);
-            return new ResponseEntity<>(empleadosSinImputacion, httpStatus);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
-        }
+        return ResponseEntity.ok(iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin));
     }
 
     /**
@@ -952,25 +776,18 @@ public class ImputacionesActividadController {
                                                               @RequestParam Integer idProyecto,
                                                               @RequestParam String fechaInicio,
                                                               @RequestParam String fechaFin) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
-
-
-        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-            emailService.emailRecordatorioRellenarIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin);
+            emailService.emailRecordatorioRellenarIA(SecurityUtils.getCurrentUserLogin(), empleado, proyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -983,24 +800,18 @@ public class ImputacionesActividadController {
                                                               @RequestParam String fechaInicio,
                                                               @RequestParam String fechaFin,
                                                               @RequestParam String motivoRechazo) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             PrProyectos proyecto = proyectoRepository.findProyectoById(idProyecto);
-            emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
+            emailService.emailAvisoRechazoIA(SecurityUtils.getCurrentUserLogin(), empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
             return new ResponseEntity<>(httpStatus);
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -1014,11 +825,8 @@ public class ImputacionesActividadController {
                                                                          @RequestParam String fechaFin) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        Integer idCiaEmpleadoLoggeado = empleadoLogeado.getIdCiaEmpleado();
         HttpStatus httpStatus = HttpStatus.OK;
 
-        checkCurrentUserIsLogged(idCiaEmpleadoLoggeado);
         try {
             EmEmpleados empleadoManager = empleadosRepository.findByIdCiaEmpleado(idCiaManager)
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -1037,7 +845,7 @@ public class ImputacionesActividadController {
             log.info(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
-            log.info(FINALLY_RESPONSE, empleadoLogeado, httpStatus);
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -1046,13 +854,9 @@ public class ImputacionesActividadController {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
+
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
-        if (empleados == null) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }

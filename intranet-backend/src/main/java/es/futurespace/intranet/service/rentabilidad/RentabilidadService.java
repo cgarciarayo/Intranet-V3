@@ -20,6 +20,6 @@ public interface RentabilidadService {
 
     void getProyectosHijosToUpdateProyectoPadre() throws IntranetException;
 
-    void deleteEjecution(List<Date> meses, Integer idProyecto);
+    void deleteEjecution(List<Date> meses, Integer idProyecto) throws IntranetException;
 
 }

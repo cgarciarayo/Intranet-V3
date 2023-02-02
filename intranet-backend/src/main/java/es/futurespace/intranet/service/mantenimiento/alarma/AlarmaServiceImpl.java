@@ -18,7 +18,7 @@ import java.util.Objects;
 
 @Service
 public class AlarmaServiceImpl implements AlarmaService {
-    private static final Logger log = LoggerFactory.getLogger(AlarmaService.class);
+    private static final Logger log = LoggerFactory.getLogger(AlarmaServiceImpl.class);
     private final IAuthenticationFacade principal;
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
