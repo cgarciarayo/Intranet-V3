@@ -790,7 +790,6 @@ export default {
      * Metodo que valida los requisitos
      */
     validar() {
-      console.log(this.$refs.form.validate())
       return this.$refs.form.validate()
     },
     guardarRolSelector(){
