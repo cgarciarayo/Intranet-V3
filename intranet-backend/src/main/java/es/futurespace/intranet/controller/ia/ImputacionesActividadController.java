@@ -4,6 +4,7 @@ import es.futurespace.intranet.dto.ia.*;
 import es.futurespace.intranet.entity.ia.CtEstadosImputaciones;
 import es.futurespace.intranet.entity.ia.IaImputacionesHoras;
 import es.futurespace.intranet.entity.ia.IaPeriodoImputaciones;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
@@ -98,7 +99,7 @@ public class ImputacionesActividadController {
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-            List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+            List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
             if (!listRoles.contains("ROLE_ADMIN") && userUidCia != idCiaEmpleado.intValue()) {
                 log.error(LOG_ERROR_CONSULTAIA, ImputacionesActividadController.class.getSimpleName());
                 throw new IntranetException(ErrorConstants.MSGERROR_NO_PUEDE_CONSULTAR_IA + ErroresEnum.UNAUTHORIZED);
@@ -516,7 +517,7 @@ public class ImputacionesActividadController {
             return imputacionesActividadService.getStatusValidationsExcel(fechaInicio, fechaFin, idManagerList,
                     idRTList, response, userLogged);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         } finally {
             log.info(FINALLY_RESPONSE, userLogged, HttpStatus.OK);
@@ -536,7 +537,7 @@ public class ImputacionesActividadController {
             List<CtEstadosImputaciones> estados = ctEstadosImputacionesService.getAll();
             return new ResponseEntity<>(estados, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(CtEstadosImputaciones.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -565,7 +566,7 @@ public class ImputacionesActividadController {
             List<IAsPasadasDTO> ias = iaPeriodoImputacionesService.getData(idCiaEmpleado, fechaInicio, fechaFin, estadosIAs);
             return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(IAsPasadasDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, HttpStatus.OK);
@@ -588,7 +589,7 @@ public class ImputacionesActividadController {
             List<IaPeriodoImputaciones> ias = iaPeriodoImputacionesService.getDataWithOutDates(idCiaEmpleado, estadosIAs);
             return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(IaPeriodoImputaciones.class,estadosIAs);
         } finally {
             log.info(FINALLY_RESPONSE, empleadoLogeado, HttpStatus.OK);
@@ -633,7 +634,7 @@ public class ImputacionesActividadController {
             LinkedHashSet<String> fechas = imputacionesActividadService.getPeriodosValidaciones(fechaInicio, fechaFin);
             return new ResponseEntity<>(fechas, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -660,7 +661,7 @@ public class ImputacionesActividadController {
             List<EstadoValidacionRTDTO> ias = imputacionesActividadService.getValidationsRT(fechaInicio, fechaFin, idsRT);
             return new ResponseEntity<>(ias, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(EstadoValidacionRTDTO.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -819,7 +820,7 @@ public class ImputacionesActividadController {
             iaPeriodoImputacionesService.validateIAByIdImputacionProyecto(listaIdImputacion, estado, comentario);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -841,7 +842,7 @@ public class ImputacionesActividadController {
             List<EmEmpleados> empleadosSinImputacion = iaImputacionesHorasService.getEmpleadosSinImputacion(idProyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(empleadosSinImputacion, HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(EmEmpleados.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -866,7 +867,7 @@ public class ImputacionesActividadController {
             emailService.emailRecordatorioRellenarIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -892,7 +893,7 @@ public class ImputacionesActividadController {
             emailService.emailAvisoRechazoIA(userLoggedIn, empleado, proyecto, fechaInicio, fechaFin, motivoRechazo);
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
@@ -924,7 +925,7 @@ public class ImputacionesActividadController {
             }
             return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            log.info(e);
+            log.error(e);
             throw new IntranetException(ImputacionesActividadController.class);
         } finally {
             log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);

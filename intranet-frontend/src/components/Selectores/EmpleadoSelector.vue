@@ -229,7 +229,6 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      console.log(this.$route)
 
       if (this.$route.name !== GESTION_PROYECTOS) {
         if (this.flagManagers) {
@@ -248,7 +247,7 @@ export default {
           this.originView = GET_RC
         }
       }
-      console.log(this.originView)
+
 
 
       let params = {
