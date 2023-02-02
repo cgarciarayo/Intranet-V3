@@ -30,7 +30,8 @@ public class LDAPAuthenticationProvider implements AuthenticationProvider {
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-        Filter filter = new EqualsFilter("uid", authentication.getName());
+        Integer uid = ((AuthenticatedUser) authentication.getDetails()).getUid();
+        Filter filter = new EqualsFilter("uid", uid);
         boolean authenticate = ldapTemplate.authenticate(LdapUtils.emptyLdapName(), filter.encode(), authentication.getCredentials().toString());
         if (authenticate) {
             UserDetails userDetails = new User(authentication.getName(), authentication.getCredentials().toString()
