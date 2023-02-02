@@ -348,6 +348,8 @@ public class LogConstants {
     public static final String LOG_CT_COMPROMISOS  = "[{}] CtCompromisos = {}";
     public static final String LOG_UPDATE_ID_COMPROMISOS  = "[{}] Actualizando compromiso con id[{}]";
     public static final String LOG_CTCOMPROMISOS_NOT_EXIST  = "[{}] Trying to update non existent CtCompromisos. Throwing {}";
+    public static final String LOG_COCOMPANIAS_NOT_EXIST  = "[{}] Trying to update non existent CoCompanias. Throwing {}";
+
     public static final String LOG_CTCOMPROMISOS_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}";
     public static final String LOG_COCOMPANIA_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CoCompania con id[{}] no existente. Lanzando {}";
 
@@ -356,8 +358,11 @@ public class LogConstants {
 
     public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
     public static final String LOG_COCOMPANIA_BAJA  = "[{}] CoCompania con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+    public static final String LOG_UPDATE_ID_COMPANIAS  = "[{}] Actualizando companias con id[{}]";
 
     public static final String LOG_CTCOMPROMISOS_ALTA  = "[{}] CtCompromisos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_COCOMPANIAS_ALTA  = "[{}] CoCompanias con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+
     public static final String LOG_COMPROMISOS  = "[{}] compromiso = ";
     public static final String LOG_COMPROMISOS_ID_NULL  = "[{}] compromiso con id[{}] = null. Lanzando {}";
     public static final String LOG_NOMBRE_VALID  = "[{}] Validando nombre [{}]";
@@ -959,6 +964,8 @@ public class LogConstants {
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
     public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
+
+    public static final String LOG_ALTA_COMPANIA= "[{}] {} - alta compania id[{}]";
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";

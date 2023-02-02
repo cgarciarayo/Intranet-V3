@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.companias.CompaniasUtil;
@@ -190,6 +191,48 @@ public class CompaniaServiceImpl implements CompaniaService {
             log.error(LOG_ERROR_RESPONSE,userLoggedIn,e.getClass().getSimpleName(),e.getMessage());
             errorLog.error(ERROR_LOG,userLoggedIn,Utilities.printStackTrace(e));
             throw e;
+        }
+    }
+
+    @Override
+    public CoCompania altaCompania(CoCompania compania, String userLoggedIn) throws Exception {
+        try{
+            CoCompania oldCompania = companiaRepository.findById(compania.getIdCompania()).get();
+            if(compania!=null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compania);
+                validateNombre(compania.getNombre(),userLoggedIn);
+                log.debug(LOG_UPDATE_ID_COMPANIAS,userLoggedIn,compania.getIdCompania());
+                oldCompania.setFechaBaja(null);
+                oldCompania.setIdCiaUsuarioBaja(null);
+                oldCompania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldCompania.setFechaAlta(new Date(System.currentTimeMillis()));
+                companiaRepository.save(oldCompania);
+
+                log.debug(LOG_COCOMPANIAS_ALTA,userLoggedIn,compania,compania.getIdCiaUsuarioAlta(),compania.getFechaAlta());
+
+                return oldCompania;
+            } else {
+                log.error(LOG_COCOMPANIAS_NOT_EXIST,userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum. COMPANY_NOT_FOUND);
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
+        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
+        if (nombre == null) {
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+        if (nombre.length() > 60) {
+            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
         }
     }
 

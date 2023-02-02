@@ -243,6 +243,25 @@ public class CompaniaController {
             log.info(FINALLY_RESPONSE,userLoggedIn,httpStatus);
         }
     }
+    @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_ALTA_COMPROMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<CoCompania> altaCompania(@RequestBody CoCompania compania) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        HttpStatus httpStatus = HttpStatus.OK;
+        log.info(LogConstants.LOG_ALTA_COMPANIA,userLoggedIn,RequestMethod.PUT);
+        try {
+            checkCurrentUserIsLogged(userLoggedIn);
+            CoCompania coCompania=companiaService.altaCompania(compania,userLoggedIn);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CoCompania.class.getName(),compania.getIdCompania().toString())).body(coCompania);
+        } catch (IntranetException e){
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CoCompania.class, compania);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
 
     /**
      * Valida que el usuario que llame al método sea valido
