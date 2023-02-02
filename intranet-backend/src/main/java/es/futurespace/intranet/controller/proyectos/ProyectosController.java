@@ -450,7 +450,7 @@ public class ProyectosController {
             modelAndView.setStatus(httpStatus);
             return modelAndView;
         } catch (IntranetException e) {
-           log.info(e);
+           log.error(e);
            throw e;
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);

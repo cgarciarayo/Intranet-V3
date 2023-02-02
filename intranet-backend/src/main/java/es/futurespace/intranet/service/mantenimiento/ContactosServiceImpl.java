@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -32,9 +33,13 @@ public class ContactosServiceImpl implements ContactosService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final  ContactosRepository contactosRepository;
+    private final ClienteRepository clienteRepository;
+
+
     @Autowired
-    public ContactosServiceImpl(ContactosRepository contactosRepository) {
+    public ContactosServiceImpl(ContactosRepository contactosRepository, ClienteRepository clienteRepository) {
         this.contactosRepository = contactosRepository;
+        this.clienteRepository = clienteRepository;
     }
 
     /**
@@ -89,10 +94,12 @@ public class ContactosServiceImpl implements ContactosService {
         log.info(LogConstants.LOG_CREATE_CONTACT, userLoggedIn);
         try {
             // Validamos que el contacto tiene un cliente asociado (obligatorio)
-            if(ctContactos.getCliente() == null){
+
+
+            if(!clienteRepository.existsById(ctContactos.getIdCliente())){
                 log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
                         IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
+                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
             }
             if(ctContactos.getCliente().getIdCliente() == null){
                 log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,

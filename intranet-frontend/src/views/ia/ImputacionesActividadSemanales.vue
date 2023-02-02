@@ -234,9 +234,7 @@ export default {
   name: 'imputacionActividadSemanal',
 
   beforeRouteLeave(to, from, next) {
-
     if (!this.rowsEquals(this.rows, this.rowsBeginning)) {
-
       this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), false, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -246,7 +244,6 @@ export default {
               });
               p1.then(value => {
                 if (value) {
-
                   next()
                 }
               })
@@ -447,14 +444,14 @@ export default {
         let i = 0
         rows.forEach(row => {
           if ((row.actividad !== null && rows2[i].actividad !== null && row.actividad.idTipoActividad !== rows2[i].actividad.idTipoActividad) ||
-              (row.actividad !== null && rows2[i].actividad === null) || (row.actividad === null && rows2[i].actividad !== null) ||
-              row.dias[0].L !== rows2[i].dias[0].L ||
-              row.dias[0].M !== rows2[i].dias[0].M ||
-              row.dias[0].X !== rows2[i].dias[0].X ||
-              row.dias[0].J !== rows2[i].dias[0].J ||
-              row.dias[0].V !== rows2[i].dias[0].V ||
-              row.dias[0].S !== rows2[i].dias[0].S ||
-              row.dias[0].D !== rows2[i].dias[0].D) {
+              (row.actividad !== null && rows2[i].actividad == null) || (row.actividad == null && rows2[i].actividad !== null) ||
+              row.dias[0].L.hora !== rows2[i].dias[0].L.hora ||
+              row.dias[0].M.hora !== rows2[i].dias[0].M.hora ||
+              row.dias[0].X.hora !== rows2[i].dias[0].X.hora ||
+              row.dias[0].J.hora !== rows2[i].dias[0].J.hora ||
+              row.dias[0].V.hora !== rows2[i].dias[0].V.hora ||
+              row.dias[0].S.hora !== rows2[i].dias[0].S.hora ||
+              row.dias[0].D.hora !== rows2[i].dias[0].D.hora) {
             equals = false
           }
           i++

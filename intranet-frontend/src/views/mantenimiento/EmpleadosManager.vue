@@ -267,7 +267,7 @@ export default {
             managerSelectedAux.push(manager.idCiaEmpleado)
           }
         }
-        console.log(managerSelectedAux)
+
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
               this.desactivarSpinner()

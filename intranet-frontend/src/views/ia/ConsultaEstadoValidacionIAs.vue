@@ -1,9 +1,9 @@
 <template>
   <div>
-    <load-spinner 
-            :dialogLoadSpinner="dialogLoadSpinner"
-            :message="message"
-            />
+    <load-spinner
+        :dialogLoadSpinner="dialogLoadSpinner"
+        :message="message"
+    />
     <dialog-avisos
         ref="modalDialog"
         :string="stringAviso"
@@ -18,59 +18,59 @@
     >
     </dialog-avisos>
     <componente-cabecera
-                  ref="componenteCabecera"
-                  :pageTitle="this.pageTitle"
-                  :flagInitialDate="true"
-                  :flagFinalDate="true"
-                  :flag-expand-date-range="true"
-                  :flagManagers="true"
-                  :flagRT="true"
-                  :searchFunction="searchStatusValidations"
-                  :exportFunction="confirmExport"
-                  />
+        ref="componenteCabecera"
+        :pageTitle="this.pageTitle"
+        :flagInitialDate="true"
+        :flagFinalDate="true"
+        :flag-expand-date-range="true"
+        :flagManagers="true"
+        :flagRT="true"
+        :searchFunction="searchStatusValidations"
+        :exportFunction="confirmExport"
+    />
 
-       <!-- tabla con los datos de los estados de managers -->
-        <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalManagers" >
-          <v-row class="pa-6" justify="center">
-            <div><h2>{{ $t("lManagers") }}</h2></div>
-          </v-row>
-          <v-col v-for="(manager,i) in this.listaFinalManagers" :key="i">
-            <componenteTabla
-                       class="mx-n3"
-                      :elements="manager.empleados"
-                      :headers="headersManager"
-                      :flagValidacionIA="true"
-                      :flag-title="true"
-                      :card-title="manager.idCiaEmpleado +' - '+ manager.nombre"
-                      :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+    <!-- tabla con los datos de los estados de managers -->
+    <div elevation="0" class="rounded-xl mt-5" fluid v-if="finalManagers">
+      <v-row class="pa-6" justify="center">
+        <div><h2>{{ $t("lManagers") }}</h2></div>
+      </v-row>
+      <v-col v-for="(manager,i) in this.listaFinalManagers" :key="i">
+        <componenteTabla
+            class="mx-n3"
+            :elements="manager.empleados"
+            :headers="headersManager"
+            :flagValidacionIA="true"
+            :flag-title="true"
+            :card-title="manager.idCiaEmpleado +' - '+ manager.nombre"
+            :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                               status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
-                            />
-          </v-col>
-        </div>
+        />
+      </v-col>
+    </div>
 
-      <!-- tabla con los datos de los estados de responsables tecnicos -->
-        <div  elevation="0"  class="rounded-xl mt-5" fluid v-if="finalRTs">
-          <v-row class="pa-6" justify="center">
-              <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
-          </v-row>
-          <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
-            <componenteTabla
-                     class="mx-n3"
-                    :elements="rt.projects"
-                    :headers="headersRT"
-                    :flagValidacionIA="true"
-                    :flag-title="true"
-                    :card-title=" rt.idCiaEmpleado + ' - ' + rt.nombre"
-                    :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
+    <!-- tabla con los datos de los estados de responsables tecnicos -->
+    <div elevation="0" class="rounded-xl mt-5" fluid v-if="finalRTs">
+      <v-row class="pa-6" justify="center">
+        <div><h2>{{ $t("lRoleFilter1s") }}</h2></div>
+      </v-row>
+      <v-container fluid v-for="(rt,e) in this.listaFinalRTs" :key="e">
+        <componenteTabla
+            class="mx-n3"
+            :elements="rt.projects"
+            :headers="headersRT"
+            :flagValidacionIA="true"
+            :flag-title="true"
+            :card-title=" rt.idCiaEmpleado + ' - ' + rt.nombre"
+            :class="{status_validation_table_dark: isDark, status_validation_table_light: !isDark,
                             status_validation_header_light: !isDark, status_validation_header_dark: isDark }"
-                          />
-          </v-container>
-        </div>
+        />
+      </v-container>
+    </div>
   </div>
 </template>
 <script>
 
-import { imputacionesActividadService } from "../../services/ia/imputacionesActividad.service";
+import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.service";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from '../../components/ComponenteCabecera.vue';
 import componenteTabla from "@/components/ComponenteTabla";
@@ -79,7 +79,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 
 export default {
   name: "consultaEstadoValidacion",
-  mixins:[dateFormatting],
+  mixins: [dateFormatting],
 
   components: {
     ComponenteCabecera,
@@ -94,10 +94,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       // Fechas de inicio y fin
@@ -120,7 +120,7 @@ export default {
       //Spinner
       dialogLoadSpinner: false,
       message: '',
-    
+
     };
   },
   computed: {
@@ -129,38 +129,86 @@ export default {
     },
     headersManager() {
       let header = [];
-      let p = { text: this.$t("lCode"), value: "idCiaEmpleado", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
+      let p = {
+        text: this.$t("lCode"),
+        value: "idCiaEmpleado",
+        width: "100",
+        align: "left",
+        sortable: false,
+        class: "headerTableColor"
+      }
       header.push(p);
-      let q = { text: this.$t("lEmployee"), value: "nombre", width: "200", align: "left", sortable: false ,class: "headerTableColor" }
+      let q = {
+        text: this.$t("lEmployee"),
+        value: "nombre",
+        width: "200",
+        align: "left",
+        sortable: false,
+        class: "headerTableColor"
+      }
       header.push(q)
       // creamos las cebeceras de fechas
-      this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.') , value: periodo, width: "130", align: "center", sortable: false ,class: "headerTableColor" }
+      this.periodosManagers.forEach(function (periodo) {
+        let ob = {
+          text: periodo.split('/').join('.'),
+          value: periodo,
+          width: "130",
+          align: "center",
+          sortable: false,
+          class: "headerTableColor"
+        }
         header.push(ob)
       })
       return header;
     },
     headersRT() {
       let header = [];
-      let o = { text: this.$t("lCode"), value: "codigo", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
+      let o = {
+        text: this.$t("lCode"),
+        value: "codigo",
+        width: "100",
+        align: "left",
+        sortable: false,
+        class: "headerTableColor"
+      }
       header.push(o)
-      let r = { text: this.$t("lProject"), value: "nombre", width: "100", align: "left", sortable: false ,class: "headerTableColor" }
+      let r = {
+        text: this.$t("lProject"),
+        value: "nombre",
+        width: "100",
+        align: "left",
+        sortable: false,
+        class: "headerTableColor"
+      }
       header.push(r)
       // creamos las cebeceras de fechas
-      this.periodosManagers.forEach(function(periodo){
-        let ob = { text: periodo.split('/').join('.'), value: periodo, width: "100", align: "center", sortable: false ,class: "headerTableColor" }
+      this.periodosManagers.forEach(function (periodo) {
+        let ob = {
+          text: periodo.split('/').join('.'),
+          value: periodo,
+          width: "100",
+          align: "center",
+          sortable: false,
+          class: "headerTableColor"
+        }
         header.push(ob)
       })
       return header;
     },
-     isDark(){
+    isDark() {
       return this.$vuetify.theme.dark
     }
   },
 
   methods: {
+    activarSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
 
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -168,7 +216,7 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
 
     getPeriodoByDate(date) {
@@ -187,24 +235,26 @@ export default {
     listaEmpleadosManager() {
       let lista = [];
       //creamos la lista a mostrar en la tabla de managers
-      this.statusValidationsManagers.forEach(function(manager) {
+      this.statusValidationsManagers.forEach(function (manager) {
         let ob = {
-              idCiaEmpleado: manager.idCiaEmpleado,
-              nombre: manager.nombre,
-              empleados: []
+          idCiaEmpleado: manager.idCiaEmpleado,
+          nombre: manager.nombre,
+          empleados: []
+        }
+        manager.empleados.forEach(function (empleado) {
+          let emp = {
+            idCiaEmpleado: empleado.idCiaEmpleado,
+            nombre: empleado.nombre
           }
-          manager.empleados.forEach(function(empleado){
-            let emp = {
-              idCiaEmpleado: empleado.idCiaEmpleado,
-              nombre: empleado.nombre
+          empleado.periodos.forEach(function (fecha) {
+            emp[fecha.periodo] = {
+              value: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
+              color: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'
             }
-            empleado.periodos.forEach(function(fecha){
-              emp[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
-                                      color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
-           })
-           ob.empleados.push(emp)
           })
-          lista.push(ob)
+          ob.empleados.push(emp)
+        })
+        lista.push(ob)
       })
       this.listaFinalManagers = lista
     },
@@ -212,179 +262,177 @@ export default {
     listaProyectosRTs() {
       let listaRT = [];
       //creamos la lista a mostrar en la tabla de RT
-      this.statusValidationsRTs.forEach(function(validation) {
-          let rt = {
-            idCiaEmpleado: validation.idCiaEmpleado,
-            nombre: validation.nombre,
-            projects: []
+      this.statusValidationsRTs.forEach(function (validation) {
+        let rt = {
+          idCiaEmpleado: validation.idCiaEmpleado,
+          nombre: validation.nombre,
+          projects: []
+        }
+        validation.proyectos.forEach(function (proyecto) {
+          let pro = {
+            codigo: proyecto.codigo,
+            nombre: proyecto.nombre
           }
-          validation.proyectos.forEach(function(proyecto){
-            let pro = {
-              codigo: proyecto.codigo,
-              nombre: proyecto.nombre
+          proyecto.periodos.forEach(function (fecha) {
+            pro[fecha.periodo] = {
+              value: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
+              color: fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'
             }
-            proyecto.periodos.forEach(function(fecha){
-              pro[fecha.periodo] =  { value :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente',
-                                      color :fecha.estado === 'Validada' ? fecha.estado : 'Pendiente'}
-            })
-            rt.projects.push(pro)
           })
-          listaRT.push(rt)
+          rt.projects.push(pro)
+        })
+        listaRT.push(rt)
       })
-    this.listaFinalRTs = listaRT
+      this.listaFinalRTs = listaRT
     },
 
-    getPeriodos(){
-      imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]),(this.getPeriodoByDate(this.fechaFin)[6]))
-      .then((response) =>{
-        this.periodosManagers = response.data
-      })
-      .catch((error) => {
-        console.log(error)
-      })
+    getPeriodos() {
+      imputacionesActividadService.getPeriodosValidations((this.getPeriodoByDate(this.fechaInicio)[0]), (this.getPeriodoByDate(this.fechaFin)[6]))
+          .then((response) => {
+            this.periodosManagers = response.data
+          })
+          .catch((error) => {
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
     },
 
 
-    confirmExport(){
+    confirmExport() {
       this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
       this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
-      if(this.managerSelectedIds.length===0 && this.rTSelectedIds.length===0){
-        this.gestionAvisos('question',this.$t('tExportIAValidationStatus'),this.$t('lExportIAValidationStatus'), true, true)
+      if (this.managerSelectedIds.length === 0 && this.rTSelectedIds.length === 0) {
+        this.gestionAvisos('question', this.$t('tExportIAValidationStatus'), this.$t('lExportIAValidationStatus'), true, true)
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
                 this.exportFichajes()
               }
             })
-      }else{
+      } else {
         this.exportFichajes()
       }
     },
 
     exportFichajes() {
       this.message = this.$t('lProcessingExcel')
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       //establecemos el valor de las variables accediendo al valor del componente hijo
-      this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
 
-      imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]),this.fechaFin,this.managerSelectedIds,this.rTSelectedIds)
-        .then((response) => {
-          const url = window.URL.createObjectURL(new Blob([response.data]))
-          const link = document.createElement("a")
-          link.href = url
-          link.setAttribute("download", "IAsEstadoValidaciones." + this.fechaInicio +"_"+this.fechaFin+".xlsx")
-          document.body.appendChild(link)
-          link.click()
-          this.dialogLoadSpinner = false
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          console.log(error)
-        })
+      imputacionesActividadService.exportIAsConsultaEstadoValidaciones((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds, this.rTSelectedIds)
+          .then((response) => {
+            const url = window.URL.createObjectURL(new Blob([response.data]))
+            const link = document.createElement("a")
+            link.href = url
+            link.setAttribute("download", "IAsEstadoValidaciones." + this.fechaInicio + "_" + this.fechaFin + ".xlsx")
+            document.body.appendChild(link)
+            link.click()
+            this.desactivaSpinner()
+          })
+          .catch((error) => {
+            this.desactivaSpinner()
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+          })
     },
 
     searchStatusValidations() {
       this.message = this.$t('lPerformingSearch')
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
 
       this.finalManagers = false
       this.finalRTs = false
       //establecemos el valor de las variables accediendo al valor del componente hijo
-      this.fechaInicio =this.$refs.componenteCabecera.filterInitialDate
+      this.fechaInicio = this.$refs.componenteCabecera.filterInitialDate
       this.fechaFin = this.$refs.componenteCabecera.filterFinalDate
       this.managerSelectedIds = this.$refs.componenteCabecera.managerSelectedIds
       this.rTSelectedIds = this.$refs.componenteCabecera.rtsSelectedIds
 
-      if(this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0){
-       // consultamos RT
-       this.getRTStatusValidations().then((response) => {
-         if(response === 0){
-           this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
-         }
-       })
-          
-      }else if(this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0){
-          //consultamos manager
-          this.getManagerStatusValidations().then((response) => {
-            if(response === 0){
-              this.dialogLoadSpinner = false
-              this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
-            }
+      if (this.rTSelectedIds.length !== 0 && this.managerSelectedIds.length === 0) {
+        // consultamos RT
+        this.getRTStatusValidations().then((response) => {
+          if (response === 0) {
+            +
+                this.desactivaSpinner()
+            this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
+          }
+        })
+
+      } else if (this.rTSelectedIds.length === 0 && this.managerSelectedIds.length !== 0) {
+        //consultamos manager
+        this.getManagerStatusValidations()
+            .then((response) => {
+              if (response === 0) {
+                this.desactivaSpinner()
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
+              }
             })
-          
-      }else {
+            .catch((error) => {
+              this.desactivaSpinner()
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            })
+
+      } else {
         // si no se han seleccionado ids de managers ni RT se realizan las dos consultas
         //consultamos manager y RT utilizando el encadenamiento de promesas
         let result1 = 0
         let result12 = 0
         this.getManagerStatusValidations().then((response) => {
           result1 = response
-          this.getRTStatusValidations().then((res) => {result12 = res}).then(() => {
-            if(result1 === 0 && result12 === 0) {
-              this.gestionAvisos("warning", this.$t("tInfoAlert"),this.$t("tNoDataAvailable"), false, false)
-            }else {
+          this.getRTStatusValidations().then((res) => {
+            result12 = res
+          }).then(() => {
+            if (result1 === 0 && result12 === 0) {
+              this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("tNoDataAvailable"), false, false)
             }
-           })
-         })
-   
-        }
+            this.desactivaSpinner()
+          })
+        })
+
+      }
     },
     //Método para obtener validaciones del Manager
-    getManagerStatusValidations(){
-     return new Promise((resolve) => {
+    getManagerStatusValidations() {
+      return new Promise((resolve) => {
         imputacionesActividadService.getStatusValidationsManagers((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.managerSelectedIds)
-        .then((response) => {
-          this.dialogLoadSpinner = false
-          this.statusValidationsManagers = response.data
-            if (this.statusValidationsManagers.length !== 0) {
-              this.finalManagers = true
-              this.getPeriodos()
-              this.listaEmpleadosManager()
-            }
-            resolve(this.statusValidationsManagers.length)
-        })
-        .catch((error) => {
-          console.log(error); 
+            .then((response) => {
+              this.desactivaSpinner()
+              this.statusValidationsManagers = response.data
+              if (this.statusValidationsManagers.length !== 0) {
+                this.finalManagers = true
+                this.getPeriodos()
+                this.listaEmpleadosManager()
+              }
+              resolve(this.statusValidationsManagers.length)
+            })
+            .catch((error) => {
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            })
+
       })
-
-     }) 
-    }, 
-    //Método para obtener validaciones del Responsable Técnico
-    getRTStatusValidations(){
-     return new Promise((resolve) => {
-        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
-        .then((response) => {
-          this.dialogLoadSpinner = false
-          this.statusValidationsRTs = response.data
-          if(this.statusValidationsRTs.length !== 0){
-            this.listaProyectosRTs()
-            this.finalRTs = this.statusValidationsRTs.length !== 0
-            this.getPeriodos()
-          }
-         resolve(this.statusValidationsRTs.length)
-        })
-        .catch((error) =>{
-          console.log(error)
-        })
-
-     }) 
     },
-   
+    //Método para obtener validaciones del Responsable Técnico
+    getRTStatusValidations() {
+      return new Promise((resolve) => {
+        imputacionesActividadService.getStatusValidationsRT((this.getPeriodoByDate(this.fechaInicio)[0]), this.fechaFin, this.rTSelectedIds)
+            .then((response) => {
+              this.desactivaSpinner()
+              this.statusValidationsRTs = response.data
+              if (this.statusValidationsRTs.length !== 0) {
+                this.listaProyectosRTs()
+                this.finalRTs = this.statusValidationsRTs.length !== 0
+                this.getPeriodos()
+              }
+              resolve(this.statusValidationsRTs.length)
+            })
+            .catch((error) => {
+              this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"]), false, false);
+            })
+
+      })
+    },
+
   },
 
 };
 </script>
-<style scoped>
-.Pendiente {
-  background-color: #F5B7B1;
-}
-
-.Validada {
-  background-color: #7DCEA0;
-}
-
-.Ninguno {
-  background-color: #e0dbd7;
-}
-</style>

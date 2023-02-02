@@ -73,7 +73,6 @@ function requireAuth (to, from, next){
 }
 
 function requireAdmin (to, from, next){
-    console.log(isAdmin())
     if (!isAdmin()) {
         next('/error/403')
         return
