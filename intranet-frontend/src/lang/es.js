@@ -544,6 +544,7 @@ const messages = {
     tCurrentAddress: 'Domicilio Habitual',
     tDaysConsumed: 'Días consumidos',
     tDeactivateItem: 'Dar de baja el registro',
+    tActivateItem: 'Activar el registro',
     tDeleteImputation: 'Confirmar eliminación de una imputación',
     tDeleteItem: 'Eliminar el registro',
     tDocuments: 'Documentos',
