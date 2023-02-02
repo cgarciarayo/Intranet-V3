@@ -4,6 +4,8 @@
                          :search="userTextFilter"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
+                         :filter-active-function="getCommitments" 
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -35,7 +37,8 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
-                                   :call-delete="deleteItem" 
+                                   :call-delete="deleteItem"
+                                   :call-active-item = "activateItem" 
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
@@ -97,6 +100,7 @@ export default {
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
       userTextFilter: '',
+      filterActive: true,
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       editedIndex: -1,
       editedItem: {
@@ -196,6 +200,17 @@ export default {
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
+    },
+    activateItem (item) {
+      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateCommitment(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+      })
     },
     close () {
       if(!this.nuevo){
@@ -306,12 +321,39 @@ export default {
           this.retrieveCompanias()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
-        
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     
+    },
+    activateCommitment (item) {
+      companiaService.activateCommitment(item)
+        .then(() => {
+          this.getCommitments()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    getCommitments () {
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
+      this.message = this.$t('lPerformingSearch')
+      this.filterActive = this.$refs.componenteCabecera.filterActive 
+      this.elements = []
+      companiaService.getCompaniaPageable()
+        .then((response) => {
+          this.dialogLoadSpinner = false
+          this.elements = response.data
+        })
+        .catch((error) => {
+          this.dialogLoadSpinner = false
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
     },
     deleteItemConfirm () {
       this.deleteCommitment()
