@@ -34,7 +34,6 @@ public class IntranetException extends Exception {
     public IntranetException(ErroresEnum invalidCode) {
         this.errorKey = invalidCode.getCode();
         this.defaultMessage = invalidCode.getValue();
-
     }
 
     public IntranetException(Class<?> clazz, Object property) {

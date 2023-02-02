@@ -24,6 +24,6 @@ public interface EstadosProyectoService {
 
     List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive);
 
-    CtEstadosProyecto avtivarEstadosProyecto(CtEstadosProyecto estadoPoyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto, String userLoggedIn) throws Exception;
 
 }

@@ -1022,7 +1022,6 @@ public class LogConstants {
     //////////////////////Sectores controller//////////////////////
     public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
 
-    public static final String LOG_ALTA_SECTOR = "[{}] {} -  alta sectores";
     public static final String LOG_ACTIVAR_SECTOR = "[{}] {} -  alta sectores";
 
     public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
@@ -1037,7 +1036,7 @@ public class LogConstants {
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
     public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
-    public static final String LOG_ALTA_TIPODESARROLLO = "[{}] {} - alta tipo desarrollo id[{}]";
+    public static final String LOG_ACTIVAR_TIPODESARROLLO = "[{}] {} - activar tipo desarrollo id[{}]";
     public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
     public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
     public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
@@ -1082,7 +1081,11 @@ public class LogConstants {
     public static final String LOG_ALTA_UNIDADEJECUCION = "[{}] {} - alta unidad ejecucion id[{}]";
     //public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
     //public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
-
+        public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
+    public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
+    public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
     //////////////////////ValoresController controller//////////////////////
     public static final String LOG_CREATE_VALORES = "[{}] {} -  create valores";
     public static final String LOG_GET_ALLVALORES = "[{}] {} -  getAll valores";

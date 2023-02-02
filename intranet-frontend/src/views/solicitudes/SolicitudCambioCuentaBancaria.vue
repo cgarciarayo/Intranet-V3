@@ -295,7 +295,6 @@ export default {
           this.sendNewAccount()
           this.close()
         } else {
-          console.log('error');
           this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'), false, false)
         }
       }

@@ -197,14 +197,14 @@ public class CompromisosController {
             log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
-    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtCompromisos> altaCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
+    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTIVAR_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtCompromisos> activarCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_COMPROMISOS, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtCompromisos retrievedCompromiso = compromisosService.altaCompromiso(compromiso, userLoggedIn);
+            CtCompromisos retrievedCompromiso = compromisosService.activarCompromiso(compromiso, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtCompromisos.class.getName(), compromiso.getIdCompromiso().toString())).body(retrievedCompromiso);
         } catch (IntranetException e) {
             log.info(e);
