@@ -158,7 +158,6 @@ public class SectoresServiceImpl implements SectoresService {
             oldCtSectores.setFechaAlta(new Date(System.currentTimeMillis()));
             sectoresRepository.save(oldCtSectores);
 
-            log.debug(LogConstants.LOG_CT_SECTORES_ALTA, userLoggedIn, ctSectores, ctSectores.getIdCiaUsuarioAlta(), ctSectores.getFechaAlta());
             return oldCtSectores;
 
         } catch (Exception e) {
