@@ -8,10 +8,16 @@ export const contactosService = {
 }
 
 // executes the request to get all contacts
-function retrieveContacts () {
+function retrieveContacts (userTextFilter,pageOptions) {
   return AXIOS({
     method: 'get',
     url: '/api/contactos',
+    params: {
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+      userTextFilter:userTextFilter,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
