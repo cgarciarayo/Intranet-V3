@@ -484,7 +484,7 @@
               <template v-slot:activator="{ on, attrs }">
                 <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                 v-on="on" v-bind="attrs">
-                  <v-icon small>mdi-plus</v-icon>
+                  <v-icon  small>mdi-plus</v-icon>
                   </v-btn>
               </template>
               <span>{{ this.$t('lShowMoreFilters') }}</span>
@@ -495,7 +495,7 @@
                 <template v-slot:activator="{ on, attrs }">
                 <v-btn tile fab small elevation="0" class="btn-cabecera-menu"
                        v-on="on" v-bind="attrs">
-                    <v-icon small>mdi-minus</v-icon>
+                    <v-icon small @click=clearFilter>mdi-minus</v-icon>
                   </v-btn>
                 </template>
                 <span>{{ this.$t('lHideFilters') }}</span>
@@ -1437,7 +1437,6 @@ export default {
         this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
         this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
         this.flagWarantyDateBetween,this.filterKickOffDate]
-
       filters.forEach(filter => {
         if (filter) {
           cont++
@@ -1447,8 +1446,39 @@ export default {
     },
     advSearch(){
       this.advSearchSelected = !this.advSearchSelected;
-    }
+      },
+      clearFilter(){
+        this.clientIcon = 'mdi-briefcase-search-outline' 
+        this.clientesSelectedFilter = []
+        this.rcIcon = 'mdi-briefcase-check-outline'
+        this.rcsSelectedNames = []
+        this.rcsSelected=[]
+        this.rcsSelectedIds=[]
+        this.searchVariableByCode = ''
+        this.codeIcon = 'mdi-magnify' 
+        this.originProjectIcon = 'mdi-magnify'
+        this.filterStartMonth=''
+        this.filterEndDateDesde=''
+        this.filterEndDateHasta=''
+        this.filterStartDateDesde=''
+        this.filterStartDateHasta=''
+        this.filterFinalDate=''
+        this.filterKickOffDate=''
+        this.unidadesEjecucionList = [] 
+        this.unidadesEjecucionSelectedIds=[] 
+        this.unidadesEjecucionSelected=[] 
+        this.ueIcon ='mdi-account-cog-outline'
+        this.rtIcon = 'mdi-xml'; 
+        this.rtsSelectedNames = []
+        this.rtsSelectedIds = []
+        this.rtsSelected = []
+        this.nameIcon = 'mdi-magnify'
+        this.searchVariableByName=''
+        this.estadosSelected=[]
+        this.proyectosPadreSelectedFilter=''
+      }
   },
+  
   computed: {
     periodOfValidation(){
       //Fecha actual
@@ -1548,6 +1578,7 @@ export default {
     },
     managerSelectorIcon: {
       get: function () {
+
         if(this.list ? this.list.length !== 0 : false){
           return "" 
         } else {
@@ -1641,8 +1672,7 @@ export default {
       set: function (value) {
         this.clientIconAux = value
       }
-    }
-  },
+    },
+  }
 }
 </script>
-
