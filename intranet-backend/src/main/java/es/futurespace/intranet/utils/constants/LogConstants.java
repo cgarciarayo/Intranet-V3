@@ -966,7 +966,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
-    public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
+    public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso id[{}]";
 
     public static final String LOG_ACTIVAR_COMPANIA= "[{}] {} - activar compania id[{}]";
 
