@@ -44,6 +44,35 @@ public class CompaniaController {
         this.companiaService = companiaService;
     }
 
+
+    /*
+    @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPROMISOS_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseBody
+    public ResponseEntity<List<CoCompania>> getCompanias(boolean filtroActivo) throws IntranetException{
+       String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+       log.info(LogConstants.LOG_GET_COCOMPANIAS,userLoggedIn,RequestMethod.GET);
+       HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+       List<CoCompania> companias;
+        try{
+            checkCurrentUserIsLogged(userLoggedIn);
+            httpStatus=HttpStatus.OK;
+            if (filtroActivo){
+                companias=companiaService.getCompaniasActive(userLoggedIn);
+            } else {
+                companias=companiaService.getAllCompanias(userLoggedIn);
+            }
+            return new ResponseEntity<>(companias,httpStatus);
+        }catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        } catch (Exception e) {
+            log.info(e);
+            throw new IntranetException(CoCompania.class, filtroActivo);
+        } finally {
+            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        }
+    }
+    */
     /**
      * GET  /compania: Devuelve la lista de compañías con paginación dependiendo del
      * parametro que se introduzca en el fintro de busqueda.
@@ -55,24 +84,35 @@ public class CompaniaController {
      * - ResponseEntity con status 400 (Bad Request) si se lanza Intranet Exception,
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de companias
-     */
+*/
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERLISTACOMPANIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
                                                                 @RequestParam(value = "userTextFilter", required = false,
-                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+                                                                        defaultValue = "") String userTextFilter,boolean filtroActivo) throws IntranetException {
         String userLogin = SecurityUtils.getCurrentUserLogin();
 
+        Page<CoCompania> compania;
+        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+
+
         try {
-            /* Check current user */
+            /* Check current user*/
             checkCurrentUserIsLogged(userLogin);
-            // Obtenemos la lista de Clientes con Paginacion del servicio
 
-            Page<CoCompania> compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+            if(filtroActivo) {
+                // Obtenemos la lista de Clientes con Paginacion del servicio
+                compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+            }
+            else {
+                compania = companiaService.getAllCompanias(pageable,userTextFilter);
+
+            }
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
-
             return ResponseEntity.ok().headers(headers).body(compania);
+
+
+
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -83,6 +123,7 @@ public class CompaniaController {
             log.info(FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
+
 
     /**
      * GET  /companiaFilter: Devuelve la lista de compañías con paginación dependiendo del
@@ -243,14 +284,14 @@ public class CompaniaController {
             log.info(FINALLY_RESPONSE,userLoggedIn,httpStatus);
         }
     }
-    @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_ALTA_COMPROMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<CoCompania> altaCompania(@RequestBody CoCompania compania) throws IntranetException{
+    @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_ACTIVAR_COMPROMISO_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania) throws IntranetException{
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_COMPANIA,userLoggedIn,RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_COMPANIA,userLoggedIn,RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CoCompania coCompania=companiaService.altaCompania(compania,userLoggedIn);
+            CoCompania coCompania=companiaService.activarCompania(compania,userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CoCompania.class.getName(),compania.getIdCompania().toString())).body(coCompania);
         } catch (IntranetException e){
             log.info(e);

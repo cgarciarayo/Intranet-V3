@@ -6,14 +6,16 @@ export const companiaService = {
     updateCompania,
     getCompaniasLimited,
     deleteCommitment,
-    getCompaniaDefault
+    getCompaniaDefault,
+    activateCommitment
 }
 
-function getCompaniaPageable ( userTextFilter,pageOptions) {
+function getCompaniaPageable ( userTextFilter,pageOptions,filtroActivo) {
     return AXIOS({
         method: 'get',
         url: '/api/companiaAll',
         params: {
+            filtroActivo: filtroActivo,
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
             sort:pageOptions.sorting,
@@ -106,7 +108,7 @@ function activateCommitment (commitment) {
 
     return AXIOS({
       method: 'put',
-      url: '/api/altaCompania',
+      url: '/api/activarCompania',
       data: commitment,
       headers: {
         'Content-Type': 'application/json',
@@ -115,3 +117,4 @@ function activateCommitment (commitment) {
     })
   }
 
+  

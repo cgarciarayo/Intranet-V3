@@ -2,9 +2,12 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
+import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+
+import java.util.List;
 
 public interface CompaniaService {
 
@@ -53,6 +56,8 @@ public interface CompaniaService {
      */
     CoCompania updateCompania(CoCompania compania) throws IntranetException;
     CoCompania bajaCompania(Integer idCompania, String userLoggedIn) throws IntranetException;
-    CoCompania altaCompania(CoCompania compania, String userLoggedIn) throws Exception;
+    CoCompania activarCompania(CoCompania compania, String userLoggedIn) throws Exception;
+    Page<CoCompania> getAllCompanias(Pageable pageable,String userTextFilter) throws IntranetException;
+
 
 }

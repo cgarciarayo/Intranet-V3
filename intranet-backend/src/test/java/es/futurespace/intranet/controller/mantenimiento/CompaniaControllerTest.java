@@ -50,7 +50,7 @@ public class CompaniaControllerTest {
             Mockito.when(companiaService.getCompaniaPageable(Mockito.any(Pageable.class), Mockito.any()))
                     .thenReturn(companiaPage);
 
-            result = companiaController.getCompaniaPageable(pageable, StringUtils.EMPTY);
+            result = companiaController.getCompaniaPageable(pageable, StringUtils.EMPTY,true);
         } catch (IntranetException e) {
             Assert.fail();
         }

@@ -1,11 +1,12 @@
 <template>
   <div>
-    <componente-cabecera :page-title="pageTitle"
+    <componente-cabecera  ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="userTextFilter"
-                         :flag-search="true"
                          :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="getCommitments" 
+                         :filter-active-function="retrieveCompanias" 
+                         :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -104,7 +105,7 @@ export default {
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       editedIndex: -1,
       editedItem: {
-        idCompania: -1,
+        idCompania: -1,  
         nombre: null,
         cif: null,
         direccion: null,
@@ -202,7 +203,7 @@ export default {
       this.dialogSave = true
     },
     activateItem (item) {
-      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -232,10 +233,11 @@ export default {
       this.close()
     },
     retrieveCompanias(pageOptions) {
+
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-
+      this.filterActive = this.$refs.componenteCabecera.filterActive 
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
@@ -247,7 +249,7 @@ export default {
       optionsAux.page = optionsAux.page-1
       this.elements = []
       this.loadingData = true
-      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
+      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux,this.filterActive)
             .then((response) => {
               this.elements = response.data.content
               // Paginacion
@@ -260,6 +262,8 @@ export default {
               if(error.response)
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
+            console.log(this.filterActive)
+
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -330,7 +334,7 @@ export default {
     activateCommitment (item) {
       companiaService.activateCommitment(item)
         .then(() => {
-          this.getCommitments()
+          this.retrieveCompanias()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
         })
         .catch((error) => {
@@ -338,23 +342,7 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
-    getCommitments () {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
-      this.message = this.$t('lPerformingSearch')
-      this.filterActive = this.$refs.componenteCabecera.filterActive 
-      this.elements = []
-      companiaService.getCompaniaPageable()
-        .then((response) => {
-          this.dialogLoadSpinner = false
-          this.elements = response.data
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-    },
+    
     deleteItemConfirm () {
       this.deleteCommitment()
       this.closeDelete()
@@ -383,10 +371,13 @@ export default {
     },
   },
   created () {
-    this.retrieveCompanias()
     this.retrieveSectores()
     this.retrieveUbicaciones()
-  },
+  }
+  ,
+  mounted () {
+    this.retrieveCompanias()
+  }
 }
 </script>
 

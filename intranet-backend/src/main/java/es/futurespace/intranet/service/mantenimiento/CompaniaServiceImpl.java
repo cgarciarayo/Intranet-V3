@@ -18,10 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -62,6 +64,8 @@ public class CompaniaServiceImpl implements CompaniaService {
                             co -> CompaniasUtil.generarCompania(co))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
+
+
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -195,7 +199,7 @@ public class CompaniaServiceImpl implements CompaniaService {
     }
 
     @Override
-    public CoCompania altaCompania(CoCompania compania, String userLoggedIn) throws Exception {
+    public CoCompania activarCompania(CoCompania compania, String userLoggedIn) throws Exception {
         try{
             CoCompania oldCompania = companiaRepository.findById(compania.getIdCompania()).get();
             if(compania!=null){
@@ -259,4 +263,31 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         }
     }
-}
+
+    @Override
+    public Page<CoCompania> getAllCompanias(Pageable pageable,String userTextFilter) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            Page<CoCompania> allCompania = companiaRepository.findAll(pageable.previousOrFirst());
+            return allCompania;
+            /*new PageImpl<>(allCompania.getContent().stream().map(
+                            co -> CompaniasUtil.generarCompania(co))
+                    .collect(Collectors.toList()),
+                    pageable, allCompania.getTotalElements());
+
+             */
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,userLoggedIn,e.getClass().getSimpleName(),e.getMessage());
+            errorLog.error(ERROR_LOG,userLoggedIn,Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
+
+    }
+
+
+
+
+

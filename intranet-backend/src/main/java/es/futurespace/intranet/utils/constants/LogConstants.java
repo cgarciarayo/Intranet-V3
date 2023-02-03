@@ -340,8 +340,11 @@ public class LogConstants {
     public static final String LOG_INFO_UPDATE_COMPANY  = "[{}] - updated company ";
     public static final String LOG_INFO_CREATE_COMPANY  = "[{}] - created compania with nombreCompania:{}";
 
+    public static final String LOG_COMPANIAS_SIZE  = "[{}] allCompanias.size = {}";
+
     //CompromisosServiceImpl
     public static final String LOG_COMPROMISOS_SIZE  = "[{}] allCompromisos.size = {}";
+
     public static final String LOG_COMPROMISOS_ACTIVOS_SIZE  = "[{}] compromisosActivosList.size = {}";
     public static final String LOG_COMPROMISOS_SEARCH  = "[{}] Buscando compromiso con nombre=[{}]";
     public static final String LOG_COMPROMISOS_NOMBRE_EXIST  = "[{}] compromiso con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
@@ -955,7 +958,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_COMPANIA = "[{}] {} - update Compania";
     public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania";
     public static final String LOG_DELETE_COMPANIAID = "[{}] {} - baja compania id[{}]";
-
+    public static final String LOG_GET_COCOMPANIAS = "[{}] {} - GET CoCompanias";
 
     //////////////////////Compromisos controller//////////////////////
     public static final String LOG_CREATE_COMPROMISO = "[{}] {} - create compromiso";
@@ -965,7 +968,7 @@ public class LogConstants {
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
     public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
 
-    public static final String LOG_ALTA_COMPANIA= "[{}] {} - alta compania id[{}]";
+    public static final String LOG_ACTIVAR_COMPANIA= "[{}] {} - activar compania id[{}]";
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
