@@ -207,7 +207,7 @@ export default {
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              this.activateCommitment(item)
+              this.activateCompania(item)
             } else if (result.isDenied) {
               this.isPersistent = false
             }
@@ -319,7 +319,7 @@ export default {
     closeDelete () {
       this.resetearEditedItem()
     },
-    deleteCommitment () {
+    deleteCompania () {
       companiaService.deleteCommitment(this.editedItem.idCompania)
         .then(() => {
           this.retrieveCompanias()
@@ -331,7 +331,7 @@ export default {
         })
     
     },
-    activateCommitment (item) {
+    activateCompania(item) {
       companiaService.activateCommitment(item)
         .then(() => {
           this.retrieveCompanias()
@@ -344,7 +344,7 @@ export default {
     },
     
     deleteItemConfirm () {
-      this.deleteCommitment()
+      this.deleteCompania()
       this.closeDelete()
     },
     resetearEditedItem(){
