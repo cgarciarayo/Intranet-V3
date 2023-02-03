@@ -178,7 +178,7 @@ public class UnidadesEjecucionController {
         log.info(LogConstants.LOG_ALTA_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.enableUnidadEjecucion(unidadEjecucion);
+            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.activarUnidadEjecucion(unidadEjecucion);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
             log.info(e);

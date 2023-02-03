@@ -1,9 +1,6 @@
 package es.futurespace.intranet.specification;
 
 
-import lombok.Getter;
-import lombok.Setter;
-
 public class SearchCriteria {
 
     private String key;

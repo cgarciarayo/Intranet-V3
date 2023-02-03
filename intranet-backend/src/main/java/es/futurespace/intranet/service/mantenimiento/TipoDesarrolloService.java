@@ -23,13 +23,11 @@ public interface TipoDesarrolloService {
     /* Crea un tipo de desarrollo con los datos del objeto tipoDesarrolo */
     CtTiposDesarrollo createTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 
-    CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
-
     /* Actualiza el tipo de desarrollo asociado al objeto tipoDesarrollo  */
     CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 
     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
     CtTiposDesarrollo bajaTipoDesarrollo(Integer idTipoDesarrollo) throws IntranetException;
 
-    CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws Exception;
+    CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 }

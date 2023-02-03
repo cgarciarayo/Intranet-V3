@@ -74,5 +74,5 @@ public interface TipoClienteService {
      */
     CtTiposCliente getTipoClienteById(Integer idTipoCliente) throws IntranetException;
 
-    CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente) throws Exception;
+    CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente) throws IntranetException;
 }

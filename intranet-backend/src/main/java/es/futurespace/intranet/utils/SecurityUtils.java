@@ -7,7 +7,6 @@ import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,9 +33,6 @@ import java.util.*;
  * Utility class for Spring Security.
  */
 public final class SecurityUtils {
-    static final String SECRET = Constants.SECURITYUTILS_SECRET;
-    static final String TOKEN_PREFIX = Constants.SECURITYUTILS_TOKEN_PREFIX;
-    static final String HEADER_STRING = Constants.SECURITYUTILS_HEADER_STRING;
 
     /**
      * Instance of logger
@@ -292,23 +288,6 @@ public final class SecurityUtils {
 
     public static Integer getCurrentUserUidCia() throws IntranetException {
         return getCurrentUser().getUid();
-    }
-
-    /**
-     * Checks if the token is expired
-     *
-     * @param authToken the token to be checked
-     * @return <code>true</code> if the token is valid, <code>false</code> if not, <code>null</code> if token is not
-     * given
-     */
-    public static boolean tokenExpired(String authToken) {
-        Date expirationTime = Jwts.parser()
-                .setSigningKey(SECRET)
-                .parseClaimsJws(authToken.replace(Constants.TOKEN_PREFIX, ""))
-                .getBody()
-                .getExpiration();
-        Date newDate = new Date();
-        return !expirationTime.before(newDate);
     }
 
     /**

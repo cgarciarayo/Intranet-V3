@@ -19,9 +19,6 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
 
     private final IAuthenticationFacade principal;
 
-    private static final Logger log = FsLogManager.getLogger(TipoDesarrolloServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
     private final TipoDesarrolloRepository tipoDesarrolloRepository;
 
     @Autowired

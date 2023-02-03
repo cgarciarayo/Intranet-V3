@@ -154,7 +154,7 @@ public class EstadosProyectoControllerTest {
             CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
             estadosProyecto.setIdEstadoProyecto(0);
 
-            Mockito.when(estadosProyectoService.activarEstadosProyecto(Mockito.any(), Mockito.anyString()))
+            Mockito.when(estadosProyectoService.activarEstadosProyecto(Mockito.any()))
                     .thenReturn(estadosProyecto);
 
             result = estadosProyectoController.activarEstadosProyecto(estadosProyecto);

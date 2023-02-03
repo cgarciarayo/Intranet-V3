@@ -24,7 +24,7 @@ public interface UnidadesEjecucionService {
 
     CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion) throws IntranetException;
 
-    CtUnidadesEjecucion enableUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws Exception;
+    CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
     EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u);
 

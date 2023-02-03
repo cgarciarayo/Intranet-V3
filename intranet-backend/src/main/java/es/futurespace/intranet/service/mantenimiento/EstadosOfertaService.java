@@ -30,6 +30,6 @@ public interface EstadosOfertaService {
     CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws IntranetException;
 
     /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
-    CtEstadosOferta enableEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException;
+    CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException;
 
 }

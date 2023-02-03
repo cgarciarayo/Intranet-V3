@@ -144,7 +144,7 @@ public class EstadosProyectoController {
         log.info(LogConstants.LOG_ACTIVAR_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.enableEstadosProyecto(estadoProyecto);
+            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.activarEstadosProyecto(estadoProyecto);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), estadoProyecto.getIdEstadoProyecto().toString())).body(retrievedEstadosProyecto);
         } catch (IntranetException e) {
             log.info(e);

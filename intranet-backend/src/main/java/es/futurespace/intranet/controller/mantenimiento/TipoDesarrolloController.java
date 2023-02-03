@@ -95,7 +95,7 @@ public class TipoDesarrolloController {
     }
 
     @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> altaTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
-        return ResponseEntity.ok(tipoDesarrolloService.altaTipoDesarrollo(tipoDesarrollo));
+    public ResponseEntity<CtTiposDesarrollo> activarTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
+        return ResponseEntity.ok(tipoDesarrolloService.activarTipoDesarrollo(tipoDesarrollo));
     }
 }

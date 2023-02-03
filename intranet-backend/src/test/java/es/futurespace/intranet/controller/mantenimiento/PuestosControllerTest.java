@@ -128,7 +128,7 @@ public class PuestosControllerTest {
             CtPuestos puestos = new CtPuestos();
             puestos.setIdPuesto(0);
 
-            Mockito.when(puestosService.activarPuestos(Mockito.any(), Mockito.anyString()))
+            Mockito.when(puestosService.activarPuestos(Mockito.any()))
                     .thenReturn(puestos);
 
             result = puestosController.activarPuestos(puestos);

@@ -195,7 +195,7 @@ public class TiposActividadController {
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
         try {
-            CtTiposActividad retrievedTipoActividad = tiposActividadService.enableTiposActividad(tipoActividad);
+            CtTiposActividad retrievedTipoActividad = tiposActividadService.activarTipoActividad(tipoActividad);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(), tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
         } catch (IntranetException e) {
             log.info(e);

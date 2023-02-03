@@ -61,8 +61,8 @@ public class PuestosController {
 
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> altaPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
-        return ResponseEntity.ok(puestosService.enablePuesto(puestos));
+    public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
+        return ResponseEntity.ok(puestosService.activarPuestos(puestos));
     }
 
     /**
