@@ -36,6 +36,41 @@
           </v-card-title>
       </v-row>
       <v-row>
+        <v-col cols="12" sm="3" v-if="flagName">
+          <!--          Filtros por Nombre-->
+          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
+                        :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon" @click:clear="nameIcon = 'mdi-magnify'"
+                        @input="nameIconAux = ''" @change="nameIconAux = ''">
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagStatus">
+          <!-- Filtro por Estado -->
+          <v-select      outlined class="text-field-class v-selector-class"
+                           v-model="estadosSelected"  :items="estados"
+                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
+                          clearable>
+          </v-select>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagCode">
+          <!--          Filtro por Código-->
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" :rules="[rules.val.numeric]"
+                        :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
+                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagOriginProject">
+          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" :rules="[rules.val.numeric]"
+                        :label="headers[2].text" clearable :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon" 
+                        @input="originProjectIconAux = ''" @change="originProjectIconAux = ''" @click:clear="originProjectIcon = 'mdi-magnify'" hide-details>
+          </v-text-field>
+        </v-col>
+        <v-col cols="12" sm="3" v-if="flagCliente">
+          <!--          Filtros por Cliente-->
+          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
+              :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
+              @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
+          </v-text-field>
+         </v-col>
         <v-col cols="12" sm="3" v-if="flagInitialMonth">
           <!--          Filtro por fecha inicio desde-->
           <v-menu
@@ -442,41 +477,7 @@
                         :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
           </v-text-field>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagName">
-          <!--          Filtros por Nombre-->
-          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
-                        :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon" @click:clear="nameIcon = 'mdi-magnify'"
-                        @input="nameIconAux = ''" @change="nameIconAux = ''">
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagStatus">
-          <!-- Filtro por Estado -->
-          <v-select      outlined class="text-field-class v-selector-class"
-                           v-model="estadosSelected"  :items="estados"
-                           multiple item-text="nombre" item-value="idEstadoProyecto" :label="$t('lState')"
-                          clearable>
-          </v-select>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagCode">
-          <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" :rules="[rules.val.numeric]"
-                        :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
-                        @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagOriginProject">
-          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" :rules="[rules.val.numeric]"
-                        :label="headers[2].text" clearable :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon" 
-                        @input="originProjectIconAux = ''" @change="originProjectIconAux = ''" @click:clear="originProjectIcon = 'mdi-magnify'" hide-details>
-          </v-text-field>
-        </v-col>
-        <v-col cols="12" sm="3" v-if="flagCliente">
-          <!--          Filtros por Cliente-->
-          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
-              :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
-              @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
-          </v-text-field>
-         </v-col>
+        
          <v-row v-if="flagGestionProyectos" class="ml-1 mt-3">
           <div class="ml-2" @click="advSearch" v-show="!advSearchSelected">
             <v-tooltip content-class="custom-tooltip" bottom>
