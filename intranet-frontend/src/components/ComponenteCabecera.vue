@@ -1466,6 +1466,7 @@ export default {
         this.proyectosPadreSelectedFilter=''
       }
   },
+  
   computed: {
     periodOfValidation(){
       //Fecha actual
