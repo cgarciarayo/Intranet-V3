@@ -15,7 +15,7 @@ import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -53,7 +53,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
     private static final Logger log = LoggerFactory.getLogger(EjecucionesServiceImpl.class);
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
     private final EjecucionesRepository ejecucionesRepository;
 
@@ -75,7 +75,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
                                   IaImputacionesHorasRepository iaImputacionesHorasRepository,
                                   EmpleadosRepository empleadosRepository,
                                   PuestosRepository puestosRepository,
-                                  IAuthenticationFacade principal) {
+                                  AuthenticationFacade principal) {
         this.ejecucionesRepository = ejecucionesRepository;
         this.proyectoRepository = proyectoRepository;
         this.estadosRentabilidadRepository = estadosRentabilidadRepository;

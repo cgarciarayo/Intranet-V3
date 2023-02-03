@@ -56,7 +56,7 @@ public class PuestosController {
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
-        return ResponseEntity.ok(puestosService.createPuesto(puestos));
+        return ResponseEntity.ok(puestosService.updatePuestos(puestos));
     }
 
     @Secured({AuthoritiesConstants.RRHH_ADMIN})

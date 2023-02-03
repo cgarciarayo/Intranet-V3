@@ -24,7 +24,7 @@ public interface ComunicacionService {
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
-    List<CmDocumentos> getAllDocuments(String procedencia, String vistaOrigen);
+    List<CmDocumentos> getAllDocuments(String vistaOrigen) throws IntranetException;
 
     CmDocumentos newDocument(CmDocumentos documento, Integer userUidCia, String userLoggedIn) throws IntranetException;
 

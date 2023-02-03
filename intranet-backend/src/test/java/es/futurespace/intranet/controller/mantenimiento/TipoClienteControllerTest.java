@@ -64,7 +64,7 @@ public class TipoClienteControllerTest {
         ResponseEntity<CtTiposCliente> result = null;
 
         try {
-            Mockito.when(tipoClienteService.getTipoClienteById(Mockito.any()))
+            Mockito.when(tipoClienteService.updateTipoCliente(Mockito.any()))
                     .thenReturn(mockCtTiposCliente());
 
             result = tipoClienteController.updateTipoCliente(new CtTiposCliente());
@@ -130,7 +130,7 @@ public class TipoClienteControllerTest {
         try {
             Integer idTipoCliente = Integer.valueOf(0);
 
-            Mockito.when(tipoClienteService.getTipoClienteById(Mockito.any()))
+            Mockito.when(tipoClienteService.bajaTipoCliente(Mockito.any()))
                     .thenReturn(mockCtTiposCliente());
 
             result = tipoClienteController.bajaTipoCliente(idTipoCliente);

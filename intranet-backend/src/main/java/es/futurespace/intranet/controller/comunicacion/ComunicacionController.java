@@ -4,7 +4,7 @@ import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
@@ -29,12 +29,12 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 @Log4j2
 public class ComunicacionController {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
     private final EmpleadosService empleadosService;
     private final ComunicacionService comunicacionService;
 
     @Autowired
-    public ComunicacionController(IAuthenticationFacade principal, ComunicacionService comunicacionService, EmpleadosService empleadosService) {
+    public ComunicacionController(AuthenticationFacade principal, ComunicacionService comunicacionService, EmpleadosService empleadosService) {
         this.principal = principal;
         this.comunicacionService = comunicacionService;
         this.empleadosService = empleadosService;
@@ -54,8 +54,7 @@ public class ComunicacionController {
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
-        String procedencia = empleadosService.findEmpleadoByIdCia(principal.getLoggedIdCia()).getOficina().getNombre();
-        return ResponseEntity.ok(comunicacionService.getAllDocuments(procedencia, vistaOrigen));
+        return ResponseEntity.ok(comunicacionService.getAllDocuments(vistaOrigen));
     }
 
     /**

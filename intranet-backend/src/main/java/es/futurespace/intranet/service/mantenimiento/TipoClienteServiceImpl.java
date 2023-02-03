@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,11 +15,11 @@ import java.util.Objects;
 @Service
 public class TipoClienteServiceImpl implements TipoClienteService {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
     private final TipoClienteRepository tipoClienteRepository;
 
     @Autowired
-    public TipoClienteServiceImpl(TipoClienteRepository tipoClienteRepository, IAuthenticationFacade principal) {
+    public TipoClienteServiceImpl(TipoClienteRepository tipoClienteRepository, AuthenticationFacade principal) {
         this.tipoClienteRepository = tipoClienteRepository;
         this.principal = principal;
     }

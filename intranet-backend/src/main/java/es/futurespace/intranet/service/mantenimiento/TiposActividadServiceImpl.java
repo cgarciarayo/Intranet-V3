@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposActividad;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,13 +18,13 @@ import java.util.List;
 @Service
 public class TiposActividadServiceImpl implements TiposActividadService {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
 
     private final TiposActividadRepository tiposActividadRepository;
 
     @Autowired
-    public TiposActividadServiceImpl(TiposActividadRepository tiposActividadRepository, IAuthenticationFacade principal) {
+    public TiposActividadServiceImpl(TiposActividadRepository tiposActividadRepository, AuthenticationFacade principal) {
         this.tiposActividadRepository = tiposActividadRepository;
         this.principal = principal;
     }

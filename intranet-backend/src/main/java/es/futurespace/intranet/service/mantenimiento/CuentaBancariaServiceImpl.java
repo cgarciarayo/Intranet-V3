@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -36,14 +36,14 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     private static final Logger log = FsLogManager.getLogger(CuentaBancariaServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
     private final EmpleadosRepository empleadosRepository;
 
     private final EmailService emailService;
 
     @Autowired
-    public CuentaBancariaServiceImpl(IAuthenticationFacade principal, EmailService emailService, EmpleadosRepository empleadosRepository) {
+    public CuentaBancariaServiceImpl(AuthenticationFacade principal, EmailService emailService, EmpleadosRepository empleadosRepository) {
         this.principal = principal;
         this.emailService = emailService;
         this.empleadosRepository = empleadosRepository;

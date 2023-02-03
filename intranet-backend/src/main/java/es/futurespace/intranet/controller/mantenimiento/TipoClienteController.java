@@ -102,7 +102,6 @@ public class TipoClienteController {
     @DeleteMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_BORRARTIPOCLIENTEID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> bajaTipoCliente(@PathVariable Integer idTipoCliente) throws IntranetException {
-        tipoClienteService.bajaTipoCliente(idTipoCliente);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(tipoClienteService.bajaTipoCliente(idTipoCliente));
     }
 }
