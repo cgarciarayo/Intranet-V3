@@ -105,6 +105,10 @@ export default {
         localidad: null,
         provincia: null,
         pais: null,
+        fechaAlta: null,
+        idCiaUsuarioAlta: null,
+        fechaModi: null,
+        idCiaUsuarioModi: null,
       },
       headers: [
         { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
@@ -127,6 +131,10 @@ export default {
         localidad: null,
         provincia: null,
         pais: null,
+        fechaAlta: null,
+        idCiaUsuarioAlta: null,
+        fechaModi: null,
+        idCiaUsuarioModi: null,
       },
     }
   },
@@ -241,11 +249,11 @@ export default {
         })
     },
     sendContact (editedItem) {
+      console.log(this.editedItem)
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activarSpinner()
       if (this.editedItem.idContacto === null) {
-
         contactosService.addContact(this.editedItem)
           .then(() => {
             this.getContacts()
@@ -255,10 +263,12 @@ export default {
           })
           .catch((error) => {
             this.desactivarSpinner()
+            this.resetearEditedItem()
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
+        console.log(this.editedItem)
         contactosService.updateContact(this.editedItem)
           .then(() => {
             this.desactivarSpinner()
