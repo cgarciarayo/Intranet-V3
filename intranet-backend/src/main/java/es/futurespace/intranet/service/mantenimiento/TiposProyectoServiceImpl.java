@@ -4,7 +4,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,12 +16,12 @@ import java.util.List;
 @Service
 public class TiposProyectoServiceImpl implements TiposProyectoService {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
     private final TipoProyectoRepository tipoProyectoRepository;
 
     @Autowired
-    public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository, IAuthenticationFacade principal) {
+    public TiposProyectoServiceImpl(TipoProyectoRepository tipoProyectoRepository, AuthenticationFacade principal) {
         this.tipoProyectoRepository = tipoProyectoRepository;
         this.principal = principal;
     }

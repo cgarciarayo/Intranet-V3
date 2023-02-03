@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EstadosProyectoRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,11 +16,11 @@ import java.util.List;
 @Service
 public class EstadosProyectoServiceImpl implements EstadosProyectoService {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
     private final EstadosProyectoRepository estadosProyectoRepository;
 
     @Autowired
-    public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository, IAuthenticationFacade principal) {
+    public EstadosProyectoServiceImpl(EstadosProyectoRepository estadosProyectoRepository, AuthenticationFacade principal) {
         this.estadosProyectoRepository = estadosProyectoRepository;
         this.principal = principal;
     }

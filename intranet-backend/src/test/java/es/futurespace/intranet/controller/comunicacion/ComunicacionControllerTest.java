@@ -30,7 +30,7 @@ public class ComunicacionControllerTest {
     private ComunicacionService comunicacionService;
 
     @Before
-    public void init(){
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
@@ -42,19 +42,20 @@ public class ComunicacionControllerTest {
 
         MockSecurityTest.mockSecurity();
 
-        Mockito.when(comunicacionService.getAllDocuments(Mockito.anyString(), Mockito.anyString())).
-                thenReturn(cmDocumentosList);
-
         ResponseEntity<List<CmDocumentos>> result = null;
         try {
+            Mockito.when(comunicacionService.getAllDocuments(Mockito.anyString()))
+                    .thenReturn(cmDocumentosList);
             result = comunicacionController.getAllDocuments(StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertNotNull(result.getBody());
+        Assert.assertFalse(result.getBody().isEmpty());
     }
+
     @Test
     public void newDocumentTest() {
         MockSecurityTest.mockSecurity();
@@ -78,19 +79,19 @@ public class ComunicacionControllerTest {
 
 
     @Test
-    public void updateDocumentTest(){
+    public void updateDocumentTest() {
 
         MockSecurityTest.mockSecurity();
 
         ResponseEntity<CmDocumentos> result = null;
 
-        try{
+        try {
             CmDocumentos documento = new CmDocumentos();
             documento.setIdDocumento(0);
 
-            Mockito.when(comunicacionService.updateDocument(Mockito.any(),Mockito.any(),Mockito.anyString())).thenReturn(documento);
+            Mockito.when(comunicacionService.updateDocument(Mockito.any(), Mockito.any(), Mockito.anyString())).thenReturn(documento);
             result = comunicacionController.updateDocument(new CmDocumentos());
-        } catch (IntranetException e){
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -99,39 +100,39 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void deleteDocument(){
+    public void deleteDocument() {
 
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
 
-        try{
-            CmDocumentos documento=new CmDocumentos();
+        try {
+            CmDocumentos documento = new CmDocumentos();
             documento.setIdDocumento(0);
             Integer idDocumento = Integer.valueOf(0);
-            Mockito.when(comunicacionService.deleteDocument(Mockito.anyInt(),Mockito.anyString())).thenReturn(documento);
-            result=comunicacionController.deleteDocument(idDocumento);
-        } catch (IntranetException e){
+            Mockito.when(comunicacionService.deleteDocument(Mockito.anyInt(), Mockito.anyString())).thenReturn(documento);
+            result = comunicacionController.deleteDocument(idDocumento);
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNull(result.getBody());
 
     }
 
     @Test
-    public void getUrlTest(){
+    public void getUrlTest() {
 
         String url = StringUtils.EMPTY;
         MockSecurityTest.mockSecurity();
-        Mockito.when(comunicacionService.getUrlByNameAndIdOficina(Mockito.anyInt(),Mockito.anyString())).
+        Mockito.when(comunicacionService.getUrlByNameAndIdOficina(Mockito.anyInt(), Mockito.anyString())).
                 thenReturn(url);
 
         ResponseEntity<String> result = null;
 
-        try{
-            result=comunicacionController.getUrl(Integer.valueOf(0),StringUtils.EMPTY);
-        } catch (IntranetException e){
+        try {
+            result = comunicacionController.getUrl(Integer.valueOf(0), StringUtils.EMPTY);
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -140,18 +141,18 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void getAllVideosTest(){
+    public void getAllVideosTest() {
 
         List<CmVideos> cmVideosList = new ArrayList<>();
         cmVideosList.add(new CmVideos());
 
         MockSecurityTest.mockSecurity();
 
-        Mockito.when(comunicacionService.getAllVideos(Mockito.anyString(),Mockito.anyInt())).thenReturn(cmVideosList);
+        Mockito.when(comunicacionService.getAllVideos(Mockito.anyString(), Mockito.anyInt())).thenReturn(cmVideosList);
         ResponseEntity<List<CmVideos>> result = null;
 
-        try{
-            result = comunicacionController.getAllVideos(StringUtils.EMPTY,Integer.valueOf(0));
+        try {
+            result = comunicacionController.getAllVideos(StringUtils.EMPTY, Integer.valueOf(0));
 
         } catch (IntranetException e) {
             Assert.fail();
@@ -180,7 +181,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void updateVideoTest(){
+    public void updateVideoTest() {
 
         MockSecurityTest.mockSecurity();
         ResponseEntity<CmVideos> result = null;
@@ -188,9 +189,9 @@ public class ComunicacionControllerTest {
         try {
             CmVideos video = new CmVideos();
             video.setIdVideo(0);
-            Mockito.when(comunicacionService.updateVideo(Mockito.any(),Mockito.any(),Mockito.anyString())).thenReturn(video);
-            result=comunicacionController.updateVideo(new CmVideos());
-        } catch (IntranetException e){
+            Mockito.when(comunicacionService.updateVideo(Mockito.any(), Mockito.any(), Mockito.anyString())).thenReturn(video);
+            result = comunicacionController.updateVideo(new CmVideos());
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -199,7 +200,7 @@ public class ComunicacionControllerTest {
     }
 
     @Test
-    public void deleteVideoTest(){
+    public void deleteVideoTest() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<Void> result = null;
 
@@ -207,9 +208,9 @@ public class ComunicacionControllerTest {
             CmVideos video = new CmVideos();
             video.setIdVideo(0);
             Integer idVideo = Integer.valueOf(0);
-            Mockito.when(comunicacionService.deleteVideo(Mockito.anyInt(),Mockito.anyString())).thenReturn(video);
-            result=comunicacionController.deleteVideo(idVideo);
-        } catch (IntranetException e){
+            Mockito.when(comunicacionService.deleteVideo(Mockito.anyInt(), Mockito.anyString())).thenReturn(video);
+            result = comunicacionController.deleteVideo(idVideo);
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -238,9 +239,6 @@ public class ComunicacionControllerTest {
         Assert.assertTrue(!result.getBody().isEmpty());
 
     }
-
-
-
 
 
 }

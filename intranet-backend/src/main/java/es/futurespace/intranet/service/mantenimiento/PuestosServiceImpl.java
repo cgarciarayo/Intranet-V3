@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,14 +19,14 @@ import java.util.Objects;
 @Service
 public class PuestosServiceImpl implements PuestosService {
     // encapsulado de las propiedades del usuario autenticado en la aplicación
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
     private final PuestosRepository puestosRepository;
 
     private final EmpleadosService empleadosService;
 
     @Autowired
     public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService,
-                              IAuthenticationFacade principal) {
+                              AuthenticationFacade principal) {
         this.puestosRepository = puestosRepository;
         this.empleadosService = empleadosService;
         this.principal = principal;

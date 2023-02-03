@@ -18,6 +18,8 @@ public interface EmpleadosService {
 
     EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException;
 
+    EmEmpleados obtenerEmpleadoAutenticado() throws IntranetException;
+
     List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
 
     List<EmEmpleados> findEmpleadoByIdPuesto(Integer idPuesto);

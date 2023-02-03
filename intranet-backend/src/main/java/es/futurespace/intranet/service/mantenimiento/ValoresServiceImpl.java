@@ -4,7 +4,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,12 +17,12 @@ import java.util.List;
  */
 @Service
 public class ValoresServiceImpl implements ValoresService {
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
     private final ValoresRepository valoresRepository;
 
     @Autowired
-    public ValoresServiceImpl(ValoresRepository valoresRepository, IAuthenticationFacade principal) {
+    public ValoresServiceImpl(ValoresRepository valoresRepository, AuthenticationFacade principal) {
         this.valoresRepository = valoresRepository;
         this.principal = principal;
     }

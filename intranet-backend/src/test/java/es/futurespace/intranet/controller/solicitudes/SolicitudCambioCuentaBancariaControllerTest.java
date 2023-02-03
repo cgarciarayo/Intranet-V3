@@ -41,6 +41,8 @@ public class SolicitudCambioCuentaBancariaControllerTest{
         String result = null;
 
         try {
+            Mockito.when(empleadosService.obtenerEmpleadoAutenticado())
+                            .thenReturn(empleado);
             Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
                     .thenReturn(empleado);
             Mockito.when(cuentaBancariaService.desencriptarCuentaBancariaBBDD(Mockito.anyString()))

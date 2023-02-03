@@ -7,8 +7,10 @@ import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
+import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
@@ -39,9 +41,23 @@ public class EmpleadosControllerTest {
     @Mock
     EmpleadosService empleadosService;
 
+    @Mock
+    AuthenticationFacade principal;
+
     @Before
     public void setUp() {
         MockitoAnnotations.initMocks(this);
+    }
+
+    private static EmEmpleados mockEmEmpleados() {
+        CtOficinas ctOficinas = new CtOficinas();
+        ctOficinas.setIdOficina(1);
+        ctOficinas.setNombre("Oficina A");
+
+        EmEmpleados emEmpleados = new EmEmpleados();
+        emEmpleados.setOficina(ctOficinas);
+        emEmpleados.setIdCiaEmpleado(0);
+        return emEmpleados;
     }
 
     @Test
@@ -50,6 +66,9 @@ public class EmpleadosControllerTest {
         ResponseEntity<EmpleadosLoginDTO> result=null;
 
         try {
+            Mockito.when(empleadosService.obtenerEmpleadoAutenticado())
+                    .thenReturn(mockEmEmpleados());
+
             result = empleadosController.getLoggedInEmployee();
         } catch (IntranetException e) {
             Assert.fail();

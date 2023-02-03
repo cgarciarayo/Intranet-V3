@@ -3,7 +3,7 @@ package es.futurespace.intranet.service.mantenimiento.alarma;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -19,13 +19,13 @@ import java.util.Objects;
 @Service
 public class AlarmaServiceImpl implements AlarmaService {
     private static final Logger log = LoggerFactory.getLogger(AlarmaServiceImpl.class);
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
 
     @Autowired
     public AlarmaServiceImpl(AlarmasRepository alarmasRepository, AlarmaPeriodicaManager alarmaPeriodicaManager,
-                             IAuthenticationFacade principal) {
+                             AuthenticationFacade principal) {
         this.principal = principal;
         this.alarmasRepository = alarmasRepository;
         this.alarmaPeriodicaManager = alarmaPeriodicaManager;

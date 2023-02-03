@@ -6,7 +6,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.UnidadEjecucionRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import java.util.List;
 @Service
 public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
 
     private final UnidadEjecucionRepository unidadEjecucionRepository;
@@ -31,7 +31,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository, IAuthenticationFacade principal) {
+    UnidadesEjecucionServiceImpl(UnidadEjecucionRepository unidadEjecucionRepository, EmpleadosRepository empleadosRepository, AuthenticationFacade principal) {
         this.unidadEjecucionRepository = unidadEjecucionRepository;
         this.empleadosRepository = empleadosRepository;
         this.principal = principal;

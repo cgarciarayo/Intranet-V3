@@ -50,9 +50,8 @@ public class SolicitudCambioCuentaBancariaController {
             method = RequestMethod.GET)
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
-        EmEmpleados empleadoLogeado = empleadosService.findEmpleadoByIdCia(SecurityUtils.getCurrentUserUidCia());
+        EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
 
-        ValidationUtils.comprobarLoginUsuario(empleadoLogeado.getIdCiaEmpleado());
         log.info(LogConstants.LOG_GET_CUENTABANCARIA,
                 SecurityUtils.getCurrentUserLogin(),
                 RequestMethod.GET);

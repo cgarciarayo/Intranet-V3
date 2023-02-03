@@ -9,7 +9,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.clientes.ClientesUtil;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -39,7 +39,7 @@ public class ClientesServiceImpl implements ClientesService {
     private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
-    private final IAuthenticationFacade principal;
+    private final AuthenticationFacade principal;
 
     private final ClienteRepository clienteRepository;
 
@@ -47,7 +47,7 @@ public class ClientesServiceImpl implements ClientesService {
     private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    public ClientesServiceImpl(IAuthenticationFacade principal, ClienteRepository clienteRepository,
+    public ClientesServiceImpl(AuthenticationFacade principal, ClienteRepository clienteRepository,
                                ProyectoRepository proyectoRepository,
                                EmpleadosRepository empleadosRepository) {
         this.principal = principal;

@@ -5,7 +5,7 @@ import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -43,14 +43,14 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @Log4j2
 public class EmpleadosController {
 
-    private IAuthenticationFacade principal;
+    private AuthenticationFacade principal;
     private static final String EMPLOYEES = "EmEmpleados";
 
 
     private final EmpleadosService empleadosService;
 
     @Autowired
-    public EmpleadosController(EmpleadosService empleadosService, IAuthenticationFacade principal) {
+    public EmpleadosController(EmpleadosService empleadosService, AuthenticationFacade principal) {
         this.empleadosService = empleadosService;
         this.principal = principal;
     }
@@ -67,7 +67,7 @@ public class EmpleadosController {
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
         EmpleadosLoginDTO empleadoDTO = null;
         try {
-            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(principal.getLoggedIdCia());
+            EmEmpleados empleado = empleadosService.obtenerEmpleadoAutenticado();
             empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                     empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
                     empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
