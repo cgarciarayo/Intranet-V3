@@ -1064,7 +1064,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.FORMAT_STRING);
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         return formato.format(fecha);
     }
 

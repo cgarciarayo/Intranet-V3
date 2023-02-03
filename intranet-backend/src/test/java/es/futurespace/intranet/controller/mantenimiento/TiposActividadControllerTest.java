@@ -163,10 +163,10 @@ public class TiposActividadControllerTest {
         try {
             CtTiposActividad tiposActividad = mockCtTiposActividad();
 
-            Mockito.when(tiposActividadService.enableTiposActividad(Mockito.any()))
+            Mockito.when(tiposActividadService.activarTipoActividad(Mockito.any()))
                     .thenReturn(tiposActividad);
 
-            result = tiposActividadController.altaTiposActividad(tiposActividad);
+            result = tiposActividadController.activarTipoActividad(tiposActividad);
         } catch (Exception e) {
             Assert.fail();
         }

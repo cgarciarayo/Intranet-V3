@@ -93,7 +93,7 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     }
 
     @Override
-    public CtTiposDesarrollo altaTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
+    public CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         CtTiposDesarrollo oldTipoDesarrollo = tipoDesarrolloRepository.findById(tipoDesarrollo.getIdTipoDesarrollo())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND));
         oldTipoDesarrollo.setIdCiaUsuarioBaja(null);
@@ -124,7 +124,6 @@ public class TipoDesarrolloServiceImpl implements TipoDesarrolloService {
     /**
      * Da de baja un tipo de desarrollo con el tipoDesarrollo de entrada
      *
-     * @param idTipoDesarrollo Objeto asociado a un tipo de desarrollo
      * @return CtTiposDesarrollo Objeto tipo de desarrollo con fecha de baja actualizada
      * @throws IntranetException TIPO_DESARROLLO_NOT_FOUND, ID_TIPO_DESARROLLO_NULL
      */

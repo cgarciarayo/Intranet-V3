@@ -102,7 +102,6 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         return unidadEjecucionRepository.findAll();
     }
 
-
     /**
      * Metodo para dar de baja de manera logica una Unidad de Ejecucion
      *
@@ -122,7 +121,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     }
 
     @Override
-    public CtUnidadesEjecucion enableUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
+    public CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
         CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
         // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja

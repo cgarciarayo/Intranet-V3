@@ -48,7 +48,7 @@ function deleteProbVentas (id) {
 function activateProbVentas (probabilidadesVenta) {
   return AXIOS({
     method: 'put',
-    url: '/api/altaProbabilidadesVenta',
+    url: '/api/activarProbabilidadesVenta',
     data: probabilidadesVenta,
     headers: {
       'Content-Type': 'application/json',

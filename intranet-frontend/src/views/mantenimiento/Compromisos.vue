@@ -35,8 +35,11 @@
                         :flagNombre="true"
                         :flagCompromiso="true">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item = "activateItem" ></componente-tabla>
+    <componente-tabla :elements="filteredElements" 
+                      :headers="headers" 
+                      :call-edit="editItem"
+                      :call-delete="deleteItem" 
+                      :call-active-item = "activateItem" ></componente-tabla>
   </div>
 </template>
 
@@ -147,7 +150,7 @@ export default {
       })
     },
     activateItem (item) {
-      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {

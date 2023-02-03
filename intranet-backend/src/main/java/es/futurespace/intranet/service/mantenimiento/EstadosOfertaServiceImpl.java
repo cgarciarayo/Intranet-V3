@@ -114,7 +114,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
      */
     @Override
-    public CtEstadosOferta enableEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+    public CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
         // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja

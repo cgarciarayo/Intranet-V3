@@ -111,7 +111,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
     }
 
     @Override
-    public CtTiposActividad enableTiposActividad(CtTiposActividad tipoActividad) throws IntranetException {
+    public CtTiposActividad activarTipoActividad(CtTiposActividad tipoActividad) throws IntranetException {
         CtTiposActividad tiposActividad = tiposActividadRepository.findById(tipoActividad.getIdTipoActividad())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND));
         tiposActividad.setIdCiaUsuarioBaja(principal.getLoggedIdCia());

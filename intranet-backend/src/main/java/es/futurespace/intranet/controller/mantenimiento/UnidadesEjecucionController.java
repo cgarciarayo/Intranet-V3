@@ -172,7 +172,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtUnidadesEjecucion> altaUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
+    public ResponseEntity<CtUnidadesEjecucion> activarUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
         log.info(LogConstants.LOG_ALTA_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT);

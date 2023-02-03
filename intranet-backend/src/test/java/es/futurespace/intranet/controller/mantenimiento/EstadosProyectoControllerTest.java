@@ -146,7 +146,7 @@ public class EstadosProyectoControllerTest {
 
     }
     @Test
-    public void testAltaEstadosProyecto() {
+    public void testActivarEstadosProyecto() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtEstadosProyecto> result = null;
 
@@ -154,10 +154,10 @@ public class EstadosProyectoControllerTest {
             CtEstadosProyecto estadosProyecto = new CtEstadosProyecto();
             estadosProyecto.setIdEstadoProyecto(0);
 
-            Mockito.when(estadosProyectoService.enableEstadosProyecto(Mockito.any()))
+            Mockito.when(estadosProyectoService.activarEstadosProyecto(Mockito.any(), Mockito.anyString()))
                     .thenReturn(estadosProyecto);
 
-            result = estadosProyectoController.altaEstadosProyecto(estadosProyecto);
+            result = estadosProyectoController.activarEstadosProyecto(estadosProyecto);
         } catch (Exception e) {
             Assert.fail();
         }

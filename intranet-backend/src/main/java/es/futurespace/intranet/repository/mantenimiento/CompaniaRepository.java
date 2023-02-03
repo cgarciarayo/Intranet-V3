@@ -20,10 +20,10 @@ import java.util.Date;
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
 
-    //Devuelve la lista de compañia con paginación dependiendo del parámetro que se introduce en el filtro de búsqueda
+    //Devuelve la lista de compañia con paginación dependiendo del parámetro que se introduce en el filtro de búsqueda y fecha de baja es nula.
     @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
-            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
-            "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
+            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% and co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null " +
+            "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
     //Actualiza los datos de un cliente

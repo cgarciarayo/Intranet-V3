@@ -2,6 +2,7 @@ package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajesHorasTotales;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsView;
@@ -25,7 +26,7 @@ public class ConsultaHorasTotalesExcelView extends AbstractXlsView {
         String[] cDia = {LANGUAGE_FILE.getString("lDay"), LANGUAGE_FILE.getString("lState"), LANGUAGE_FILE.getString("lHours")};
 
         // Vista de datos
-        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         Font headerFont = workbook.createFont();
         headerFont.setBold(true);
         headerFont.setColor(IndexedColors.BLUE.getIndex());

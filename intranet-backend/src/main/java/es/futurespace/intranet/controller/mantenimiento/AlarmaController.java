@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -16,7 +17,9 @@ import java.util.List;
 @CrossOrigin
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class AlarmaController {
+
     private final AlarmaService alarmaService;
 
     /**
@@ -56,7 +59,7 @@ public class AlarmaController {
     }
 
     /**
-     * PUT  /alarmas : Actualizar alarmas <br>
+     * PUT  /alarmas: Actualizar alarmas <br>
      * Devuelve OK si la actualizacion ha sido exitosa <br>
      * Devuelve UNATHORIZED si el usuario que la realiza no existe <br>
      * Devuelve BAD_REQUEST si el id de la alarma no existe en la BBDD

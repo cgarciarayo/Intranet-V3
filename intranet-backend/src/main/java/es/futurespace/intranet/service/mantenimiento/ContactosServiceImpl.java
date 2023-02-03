@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
+import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -32,9 +33,13 @@ public class ContactosServiceImpl implements ContactosService {
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final  ContactosRepository contactosRepository;
+    private final ClienteRepository clienteRepository;
+
+
     @Autowired
-    public ContactosServiceImpl(ContactosRepository contactosRepository) {
+    public ContactosServiceImpl(ContactosRepository contactosRepository, ClienteRepository clienteRepository) {
         this.contactosRepository = contactosRepository;
+        this.clienteRepository = clienteRepository;
     }
 
     /**
@@ -89,12 +94,10 @@ public class ContactosServiceImpl implements ContactosService {
         log.info(LogConstants.LOG_CREATE_CONTACT, userLoggedIn);
         try {
             // Validamos que el contacto tiene un cliente asociado (obligatorio)
-            if(ctContactos.getCliente() == null){
-                log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
-            }
-            if(ctContactos.getCliente().getIdCliente() == null){
+
+
+
+            if(ctContactos.getIdCliente() == null){
                 log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
                         IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.CONTACTOS_NOT_FOUND);
@@ -106,7 +109,6 @@ public class ContactosServiceImpl implements ContactosService {
             // Seteamos el usuario de alta y guardamos
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
 
-            ctContactos.setIdCliente(ctContactos.getCliente().getIdCliente());
 
             // Añade fecha de alta del contacto
             ctContactos.setFechaAlta(new Date(System.currentTimeMillis()));
@@ -133,14 +135,7 @@ public class ContactosServiceImpl implements ContactosService {
         try {
             // Validamos el contacto
             this.validateContacto(ctContactos, false);
-
-            // Seteamos los campos para actualizar el contacto
-            ctContactos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            ctContactos.setFechaModi(new java.util.Date(System.currentTimeMillis()));
-            java.util.Date fechaAlta = ctContactos.getFechaAlta();
-            ctContactos.setFechaAlta(new Date(fechaAlta.getTime()));
-            contactosRepository.updateContacto(ctContactos.getIdContacto(), ctContactos.getNombre(), ctContactos.getPrimerApellido(), ctContactos.getSegundoApellido(), ctContactos.getEmail(), ctContactos.getDepartamento(), ctContactos.getTelefono1(), ctContactos.getTelefono2(), ctContactos.getCargo(), ctContactos.getDireccion(), ctContactos.getLocalidad(), ctContactos.getProvincia().getIdProvincia(), ctContactos.getPais().getIdPais(), ctContactos.getCodigoPostal(), ctContactos.getCliente().getIdCliente());
-
+            contactosRepository.save(ctContactos);
             return contactosRepository.getContactoById(ctContactos.getIdContacto());
         } catch (Exception e){
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -227,12 +222,11 @@ public class ContactosServiceImpl implements ContactosService {
                     IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_ID_CONTACTO);
         }
-        if(ctContactos.getCliente() == null){
-            log.error(LogConstants.LOG_ID_CLIENTE_NOT_NULL, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENTE_ONCONTACTO);
+        if(!clienteRepository.existsById(ctContactos.getIdCliente())){
+            log.error(LogConstants.LOG_CT_CONTACTS2, userLoggedIn,
+                    IntranetException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
         }
-        this.validateLengthsContacto(ctContactos);
     }
 
     /**

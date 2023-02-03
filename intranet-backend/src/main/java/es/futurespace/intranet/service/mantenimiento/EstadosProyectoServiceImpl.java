@@ -59,6 +59,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         return estadosProyectoRepository.getEstadosProyectoById(ids);
     }
 
+
     /**
      * Metodo que crea un nuevo estadosProyecto dado de alta en la base de datos
      *
@@ -98,8 +99,15 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
         return estadosProyectoRepository.save(oldEstadosProyecto);
     }
 
+    /**
+     * Método para activar los datos de un estadosProyecto
+     *
+     * @param estadoProyecto estadosProyecto modificado para activar en Base de datos
+     * @return el estadosProyecto activado
+     * @throws Exception en el caso de que no se pueda activar (nombre nulo o ya existe)
+     */
     @Override
-    public CtEstadosProyecto enableEstadosProyecto(CtEstadosProyecto estadoProyecto) throws IntranetException {
+    public CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoProyecto) throws IntranetException {
         CtEstadosProyecto oldEstadosProyecto = estadosProyectoRepository.findById(estadoProyecto.getIdEstadoProyecto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND));
         // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja

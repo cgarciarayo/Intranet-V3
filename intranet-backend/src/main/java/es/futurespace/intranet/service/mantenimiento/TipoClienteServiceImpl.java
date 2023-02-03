@@ -93,7 +93,7 @@ public class TipoClienteServiceImpl implements TipoClienteService {
 
 
     @Override
-    public CtTiposCliente enableTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
+    public CtTiposCliente activarTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
         CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
         // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja

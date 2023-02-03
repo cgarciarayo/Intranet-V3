@@ -17,6 +17,7 @@ import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
@@ -652,12 +653,12 @@ public class EjecucionesServiceImpl implements EjecucionesService {
      * Método para formatear las fechas a nombre de mes y año
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("MMMM-yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.MONTH_FORMAT_MMMMYYYY);
         return formato.format(fecha);
     }
 
     private String formatFullDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         return formato.format(fecha);
     }
 
@@ -994,10 +995,10 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             //(Desarrollo del proyecto)
             try {
                 if (idsProyecto != null) {
-                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos(fInicioRent, idsPadres,
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicioIdsProyectos( idsPadres,
                             fechaInicioIAs, inicioRango, finRango, idsProyecto);
                 } else {
-                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicio(fInicioRent, idsPadres, fechaInicioIAs, inicioRango, finRango);
+                    ias = iaImputacionesHorasRepository.obtenerImputacionesProyectoActivoPorFechaInicio( idsPadres, fechaInicioIAs, inicioRango, finRango);
                 }
                 log.info(LogConstants.LOG_CRON_FIN);
                 log.info(LogConstants.LOG_CRON_ANALIZAR, ias.size());

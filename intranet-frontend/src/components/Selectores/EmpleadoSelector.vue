@@ -88,6 +88,7 @@ const GESTION_PROYECTOS = 'proyectos';
 const GET_RT = 'getResponsablesTecnicos';
 const GET_RC = 'getResponsablesComerciales';
 const GET_MANAGERS = 'getManagers';
+const SOLICITUD_SOBREESFUERZO = 'solicitudSobreesfuerzo'
 
 
 export default {
@@ -123,7 +124,8 @@ export default {
     },
     flagManagers:{
       type:Boolean,
-      default: false}
+      default: false
+    },
   },
   data() {
     return {
@@ -194,7 +196,7 @@ export default {
       ],
 
       filterActive: true,
-      originView: "" ,
+      vistaOrigen: "" ,
       idCiaEmpleado: null,
     }
   },
@@ -212,35 +214,41 @@ export default {
     updateFilter() {
       this.retrieveEmpleados()
     },
-    retrieveEmpleados(pageOptions) {
+    retrieveEmpleados: function (pageOptions) {
       this.elements = []
       this.loadingData = true
 
-      if (pageOptions == undefined) {
-        this.optionsTable.page = 1
-        this.optionsTable.itemsPerPage = 5
-      } else {
+      if (pageOptions !== undefined) {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      } else {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 5
       }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      if(this.$route.name == GESTION_PROYECTOS){
-        if (this.flagSelectorRT){
+
+      if (this.$route.name !== GESTION_PROYECTOS) {
+        if (this.flagManagers) {
+          this.originView = GET_MANAGERS
+        } else {
+          if (this.$route.params.originView === undefined) {
+            this.originView = this.$route.name
+          } else {
+            this.originView = this.$route.params.originView
+          }
+        }
+      } else {
+        if (this.flagSelectorRT) {
           this.originView = GET_RT
-        }else if(this.flagSelectorRC){
+        } else if (this.flagSelectorRC) {
           this.originView = GET_RC
         }
-      }else{
-        if(this.flagManagers){
-          this.originView = GET_MANAGERS
-        }else{
-          this.originView = this.$route.name
-        }
-
       }
+
+
 
       let params = {
         pageOptions: optionsAux,
@@ -252,14 +260,14 @@ export default {
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
-            if (response.data.content.length != 0) {
-              this.elements = response.data.content
-              this.optionsTable.totalPages = response.data.totalPages
-              this.optionsTable.totalItems = response.data.totalElements
-            } else {
+            if (response.data.content.length === 0) {
               if (this.dialogEmpleadoSelector) {
                 this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoEmployees"), false, false)
               }
+            } else {
+              this.elements = response.data.content
+              this.optionsTable.totalPages = response.data.totalPages
+              this.optionsTable.totalItems = response.data.totalElements
             }
 
             this.loadingData = false

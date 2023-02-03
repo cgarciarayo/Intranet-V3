@@ -121,7 +121,7 @@ public class EstadosOfertaController {
     }
 
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ALTA_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> altaEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         return ResponseEntity.ok(estadosOfertaService.enableEstadosOferta(estadoOferta));
     }

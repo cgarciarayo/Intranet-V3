@@ -169,7 +169,7 @@ export default {
         })
     },
     activateItem (item) {
-      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -218,7 +218,7 @@ export default {
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      console.log(this.filterActive)
+
       probVentasService.retrieveProbVentas(this.filterActive)
         .then((response) => {
           this.elements = response.data

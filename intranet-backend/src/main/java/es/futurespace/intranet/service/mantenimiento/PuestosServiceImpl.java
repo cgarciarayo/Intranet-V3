@@ -103,7 +103,7 @@ public class PuestosServiceImpl implements PuestosService {
      * @return CtPuestos Puesto habilitado de nuevo
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
      */
-    public CtPuestos enablePuesto(CtPuestos puesto) throws IntranetException {
+    public CtPuestos activarPuestos(CtPuestos puesto) throws IntranetException {
         CtPuestos oldPuesto = puestosRepository.findById(puesto.getIdPuesto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
         // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja

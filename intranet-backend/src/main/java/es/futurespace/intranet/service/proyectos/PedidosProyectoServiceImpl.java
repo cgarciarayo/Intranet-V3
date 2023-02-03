@@ -54,7 +54,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     //Recoge el tipo de slash dependiendo del entono (Unix o Win).
     private static final String BARRA = System.getProperty(Constants.BARRA);
     private static final String PEDIDOS = Constants.OFERTAS;
-    private static final String rootDirectory = (BARRA.equals("\\")) ? "C:\\" : "/";
+    private static final String ROOT_DIRECTORY = (BARRA.equals("\\")) ? "C:\\" : "/";
     private static String urlPedidoNew;
 
     private final ClienteRepository clienteRepository;
@@ -237,7 +237,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Override
     public String subidaNombreFicheroGuardado(MultipartFile multipartFile) throws IOException {
         //El fichero se va a guardar en este directorio
-        File path = new File(rootDirectory + urlPedidoNew);   // Pruebas en DEV/PRE
+        File path = new File(ROOT_DIRECTORY + urlPedidoNew);   // Pruebas en DEV/PRE
         if (!path.exists()) {
             log.info(LogConstants.LOG_DIRECTORIO);
             String nuevo = urlPedidoNew.replaceAll(multipartFile.getOriginalFilename(), "");
@@ -272,7 +272,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         }
 
         String urlFicheroSinNombre = urlFichero.replace(fileName, "");
-        Path uploadDirectory = Paths.get(rootDirectory + urlFicheroSinNombre);
+        Path uploadDirectory = Paths.get(ROOT_DIRECTORY + urlFicheroSinNombre);
 
         // Se busca en los ficheros de ese directorio, el que tenga el nombre del fichero correspontiente
         String finalFileName = fileName;

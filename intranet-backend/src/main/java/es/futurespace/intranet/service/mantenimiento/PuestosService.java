@@ -55,6 +55,6 @@ public interface PuestosService {
      */
     List<CtPuestos> getAllPuestosActivos() throws IntranetException;
 
-    CtPuestos enablePuesto(CtPuestos puesto) throws IntranetException;
+    CtPuestos activarPuestos(CtPuestos puesto) throws IntranetException;
 
 }

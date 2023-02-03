@@ -135,7 +135,7 @@ public class SectoresServiceImpl implements SectoresService {
     }
 
     @Override
-    public CtSectores altaSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
+    public CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
             log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctSectores);
 

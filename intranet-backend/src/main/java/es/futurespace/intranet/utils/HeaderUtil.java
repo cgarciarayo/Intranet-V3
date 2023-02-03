@@ -38,7 +38,6 @@ public class HeaderUtil {
         return createAlert(entityName);
     }
 
-
     public static HttpHeaders createFailureAlert(String entityName, String errorKey, String defaultMessage) {
         HttpHeaders headers = new HttpHeaders();
         headers.add("X-intranetBaseApp-errorKey", errorKey);

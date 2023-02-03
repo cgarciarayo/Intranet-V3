@@ -12,6 +12,7 @@ import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.service.vacaciones.VacacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -119,7 +120,7 @@ public class VacacionesController {
                     .body(result);
         } catch (IntranetException e) {
             log.info(e);
-            throw e;
+           throw e;
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(VcSolicitudesVacaciones.class, idCiaEmpleado);
@@ -143,7 +144,7 @@ public class VacacionesController {
      * devolver la lista
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERSOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -155,7 +156,7 @@ public class VacacionesController {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
                 && userUidCia != idCiaEmpleado.intValue()) {
             log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
@@ -201,7 +202,7 @@ public class VacacionesController {
      * pudieron crear las solicitudes
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
-    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_CREARSOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
                                                                              @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
 
@@ -209,7 +210,7 @@ public class VacacionesController {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST, userLoggedIn, RequestMethod.POST);
@@ -276,11 +277,11 @@ public class VacacionesController {
                             String.valueOf(deletedVacationRequest.getIdSolicitudVacaciones())))
                     .body(null);
         } catch (IntranetException e) {
-            log.info(e);
-            throw e;
+           log.error(e);
+           throw e;
         } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(e);
+           log.error(e);
+           throw new IntranetException(e);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
@@ -643,7 +644,7 @@ public class VacacionesController {
             @RequestBody ValidacionesVacacionesDTO validacionesVacacionesDTO) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
         log.info(LogConstants.LOG_UPDATE_VALIDATIONVACATION, idSolicitudVacaciones, userLoggedIn, RequestMethod.PUT);
 
         try {
@@ -820,11 +821,5 @@ public class VacacionesController {
     private void checkUserCia(int idCiaEmpleado) throws IntranetException {
         if (idCiaEmpleado != SecurityUtils.getCurrentUserUidCia())
             throw new IntranetException(ErroresEnum.USER_LOGGED_IS_NOT_MANAGER_OF_EMPLOYEE);
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
     }
 }

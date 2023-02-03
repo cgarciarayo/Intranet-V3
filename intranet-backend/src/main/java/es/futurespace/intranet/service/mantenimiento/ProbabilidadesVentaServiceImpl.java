@@ -36,16 +36,10 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(String userLoggedIn, boolean soloActivos) {
-        try {
-            if (soloActivos) {
-                return probabilidadesVentaRepository.findAllActive();
-            } else {
-                return probabilidadesVentaRepository.findAll();
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+        if(soloActivos){
+            return probabilidadesVentaRepository.findCtProbabilidadesVentaByFechaBajaIsNull();
+        }else{
+            return probabilidadesVentaRepository.findAll();
         }
     }
 
@@ -59,18 +53,8 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public CtProbabilidadesVenta getProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
-        try {
-
-            //validacion
-            validateId(userLoggedIn, idProbabilidadesVenta);
-            CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaRepository.findById(idProbabilidadesVenta).get();
-
-            return ctProbabilidadesVenta;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw new IntranetException(String.valueOf(HttpStatus.INTERNAL_SERVER_ERROR));
-        }
+        return probabilidadesVentaRepository.findById(idProbabilidadesVenta)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
     }
 
     /**
@@ -84,37 +68,14 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public CtProbabilidadesVenta createProbabilidadesVenta(String userLoggedIn, CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
-
-
-        try {
-            //validation of the name given
-            Integer probabilidad = ctProbabilidadesVenta.getProbabilidad();
-            validateProbabilidad(userLoggedIn, probabilidad);
-            // We cant add another probability with the same number
-            CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaRepository.findCtProbabilidadesVentaByProbabilidad(probabilidad);
-            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
-                log.error(LogConstants.LOG_PROBVENTA_PROBEXIST,
-                        userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
-            }
-
-            //We add the id of the user and a dummy date, to let the new register be inserted
-            ctProbabilidadesVenta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-            // we save the new type in the repository and reconfigure the cache to have the new type in it
-            ctProbabilidadesVenta = probabilidadesVentaRepository.save(ctProbabilidadesVenta);
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_PROB,
-                    userLoggedIn,
-                    RequestMethod.POST);
-
-            return ctProbabilidadesVenta;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+        if (probabilidadesVentaRepository.existsByProbabilidad(ctProbabilidadesVenta.getProbabilidad())) {
+            throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
         }
+        //We add the id of the user and a dummy date, to let the new register be inserted
+        ctProbabilidadesVenta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+
+        // we save the new type in the repository and reconfigure the cache to have the new type in it
+        return probabilidadesVentaRepository.save(ctProbabilidadesVenta);
     }
 
     /**
@@ -128,78 +89,40 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public CtProbabilidadesVenta updateProbabilidadesVenta(String userLoggedIn, CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
+        CtProbabilidadesVenta oldProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 
-        Integer idProbabilidadesVenta = ctProbabilidadesVenta.getIdProbabilidadesVenta();
-        Integer probabilidad = ctProbabilidadesVenta.getProbabilidad();
-        CtProbabilidadesVenta result = probabilidadesVentaRepository.findById(idProbabilidadesVenta).get();
-
-        try {
-
-            //If there is another register with the same probability throw an exception
-            CtProbabilidadesVenta ctProbabilidadesVentaAux = probabilidadesVentaRepository.findCtProbabilidadesVentaByProbabilidad(probabilidad);
-            if (ctProbabilidadesVentaAux != null && ctProbabilidadesVentaAux.getFechaBaja() == null) {
-                log.error(LogConstants.LOG_PROBVENTA_PROBEXIST,
-                        userLoggedIn, probabilidad, ctProbabilidadesVenta.getIdProbabilidadesVenta(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
-            }
-
-            //Validation of the name
-            validateProbabilidad(userLoggedIn, probabilidad);
-
-            // We set the id cia of the user who modified this type
-            Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
-            ctProbabilidadesVenta.setIdCiaUsuarioModi(usuarioModificacion);
-            //We save the modified type
-            probabilidadesVentaRepository.updateProbabilidadesVenta(
-                    ctProbabilidadesVenta.getIdProbabilidadesVenta(),
-                    ctProbabilidadesVenta.getProbabilidad(),
-                    ctProbabilidadesVenta.getIdCiaUsuarioModi()
-            );
-
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_UPDATE_PROB,
-                    userLoggedIn,
-                    RequestMethod.POST);
-
-            return probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta()).get();
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+        if (probabilidadesVentaRepository.existsByProbabilidad(ctProbabilidadesVenta.getIdProbabilidadesVenta())) {
+            throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
         }
+
+        oldProbabilidadesVenta.setProbabilidad(ctProbabilidadesVenta.getProbabilidad());
+
+        // We set the id cia of the user who modified this type
+        Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
+        oldProbabilidadesVenta.setIdCiaUsuarioModi(usuarioModificacion);
+
+        return probabilidadesVentaRepository.save(oldProbabilidadesVenta);
     }
 
+    /**
+     * Método para activar un tipos de proyecto
+     *
+     * @param ctProbabilidadesVenta tipos de proyecto modificado para activar en Base de datos
+     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
+     * @return el tipos de proyecto activado
+     * @throws IntranetException en el caso de que no se pueda activar (nombre  o ya
+     *                           existe el nombre)
+     */
     @Override
-    public CtProbabilidadesVenta altaProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
-        try {
+    public CtProbabilidadesVenta activarProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
+        CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 
-            Integer idProbabilidadesVenta = ctProbabilidadesVenta.getIdProbabilidadesVenta();
-            Integer probabilidad = ctProbabilidadesVenta.getProbabilidad();
-            CtProbabilidadesVenta result = probabilidadesVentaRepository.findById(idProbabilidadesVenta).get();
+        oldCtProbabilidadesVenta.setFechaBaja(null);
+        oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(null);
 
-            CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta()).get();
-
-            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, ctProbabilidadesVenta);
-            validateProbabilidad(userLoggedIn, probabilidad);
-            log.debug(LogConstants.LOG_UPDATE_ID_PROB_VENTAS, userLoggedIn, ctProbabilidadesVenta.getIdProbabilidadesVenta());
-
-
-            //actualizamos fecha de alta y de baja y el usuario que la está realizando
-            oldCtProbabilidadesVenta.setFechaBaja(null);
-            oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(null);
-            oldCtProbabilidadesVenta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            oldCtProbabilidadesVenta.setFechaAlta(new Date(System.currentTimeMillis()));
-            probabilidadesVentaRepository.save(oldCtProbabilidadesVenta);
-
-            log.debug(LogConstants.LOG_CT_PROB_VENTAS_ALTA, userLoggedIn, ctProbabilidadesVenta, ctProbabilidadesVenta.getIdCiaUsuarioAlta(), ctProbabilidadesVenta.getFechaAlta());
-            return oldCtProbabilidadesVenta;
-
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+        return probabilidadesVentaRepository.save(oldCtProbabilidadesVenta);
     }
 
     /**
@@ -211,68 +134,13 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      */
     @Override
     public CtProbabilidadesVenta bajaProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
+        CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(idProbabilidadesVenta)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 
+        oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+        oldCtProbabilidadesVenta.setFechaBaja(new Date(System.currentTimeMillis()));
 
-        CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaRepository.findById(idProbabilidadesVenta).get();
-        try {
-
-            ctProbabilidadesVenta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            ctProbabilidadesVenta.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            ctProbabilidadesVenta.setFechaBaja(new Date(System.currentTimeMillis()));
-            probabilidadesVentaRepository.dischargeProbabilidadesVenta(
-                    ctProbabilidadesVenta.getIdProbabilidadesVenta(),
-                    ctProbabilidadesVenta.getFechaBaja(),
-                    ctProbabilidadesVenta.getIdCiaUsuarioBaja()
-            );
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_DISCHARGE_PROB,
-                    userLoggedIn,
-                    RequestMethod.POST);
-
-            return ctProbabilidadesVenta;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+        return probabilidadesVentaRepository.save(oldCtProbabilidadesVenta);
     }
-
-
-    /**
-     * Método para validar que la probabilidad de un tipo de proyecto no sea nulo
-     *
-     * @param probabilidad nombre de un tipo de proyecto
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @throws IntranetException si el nombre es nulo
-     */
-    private void validateProbabilidad(String userLoggedIn, Integer probabilidad) throws IntranetException {
-
-        if (probabilidad == null) {
-            log.error(LogConstants.LOG_PROB_NOT_ESPECIFICADO, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_NULL);
-        } else if (probabilidad > 100) {
-            log.error(LogConstants.LOG_PROB_MORE, userLoggedIn,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException((ErroresEnum.PROBABILIDAD_VENTAS_PROBABILITY_EXCEEDED));
-        }
-    }
-
-    /**
-     * Método para validar que el id de un tipo de proyecto no sea nulo
-     *
-     * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
-     * @param idProbabilidadesVenta id del tipo de proyecto
-     * @throws IntranetException si el id no existe
-     */
-    private void validateId(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {
-
-        if (idProbabilidadesVenta == null || idProbabilidadesVenta < 0) {
-            log.error(LogConstants.LOG_ID_NOT_NULL, userLoggedIn,
-                    IntranetInvalidParamException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_PROBABILIDAD_VENTAS);
-        }
-    }
-
 
 }

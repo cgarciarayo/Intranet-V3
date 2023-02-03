@@ -94,7 +94,7 @@ public class TipoDesarrolloController {
         return ResponseEntity.ok(tipoDesarrolloService.bajaTipoDesarrollo(idTipoDesarrollo));
     }
 
-    @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> altaTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         return ResponseEntity.ok(tipoDesarrolloService.altaTipoDesarrollo(tipoDesarrollo));
     }

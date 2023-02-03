@@ -4,16 +4,14 @@ import es.futurespace.intranet.config.AuthenticationConfig;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import es.futurespace.intranet.security.Token;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import io.jsonwebtoken.Jwts;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.session.SessionInformation;
@@ -44,16 +42,17 @@ public final class SecurityUtils {
      * Instance of logger
      */
     private final static Logger log = LoggerFactory.getLogger(SecurityUtils.class);
+
     /**
      * Bytes of the key
      */
-    private final static byte[] KEY_BYTES = new byte[]{0x00, 0x01, 0x02, 0x03,
+    private static final byte[] KEY_BYTES = new byte[]{0x00, 0x01, 0x02, 0x03,
             0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
             0x0f};
     /**
      * The instance of the secret key specification
      */
-    private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, Constants.CIFRADO_BYTES);
+    private static final SecretKeySpec key = new SecretKeySpec(KEY_BYTES, Constants.CIFRADO_BYTES);
 
     /**
      * Contains:
@@ -293,6 +292,23 @@ public final class SecurityUtils {
 
     public static Integer getCurrentUserUidCia() throws IntranetException {
         return getCurrentUser().getUid();
+    }
+
+    /**
+     * Checks if the token is expired
+     *
+     * @param authToken the token to be checked
+     * @return <code>true</code> if the token is valid, <code>false</code> if not, <code>null</code> if token is not
+     * given
+     */
+    public static boolean tokenExpired(String authToken) {
+        Date expirationTime = Jwts.parser()
+                .setSigningKey(SECRET)
+                .parseClaimsJws(authToken.replace(Constants.TOKEN_PREFIX, ""))
+                .getBody()
+                .getExpiration();
+        Date newDate = new Date();
+        return !expirationTime.before(newDate);
     }
 
     /**

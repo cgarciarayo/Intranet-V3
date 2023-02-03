@@ -2,16 +2,15 @@ package es.futurespace.intranet.controller.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
@@ -30,10 +28,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @CrossOrigin
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class ContactoController {
-
-    private static final Logger log = LogManager.getLogger(ContactoController.class);
-    private static final String URI = "/api/contactos/";
 
     private final ContactosService contactosService;
 
@@ -55,24 +51,23 @@ public class ContactoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_CREARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
-        // Comprobamos el usuario en sesion
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
-        log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLoggedIn, RequestMethod.POST);
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
+            log.info(LogConstants.LOG_CREATE_CTCONTACTO, userLogin, RequestMethod.POST);
+
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CtContactos retrievedContactos = contactosService.createContacto(ctContactos);
-
-            return ResponseEntity.created(new URI(URI + ctContactos.getIdContacto()))
-                    .headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), ""))
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), StringUtils.EMPTY))
                     .body(retrievedContactos);
 
         } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(EmEmpleados.class);
+            throw e;
+        } finally {
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -89,27 +84,22 @@ public class ContactoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
-        // Comprobamos el usuario en sesion
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogged, RequestMethod.POST);
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
+            log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogin, RequestMethod.POST);
 
             CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
-
-            return ResponseEntity.created(new URI(URI + ctContactos.getIdContacto()))
-                    .headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), ""))
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), StringUtils.EMPTY))
                     .body(retrievedContactos);
-
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtContactos.class, ctContactos);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -125,26 +115,19 @@ public class ContactoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException {
-        // Comprobamos el usuario en sesion
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
 
-        log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLogged, RequestMethod.GET);
-        List<CtContactos> resultList;
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            resultList = contactosService.getAllContactos();
-
-            httpStatus = HttpStatus.OK;
+            log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLogin, RequestMethod.GET);
+            List<CtContactos> resultList = contactosService.getAllContactos();
             return new ResponseEntity<>(resultList, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtContactos.class);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -161,24 +144,19 @@ public class ContactoController {
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
-        // Comprobamos el usuario en sesion
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
 
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
-            log.info(LogConstants.LOG_GET_CTCONTACTOS, userLogged, RequestMethod.GET, id);
+            log.info(LogConstants.LOG_GET_CTCONTACTOS, userLogin, RequestMethod.GET, id);
             CtContactos ctContactos = contactosService.getContacto(id);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ctContactos, httpStatus);
+            return new ResponseEntity<>(ctContactos, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtContactos.class, id);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -196,35 +174,19 @@ public class ContactoController {
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_BORRARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {
-        // Comprobamos el usuario en sesion
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLogged);
 
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_CONTACTOSID, userLogged, RequestMethod.DELETE, idContacto);
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
         try {
+            log.info(LogConstants.LOG_DELETE_CONTACTOSID, userLogin, RequestMethod.DELETE, idContacto);
             contactosService.deleteContacto(idContacto, idCliente);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), "")).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtContactos.class.getName(), StringUtils.EMPTY)).build();
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtContactos.class, idContacto);
         } finally {
-            log.info(FINALLY_RESPONSE, userLogged, httpStatus);
-        }
-    }
-
-    /**
-     * Valida que el usuario que llame al método sea valido
-     *
-     * @param userLoggedIn String con el nombre del usuario
-     * @throws IntranetException UNAUTHORIZED
-     */
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
+            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

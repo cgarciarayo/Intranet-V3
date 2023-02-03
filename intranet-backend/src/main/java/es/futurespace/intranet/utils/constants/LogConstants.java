@@ -24,7 +24,7 @@ public class LogConstants {
     // Formato error.log para los errores de conexión con la raspberry
     public static final String ERROR_LOG_RASPBERRY_CONNECTION = "[{}] Failed connection to Raspberry access control from {}. Error {}";
     // Formato error.log para los errores de emails
-    public static final String ERROR_LOG_SENDING_EMAIL = "[{}] Unable to send error mail to {}";
+    //public static final String ERROR_LOG_SENDING_EMAIL = "[{}] Unable to send error mail to {}";
 
     // Formato log.debug para registrar las peticiones del usuario a Spring
     public static final String TRACE_LOG_IDROL = "[{}] idRol {}";
@@ -139,7 +139,7 @@ public class LogConstants {
     public static final String LOG_INFO_DELETE_EXTERNAL_USER =  "[{}] Deleting external user card for employee with id: {}";
     public static final String LOG_INFO_DELETE_EXTERNAL_USER2 =  "[{}] Deleting external user card with user code: {}";
     public static final String LOG_INFO_DELETE_EXTERNAL_USER_ERROR =  "[{}] Error deleting external user card";
-    public static final String LOG_INFO_UPDATE_TARJETAS =  "[{}] - updated acTarjetas ";
+    //public static final String LOG_INFO_UPDATE_TARJETAS =  "[{}] - updated acTarjetas ";
     public static final String LOG_INFO_REGISTER_CARD =  "[{}] Registering permanent user card with id: {} for employee with code: {}";
     public static final String LOG_INFO_REMOVE_CARD =  "[{}] Request to remove card from Raspberry: {} with user: {} and card: {}";
     public static final String LOG_INFO_STATUS_CODE2 =  "[{}] The status code of the communication has been the : {}";
@@ -280,7 +280,7 @@ public class LogConstants {
 
     //EmpleadosServiceImp
     public static final String LOG_EJECUACION_SIZE= "[{}] unidadEjecucionActiveList.size = {}";
-    public static final String LOG_EMPLOYEE_SIZE= "[{}] empleados.size = {}";
+    //public static final String LOG_EMPLOYEE_SIZE= "[{}] empleados.size = {}";
     public static final String LOG_VACATION_DAYS_IDCIA= "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_NOT_FOUND_IDCIA= "[{}] Updating vacation days of employee with idCia: {}; consumedPastDays: {}; consumedPresentDays: {};" + " consumedOverexertionDays: {}";
     public static final String LOG_EMPLOYEE_ID_NULL= "[{}] employee id is null. Throwing {}";
@@ -331,7 +331,7 @@ public class LogConstants {
     public static final String LOG_CODPOST_LESS  = "[{}] El campo codigo postal del cliente no puede exceder 5 caracteres. Lanzando {}";
     public static final String LOG_TEL1_LESS  = "[{}] El campo telefono 1 del cliente no puede exceder 12 caracteres. Lanzando {}";
     public static final String LOG_TEL2_LESS  = "[{}] El campo telefono 2 del cliente no puede exceder 12 caracteres. Lanzando {}";
-    public static final String LOG_FAX_LESS  = "[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}";
+    //public static final String LOG_FAX_LESS  = "[{}] El campo fax del cliente no puede exceder 12 caracteres. Lanzando {}";
     public static final String LOG_WEB_LESS  = "[{}] El campo web del cliente no puede exceder 100 caracteres. Lanzando {}";
     public static final String LOG_INFO_CREATE_CLIENT  = "[{}] - created cliente with idCliente:{}";
     public static final String LOG_INFO_UPDATE_CLIENT  = "[{}] - updated cliente ";
@@ -351,10 +351,15 @@ public class LogConstants {
     public static final String LOG_UPDATE_ID_COMPROMISOS  = "[{}] Actualizando compromiso con id[{}]";
     public static final String LOG_CTCOMPROMISOS_NOT_EXIST  = "[{}] Trying to update non existent CtCompromisos. Throwing {}";
     public static final String LOG_CTCOMPROMISOS_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CtCompromisos con id[{}] no existente. Lanzando {}";
-    public static final String LOG_CTCOMPROMISOS_BAJA_ID  = "[{}] Dando de baja CtCompromisos con id[{}]";
-    public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+    public static final String LOG_COCOMPANIA_TRY_BAJA_ID  = "[{}] Intentando dar de baja una CoCompania con id[{}] no existente. Lanzando {}";
 
-    public static final String LOG_CTCOMPROMISOS_ALTA  = "[{}] CtCompromisos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_CTCOMPROMISOS_BAJA_ID  = "[{}] Dando de baja CtCompromisos con id[{}]";
+    public static final String LOG_COCOMPANIA_BAJA_ID  = "[{}] Dando de baja CoCompania con id[{}]";
+
+    public static final String LOG_CTCOMPROMISOS_BAJA  = "[{}] CtCompromisos con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+    public static final String LOG_COCOMPANIA_BAJA  = "[{}] CoCompania con id[{}] dada de baja. idCiaUsuarioBaja=[{}], fBaja=[{}]";
+
+    public static final String LOG_CTCOMPROMISOS_ACTIVAR  = "[{}] CtCompromisos con id[{}] activado. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_COMPROMISOS  = "[{}] compromiso = ";
     public static final String LOG_COMPROMISOS_ID_NULL  = "[{}] compromiso con id[{}] = null. Lanzando {}";
     public static final String LOG_NOMBRE_VALID  = "[{}] Validando nombre [{}]";
@@ -401,8 +406,6 @@ public class LogConstants {
     public static final String LOG_UPDATE_CTESTADO= "[{}] Trying to update non existent CtEstadoOferta. Throwing {}";
     public static final String LOG_CTESTADOOFERTA= "[{}] CtEstadosOferta = {}";
 
-    public static final String LOG_UPDATE_ID_ESTADOS_OFERTA  = "[{}] Actualizando estados oferta con id[{}]";
-    public static final String LOG_CT_ESTADOS_OFERTA_ALTA  = "[{}] CtEstadosOferta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_ESTADOS_OFERTA_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosOferta. Throwing {}";
 
     public static final String LOG_TRY_BAJA_CTESTADOOFERTA= "[{}] Intentando dar de baja un CtEstadosOferta con id[{}] no existente." +
@@ -421,10 +424,7 @@ public class LogConstants {
     public static final String LOG_ESTADOPROYECTO_SEARCH= "[{}] Buscando estado proyecto  con nombre=[{}]";
     public static final String LOG_ESTADOPROYECTO_EXIST= "[{}] Estado proyecto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CTESTADOPROYECTO= "[{}] CtEstadosProyecto = {}";
-    public static final String LOG_CT_ESTADOS_PROYECTO_ALTA  = "[{}] CtEstadosProyecto con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_ESTADOS_PROYECTO_NOT_EXIST  = "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
-
-    public static final String LOG_UPDATE_ID_ESTADOS_PROYECTO  = "[{}] Actualizando estados proyecto con id[{}]";
 
     public static final String LOG_UPDATE_CTESTADOPROYECTO= "[{}] Trying to update non existent CtEstadosProyecto. Throwing {}";
     public static final String LOG_TRY_BAJA_CTESTADOPROYECTO= "[{}] Intentando dar de baja un CtEstadosProyecto con id[{}] no existente." +
@@ -442,23 +442,16 @@ public class LogConstants {
     public static final String LOG_PROB_MORE  = "[{}] El campo probabilidad esta por encima de 100. Lanzando {}";
     public static final String LOG_INFO_DISCHARGE_PROB= "[{}] - discharged probabilidad";
     public static final String LOG_INFO_UPDATE_PROB= "[{}] - updated probabilidad";
-    public static final String LOG_UPDATE_ID_PROB_VENTAS  = "[{}] Actualizando probabildad de ventas con id[{}]";
-    public static final String LOG_CT_PROB_VENTAS_ALTA  = "[{}] CtProbabilidadesVenta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
-    public static final String LOG_CT_PROB_VENTAS_NOT_EXIST  = "[{}] Trying to update non existent CtProbabilidadesVenta. Throwing {}";
-    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta de probabilidad de venta";
+    public static final String LOG_ACTIVAR_PROBABILIDAD_VENTA = "[{}] {} -  activar probabilidad de venta";
 
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
 
     //PuestosServiceImpl
-    public static final String LOG_UPDATE_ID_PUESTOS  = "[{}] Actualizando puestos con id[{}]";
-    public static final String LOG_CT_PUESTOS_ALTA  = "[{}] CtPuestos con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
-    public static final String LOG_CT_PUESTOS_NOT_EXIST  = "[{}] Trying to update non existent CtPuestos. Throwing {}";
-
     public static final String LOG_PUESTO_EXIST  = "[{}] puesto con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_PUESTO_SIZE  = "[{}] puestosList.size = {}";
-    public static final String LOG_PUESTO  = "[{}] puestos = ";
-    public static final String LOG_PUESTO_IDNULL  = "[{}] puestos con id[{}] = null. Lanzando {}";
+    //public static final String LOG_PUESTO  = "[{}] puestos = ";
+    //public static final String LOG_PUESTO_IDNULL  = "[{}] puestos con id[{}] = null. Lanzando {}";
     public static final String LOG_PUESTO_SEARCH  = "[{}] Buscando puestos con nombre=[{}]";
     public static final String LOG_CTPUESTO  = "[{}] CtPuestos = {}";
     public static final String LOG_UPDATE_PUESTO  = "[{}] Actualizando puestos con id[{}]";
@@ -526,7 +519,7 @@ public class LogConstants {
     public static final String LOG_TACTIV_SEARCH= "[{}] Buscando ctTiposActividad con nombre=[{}]";
     public static final String LOG_TACTIV_EXIST= "[{}] tipo de actividad con nombre[{}] ya existe. id[{}] encontrado. Lanzando {}";
     public static final String LOG_CT_TACTIV= "[{}] CtTiposActividad = {}";
-    public static final String LOG_TIPOSACTIVIDAD_ALTA  = "[{}] CtTiposActividad con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
+    //public static final String LOG_TIPOSACTIVIDAD_ALTA  = "[{}] CtTiposActividad con id[{}] dada de alta. idCiaUsuarioAlta=[{}], fAlta=[{}]";
     public static final String LOG_TIPOACTIVIDAD_NOT_EXIST  = "[{}] Trying to update non existent CtTiposActividad. Throwing {}";
     public static final String LOG_UPDATE_TACTIV_ID= "[{}] Actualizando ctTiposActividad con id[{}]";
     public static final String LOG_TRY_BAJA_TACTIV= "[{}] Intentando dar de baja un ctTiposActividad con id[{}] no existente. Lanzando {}";
@@ -554,10 +547,10 @@ public class LogConstants {
     //UbicacionesServiceImpl
     public static final String LOG_GET_UBICACION= "[{}] getAll Paises y Provincias";
     public static final String LOG_UBICACION= "[{}] ubicaciones = {}";
-    public static final String LOG_GET_PAISES= "[{}] getAll Paises";
-    public static final String LOG_PAISES= "[{}] paisesList = {}";
-    public static final String LOG_GET_PROVINCIAS= "[{}] getAll Provincias";
-    public static final String LOG_PROVINCIAS= "[{}] provinciasList = {}";
+    //public static final String LOG_GET_PAISES= "[{}] getAll Paises";
+    //public static final String LOG_PAISES= "[{}] paisesList = {}";
+    //public static final String LOG_GET_PROVINCIAS= "[{}] getAll Provincias";
+    //public static final String LOG_PROVINCIAS= "[{}] provinciasList = {}";
 
     //UnidadesEjecicionServiceImpl
     public static final String LOG_UNEJEC_SEARCH= "[{}] Buscando unidadEjecucion con nombre=[{}]";
@@ -576,11 +569,11 @@ public class LogConstants {
     public static final String LOG_UNDS_EJEC_TRY_BAJA= "[{}] Intentando dar de baja una CtUnidadesEjecucion con id[{}] no existente. Lanzando {}";
     public static final String LOG_UNDS_EJEC_BAJA= "[{}] Dando de baja CtUnidadesEjecucion con id[{}]";
     public static final String LOG_UNDS_EJEC_BAJA_MOD= "[{}] CtUnidadesEjecucion con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
-    public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
-    public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
-    public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
-    public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
-    public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
+    //public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
+    //public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
+    //public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
+    //public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
+    //public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
 
     //ValoresServiceImpl
     public static final String LOG_VALORES_SIZE= "[{}] valores.size = {}";
@@ -598,7 +591,7 @@ public class LogConstants {
 
     //OficinasService
     public static final String LOG_OFICINA_GETALL= "[{}] Error getting list of offices {}";
-    public static final String LOG_OFICINA_GETOFFICEID ="[{}] Error getting list of offices {}";
+    //public static final String LOG_OFICINA_GETOFFICEID ="[{}] Error getting list of offices {}";
 
     //ProyectosService
     public static final String PROJECTCODE_NOT_EXIST="[{}] - Project with code {} does not exist.";
@@ -719,7 +712,7 @@ public class LogConstants {
     public static final String LOG_VALIDAR_LIST_EMPLOYEE= "[{}] - Getting list of employees that can be validators";
     public static final String LOG_LIST_PROYECTOS="[{}] - Getting list of projects ids where idCiaRT is: {}";
     public static final String LOG_LIST_PROYECTOS2="[{}] - Getting list of employees ids assigned to projects: {}";
-    public static final String LOG_LIST_PROYECTOS3="[{}] - Getting list of RTs assigned to projects: {}";
+    //public static final String LOG_LIST_PROYECTOS3="[{}] - Getting list of RTs assigned to projects: {}";
     public static final String LOG_LIST_PROYECTOS4="[{}] - Getting list of projects where idCiaRT is: {}";
     public static final String LOG_LIST_PROYECTOS5= "[{}] - Getting list of projects where idCiaRC is: {}";
     public static final String LOG_LIST_PROYECTOS6="[{}] - Getting list of projects where idUEs are: {}";
@@ -903,7 +896,7 @@ public class LogConstants {
     public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ = "[{}] {} - Get activity allocation excel request query";
     public static final String LOG_ACTIVITYALLOCATION_EXCEL_REQ_ADMIN = "[{}] {} - Get activity allocation excel request query admin";
     public static final String LOG_ERROR_CONSULTAIA = "[{}] {} - Sólo puede consultar su propia IA semanal {}";
-    public static final String LOG_ERROR_IMPUTACIONLARGOPLAZO = "[{}] {} - No se ha podido imputar a Largo Plazo";
+    //public static final String LOG_ERROR_IMPUTACIONLARGOPLAZO = "[{}] {} - No se ha podido imputar a Largo Plazo";
     public static final String LOG_GET_V2IAMIGRATION = "[{}] {} -  V2 IA migration called";
 
     //////////////////////Comunicacion controller//////////////////////
@@ -917,12 +910,11 @@ public class LogConstants {
 
     //////////////////////FeedReader controller//////////////////////
 
-    public static final String LOG_ERROR_RETRIEVING_INTERNAL_FEEDS = "[{}] - {}  - Error retrieving internal feeds";
-    public static final String LOG_ERROR_RETRIEVING_PUBLIC_FEEDS = "[{}] - {}  - Error retrieving public feeds";
+    //public static final String LOG_ERROR_RETRIEVING_INTERNAL_FEEDS = "[{}] - {}  - Error retrieving internal feeds";
+    //public static final String LOG_ERROR_RETRIEVING_PUBLIC_FEEDS = "[{}] - {}  - Error retrieving public feeds";
 
     //////////////////////Alarma controller//////////////////////
-    public static final String LOG_CREATE_PROBABILIDADESVENTA = "[{}] {} - create probabilidadesVenta";
-    public static final String LOG_ERROR_500 = "Exception - {} Throw returning 500";
+    public static final String LOG_CREATE_ALARMA = "[{}] {} - create alarma";
     public static final String LOG_GET_ALARMA = "[{}] {} - get alarmas";
     public static final String LOG_ALARMA_ELAPSEDTIME = "[{}] Elapsed time = {}ms";
     public static final String LOG_UPDATE_ALARMA = "[{}] {} - update alarmas";
@@ -946,6 +938,8 @@ public class LogConstants {
     //////////////////////Compania controller//////////////////////
     public static final String LOG_UPDATE_COMPANIA = "[{}] {} - update Compania";
     public static final String LOG_CREATE_COMPANIA = "[{}] {} - create Compania";
+    public static final String LOG_DELETE_COMPANIAID = "[{}] {} - baja compania id[{}]";
+
 
     //////////////////////Compromisos controller//////////////////////
     public static final String LOG_CREATE_COMPROMISO = "[{}] {} - create compromiso";
@@ -953,7 +947,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_COMPROMISO = "[{}] {} - update compromiso";
     public static final String LOG_GET_COMPROMISOS = "[{}] {} - compromisos [{}]";
     public static final String LOG_DELETE_COMPROMISOSID = "[{}] {} - baja compromiso id[{}]";
-    public static final String LOG_ALTA_COMPROMISOS = "[{}] {} - alta compromiso id[{}]";
+    public static final String LOG_ACTIVAR_COMPROMISOS = "[{}] {} - activar compromiso id[{}]";
 
     //////////////////////Contacto controller//////////////////////
     public static final String LOG_CREATE_CTCONTACTO = "[{}] {} - create ctContactos";
@@ -963,10 +957,10 @@ public class LogConstants {
     public static final String LOG_DELETE_CONTACTOSID = "[{}] {} - baja Contactos id[{}]";
 
     //////////////////////DomiciliosEmpleado controller//////////////////////
-    public static final String LOG_ERROR_LISTADODOMICILIOS = "[{}] - {}  - Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}";
+    //public static final String LOG_ERROR_LISTADODOMICILIOS = "[{}] - {}  - Solo puede listar los domicilios el dueño del mismo o un ADMIN, Lanzando {}";
     public static final String LOG_GET_DOMICILIOHABITUAL = "[{}] GET - domicilio habitual de empleado con id=[{}]. Lanzando {}";
     public static final String LOG_GET_DOMICILIOPROVISIONAL = "[{}] GET - domicilio provisional de empleado con id=[{}]. Lanzando {}";
-    public static final String LOG_GET_TODOSDOMICILIOS = "[{}] GET - obteniendo domicilios de empleado con id[{}]. Lanzando {}";
+    //public static final String LOG_GET_TODOSDOMICILIOS = "[{}] GET - obteniendo domicilios de empleado con id[{}]. Lanzando {}";
     public static final String LOG_UPDATE_DOMICILIO = "UPDATE - domicilio. Lanzando {}";
 
     //////////////////////Empleados controller//////////////////////
@@ -974,36 +968,36 @@ public class LogConstants {
     public static final String LOG_GET_ALLEMPLOYEES = "[{}] {} - get all employees. Active:{}, Origin View:{}";
     public static final String LOG_ERROR_ACCESOSINPRIVILEGIO = "[{}] - {} -  Un usuario sin privilegios no puede acceder a la informacion de otro empleado, Lanzando {}";
     public static final String LOG_GET_EMPLOYEEWITHPOSITIONIDCIA = "[{}] {} -  get employee with position idCia:{}";
-    public static final String LOG_GET_EMPLOYEEIDCIA = "[{}] {} -  get employee with idCia:{}";
-    public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE = "[{}] {} - get all active employees on date range: {} - {}";
-    public static final String LOG_GET_ALLEMPLOYEESTOSETINFO = "[{}] - Getting all employees to set information into employee selector";
+    //public static final String LOG_GET_EMPLOYEEIDCIA = "[{}] {} -  get employee with idCia:{}";
+    //public static final String LOG_GET_ALLACTIVESEMPLOYEESDATERANGE = "[{}] {} - get all active employees on date range: {} - {}";
+    //public static final String LOG_GET_ALLEMPLOYEESTOSETINFO = "[{}] - Getting all employees to set information into employee selector";
 
     public static final String LOG_NEW_EMPLOYEE = "[{}] {} - new employee: {}";
     public static final String LOG_UPDATE_EMPLOYEE = "[{}] {} - update employee with idCia:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHPOSITIONID = "[{}] {} - get all employees with position id:{}";
     public static final String LOG_GET_ALLEMPLOYEESWITHROLID = "[{}] {} - get all employees with rol id:{}";
     public static final String LOG_GET_ALLMANAGERS = "[{}] {} - get all managers";
-    public static final String LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN = "[{}] {} - get employees that manager with idCia={} can assign";
+    //public static final String LOG_GET_EMPLOYEESTHATMANAGERCANASSIGN = "[{}] {} - get employees that manager with idCia={} can assign";
     public static final String LOG_GET_NUMEMPLOYEESASIGNEDTOMANAGER = "[{}] {} - get count empleados assigned to managers with idCia={}";
     public static final String LOG_GET_EMPLOYEESBYMANAGER = "[{}] {} -  get employees that manager with idCia={}";
     public static final String LOG_GET_EMPLOYEESBYRT = "[{}] {} -  get employees that manager with idCia's={}";
     public static final String LOG_GET_MANAGER_USER = "[{}] {} - Manager User";
     public static final String LOG_EXPORT_EMPLOYEESTOEXCEL = "[{}] {} -  export employees to excel. Managers list: {}";
-    public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR = "[{}] {} -  get employees by idCiaValidador:{}";
-    public static final String LOG_GET_EMPLOYEESBYIDCIARC = "[{}] {} -  get employees by idCiaRC:{}";
+    //public static final String LOG_GET_EMPLOYEESBYIDCIAVALIDADOR = "[{}] {} -  get employees by idCiaValidador:{}";
+    //public static final String LOG_GET_EMPLOYEESBYIDCIARC = "[{}] {} -  get employees by idCiaRC:{}";
 
     //////////////////////EstadosOferta controller//////////////////////
     public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
     public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
     public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
-    public static final String LOG_ALTA_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
+    public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  activar estadoOferta";
 
     public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
-    public static final String LOG_ALTA_ESTADOPROYECTO = "[{}] {} -  alta estadoProyecto";
+    public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar estadoProyecto";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
     public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
@@ -1014,11 +1008,11 @@ public class LogConstants {
 
     //////////////////////Puestos controller//////////////////////
 
-    public static final String LOG_ALTA_PUESTOS = "[{}] {} -  alta puestos";
+    public static final String LOG_ACTIVAR_PUESTOS = "[{}] {} -  activar puestos";
     public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
     public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
-    public static final String LOG_GET_PUESTOS = "[{}] {} -  puestos [{}]";
+    //public static final String LOG_GET_PUESTOS = "[{}] {} -  puestos [{}]";
     public static final String LOG_DELETE_PUESTOS = "[{}] {} -  baja puestos id[{}]";
     public static final String LOG_DEBUG_ELAPSEDTIMEPUESTOS = "[{}] Elapsed time = {}ms";
 
@@ -1030,7 +1024,7 @@ public class LogConstants {
     //////////////////////Sectores controller//////////////////////
     public static final String LOG_CREATE_SECTOR = "[{}] {} -  create sector: {}";
 
-    public static final String LOG_ALTA_SECTOR = "[{}] {} -  alta sectores";
+    public static final String LOG_ACTIVAR_SECTOR = "[{}] {} -  alta sectores";
 
     public static final String LOG_UPDATE_SECTORWITHID = "[{}] {} -  update sector with idSector:{}";
     public static final String LOG_DELETE_SECTORWITHID = "[{}] {} -  delete sector with idSector:{}";
@@ -1039,11 +1033,12 @@ public class LogConstants {
     public static final String LOG_GET_ALLTIPOCLIENTE = "[{}] {} -  getAll tipoCliente";
     public static final String LOG_GET_TIPOCLIENTE = "[{}] {} -  get tipoCliente";
     public static final String LOG_ALTA_TIPOCLIENTE = "[{}] {} - alta cliente id[{}]";
+    public static final String LOG_ACTIVAR_TIPOCLIENTE = "[{}] {} - activar cliente id[{}]";
     public static final String LOG_DELETE_TIPOCLIENTE = "[{}] {} -  discharge tipoCliente";
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
     public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
-    public static final String LOG_ALTA_TIPODESARROLLO = "[{}] {} - alta tipo desarrollo id[{}]";
+    public static final String LOG_ACTIVAR_TIPODESARROLLO = "[{}] {} - activar tipo desarrollo id[{}]";
     public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
     public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
     public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
@@ -1067,7 +1062,7 @@ public class LogConstants {
     //////////////////////TiposProyectoController controller//////////////////////
 
     public static final String LOG_CREATE_TIPOSPROYECTO = "[{}] {} -  create tiposProyecto";
-    public static final String LOG_ERROR_500TIPOSPROYECTO = "Exception - {} Throw returning 500";
+    //public static final String LOG_ERROR_500TIPOSPROYECTO = "Exception - {} Throw returning 500";
     public static final String LOG_GET_TIPOSPROYECTO = "[{}] {} -  get tiposProyecto";
     public static final String LOG_DEBUG_ELAPSETIMETIPOSPROYECTO = "[{}] {} Elapsed time = {}ms";
     public static final String LOG_UPDATE_TIPOSPROYECTO = "[{}] {} -  update tiposProyecto";
@@ -1076,8 +1071,8 @@ public class LogConstants {
     //////////////////////UbicacionesController controller//////////////////////
 
     public static final String LOG_GET_ALLUBICACIONES = "[{}] {} -  getAll Ubicaciones";
-    public static final String LOG_GET_ALLPAISES = "[{}] {} -  getAll Paises";
-    public static final String LOG_GET_ALLPROVINCIAS= "[{}] {} -  getAll Provincias";
+    //public static final String LOG_GET_ALLPAISES = "[{}] {} -  getAll Paises";
+    //public static final String LOG_GET_ALLPROVINCIAS= "[{}] {} -  getAll Provincias";
 
     //////////////////////UnidadesEjecucion controller//////////////////////
 
@@ -1086,9 +1081,13 @@ public class LogConstants {
     public static final String LOG_GET_UNIDADEJECUCION = "[{}] {} -  GET unidadEjecucion";
     public static final String LOG_DELETE_UNIDADEJECUCIONID = "[{}] {} -  baja unidadEjecucion id[{}]";
     public static final String LOG_ALTA_UNIDADEJECUCION = "[{}] {} - alta unidad ejecucion id[{}]";
-    public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
-    public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
-
+    //public static final String LOG_GET_ALLUNIDADEJECUCIONACTIVESONDATERANGE = "[{}] {} -  get all active execution units on date range: {} - {}";
+    //public static final String LOG_GET_IDUNIDADEJECUCIONBYIDECIAEMPLEADO = "[{}] {} -  GET getIdsUnidadesEjecucionByIdCiaEmpleado";
+        public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
+    public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
+    public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
     //////////////////////ValoresController controller//////////////////////
     public static final String LOG_CREATE_VALORES = "[{}] {} -  create valores";
     public static final String LOG_GET_ALLVALORES = "[{}] {} -  getAll valores";
@@ -1098,7 +1097,7 @@ public class LogConstants {
 
 //////////////////////OficinasController controller//////////////////////
 public static final String LOG_GETALL_OFICINAS = "[{}] {} -  get all offices from {}";
-public static final String LOG_GET_OFICINASBYID = "[{}] {} - get office by id {}";
+//public static final String LOG_GET_OFICINASBYID = "[{}] {} - get office by id {}";
 
 //////////////////////PedidoController controller//////////////////////
 
@@ -1119,7 +1118,7 @@ public static final String LOG_CREATE_PROYECTO = "[{}] {} -  Create Project - {}
 public static final String LOG_GET_ALLPROYECTOSACTIVOS = "[{}] -  Getting all active projects";
 public static final String LOG_GET_ALLPROYECTOSTOSETINFO = "[{}] - Getting all projects to set information into project selector";
 public static final String LOG_GET_EMPLEADOSVALIDADORES = "[{}] {} - Get employees that can be validators";
-public static final String LOG_GET_ADMINUSUARIO = "[{}] {} - Admin User";
+//public static final String LOG_GET_ADMINUSUARIO = "[{}] {} - Admin User";
 public static final String LOG_GET_PROYECTOHIJO = "[{}] {} - Get son`s project";
 public static final String LOG_GET_PROYECTOIDCIART = "[{}] {} - Get project ids where idCiaRT is: {}";
 public static final String LOG_GET_PROYECTOBYIDSUE = "[{}] - Controller trying to get projects by idsUE: {}";
@@ -1183,7 +1182,7 @@ public static final String LOG_GET_PASTVACATIONSDAYSQUERYADMIN = "[{}] {} - Get 
     ///////////////////////UTILS////////////////////////////
     ////////////////////Logging/////////////////////////
 public static final String ERRORLOG = "error";
-public static final String ACCESSLOG = "access";
+//public static final String ACCESSLOG = "access";
 public static final String LOG_GENERATETRID = "[{}] {} - Get past vacations days query admin";
     ////////////////////Mail/////////////////////////
 public static final String LOG_SENDEMAIL = "Send e-mail[multipart '{}' and html '{}'] to '{}' with subject '{}' and content={}";

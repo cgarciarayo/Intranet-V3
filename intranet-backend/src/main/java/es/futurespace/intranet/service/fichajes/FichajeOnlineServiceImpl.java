@@ -13,7 +13,7 @@ import es.futurespace.intranet.repository.fichajes.AcHorasTotalesRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationService;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -474,7 +474,7 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
     private void validateList(List<Integer> idList) throws IntranetException {
 
-        if (idList != null && ValidationService.hasRepeatedElements(idList)) {
+        if (idList != null && ValidationUtils.hasRepeatedElements(idList)) {
             log.error(LogConstants.LOG_LIST_REPEAT_ITEMS, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.REPEATED_EMPLOYEES_IDS);
         }
@@ -488,11 +488,11 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
                     fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_SERCH_PARAMETERS);
         }
-        if (ValidationService.isDateAfterOrEqualToday(fechaInicio)) {
+        if (ValidationUtils.isDateAfterOrEqualToday(fechaInicio)) {
             log.error(LogConstants.LOG_START_DATE, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_ACTUAL);
         }
-        if (ValidationService.isDate1AfterDate2(fechaInicio, fechaFin)) {
+        if (ValidationUtils.isDate1AfterDate2(fechaInicio, fechaFin)) {
             log.error(LogConstants.LOG_START_DATE2, fechaInicio, fechaFin, IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INIT_DATE_AFTER_FINAL);
         }

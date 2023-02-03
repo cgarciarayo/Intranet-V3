@@ -71,7 +71,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         try {
             Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(), userTextFilter);
-            return new PageImpl<>(clientes.getContent().stream().map(cl -> ClientesUtil.generarCliente(cl)).collect(Collectors.toList()), pageable, clientes.getTotalElements());
+            return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -179,22 +179,12 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public ClClientes createCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String idCliente = cliente.getIdCliente().toString();
 
         // Realiza la operación de guardado
         try {
             // Valida los campos de cliente
             validateCliente(cliente);
-
-            clienteRepository.save(cliente);
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLIENT,
-                    userLoggedIn,
-                    RequestMethod.POST,
-                    idCliente);
-            ClClientes cl = clienteRepository.findByNombreLike(cliente.getNombre());
-            return ClientesUtil.generarCliente(cl);
-
+            return clienteRepository.save(cliente);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -292,10 +282,8 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CIF_NULL);
-        }
-        else{*/
-        //En el caso de que se quiera establecer la obligatoriedad de introducir el CIF solo habría que descomentar
-        //el código de arriba y borrar el if de abajo.
+        }*/
+
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
@@ -395,6 +383,7 @@ public class ClientesServiceImpl implements ClientesService {
         }
     }
 
+
     /**
      * Método para comprobar si el empleado tiene rol de RT o de administrador
      *
@@ -412,4 +401,5 @@ public class ClientesServiceImpl implements ClientesService {
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
+
 }

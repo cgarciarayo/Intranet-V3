@@ -35,6 +35,7 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
+                                   :call-delete="deleteItem" 
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
@@ -129,7 +130,6 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
@@ -140,9 +140,24 @@ export default {
       defaultEmpleado: [{}],
       afterSelectionEmpleado: [{}],
       loadingData: false,
+      defaultCommitment: {
+        nombre: '',
+        fechaAlta: 0,
+        fechaBaja: null,
+        fechaModi: 0,
+        idCompania: -1,
+        idCiaUsuarioAlta: '',
+        idCiaUsuarioModi: ''
+      }
     }
   },
   methods: {
+    activaSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -160,6 +175,20 @@ export default {
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
+    },
+    deleteItem (item) {
+      this.editedIndex = this.elements.indexOf(item)
+      this.editedItem = Object.assign({}, item)
+      this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+      true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+      })
     },
     editItem (item) {
       if(!this.nuevo){
@@ -191,9 +220,9 @@ export default {
       this.close()
     },
     retrieveCompanias(pageOptions) {
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+
       this.message = this.$t('lPerformingSearch')
+      this.activaSpinner()
 
       if(pageOptions === undefined){
         this.optionsTable.page = 1
@@ -210,15 +239,14 @@ export default {
       companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
             .then((response) => {
               this.elements = response.data.content
-              // Paginacion
-              this.dialogLoadSpinner = false
+              this.desactivaSpinner()
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
               this.loadingData = false
             })
             .catch((error) => {
-              if(error.response)
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.desactivaSpinner()
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
     },
     retrieveSectores() {
@@ -238,37 +266,69 @@ export default {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
+          
           .catch((error) => {
             this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          
     },
     saveCompania(editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idCompania === -1) {
+        this.message = this.$t('lSaving')
+        this.activaSpinner()
         companiaService.createCompania(this.editedItem)
             .then(() => {
+              this.desactivaSpinner()
               this.retrieveCompanias()
               this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
+        this.activaSpinner()
         companiaService.updateCompania(this.editedItem)
             .then(() => {
+              this.desactivaSpinner()
               this.retrieveCompanias()
               this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
+              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
+    },
+    closeDelete () {
+      this.resetearEditedItem()
+    },
+    deleteCommitment () {
+      this.message = this.$t('lDeleting')
+      this.activaSpinner()
+      companiaService.deleteCommitment(this.editedItem.idCompania)
+        .then(() => {
+          this.desactivaSpinner()
+          this.retrieveCompanias()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.desactivaSpinner()
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    
+    },
+    deleteItemConfirm () {
+      this.deleteCommitment()
+      this.closeDelete()
     },
     resetearEditedItem(){
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)

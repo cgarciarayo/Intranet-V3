@@ -223,7 +223,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         if (fecha == null || fecha.isEmpty()) {
             return null;
         } else {
-            DateFormat sourceFormat = new SimpleDateFormat(Constants.FORMAT_STRING);
+            DateFormat sourceFormat = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
             try {
                 return new Date(sourceFormat.parse(fecha).getTime());
             } catch (ParseException e) {

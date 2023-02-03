@@ -24,5 +24,5 @@ public interface TiposActividadService {
 
     List<CtTiposActividad> getAllActiveActivityTypesOnDateRange(Date fechaInicio, Date fechaFin);
 
-    CtTiposActividad enableTiposActividad(CtTiposActividad tipoActividad) throws IntranetException;
+    CtTiposActividad activarTipoActividad(CtTiposActividad tipoActividad) throws IntranetException;
 }

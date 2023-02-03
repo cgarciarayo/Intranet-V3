@@ -17,6 +17,6 @@ public interface SectoresService {
 
     CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception;
 
-    CtSectores altaSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
+    CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
 
 }

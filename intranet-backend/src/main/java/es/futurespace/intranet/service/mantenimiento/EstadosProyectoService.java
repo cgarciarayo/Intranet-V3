@@ -24,6 +24,6 @@ public interface EstadosProyectoService {
 
     List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive);
 
-    CtEstadosProyecto enableEstadosProyecto(CtEstadosProyecto estadoProyecto) throws Exception;
+    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto) throws Exception;
 
 }

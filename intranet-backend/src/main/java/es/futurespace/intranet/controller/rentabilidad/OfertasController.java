@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -157,7 +158,7 @@ public class OfertasController {
     public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_CREATE_OFERTAS, userLoggedIn, RequestMethod.PUT, oferta);
@@ -256,10 +257,8 @@ public class OfertasController {
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
     public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException, IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        Resource resource = null;
+
+        Resource resource;
         try {
             resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
 
@@ -274,6 +273,7 @@ public class OfertasController {
         if (resource == null) {
             throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);
         }
+
         // Se obtiene el tipo de archivo que se va a descargar
         String mineType;
         if (urlFichero.endsWith(".xlsx")) {                            // Si el fichero es un excel se introduce el tipo de archivo (Excel de 2007 en adelante)
@@ -299,11 +299,5 @@ public class OfertasController {
                 .contentType(mediaType)
                 .contentLength(resource.contentLength())
                 .body(resource);
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
     }
 }

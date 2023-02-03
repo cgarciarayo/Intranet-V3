@@ -137,11 +137,11 @@ public class EstadosProyectoController {
         }
     }
 
-    @PutMapping(value = ApiConstants.ESTADOS_PROYECTO_CONTROLLER_ALTA_ESTADO_PROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosProyecto> altaEstadosProyecto(@RequestBody CtEstadosProyecto estadoProyecto) throws IntranetException {
+    @PutMapping(value = ApiConstants.ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtEstadosProyecto> activarEstadosProyecto(@RequestBody CtEstadosProyecto estadoProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
             CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.enableEstadosProyecto(estadoProyecto);

@@ -86,7 +86,7 @@ public class TipoClienteController {
     }
 
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.TIPOSCLIENTECONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> altaTiposCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         return ResponseEntity.ok(tipoClienteService.enableTipoCliente(tipoCliente));
     }

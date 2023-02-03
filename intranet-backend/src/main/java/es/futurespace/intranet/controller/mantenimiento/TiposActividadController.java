@@ -189,11 +189,11 @@ public class TiposActividadController {
         }
     }
 
-    @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposActividad> altaTiposActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
+    @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposActividad> activarTipoActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_TIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
         try {
             CtTiposActividad retrievedTipoActividad = tiposActividadService.enableTiposActividad(tipoActividad);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(), tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
