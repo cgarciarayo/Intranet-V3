@@ -19,8 +19,6 @@ import java.sql.Timestamp;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
 public class SolicitudesServiceImpl implements SolicitudesService {
@@ -70,10 +68,12 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable) throws IntranetException {
-        this.checkManagerPermissions();
-        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta(pageable.previousOrFirst());
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable, String textFilter) throws IntranetException {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository
+                .getAllSolicitudesByManagerOrderByFechaAlta(pageable.previousOrFirst(), userUidCia, textFilter);
+
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -81,23 +81,22 @@ public class SolicitudesServiceImpl implements SolicitudesService {
             EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
-            if (userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
-                solicitud.setEmSolicitor(emSolitor);
-                solicitud.setEmpleado(empleado);
-            }
         }
         return sobreEsfuerzoList;
     }
 
     @Override
-    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
-        this.checkAdminPermissions();
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByAdmin(Pageable pageable,
+                                                                           String textFilter
+    ) throws IntranetException {
+
         if (pageable == null) {
             log.error(LogConstants.LOG_PAGEABLE_NULL);
             throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
-                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
+                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByAdminOrderByFechaAlta(pageable.previousOrFirst(),
+                textFilter);
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
             EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
                     .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
@@ -158,29 +157,4 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
 
-   /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de manager
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkManagerPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_MANAGER.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_MANAGER_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 }

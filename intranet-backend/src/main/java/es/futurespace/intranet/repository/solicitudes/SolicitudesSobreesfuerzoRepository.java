@@ -20,7 +20,7 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     /**
      * Consulta si la solicitud con el codigo de solicitud especificado existe en BBDD
      *
-     * @return
+     * @return EmDiasSobreesfuerzo
      **/
     @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idSolicitudSE = :idSolicitudSE")
     EmDiasSobreesfuerzo getSolicitudSobreesfuerzoById(@Param("idSolicitudSE") Integer idSolicitudSE);
@@ -32,16 +32,25 @@ public interface SolicitudesSobreesfuerzoRepository extends JpaRepository<EmDias
     List<EmDiasSobreesfuerzo> getSolicitudesSobreesfuerzoByIdEstado(@Param("idEstado") Integer idEstado);
 
     /**
-     * Consulta todas las solicitudes ordenadas por fecha de alta
+     * Consulta todas las solicitudes por administración ordenadas por fecha de alta
      **/
-    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
-    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAlta(Pageable pageable);
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE " +
+            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR " +
+            " ss.empleado.nombre LIKE %:textFilter% )" +
+            " ORDER BY ss.fechaAlta DESC")
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByAdminOrderByFechaAlta(Pageable pageable,
+                                                                       @Param("textFilter") String textFilter);
 
     /**
-     * Consulta todas las solicitudes ordenadas por fecha de alta
+     * Consulta todas las solicitudes por mánager ordenadas por fecha de alta
      **/
-    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss ORDER BY ss.fechaAlta DESC")
-    Page<EmDiasSobreesfuerzo> getAllSolicitudesByFechaAltaPage(Pageable pageable);
+    @Query(value = "SELECT ss FROM EmDiasSobreesfuerzo ss WHERE ss.idCiaSolicitor =:idCiaEmpleado AND " +
+            "(CAST(ss.idCiaEmpleado as string) LIKE %:textFilter% OR ss.empleado.nombre LIKE %:textFilter% OR " +
+            " ss.empleado.nombre LIKE %:textFilter% )" +
+            "ORDER BY ss.fechaAlta DESC")
+    Page<EmDiasSobreesfuerzo> getAllSolicitudesByManagerOrderByFechaAlta(Pageable pageable,
+                                                                         @Param("idCiaEmpleado") Integer idCiaEmpleado,
+                                                                         @Param("textFilter") String textFilter);
 
     /**
      * Actualiza los datos de la solicitud

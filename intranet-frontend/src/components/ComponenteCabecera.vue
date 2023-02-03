@@ -23,7 +23,7 @@
       </v-row>
       <v-row v-if="flagSearchWithPagination">
         <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon" :label="$t('lFilter')"
-                      @keydown.enter="filterSearchFunction"></v-text-field>
+                      @input="buscarInformacion(searchFinal)"></v-text-field>
       </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
@@ -766,6 +766,7 @@ import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector"
 import dialogAvisos from "@/components/Avisos/Dialog";
 
+
 export default {
   name: "ComponenteCabecera.vue",
   components:{
@@ -1028,6 +1029,15 @@ export default {
     }
   },
   methods:{
+    buscarInformacion(item){
+      clearTimeout(this.timer)
+      this.timer = setTimeout(() => {
+               this.mandarDatos(item)
+      }, 500)
+    },
+    mandarDatos(item){
+         this.$emit('datosParaBuscar', item)
+    } ,
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -1035,8 +1045,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     clearEmployee(){
       this.$emit('clearEmployee', null)

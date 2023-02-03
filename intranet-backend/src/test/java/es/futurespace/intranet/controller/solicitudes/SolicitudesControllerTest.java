@@ -62,17 +62,19 @@ public class SolicitudesControllerTest {
         String ogirinViewAdministracion = "administraciónRRHH";
 
         try {
-            Mockito.when(solicitudesService.getAllSolicitudesSobreesfuerzoByManager(Mockito.any(Pageable.class)))
+            Mockito.when(solicitudesService.getAllSolicitudesSobreesfuerzoByManager(Mockito.any(Pageable.class),
+                            Mockito.any()))
                     .thenReturn(solicitudesSobreesfuerzoValidacion);
-            Mockito.when(solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(Mockito.any(Pageable.class)))
+            Mockito.when(solicitudesService.getAllSolicitudesSobreesfuerzoByAdmin(Mockito.any(Pageable.class),
+                            Mockito.any()))
                     .thenReturn(solicitudesSobreesfuerzoValidacion);
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
-                    ogirinViewManager, page);
+                    ogirinViewManager, page, StringUtils.EMPTY);
             Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
 
             response = solicitudesController.getSolicitudesSobreesfuerzoConsulta(
-                    ogirinViewAdministracion, page);
+                    ogirinViewAdministracion, page, StringUtils.EMPTY);
             Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
         } catch (IntranetException e) {
             Assert.fail();

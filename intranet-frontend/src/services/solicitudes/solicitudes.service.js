@@ -17,7 +17,7 @@ function retrieveSolicitudesSobreesfuerzoValidacion() {
         }
     })
 }
-function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions) {
+function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions, textFilter) {
     return AXIOS({
         method: 'get',
         url: '/api/solicitudes/sobreesfuerzo/consulta/' + originView,
@@ -25,6 +25,7 @@ function retrieveSolicitudesSobreesfuerzoConsulta (originView, pageOptions) {
             page:pageOptions.page,
             size:pageOptions.itemsPerPage,
             sort:pageOptions.sorting,
+            textFilter: textFilter
         },
         headers: {
             Authorization: sessionStorage.getItem('token')

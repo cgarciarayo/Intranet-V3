@@ -15,12 +15,11 @@
     </dialog-avisos>
     <componente-cabecera ref="componenteCabecera"
                         :pageTitle="pageTitle"
-                        :flag-search="true"
-                        :search="search"
-                        :filter-search-function="filterSearchFunction"
+                        :flag-search-with-pagination="true"
+                         @datosParaBuscar="buscarInformacion"
                         />
-    <ComponenteTablaPaginacionBack v-if="filteredElements && filteredElements.length > 0" :headers="headers"
-                                   :elements="filteredElements"
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="validacion"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
                                    :flag-rechazo-sobreesfuerzo-manager="true"
@@ -77,35 +76,15 @@ export default {
       dialogLoadSpinner: false,
       message: '',
 
-      estadosSolicitudes: {
-        pendiente: {
-          id: 1,
-          estado: ESTADO_PENDIENTE,
-          color: '#AED6F1'
-        },
-        validada: {
-          id: 2,
-          estado: ESTADO_VALIDADA,
-          color: '#7DCEA0'
-        },
-        rechazada: {
-          id: 3,
-          estado: ESTADO_RECHAZADA,
-          color: '#F5B7B1'
-        },
-        cancelada: {
-          id: 4,
-          estado: ESTADO_CANCELADA,
-          color: '#C44437'
-        },
-      },
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
-      },
     }
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -114,8 +93,9 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       this.buttonAccpetOrReject = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     confirmaOperacionConTextArea(icon, title, message, label, textAreaValidation,textArea, persistent, buttonAcceptOrReject){
       this.icon = icon
@@ -128,8 +108,9 @@ export default {
       this.buttonAccpetOrReject = buttonAcceptOrReject
       this.buttonYesOrNo = false
     },
-    filterSearchFunction(search) {
+    buscarInformacion(search) {
       this.search = search
+      this.fetchSolicitudesSobreesfuerzoValidacion()
     },
     fetchSolicitudesSobreesfuerzoValidacion(pageOptions) {
       if(pageOptions === undefined)
@@ -138,14 +119,14 @@ export default {
           itemsPerPage:10,
          }
       // Activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
-      solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions)
+      solicitudesService.retrieveSolicitudesSobreesfuerzoConsulta(this.$route.params.originView, pageOptions, this.search)
           .then((response) => {
             this.validacion = response.data.content
             this.totalPages = response.data.totalPages
             this.totalItems = response.data.totalElements
-            this.dialogLoadSpinner = false
+            this.desactivarSpinner()
             if (this.validacion.length === 0) {
               this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoSobreesfuerzoValidation'), false, false)
               this.vistaSolicitudes = false
@@ -154,7 +135,7 @@ export default {
             }
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
+            this.desactivarSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
@@ -194,16 +175,16 @@ export default {
     },
     headers(){
       let headers = [
-        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '80', align: 'left', class:'headerTableColor'},
-        {text: this.$t('lEmployee'), value: 'empleado', width: '150', align: 'left', class:'headerTableColor'},
-        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '150', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '100', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('hJustification'), value: 'justificacion', width: '220', align: 'left', filterable: false, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '80', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lCode'), value: 'idCiaEmpleado', width: '8%', align: 'left', class:'headerTableColor'},
+        {text: this.$t('lEmployee'), value: 'empleado', width: '15%', align: 'left', class:'headerTableColor'},
+        {text: this.$t('hApplicant'), value: 'emSolicitor', width: '15%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lDaysNumber'), value: 'numeroDias', width: '8%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('hJustification'), value: 'justificacion', width: '34%', align: 'left', filterable: false, class:'headerTableColor'},
+        {text: this.$t('lState'), value: 'estadoSolicitud.estado', width: '10%', align: 'left', filterable: false, class:'headerTableColor'},
       ]
       if(this.$route.params.originView === 'manager'){
-        let ob = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
-        headers.push(ob)
+        let columnaRechazar = { text: this.$t('bReject'), value: 'rechazarM', align: 'center', sortable:true, class:'headerTableColor'}
+        headers.push(columnaRechazar)
       }
       return headers
     },
