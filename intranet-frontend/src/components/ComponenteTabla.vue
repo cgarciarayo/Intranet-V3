@@ -483,16 +483,16 @@
         </template>
 
         <template v-slot:[`item.empleado`]="{item}">
-          <tooltip-tabla v-if="item.segundoApellido != null"
+          <tooltip-tabla v-if="item.empleado.segundoApellido != null"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
-          <tooltip-tabla v-else-if="item.nombre !== undefined && item.nombre.primerApellido !== undefined"
+          <tooltip-tabla v-else-if="item.empleado.nombre !== undefined && item.empleado.primerApellido !== undefined"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <tooltip-tabla v-else
-                         :tooltipText= "item.empleado"
+                         :tooltipText= "item.empleado.nombre"
                          textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -638,30 +638,6 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        
-        <!-- gggg
-          VALIDACION VACACIONES
-          <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.solicitudesVacaciones.empleado.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template> 
-
-          VALIDACION SOBREESFUERZO
-          <template v-slot:[`item.empleado.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.empleado.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template>
-          <template v-slot:[`item.emSolicitor.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.emSolicitor.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template>
-        -->
         <!--  Pendiente de ordenar  -->
           <!--Validacion Sobreesfuerzo-->
         <template v-slot:[`item.justificacion`]="{ item }">
@@ -686,13 +662,6 @@
               {{item.tipo}}
             </span>
         </template>
-
-        <!--
-        <template v-slot:[`item.solicitudesVacaciones.idSolicitudVacaciones`]="{item}">
-            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{item.solicitudesVacaciones.idSolicitudVacaciones}}
-            </span>
-        </template>-->
 
         <template v-slot:[`item.codigo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
@@ -758,12 +727,6 @@
               </tooltip-tabla>
             </a>
         </template>
-          <!-- Pruebas directorio local con Windows -->
-          <!-- <template v-if="flagPedidos">
-            <a @click="downloadOrder(item.uri)">
-              {{ item.uri ? item.uri.split("\\")[6] : null }}
-            </a>
-          </template> -->
         </template>
         <template v-slot:[`item.autor`]="{ item }">
             <tooltip-tabla        
@@ -799,9 +762,6 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.valorOferta`]="{ item }">
-            {{ formatterEuro(item.valorOferta) }}
-        </template>-->
         <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
@@ -813,9 +773,6 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
-          {{ item.rentabilidadMinimaObjetivo + '%'}}
-        </template>-->
         <template v-slot:item.rentabilidadActualFinal="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
@@ -833,11 +790,6 @@
                 {{ item.rentabilidadActualFinal + ' %' }}
               </p>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadActualFinal`]="{ item }">
-          <v-chip :color="getColor(item.rentabilidad)" dark>
-            {{ item.rentabilidadActualFinal + '%'}}
-          </v-chip>
-        </template>-->
         <template v-slot:[`item.rentabilidadInicial`]="{ item }">
           <v-text-field
             v-model="item.rentabilidadInicial"
@@ -849,9 +801,6 @@
             :disabled="disabledRentInicalyValorOferta"
         ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadInicial`]="{ item }">
-              {{ item.rentabilidadInicial + '%'}}
-        </template>-->
         <template v-slot:[`item.oferta`]="{ item }">
             <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
@@ -1357,15 +1306,6 @@
                         && (item.solicitudesVacaciones.descripcion != null)">
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
-          <!--
-          <v-icon
-              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
-              :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
-                  disabledIcon: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')||
-                item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
-          >
-            mdi-check-circle-outline
-          </v-icon>-->
         </template>
 
         <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
@@ -2001,7 +1941,7 @@ export default {
     isDatePast2Months: function() {
         let today = new Date();
         let currentDate;
-        var editable = false;
+        let editable = false;
         if (today.getMonth()>8){
           currentDate = today.getFullYear()+'-'+(today.getMonth());
         }

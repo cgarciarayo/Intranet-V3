@@ -249,6 +249,7 @@ export default {
         })
     },
     sendContact (editedItem) {
+      console.log(this.editedItem)
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activarSpinner()
@@ -262,10 +263,12 @@ export default {
           })
           .catch((error) => {
             this.desactivarSpinner()
+            this.resetearEditedItem()
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
+        console.log(this.editedItem)
         contactosService.updateContact(this.editedItem)
           .then(() => {
             this.desactivarSpinner()
@@ -305,7 +308,7 @@ export default {
   },
   mounted () {
     this.loadingData = true
-    //this.getContacts()
+    this.getContacts()
     this.retrieveUbicaciones()
   }
 }
