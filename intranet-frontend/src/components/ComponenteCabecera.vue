@@ -1440,8 +1440,8 @@ export default {
         this.clientesSelectedFilter = []
         this.rcIcon = 'mdi-briefcase-check-outline'
         this.rcsSelectedNames = []
-        this.codeIcon = 'mdi-magnify' 
         this.searchVariableByCode = ''
+        this.codeIcon = 'mdi-magnify' 
         this.originProjectIcon = 'mdi-magnify'
         this.filterStartMonth=''
         this.filterEndDateDesde=''
@@ -1463,7 +1463,6 @@ export default {
         this.proyectosPadreSelectedFilter=''
       }
   },
-
   computed: {
     periodOfValidation(){
       //Fecha actual
