@@ -1053,9 +1053,6 @@ export default {
     clearEmployee(){
       this.$emit('clearEmployee', null)
     },
-    searchFilterFunction(){
-      this.filterSearchFunction(this.search)
-    },
     saveSobreesfuerzoHijo(){
       this.$emit('save-solicitud-sobreesfuerzo', this.numeroDiasSobreesfuerzoAct, this.justificacionSobreesfuerzoAct,this.selectedEmpleados, this.selectedProyecto);
       this.justificacionSobreesfuerzoAct = null

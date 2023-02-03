@@ -142,11 +142,15 @@ export default {
     },
     fetchValidarSolicitudSobreesfuerzo(solicitud, idEstado, motivo) {
       this.buttonYesOrNo = false
+      this.message = this.$t('lPerformingOperation')
+      this.activarSpinner()
       solicitudesService.validarSolicitudSobreesfuerzo(solicitud, idEstado, motivo)
           .then(() => {
+            this.desactivarSpinner()
             this.gestionAvisos('success', this.$t('tOkAlert'), idEstado === 3 ? this.$t('lRejectAlert') : this.$t('lValidationAlert'), false, false)
           })
           .catch((error) => {
+            this.desactivarSpinner()
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
