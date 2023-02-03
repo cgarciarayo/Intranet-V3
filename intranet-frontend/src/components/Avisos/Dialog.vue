@@ -21,6 +21,7 @@
                 class="mx-5 textAreaDialog"
                 solo
                 flat
+                :rules="[rules.isEmpty]"
                 :label="textAreaLabel"
                 v-model="textAreaText"
                 background-color="headerTableColor"
@@ -78,6 +79,13 @@ export default {
 
       textAreaText: '', //Texto que aparece por defecto en el area de texto
       textAreaIsValid: true, //Variable para saber si el texto introducido es válido
+      rules: {
+        isEmpty(value) {
+          return (
+              value !=null && value != /^S*$/
+          )
+        }
+      }
     }
   },
   methods:{
@@ -122,7 +130,8 @@ export default {
       this.resultYesOrNo.isConfirmed = true
       this.resultYesOrNo.isDenied = false
       this.resultYesOrNo.isDimissed = false
-      if(this.textAreaText == ''){
+
+      if(this.textAreaText == '' || this.textAreaText.trim().length === 0){
         this.textAreaIsValid = false
       }else{
         this.active=false
