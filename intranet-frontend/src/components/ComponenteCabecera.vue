@@ -1440,6 +1440,8 @@ export default {
         this.clientesSelectedFilter = []
         this.rcIcon = 'mdi-briefcase-check-outline'
         this.rcsSelectedNames = []
+        this.rcsSelected=[]
+        this.rcsSelectedIds=[]
         this.searchVariableByCode = ''
         this.codeIcon = 'mdi-magnify' 
         this.originProjectIcon = 'mdi-magnify'
@@ -1454,7 +1456,8 @@ export default {
         this.unidadesEjecucionSelectedIds=[] 
         this.unidadesEjecucionSelected=[] 
         this.ueIcon ='mdi-account-cog-outline'
-        this.rtIcon = 'mdi-xml'; this.rtsSelectedNames = []
+        this.rtIcon = 'mdi-xml'; 
+        this.rtsSelectedNames = []
         this.rtsSelectedIds = []
         this.rtsSelected = []
         this.nameIcon = 'mdi-magnify'
