@@ -456,7 +456,7 @@ public class LogConstants {
     public static final String LOG_UPDATE_ID_PROB_VENTAS  = "[{}] Actualizando probabildad de ventas con id[{}]";
     public static final String LOG_CT_PROB_VENTAS_ALTA  = "[{}] CtProbabilidadesVenta con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_PROB_VENTAS_NOT_EXIST  = "[{}] Trying to update non existent CtProbabilidadesVenta. Throwing {}";
-    public static final String LOG_ALTA_PROBABILIDAD_VENTA = "[{}] {} -  alta de probabilidad de venta";
+    public static final String LOG_ACTIVAR_PROBABILIDAD_VENTA = "[{}] {} -  activar de probabilidad de venta";
 
     public static final String LOG_INFO_CREATE_PROB= "[{}] - created probabilidad";
 
@@ -500,7 +500,7 @@ public class LogConstants {
     public static final String LOG_INFO_DELETE_SECTOR= "[{}] - deleted sector with idSector:{}";
     public static final String LOG_INFO_UPDATE_SECTOR= "[{}] - updated sector with idSector:{}";
     public static final String LOG_UPDATE_ID_SECTOR  = "[{}] Actualizando sectores con id[{}]";
-    public static final String LOG_CT_SECTORES_ALTA  = "[{}] CtSectores con id[{}] dada de alta. idCiaUsuarioALta=[{}], fAlta=[{}]";
+    public static final String LOG_ACTIVAR_SECTOR  = "[{}] CtSectores con id[{}] dada de activar. idCiaUsuarioALta=[{}], fAlta=[{}]";
     public static final String LOG_CT_SECTORES_NOT_EXIST  = "[{}] Trying to update non existent CtSectores. Throwing {}";
 
     public static final String LOG_INFO_CREATE_SECTOR= "[{}] - created sector with nombre:{}";
@@ -587,11 +587,11 @@ public class LogConstants {
     public static final String LOG_UNDS_EJEC_TRY_BAJA= "[{}] Intentando dar de baja una CtUnidadesEjecucion con id[{}] no existente. Lanzando {}";
     public static final String LOG_UNDS_EJEC_BAJA= "[{}] Dando de baja CtUnidadesEjecucion con id[{}]";
     public static final String LOG_UNDS_EJEC_BAJA_MOD= "[{}] CtUnidadesEjecucion con id[{}] dada de baja. Usuario_modificacion=[{}], fBaja=[{}]";
-    //public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
-    //public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
-    //public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
-    //public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
-    //public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
+    public static final String LOG_EMPLOYEE_ADMIN_RCS= "[{}] - Employee has admin role and can see all projects and RCs";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT="[{}] - Getting RCs from active projects";
+    public static final String LOG_GET_RC_ALL_PROJECT= "[{}] - Getting RCs from all projects";
+    public static final String LOG_GET_RC_ACTIVE_PROJECT_USER="[{}] - Getting RCs from active projects for this user";
+    public static final String LOG_GET_RC_ALL_PROJECT_USER= "[{}] - Getting RCs from all projects for this user";
 
     //ValoresServiceImpl
     public static final String LOG_VALORES_SIZE= "[{}] valores.size = {}";
@@ -932,7 +932,7 @@ public class LogConstants {
     //public static final String LOG_ERROR_RETRIEVING_PUBLIC_FEEDS = "[{}] - {}  - Error retrieving public feeds";
 
     //////////////////////Alarma controller//////////////////////
-    public static final String LOG_CREATE_PROBABILIDADESVENTA = "[{}] {} - create probabilidadesVenta";
+    public static final String LOG_CREATE_ALARMA = "[{}] {} - create probabilidadesVenta";
     //public static final String LOG_ERROR_500 = "Exception - {} Throw returning 500";
     public static final String LOG_GET_ALARMA = "[{}] {} - get alarmas";
     public static final String LOG_ALARMA_ELAPSEDTIME = "[{}] Elapsed time = {}ms";
@@ -1011,14 +1011,14 @@ public class LogConstants {
     public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
     public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
     public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
-    public static final String LOG_ALTA_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
+    public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
 
     public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
 
-    public static final String LOG_ALTA_ESTADOPROYECTO = "[{}] {} -  alta estadoProyecto";
+    public static final String LOG_ACTIVAR_ESTADOPROYECTO = "[{}] {} -  activar estadoProyecto";
 
     //////////////////////ProbabilidadesVenta controller//////////////////////
     public static final String LOG_CREATE_PROBABILIDADESVENTACONTROLLER = "[{}] {} -  create probabilidadesVenta";
@@ -1029,7 +1029,7 @@ public class LogConstants {
 
     //////////////////////Puestos controller//////////////////////
 
-    public static final String LOG_ALTA_PUESTOS = "[{}] {} -  alta puestos";
+    public static final String LOG_ACTIVAR_PUESTOS = "[{}] {} -  activar puestos";
     public static final String LOG_CREATE_PUESTO = "[{}] {} -  create puestos";
     public static final String LOG_UPDATE_PUESTOS = "[{}] {} -  update puestos";
     public static final String LOG_GET_ALLPUESTOS = "[{}] {} -  all puestos";
@@ -1058,7 +1058,7 @@ public class LogConstants {
     //////////////////////TipoDesarrollo controller//////////////////////
     public static final String LOG_CREATE_TIPODESARROLLO = "[{}] {} -  create tipoDesarrollo";
     public static final String LOG_GET_ALLTIPODESARROLLO = "[{}] {} -  getAll tipoDesarrollo";
-    public static final String LOG_ALTA_TIPODESARROLLO = "[{}] {} - alta tipo desarrollo id[{}]";
+    public static final String LOG_ACTIVAR_TIPODESARROLLO = "[{}] {} - activar tipo desarrollo id[{}]";
     public static final String LOG_UPDATE_TIPODESARROLLO = "[{}] {} -  update tipoDesarrollo";
     public static final String LOG_GET_TIPODESARROLLO = "[{}] {} -  get tipoDesarrollo";
     public static final String LOG_DELETE_TIPODESARROLLO = "[{}] {} -  discharge tipoDesarrollo";
