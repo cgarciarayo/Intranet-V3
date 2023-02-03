@@ -36,7 +36,7 @@ public class AuthenticatedUser extends User {
      * @param authorities la lista de funciones
      * @param fingerprint la huella digital
      */
-    AuthenticatedUser(Integer uid, String username, String password, Collection<? extends GrantedAuthority> authorities, String fingerprint) {
+    public AuthenticatedUser(Integer uid, String username, String password, Collection<? extends GrantedAuthority> authorities, String fingerprint) {
         super(username, password, authorities);
         this.uid = uid;
         this.fingerprint = fingerprint;

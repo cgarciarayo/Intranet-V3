@@ -291,9 +291,9 @@ public class ProyectosControllerTest {
         EmEmpleados empleado = new EmEmpleados();
         List<EmEmpleados> empleados = Arrays.asList(empleado);
 
-        Mockito.when(proyectoService.getEmpleadosCanBeValidators())
-                .thenReturn(empleados);
         try {
+            Mockito.when(proyectoService.getEmpleadosCanBeValidators())
+                    .thenReturn(empleados);
             response = proyectosController.getEmpleadosCanBeValidators();
         } catch (IntranetException e) {
             Assert.fail();
@@ -310,9 +310,9 @@ public class ProyectosControllerTest {
         proyecto.setIdProyecto(0);
         List<PrProyectos> prProyectosList = Arrays.asList(proyecto);
 
-        Mockito.when(proyectoService.getHijos(Mockito.any()))
-                .thenReturn(prProyectosList);
         try {
+            Mockito.when(proyectoService.getHijos(Mockito.any()))
+                    .thenReturn(prProyectosList);
             response = proyectosController.getHijos(0);
         } catch (IntranetException e) {
             Assert.fail();

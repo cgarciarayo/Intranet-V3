@@ -123,14 +123,18 @@ public class FichajeControllerTest {
         tiemposPausa.add(new Date());
 
         MockSecurityTest.mockSecurity();
-        Mockito.when(fichajeOnlineService.getTimesPause(Mockito.anyInt())).thenReturn(tiemposPausa);
+        try {
+            Mockito.when(fichajeOnlineService.getTimesPause(Mockito.anyInt())).thenReturn(tiemposPausa);
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
 
         ResponseEntity<List<Date>> result=null;
 
         try{
             result=fichajesController.tiemposPausa();
         } catch (IntranetException e){
-            Assert.fail();
+            Assert.fail(e.getLocalizedMessage());
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
@@ -260,22 +264,26 @@ public class FichajeControllerTest {
         ModelAndView response = new ModelAndView();
 
 
-        Mockito.when(fichajeOnlineService.getHorasTotalesExcel(
-                Mockito.anyList(),
-                Mockito.any(),
-                Mockito.any(),
-                Mockito.any(),
-                Mockito.any(),
-                Mockito.any()
-                )).thenReturn(new ModelAndView());
+        try {
+            Mockito.when(fichajeOnlineService.getHorasTotalesExcel(
+                    Mockito.anyList(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any(),
+                    Mockito.any()
+            )).thenReturn(new ModelAndView());
 
-        response = fichajesController.getConsultaHorasTotalesExcel(
-                idCiaList,
-                fechaInicio,
-                fechaFin,
-                true,
-                mockResponse
-        );
+            response = fichajesController.getConsultaHorasTotalesExcel(
+                    idCiaList,
+                    fechaInicio,
+                    fechaFin,
+                    true,
+                    mockResponse
+            );
+        } catch (IntranetException e) {
+            Assert.fail(e.getLocalizedMessage());
+        }
 
         Assert.assertNotNull(response);
 

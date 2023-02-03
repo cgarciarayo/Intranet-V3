@@ -13,7 +13,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 
 @Service

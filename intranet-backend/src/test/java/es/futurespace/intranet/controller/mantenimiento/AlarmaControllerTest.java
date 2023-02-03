@@ -56,16 +56,8 @@ public class AlarmaControllerTest {
         List<AlAlarmas> alAlarmasList = new ArrayList<>();
         alAlarmasList.add(new AlAlarmas());
         Mockito.when(alarmaService.getAllAlarmas(Mockito.anyBoolean())).thenReturn(alAlarmasList);
-        try {
-            result1 = alarmaController.getAllAlarmas(true).getBody();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-        try {
-            result2 = alarmaController.getAllAlarmas(false).getBody();
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
+        result1 = alarmaController.getAllAlarmas(true).getBody();
+        result2 = alarmaController.getAllAlarmas(false).getBody();
 
         Assert.assertTrue(!result1.isEmpty());
         Assert.assertTrue(!result2.isEmpty());

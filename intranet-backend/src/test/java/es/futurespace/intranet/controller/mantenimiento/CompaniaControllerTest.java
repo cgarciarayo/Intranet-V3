@@ -70,10 +70,9 @@ public class CompaniaControllerTest {
         Page<CompaniaDTO> companiaPage =
                 new PageImpl<>(coCompaniaList, pageable, coCompaniaList.size());
 
-        Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
-                .thenReturn(companiaPage);
-
         try {
+            Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
+                    .thenReturn(companiaPage);
             result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
@@ -90,9 +89,8 @@ public class CompaniaControllerTest {
         ResponseEntity<CompaniaDTO> result = null;
         CompaniaDTO compania = new CompaniaDTO();
 
-        Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
-
         try {
+            Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
             result = companiaController.getCompaniaDTOPageable();
         } catch (IntranetException e) {
             Assert.fail();
