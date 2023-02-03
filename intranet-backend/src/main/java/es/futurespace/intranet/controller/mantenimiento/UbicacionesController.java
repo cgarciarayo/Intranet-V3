@@ -5,9 +5,9 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.UbicacionesService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ public class UbicacionesController {
             log.info(LogConstants.LOG_GET_ALLUBICACIONES, userLogin, RequestMethod.GET);
 
             /* Check current user */
-            checkCurrentUserIsLogged(userLogin);
+            ValidationUtils.comprobarLoginUsuario(userLogin);
 
             UbicacionesDTO ubicaciones = ubicacionesService.getUbicaciones();
 
@@ -74,12 +74,6 @@ public class UbicacionesController {
             return new ResponseEntity<>(httpStatus);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
     }
 }

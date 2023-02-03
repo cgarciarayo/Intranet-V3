@@ -2,7 +2,6 @@ package es.futurespace.intranet.exception;
 
 
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.springframework.http.HttpStatus;
 
 /**
  * Esta clase sirve para crear una Excepcion propia de este proyecto
@@ -15,7 +14,7 @@ public class IntranetException extends Exception {
     private String entityName;
     private String errorKey;
     private String defaultMessage;
-    private HttpStatus status;
+
 
     public IntranetException(Exception e) {
         super(e);
@@ -35,7 +34,6 @@ public class IntranetException extends Exception {
     public IntranetException(ErroresEnum invalidCode) {
         this.errorKey = invalidCode.getCode();
         this.defaultMessage = invalidCode.getValue();
-
     }
 
     public IntranetException(Class<?> clazz, Object property) {
@@ -45,11 +43,6 @@ public class IntranetException extends Exception {
     public IntranetException(Class<?> clazz){
         this.defaultMessage = "Entity " + clazz.getName() + " not found.";
     }
-
-    public IntranetException(HttpStatus status) {
-        this.status = status;
-    }
-
 
     public String getEntityName() {
         return entityName;

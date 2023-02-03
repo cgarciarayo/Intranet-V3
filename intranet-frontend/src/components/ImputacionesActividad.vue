@@ -657,8 +657,6 @@ export default {
               proyectoService.retrieveProjectInfo(result.data.proyecto.idProyecto)
                 .then((result) => {
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                  console.log(result.data.proyecto.actividad)
-                  console.log(this.proyecto0.activities[2])
                   result.data.proyecto.actividad = this.proyecto0.activities[2];
                   result.data.proyecto.activities = [this.proyecto0.activities[2],];
 
@@ -730,7 +728,6 @@ export default {
       this.dialogProyectoSelector = true;
     },
     saveProyectoSelector(item) {
-      console.log('ha entrado')
       this.dialogProyectoSelector = false;
       proyectoService
         .retrieveProjectInfo(item[0].idProyecto)
@@ -740,7 +737,7 @@ export default {
             item[0].actividad = null;
             item[0].activities = this.proyecto0.activities;
           } else {
-            console.log(this.proyecto0.activities[2])
+
             item[0].actividad = this.proyecto0.activities[2];
             item[0].activities = [this.proyecto0.activities[2]];
           }

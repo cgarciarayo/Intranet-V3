@@ -60,6 +60,6 @@ public interface PuestosService {
      */
     List<CtPuestos> getPuestosActivosList(String userLoggedIn) throws IntranetException;
 
-    CtPuestos altaPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
+    CtPuestos activarPuestos(CtPuestos puestos, String userLoggedIn) throws Exception;
 
 }

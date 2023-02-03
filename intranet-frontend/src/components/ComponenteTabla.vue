@@ -483,16 +483,16 @@
         </template>
 
         <template v-slot:[`item.empleado`]="{item}">
-          <tooltip-tabla v-if="item.segundoApellido != null"
+          <tooltip-tabla v-if="item.empleado.segundoApellido != null"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido + ' ' + item.empleado.segundoApellido"
             textMaxLength= 25
           ></tooltip-tabla>
-          <tooltip-tabla v-else-if="item.nombre != undefined && item.nombre.primerApellido != undefined"
+          <tooltip-tabla v-else-if="item.empleado.nombre !== undefined && item.empleado.primerApellido !== undefined"
             :tooltipText= "item.empleado.nombre + ' ' + item.empleado.primerApellido"
             textMaxLength= 25
           ></tooltip-tabla>
           <tooltip-tabla v-else
-                         :tooltipText= "item.empleado"
+                         :tooltipText= "item.empleado.nombre"
                          textMaxLength= 25
           ></tooltip-tabla>
         </template>
@@ -588,6 +588,7 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+
         <template v-slot:[`item.descripcion`]="{ item }">
           <tooltip-tabla
             :tooltipText= "item.descripcion"
@@ -637,30 +638,6 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
-        
-        <!-- gggg
-          VALIDACION VACACIONES
-          <template v-slot:[`item.solicitudesVacaciones.empleado.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.solicitudesVacaciones.empleado.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template> 
-
-          VALIDACION SOBREESFUERZO
-          <template v-slot:[`item.empleado.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.empleado.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template>
-          <template v-slot:[`item.emSolicitor.nombre`]="{ item }">
-            <tooltip-tabla
-              :tooltipText= "item.emSolicitor.nombre"
-              textMaxLength= 25
-            ></tooltip-tabla>
-          </template>
-        -->
         <!--  Pendiente de ordenar  -->
           <!--Validacion Sobreesfuerzo-->
         <template v-slot:[`item.justificacion`]="{ item }">
@@ -685,13 +662,6 @@
               {{item.tipo}}
             </span>
         </template>
-
-        <!--
-        <template v-slot:[`item.solicitudesVacaciones.idSolicitudVacaciones`]="{item}">
-            <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{item.solicitudesVacaciones.idSolicitudVacaciones}}
-            </span>
-        </template>-->
 
         <template v-slot:[`item.codigo`]="{item}">
             <span style="font-weight: bold" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
@@ -757,12 +727,6 @@
               </tooltip-tabla>
             </a>
         </template>
-          <!-- Pruebas directorio local con Windows -->
-          <!-- <template v-if="flagPedidos">
-            <a @click="downloadOrder(item.uri)">
-              {{ item.uri ? item.uri.split("\\")[6] : null }}
-            </a>
-          </template> -->
         </template>
         <template v-slot:[`item.autor`]="{ item }">
             <tooltip-tabla        
@@ -798,9 +762,6 @@
                 :disabled="disabledRentInicalyValorOferta || isOnlyRT"
             ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.valorOferta`]="{ item }">
-            {{ formatterEuro(item.valorOferta) }}
-        </template>-->
         <template v-slot:item.rentabilidadMinimaObjetivo="{ item }">
           <v-text-field
               v-model="item.rentabilidadMinimaObjetivo"
@@ -812,9 +773,6 @@
               :disabled="disabledRentMinObj || isOnlyRT"
           ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadMinimaObjetivo`]="{ item }">
-          {{ item.rentabilidadMinimaObjetivo + '%'}}
-        </template>-->
         <template v-slot:item.rentabilidadActualFinal="{ item }">
               <p v-if="(item.rentabilidadActualFinal === null)" class="display-1 black--text">
                 {{ ' %' }}
@@ -832,11 +790,6 @@
                 {{ item.rentabilidadActualFinal + ' %' }}
               </p>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadActualFinal`]="{ item }">
-          <v-chip :color="getColor(item.rentabilidad)" dark>
-            {{ item.rentabilidadActualFinal + '%'}}
-          </v-chip>
-        </template>-->
         <template v-slot:[`item.rentabilidadInicial`]="{ item }">
           <v-text-field
             v-model="item.rentabilidadInicial"
@@ -848,9 +801,6 @@
             :disabled="disabledRentInicalyValorOferta"
         ></v-text-field>
         </template>
-        <!--<template v-else v-slot:[`item.rentabilidadInicial`]="{ item }">
-              {{ item.rentabilidadInicial + '%'}}
-        </template>-->
         <template v-slot:[`item.oferta`]="{ item }">
             <v-icon v-if="item.oferta" color="green">{{item.oferta}} mdi-checkbox-marked-circle</v-icon>
             <v-icon v-else color="orange">mdi-minus-circle</v-icon>
@@ -861,7 +811,7 @@
         </template>
 
          
-        <template v-slot:[`item.nombre`]="{ item }">
+        <template v-if="!viewAlarm" v-slot:[`item.nombre`]="{ item }">
           <tooltip-tabla
             v-if ="(item.nombre != null) && (item.primerApellido != null) && (item.segundoApellido != null)"
             :tooltipText= "flagVistaContactos || flagRoles || flagValidadoresYEquipo ? item.nombre : item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
@@ -871,6 +821,14 @@
             v-else
             :tooltipText= "item.nombre"
             textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+
+        <template v-if="viewAlarm" v-slot:[`item.nombre`]="{ item }">
+          <tooltip-tabla
+              :tooltipText= "item.nombre"
+              :conditional-text = "item.descripcion"
+              textMaxLength= 25
           ></tooltip-tabla>
         </template>
 
@@ -1230,23 +1188,23 @@
           <span v-if="item.fechaBajaCia != null">{{ item.fechaBajaCia ? item.fechaBajaCia.split('-').reverse().join('.') : null }}</span>
         </template>
         <template v-slot:[`item.nombreEstado`]="{ item }">
-          <badge v-if="item.nombreEstado == 'Pendiente'"
+          <badge v-if="item.nombreEstado === 'Pendiente'"
                  :title="item.nombreEstado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Cancelada'"
+          <badge v-if="item.nombreEstado === 'Cancelada'"
                  :title="item.nombreEstado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Validada'"
+          <badge v-if="item.nombreEstado === 'Validada'"
                  :title="item.nombreEstado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Completada'"
+          <badge v-if="item.nombreEstado === 'Completada'"
                  :title="item.nombreEstado"
                  :type="'solicitudDisfrutada'">
           </badge>
-          <badge v-if="item.nombreEstado == 'Rechazada'"
+          <badge v-if="item.nombreEstado === 'Rechazada'"
                  :title="item.nombreEstado"
                  :type="'solicitudRechazada'">
           </badge>
@@ -1305,7 +1263,7 @@
         <template v-if="redirect" v-slot:[`item.actions`]="{ item }">
                 <v-icon
                   :color="'primary'"
-                  :disabled="item.idEstadoImputacion != 1 && item.idEstadoImputacion != 4"
+                  :disabled="item.idEstadoImputacion !== 1 && item.idEstadoImputacion !== 4"
                   @click="$router.push({ name: 'iasPasadasEditar', params: item })"
                   class="mr-2"
                 >
@@ -1348,15 +1306,6 @@
                         && (item.solicitudesVacaciones.descripcion != null)">
               - Motivo: {{ item.solicitudesVacaciones.descripcion }}</span>
           </v-tooltip>
-          <!--
-          <v-icon
-              :disabled="item.solicitudesVacaciones.estadoVacaciones.estado !== 'Disfrutada'"
-              :class="{iconDisfrutada: item.solicitudesVacaciones.estadoVacaciones.estado == 'Disfrutada',
-                  disabledIcon: item.solicitudesVacaciones.estadoVacaciones.estado.includes('Rechazada')||
-                item.solicitudesVacaciones.estadoVacaciones.estado.includes('Cancelada')}"
-          >
-            mdi-check-circle-outline
-          </v-icon>-->
         </template>
 
         <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
@@ -1415,6 +1364,23 @@
           </v-menu>
         </template>
 
+        <template v-else-if="viewAlarm" v-slot:[`item.actions`]="{item}">
+          <v-menu offset-y transition="slide-y-transition">
+            <template v-slot:activator="{ on }">
+              <v-btn icon v-on="on">
+                <v-icon>mdi-dots-vertical</v-icon>
+              </v-btn>
+            </template>
+            <v-list>
+              <v-list-item @click="editItem(item)">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('bEdit') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+            </v-list>
+          </v-menu>
+        </template>
+
         <!-- acciones de menu -->
         <template v-else v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">
@@ -1424,7 +1390,7 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)" v-if="callEdit">
+              <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
                   </v-list-item-content>
@@ -1813,10 +1779,7 @@ export default {
       return range(1, value, 1);
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-      return true
+      return pageCount !== 1;
     },
     formatDatePeriodo(date){
       let fecha = new Date(date)
@@ -1978,7 +1941,7 @@ export default {
     isDatePast2Months: function() {
         let today = new Date();
         let currentDate;
-        var editable = false;
+        let editable = false;
         if (today.getMonth()>8){
           currentDate = today.getFullYear()+'-'+(today.getMonth());
         }
@@ -2002,16 +1965,12 @@ export default {
       this.rolesEmployee[index] = user.roles[index].nombre;
     });
 
-    if(this.rolesEmployee != undefined){
+    if(this.rolesEmployee !== undefined){
       //En el caso de que sea PL y no sea los demás, se deahabilitarán las opciones de añadir pedido y cambiar el estado del proyecto
-      if(this.rolesEmployee.includes("ROLE_JEFE_PROYECTO") &&
+      this.isOnlyRT = this.rolesEmployee.includes("ROLE_JEFE_PROYECTO") &&
           !this.rolesEmployee.includes("ROLE_ADMIN") &&
           !this.rolesEmployee.includes("ROLE_RESP_COMERCIAL") &&
-          !this.rolesEmployee.includes("ROLE_DIRECTOR")){
-        this.isOnlyRT = true
-      }else{
-        this.isOnlyRT = false
-      }
+          !this.rolesEmployee.includes("ROLE_DIRECTOR");
     }else{
       this.isOnlyRT =false
     }
@@ -2026,11 +1985,7 @@ export default {
 
   },
   created() {
-    if (this.flagHistorialSolicitudesVacaciones) {
-      this.historial = false
-    } else {
-      this.historial = true
-    }
+    this.historial = !this.flagHistorialSolicitudesVacaciones;
   },
 }
 </script>
@@ -2038,9 +1993,6 @@ export default {
 <style scoped>
 .v-data-table  .v-data-table__wrapper table thead tr th{
   font-size: 14px!important;
-}
-.enlaceDeshabilitado{
-  color: black;
 }
 
 </style>

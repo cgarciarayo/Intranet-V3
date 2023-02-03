@@ -30,6 +30,6 @@ public interface EstadosOfertaService {
     CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception;
 
     /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
-    CtEstadosOferta altaEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws Exception;
+    CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws Exception;
 
 }

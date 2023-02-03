@@ -4,7 +4,6 @@ package es.futurespace.intranet.security.jwt;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import es.futurespace.intranet.cache.onstartup.CompromisosOnStartupCache;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import io.jsonwebtoken.Jwts;
@@ -25,24 +24,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 @Controller
 @RequestMapping(ApiConstants.JWTTOKENCONTROLLER_PATH)
 @CrossOrigin
 public class JwtTokenController {
 
-
-    private final EmpleadosService empleadosService;
-    private final HashMap<String, String> tokenCredentials = new HashMap<>();
-    private Boolean res = false;
-
     private static final Logger log = FsLogManager.getLogger(CompromisosOnStartupCache.class);
 
     @Autowired
-    public JwtTokenController(EmpleadosService empleadosService) {
-        this.empleadosService = empleadosService;
-    }
+    public JwtTokenController() {}
 
     @GetMapping(ApiConstants.JWTTOKENCONTROLLER_OBTENERREFRESH_PATH)
     public void refreshToken(HttpServletRequest request, HttpServletResponse response) throws IntranetException, IOException {
@@ -52,17 +44,17 @@ public class JwtTokenController {
         if (authoritationHeader != null && authoritationHeader.startsWith("Bearer ")) {
 
             try {
-                String refresh_token = authoritationHeader.substring("Bearer ".length());
+                String refreshToken = authoritationHeader.substring("Bearer ".length());
 
                 // Obtain authentication from JWT
                 String userAndUidCia = Jwts.parser()
                         .setSigningKey(SECRET)
-                        .parseClaimsJws(refresh_token)
+                        .parseClaimsJws(refreshToken)
                         .getBody()
                         .getSubject();
 
                 //Obtain new token
-                String access_token = Jwts.builder()
+                String accessToken = Jwts.builder()
                         .setSubject(userAndUidCia)
                         .setIssuedAt(new Date(System.currentTimeMillis()))
                         .setExpiration(new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(EXPIRATION_TIME_ACCESS_TOKEN)))
@@ -71,8 +63,8 @@ public class JwtTokenController {
 
                 //Map to return tokens
                 Map<String, String> tokens = new HashMap<>();
-                tokens.put(HEADER_STRING, TOKEN_PREFIX + " " + access_token);
-                tokens.put(REFRESH_TOKEN, TOKEN_PREFIX + " " + refresh_token);
+                tokens.put(HEADER_STRING, TOKEN_PREFIX + " " + accessToken);
+                tokens.put(REFRESH_TOKEN, TOKEN_PREFIX + " " + refreshToken);
 
                 log.info("Obteniendo nuevo Access Token ...");
 

@@ -145,7 +145,7 @@ export default {
               })
     },
     activateItem (item) {
-      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -204,7 +204,7 @@ export default {
     },
     sendActivity (editedItem) {
       this.editedItem = editedItem
-      if (this.editedItem.idTipoActividad === -1) {
+      if (!this.editedItem.idTipoActividad) {
         tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities()

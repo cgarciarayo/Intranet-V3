@@ -4,8 +4,6 @@
                          :page-title="pageTitle"
                          :export-function="exportResult"
                          :search-function="searchEmployeesAssigned2Manager"
-                         :filter-active-function="getAllManagerList"
-                         :flag-filter-active="true"
                          @dialogSelector="dialogSelector"
                          :flag-employees-managers="true">
                     </componente-cabecera>
@@ -54,7 +52,7 @@
             </v-row>
         </v-card>
     </v-dialog>
-    <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="show">
+    <v-card elevation="0" color="background3" class="rounded-xl mt-5" v-model="managerExist" v-if="empleadosForEachManager.length !== 0">
         <!--Tabs for each manager's table-->
         <v-tabs v-model="tab"
                 class="pa-4 rounded-lg"
@@ -138,7 +136,6 @@ export default {
       isPersistent : false,
       buttonAccpetOrReject: false,
 
-      show:false,
       dialogManagerSelector:false,
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -195,6 +192,12 @@ export default {
     }
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -206,6 +209,7 @@ export default {
           this.$refs.modalDialog.popUp(): ''
     },
     dialogSelector(){
+      this.activarSpinner()
       this.dialogManagerSelector= true
     },
     /**
@@ -240,9 +244,8 @@ export default {
      */
     searchEmployeesAssigned2Manager(){
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-      this.show=true
+      this.activarSpinner()
       let managerSelectedAux = []
       this.managerExist = true
       this.empleadosForEachManager = []
@@ -259,21 +262,22 @@ export default {
         }
       }
         else{
-          this.menu=this.managersList
+          this.menu = this.managersList
           for(let manager of this.managersList){
             managerSelectedAux.push(manager.idCiaEmpleado)
           }
         }
+
         empleadosService.getAllEmpleadosByManager(managerSelectedAux)
             .then((response) => {
-              this.dialogLoadSpinner = false
+              this.desactivarSpinner()
               this.empleadosForEachManager = response.data
 
               this.idCiaSelectedManager = managerSelectedAux[this.tab]
               this.checkIfCanAssignNewEmployee()
             })
             .catch((error) => {
-              this.dialogLoadSpinner = false
+              this.desactivarSpinner()
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
@@ -343,17 +347,23 @@ export default {
       this.dialogEditManager = true
     },
     async updateEmployee (idCiaEmpleado, idCiaManager) {
+      this.activarSpinner()
       await empleadosService.assignManagerToEmployee(idCiaEmpleado, idCiaManager)
           .then(() => {
             let manager = this.managersList.find(manager2 => manager2.idCiaEmpleado === idCiaManager)
             if (manager.countEmpleado === 1){
               if(manager.roles.find(role => role.idRol === 6) === undefined){
+
                 this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
                 this.cancelSelectedManager()
+
               }else if(manager.fechaBajaCia != null){
+
                 if(Date.parse(manager.fechaBajaCia) < Date.now()) {
+
                   this.idCiaSelectedManagersList.splice(this.idCiaSelectedManagersList.indexOf(idCiaManager),1)
                   this.cancelSelectedManager()
+
                 }
               }
             }
@@ -364,6 +374,7 @@ export default {
               this.getAllManagerList()
               this.searchEmployeesAssigned2Manager()
             }
+            this.desactivarSpinner()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {

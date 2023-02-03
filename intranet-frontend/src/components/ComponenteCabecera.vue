@@ -21,6 +21,10 @@
         <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon" :label="$t('lFilter')"
         @input="filterSearchFunction"></v-text-field>
       </v-row>
+      <v-row v-if="flagSearchWithPagination">
+        <v-text-field v-model="searchFinal" outlined class="text-field-class ml-3" clearable :append-icon="searchIcon" :label="$t('lFilter')"
+                      @keydown.enter="filterSearchFunction"></v-text-field>
+      </v-row>
       <v-row v-if="flagNameEmployee" class="pb-5">
         <v-card-title class="pb-0">
           <h3 style="font-weight: bold;" class="mr-2" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
@@ -431,6 +435,13 @@
                         :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []">
           </v-text-field>
         </v-col>
+        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
+          <!--          Filtro por responsables técnico-->
+          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
+                        type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
+                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
+          </v-text-field>
+        </v-col>
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
           <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
@@ -446,22 +457,15 @@
                           clearable>
           </v-select>
         </v-col>
-        <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
-          <!--          Filtro por responsables técnico-->
-          <v-text-field outlined class="text-field-class" :value="rtsSelectedNames.join(', ')"
-                        type="text"  :append-icon="rtIconAux !== '' ? rtIconAux : rtIcon" @input="rtIconAux = ''" @change="rtIconAux = ''" clearable :disabled="rtDisabled"
-                        :label="$t('lRoleFilter1')" @click="openDialogRT" @click:clear="rtIcon = 'mdi-xml'; rtsSelectedNames = [], rtsSelectedIds = [], rtsSelected = []">
-          </v-text-field>
-        </v-col>
         <v-col cols="12" sm="3" v-if="flagCode">
           <!--          Filtro por Código-->
-          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class " type="text"
+          <v-text-field v-model="searchVariableByCode" outlined class="text-field-class" type="text" :rules="[rules.val.numeric]"
                         :label="headers[0].text" clearable :append-icon="codeIconAux !== '' ? codeIconAux : codeIcon" 
                         @input="codeIconAux = ''" @change="codeIconAux = ''" @click:clear="codeIcon = 'mdi-magnify'; searchVariableByCode = ''" hide-details>
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagOriginProject">
-          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text"
+          <v-text-field v-model="proyectosPadreSelectedFilter" outlined class="text-field-class " type="text" :rules="[rules.val.numeric]"
                         :label="headers[2].text" clearable :append-icon="originProjectIconAux !== '' ? originProjectIconAux : originProjectIcon" 
                         @input="originProjectIconAux = ''" @change="originProjectIconAux = ''" @click:clear="originProjectIcon = 'mdi-magnify'" hide-details>
           </v-text-field>
@@ -644,20 +648,13 @@
                                :unidadesSelected.sync="unidadesEjecucionSelected" :unidades-ejecucion-list.sync="unidadesEjecucionList"
                                :singleSelection="false" @cancel="dialogEUSelector=false" @save="saveEUSelector">
     </UnidadesEjecucionSelector>
-     <!--
-    <empleado-selector v-if="flagRC"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
-        :empleadosList.sync="rcsList" :page-title="this.$t('tSelectRC')" :singleSelection="false"
-        @cancel="dialogRCsSelector = false;" @save="saveRCsSelector">
-    </empleado-selector>-->
-     <empleado-selector v-if="flagRC" :flag-selector-r-c="true"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
+
+     <empleado-selector  v-if="flagRC" :flag-selector-r-c="true"  :dialogEmpleadoSelector.sync="dialogRCsSelector" :empleadoSelected.sync="rcsSelected"
                         :page-title="this.$t('tSelectRC')" :singleSelection="false" @save="saveRCsSelector"
                         @cancel="dialogRCsSelector = false;">
      </empleado-selector>
 
-    <!--<empleado-selector v-if="flagRT" :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
-         :page-title="this.$t('tSelectRT')" :singleSelection="false"
-        @cancel="dialogRTsSelector = false;">
-    </empleado-selector>-->
+
 
      <empleado-selector v-if="flagRT" :flag-selector-r-t="true"  :dialogEmpleadoSelector.sync="dialogRTsSelector" :empleadoSelected.sync="rtsSelected"
                         :page-title="this.$t('tSelectRT')" :singleSelection="false" @save="saveRTsSelector"
@@ -665,8 +662,8 @@
      </empleado-selector>
 
     <empleado-selector v-if="flagSelectorEmployee" ref="employeesSelector" :dialogEmpleadoSelector.sync="dialogEmpleadoSelector" :empleadoSelected.sync="selectedEmpleados"
-                :singleSelection="(flagSingleSelection ? true : false)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
-                class="elevation-2">
+                       :singleSelection="(flagSingleSelection)" @cancel="dialogEmpleadoSelector = false" @save="saveEmpleadoSelector"
+                       class="elevation-2">
     </empleado-selector>
     <empleado-selector v-if="flagManagers || flagEmployeesManagers" :flag-managers="true"
           :dialogEmpleadoSelector.sync="dialogManagerSelector" :empleadoSelected.sync="managerSelected" :page-title="this.$t('tSelectManagers')"
@@ -764,7 +761,6 @@ import {unidadesEjecucionService} from "@/services/mantenimiento/unidadEjecucion
 import UnidadesEjecucionSelector from "@/components/Selectores/UnidadesEjecucionSelector"
 import { tipoActividadService } from "@/services/mantenimiento/tipoActividades.service";
 import empleadoSelector from "@/components/Selectores/EmpleadoSelector"
-import {empleadosService} from "@/services/mantenimiento/empleados.service"
 import ClientesSelectorWithFrontPagination from "@/components/Selectores/ClientesSelectorWithFrontPagination"
 import {clientesService} from "@/services/mantenimiento/clientes.service"
 import proyectoSelector from "@/components/Selectores/ProyectoSelector"
@@ -793,6 +789,7 @@ export default {
     exportFunction:{type:Function},
     consultFunction:{type:Function},
     flagSearch:{type:Boolean},
+    flagSearchWithPagination:{type:Boolean},
     flagFilterActive:{type:Boolean},
     flagFilterOnlyActive:{type:Boolean},
     flagSelector:{type:Boolean},
@@ -805,9 +802,9 @@ export default {
     flagNumDiasSobreesfuerzo: {type:Boolean},
     flagJustificacionSobreesfuerzo: {type:Boolean},
     flagRC:{type:Boolean},
+    flagRT:{type:Boolean},
     flagName:{type:Boolean},
     flagStatus:{type:Boolean},
-    flagRT:{type:Boolean},
     flagCode:{type:Boolean},
     flagOriginProject:{type:Boolean},
     flagCliente:{type:Boolean},
@@ -1342,7 +1339,6 @@ export default {
       }
       },
       openDialogSelectorManager(){
-      //this.getManagers()
       this.dialogManagerSelector=true
       },
       getActivities(fechaInicio, fechaFin) {
@@ -1386,8 +1382,8 @@ export default {
           date.getFullYear();
     },
     maxInitialLongTermDate(val) {
-      if (this.filterFinalDate != "") {
-        var finalDayOfWeek = new Date(
+      if (this.filterFinalDate !== "") {
+        let finalDayOfWeek = new Date(
           new Date(this.filterFinalDate).setDate(new Date(this.filterFinalDate).getDate())
         ).getDay();
         if (finalDayOfWeek === 0) {
@@ -1406,7 +1402,7 @@ export default {
       }
     },
     minFinalLongTermDate(val) {
-      var initialDayOfWeek = new Date(
+      let initialDayOfWeek = new Date(
         new Date(this.filterInitialDate).setDate(new Date(this.filterInitialDate).getDate())
       ).getDay();
       if (initialDayOfWeek === 0) {
@@ -1424,8 +1420,8 @@ export default {
     multipleRows() {
       let cont = 0
       let filters = [this.flagInitialMonth,this.flagFinalMonth,this.flagInitialDate,this.flagFinalDate,
-        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagName,this.flagStatus,
-        this.flagRT,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
+        this.flagSelectorProject,this.flagUE,this.flagSelectorEmployee,this.flagRC,this.flagRT,this.flagName,
+        this.flagStatus,this.flagCode,this.flagOriginProject,this.flagCliente,this.flagManagers,
         this.flagEstadosVacaciones,this.flagSelector,this.flagInitalDateBetween,this.calendarStartDateStartActive,
         this.flagFinalDateBetween,this.flagWarantyDateBetween,this.flagInitalDateBetween,this.flagFinalDateBetween,
         this.flagWarantyDateBetween,this.filterKickOffDate]

@@ -55,10 +55,10 @@ public class SolicitudesControllerTest {
     @Test
     public void testGetSolicitudesSobreesfuerzoConsulta() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<Page<EmDiasSobreesfuerzo>> response = null;
+        ResponseEntity<Page<EmDiasSobreesfuerzo>> response;
         Pageable page = PageRequest.of(0, 8);
         Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = new PageImpl<>(new ArrayList<>(), page, 8);
-        String ogirinViewManager = "mánager";
+        String ogirinViewManager = "manager";
         String ogirinViewAdministracion = "administraciónRRHH";
 
         try {
@@ -82,7 +82,7 @@ public class SolicitudesControllerTest {
     @Test
     public void testSetSolicitudSobreesfuerzoValidacion() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<EmDomiciliosEmpleado> response = null;
+        ResponseEntity<EmDomiciliosEmpleado> response;
 
         try {
             Mockito.doNothing().when(solicitudesService).validarSolicitudSobreesfuerzo(Mockito.any(),

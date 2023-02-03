@@ -18,6 +18,7 @@ import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,7 +74,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
                     iaEmployee.setActividad(ia.getImputacionProyecto().getTipoActividad().getNombre());
                     iaEmployee.setFecha(ia.getFechaImputacion());
                     iaEmployee.setHorasImputadas(ia.getHorasImputadas());
-                    iaEmployee.setEstado(ia.getImputacionProyecto().getPeriodoImputacion().getEstadoImputacion().getNombre());
+                    iaEmployee.setEstado(ia.getImputacionProyecto().getEstadoImputacion().getNombre());
 
                     listIAsEmployee.add(iaEmployee);
                 }
@@ -128,11 +129,11 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         LocalDate dateFechaFin = LocalDate.parse(fechaFin);
 
         //Empleados período actual
-        List<Integer> empleadosPeriodoActual = new ArrayList<>();
+        List<Integer> empleadosPeriodoActual;
         //Empleados último período
-        List<Integer> empleadosPeriodoAnterior = new ArrayList<>();
+        List<Integer> empleadosPeriodoAnterior;
         //Empleados penúltimo período
-        List<Integer> empleadosPeriodoAnterior2 = new ArrayList<>();
+        List<Integer> empleadosPeriodoAnterior2;
 
         Date ultimoPeriodoFechaInicio = Date.valueOf(dateFechaInicio.minusDays(7));
         Date ultimoPeriodoFechaFin = Date.valueOf(dateFechaFin.minusDays(7));
@@ -163,7 +164,7 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
 
             return empleadosSinIA;
         } else {
-            return null;
+            return Collections.emptyList();
         }
 
     }

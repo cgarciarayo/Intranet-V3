@@ -116,7 +116,6 @@ export default {
     FichajeMenu
   },
   props:{
-    menu:{type: Array, required: true},
     mini: { type: Boolean },
     user:{type:Object, required: true}
   },

@@ -1239,7 +1239,7 @@ export default {
 
         dedicationPorcentage: (value) => {
           return (
-              value >= 0 && value <= 100
+              value >= 1 && value <= 100
           )
         },
 

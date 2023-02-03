@@ -229,14 +229,14 @@ public class TipoDesarrolloController {
         }
     }
 
-    @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ALTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposDesarrollo> altaTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
+    @PutMapping(value = ApiConstants.TIPOSDESARROLLOCONTROLLER_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtTiposDesarrollo> activarTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ALTA_TIPODESARROLLO, userLoggedIn, RequestMethod.PUT);
+        log.info(LogConstants.LOG_ACTIVAR_TIPODESARROLLO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtTiposDesarrollo retrievedTipoDesarrollo = tipoDesarrolloService.altaTipoDesarrollo(tipoDesarrollo, userLoggedIn);
+            CtTiposDesarrollo retrievedTipoDesarrollo = tipoDesarrolloService.activarTipoDesarrollo(tipoDesarrollo, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposDesarrollo.class.getName(), tipoDesarrollo.getIdTipoDesarrollo().toString())).body(retrievedTipoDesarrollo);
         } catch (IntranetException e) {
             log.info(e);
@@ -250,7 +250,7 @@ public class TipoDesarrolloController {
     }
     private void checkCurrentUserIsLogged(Integer idCiaUsuarioAlta) throws IntranetException {
         if (idCiaUsuarioAlta == null) {
-            throw new IntranetException(HttpStatus.UNAUTHORIZED);
+            throw new IntranetException(String.valueOf(HttpStatus.UNAUTHORIZED));
         }
     }
     private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {

@@ -10,6 +10,7 @@ import es.futurespace.intranet.entity.iamigracion.EmProyectosImputados;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
+import es.futurespace.intranet.entity.proyectos.PrValidadores;
 import es.futurespace.intranet.excel.ConsultaEstadoExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsEstadoValidacionesExcelView;
 import es.futurespace.intranet.excel.ConsultaIAsExcelView;
@@ -24,6 +25,7 @@ import es.futurespace.intranet.repository.mantenimiento.TipoProyectoRepository;
 import es.futurespace.intranet.repository.mantenimiento.TiposActividadRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.repository.proyectos.ValidadoresRepository;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -62,7 +64,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.ESTADO_IA_MODIFICADA;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
@@ -86,6 +87,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ImputacionesProyectosRepository imputacionesProyectosRepository;
     private final IaImputacionesHorasRepository imputacionesHorasRepository;
     private final EmpleadosRepository empleadosRepository;
+    private final ValidadoresRepository validadoresRepository;
     private final ProyectoRepository proyectosRepository;
     private final CalendarioRepository calendarioRepository;
     private final TiposActividadRepository tiposActividadRepository;
@@ -99,6 +101,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView;
 
     private final EmailService emailService;
+
     @Autowired
     public ImputacionesActividadServiceImpl(EntityManager entityManager,
                                             CalendarioService calendarioService,
@@ -106,7 +109,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                             ImputacionesProyectosRepository imputacionesProyectosRepository,
                                             IaImputacionesHorasRepository imputacionesHorasRepository,
                                             EmpleadosRepository empleadosRepository,
-                                            ProyectoRepository proyectosRepository,
+                                            ValidadoresRepository validadoresRepository, ProyectoRepository proyectosRepository,
                                             CalendarioRepository calendarioRepository,
                                             TiposActividadRepository tiposActividadRepository,
                                             TipoProyectoRepository tipoProyectoRepository,
@@ -122,6 +125,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         this.imputacionesProyectosRepository = imputacionesProyectosRepository;
         this.imputacionesHorasRepository = imputacionesHorasRepository;
         this.empleadosRepository = empleadosRepository;
+        this.validadoresRepository = validadoresRepository;
         this.proyectosRepository = proyectosRepository;
         this.calendarioRepository = calendarioRepository;
         this.tiposActividadRepository = tiposActividadRepository;
@@ -233,7 +237,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     for (int i = 0; i < semanas.size(); i++) {
                         String[] fechas = semanas.get(i).split("/");
                         Date fechaInicioSemana = Date.valueOf(fechas[0]);
-                        String estadoAux = PENDIENTE;
+                        String estadoAux = PENDIENTE_STR;
                         for (IaPeriodoImputaciones periodo : periodoImputaciones) {
                             if (mes.getMonth().getValue() == periodo.getFechaInicio().getMonth() + 1 &&
                                     (fechaInicioSemana.equals(periodo.getFechaInicio()))) {
@@ -523,13 +527,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     PrProyectos proyecto = proyectoRepository.findProyectoById(imputacion.getIdProyecto());
                     java.util.Date today = Calendar.getInstance().getTime();
 
-                    if(proyecto.getFechaGarantia() != null){
-                        if(today.after(proyecto.getFechaGarantia())){
+                    if (proyecto.getFechaGarantia() != null) {
+                        if (today.after(proyecto.getFechaGarantia())) {
                             imputationDisabled.set(true);
                         }
-                    }else{
-                        if(proyecto.getFechaFin() != null){
-                            if(today.after(proyecto.getFechaFin())){
+                    } else {
+                        if (proyecto.getFechaFin() != null) {
+                            if (today.after(proyecto.getFechaFin())) {
                                 imputationDisabled.set(true);
                             }
                         }
@@ -581,17 +585,14 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     *
-     *
      * @param imputacionActividadDTO
-     * @param controlVista(Imputacion de la IA = 0, IAs pasadas = 1, IAs administración = 2)
+     * @param controlVista(Imputacion de la IA = 0,IAs pasadas = 1,IAs administración = 2)
      * @return
      * @throws IntranetException
      */
 
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
-
 
 
         try {
@@ -664,7 +665,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionesProyectos.setIdPeriodoImputacion(periodoImputaciones.getIdPeriodoImputacion());
                     imputacionesProyectos.setIdProyecto(proyecto.getIdProyecto());
                     imputacionesProyectos.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                    imputacionesProyectos.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                    imputacionesProyectos.setIdEstadoImputacion(this.autovalidarIASiEmpleadoEsRToValidador(proyecto, imputacionesProyectos));
 
                     IaImputacionesProyectos savedImputacionesProyectos = imputacionesProyectosRepository.saveAndFlush(imputacionesProyectos);
 
@@ -751,7 +752,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     //actualizamos el estado de la imputación en la imputación del proyecto para que la vuelva a ver el RT
                     log.info(LogConstants.LOG_UPDATE_IMP_PROJECT, imputacionesProyectos.getIdProyecto(),
                             imputacionesProyectos.getIdImputacionProyecto(), ImputacionesActividadServiceImpl.class.getSimpleName());
-                    imputacionesProyectosRepository.updateIdImputacionProyecto(MODIFICADA, imputacionesProyectos.getIdImputacionProyecto());
+
+                    imputacionesProyectosRepository.updateIdImputacionProyecto(this.verificarSiIAValidada(imputacionActividadDTO, i), imputacionesProyectos.getIdImputacionProyecto());
 
                     List<IaImputacionesHoras> idsImputacion = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(imputacionesProyectos.getIdImputacionProyecto());
 
@@ -785,7 +787,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 }
             }
 
-            if(controlVista == 0){
+            if (controlVista == 0) {
                 enviarCorreoRTyManager(imputacionActividadDTO);
             }
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyecto, periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
@@ -796,7 +798,47 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO){
+    /**
+     * En caso de que no exista imputación a un proyecto, se comprueba que el usuario sea
+     * validador/PL si es así la IA pasará a validada, si no, seguirá en completada
+     *
+     * @param proyecto
+     * @param imputacionesProyectos
+     * @return el estado de la imputación (Integer)
+     */
+    public Integer autovalidarIASiEmpleadoEsRToValidador(PrProyectos proyecto, IaImputacionesProyectos imputacionesProyectos) {
+
+        List<PrValidadores> validadoresProyecto = validadoresRepository.findActiveValidadoresByIdProyecto(proyecto.getIdProyecto());
+
+        if (proyecto.getIdCiaRT().equals(imputacionesProyectos.getIdCiaUsuarioAlta())) {
+            return VALIDADA;
+        } else if (!validadoresProyecto.isEmpty()) {
+            for (PrValidadores validador : validadoresProyecto) {
+                if (validador.getEmpleado().getIdCiaEmpleado().equals(imputacionesProyectos.getIdCiaUsuarioAlta())) {
+                    return VALIDADA;
+                }
+            }
+        }
+        return COMPLETADA;
+    }
+
+    /**
+     * Si ya existe imputación al proyecto, y se modifican las horas:
+     * -En el caso de que la IA esté validada se retornará el estado validada
+     * -En el caso de que la IA estuviese completada, se retornará modificada.
+     *
+     * @return el estado de la imputación(Integer)
+     */
+    public Integer verificarSiIAValidada(ImputacionActividadDTO imputacionActividadDTO, int i) {
+        if (imputacionActividadDTO.getImputaciones().get(i).getIdEstado().equals(VALIDADA))
+            return VALIDADA;
+        else
+            return MODIFICADA;
+
+    }
+
+
+    public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO) {
 
         AtomicBoolean managerAvisado = new AtomicBoolean(false);
 
@@ -805,12 +847,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 empleadosRepository.findByIdCiaEmpleado(imputacionActividadDTO.getIdCiaEmpleado()).getIdCiaManager());
 
         //Recorro los proyectos para realizar el envío de correos
-        for(ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()){
+        for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
 
-            try{
+            try {
                 //Si la imputación se encuentra modificada
-                if(imputacion.getIdEstado() == ESTADO_IA_MODIFICADA){
-                    if(imputacion.getIdProyecto() == 0 && manager != null && !managerAvisado.get()){
+                if (imputacion.getIdEstado() == ESTADO_IA_MODIFICADA) {
+                    if (imputacion.getIdProyecto() == 0 && manager != null && !managerAvisado.get()) {
                         managerAvisado.set(true);
                         emailService.emailAvisoManagerRtIARechazadaEditada(
                                 SecurityUtils.getCurrentUserLogin(),
@@ -819,7 +861,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionActividadDTO.getFechaInicio().toString(),
                                 imputacionActividadDTO.getFechaFin().toString());
 
-                    }else if(proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null){
+                    } else if (proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null) {
                         emailService.emailAvisoManagerRtIARechazadaEditada(
                                 SecurityUtils.getCurrentUserLogin(),
                                 proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico(),
@@ -1485,7 +1527,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             List<LocalDate> fechasInicio = new ArrayList<>();
             List<LocalDate> fechasInicioFullSize = new ArrayList<>();
 
-            int j = 0;
+            int j;
 
             EmEmpleados empleado0 = periodoImputaciones.get(0).getEmpleado();
             for (IaPeriodoImputaciones periodoImputacion : periodoImputaciones) {
@@ -1563,7 +1605,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             int endMes = (endCalendar.get(Calendar.YEAR) * 12) + endCalendar.get(Calendar.MONTH);
 
             //Diferencia en meses entre las dos fechas
-            int mesesDiferencia = 0;
+            int mesesDiferencia;
             mesesDiferencia = endMes - startMes;
 
             log.info(LogConstants.LOG_CONTADOR_MESES, mesesDiferencia);
@@ -1783,7 +1825,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Consulta el estado de las validaciones de las IAs por managers
      *
      * @return una lista de managers con sus empleados y sus periodos de imputaciones y sus repectivos estados.
-     * @Param fechaInicio desde donde empezamos a buscar
+     * @Param DfechaInicio desde donde empezamos a buscar
      * @Param fechaFin donde terminamos de buscar
      * @Param idManager una lista con los id del empleado para buscar donde es manager
      **/
@@ -1820,7 +1862,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     periodosList.add(periodoEmpleado);
                 }
                 //seteamos la lista de periodos del empleado
-                List<PeriodoDTO> listPeriodos = new ArrayList<PeriodoDTO>(periodosList);
+                List<PeriodoDTO> listPeriodos = new ArrayList<>(periodosList);
                 emp.setPeriodos(listPeriodos);
                 //agregamos al empleado a la lista de empleados
                 empleadosPeriodosList.add(emp);
@@ -1889,13 +1931,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 for (IaImputacionesProyectos imputacion : imputacionList) {
                     PeriodoDTO periodo = new PeriodoDTO();
                     periodo.setPeriodo(this.formatDate(imputacion.getPeriodoImputacion().getFechaInicio()) + " - " + this.formatDate(imputacion.getPeriodoImputacion().getFechaFin()));
-                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA2) ? VALIDADA2 : PENDIENTE);
+                    periodo.setEstado(imputacion.getEstadoImputacion().getNombre().equals(VALIDADA_STR) ? VALIDADA_STR : PENDIENTE_STR);
                     //recorremos la lista de periodos para comprobar que no exista un periodo igual pero con otro estado de validacion
                     if (!periodos.isEmpty()) {
                         for (int i = 0; i < periodos.size(); i++) {
                             if (periodos.get(i).getPeriodo().equals(periodo.getPeriodo())) {
-                                if (!periodos.get(i).getEstado().equals(VALIDADA2)) {
-                                    periodo.setEstado(PENDIENTE);
+                                if (!periodos.get(i).getEstado().equals(VALIDADA_STR)) {
+                                    periodo.setEstado(PENDIENTE_STR);
                                     if (!periodos.contains(periodo)) periodos.add(periodo);
                                 }
                             } else if (!periodos.contains(periodo)) {
@@ -2164,7 +2206,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Método para formatear las fechas
      **/
     private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
         String result = formato.format(fecha);
         return result;
     }
@@ -2178,12 +2220,11 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * Para poder ejecutar este servicio, es necesario que el empleado sea ADMINISTRADOR
      *
      * @return 0 si la operación se completa sin excepciones
-     * @throws IntranetException cuando el usuario no tiene autorización para iniciar la migración de los datos
      */
     @Override
-    public Integer migrarDatosV2() throws IntranetException {
+    public Integer migrarDatosV2() {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        //EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
 
 //        if (empleadoLogged.getRoles().stream().filter(
 //                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {

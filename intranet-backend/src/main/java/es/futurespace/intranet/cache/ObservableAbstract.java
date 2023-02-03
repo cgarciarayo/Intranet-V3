@@ -38,7 +38,7 @@ public abstract class ObservableAbstract {
         this.observerMap.remove(o.getObserverName());
     }
 
-    public synchronized void notifyAllObservers() throws Exception {
+    public synchronized void notifyAllObservers() {
         sortObserverList();
         Logger logger = FsLogManager.getLogger(getClass());
         logger.info("Reconfiguracion iniciada...");
@@ -53,7 +53,7 @@ public abstract class ObservableAbstract {
         logger.info("Reconfiguracion completada");
     }
 
-    public synchronized void notifyObserver(ObserverInterface o) throws Exception {
+    public synchronized void notifyObserver(ObserverInterface o) {
         Logger logger = FsLogManager.getLogger(getClass());
         try {
             logger.info(String.format("Reconfigurando (%d: %s)...", o.getObserverOrder(), o.getObserverName()));

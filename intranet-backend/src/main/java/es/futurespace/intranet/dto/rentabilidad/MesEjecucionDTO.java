@@ -1,5 +1,6 @@
 package es.futurespace.intranet.dto.rentabilidad;
 
+import es.futurespace.intranet.utils.constants.Constants;
 import lombok.Data;
 
 import java.text.DateFormat;
@@ -17,7 +18,7 @@ public class MesEjecucionDTO {
     private Float progress;
 
     public Date getFecha() throws ParseException {
-        DateFormat format = new SimpleDateFormat("MMMM-yyyy");
+        DateFormat format = new SimpleDateFormat(Constants.MONTH_FORMAT_MMMMYYYY);
         return format.parse(month);
     }
 }

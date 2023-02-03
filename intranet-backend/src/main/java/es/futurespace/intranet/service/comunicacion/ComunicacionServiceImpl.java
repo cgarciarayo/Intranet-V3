@@ -358,14 +358,7 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     }
 
     public List<CtTiposVideo> getTiposVideo() throws IntranetException {
-
-        List<CtTiposVideo> tiposVideo;
-        try {
-            tiposVideo = videosRepository.obtenerTiposVideo();
-        } catch (Exception e) {
-            throw e;
-        }
-        return tiposVideo;
+        return videosRepository.obtenerTiposVideo();
     }
 
     ////////////////////////////////////////////// Validaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

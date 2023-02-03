@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.*;
+import static es.futurespace.intranet.utils.constants.Constants.*;
 
 /**
  * JWTLoginFilter
@@ -64,9 +64,8 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         SecurityUtils.addClientCredentials(req);
 
         // Almacena las credenciales del cliente autenticado
-        //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "0"));
+        //TokenAuthenticationService.addAuthentication(res, String.format("%s/%s", auth.getName(), "3017"));
         this.addJWTAuthentication(res, String.format("%s/%s", auth.getName(), ((CurrentUser)auth.getPrincipal()).getUidEmpleadoCIA().toString()));
-
     }
 
     /**

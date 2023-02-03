@@ -64,7 +64,7 @@ public class ClientesServiceImpl implements ClientesService {
 
         try {
             Page<ClClientes> clientes = clienteRepository.findClientesPageable(pageable.previousOrFirst(), userTextFilter);
-            return new PageImpl<>(clientes.getContent().stream().map(cl -> ClientesUtil.generarCliente(cl)).collect(Collectors.toList()), pageable, clientes.getTotalElements());
+            return new PageImpl<>(clientes.getContent().stream().map(ClientesUtil::generarCliente).collect(Collectors.toList()), pageable, clientes.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -82,7 +82,6 @@ public class ClientesServiceImpl implements ClientesService {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-
             return clienteRepository.getAllClientesLimited();
 
         } catch (Exception e) {
@@ -172,22 +171,12 @@ public class ClientesServiceImpl implements ClientesService {
     @Override
     public ClClientes createCliente(ClClientes cliente) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        String idCliente = cliente.getIdCliente().toString();
 
         // Realiza la operación de guardado
         try {
             // Valida los campos de cliente
             validateCliente(cliente);
-
-            clienteRepository.save(cliente);
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_CLIENT,
-                    userLoggedIn,
-                    RequestMethod.POST,
-                    idCliente);
-            ClClientes cl = clienteRepository.findByNombreLike(cliente.getNombre());
-            return ClientesUtil.generarCliente(cl);
-
+            return clienteRepository.save(cliente);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
@@ -260,15 +249,6 @@ public class ClientesServiceImpl implements ClientesService {
             }
         }
 
-        // Validación idCliente
-        if (idCliente == null || idCliente < -1) {
-            log.error(LogConstants.LOG_ID_NOT_VALID,
-                    SecurityUtils.getCurrentUserLogin(),
-                    idCliente,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ID_CLIENT);
-        }
-
         // Validación nombre
         if (nombre == null) {
             log.error(LogConstants.LOG_CLIENTE_NOT_NULL,
@@ -294,10 +274,8 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CIF_NULL);
-        }
-        else{*/
-        //En el caso de que se quiera establecer la obligatoriedad de introducir el CIF solo habría que descomentar
-        //el código de arriba y borrar el if de abajo.
+        }*/
+
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
             if (clienteAux != null && !cliente.getIdCliente().equals(clienteAux.getIdCliente())) {
@@ -397,20 +375,6 @@ public class ClientesServiceImpl implements ClientesService {
         }
     }
 
-    /**
-     * Método para comprobar si el usuario tiene rol de administrador o de director
-     **/
-    private void checkDirectorOrAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 
     /**
      * Método para comprobar si el empleado tiene rol de RT o de administrador
@@ -425,19 +389,6 @@ public class ClientesServiceImpl implements ClientesService {
                 && empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error(LogConstants.LOG_NOT_RT_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el usuario tiene rol de responsable comercial
-     **/
-    private void checkRCPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }

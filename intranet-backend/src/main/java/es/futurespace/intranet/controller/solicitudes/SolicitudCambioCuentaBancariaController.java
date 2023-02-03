@@ -6,9 +6,9 @@ import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,14 +51,15 @@ public class SolicitudCambioCuentaBancariaController {
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        String encriptadaBBDD;
-        String encriptadaFront;
 
-        checkCurrentUserIsLogged(empleadoLogeado);
+        ValidationUtils.comprobarLoginUsuario(empleadoLogeado.getIdCiaEmpleado());
         log.info(LogConstants.LOG_GET_CUENTABANCARIA,
                 SecurityUtils.getCurrentUserLogin(),
                 RequestMethod.GET);
         try {
+            String encriptadaBBDD;
+            String encriptadaFront;
+
             if (idCiaEmpleado != null) {
                 EmEmpleados empleadoConsultado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
                 encriptadaBBDD = empleadoConsultado.getCuentaBancaria();
@@ -96,7 +97,7 @@ public class SolicitudCambioCuentaBancariaController {
     public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
 
@@ -113,17 +114,4 @@ public class SolicitudCambioCuentaBancariaController {
         }
         return new ResponseEntity<>(HttpStatus.OK);
     }
-
-    private void checkCurrentUserIsLogged(EmEmpleados empleados) throws IntranetException {
-        if (empleados == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
-    private void checkCurrentUserIsLogged(String userLoggedIn) throws IntranetException {
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-    }
-
 }

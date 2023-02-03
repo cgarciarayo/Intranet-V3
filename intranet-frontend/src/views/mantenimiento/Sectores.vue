@@ -145,7 +145,7 @@ export default {
         })
     },
     activateItem (item) {
-      this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lActivateItem'), true, true)
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
           this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -214,7 +214,7 @@ export default {
     },
     sendSector (editedItem) {
       this.editedItem = editedItem
-      if (this.editedItem.idSector === -1) {
+      if (!this.editedItem.idSector) {
         sectoresService.addSector(this.editedItem)
           .then(() => {
             this.getSector()

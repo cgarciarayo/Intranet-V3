@@ -1,6 +1,7 @@
 package es.futurespace.intranet.excel;
 
 import es.futurespace.intranet.dto.rentabilidad.CalidadDTO;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.view.document.AbstractXlsxView;
@@ -62,7 +63,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
 
         Cell cellFIni = row.createCell(1);
 
-        Date fechaInicioUtilConsulta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaInicio);
+        Date fechaInicioUtilConsulta = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaInicio);
         java.sql.Date fechaIniC = new java.sql.Date(fechaInicioUtilConsulta.getTime());
         cellFIni.setCellValue(formatter.format(fechaIniC));
         cellFIni.setCellStyle(cellStyleDate);
@@ -76,7 +77,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
 
         Cell cellFFin = row.createCell(1);
 
-        Date fechaFinalUtilConsulta = new SimpleDateFormat("dd/MM/yyyy").parse(fechaFin);
+        Date fechaFinalUtilConsulta = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(fechaFin);
         java.sql.Date fechaFinalC = new java.sql.Date(fechaFinalUtilConsulta.getTime());
         cellFFin.setCellValue(formatter.format(fechaFinalC));
         cellFFin.setCellStyle(cellStyleDate);
@@ -214,14 +215,14 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellFechaIni = row.createCell(iColumn);
-                Date fechaInicioUtil = new SimpleDateFormat("dd/MM/yyyy").parse(project.getFechaInicio());
+                Date fechaInicioUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(project.getFechaInicio());
                 java.sql.Date fechaIni = new java.sql.Date(fechaInicioUtil.getTime());
                 cellFechaIni.setCellValue(formatter.format(fechaIni));
                 cellFechaIni.setCellStyle(cellStyleDate);
                 iColumn++;
 
                 Cell cellFechaFi = row.createCell(iColumn);
-                Date fechaFinUtil = new SimpleDateFormat("dd/MM/yyyy").parse(project.getFechaFin());
+                Date fechaFinUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(project.getFechaFin());
                 java.sql.Date fechaFinal = new java.sql.Date(fechaFinUtil.getTime());
                 cellFechaFi.setCellValue(formatter.format(fechaFinal));
                 cellFechaFi.setCellStyle(cellStyleDate);
@@ -229,7 +230,7 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
 
                 Cell cellFechaGa = row.createCell(iColumn);
                 if (project.getFechaGarantia() != null) {
-                    Date fechaGarantiaUtil = new SimpleDateFormat("dd/MM/yyyy").parse(project.getFechaGarantia());
+                    Date fechaGarantiaUtil = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY).parse(project.getFechaGarantia());
                     java.sql.Date fechaGarantia = new java.sql.Date(fechaGarantiaUtil.getTime());
                     cellFechaGa.setCellValue(formatter.format(fechaGarantia));
                     cellFechaGa.setCellStyle(cellStyleDate);

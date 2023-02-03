@@ -84,7 +84,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String MAIL_OPTION_CANCEL = Constants.MAIL_OPTION_CANCEL;
     private static final String MAIL_OPTION_VALIDATED = Constants.MAIL_OPTION_VALIDATED;
     private static final String MAIL_OPTION_REJECTED = Constants.MAIL_OPTION_REJECTED;
-    private static final String MAIL_DATE_FORMAT = Constants.FORMAT_STRING;
+    private static final String MAIL_DATE_FORMAT = Constants.DATE_FORMAT_DDMMYYYY;
     private static final String HOLIDAYS = Constants.PETICIONESVACACIONES_VACACIONES;
 
     /* Constantes de respuesta al completar la validación*/
@@ -1723,7 +1723,7 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         CtEstadosVacaciones estado = vcSolicitudesVacaciones.getEstadoVacaciones();
 
-        if (!estado.getEstado().equals(Constants.PENDIENTE) && !estado.getEstado().equals(Constants.VALIDADA2)) {
+        if (!estado.getEstado().equals(Constants.PENDIENTE_STR) && !estado.getEstado().equals(Constants.VALIDADA_STR)) {
             log.error(LogConstants.LOG_ERROR_CANCEL_SOLICITUD_VACACIONES,
                     userLoggedIn, estado.getDescripcion(), IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.INVALID_VACATION_STATE);

@@ -29,23 +29,22 @@ import java.util.*;
 public final class SecurityUtils {
 
     private static final String SECRET = Constants.SECURITYUTILS_SECRET;
-    private static final String TOKEN_PREFIX = Constants.SECURITYUTILS_TOKEN_PREFIX;
 
     /**
      * Instance of logger
      */
-    private final static Logger log = LoggerFactory.getLogger(SecurityUtils.class);
+    private static final Logger log = LoggerFactory.getLogger(SecurityUtils.class);
 
     /**
      * Bytes of the key
      */
-    private final static byte[] KEY_BYTES = new byte[]{0x00, 0x01, 0x02, 0x03,
+    private static final byte[] KEY_BYTES = new byte[]{0x00, 0x01, 0x02, 0x03,
             0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e,
             0x0f};
     /**
      * The instance of the secret key specification
      */
-    private final static SecretKeySpec key = new SecretKeySpec(KEY_BYTES, Constants.CIFRADO_BYTES);
+    private static final SecretKeySpec key = new SecretKeySpec(KEY_BYTES, Constants.CIFRADO_BYTES);
 
     /**
      * Contains:
@@ -228,7 +227,7 @@ public final class SecurityUtils {
     public static boolean tokenExpired(String authToken) {
         Date expirationTime = Jwts.parser()
                 .setSigningKey(SECRET)
-                .parseClaimsJws(authToken.replace(TOKEN_PREFIX, ""))
+                .parseClaimsJws(authToken.replace(Constants.TOKEN_PREFIX, ""))
                 .getBody()
                 .getExpiration();
         Date newDate = new Date();

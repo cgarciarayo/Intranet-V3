@@ -303,7 +303,7 @@ const CIERRE = 7
         consultasRentabilidadService.getEstadosOfertaByIdProyecto(this.$attrs.estadoProyecto.proyecto.idProyecto).then((response) => {
           if (response.data !== ""){
             this.estadosOfertaProyecto = response.data
-            console.log(this.estadosOfertaProyecto)
+
             this.estadosOfertaProyectoArray.push(this.estadosOfertaProyecto)
             this.estadosOfertaProyecto.idProyecto = this.$attrs.estadoProyecto.proyecto.idProyecto
           }

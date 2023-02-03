@@ -129,6 +129,7 @@
                               :label="$t('lProvince')"
                               append-icon="mdi-map-marker-outline"
                               :disabled="editedItem.pais == null || editedItem.pais.idPais !== 79"
+                              :required="editedItem.pais == null || editedItem.pais.idPais !== 79"
                               return-object>
               </v-autocomplete>
             </v-col>
@@ -649,7 +650,7 @@
         </v-card>
       </v-form>
     </v-dialog>
-    <ClientesSelectorWithFrontPagination :dialogListaClientes.sync="dialogListaClientes"
+    <ClientesSelectorWithFrontPagination ref="selectorClientes" :dialogListaClientes.sync="dialogListaClientes"
                                          :clientSelectedObject.sync="editedItem.cliente"
                                          :single-select="true"
                                          @cancel="cerrarSelectorCliente"
@@ -771,6 +772,7 @@ export default {
   },
   methods: {
     guardarDatos() {
+      console.log(this.editedItem)
       if (this.validar()) {
         this.$emit('guardarDatos', this.editedItem)
         this.cerrarDialogo()
@@ -778,6 +780,7 @@ export default {
     },
     cerrarDialogo() {
       this.dialogSave = false
+      this.editedItem = []
       this.elementos = []
       this.rolSeleccionado = ''
       this.rolSeleccionadoCheck = []
@@ -816,6 +819,7 @@ export default {
         else{
         this.editedItem.cliente = null
       }
+        this.$refs.selectorClientes.selectedClient = []
     },
     cerrarSelectorEmpleado() {
       this.dialogEmpleadoByPuestoSelector = false
@@ -851,6 +855,7 @@ export default {
     isDark(){
       return this.$vuetify.theme.dark
     },
+
     iconNombre() {
       if(this.flagVideo){
         return "mdi-video-outline"
