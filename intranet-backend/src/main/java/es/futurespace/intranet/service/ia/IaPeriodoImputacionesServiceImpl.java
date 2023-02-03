@@ -19,6 +19,7 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
@@ -26,6 +27,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
@@ -36,8 +38,7 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.OUT_OF_TIME_VALIDATION;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
@@ -81,7 +82,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     private List<IaPeriodoImputaciones> ias;
 
     @Override
-    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) {
+    public List<IAsPasadasDTO> getData(Integer idCiaEmpleado, Date fechaInicio, Date fechaFin, List<Integer> estadosIAs) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -111,7 +112,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     }
 
     @Override
-    public List<IaPeriodoImputaciones> getDataWithOutDates(Integer idCiaEmpleado, List<Integer> estadosIAs) {
+    public List<IaPeriodoImputaciones> getDataWithOutDates(Integer idCiaEmpleado, List<Integer> estadosIAs) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
@@ -130,7 +131,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     }
 
     @Override
-    public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) {
+    public List<ImputacionesProyectoDTO> getIaAdmin(Date fechaInicio, Date fechaFin, List<Integer> idEstadoImputacion) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
@@ -149,7 +150,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 //Cada vez que se reproduzca el bucle crearé objetos discretos para ir añadiendo datos a las listas
                 ImputacionesProyectoDTO imputacionesProyectoDTO = new ImputacionesProyectoDTO();
 
-                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado());
+                EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(ia.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
 
                 if (ia.getIdEstadoImputacion() == null) {
@@ -204,7 +206,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     @Override
     public Map<Integer, Map<Integer, Map<String, List<ValidacionIAsHorasDTO>>>> getImputacionesPendientesValidar(Integer idEstadoImputacion, String vistaOrigen) throws IntranetException {
 
-        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
+        List<CtRoles> roles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getRoles();
         List<String> nombreRoles = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
 
@@ -218,7 +221,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         java.util.Date lastWeek = c.getTime();
         java.sql.Date sqlLastWeekDate = new java.sql.Date(lastWeek.getTime());
 
-        List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+        List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
         if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
@@ -322,8 +325,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             this.checkValidatorPermissions();
         }
 
-        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
-        List<String> nombreRoles = new ArrayList<>();
+        List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
         List<Integer> idProyectos = new ArrayList<>();
         List<Integer> idImputacionesProyectos = new ArrayList<>();
         Date newFechaInicio = null;
@@ -332,19 +337,12 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<Integer> idPeriodosImputacionesManagerFreeDays = new ArrayList<>();
         int validDay;
 
-        //SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy");
-
-        for (CtRoles rol : roles) {
-            String nombreRol = rol.getNombre();
-            nombreRoles.add(nombreRol);
-        }
-
         if (nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) {
-            idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            idProyectos = proyectosRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUser().getUid());
         }
 
         if (nombreRoles.contains((Constants.ROLE_VALIDADOR)) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO3)) {
-            idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            idProyectos = proyectosRepository.findIdsProyectosByValidator(SecurityUtils.getCurrentUser().getUid());
         }
 
         if ((nombreRoles.contains(Constants.ROLE_JEFE_PROYECTO) && vistaOrigen.equals(Constants.ESTADO_EMPLEADO2)) ||
@@ -364,7 +362,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             //Nosotros queremos saber si el rango está entre el 2 (Lunes) y 5 (Jueves)
             validDay = getDayNumberOld(nowDate);
 
-            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
 
             /**
              * new Fecha Inicio guardará la fecha inicio nueva de las imputaciones en caso de que existan días festivos, vacaciones o días future.
@@ -462,7 +460,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
 
         try {
-            calendariosList = calendarioService.getCalendarsByEmployeeAndDates(SecurityUtils.getCurrentUser().getIdCiaEmpleado(), fechaInicio, fechaFin);
+            calendariosList = calendarioService.getCalendarsByEmployeeAndDates(SecurityUtils.getCurrentUser().getUid(), fechaInicio, fechaFin);
 
             if (!calendariosList.isEmpty()) {
                 calendariosList.forEach(item -> {
@@ -495,10 +493,10 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * @param fechaFin
      * @return
      */
-    private Date getFechaInicioByLastHolidaysOrFreeDays(Date fechaInicio, Date fechaFin) {
+    private Date getFechaInicioByLastHolidaysOrFreeDays(Date fechaInicio, Date fechaFin) throws IntranetException {
 
         //Empleado logueado
-        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getIdCiaEmpleado();
+        Integer idCiaEmpleado = SecurityUtils.getCurrentUser().getUid();
 
         //Variables
         java.util.Date oneMoreWeekAgo = new java.util.Date();
@@ -586,21 +584,17 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     public Map<Integer, Map<Integer, List<ValidacionIAsHorasDTO>>> getImputationOtherProjectsInfo(Date fechaInicio, Date fechaFin, String vistaOrigen)
             throws IntranetException {
 
-        List<CtRoles> roles = SecurityUtils.getCurrentUser().getRoles();
-        List<String> nombreRoles = new ArrayList<>();
-        //List<Integer> idProyectos = new ArrayList<>();
-
-        for (CtRoles rol : roles) {
-            String nombreRol = rol.getNombre();
-            nombreRoles.add(nombreRol);
-        }
+        List<String> nombreRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
 
 
         //Si el empleado tiene rol de manager busco tambien las imputaciones al proyecto 0 de los empleados de los que es manager
         if (nombreRoles.contains(Constants.ROLE_MANAGER) && (vistaOrigen.equals(Constants.ESTADO_EMPLEADO))) {
 
             //Obtengo los empleados de los que se es Manager
-            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
+            List<Integer> idEmpleadosManager = empleadosRepository.getEmployeeIdCiaByIdCiaManager(SecurityUtils.getCurrentUser().getUid());
 
             //Obtengo los proyectos a los que estásn asociados los empleados de los que soy mánager
             //idProyectos = proyectosRepository.findIdProyectosByManager(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
@@ -692,7 +686,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      * @param idImputacionProyecto id de la imputación a un proyecto determinado
      */
     @Override
-    public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) {
+    public void validateIAByIdImputacionProyecto(List<Integer> idImputacionProyecto, boolean estado, String comentario) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         // Este método se utiliza para comprobar que todas las imputaciones de un periodo han sido validadas o no
@@ -728,21 +722,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
      * Método para construir del DTO IAs Pasadas
      *
      * @param ias un lista de los periodos de imputaciones
@@ -750,24 +729,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      **/
     private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias) {
 
-        return ias.stream().map(p -> PeriodoImputacionesUtil.generarIAsPasadasDTO(p)).collect(Collectors.toList());
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de manager
-     *
-     * @throws IntranetException cuando no tiene permisos de manager
-     */
-    private void checkManagerPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
+        return ias.stream().map(PeriodoImputacionesUtil::generarIAsPasadasDTO).collect(Collectors.toList());
     }
 
     /**
@@ -777,7 +739,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      */
     private void checkRTPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
@@ -789,7 +752,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     private void checkValidatorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(
@@ -802,7 +766,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
     /**
      * Método para actualizar e estado de un periodo de validación
      */
-    private void checkPeriodValidations(Integer idPeriodo) {
+    private void checkPeriodValidations(Integer idPeriodo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {

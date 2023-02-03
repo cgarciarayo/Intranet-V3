@@ -7,6 +7,7 @@ import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
@@ -15,9 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
@@ -49,28 +52,14 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
      */
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_CREARUNIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        Integer idEmpleadoCia = SecurityUtils.getCurrentUserUidCia();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_CREATE_UNIDADEJECUCION, userLoggedIn, RequestMethod.POST);
-        try {
-            unidadEjecucion.setIdCiaUsuarioAlta(idEmpleadoCia);
-            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion, userLoggedIn);
-            return ResponseEntity.created(new URI("/api/unidadesEjecucion/" + retrievedUnidadEjecucion.getIdUnidadEjecucion()))
-                    .headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
-                            retrievedUnidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtUnidadesEjecucion.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+    public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException, URISyntaxException {
+        CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.createUnidadEjecucion(unidadEjecucion);
+        return ResponseEntity.created(new URI("/api/unidadesEjecucion/" + retrievedUnidadEjecucion.getIdUnidadEjecucion()))
+                .headers(HeaderUtil.createEntityCreationAlert(CtUnidadesEjecucion.class.getName(),
+                        retrievedUnidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
     }
 
     /**
@@ -78,20 +67,7 @@ public class UnidadesEjecucionController {
      **/
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
-        checkCurrentUserIsLogged(userLoggedIn);
-
-        try {
-            List<CtUnidadesEjecucion> unidades = unidadesEjecucionService.getAllUnits();
-            return new ResponseEntity<>(unidades, httpStatus);
-
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtUnidadesEjecucion.class);
-        }
+        return new ResponseEntity<>(unidadesEjecucionService.getAllUnits(), HttpStatus.OK);
     }
 
 
@@ -104,27 +80,13 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion no era valida
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo actualizar
      */
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ACTUALIZARUNIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> updateUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
-        String trid = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_UNIDADEJECUCION, trid, RequestMethod.PUT);
-        try {
-            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion, trid);
-
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion()
-                            .toString())).body(retrievedUnidadEjecucion);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtUnidadesEjecucion.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, trid, httpStatus);
-        }
+        return ResponseEntity.ok()
+                .headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion()
+                        .toString())).body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
     }
 
 
@@ -147,15 +109,15 @@ public class UnidadesEjecucionController {
         try {
             if (filtroActivo) {
                 List<CtUnidadesEjecucion> unidadesEjecucion =
-                        unidadesEjecucionService.getUnidadesEjecucionActivasList(userLoggedIn);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion, userLoggedIn);
+                        unidadesEjecucionService.getUnidadesEjecucionActivasList();
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucion);
                 httpStatus = HttpStatus.OK;
 
                 return new ResponseEntity<>(unidadesEjecucionDTOList, httpStatus);
             } else {
                 List<CtUnidadesEjecucion> unidadesEjecucionList =
-                        unidadesEjecucionService.getAllUnidadesEjecucionNoPage(userLoggedIn);
-                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList, userLoggedIn);
+                        unidadesEjecucionService.getAllUnidadesEjecucionNoPage();
+                unidadesEjecucionDTOList = unidadesEjecucionService.setEmpleados(unidadesEjecucionList);
                 httpStatus = HttpStatus.OK;
                 return new ResponseEntity<>(unidadesEjecucionDTOList, httpStatus);
             }
@@ -186,7 +148,7 @@ public class UnidadesEjecucionController {
         HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
         log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.DELETE, id);
         try {
-            CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id, userLoggedIn);
+            CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id);
             httpStatus = HttpStatus.OK;
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.toString())).build();
         } catch (IntranetException e) {
@@ -215,7 +177,7 @@ public class UnidadesEjecucionController {
         log.info(LogConstants.LOG_ALTA_UNIDADEJECUCION, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.activarUnidadEjecucion(unidadEjecucion, userLoggedIn);
+            CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.activarUnidadEjecucion(unidadEjecucion);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
             log.info(e);

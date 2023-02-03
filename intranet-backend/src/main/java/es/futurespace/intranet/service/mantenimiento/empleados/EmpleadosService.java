@@ -13,10 +13,10 @@ import java.util.List;
 
 public interface EmpleadosService {
 
-    List<EmEmpleados> getAllEmployees(boolean active, String originView);
+    List<EmEmpleados> getAllEmployees(boolean active, String originView) throws IntranetException;
 
 
-    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado);
+    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException;
 
     List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
 
@@ -39,10 +39,10 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
 
-    List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager);
+    List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) throws IntranetException;
 
 
-    List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList);
+    List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) throws IntranetException;
 
 
 
@@ -56,7 +56,7 @@ public interface EmpleadosService {
 
     Integer getIdEmpleadoByTarjeta(String tarjeta);
 
-    EmEmpleados getManagerUser();
+    EmEmpleados getManagerUser() throws IntranetException;
 
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

@@ -15,7 +15,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.logging.FsLogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -227,7 +226,7 @@ public class ProyectosController {
         try {
             return new ResponseEntity<>(proyectoService.createProyectosDTO(proyectosDTOList), httpStatus);
         } catch (IntranetException e) {
-          log.info(e);
+          log.error(e);
           throw e;
         } catch (Exception e) {
             throw new IntranetException(ProyectosDTO.class, proyectosDTOList);
@@ -273,7 +272,7 @@ public class ProyectosController {
             return new ResponseEntity<>(listaGestionProyectosDTO, headers, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
         } catch (IntranetException e) {
-           log.info(e);
+           log.error(e);
            throw e;
         } catch (Exception e) {
             throw new IntranetException(GestionProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -310,7 +309,7 @@ public class ProyectosController {
             return new ResponseEntity<>(proyectosList, HttpStatus.OK);  // Devolvemos la lista de proyectos (El tamaño maximo de la pagina)
 
         } catch (IntranetException e) {
-         log.info(e);
+         log.error(e);
          throw e;
         } catch (Exception e) {
             throw new IntranetException(PrProyectos.class, fromActiveProjects);
@@ -325,20 +324,15 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException {
         // Comprobamos el usuario en sesion
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        if (empleadoLogeado == null || empleadoLogeado.getIdCiaEmpleado() == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
-        }
         HttpStatus httpStatus = HttpStatus.OK;
 
-        log.info(LogConstants.LOG_GET_ALLPROYECTOSACTIVOS, userLogged);
+        log.info(LogConstants.LOG_GET_ALLPROYECTOSACTIVOS, SecurityUtils.getCurrentUserLogin());
         try {
             return new ResponseEntity<>(gestionProyectosService.getAllActiveProjects(), HttpStatus.OK);
         } catch (Exception e) {
             throw new IntranetException(SelectorProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
         } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
+            log.info(LogConstants.FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
         }
     }
 
@@ -375,7 +369,7 @@ public class ProyectosController {
 
             return ResponseEntity.ok().headers(headers).body(selectorProyectosDTOS);
         } catch (IntranetException e) {
-           log.info(e);
+           log.error(e);
            throw e;
         } catch (Exception e) {
             throw new IntranetException(SelectorProyectosDTO.class, HttpStatus.INTERNAL_SERVER_ERROR);
@@ -587,7 +581,7 @@ public class ProyectosController {
             List<SelectorProyectosDTO> p = proyectoService.getAllProjectsByIdValidador(idCiaValidador);
             return new ResponseEntity<>(p, HttpStatus.OK);
         } catch (Exception e) {
-            throw new IntranetException(SelectorProyectosDTO.class,idCiaValidador);
+            throw new IntranetException(SelectorProyectosDTO.class, idCiaValidador);
         } finally {
             log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
         }
@@ -644,7 +638,7 @@ public class ProyectosController {
             return new ResponseEntity<>(empleadosIds, httpStatus);
 
         } catch (IntranetException e) {
-          log.info(e);
+          log.error(e);
           throw e;
         } catch (Exception e) {
             throw new IntranetException(ProyectosController.class, projectsIds);

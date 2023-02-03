@@ -15,10 +15,11 @@ import java.util.List;
 @Transactional
 public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integer> {
 
+
     @Query("SELECT ca FROM CaCalendarios ca " +
             "WHERE ca.tipoJornada.periodoAplicacion = :periodo " +
             "AND ca.tipoJornada.idOficina = :idOficina")
-    List<CaCalendarios> findByIdOfficeAndYear(@Param("idOficina") Integer idOficina, @Param("periodo") Integer periodo);
+    List<CaCalendarios> findCalendarByIdOfficeAndYear(@Param("idOficina") Integer idOficina, @Param("periodo") Integer periodo);
 
     @Modifying
     @Query("UPDATE CaCalendarios ca " +
@@ -45,5 +46,11 @@ public interface CalendarioRepository extends JpaRepository<CaCalendarios, Integ
             "ca.fechaCalendario BETWEEN :fechaInicio AND :fechaFin")
     List<CaCalendarios> getCalendarsByOfficeAndPeriod(@Param("idOficina") Integer idOficina, @Param("fechaInicio") Date fechaInicio,
                                                       @Param("fechaFin") Date fechaFin);
+
+
+    @Query(value = "SELECT ca FROM CaCalendarios ca WHERE ca.tipoJornada.idOficina = :idOficina AND " +
+            "ca.fechaCalendario =:fechaCalendario")
+    CaCalendarios findCalendarByOfficeAndDate(@Param("idOficina") Integer idOficina,
+                                              @Param("fechaCalendario") Date fechaCalendario);
 
 }

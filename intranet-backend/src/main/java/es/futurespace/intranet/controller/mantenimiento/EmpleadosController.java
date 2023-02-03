@@ -5,6 +5,7 @@ import es.futurespace.intranet.dto.EmpleadosLoginDTO;
 import es.futurespace.intranet.dto.mantenimiento.EmpleadoManagerSelectorDTO;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -22,6 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -41,11 +43,16 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @Log4j2
 public class EmpleadosController {
 
+    private IAuthenticationFacade principal;
+    private static final String EMPLOYEES = "EmEmpleados";
+
+
     private final EmpleadosService empleadosService;
 
     @Autowired
-    public EmpleadosController(EmpleadosService empleadosService) {
+    public EmpleadosController(EmpleadosService empleadosService, IAuthenticationFacade principal) {
         this.empleadosService = empleadosService;
+        this.principal = principal;
     }
 
     ////////////////////////////////////////////////// Login \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -58,11 +65,9 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
-
-        log.debug(LogConstants.LOG_DEBUG_LOGGED);
         EmpleadosLoginDTO empleadoDTO = null;
         try {
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(principal.getLoggedIdCia());
             empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                     empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
                     empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
@@ -168,7 +173,7 @@ public class EmpleadosController {
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-            List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+            List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
             if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
                     && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && !listRoles.contains("ROLE_RESP_COMERCIAL")
                     && userUidCia != idCia.intValue()) {
@@ -412,7 +417,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
@@ -464,6 +469,8 @@ public class EmpleadosController {
         }
     }
 
+
+
     /**
      * Método que devuelve una lista de empleados según el idCiaManager
      *
@@ -472,7 +479,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)

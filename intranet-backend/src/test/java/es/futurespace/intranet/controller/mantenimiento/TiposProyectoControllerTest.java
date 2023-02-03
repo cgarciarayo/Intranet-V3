@@ -26,15 +26,16 @@ public class TiposProyectoControllerTest {
     private TiposProyectoService tiposProyectoService;
 
     @Before
-    public void init()  {
+    public void init() {
         MockitoAnnotations.initMocks(this);
     }
 
     /**
      * Mock CtTiposProyecto
+     *
      * @return CtTiposProyecto
      */
-    private CtTiposProyecto mockCtTiposProyecto(){
+    private CtTiposProyecto mockCtTiposProyecto() {
         CtTiposProyecto ctTiposProyecto = new CtTiposProyecto();
         ctTiposProyecto.setIdTipoProyecto(0);
         return ctTiposProyecto;
@@ -47,7 +48,7 @@ public class TiposProyectoControllerTest {
         try {
             CtTiposProyecto proyectos = new CtTiposProyecto();
             proyectos.setIdTipoProyecto(0);
-            Mockito.when(tiposProyectoService.createTipoProyectos(Mockito.any(),Mockito.anyString()))
+            Mockito.when(tiposProyectoService.createTipoProyectos(Mockito.any()))
                     .thenReturn(proyectos);
 
             result = tiposProyectoController.createTipoProyecto(new CtTiposProyecto());
@@ -55,52 +56,53 @@ public class TiposProyectoControllerTest {
             Assert.fail();
         }
         Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
-   @Test
+    @Test
     public void testGetAllTiposProyecto() {
         MockSecurityTest.mockSecurity();
         List<CtTiposProyecto> result;
         List<CtTiposProyecto> ctTiposProyectoList = new ArrayList<>();
         ctTiposProyectoList.add(mockCtTiposProyecto());
 
-        Mockito.when(tiposProyectoService.getAllTipoProyectos(Mockito.any(),Mockito.anyBoolean()))
+        Mockito.when(tiposProyectoService.getAllTipoProyectos(Mockito.anyBoolean()))
                 .thenReturn(ctTiposProyectoList);
 
-        result=tiposProyectoController.getAllTiposProyecto(true);
+        result = tiposProyectoController.getAllTiposProyecto(true).getBody();
         Assert.assertTrue(!result.isEmpty());
     }
 
     @Test
     public void testUpdateTipoProyecto() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<CtTiposProyecto> result=null;
+        ResponseEntity<CtTiposProyecto> result = null;
 
-        try{
-            Mockito.when(tiposProyectoService.updateTipoProyectos(Mockito.any(),Mockito.any()))
+        try {
+            Mockito.when(tiposProyectoService.updateTipoProyectos(Mockito.any()))
                     .thenReturn(mockCtTiposProyecto());
-            result=tiposProyectoController.updateTipoProyecto(mockCtTiposProyecto());
-        }catch(Exception e){
+            result = tiposProyectoController.updateTipoProyecto(mockCtTiposProyecto());
+        } catch (Exception e) {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
+
     @Test
     public void testGetTipoProyecto() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<CtTiposProyecto> result = null;
 
-        try{
+        try {
             Integer idTipoProyecto = Integer.valueOf(0);
             CtTiposProyecto ctTiposProyecto = new CtTiposProyecto();
 
-            Mockito.when(tiposProyectoService.getTipoProyectos(Mockito.any(),Mockito.any()))
+            Mockito.when(tiposProyectoService.getTipoProyectos(Mockito.any()))
                     .thenReturn(ctTiposProyecto);
 
-            result= tiposProyectoController.getTipoProyecto(idTipoProyecto);
-        }catch (IntranetException e) {
+            result = tiposProyectoController.getTipoProyecto(idTipoProyecto);
+        } catch (IntranetException e) {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
@@ -114,7 +116,7 @@ public class TiposProyectoControllerTest {
         CtTiposProyecto proyectos = new CtTiposProyecto();
 
         try {
-            Mockito.when(tiposProyectoService.bajaTipoProyectos(Mockito.anyInt(), Mockito.anyString()))
+            Mockito.when(tiposProyectoService.bajaTipoProyectos(Mockito.anyInt()))
                     .thenReturn(proyectos);
 
             result = tiposProyectoController.bajaTiposProyecto(0);

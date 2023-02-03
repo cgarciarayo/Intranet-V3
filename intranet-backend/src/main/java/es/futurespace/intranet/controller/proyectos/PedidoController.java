@@ -56,7 +56,7 @@ public class PedidoController {
      */
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     public ResponseEntity<PrPedidos> getPedido(@NotNull @PathVariable Integer idPedido) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_PEDIDO, userLoggedIn, RequestMethod.GET);
@@ -81,7 +81,7 @@ public class PedidoController {
      * @return ResponseEntity con status 200 (OK) y body con la lista de pedidos
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.ADMIN + "," + AuthoritiesConstants.COMERCIAL + "," + AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.PEDIDOCONTROLLER_OBTENERTODOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrPedidos>> getAllPedidos(@NotNull @RequestParam("idProyecto") Integer idProyecto) throws IntranetException {
@@ -210,7 +210,7 @@ public class PedidoController {
         try {
             resource = pedidosProyectoService.descargaFicheroGuardadPorNombre(urlFichero);
         } catch (IOException e) {
-            throw new IntranetException(ErroresEnum.NOT_FOUND);
+            throw new IntranetException(ErroresEnum.UNKNOWN_INTERNAL_ERROR);
         }
 
         if (resource == null) {

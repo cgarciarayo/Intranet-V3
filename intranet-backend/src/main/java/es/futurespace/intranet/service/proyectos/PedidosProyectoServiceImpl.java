@@ -10,7 +10,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.service.GenericServiceImpl;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
@@ -24,9 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,10 +35,7 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -48,7 +43,7 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 
 @Service
-public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
+public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
     private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
@@ -70,7 +65,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     @Autowired
     public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
-        super(pedidoRepository);
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
@@ -118,9 +112,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Override
     public void savePedido(List<PedidoDTO> pedidosNuevos, Integer idProyecto, String userLoggedIn) throws Exception {
         try {
-            final EmEmpleados empleadoLogado;
-            empleadoLogado = validarUsuario();
-
             log.info(LogConstants.LOG_PEDIDO, userLoggedIn);
             InputStream input;
 
@@ -134,44 +125,42 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 validateFilenameLength(fileName, userLoggedIn);
                 validateFileExtension(fileName, userLoggedIn);
 
-                if (empleadoLogado != null) {
-                    PrPedidos prPedidosAGuardar = new PrPedidos();
+                PrPedidos prPedidosAGuardar = new PrPedidos();
 
-                    //Obteción de los datos del proyecto
-                    PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
+                //Obteción de los datos del proyecto
+                PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
 
-                    //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                    EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                    PrProyectos proyectoFinalizadoSinEstadoFinalizado =
-                            ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
+                //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
+                PrProyectos proyectoFinalizadoSinEstadoFinalizado =
+                        ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
 
-                    // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
-                    // si no que sigue en PEDIDO, se permite el guardado
-                    else if (proyectoFinalizadoSinEstadoFinalizado != null) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    String nombreCliente = null;
-                    prPedidosAGuardar.setProyecto(proyecto);
-                    prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                    prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
-                    prPedidosAGuardar.setUri(fileName);
-
-                    //Guardado del documento del pedido
-                    input = multipartFile.getInputStream();
-                    String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
-                    input.close();
-                    log.info(LogConstants.LOG_FICHERO);
-                    prPedidosAGuardar.setUri(Paths.get(filePath).toString());
-                    saveAndFlush(prPedidosAGuardar);
-                } else {
-                    controlErrores(userLoggedIn, idProyecto);
+                boolean isAdmin = SecurityUtils.getCurrentUser().getAuthorities()
+                        .stream()
+                        .map(GrantedAuthority::getAuthority).anyMatch(role -> Objects.equals(role, AuthoritiesConstants.RRHH_ADMIN));
+                // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
+                if (proyecto == null && isAdmin) {
+                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
                 }
+
+                //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
+                // si no que sigue en PEDIDO, se permite el guardado
+                else if (proyectoFinalizadoSinEstadoFinalizado != null) {
+                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
+                }
+
+                String nombreCliente = null;
+                prPedidosAGuardar.setProyecto(proyecto);
+                prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
+                prPedidosAGuardar.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                prPedidosAGuardar.setUri(fileName);
+
+                //Guardado del documento del pedido
+                input = multipartFile.getInputStream();
+                String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
+                input.close();
+                log.info(LogConstants.LOG_FICHERO);
+                prPedidosAGuardar.setUri(Paths.get(filePath).toString());
+                saveAndFlush(prPedidosAGuardar);
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -352,7 +341,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                         pedidoNuevo.setUri(urlPedido);
                         pedidoNuevo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                         pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
+                        nuevosPedidos.add((PrPedidos) pedidoRepository.save(pedidoNuevo));
                     } catch (DataAccessException e) {
                         log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
                         throw new IntranetException(LogConstants.LOG_NOPEDIDO2);
@@ -501,7 +490,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             for (Integer idPedido : idPedidosList) {
                 log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
                 try {
-                    super.deleteById(idPedido);
+                    pedidoRepository.deleteById(idPedido);
                 } catch (NullPointerException npe) {
                     throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
                 }
@@ -531,15 +520,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     }
 
     /**
-     * Método para validar si el usuario está conectado
-     *
-     * @return el empleado logeado o null si no está conectado
-     */
-    public EmEmpleados validarUsuario() {
-        return SecurityUtils.getCurrentUser();
-    }
-
-    /**
      * Método para comprobar que el usuario logeado tiene autorización para subir pedidos
      *
      * @param empleadoPeticion empleado logeado que intenta subir pedidos
@@ -550,12 +530,12 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
 
         if (empleadoPeticion != null) {
-            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN))
+            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RRHH_ADMIN))
                     || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
                 //Siempre que es admin se le deja subir pedidos
                 return true;
                 //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.COMERCIAL)))
+            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RESPONSABLE_COMERCIAL)))
                 return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
         }
         return false;
@@ -731,10 +711,5 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }
-    }
-
-    @Override
-    public Page<PrPedidos> findAllBySpecification(String search, Pageable page) {
-        return null;
     }
 }

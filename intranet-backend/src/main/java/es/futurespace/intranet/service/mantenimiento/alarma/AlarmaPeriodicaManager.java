@@ -19,7 +19,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -57,8 +56,6 @@ public class AlarmaPeriodicaManager {
 
     private static final Logger log = LogManager.getLogger(AlarmaPeriodicaManager.class);
 
-    public final String userLoggedin = SecurityUtils.getCurrentUserLogin();
-
     public AlarmaPeriodicaManager(EmailService emailService) {
         this.emailService = emailService;
     }
@@ -66,17 +63,17 @@ public class AlarmaPeriodicaManager {
     /**
      * Metodo que cada vez que se crea una instancia de esta clase rearranca todos los hilos
      */
-    @PostConstruct
-    public void init() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActiveHilo();
-        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
-            for (AlAlarmas alarma : alarmasListEncendidas)
-                arrancarHiloAlarma(alarma);
-            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
-        } else
-            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
-    }
+//    @PostConstruct
+//    public void init() {
+//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+//        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActivas();
+//        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
+//            for (AlAlarmas alarma : alarmasListEncendidas)
+//                arrancarHiloAlarma(alarma);
+//            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
+//        } else
+//            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
+//    }
 
     /**
      * Metodo que ajusta cuanto tiempo estara dormido en funcion de si hemos cambiado de hora
@@ -244,7 +241,7 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replace(Constants.PROYECTO, nombreProyecto);
                 mensaje = mensaje.replace(Constants.DIAS, dias);
                 try {
-                    emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
                     log.error(Constants.ERROR_IN_ALARM, LogConstants.LOG_FINAL_PROJECT);
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -411,7 +408,7 @@ public class AlarmaPeriodicaManager {
                 mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                 mensaje = mensaje.replace(Constants.PERIODO, sFechaFinal);
                 try {
-                    emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                    emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                 } catch (MessagingException messagingException) {
                     log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                     log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -458,7 +455,7 @@ public class AlarmaPeriodicaManager {
                     mensaje = mensaje.replace(Constants.EMPLEADO, nombreEmpleado);
                     mensaje = mensaje.replace(Constants.PERIODO, sFechaInicio + " al " + sFechaFinal);
                     try {
-                        emailService.alarmaProyecto(userLoggedin, Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
+                        emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(row[columnaMail].toString()), alarma.getAsunto(), mensaje);
                     } catch (MessagingException messagingException) {
                         log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                         log.error(Constants.ERROR_IN_MAIL, row[columnaMail]);
@@ -597,7 +594,7 @@ public class AlarmaPeriodicaManager {
         for (Map.Entry<String, String> entry : map.entrySet()) {
             mensajeAEnviar = entry.getValue().replace(Constants.PROYECTOS, " ");
             try {
-                emailService.alarmaProyecto(userLoggedin, Arrays.asList(entry.getKey()), alarma.getAsunto(), mensajeAEnviar);
+                emailService.alarmaProyecto(SecurityUtils.getCurrentUserLogin(), Arrays.asList(entry.getKey()), alarma.getAsunto(), mensajeAEnviar);
             } catch (MessagingException messagingException) {
                 log.error(Constants.ERROR_IN_ALARM, alarma.getNombre());
                 log.error(Constants.ERROR_IN_MAIL, entry.getKey());

@@ -5,6 +5,8 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ProbabilidadesVentaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.logging.FsLogManager;
+import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,12 +15,11 @@ import java.util.List;
 
 @Service
 public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaService {
-    private final ProbabilidadesVentaRepository probabilidadesVentaRepository;
-
     @Autowired
-    public ProbabilidadesVentaServiceImpl(ProbabilidadesVentaRepository probabilidadesVentaRepository) {
-        this.probabilidadesVentaRepository = probabilidadesVentaRepository;
-    }
+    private ProbabilidadesVentaRepository probabilidadesVentaRepository;
+
+    private static final Logger log = FsLogManager.getLogger(ProbabilidadesVentaServiceImpl.class);
+    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
@@ -123,7 +124,6 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      * @param idProbabilidadesVenta id del tipo de proyecto al que se quiere dar de baja
      * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipo de proyecto dado de baja
-     * @throws IntranetException en el caso de que no se pueda dar de baja un tipo de proyecto porque no exista
      */
     @Override
     public CtProbabilidadesVenta bajaProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {

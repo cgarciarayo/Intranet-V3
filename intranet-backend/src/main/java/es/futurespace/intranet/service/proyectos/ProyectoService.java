@@ -29,7 +29,7 @@ public interface ProyectoService {
 
     List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
 
-    List<EmEmpleados> getEmpleadosCanBeValidators();
+    List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException;
 
     List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException;
 
@@ -38,7 +38,7 @@ public interface ProyectoService {
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
 
-    List<PrProyectos> getHijos(Integer idProyecto);
+    List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
 

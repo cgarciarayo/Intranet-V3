@@ -32,7 +32,7 @@ import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
 
 
@@ -98,7 +98,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      * @param empleadosList - empleados que forman parte del equipo de trabajo
      * @param idProyecto    - id de proyecto
      */
-    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws MessagingException {
+    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws MessagingException, IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -195,21 +195,24 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
     }
 
-    private void createWorkTeam(EmpleadoEquipoDTO empleado, PrProyectos proyecto) throws MessagingException {
+    private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        equipoTrabajo.setEmpleado(empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()));
+        equipoTrabajo.setEmpleado(empleado);
         equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        equipoTrabajo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
-        equipoTrabajo.setFechaFin(this.formatString(empleado.getFechaFin()));
-        equipoTrabajo.setDedicacion(empleado.getDedicacion());
+        equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
+        equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
+        equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
 
         equiposTrabajoRepository.save(equipoTrabajo);
 
-        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()), proyecto);
+        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
     }
 
 
@@ -266,7 +269,8 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
                 if (!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyecto.getIdCiaRT());
 
                 validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
-                empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
                 if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
                     log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
@@ -311,7 +315,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
             log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
-            throw new IntranetException(INVALID_ID_PROYECT);
+            throw new IntranetException(INVALID_ID_PROJECT);
         }
     }
 }

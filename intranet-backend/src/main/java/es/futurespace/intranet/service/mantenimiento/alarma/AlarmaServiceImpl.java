@@ -1,257 +1,109 @@
 package es.futurespace.intranet.service.mantenimiento.alarma;
 
-import es.futurespace.intranet.cache.onstartup.AlarmasOnStartUpCache;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 @Service
 public class AlarmaServiceImpl implements AlarmaService {
+    private static final Logger log = LoggerFactory.getLogger(AlarmaServiceImpl.class);
+    private final IAuthenticationFacade principal;
+    private final AlarmasRepository alarmasRepository;
+    private final AlarmaPeriodicaManager alarmaPeriodicaManager;
+
     @Autowired
-    private AlarmasRepository alarmasRepository;
-    @Autowired
-    private AlarmaPeriodicaManager alarmaPeriodicaManager;
-    private static final Logger log = FsLogManager.getLogger(AlarmaServiceImpl.class);
+    public AlarmaServiceImpl(AlarmasRepository alarmasRepository, AlarmaPeriodicaManager alarmaPeriodicaManager,
+                             IAuthenticationFacade principal) {
+        this.principal = principal;
+        this.alarmasRepository = alarmasRepository;
+        this.alarmaPeriodicaManager = alarmaPeriodicaManager;
+    }
 
     /**
-     * Metodo que guarda una alarma en la base dde datos, y tras crearla, crea el hilo que la manejará
+     * Método que guarda una alarma en la base dde datos, y tras crearla, crea el hilo que la manejará
      *
-     * @param userLoggedIn el usuario que crea la alarma
-     * @param alarma       la alarma a crear
+     * @param alarma la alarma a crear
      * @return La alarma recien creada
      * @throws IntranetException Cuando los paramteros de la alarma a crear son nulos, o la fechaInicio anterior a la actual
      */
     @Override
-    public AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
-        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, alarma);
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        alarma.setEstado(false);
-        if (camposNoNulos(alarma)) {
-            log.error(LogConstants.LOG_ALARMA_NULOS, userLoggedIn, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
-        }
-        // If the alarm is periodic and its init date is before the current, we dismiss it
-        if (Boolean.TRUE.equals(alarma.getTipoAlarma()) && isFechaNotPosteriorALaActual(alarma.getFechaInicio())) {
-            log.error(LogConstants.LOG_ALARMA_FINICIO, userLoggedIn, alarma.getFechaInicio(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
-        }
-        AlAlarmas alarmaAux = alarmasOnStartUpCache.getAlarmaByNombre(alarma.getNombre());
-        if (alarmaAux != null && alarmaAux.getFechaBaja() == null) {
-            log.error(LogConstants.LOG_ALARMA_NOMBRE, userLoggedIn, alarma.getNombre(), IntranetException.class.getSimpleName());
+    public AlAlarmas createAlarma(AlAlarmas alarma) throws IntranetException {
+        // comprobar si ya existe un objeto con el nombre dado
+        if (alarmasRepository.existsByNombre(alarma.getNombre())) {
             throw new IntranetException(ErroresEnum.ALARM_ALREADY_EXISTS);
         }
-        alarma.setEstado(true);
-        alarma.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        alarma.setFechaAlta(new java.sql.Date(System.currentTimeMillis()));
-        AlAlarmas result = alarmasRepository.saveAndFlush(alarma);
-        alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-        log.debug(LogConstants.LOG_ALARMA_ID, userLoggedIn, alarma.getIdAlarma());
-
-        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) //If the alarm is periodic we start it
-            alarmaPeriodicaManager.arrancarHiloAlarma(alarma);
-        return result;
+        // guardamos el nuevo objeto asignando como autor el usuario autenticado
+        alarma.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return alarmasRepository.save(alarma);
     }
 
     @Override
-    public List<AlAlarmas> getAllAlarmas(String userLoggedIn, boolean soloActivos) {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        List<AlAlarmas> alarmasList;
-        alarmasList = alarmasOnStartUpCache.getAllAlarmas(soloActivos);
-        log.debug(LogConstants.LOG_ALARMA_LIST_TAM, userLoggedIn, alarmasList.size());
-        return alarmasList;
+    public List<AlAlarmas> getAllAlarmas(boolean soloActivos) {
+        return soloActivos ? alarmasRepository.findAllActivas() : alarmasRepository.findAll();
     }
 
     @Override
-    public List<AlAlarmas> getAllAlarmasEncendidas(String userLoggedIn) {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        List<AlAlarmas> alarmasList;
-        List<AlAlarmas> alarmasListEncendidas = new ArrayList<>();
-
-        alarmasList = alarmasOnStartUpCache.getAllAlarmas(true);
-        alarmasList.forEach(alarma -> {
-            if (Boolean.TRUE.equals(alarma.getEstado()))
-                alarmasListEncendidas.add(alarma);
-        });
-        log.debug(LogConstants.LOG_ALARMA_LIST_SIZE, userLoggedIn, alarmasListEncendidas.size());
-
-        return alarmasListEncendidas;
-    }
-
-    @Override
-    public List<AlAlarmas> getAllEventosUpdatedProject(String userLoggedIn, boolean soloActivos) {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        List<AlAlarmas> alarmasListEventos;
-        List<AlAlarmas> alarmasListEventosUpdatedProject = new ArrayList<>();
-
-        alarmasListEventos = alarmasOnStartUpCache.getAllAlarmasEvent(soloActivos);
-        alarmasListEventos.forEach(alarma -> {
-            if (alarma.getNombre().equals(TipoEvento.MODIF_PROYECTO.getNombre()))
-                alarmasListEventosUpdatedProject.add(alarma);
-        });
-        log.debug(LogConstants.LOG_ALARMA_LIST_UPDATED, userLoggedIn, alarmasListEventosUpdatedProject.size());
-        return alarmasListEventosUpdatedProject;
-    }
-
-    @Override
-    public List<AlAlarmas> getAllEventosModifiedIA(String userLoggedIn, boolean soloActivos) {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        List<AlAlarmas> alarmasListEventos;
-        List<AlAlarmas> alarmasListEventosModifiedIA = new ArrayList<>();
-        alarmasListEventos = alarmasOnStartUpCache.getAllAlarmasEvent(soloActivos);
-        alarmasListEventos.forEach(alarma -> {
-            if (alarma.getNombre().equals(TipoEvento.IA_MODIFICADO.getNombre()))
-                alarmasListEventosModifiedIA.add(alarma);
-        });
-        log.debug(LogConstants.LOG_ALARMA_LIST_MODIFIED, userLoggedIn, alarmasListEventosModifiedIA.size());
-        return alarmasListEventosModifiedIA;
-    }
-
-    @Override
-    public AlAlarmas updateAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException {
-        log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, alarma);
-        if (camposNoNulos(alarma)) {
-            log.error(LogConstants.LOG_ALARMA_NULOS, userLoggedIn, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.INVALID_ALARM_PARAMETERS);
-        }
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        AlAlarmas alarmaAux = alarmasOnStartUpCache.getAlarmaById(alarma.getIdAlarma());
-        if (alarmaAux == null) {
-            log.error(LogConstants.LOG_ALARMA_NOT_ID, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_UPDATE);
+    public AlAlarmas updateAlarma(AlAlarmas alarma) throws IntranetException {
+        AlAlarmas oldAlarma = alarmasRepository.findById(alarma.getIdAlarma())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+        // copiar las propiedades que no son nulas
+        PropertyUtils.copyNonNullProperties(alarma, oldAlarma);
+        // actualizar usuario que ha modificado la alarma
+        oldAlarma.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        // si la alarma es periódica,
+        if (!oldAlarma.getTipoAlarma()) {
+            return alarmasRepository.save(oldAlarma);
         }
 
-        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) { //If the alarm is periodic
-            Set<Thread> listThread = Thread.getAllStackTraces().keySet();
-            //We have to search for the thread and stop it
-            log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
-            for (Thread thread : listThread) {
-                if (thread.getName().equals(alarma.getIdAlarma().toString())) {
-                    log.info(LogConstants.LOG_ALARMA_INT_HILOS, userLoggedIn, alarma.getIdAlarma());
-                    thread.stop();
-                    alarma.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                    alarmasRepository.updateAlarma(alarma.getNombre(),
-                            alarma.getPeriodicidad(), alarma.getDescripcion(), alarma.getColumnasEmail(), alarma.getTipoNotificacion(),
-                            alarma.getConsulta(), alarma.getAsunto(), alarma.getFechaInicio(), alarma.getPlantilla(), alarma.getTipoAlarma(), alarma.getEstado(),
-                            alarma.getIdCiaUsuarioModi(), alarma.getIdAlarma());
-                    alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-                    alarmaPeriodicaManager.arrancarHiloAlarma(alarma);
-                    return alarma;
-                }
-            }
-            // In case the thread of given
-            log.error(LogConstants.LOG_ERROR_THREAD_NOT_EXIST, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ALARM_THREAD_NOT_FOUND);
-        }
-        //If the alarm is event
-        alarma.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-        alarmasRepository.updateAlarma(alarma.getNombre(),
-                alarma.getPeriodicidad(), alarma.getDescripcion(), alarma.getColumnasEmail(), alarma.getTipoNotificacion(),
-                alarma.getConsulta(), alarma.getAsunto(), alarma.getFechaInicio(), alarma.getPlantilla(), alarma.getTipoAlarma(), alarma.getEstado(),
-                alarma.getIdCiaUsuarioModi(), alarma.getIdAlarma());
-        alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-        return alarma;
+        log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, principal.getLoggedUsername(), alarma.getIdAlarma());
+        return Thread.getAllStackTraces().keySet()
+                .stream()
+                .filter(thread -> Objects.equals(thread.getName(), alarma.getIdAlarma().toString()))
+                .peek(Thread::interrupt)
+                .map(thread -> alarmasRepository.save(oldAlarma))
+                .peek(thread -> alarmaPeriodicaManager.arrancarHiloAlarma(alarma))
+                .findFirst()
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
     }
 
     @Override
-    public AlAlarmas getAlarma(String userLoggedIn, Integer idAlarma) throws IntranetException {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        AlAlarmas result = alarmasOnStartUpCache.getAlarmaById(idAlarma);
-        if (result == null) { // If the alarm doesnt exist we throw an exception
-            log.error(LogConstants.LOG_ALARMA_NOT_FOUND, userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND);
-        }
-        return result;
+    public AlAlarmas getAlarma(Integer idAlarma) throws IntranetException {
+        return alarmasRepository.findById(idAlarma)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
     }
 
     @Override
-    public AlAlarmas deleteAlarma(String userLoggedIn, Integer idAlarma) throws IntranetException {
-        AlarmasOnStartUpCache alarmasOnStartUpCache = AlarmasOnStartUpCache.getInstance();
-        AlAlarmas alarma = alarmasOnStartUpCache.getAlarmaById(idAlarma);
-        if (alarma == null) {
-            log.error(LogConstants.LOG_ALARMA_NOT_FOUND, userLoggedIn, idAlarma, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ALARM_NOT_FOUND_TO_DELETE);
-        }
-        //We set the date and idCiaBaja to put it into the database
-        alarma.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
+    public AlAlarmas deleteAlarma(Integer idAlarma) throws IntranetException {
+        AlAlarmas alarma = alarmasRepository.findById(idAlarma)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+        // actualizar estado, fecha de baja y usuario que ha dado de baja la alarma
+        alarma.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         alarma.setFechaBaja(new Date(System.currentTimeMillis()));
         alarma.setEstado(false);
-        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) { //If the alarm is periodic
-            Set<Thread> listThread = Thread.getAllStackTraces().keySet();
-            //We have to search for the thread and stop it
-            log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, userLoggedIn, alarma.getIdAlarma());
-            for (Thread thread : listThread) {
-                if (thread.getName().equals(alarma.getIdAlarma().toString())) {
-                    log.info(LogConstants.LOG_ALARMA_INT_HILOS, userLoggedIn, alarma.getIdAlarma());
-                    thread.stop();
-                    log.info(LogConstants.LOG_ALARMA_DELETE, userLoggedIn, idAlarma);
-                    alarmasRepository.dischargeAlarma(alarma.getFechaBaja(),
-                            alarma.getIdCiaUsuarioBaja(), alarma.getIdAlarma());
-                    alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-                    return alarma;
-                }
-            }
-            // In case the thread of given
-            log.error(LogConstants.LOG_ERROR_THREAD_NOT_EXIST, userLoggedIn, alarma.getIdAlarma(), IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ALARM_THREAD_NOT_FOUND);
+        // si la alarma es periódica
+        if (!alarma.getTipoAlarma()) {
+            return alarmasRepository.save(alarma);
         }
-        //If the alarm is event
-        log.info(LogConstants.LOG_ALARMA_DELETE, userLoggedIn, idAlarma);
-        alarmasRepository.dischargeAlarma(alarma.getFechaBaja(),
-                alarma.getIdCiaUsuarioBaja(), alarma.getIdAlarma());
-        alarmasOnStartUpCache.reconfigure(); // We reset the cache with new data
-        return alarma;
-    }
 
-    private boolean camposNoNulos(AlAlarmas alarma) {
-        if (Boolean.TRUE.equals(alarma.getTipoAlarma())) {
-            return (
-                    alarma.getNombre() == null
-                            || alarma.getDescripcion() == null
-                            || alarma.getPeriodicidad() == null
-                            || alarma.getTipoNotificacion() == null
-                            || alarma.getConsulta() == null
-                            || alarma.getAsunto() == null
-                            || alarma.getPlantilla() == null
-                            || alarma.getEstado() == null
-                            || alarma.getTipoAlarma() == null
-
-                            //Campos vacíos
-                            || alarma.getNombre().isEmpty()
-                            || alarma.getDescripcion().isEmpty()
-                            || alarma.getTipoNotificacion().isEmpty()
-                            || alarma.getPeriodicidad().toString().isEmpty()
-                            || alarma.getFechaInicio().toString().isEmpty()
-                            || alarma.getConsulta().isEmpty()
-                            || alarma.getColumnasEmail().toString().isEmpty()
-                            || alarma.getAsunto().isEmpty()
-            );
-        } else {
-            return (alarma.getNombre() == null
-                    || alarma.getDescripcion() == null
-                    || alarma.getAsunto() == null
-                    || alarma.getPlantilla() == null
-                    || alarma.getTipoAlarma() == null);
-        }
-    }
-
-    private boolean isFechaNotPosteriorALaActual(Date fechaInicio) {
-        Calendar fechaActual = Calendar.getInstance();
-        fechaActual.set(Calendar.SECOND, 0); // We clear the seconds and milliseconds
-        fechaActual.set(Calendar.MILLISECOND, 0);
-        Calendar fechaRecibida = Calendar.getInstance();
-        fechaRecibida.setTime(fechaInicio); // We get the calendar of the received date
-
-        //If the compare returns more than 0, it means fechaRecibida is after fechaActual
-        return fechaRecibida.compareTo(fechaActual) < 0;
+        log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, principal.getLoggedUsername(), alarma.getIdAlarma());
+        return Thread.getAllStackTraces().keySet()
+                .stream()
+                .filter(thread -> Objects.equals(thread.getName(), alarma.getIdAlarma().toString()))
+                .peek(Thread::interrupt)
+                .map(thread -> alarmasRepository.save(alarma))
+                .findFirst()
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
     }
 }

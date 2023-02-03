@@ -1,25 +1,17 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.PuestosService;
-import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 
 /**
@@ -28,8 +20,6 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 public class PuestosController {
-
-    private static final Logger log = FsLogManager.getLogger(PuestosController.class);
 
     private final PuestosService puestosService;
 
@@ -40,35 +30,17 @@ public class PuestosController {
 
     /**
      * POST  /puestos
-     * Metodo que crea un nuevo puesto de empleado
+     * Método que crea un nuevo puesto de empleado
      *
-     * @param puestos Parametro con toda la informacion necesaria para crear el puesto
+     * @param puesto Parámetro con toda la información necesaria para crear el puesto
      * @return ResponseEntity con status 201 (Created) y body del nuevo puesto
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_CREARPUESTO_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_CREATE_PUESTO, userLoggedIn, RequestMethod.POST);
-        try {
-            CtPuestos retrievedPuestos = puestosService.createPuestos(puestos, userLoggedIn);
-
-            return ResponseEntity.created(new URI("/api/puestos/" + retrievedPuestos.getIdPuesto()))
-                    .headers(HeaderUtil.createEntityCreationAlert(CtPuestos.class.getName(), retrievedPuestos.getIdPuesto().toString()))
-                    .body(retrievedPuestos);
-
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtPuestos.class, puestos);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_CREARPUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puesto) throws IntranetException {
+        return ResponseEntity.ok(puestosService.createPuesto(puesto));
     }
 
     /**
@@ -80,55 +52,19 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo actualizar
      */
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTUALIZARPUESTOEMPLEADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_PUESTOS, userLoggedIn, RequestMethod.POST);
-        try {
-            CtPuestos result = puestosService.updatePuestos(puestos, userLoggedIn);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert(CtPuestos.class.getName(), puestos.getIdPuesto().toString()))
-                    .body(result);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtPuestos.class, puestos);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        return ResponseEntity.ok(puestosService.createPuesto(puestos));
     }
 
-    /**
-     * PUT  /puestos
-     * Metodo que activa el puesto de empleado pasado por parametro
-     *
-     * @param puestos Parametro con la informacion del puesto a activar
-     * @return ResponseEntity con status 200 (OK) y body del puesto activado
-     * ResponseEntity con status 400 (Bad Request) si el puesto no es valido
-     * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo activar
-     */
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ACTIVAR_PUESTOS, userLoggedIn, RequestMethod.PUT);
-        try {
-            CtPuestos retrievedPuestos = puestosService.activarPuestos(puestos, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), puestos.getIdPuesto().toString())).body(retrievedPuestos);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtEstadosProyecto.class, puestos);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        return ResponseEntity.ok(puestosService.activarPuestos(puestos));
     }
+
     /**
      * GET  /puestos
      * Metodo que devuelve todos los puestos activos o totales en funcion del parametro de entrada
@@ -141,30 +77,12 @@ public class PuestosController {
     @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_OBTENERPUESTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) throws IntranetException {
-        long startTime = System.currentTimeMillis();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_ALLPUESTOS, userLoggedIn, RequestMethod.GET);
-        List<CtPuestos> resultList;
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try {
-            if (filtroActivo) {
-                resultList = puestosService.getPuestosActivosList(userLoggedIn);
-            } else {
-                resultList = puestosService.getAllPuestos(userLoggedIn);
-            }
-            httpStatus = HttpStatus.OK;
-            log.debug(LogConstants.LOG_DEBUG_ELAPSEDTIMEPUESTOS, userLoggedIn, System.currentTimeMillis() - startTime);
-            return new ResponseEntity<>(resultList, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtPuestos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        List<CtPuestos> puestos = (filtroActivo) ?
+                puestosService.getAllPuestosActivos() : puestosService.getAllPuestos();
+
+        return ResponseEntity.ok(puestos);
     }
+
     /**
      * DELETE  /puestos/:id
      * Metodo que borra de manera logica el puesto a partir de su id
@@ -174,24 +92,11 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
+    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @DeleteMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws Exception {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_PUESTOS, userLoggedIn, RequestMethod.DELETE, id);
-        try {
-            CtPuestos result = puestosService.bajaPuestos(id, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtPuestos.class.getName(), result.toString())).build();
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(Void.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        puestosService.bajaPuestos(id);
+        return ResponseEntity.ok().build();
     }
-
 }

@@ -49,9 +49,7 @@ public class EstadosProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        checkCurrentUserIsLogged(userLoggedIn);
-        return estadosProyectoService.getAllEstadosProyecto(userLoggedIn, filterActive);
+        return estadosProyectoService.getAllEstadosProyecto(filterActive);
     }
 
     /**
@@ -71,7 +69,7 @@ public class EstadosProyectoController {
         HttpStatus httpStatus = HttpStatus.OK;
         try {
             List<CtEstadosProyecto> resultList;
-            resultList = estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(userLoggedIn, filterActive);
+            resultList = estadosProyectoService.getEstadosProyectoForActiveProjectsOrAllProjects(filterActive);
             return new ResponseEntity<>(resultList, httpStatus);
         } catch (Exception e) {
             log.error(e);
@@ -98,7 +96,7 @@ public class EstadosProyectoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLoggedIn);
         try {
-            CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto, userLoggedIn);
+            CtEstadosProyecto retrievedES = estadosProyectoService.createEstadosProyecto(estadosProyecto);
             return ResponseEntity.created(new URI("/api/ctEstadosProyecto/" + retrievedES.getIdEstadoProyecto()))
                     .headers(HeaderUtil.createEntityCreationAlert("ctEstadosProyecto",
                             retrievedES.getIdEstadoProyecto().toString())).body(retrievedES);
@@ -127,7 +125,7 @@ public class EstadosProyectoController {
         checkCurrentUserIsLogged(userLoggedIn);
         log.debug(LogConstants.LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER, userLoggedIn, RequestMethod.PUT);
         try {
-            CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto, userLoggedIn);
+            CtEstadosProyecto retrievedES = estadosProyectoService.updateEstadosProyecto(estadosProyecto);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert("ctEstadosProyecto",
                     estadosProyecto.getIdEstadoProyecto().toString())).body(retrievedES);
         } catch (IntranetException e) {
@@ -146,7 +144,7 @@ public class EstadosProyectoController {
         log.info(LogConstants.LOG_ACTIVAR_ESTADOPROYECTO, userLoggedIn, RequestMethod.PUT);
         try {
             checkCurrentUserIsLogged(userLoggedIn);
-            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.activarEstadosProyecto(estadoProyecto, userLoggedIn);
+            CtEstadosProyecto retrievedEstadosProyecto = estadosProyectoService.activarEstadosProyecto(estadoProyecto);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosProyecto.class.getName(), estadoProyecto.getIdEstadoProyecto().toString())).body(retrievedEstadosProyecto);
         } catch (IntranetException e) {
             log.info(e);
@@ -175,7 +173,7 @@ public class EstadosProyectoController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         checkCurrentUserIsLogged(userLoggedIn);
         try {
-            CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto, userLoggedIn);
+            CtEstadosProyecto ctEstadosProyecto = estadosProyectoService.bajaEstadosProyecto(idEstadoProyecto);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("ctEstadosProyecto", ctEstadosProyecto.toString())).build();
         } catch (IntranetException e) {
             log.error(e);

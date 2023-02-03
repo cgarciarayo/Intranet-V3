@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.sql.Date;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 @Transactional
@@ -260,7 +261,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
 
     // Obtiene un empleado por su idCia
-    EmEmpleados findByIdCiaEmpleado(Integer idCiaEmpleado);
+    Optional<EmEmpleados> findByIdCiaEmpleado(Integer idCiaEmpleado);
+
+    Optional<EmEmpleados> findByEmailAndFechaBajaCiaNull(String email);
 
     //Obtiene una lista de empleados por su idCiaManager
     @Query(value = "Select new EmEmpleados(e.idCiaEmpleado, e.nombre, e.primerApellido, e.segundoApellido, e.email) " +

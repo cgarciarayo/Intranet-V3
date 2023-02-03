@@ -65,8 +65,8 @@ public class RentabilidadController {
      * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@PathVariable String originView,
                                                                                                                 @RequestParam Date fechaInicio,
@@ -106,8 +106,8 @@ public class RentabilidadController {
      * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelRentabilidad(@PathVariable String originView,
@@ -445,7 +445,7 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
-                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException, IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
@@ -455,7 +455,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
      */
     @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
-    public void integrarIAsRentabilidadCron() {
+    public void integrarIAsRentabilidadCron() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDADCRON, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidadCron();
@@ -465,7 +465,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH)
-    public void actualizarRentabilidadProyectosPadre() {
+    public void actualizarRentabilidadProyectosPadre() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRE, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
@@ -475,7 +475,7 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void actualizarRentabilidadProyectosPadreCron() {
+    public void actualizarRentabilidadProyectosPadreCron() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();

@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.SolicitudesVacacionesRepository;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
@@ -43,7 +44,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
 
     @Override
     protected void buildExcelDocument(Map<String, Object> mapa, Workbook workbook,
-                                      HttpServletRequest request, HttpServletResponse response) {
+                                      HttpServletRequest request, HttpServletResponse response) throws IntranetException {
 
         log.debug(LogConstants.LOG_PETICIONESVACACIONES_BUILDEXCELINICIO);
 
@@ -111,7 +112,7 @@ public class PeticionesVacacionesExcelView extends AbstractXlsxView {
         arrayTotalColumnas = new float[totalDias + 7];
     }
 
-    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcPeriodosVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) {
+    private void setExcelRows(Sheet excelSheet, Date fechaInicio, Date fechaFin, List<VcPeriodosVacaciones> peticiones, Workbook workbook, List<EmEmpleados> empleados) throws IntranetException {
 
         ////// Esta lista se utiliza para evitar que se pisen los colores //////
         List<Long> idsRechazadoOCancelado = new ArrayList<>();

@@ -10,56 +10,56 @@ public final class AuthoritiesConstants {
     /**
      * The constant ADMIN.
      */
-    public static final String ADMIN = "ROLE_ADMIN";
+    public static final String RRHH_ADMIN = "ADMIN";
 
     /**
      * The constant ADMINIQA.
      */
-    public static final String ADMINIQA = "ROLE_ADMINIQA";
+    public static final String ADMINIQA = "ADMINIQA";
 
     /**
      * The constant IQA.
      */
-    public static final String IQA = "ROLE_ADMINIQA";
+    public static final String IQA = "ADMINIQA";
 
     /**
      * The constant USER.
      */
-    public static final String USER = "ROLE_USER";
+    public static final String USER = "USER";
 
     /**
      * The constant COMERCIAL.
      */
-    public static final String COMERCIAL = "ROLE_RESP_COMERCIAL";
+    public static final String RESPONSABLE_COMERCIAL = "RESP_COMERCIAL";
 
     /**
      * The constant MANAGER.
      */
-    public static final String MANAGER = "ROLE_MANAGER";
+    public static final String MANAGER = "MANAGER";
 
     /**
      * The constant DIRECTOR.
      */
-    public static final String DIRECTOR = "ROLE_DIRECTOR";
+    public static final String DIRECTOR = "DIRECTOR";
 
     /**
      * The constant JEFE_PROYECTO.
      */
-    public static final String JEFE_PROYECTO = "ROLE_JEFE_PROYECTO";
+    public static final String PROJECT_LEADER = "JEFE_PROYECTO";
 
     /**
      * The constant VALIDADOR.
      */
-    public static final String VALIDADOR = "ROLE_VALIDADOR";
+    public static final String VALIDADOR = "VALIDADOR";
 
     /**
      * The constant COMUNICACION.
      */
-    public static final String COMUNICACION = "ROLE_COMUNICACION";
+    public static final String COMUNICACION = "COMUNICACION";
 
     /**
      * The constant ANONYMOUS.
      */
-    public static final String ANONYMOUS = "ROLE_ANONYMOUS";
+    public static final String ANONYMOUS = "ANONYMOUS";
 
 }

@@ -3,25 +3,15 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
-import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
@@ -46,32 +36,8 @@ public class TiposProyectoController {
      */
     @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws URISyntaxException, IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.CREATED;
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info(LogConstants.LOG_CREATE_TIPOSPROYECTO, userLoggedIn, RequestMethod.POST);
-        try {
-            // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // In other case, we create the new type, calling the service class
-            CtTiposProyecto result = tiposProyectoService.createTipoProyectos(tiposProyecto, userLoggedIn);
-            // If evrything went good, we return the new object and a 201 response
-            return ResponseEntity.created(new URI("/api/tiposProyecto/" + result.getIdTipoProyecto()))
-                    .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
-                    .body(result);
-
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposProyecto.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
+    public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
+        return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
     }
 
     /**
@@ -84,16 +50,8 @@ public class TiposProyectoController {
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     @ResponseBody
-    public List<CtTiposProyecto> getAllTiposProyecto(@RequestParam boolean filterActive) {
-        // We measure the execution time of this petition
-        long startTime = System.currentTimeMillis();
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_TIPOSPROYECTO, userLoggedIn, RequestMethod.GET);
-        // We call the service that will get us the filtered project types
-        List<CtTiposProyecto> results = tiposProyectoService.getAllTipoProyectos(userLoggedIn, filterActive);
-        log.info(LOG_INFO, userLoggedIn, HttpStatus.OK);
-        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSPROYECTO, userLoggedIn, System.currentTimeMillis() - startTime);
-        return results;
+    public ResponseEntity<List<CtTiposProyecto>> getAllTiposProyecto(@RequestParam boolean filterActive) {
+        return ResponseEntity.ok(tiposProyectoService.getAllTipoProyectos(filterActive));
     }
 
 
@@ -109,30 +67,7 @@ public class TiposProyectoController {
     @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
-        // Variables for the logs
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_TIPOSPROYECTO, userLoggedIn, RequestMethod.PUT);
-        try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // The service will do the comprobations of the object
-            CtTiposProyecto result = tiposProyectoService.updateTipoProyectos(tiposProyecto, userLoggedIn);
-            // In case evrything went ok, we return ok
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.getIdTipoProyecto().toString()))
-                    .body(result);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposProyecto.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
+        return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));
     }
 
     /**
@@ -146,26 +81,7 @@ public class TiposProyectoController {
     @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_OBTENERPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> getTipoProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_GET_TIPOSPROYECTO, userLoggedIn, RequestMethod.GET);
-        try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // We call the service to give us the project type
-            CtTiposProyecto ctTiposProyecto = tiposProyectoService.getTipoProyectos(idTipoProyecto, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ctTiposProyecto, httpStatus);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposProyecto.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        return ResponseEntity.ok(tiposProyectoService.getTipoProyectos(idTipoProyecto));
     }
 
     /**
@@ -178,25 +94,6 @@ public class TiposProyectoController {
     @DeleteMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_BORRARPROYECTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> bajaTiposProyecto(@PathVariable Integer idTipoProyecto) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_TIPOSPROYECTO, userLoggedIn, RequestMethod.DELETE);
-        try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // The service will do the comprobations of the object
-            CtTiposProyecto result = tiposProyectoService.bajaTipoProyectos(idTipoProyecto, userLoggedIn);
-
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(TIPOPROYECTOCONTROLLER_ENTITY_NAME, result.toString())).build();
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposProyecto.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        return ResponseEntity.ok(tiposProyectoService.bajaTipoProyectos(idTipoProyecto));
     }
 }

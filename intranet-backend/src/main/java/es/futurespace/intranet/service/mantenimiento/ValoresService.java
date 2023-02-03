@@ -15,19 +15,16 @@ public interface ValoresService {
     List<CtValores> getAllValores() throws IntranetException;
 
 
-    CtValores createValores(CtValores valores) throws Exception;
+    CtValores createValores(CtValores valores) throws IntranetException;
 
 
-    CtValores updateValores(CtValores valores) throws Exception;
+    CtValores updateValores(CtValores valores) throws IntranetException;
 
 
-    CtValores bajaValores(CtValores valores) throws Exception;
+    CtValores bajaValores(Integer idValor) throws IntranetException;
 
 
-    List<CtValores> getValoresFiltereActive();
-
-
-    CtValores findValoresByDescripcion(String descripcion) throws IntranetException;
+    List<CtValores> getValoresFilteredActive();
 
 
     CtValores findValoresByIdValores(Integer idValores) throws IntranetException;

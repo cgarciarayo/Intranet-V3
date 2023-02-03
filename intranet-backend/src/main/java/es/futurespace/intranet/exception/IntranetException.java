@@ -4,16 +4,14 @@ package es.futurespace.intranet.exception;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 
 /**
- * Esta clase sirve para crear una Excepcion propia de este proyecto
- *
- * @author: Intranet
- * @version: 23/06/2020
+ * Esta clase sirve para crear una excepción propia
  */
 public class IntranetException extends Exception {
 
     private String entityName;
     private String errorKey;
     private String defaultMessage;
+    private Throwable originalException;
 
 
     public IntranetException(Exception e) {
@@ -36,12 +34,22 @@ public class IntranetException extends Exception {
         this.defaultMessage = invalidCode.getValue();
     }
 
-    public IntranetException(Class<?> clazz, Object property) {
-        this.defaultMessage = "Entity " + clazz.getName() + " not found for parameters " + String.valueOf(property);
+    public IntranetException(ErroresEnum invalidCode, Throwable originalException) {
+        this.errorKey = invalidCode.getCode();
+        this.defaultMessage = invalidCode.getValue();
+        this.originalException = originalException;
     }
 
-    public IntranetException(Class<?> clazz){
-        this.defaultMessage = "Entity " + clazz.getName() + " not found.";
+    public IntranetException(Class<?> clazz, Object property) {
+        super("Entity " + clazz.getName() + " not found for parameters " + property);
+    }
+
+    public IntranetException(Class<?> clazz) {
+        super("Entity " + clazz.getName() + " not found.");
+    }
+
+    public Throwable getOriginalException() {
+        return originalException;
     }
 
     public String getEntityName() {

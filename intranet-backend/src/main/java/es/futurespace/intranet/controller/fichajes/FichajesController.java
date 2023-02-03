@@ -3,7 +3,6 @@ package es.futurespace.intranet.controller.fichajes;
 import es.futurespace.intranet.dto.fichajes.AcFichajesHorasTotalesDTO;
 import es.futurespace.intranet.entity.fichajes.AcFichajes;
 import es.futurespace.intranet.entity.fichajes.AcFichajesErroneos;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.fichajes.FichajeOnlineService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -63,8 +62,7 @@ public class FichajesController {
 
         try {
             log.info(LogConstants.LOG_ACFICHAJES_TYPE, userLoggedIn, tipoFichaje);
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(empleadoLogueado, tipoFichaje), HttpStatus.OK);
+            return new ResponseEntity<>(fichajeOnlineService.setNewFichajeOnline(SecurityUtils.getCurrentUser().getUid(), tipoFichaje), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
@@ -90,9 +88,8 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
-        EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
         int idProcedencia = 0; //TODO: POR QUE ESTO ESTÁ HARDCODEADO
-        AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(empleadoLogueado, idProcedencia);
+        AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), idProcedencia);
         return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
     }
 
@@ -142,8 +139,7 @@ public class FichajesController {
 
         try {
             log.info(LogConstants.LOG_CHECK_LAST_PAUSE, userLoggedIn);
-            EmEmpleados empleadoLogueado = SecurityUtils.getCurrentUser();
-            Date lastFichaje = fichajeOnlineService.getLastConnectionDateByType(empleadoLogueado, 0, connectionType);
+            Date lastFichaje = fichajeOnlineService.getLastConnectionDateByType(SecurityUtils.getCurrentUser().getUid(), 0, connectionType);
             return new ResponseEntity<>(lastFichaje, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
@@ -192,7 +188,7 @@ public class FichajesController {
      * @param fechaFin    Fecha de fin para la busqueda
      * @return Response con un error o con el mapa de los fichajes por empleado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERIDSEMPLEADOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<Pair<Integer, String>, List<AcFichajes>>>> getAllFichajesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
@@ -221,7 +217,7 @@ public class FichajesController {
      * @param fechaFin    Fecha de fin para la busqueda
      * @return Response con un error o con la lista de los fichajes por usuario
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERERRONEOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesErroneos>> getAllFichajesErroneos(@RequestParam java.sql.Date fechaInicio,
@@ -250,7 +246,7 @@ public class FichajesController {
      * @param response    El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.FICHAJESCONTROLLER_EXPORTAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(@RequestBody(required = false) List<Integer> listaIds,
@@ -281,7 +277,7 @@ public class FichajesController {
      * @param desglose    Boolean que determina si se envía la información por días o no
      * @return Response con un error o con la lista de los fichajes por empleado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.FICHAJESCONTROLLER_OBTENERHORASTOTALES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<AcFichajesHorasTotalesDTO>> getAllHorasTotalesByIdCia(@RequestParam(required = false) List<Integer> listaIds,
@@ -309,14 +305,14 @@ public class FichajesController {
      * @param response    El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.FICHAJESCONTROLLER_EXPORTARHORASTOTALES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaHorasTotalesExcel(@RequestParam(required = false) List<Integer> listaIds,
                                                      @RequestParam java.sql.Date fechaInicio,
                                                      @RequestParam java.sql.Date fechaFin,
                                                      @RequestParam Boolean desglose,
-                                                     HttpServletResponse response) {
+                                                     HttpServletResponse response) throws IntranetException {
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         return fichajeOnlineService.getHorasTotalesExcel(listaIds, fechaInicio, fechaFin, desglose, response, userLogged);

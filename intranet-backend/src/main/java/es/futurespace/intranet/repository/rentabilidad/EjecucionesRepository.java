@@ -16,7 +16,6 @@ import java.util.List;
 @Transactional
 public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Integer> {
 
-
     /**
      * Método para obtener la lista de ejecuciones de un proyecto
      *
@@ -171,6 +170,18 @@ public interface EjecucionesRepository extends JpaRepository<RtEjecuciones, Inte
             "WHERE r.idTipoCalculoRentabilidad = :idTipoCal AND r.idProyecto = :idProyecto")
     List<RtEjecuciones> getDatosEjecucionByIdProyectoAndIdTipoCal(@Param("idProyecto") int idProyecto,
                                                                   @Param("idTipoCal") int idTipoCal);
+
+    /**
+     * Para buscar una ejecución por proyecto e idTipoCal
+     *
+     * @param idProyecto el id del proyecto
+     * @param idTipoCal  el id del tipo de dato
+     * @return una lista de ejecuciones para los distintos meses
+     */
+    @Query(value = "SELECT r FROM RtEjecuciones r " +
+            "WHERE r.idTipoCalculoRentabilidad = :idTipoCal AND r.idProyecto IN (:idProyecto)")
+    List<RtEjecuciones> getDatosEjecucionByIdProyectoAndTipos(@Param("idProyecto") int idProyecto,
+                                                                  @Param("idTipoCal") Integer... idTipoCal);
 
     /**
      * Método para actualizar solo la rentabilidad actualFinal de un estado de rentabilidad

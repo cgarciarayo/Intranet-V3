@@ -3,9 +3,10 @@ package es.futurespace.intranet.controller.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
@@ -28,11 +29,15 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 @Log4j2
 public class ComunicacionController {
 
+    private final IAuthenticationFacade principal;
+    private final EmpleadosService empleadosService;
     private final ComunicacionService comunicacionService;
 
     @Autowired
-    public ComunicacionController(ComunicacionService comunicacionService) {
+    public ComunicacionController(IAuthenticationFacade principal, ComunicacionService comunicacionService, EmpleadosService empleadosService) {
+        this.principal = principal;
         this.comunicacionService = comunicacionService;
+        this.empleadosService = empleadosService;
     }
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -49,20 +54,8 @@ public class ComunicacionController {
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
-
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
-        try {
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
-            String procedencia = empleado.getOficina().getNombre();
-            List<CmDocumentos> cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
-            return new ResponseEntity<>(cmDocumentosList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        }
-
+        String procedencia = empleadosService.findEmpleadoByIdCia(principal.getLoggedIdCia()).getOficina().getNombre();
+        return ResponseEntity.ok(comunicacionService.getAllDocuments(procedencia, vistaOrigen));
     }
 
     /**

@@ -83,7 +83,7 @@ public class VacacionesAuxServiceImpl implements VacacionesAuxService {
     }
 
     @Override
-    public CaCalendarios getCalendarByDate(Date fecha, Integer idOficina) {
+    public CaCalendarios getCalendarByDate(Date fecha, Integer idOficina) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
 

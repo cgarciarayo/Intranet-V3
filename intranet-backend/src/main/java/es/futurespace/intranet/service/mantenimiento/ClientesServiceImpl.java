@@ -7,7 +7,9 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.clientes.ClientesUtil;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -37,16 +39,21 @@ public class ClientesServiceImpl implements ClientesService {
     private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
     private static final Logger errorLog = FsLogManager.getErrorLog();
 
+    private final IAuthenticationFacade principal;
+
     private final ClienteRepository clienteRepository;
 
     private final ProyectoRepository proyectoRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    public ClientesServiceImpl(ClienteRepository clienteRepository,
-                               ProyectoRepository proyectoRepository) {
-
+    public ClientesServiceImpl(IAuthenticationFacade principal, ClienteRepository clienteRepository,
+                               ProyectoRepository proyectoRepository,
+                               EmpleadosRepository empleadosRepository) {
+        this.principal = principal;
         this.clienteRepository = clienteRepository;
         this.proyectoRepository = proyectoRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -78,7 +85,7 @@ public class ClientesServiceImpl implements ClientesService {
      *
      * @return una lista de objetos tipo ClienteLimitedDTO
      */
-    public List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO() {
+    public List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -120,7 +127,8 @@ public class ClientesServiceImpl implements ClientesService {
      */
     public List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
                 && empleado.getRoles().stream().filter(
@@ -234,14 +242,14 @@ public class ClientesServiceImpl implements ClientesService {
         CtPaises pais = cliente.getPais();
 
         //Validación Pais
-        if (pais == null){
+        if (pais == null) {
             log.error(LogConstants.LOG_PAIS_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        } else{
+        } else {
             //Validación Provincia, el numero 79 es la valor asignado a spain
-            if(pais.getIdPais() == 79 && provincia == null){
+            if (pais.getIdPais() == 79 && provincia == null) {
                 log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
@@ -383,7 +391,8 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void checkRTPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(

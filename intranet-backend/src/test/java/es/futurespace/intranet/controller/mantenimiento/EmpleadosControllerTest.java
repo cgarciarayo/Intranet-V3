@@ -66,11 +66,9 @@ public class EmpleadosControllerTest {
         EmEmpleados empleados = new EmEmpleados();
         List<EmEmpleados> empleadosList = Arrays.asList(empleados);
 
-
-        Mockito.when(empleadosService.getAllEmployees(Mockito.anyBoolean(), Mockito.anyString()))
-                .thenReturn(empleadosList);
-
         try {
+            Mockito.when(empleadosService.getAllEmployees(Mockito.anyBoolean(), Mockito.anyString()))
+                    .thenReturn(empleadosList);
             result = empleadosController.getAllEmployees(true, StringUtils.EMPTY);
         } catch (IntranetException e) {
             throw new RuntimeException(e);
@@ -116,10 +114,9 @@ public class EmpleadosControllerTest {
         ResponseEntity<EmEmpleados> result = null;
         EmEmpleados empleado = new EmEmpleados();
 
-        Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
-                .thenReturn(empleado);
-
         try {
+            Mockito.when(empleadosService.findEmpleadoByIdCia(Mockito.anyInt()))
+                    .thenReturn(empleado);
             result = empleadosController.getEmpleadosByIdCia(0);
         } catch (IntranetException e) {
             Assert.fail();
@@ -145,7 +142,7 @@ public class EmpleadosControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -165,7 +162,7 @@ public class EmpleadosControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -187,7 +184,7 @@ public class EmpleadosControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -319,10 +316,9 @@ public class EmpleadosControllerTest {
         empleado.setIdCiaManager(0);
         List<EmEmpleados> empleadoList = Arrays.asList(empleado);
 
-        Mockito.when(empleadosService.getEmployeeByIdCiaManager(Mockito.anyInt()))
-                .thenReturn(empleadoList);
-
         try {
+            Mockito.when(empleadosService.getEmployeeByIdCiaManager(Mockito.anyInt()))
+                    .thenReturn(empleadoList);
             result = empleadosController.getEmployeesByIdCiaManager(0);
         } catch (IntranetException e) {
             Assert.fail();
@@ -343,10 +339,9 @@ public class EmpleadosControllerTest {
         List<EmEmpleados> empleadoList = Arrays.asList(empleado);
         List<Integer> idManagers = Arrays.asList(0, 1, 2);
 
-        Mockito.when(empleadosService.getEmployeesByRTList(Mockito.anyList()))
-                .thenReturn(empleadoList);
-
         try {
+            Mockito.when(empleadosService.getEmployeesByRTList(Mockito.anyList()))
+                    .thenReturn(empleadoList);
             result = empleadosController.getEmployeesByRTList(idManagers);
         } catch (IntranetException e) {
             Assert.fail();

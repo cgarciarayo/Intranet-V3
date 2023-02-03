@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.UbicacionesDTO;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
+import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -34,7 +35,7 @@ public class UbicacionesServiceImpl implements UbicacionesService {
      * @return UbicacionesDTO objeto con ambas listas
      */
     @Override
-    public UbicacionesDTO getUbicaciones() {
+    public UbicacionesDTO getUbicaciones() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_UBICACION, userLoggedIn);
 

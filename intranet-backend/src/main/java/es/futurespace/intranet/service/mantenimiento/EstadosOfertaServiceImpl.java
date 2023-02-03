@@ -1,36 +1,27 @@
 package es.futurespace.intranet.service.mantenimiento;
 
-import es.futurespace.intranet.cache.onstartup.EstadosOfertaOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.EstadoOfertaRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.security.IAuthenticationFacade;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import java.util.Objects;
 
 @Service
 public class EstadosOfertaServiceImpl implements EstadosOfertaService {
 
-    private static final Logger log = FsLogManager.getLogger(EstadosOfertaServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
-    EstadoOfertaRepository estadoOfertaRepository;
+    private final IAuthenticationFacade principal;
+    private final EstadoOfertaRepository estadoOfertaRepository;
 
     @Autowired
-    public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository) {
+    public EstadosOfertaServiceImpl(EstadoOfertaRepository estadoOfertaRepository, IAuthenticationFacade principal) {
         this.estadoOfertaRepository = estadoOfertaRepository;
+        this.principal = principal;
     }
 
     /**
@@ -40,14 +31,7 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public List<CtEstadosOferta> getAllEstadosOferta() {
-        try {
-            List<CtEstadosOferta> estadosOfertaList = estadoOfertaRepository.findAll();
-            return estadosOfertaList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+        return estadoOfertaRepository.findAll();
     }
 
     /**
@@ -56,36 +40,14 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      * @return List<CtEstadosOferta> Lista con los estados de oferta con el campo fechaBaja!=null
      */
     @Override
-    public List<CtEstadosOferta> getAllEstadosOfertaFilterActive() {
-        try {
-            List<CtEstadosOferta> estadosOfertaList = estadoOfertaRepository.findAllFilterActives();
-            return estadosOfertaList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CtEstadosOferta> getAllEstadosOfertaActivas() {
+        return estadoOfertaRepository.findAllActive();
     }
 
     @Override
     public CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException {
-        try {
-
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            CtEstadosOferta estadoOfertaAux = new CtEstadosOferta();
-            estadoOfertaAux.setIdEstadoOferta(idEstadoOferta);
-
-            /* Check estadoOfertaAux is valid */
-            validateIdEstadoOferta(estadoOfertaAux);
-            validateExistIdEstadoOferta(estadoOfertaAux, estadoOfertaCache);
-
-            return estadoOfertaCache.getEstadoOfertaById(idEstadoOferta);
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+        return estadoOfertaRepository.findById(idEstadoOferta)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
     }
 
     /**
@@ -97,173 +59,71 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      */
     @Override
     public CtEstadosOferta getEstadoOfertaByName(String nombre) throws IntranetException {
-        try {
-
-            EstadosOfertaOnStartupCache estadoOfertaCache = EstadosOfertaOnStartupCache.getInstance();
-            CtEstadosOferta estadoOfertaAux = new CtEstadosOferta();
-            estadoOfertaAux.setNombre(nombre);
-
-            /* Check estadoOfertaAux is valid */
-            validateNombreEstadoOferta(estadoOfertaAux);
-            validateExistNombreEstadoOferta(estadoOfertaAux, estadoOfertaCache);
-
-            return estadoOfertaCache.getEstadoOfertaByName(nombre);
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+        return estadoOfertaRepository.findCtEstadosOfertaByNombre(nombre)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
     }
 
     /**
      * Crea un estado de oferta con el estadoOferta de entrada
      *
-     * @param estadoOferta Obeto asociado a un estado de oferta
+     * @param estadoOferta Objeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta creado
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST, ID_ESTADO_OFERTA_NULL, NAME_NULL,
      */
     @Override
     public CtEstadosOferta createEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        try {
-
-            Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
-
-            /* Check tipoDesarrollo is valid */
-            validateNombreEstadoOferta(estadoOferta);
-            //validateNotExistNameEstadoOferta(estadoOferta);
-            CtEstadosOferta ctEstadosOferta = null;
-
-            ctEstadosOferta = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
-
-            if (ctEstadosOferta != null) {
-                //En el caso de que exista compruebo que si tiene fecha de baja o id del usuario que la haya dado de baja
-                //Este método se usa cuando esta dado de baja y se recupera
-                if (ctEstadosOferta.getFechaBaja() != null || ctEstadosOferta.getIdCiaUsuarioBaja() != null) {
-                    log.debug(LogConstants.LOG_BUG_CREATE_ESTADOOFERTA);
-                    ctEstadosOferta.setFechaBaja(null);
-                    ctEstadosOferta.setIdCiaUsuarioBaja(null);
-                } else {
-                    log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST,
-                            idCiaEmpleado, ctEstadosOferta.getNombre(), ctEstadosOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
-                }
-
-                ctEstadosOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
-                estadoOfertaRepository.recreateProject(ctEstadosOferta.getIdEstadoOferta());
-            } else {
-                estadoOferta.setIdCiaUsuarioAlta(idCiaEmpleado);
-                estadoOferta.setFechaAlta(new Date(System.currentTimeMillis()));
-                estadoOfertaRepository.save(estadoOferta);
-            }
-
-            estadoOferta = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
-
-            log.info(LOG_INFO + LogConstants.LOG_INFO_CREATE_ESTADOOFERTA,
-                    SecurityUtils.getCurrentUserLogin(),
-                    RequestMethod.POST);
-
-            return estadoOferta;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
+        // comprobar si ya existe una oferta con el nombre dado
+        if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+            throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
         }
+        // guardamos el nuevo estado de oferta asignando como autor el usuario autenticado
+        estadoOferta.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return estadoOfertaRepository.save(estadoOferta);
     }
 
     /**
      * Actualiza un estado de oferta con el estadoOferta de entrada
      *
-     * @param estadoOferta Obeto asociado a un estado de oferta
+     * @param estadoOferta Objeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta actualizado
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST, ID_ESTADO_OFERTA_NULL, NAME_NULL,
+     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST
      */
     @Override
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-
-            CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta()).get();
-
-            if(oldEstadosOferta != null){
-                log.debug("[{}] {}", userLoggedIn, estadoOferta);
-                validateIdEstadoOferta(estadoOferta);
-                validateNombreEstadoOferta(estadoOferta);
-
-                //Comprobar que el nuevo nombre no existiese anteriormente
-                CtEstadosOferta existeConOtroNombre = null;
-                existeConOtroNombre = estadoOfertaRepository.findCtEstadosOfertaByNombre(estadoOferta.getNombre());
-
-                if(existeConOtroNombre != null){
-                    log.error(LogConstants.LOG_ESTADOS_NOMBRE_EXIST, userLoggedIn, estadoOferta.getNombre(), estadoOferta.getIdEstadoOferta(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
-                }
-
-                //Comprobar que sea distinto que el nuevo
-                if (!estadoOferta.getNombre().equals(oldEstadosOferta.getNombre())) {
-                    oldEstadosOferta.setNombre(estadoOferta.getNombre());
-                }
-
-                //insertamos última fecha de modificación y el usuario que la está realizando
-                oldEstadosOferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-                estadoOfertaRepository.updateEstadoOferta(oldEstadosOferta.getIdEstadoOferta(),
-                        oldEstadosOferta.getNombre(), oldEstadosOferta.getIdCiaUsuarioModi());
-
-            }
-            else{
-                log.error(LogConstants.LOG_UPDATE_CTESTADO, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
-            }
-
-            CtEstadosOferta estadosOfertaReturn = estadoOfertaRepository.findById(oldEstadosOferta.getIdEstadoOferta()).get();
-
-            log.debug(LogConstants.LOG_CTESTADOOFERTA, userLoggedIn, estadoOferta);
-
-            return  estadosOfertaReturn;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
+        CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
+        // comprobar que el nombre sea distinto que el anterior
+        if (!Objects.equals(estadoOferta.getNombre(), oldEstadosOferta.getNombre())) {
+            oldEstadosOferta.setNombre(estadoOferta.getNombre());
         }
+        // comprobar que el nuevo nombre no existiese anteriormente
+        if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
+            throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
+        }
+        // insertamos el usuario que la está realizando la modificación
+        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        // actualizamos el objeto en base de datos
+        return estadoOfertaRepository.save(oldEstadosOferta);
     }
 
     /**
-     * Activar un estado de oferta con el estadoOferta de entrada
+     * Da de alta un estado de oferta utilizando el usuario autenticado como autor.
      *
-     * @param estadoOferta Obeto asociado a un estado de oferta
-     * @return CtEstadosOferta Objeto estado de oferta activado
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ESTADO_OFERTA_ALREADY_EXIST, ID_ESTADO_OFERTA_NULL, NAME_NULL,
+     * @param estadoOferta Objeto asociado a un estado de oferta
+     * @return CtEstadosOferta Objeto estado de oferta actualizado
+     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
      */
     @Override
-    public CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws IntranetException {
-        try {
-
-            CtEstadosOferta oldEstadoOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta()).get();
-
-            if(estadoOferta != null){
-                validateIdEstadoOferta(estadoOferta);
-                validateNombreEstadoOferta(estadoOferta);
-
-                //Actualizamos fecha de baja
-                oldEstadoOferta.setFechaBaja(null);
-                oldEstadoOferta.setIdCiaUsuarioBaja(null);
-                estadoOfertaRepository.save(oldEstadoOferta);
-
-                return oldEstadoOferta;
-            }else{
-                log.error(LogConstants.LOG_CT_ESTADOS_OFERTA_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
-            }
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException {
+        CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
+        // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja
+        oldEstadosOferta.setFechaBaja(null);
+        oldEstadosOferta.setIdCiaUsuarioBaja(null);
+        // insertamos el usuario que la está realizando la modificación
+        oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        // actualizamos el objeto en base de datos
+        return estadoOfertaRepository.save(oldEstadosOferta);
     }
 
 
@@ -275,125 +135,13 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ID_ESTADO_OFERTA_NULL
      */
     @Override
-    public CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-
-            CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoProyecto).get();
-
-
-            if (estadosOferta == null) {
-                log.error(LogConstants.LOG_TRY_BAJA_CTESTADOOFERTA, userLoggedIn, idEstadoProyecto, IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND);
-            }
-
-            log.debug(LogConstants.LOG_BAJA_CTESTADOOFERTA, userLoggedIn, idEstadoProyecto);
-
-            estadosOferta.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-            estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
-            estadoOfertaRepository.save(estadosOferta);
-
-            log.debug(LogConstants.LOG_BAJA_CTESTADOPROYECTO, userLoggedIn, idEstadoProyecto,
-                    estadosOferta.getIdCiaUsuarioBaja(), estadosOferta.getFechaBaja());
-            return estadosOferta;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws IntranetException {
+        CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoProyecto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
+        // actualizamos el usuario que lo ha dado de baja
+        estadosOferta.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
+        estadosOferta.setFechaBaja(new Date(System.currentTimeMillis()));
+        // actualizamos el objeto en base de datos
+        return estadoOfertaRepository.save(estadosOferta);
     }
-
-    /**
-     * Comprueba que el id de estadoOferta es válido
-     *
-     * @param estadoOferta Objeto estado de oferta a validar
-     * @throws IntranetException ID_ESTADO_OFERTA_NULL
-     */
-    private void validateIdEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        if (estadoOferta.getIdEstadoOferta() == null) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_ID_NOTNULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_ESTADO_OFERTA_NULL);
-        }
-    }
-
-    /**
-     * Comprueba que el nombre de estadoOferta es válido
-     *
-     * @param estadoOferta Objeto estado de oferta a validar
-     * @throws IntranetException NAME_NULL
-     */
-    private void validateNombreEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
-        if (estadoOferta.getNombre() == null) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_NOMBRE_NOTNULL,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NAME_NULL);
-        }
-        if (estadoOferta.getNombre().length() >= 50) {
-            log.error(LogConstants.LOG_CTESTADOOFERTA_NOMBRE_LESS,
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-        }
-    }
-
-
-    /**
-     * Comprueba que el id del estadoOferta existe
-     *
-     * @param estadoOferta Objeto estado de oferta a validar
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
-     */
-    private void validateExistIdEstadoOferta(CtEstadosOferta estadoOferta, EstadosOfertaOnStartupCache estadosOfertaCache) throws IntranetException {
-        CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaById(estadoOferta.getIdEstadoOferta());
-
-        if (estadoOfertaAux == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    estadoOferta.getIdEstadoOferta(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
-        }
-    }
-
-    /**
-     * Comprueba que el nombre del estadoOferta existe
-     *
-     * @param estadoOferta Objeto estado de oferta a validar
-     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
-     */
-    private void validateExistNombreEstadoOferta(CtEstadosOferta estadoOferta, EstadosOfertaOnStartupCache estadosOfertaCache) throws IntranetException {
-        CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
-
-        if (estadoOfertaAux == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    estadoOferta.getIdEstadoOferta(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND);
-        }
-    }
-
-    /**
-     * Comprueba que el nombre del estadoOferta no existe
-     *
-     * @param estadoOferta Objeto estado de oferta a validar
-     * @throws IntranetException ESTADO_OFERTA_ALREADY_EXIST
-     */
-    private void validateNotExistNameEstadoOferta(CtEstadosOferta estadoOferta, EstadosOfertaOnStartupCache estadosOfertaCache) throws IntranetException {
-        CtEstadosOferta estadoOfertaAux = estadosOfertaCache.getEstadoOfertaByName(estadoOferta.getNombre());
-
-        if (estadoOfertaAux != null && estadoOfertaAux.getFechaBaja() == null) {
-            log.error(LogConstants.LOG_ESTADOOFERTA_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    estadoOferta.getNombre(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
-        }
-    }
-
 }

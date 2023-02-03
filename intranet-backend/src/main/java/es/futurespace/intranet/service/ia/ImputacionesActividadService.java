@@ -41,8 +41,6 @@ public interface ImputacionesActividadService {
 
     List<EstadoValidacionRTDTO> getValidationsRT(Date fechaInicio, Date fechaFin, List<Integer> idRT) throws IntranetException;
 
-    Integer migrarDatosV2() throws IntranetException;
-
     List<ConsultaEstadoDTO> getEstadosImputacionesEmpleados(Date fechaInicio, Date fechaFin, Integer estado, List<Integer> empleados);
 
     ModelAndView getConsultaExcel(String originView,

@@ -46,7 +46,7 @@ public class UbicacionesController {
      */
     @GetMapping(value = ApiConstants.UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<UbicacionesDTO> getUbicaciones() {
+    public ResponseEntity<UbicacionesDTO> getUbicaciones() throws IntranetException {
         HttpStatus httpStatus = HttpStatus.OK;
         String userLogin = SecurityUtils.getCurrentUserLogin();
 

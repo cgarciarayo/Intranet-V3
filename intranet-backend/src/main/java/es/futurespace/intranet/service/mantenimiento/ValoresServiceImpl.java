@@ -1,38 +1,30 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 
-import es.futurespace.intranet.cache.onstartup.ValoresOnStartupCache;
 import es.futurespace.intranet.entity.mantenimiento.CtValores;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.security.IAuthenticationFacade;
+import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
-import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Clase que implementa interfaz ValoresService para la gestion de operaciones relativas a Valores
  */
 @Service
 public class ValoresServiceImpl implements ValoresService {
-    private static final Logger log = FsLogManager.getLogger(ValoresServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
+    private final IAuthenticationFacade principal;
 
     private final ValoresRepository valoresRepository;
 
     @Autowired
-    public ValoresServiceImpl(ValoresRepository valoresRepository) {
+    public ValoresServiceImpl(ValoresRepository valoresRepository, IAuthenticationFacade principal) {
         this.valoresRepository = valoresRepository;
+        this.principal = principal;
     }
 
     /**
@@ -42,23 +34,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     @Override
     public List<CtValores> getAllValores() {
-        try {
-            ValoresOnStartupCache valoresStartupCache = ValoresOnStartupCache.getInstance();
-            List<CtValores> valoresList = valoresStartupCache.getAllValores();
-
-            log.debug(LogConstants.LOG_VALORES_SIZE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    valoresList.size());
-            if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
-            }
-
-            return valoresList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+        return valoresRepository.findAll();
     }
 
     /**
@@ -69,37 +45,14 @@ public class ValoresServiceImpl implements ValoresService {
      * @throws Exception si ya existe un valor con el mismo nombre al dar el alta el valor
      */
     @Override
-    public CtValores createValores(CtValores valores) throws Exception {
-        try {
-            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
-
-            ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-            /* Chech if valores is valid*/
-            validateDescripcion(valores.getDescripcion());
-            validateNameExists(valoresCache, valores.getIdValor(), valores.getDescripcion(), SecurityUtils.getCurrentUserUidCia());
-
-            /* Set params for valores */
-            CtValores valoresNew = new CtValores();
-            valoresNew.setDescripcion(valores.getDescripcion());
-            valoresNew.setClave(valores.getClave());
-            valoresNew.setTipo(valores.getTipo());
-            valoresNew.setValor(valores.getValor());
-            valoresNew.setIdCiaUsuarioAlta(valores.getIdCiaUsuarioAlta());
-
-            /* Saving valores */
-            valoresRepository.save(valoresNew);
-
-            /* Refresh cache */
-            valoresCache.reconfigure();
-
-            return valoresCache.getValoresByDesc(valores.getDescripcion());
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), e.getStackTrace() /*Utilities.printStackTrace(e)*/);
-            throw e;
+    public CtValores createValores(CtValores valores) throws IntranetException {
+        // comprobar si ya existe un valor con esta clave
+        if (valoresRepository.existsByClave(valores.getClave())) {
+            throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
         }
+        // guardamos el nuevo valor asignando como autor al usuario autenticado
+        valores.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return valoresRepository.save(valores);
     }
 
     /**
@@ -110,43 +63,19 @@ public class ValoresServiceImpl implements ValoresService {
      * @throws Exception si no se encuentra el valor a actualizar
      */
     @Override
-    public CtValores updateValores(CtValores valores) throws Exception {
-        try {
-            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
-
-            ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-            /* Check valores is valid */
-            validateIdValores(valores.getIdValor());
-            validateDescripcion(valores.getDescripcion());
-            validateNameExists(valoresCache, valores.getIdValor(), valores.getDescripcion(), SecurityUtils.getCurrentUserUidCia());
-            validateKey(valores.getClave());
-            validateType(valores.getTipo());
-            validateValue(valores.getValor());
-
-            /* Set params for valores */
-            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValor());
-            valoresAux.setDescripcion(valores.getDescripcion());
-            valoresAux.setValor(valores.getValor());
-            valoresAux.setTipo(valores.getTipo());
-            valoresAux.setClave(valores.getClave());
-            valoresAux.setIdCiaUsuarioModi(valores.getIdCiaUsuarioModi());
-
-            /* Saving valores */
-            valoresRepository.updateValores(valoresAux.getIdValor(), valoresAux.getDescripcion(),
-                    valoresAux.getTipo(), valoresAux.getClave(), valoresAux.getValor(),
-                    valoresAux.getIdCiaUsuarioModi());
-            valoresCache.reconfigure();
-            CtValores valoresReturn = valoresRepository.findCtValoresById(valoresAux.getIdValor());
-
-            log.debug(LogConstants.LOG_CT_VALORES, SecurityUtils.getCurrentUserLogin(), valores);
-            return valoresReturn;
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
+    public CtValores updateValores(CtValores valores) throws IntranetException {
+        CtValores valor = valoresRepository.findById(valores.getIdValor())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
+        // comprobar que la nueva clave no exista anteriormente
+        if (valoresRepository.existsByClave(valores.getClave())) {
+            throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
         }
+        // copiamos las propiedades
+        PropertyUtils.copyNonNullProperties(valores, valor);
+        // actualizamos el usuario que ha realizado la modificación
+        valor.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        // actualizamos el valor
+        return valoresRepository.save(valor);
     }
 
     /**
@@ -157,32 +86,11 @@ public class ValoresServiceImpl implements ValoresService {
      * @throws Exception si no se encuentra el compromiso
      */
     @Override
-    public CtValores bajaValores(CtValores valores) throws Exception {
-        try {
-            log.debug(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), valores);
-
-            ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-            /* Check valores is valid */
-            validateIdValores(valores.getIdValor());
-            validateNameExists(valoresCache, valores.getIdValor(), valores.getDescripcion(), SecurityUtils.getCurrentUserUidCia());
-
-            /* Set params for valores */
-            CtValores valoresAux = valoresCache.getValoresById(valores.getIdValor());
-
-            /* Saving valores */
-            valoresRepository.save(valoresAux);
-
-            /* Refresh cache */
-            valoresCache.reconfigure();
-
-            return valoresCache.getValoresById(valores.getIdValor());
-
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+    public CtValores bajaValores(Integer idValor) throws IntranetException {
+        CtValores oldValor = valoresRepository.findById(idValor)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
+        // TODO: No se han creado columnas fecha baja e idcia baja para CtValores
+        return valoresRepository.save(oldValor);
     }
 
     /**
@@ -191,59 +99,9 @@ public class ValoresServiceImpl implements ValoresService {
      * @return listado de objetos CtValores con los compromisos activos
      */
     @Override
-    public List<CtValores> getValoresFiltereActive() {
-        try {
-            ValoresOnStartupCache valoresOnStartupCache = ValoresOnStartupCache.getInstance();
-            List<CtValores> valoresList = valoresOnStartupCache.getAllValoresFilterActive();
-
-            log.debug(LogConstants.LOG_VALORES_SIZE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    valoresList.size());
-            if (log.isTraceEnabled()) {
-                valoresList.forEach(e -> log.trace(LogConstants.LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
-            }
-            return valoresList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo que obtiene un valor a partir de su descripción
-     *
-     * @param descripcion String del valor a buscar
-     * @return objeto CtValores con la informacion del valor encontrado
-     * @throws IntranetException si no se encuentra el valor a partir de la descripción
-     */
-    @Override
-    public CtValores findValoresByDescripcion(String descripcion) throws IntranetException {
-        try {
-            ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-            /* Check if valores is valid*/
-            CtValores valores = new CtValores();
-            valores.setDescripcion(descripcion);
-            validateDescripcion(descripcion);
-
-            CtValores valoresObtenido = valoresCache.getValoresByDesc(descripcion);
-
-            log.debug(LogConstants.LOG_VALORES, valoresObtenido);
-            if (valoresObtenido == null) {
-                log.error(LogConstants.LOG_VALORES_NULL,
-                        SecurityUtils.getCurrentUserLogin(),
-                        descripcion,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.VALORES_NOT_FOUND);
-            }
-
-            return valoresObtenido;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CtValores> getValoresFilteredActive() {
+        // TODO: Cuando exista la posibilidad de dar de baja, implementar esta casuística
+        return valoresRepository.findAll();
     }
 
     /**
@@ -255,31 +113,8 @@ public class ValoresServiceImpl implements ValoresService {
      */
     @Override
     public CtValores findValoresByIdValores(Integer idValores) throws IntranetException {
-        try {
-            ValoresOnStartupCache valoresCache = ValoresOnStartupCache.getInstance();
-
-            /* Chech if tipoDesarrollo is valid*/
-            CtValores valores = new CtValores();
-            valores.setIdValor(idValores);
-            validateIdValores(idValores);
-
-            CtValores valoresObtenido = valoresCache.getValoresById(idValores);
-
-            log.debug(LogConstants.LOG_TIPODESAROLLO, valoresObtenido);
-            if (valoresObtenido == null) {
-                log.error(LogConstants.LOG_VALORES_IDNULL,
-                        SecurityUtils.getCurrentUserLogin(),
-                        idValores,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.VALORES_NOT_FOUND);
-            }
-
-            return valoresObtenido;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
+        return valoresRepository.findById(idValores)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
     }
 
     /**
@@ -292,118 +127,7 @@ public class ValoresServiceImpl implements ValoresService {
      */
     @Override
     public CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException {
-        ValoresOnStartupCache valoresOnStartupCache = ValoresOnStartupCache.getInstance();
-        CtValores resultado = valoresOnStartupCache.getByClaveByTipo(clave, tipo);
-        if (resultado == null) {
-            log.error(LogConstants.LOG_VALORES_CLAVE,
-                    SecurityUtils.getCurrentUserLogin(),
-                    clave,
-                    tipo,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.VALORES_NOT_FOUND);
-        }
-        return resultado;
-    }
-
-    /**
-     * Metodo auxiliar que valida que el tipo a asignar no este vacio
-     *
-     * @param type Integer del valor a validar
-     * @throws IntranetException excepcion si el tipo es nula
-     */
-    private void validateType(Integer type) throws IntranetException {
-        if (type == null) {
-            log.error(LogConstants.LOG_VALORES_TIPO_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    type,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.VALORES_TYPE_NULL);
-        }
-    }
-
-    /**
-     * Metodo auxiliar que valida que la clave a asignar no este vacio
-     *
-     * @param key String del valor a validar
-     * @throws IntranetException excepcion si la clve es nula
-     */
-    private void validateKey(String key) throws IntranetException {
-        if (key == null) {
-            log.error(LogConstants.LOG_VALORES_CLAVE_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    key,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.VALORES_TYPE_NULL);
-        }
-    }
-
-    /**
-     * Metodo auxiliar que valida que el valor a asignar no este vacio
-     *
-     * @param value String del valor a validar
-     * @throws IntranetException excepcion si la clve es nula
-     */
-    private void validateValue(Integer value) throws IntranetException {
-        if (value == null) {
-            log.error(LogConstants.LOG_VALORES_VALOR_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    value,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.VALORES_VALUE_NULL);
-        }
-    }
-
-    /**
-     * Metodo auxiliar que valida que la descripción a asignar no este vacio
-     *
-     * @param descripcion String del valor a validar
-     * @throws IntranetException excepcion si la descripción es nula
-     */
-    private void validateDescripcion(String descripcion) throws IntranetException {
-        if (descripcion == null) {
-            log.error(LogConstants.LOG_VALORES_DESC_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    descripcion,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.NAME_NULL);
-        }
-    }
-
-    /**
-     * Metodo auxiliar que valida que el id de una valor no este vacio
-     *
-     * @param idValores id del valor a validar
-     * @throws IntranetException excepcion si el id es nulo
-     */
-    private void validateIdValores(Integer idValores) throws IntranetException {
-        if (idValores == null) {
-            log.error(LogConstants.LOG_VALORES_ID_NOT_EXIST,
-                    SecurityUtils.getCurrentUserLogin(),
-                    idValores,
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.ID_VALORES_NULL);
-        }
-    }
-
-    /**
-     * Metodo auxiliar que valida un objeto CtValores ya existe
-     *
-     * @param idValores    id del valor a validar
-     * @param descripcion  String del valor a validar
-     * @param userLoggedIn usuario logado
-     * @throws IntranetException excepcion si el objeto CtValores ya existe
-     */
-    private void validateNameExists(ValoresOnStartupCache valores, Integer idValores, String descripcion, Integer userLoggedIn) throws IntranetException {
-        CtValores valoresAux = valores.getValoresByDesc(descripcion);
-        if (valoresAux != null && descripcionExists(valoresAux, descripcion, idValores)) {
-            log.error(LogConstants.LOG_VALORES_DESC_EXIST,
-                    userLoggedIn, descripcion, idValores, IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
-        }
-    }
-
-    private static boolean descripcionExists(CtValores valores, String descripcion, Integer id) {
-        return valores.getDescripcion().equals(descripcion) &&
-                !valores.getIdValor().equals(id);
+        return valoresRepository.findByClaveAndTipo(clave, tipo)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
     }
 }

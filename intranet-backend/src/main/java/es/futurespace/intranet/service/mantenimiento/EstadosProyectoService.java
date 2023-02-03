@@ -11,19 +11,19 @@ import java.util.List;
 public interface EstadosProyectoService {
 
     //Obtiene todos los EstadosProyecto
-    List<CtEstadosProyecto> getAllEstadosProyecto(String userLoggedIn, boolean filterActive);
+    List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive);
 
     //Da de alta un ctEstadosProyecto
-    CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws Exception;
 
     //Modifica un puesto
-    CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws Exception;
 
     //Da de baja un puesto
-    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto) throws Exception;
 
-    List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(String userLoggedIn, boolean filterActive);
+    List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive);
 
-    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto, String userLoggedIn) throws Exception;
+    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto) throws Exception;
 
 }

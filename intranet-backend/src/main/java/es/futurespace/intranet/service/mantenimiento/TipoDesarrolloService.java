@@ -27,6 +27,7 @@ public interface TipoDesarrolloService {
     CtTiposDesarrollo updateTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 
     /* Da de baja el tipo de desarrollo asociado al objeto tipoDesarrollo  */
-    CtTiposDesarrollo dischargeTipodesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
-    CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo, String userLoggedIn) throws Exception;
+    CtTiposDesarrollo bajaTipoDesarrollo(Integer idTipoDesarrollo) throws IntranetException;
+
+    CtTiposDesarrollo activarTipoDesarrollo(CtTiposDesarrollo tipoDesarrollo) throws IntranetException;
 }

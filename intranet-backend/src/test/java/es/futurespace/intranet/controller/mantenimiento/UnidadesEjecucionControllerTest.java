@@ -61,7 +61,7 @@ public class UnidadesEjecucionControllerTest {
         unidadesEjecucion.setNombre("prueba");
 
         try {
-            Mockito.when(unidadesEjecucionService.updateUnidadEjecucion(Mockito.any(), Mockito.anyString()))
+            Mockito.when(unidadesEjecucionService.updateUnidadEjecucion(Mockito.any()))
                     .thenReturn(unidadesEjecucion);
             result = unidadesEjecucionController.updateUnidadEjecucion(unidadesEjecucion);
         } catch (IntranetException e) {
@@ -85,9 +85,9 @@ public class UnidadesEjecucionControllerTest {
         List<CtUnidadesEjecucion> ctUnidadesEjecucionList = Arrays.asList(unidadesEjecucion);
 
         try {
-            Mockito.when(unidadesEjecucionService.getUnidadesEjecucionActivasList(Mockito.anyString()))
+            Mockito.when(unidadesEjecucionService.getUnidadesEjecucionActivasList())
                     .thenReturn(ctUnidadesEjecucionList);
-            Mockito.when(unidadesEjecucionService.setEmpleados(Mockito.any(), Mockito.any()))
+            Mockito.when(unidadesEjecucionService.setEmpleados(Mockito.any()))
                     .thenReturn(unidadesEjecucionDTOList);
 
             result1 = unidadesEjecucionController.searchUnidadesActivas(true);
@@ -113,7 +113,7 @@ public class UnidadesEjecucionControllerTest {
         unidadesEjecucion.setIdUnidadEjecucion(0);
 
         try {
-            Mockito.when(unidadesEjecucionService.deleteUnidadEjecucion(Mockito.any(), Mockito.any()))
+            Mockito.when(unidadesEjecucionService.deleteUnidadEjecucion(Mockito.any()))
                     .thenReturn(unidadesEjecucion);
             result = unidadesEjecucionController.deleteUnidadEjecucion(0);
         } catch (IntranetException e) {
