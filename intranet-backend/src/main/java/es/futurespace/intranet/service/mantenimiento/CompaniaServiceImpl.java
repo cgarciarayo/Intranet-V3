@@ -3,6 +3,7 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.dto.mantenimiento.CompaniaDTO;
 import es.futurespace.intranet.entity.mantenimiento.CoCompania;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.mantenimiento.CompaniaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.companias.CompaniasUtil;
@@ -17,10 +18,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -61,6 +64,8 @@ public class CompaniaServiceImpl implements CompaniaService {
                             co -> CompaniasUtil.generarCompania(co))
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
+
+
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -193,6 +198,48 @@ public class CompaniaServiceImpl implements CompaniaService {
         }
     }
 
+    @Override
+    public CoCompania activarCompania(CoCompania compania, String userLoggedIn) throws Exception {
+        try{
+            CoCompania oldCompania = companiaRepository.findById(compania.getIdCompania()).get();
+            if(compania!=null){
+                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compania);
+                validateNombre(compania.getNombre(),userLoggedIn);
+                log.debug(LOG_UPDATE_ID_COMPANIAS,userLoggedIn,compania.getIdCompania());
+                oldCompania.setFechaBaja(null);
+                oldCompania.setIdCiaUsuarioBaja(null);
+                oldCompania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                oldCompania.setFechaAlta(new Date(System.currentTimeMillis()));
+                companiaRepository.save(oldCompania);
+
+                log.debug(LOG_COCOMPANIAS_ALTA,userLoggedIn,compania,compania.getIdCiaUsuarioAlta(),compania.getFechaAlta());
+
+                return oldCompania;
+            } else {
+                log.error(LOG_COCOMPANIAS_NOT_EXIST,userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum. COMPANY_NOT_FOUND);
+            }
+        } catch (Exception e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+    private void validateNombre(String nombre, String userLoggedIn) throws IntranetException {
+        log.debug(LogConstants.LOG_NOMBRE_VALID, userLoggedIn, nombre);
+        if (nombre == null) {
+            log.error(LogConstants.LOG_NOMBRE_NOT_ESPECIFICADO, userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.NAME_NULL);
+        }
+        if (nombre.length() > 60) {
+            log.error(LogConstants.LOG_NOMBRE_MORE_EXT, userLoggedIn,
+                    IntranetInvalidParamException.class.getSimpleName());
+            throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
+        }
+    }
+
     private void validateCompania(CoCompania compania) throws IntranetException {
         String nombre = compania.getNombre();
         CoCompania companiaAux;
@@ -216,4 +263,31 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         }
     }
-}
+
+    @Override
+    public Page<CoCompania> getAllCompanias(Pageable pageable,String userTextFilter) throws IntranetException{
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        try{
+            Page<CoCompania> allCompania = companiaRepository.findAll(pageable.previousOrFirst());
+            return allCompania;
+            /*new PageImpl<>(allCompania.getContent().stream().map(
+                            co -> CompaniasUtil.generarCompania(co))
+                    .collect(Collectors.toList()),
+                    pageable, allCompania.getTotalElements());
+
+             */
+        } catch (Exception e){
+            log.error(LOG_ERROR_RESPONSE,userLoggedIn,e.getClass().getSimpleName(),e.getMessage());
+            errorLog.error(ERROR_LOG,userLoggedIn,Utilities.printStackTrace(e));
+            throw e;
+        }
+    }
+
+
+
+    }
+
+
+
+
+

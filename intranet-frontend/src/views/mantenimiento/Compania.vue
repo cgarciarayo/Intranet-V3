@@ -1,9 +1,12 @@
 <template>
   <div>
-    <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
+    <componente-cabecera  ref="componenteCabecera"
+                         :page-title="pageTitle"
                          :search="userTextFilter"
-                         :flag-search-with-pagination="true"
                          :filter-search-function="filterSearchFunction"
+                         :flag-filter-active="true"
+                         :filter-active-function="retrieveCompanias" 
+                         :flag-search="true"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -35,7 +38,8 @@
     <ComponenteTablaPaginacionBack :headers="headers"
                                    :elements="elements"
                                    :call-edit="editItem"
-                                   :call-delete="deleteItem" 
+                                   :call-delete="deleteItem"
+                                   :call-active-item = "activateItem" 
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
@@ -97,10 +101,11 @@ export default {
       dialogSave: false,
       dialogEmpleadoByPuestoSelector: false,
       userTextFilter: '',
+      filterActive: true,
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       editedIndex: -1,
       editedItem: {
-        idCompania: -1,
+        idCompania: -1,  
         nombre: null,
         cif: null,
         direccion: null,
@@ -130,6 +135,7 @@ export default {
         sector: null,
       },
       headers: [
+        {text: this.$t('lCode'), value: 'idCompania', align: 'left', sortable: true, filterable: true, width: '5%',class: "headerTableColor"},
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
@@ -152,12 +158,6 @@ export default {
     }
   },
   methods: {
-    activaSpinner(){
-      this.dialogLoadSpinner = true
-    },
-    desactivaSpinner(){
-      this.dialogLoadSpinner = false
-    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -168,8 +168,8 @@ export default {
       !this.buttonYesOrNo ?
           this.$refs.modalDialog.popUp(): ''
     },
-    filterSearchFunction() {
-      this.userTextFilter = this.$refs.componenteCabecera.searchFinal
+    filterSearchFunction(search) {
+      this.userTextFilter = search
       this.retrieveCompanias()
     },
     addItem() {
@@ -195,10 +195,23 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      this.nuevo = this.editedIndex === -1;
+      if(this.editedIndex === -1){
+        this.nuevo = true
+      } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
+    },
+    activateItem (item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+          this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateCompania(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+      })
     },
     close () {
       if(!this.nuevo){
@@ -221,10 +234,11 @@ export default {
     },
     retrieveCompanias(pageOptions) {
 
+      //activamos el LoadSpinner
+      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-      this.activaSpinner()
-
-      if(pageOptions === undefined){
+      this.filterActive = this.$refs.componenteCabecera.filterActive 
+      if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
       } else{
@@ -235,19 +249,21 @@ export default {
       optionsAux.page = optionsAux.page-1
       this.elements = []
       this.loadingData = true
-
-      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux)
+      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux,this.filterActive)
             .then((response) => {
               this.elements = response.data.content
-              this.desactivaSpinner()
+              // Paginacion
+              this.dialogLoadSpinner = false
               this.optionsTable.totalItems = response.data.totalElements
               this.optionsTable.totalPages = response.data.totalPages
               this.loadingData = false
             })
             .catch((error) => {
-              this.desactivaSpinner()
-              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+              if(error.response)
+                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
+            console.log(this.filterActive)
+
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -277,31 +293,24 @@ export default {
     saveCompania(editedItem) {
       this.editedItem = editedItem
       if (this.editedItem.idCompania === -1) {
-        this.message = this.$t('lSaving')
-        this.activaSpinner()
         companiaService.createCompania(this.editedItem)
             .then(() => {
-              this.desactivaSpinner()
               this.retrieveCompanias()
               this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
-        this.activaSpinner()
         companiaService.updateCompania(this.editedItem)
             .then(() => {
-              this.desactivaSpinner()
               this.retrieveCompanias()
               this.resetearEditedItem
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
@@ -310,24 +319,32 @@ export default {
     closeDelete () {
       this.resetearEditedItem()
     },
-    deleteCommitment () {
-      this.message = this.$t('lDeleting')
-      this.activaSpinner()
+    deleteCompania () {
       companiaService.deleteCommitment(this.editedItem.idCompania)
         .then(() => {
-          this.desactivaSpinner()
           this.retrieveCompanias()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
         })
         .catch((error) => {
-          this.desactivaSpinner()
           this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     
     },
+    activateCompania(item) {
+      companiaService.activateCommitment(item)
+        .then(() => {
+          this.retrieveCompanias()
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+        })
+        .catch((error) => {
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
+              this.$t('e' + error.response.headers["errorKey"]), false, false)
+        })
+    },
+    
     deleteItemConfirm () {
-      this.deleteCommitment()
+      this.deleteCompania()
       this.closeDelete()
     },
     resetearEditedItem(){
@@ -342,15 +359,25 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+          return !this.userTextFilter.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+        })
+    },
     isDark(){
       return this.$vuetify.theme.dark;
     },
   },
   created () {
-    this.retrieveCompanias()
     this.retrieveSectores()
     this.retrieveUbicaciones()
-  },
+  }
+  ,
+  mounted () {
+    this.retrieveCompanias()
+  }
 }
 </script>
 

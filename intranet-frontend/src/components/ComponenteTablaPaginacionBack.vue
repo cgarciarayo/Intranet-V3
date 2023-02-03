@@ -57,15 +57,20 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="editItem(item)">
-                <v-list-item-content>
-                  <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
-                </v-list-item-content>
+              <v-list-item @click="editItem(item)" v-if="callEdit && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
+                  <v-list-item-content>
+                    <v-list-item-title>{{ $t('ttEdit') }}</v-list-item-title>
+                  </v-list-item-content>
               </v-list-item>
               <v-list-item  @click="deleteItem(item)" v-if="callDelete && !(item.fechaBaja != null || item.idCiaUsuarioBaja != null)">
                 <v-list-item-content>
                   <v-list-item-title v-if="item.fechaBaja || item.fechaBajaCia || item.fechaBajaCia === null || item.fechaBaja === null">{{ $t('ttDeactivate') }}</v-list-item-title>
                   <v-list-item-title v-else>{{ $t('ttDelete') }}</v-list-item-title>
+                </v-list-item-content>
+              </v-list-item>
+              <v-list-item  @click="activeItem(item)" v-if="(item.fechaBaja != null || item.idCiaUsuarioBaja != null) && callEdit">
+                <v-list-item-content>
+                  <v-list-item-title>{{ $t('ttActivate') }}</v-list-item-title>
                 </v-list-item-content>
               </v-list-item>
             </v-list>
@@ -289,6 +294,7 @@ export default {
     updateDataFunction: {type: Function},
     callEdit: {type: Function},
     callReject: {type: Function},
+    callActiveItem:{type:Function},
     callDelete:{type:Function},
     loadingData:{type: Boolean},
     flagRechazoSobreesfuerzoManager:{Type:Boolean},
@@ -325,6 +331,9 @@ export default {
     },
     downloadOrder(nameFileFromUrl){
       this.$emit('downloadOrderEvent', nameFileFromUrl)
+    },
+    activeItem(item){
+      this.callActiveItem(item)
     },
     deleteItem(item){
       this.callDelete(item)
