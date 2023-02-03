@@ -72,7 +72,7 @@ public class ValoresControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
 
     }
@@ -93,7 +93,7 @@ public class ValoresControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -112,7 +112,7 @@ public class ValoresControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 

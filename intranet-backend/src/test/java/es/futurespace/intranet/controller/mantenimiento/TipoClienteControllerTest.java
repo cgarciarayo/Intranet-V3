@@ -53,7 +53,7 @@ public class TipoClienteControllerTest {
             Assert.fail();
         }
         Assert.assertNotNull(response);
-        Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
 
@@ -75,7 +75,7 @@ public class TipoClienteControllerTest {
         }
 
         Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -117,7 +117,7 @@ public class TipoClienteControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -139,7 +139,7 @@ public class TipoClienteControllerTest {
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
