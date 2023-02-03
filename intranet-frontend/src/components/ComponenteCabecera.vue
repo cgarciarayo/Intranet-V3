@@ -1461,10 +1461,6 @@ export default {
         this.searchVariableByName=''
         this.estadosSelected=[]
         this.proyectosPadreSelectedFilter=''
-
-        
-        
-
       }
   },
 
