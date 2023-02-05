@@ -348,6 +348,7 @@ const messages = {
     lProject: 'Proyecto',
     lProjects: 'Proyectos',
     lPerformingSearch: 'Realizando búsqueda',
+    lPerformingOperation: 'Realizando operación',
     lTypeProject: 'Tipo de proyecto',
     lNumPeriod: 'Periodos de vacaciones',
     lNumDaysHolidays: 'Días solicitados',

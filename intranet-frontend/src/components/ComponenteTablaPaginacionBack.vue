@@ -111,6 +111,25 @@
             textMaxLength= 25
           ></tooltip-tabla>
         </template>
+        <template v-slot:[`item.fullName`]="{ item }">
+          <tooltip-tabla v-if="item.tooltip != null"
+                         :tooltipText= "item.tooltip">
+          </tooltip-tabla>
+          <tooltip-tabla v-else-if="item.segundoApellido != null"
+                         :tooltipText= "item.nombre + ' ' + item.primerApellido + ' ' + item.segundoApellido"
+                         textMaxLength= 25
+          ></tooltip-tabla>
+          <tooltip-tabla v-else
+                         :tooltipText= "item.nombre + ' ' + item.primerApellido"
+                         textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
+        <template v-slot:[`item.cliente`]="{ item }">
+          <tooltip-tabla
+              :tooltipText= "flagClientRent ? item.cliente : item.cliente.nombre"
+              textMaxLength= 25
+          ></tooltip-tabla>
+        </template>
         <template v-slot:[`item.pais.nombre`]="{item}">
           <tooltip-tabla v-if="item.sector!=null"
             :tooltipText= "item.pais.nombre"

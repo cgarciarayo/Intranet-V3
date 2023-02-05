@@ -165,8 +165,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     filterSearchFunction(search) {
       this.userTextFilter = search
@@ -195,9 +196,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -238,7 +237,7 @@ export default {
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive 
-      if(pageOptions == undefined){
+      if(pageOptions === undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
       } else{
@@ -262,8 +261,6 @@ export default {
               if(error.response)
                 this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
-            console.log(this.filterActive)
-
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -296,7 +293,7 @@ export default {
         companiaService.createCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
-              this.resetearEditedItem
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
@@ -307,7 +304,7 @@ export default {
         companiaService.updateCompania(this.editedItem)
             .then(() => {
               this.retrieveCompanias()
-              this.resetearEditedItem
+              this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {

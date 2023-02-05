@@ -2,8 +2,9 @@ package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 
 /**
  * Esta interfaz contiene los metodos para la gestion de las operaciones relacionadas con los Contactos.
@@ -33,7 +34,7 @@ public interface ContactosService {
      * @return La lista de Contactos
      * @throws IntranetException en el caso de que se produzca un error o no se encuente el CtContactos
      */
-    List<CtContactos> getAllContactos() throws IntranetException;
+    Page<CtContactos> getContactos(Pageable pageable, String userTextFilter) throws IntranetException;
 
     /**
      * Método que obtiene un contacto en función del id pasado por parámetro
