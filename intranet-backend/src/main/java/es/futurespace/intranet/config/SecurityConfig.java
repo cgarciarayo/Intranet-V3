@@ -2,7 +2,7 @@ package es.futurespace.intranet.config;
 
 import es.futurespace.intranet.security.LDAPAuthenticationProvider;
 import es.futurespace.intranet.security.NoAuthenticationProvider;
-import es.futurespace.intranet.security.UserDetailsServiceImpl;
+import es.futurespace.intranet.security.UserDetailsMapper;
 import es.futurespace.intranet.security.XAuthTokenFilter;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
@@ -13,6 +13,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.ldap.core.LdapTemplate;
+import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -42,7 +44,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     /**
      * La instancia del servicio de detalles del usuario
      */
-    private final UserDetailsServiceImpl userDetailsService;
+    private final UserDetailsMapper userDetailsMapper;
 
     @Value("${spring.profiles.active:}")
     private String activeProfiles;
@@ -84,8 +86,8 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     private String rrhhAdminPassword;
 
     @Autowired
-    public SecurityConfig(UserDetailsServiceImpl userDetailsService) {
-        this.userDetailsService = userDetailsService;
+    public SecurityConfig(UserDetailsMapper userDetailsMapper) {
+        this.userDetailsMapper = userDetailsMapper;
     }
 
     /**
@@ -109,7 +111,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
         http
                 .addFilterBefore(new CorsFilter(), ChannelProcessingFilter.class)
-                .addFilterBefore(new XAuthTokenFilter(userDetailsService, AuthenticationConfig.getInstance().getIgnoredPaths()),
+                .addFilterBefore(new XAuthTokenFilter(userDetailsMapper, AuthenticationConfig.getInstance().getIgnoredPaths()),
                         UsernamePasswordAuthenticationFilter.class);
     }
 
@@ -147,7 +149,15 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 
         // si estamos en desarrollo, no utilizamos el LDAP, utilizamos un provider que autentique siempre
         if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_DEVELOPMENT)) {
-            auth.authenticationProvider(ldapAuthenticationProvider());
+            auth
+                    .ldapAuthentication()
+                    .contextSource()
+                    .url(ldapUrl + "/" + ldapBaseDN)
+                    .managerDn(ldapManagerDN)
+                    .managerPassword(ldapManagerPass)
+                    .and()
+                    .userSearchFilter(userSearchFilter)
+                    .userDetailsContextMapper(userDetailsMapper);
         } else {
             auth.authenticationProvider(fakeAuthenticationProvider());
         }
@@ -176,6 +186,23 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     public AuthenticationManager authenticationManagerBean() throws Exception {
         return super.authenticationManagerBean();
+    }
+
+    @Bean
+    public LdapContextSource contextSource() {
+        LdapContextSource contextSource = new LdapContextSource();
+
+        contextSource.setUrl(ldapUrl);
+        contextSource.setBase(ldapBaseDN);
+        contextSource.setUserDn(ldapManagerDN);
+        contextSource.setPassword(ldapManagerPass);
+
+        return contextSource;
+    }
+
+    @Bean
+    public LdapTemplate ldapTemplate() {
+        return new LdapTemplate(contextSource());
     }
 
     @Bean

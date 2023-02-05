@@ -18,19 +18,23 @@ public class LDAPAuthenticationProvider implements AuthenticationProvider {
     private LdapContextSource contextSource;
     private LdapTemplate ldapTemplate;
 
+    private String userSearchFilter;
+
     public LDAPAuthenticationProvider(String ldapUrl, String ldapBaseDN, String ldapManagerDN, String ldapManagerPass, String userSearchFilter) {
         contextSource = new LdapContextSource();
-        contextSource.setUrl(ldapUrl + "/" + ldapBaseDN);
+        contextSource.setUrl(ldapUrl);
+        contextSource.setBase(ldapBaseDN);
         contextSource.setPassword(ldapManagerPass);
         contextSource.setUserDn(ldapManagerDN);
         contextSource.afterPropertiesSet();
 
         this.ldapTemplate = new LdapTemplate(contextSource);
+        this.userSearchFilter = userSearchFilter;
     }
 
     @Override
     public Authentication authenticate(Authentication authentication) throws AuthenticationException {
-        Integer uid = ((AuthenticatedUser) authentication.getDetails()).getUid();
+        Integer uid = ((AuthenticatedUser) authentication.getPrincipal()).getUid();
         Filter filter = new EqualsFilter("uid", uid);
         boolean authenticate = ldapTemplate.authenticate(LdapUtils.emptyLdapName(), filter.encode(), authentication.getCredentials().toString());
         if (authenticate) {

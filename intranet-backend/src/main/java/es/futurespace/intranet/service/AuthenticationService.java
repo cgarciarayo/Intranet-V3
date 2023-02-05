@@ -1,6 +1,8 @@
 package es.futurespace.intranet.service;
 
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -13,15 +15,18 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.session.SessionInformation;
 import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -35,8 +40,7 @@ public class AuthenticationService {
      * Instancia del registro de sesiones
      */
     private final SessionRegistry sessionRegistry;
-
-    private final UserDetailsService detailsService;
+    private final EmpleadosRepository empleadosRepository;
 
     /**
      * Crea una nueva instancia con las dependencias necesarias
@@ -45,10 +49,10 @@ public class AuthenticationService {
      * @param sessionRegistry       la instancia del registro de sesiones
      */
     @Autowired
-    public AuthenticationService(AuthenticationManager authenticationManager, SessionRegistry sessionRegistry, UserDetailsService userDetailsService) {
+    public AuthenticationService(AuthenticationManager authenticationManager, SessionRegistry sessionRegistry, EmpleadosRepository empleadosRepository) {
         this.authenticationManager = authenticationManager;
         this.sessionRegistry = sessionRegistry;
-        this.detailsService = userDetailsService;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -61,12 +65,20 @@ public class AuthenticationService {
      */
     @Transactional
     public Token authenticate(String username, String password, String seed) throws IntranetException {
-        // try to locate credentials
-        AuthenticatedUser details = (AuthenticatedUser) detailsService.loadUserByUsername(username);
+        // obtener roles del usuario que está iniciando sesión
+        EmEmpleados empleado = empleadosRepository.findByEmailAndFechaBajaCiaNull(username + "@futurespace.es")
+                .orElseThrow(() -> new IntranetException(ErroresEnum.UNAUTHORIZED));
+        // obtener authorities a partir de los roles
+        Set<GrantedAuthority> authorities = empleado.getRoles()
+                .stream()
+                .map(role -> new SimpleGrantedAuthority(role.getNombre()))
+                .collect(Collectors.toSet());
+
+        AuthenticatedUser details = new AuthenticatedUser(empleado.getIdCiaEmpleado(), username, password, authorities, "");
 
         try {
             // execute the authentication
-            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(username, password, details.getAuthorities());
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(username, password, authorities);
             // try to authenticate. If it fails due to bad credentials, increase attempts and block if necessary
             Authentication authentication = this.authenticationManager.authenticate(token);
             SecurityContextHolder.getContext().setAuthentication(authentication);

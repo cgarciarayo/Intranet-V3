@@ -7,7 +7,6 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
@@ -52,22 +51,19 @@ public class XAuthTokenFilter extends GenericFilterBean {
      * Lista que contiene los comparadores de ruta que deben ser ignorados
      */
     private final List<RequestMatcher> matchers;
-    /**
-     * El servicio de detalles del usuario para validar el usuario a partir del token
-     */
-    private final UserDetailsService detailsService;
+
+    private final UserDetailsMapper userDetailsMapper;
 
     /**
      * Crea una nueva instancia con las dependencias necesarias
      *
-     * @param detailsService la instancia de detalles del usuario
-     * @param paths          las rutas que deben ser ignoradas por el filtro
+     * @param paths las rutas que deben ser ignoradas por el filtro
      */
-    public XAuthTokenFilter(UserDetailsService detailsService, String[] paths) {
-        this.detailsService = detailsService;
+    public XAuthTokenFilter(UserDetailsMapper userDetailsMapper, String[] paths) {
+        this.userDetailsMapper = userDetailsMapper;
         // convert the paths to be ignored in matchers to can check each request properly
         this.matchers = Arrays.stream(paths).map(path -> new AntPathRequestMatcher(path, null)).collect(Collectors.toList());
-        // create an specific matcher for websocket requests, those requests will be validated out of here
+        // create a specific matcher for websocket requests, those requests will be validated out of here
         this.matchers.add(new AntPathRequestMatcher("/websocket/**", null));
     }
 
@@ -92,7 +88,7 @@ public class XAuthTokenFilter extends GenericFilterBean {
                     String username = SecurityUtils.getUsernameFromToken(authToken);
                     try {
                         // load the user details
-                        AuthenticatedUser details = (AuthenticatedUser) detailsService.loadUserByUsername(username);
+                        AuthenticatedUser details = userDetailsMapper.loadByUsername(username);
                         // validate the token
                         if (SecurityUtils.validateTokenWithoutExpiration(authToken, details)) {
                             // add the token to the context

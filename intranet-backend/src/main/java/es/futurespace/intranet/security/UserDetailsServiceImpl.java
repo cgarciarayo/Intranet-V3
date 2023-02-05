@@ -2,10 +2,13 @@ package es.futurespace.intranet.security;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.utils.constants.Constants;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.session.SessionRegistry;
@@ -14,10 +17,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component("userDetailsService")
@@ -27,6 +27,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      */
     private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
+    @Value("${spring.profiles.active:}")
+    private String activeProfiles;
+
     private final EmpleadosRepository empleadosRepository;
 
     /**
@@ -34,13 +37,16 @@ public class UserDetailsServiceImpl implements UserDetailsService {
      */
     private final SessionRegistry sessionRegistry;
 
+    private final LdapTemplate ldapTemplate;
+
     /**
      * Crea una nueva instancia con las dependencias necesarias
      *
      * @param sessionRegistry la instancia del registro de sesiones
      */
     @Autowired
-    public UserDetailsServiceImpl(EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
+    public UserDetailsServiceImpl(LdapTemplate ldapTemplate, EmpleadosRepository empleadosRepository, SessionRegistry sessionRegistry) {
+        this.ldapTemplate = ldapTemplate;
         this.empleadosRepository = empleadosRepository;
         this.sessionRegistry = sessionRegistry;
     }
@@ -76,6 +82,10 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .stream()
                 .map(authority -> new SimpleGrantedAuthority(authority.getNombre()))
                 .collect(Collectors.toList());
+
+        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_DEVELOPMENT)) {
+            // TODO: Validar con LDAP
+        }
 
         log.info("Authorities {}", StringUtils.join(authorities, ", "));
 
