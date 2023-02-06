@@ -152,7 +152,7 @@
         <template v-slot:[`item.rechazarM`] = "{item}">
           <v-tooltip bottom>
             <template v-slot:activator="{ on, attrs }">
-              <v-btn v-if="flagRechazoSobreesfuerzoManager" icon small color="red" :disabled="item.estadoSolicitud.estado == 'Cancelada' || item.estadoSolicitud.estado == 'Validada' || item.estadoSolicitud.estado == 'Rechazada'"
+              <v-btn v-if="flagRechazoSobreesfuerzoManager" icon small color="red" :disabled="item.estadoSolicitud.estado === 'Cancelada' || item.estadoSolicitud.estado === 'Validada' || item.estadoSolicitud.estado === 'Rechazada'"
                      @click="confirmarRechazo(item)"
                      class="ml-5"
                      v-bind="attrs"
@@ -167,23 +167,23 @@
         <!-- Template para mostrar los colores de los botones según el estado de la solicitud -->
         <template v-slot:[`item.estadoSolicitud.estado`]= "{item}">
 
-          <badge v-if="item.estadoSolicitud.estado == 'Pendiente'"
+          <badge v-if="item.estadoSolicitud.estado === 'Pendiente'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudPendiente'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Cancelada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Cancelada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudCancelada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Validada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Validada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudValidada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Disfrutada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Disfrutada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudDisfrutada'">
           </badge>
-          <badge v-if="item.estadoSolicitud.estado == 'Rechazada'"
+          <badge v-if="item.estadoSolicitud.estado === 'Rechazada'"
                  :title="item.estadoSolicitud.estado"
                  :type="'solicitudCancelada'">
           </badge>
@@ -317,6 +317,7 @@ export default {
     flagSearch: {type: Boolean},
     cardTitle: {type: String},
     flagTitle: {type: Boolean},
+    flagClientRent: {Type: Boolean},
     headers: {type: Array, required: true},
     elements: {type: Array, required: true},
     totalPages: {type: Number, required: true},
