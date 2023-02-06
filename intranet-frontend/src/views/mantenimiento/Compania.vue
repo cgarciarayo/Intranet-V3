@@ -3,11 +3,9 @@
     <componente-cabecera  ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="userTextFilter"
-                         :filter-search-function="filterSearchFunction"
                          :flag-filter-active="true"
-                         :filter-active-function="retrieveCompanias" 
-                         :flag-search="true"
-                         :add-function="addItem">
+                          @datosParaBuscar="buscarInformacion"
+                         :flag-search-with-pagination="true">
     </componente-cabecera>
     <dialog-avisos
         ref="modalDialog"
@@ -158,6 +156,10 @@ export default {
     }
   },
   methods: {
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.retrieveCompanias()
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -168,10 +170,6 @@ export default {
       if(!this.buttonYesOrNo){
         this.$refs.modalDialog.popUp()
       }
-    },
-    filterSearchFunction(search) {
-      this.userTextFilter = search
-      this.retrieveCompanias()
     },
     addItem() {
       this.nuevo = true
@@ -219,9 +217,6 @@ export default {
       }
       this.nuevo = false
       this.dialogSave = false
-    },
-    cancelEmpleadoSelector() {
-      this.dialogEmpleadoByPuestoSelector = false
     },
     saveEmpleadoSelector(empleado) {
       this.dialogEmpleadoByPuestoSelector = false
@@ -355,13 +350,6 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return !this.userTextFilter.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;
