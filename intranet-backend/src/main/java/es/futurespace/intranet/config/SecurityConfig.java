@@ -1,6 +1,5 @@
 package es.futurespace.intranet.config;
 
-import es.futurespace.intranet.security.LDAPAuthenticationProvider;
 import es.futurespace.intranet.security.NoAuthenticationProvider;
 import es.futurespace.intranet.security.UserDetailsMapper;
 import es.futurespace.intranet.security.XAuthTokenFilter;
@@ -13,8 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
-import org.springframework.ldap.core.LdapTemplate;
-import org.springframework.ldap.core.support.LdapContextSource;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.ProviderManager;
@@ -148,7 +145,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         }
 
         // si estamos en desarrollo, no utilizamos el LDAP, utilizamos un provider que autentique siempre
-        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_DEVELOPMENT)) {
+        if (!Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_NO_LDAP)) {
             auth
                     .ldapAuthentication()
                     .contextSource()
@@ -173,11 +170,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     }
 
     @Bean
-    public AuthenticationProvider ldapAuthenticationProvider() {
-        return new LDAPAuthenticationProvider(ldapUrl, ldapBaseDN, ldapManagerDN, ldapManagerPass, ldapManagerPass);
-    }
-
-    @Bean
     public AuthenticationProvider fakeAuthenticationProvider() {
         return new NoAuthenticationProvider();
     }
@@ -186,23 +178,6 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
     @Override
     public AuthenticationManager authenticationManagerBean() throws Exception {
         return super.authenticationManagerBean();
-    }
-
-    @Bean
-    public LdapContextSource contextSource() {
-        LdapContextSource contextSource = new LdapContextSource();
-
-        contextSource.setUrl(ldapUrl);
-        contextSource.setBase(ldapBaseDN);
-        contextSource.setUserDn(ldapManagerDN);
-        contextSource.setPassword(ldapManagerPass);
-
-        return contextSource;
-    }
-
-    @Bean
-    public LdapTemplate ldapTemplate() {
-        return new LdapTemplate(contextSource());
     }
 
     @Bean

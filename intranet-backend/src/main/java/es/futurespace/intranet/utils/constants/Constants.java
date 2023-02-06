@@ -15,6 +15,8 @@ public final class Constants {
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     public static final String SPRING_PROFILE_NO_AUTH = "no-auth";
+
+    public static final String SPRING_PROFILE_NO_LDAP = "no-ldap";
     public static final String SPRING_PROFILE_DOCKER = "docker";
 
     //Representación del formato para obtener un string de un ZonedDateTime
