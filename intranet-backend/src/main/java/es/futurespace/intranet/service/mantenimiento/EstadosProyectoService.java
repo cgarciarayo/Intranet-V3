@@ -2,6 +2,7 @@ package es.futurespace.intranet.service.mantenimiento;
 
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
+import es.futurespace.intranet.exception.IntranetException;
 
 import java.util.List;
 
@@ -14,16 +15,16 @@ public interface EstadosProyectoService {
     List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive);
 
     //Da de alta un ctEstadosProyecto
-    CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws Exception;
+    CtEstadosProyecto createEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws IntranetException;
 
     //Modifica un puesto
-    CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws Exception;
+    CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto ctEstadosProyecto) throws IntranetException;
 
     //Da de baja un puesto
-    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto) throws Exception;
+    CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto) throws IntranetException;
 
     List<CtEstadosProyecto> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive);
 
-    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto) throws Exception;
+    CtEstadosProyecto activarEstadosProyecto(CtEstadosProyecto estadoPoyecto) throws IntranetException;
 
 }

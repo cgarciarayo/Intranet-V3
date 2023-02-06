@@ -20,12 +20,12 @@ public interface CompromisosService {
     CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException;
 
 
-    CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
+    CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException;
 
 
-    CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
+    CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException;
 
-    CtCompromisos activarCompromiso(CtCompromisos compromiso, String userLoggedIn) throws Exception;
+    CtCompromisos activarCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException;
 
-    CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws Exception;
+    CtCompromisos bajaCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException;
 }

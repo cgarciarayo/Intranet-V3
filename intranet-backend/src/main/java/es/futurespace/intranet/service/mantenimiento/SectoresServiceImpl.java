@@ -110,7 +110,7 @@ public class SectoresServiceImpl implements SectoresService {
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o ya existe)
      */
     @Override
-    public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws Exception {
+    public CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException {
         try {
 
             //setteamos el id del usuario de modificación
@@ -176,7 +176,7 @@ public class SectoresServiceImpl implements SectoresService {
      * @throws Exception en el caso de que no se pueda dar de baja un sector porque no exista
      */
     @Override
-    public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception {
+    public CtSectores bajaSector(Integer idSector, String userLoggedIn) throws IntranetException {
 
         try {
 

@@ -67,8 +67,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -99,8 +97,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -130,8 +126,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -159,8 +153,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -189,8 +181,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -218,8 +208,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -247,8 +235,6 @@ public class CalendarioController {
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CaCalendarios.class, calendariosList);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -276,8 +262,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -307,8 +291,6 @@ public class CalendarioController {
         } catch (IntranetException e){
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -337,8 +319,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

@@ -465,16 +465,11 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetFechasManagers() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<LinkedHashSet<String>> response = null;
         LinkedHashSet<String> fechas = new LinkedHashSet<>();
 
         Mockito.when(imputacionesActividadService.getPeriodosValidaciones(Mockito.any(), Mockito.any())).thenReturn(fechas);
 
-        try {
-            response = imputacionesActividadController.getFechasManagers(fechaInicio, fechaFin);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
+        ResponseEntity<LinkedHashSet<String>> response = imputacionesActividadController.getFechasManagers(fechaInicio, fechaFin);
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -588,20 +583,13 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetEmpleadosSinImputacion() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmEmpleados>> response = null;
         List<EmEmpleados> empleadosList = new ArrayList<>();
         empleadosList.add(new EmEmpleados());
 
         Mockito.when(iaImputacionesHorasService.getEmpleadosSinImputacion(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(empleadosList);
 
-        try {
-            response = imputacionesActividadController.getEmpleadosSinImputacion(0, StringUtils.EMPTY, StringUtils.EMPTY);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
+        ResponseEntity<List<EmEmpleados>> response = imputacionesActividadController.getEmpleadosSinImputacion(0, StringUtils.EMPTY, StringUtils.EMPTY);
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-
     }
 
     @Test

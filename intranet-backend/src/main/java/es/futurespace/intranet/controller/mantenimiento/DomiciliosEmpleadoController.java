@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-
 /**
  * Rest Controller for Domicilios
  **/
@@ -47,15 +45,8 @@ public class DomiciliosEmpleadoController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        try {
-            List<EmDomiciliosEmpleado> domicilios = domicilioEmpleadoService.getAll();
-            return new ResponseEntity<>(domicilios, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmDomiciliosEmpleado.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
-        }
+        List<EmDomiciliosEmpleado> domicilios = domicilioEmpleadoService.getAll();
+        return new ResponseEntity<>(domicilios, HttpStatus.OK);
     }
 
     /**
@@ -68,19 +59,10 @@ public class DomiciliosEmpleadoController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        try {
-            log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
+        log.info(LogConstants.LOG_GET_DOMICILIOHABITUAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
 
-            DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
-            return new ResponseEntity<>(domicilio, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(DomicilioDTO.class, idCiaEmpleado);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
-        }
-
-
+        DomicilioDTO domicilio = domicilioEmpleadoService.getHabitual(idCiaEmpleado);
+        return new ResponseEntity<>(domicilio, HttpStatus.OK);
     }
 
     /**
@@ -93,17 +75,9 @@ public class DomiciliosEmpleadoController {
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        try {
-            DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
-            log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
-            return new ResponseEntity<>(domicilio, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(DomicilioDTO.class, idCiaEmpleado);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
-        }
-
+        DomicilioDTO domicilio = domicilioEmpleadoService.getProvisional(idCiaEmpleado);
+        log.info(LogConstants.LOG_GET_DOMICILIOPROVISIONAL, userLogin, DomiciliosEmpleadoController.class.getSimpleName());
+        return new ResponseEntity<>(domicilio, HttpStatus.OK);
     }
 
     /**
@@ -121,11 +95,9 @@ public class DomiciliosEmpleadoController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             domicilioEmpleadoService.guardarDomicilio(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(DomicilioDTO.class, domicilio);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 
@@ -146,11 +118,9 @@ public class DomiciliosEmpleadoController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             domicilioEmpleadoService.update(domicilio, userUidCia);
             return new ResponseEntity<>(HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(DomicilioDTO.class, domicilio);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 }

@@ -26,7 +26,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
@@ -66,11 +65,6 @@ public class FichajesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(AcFichajes.class, tipoFichaje);
-        } finally {
-            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
     }
 
@@ -88,8 +82,7 @@ public class FichajesController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_QUERY_LAST_CHECK, userLoggedIn);
-        int idProcedencia = 0; //TODO: POR QUE ESTO ESTÁ HARDCODEADO
-        AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), idProcedencia);
+        AcFichajes ultimoFichaje = fichajeOnlineService.getLastConnexion(SecurityUtils.getCurrentUser().getUid(), 0);
         return new ResponseEntity<>(ultimoFichaje, HttpStatus.OK);
     }
 
@@ -107,16 +100,9 @@ public class FichajesController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
-            Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
-            return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(Date.class);
-        } finally {
-            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
-        }
+        log.info(LogConstants.LOG_CHECK_DATABASE_TS, userLoggedIn);
+        Date currentTimestamp = fichajeOnlineService.getDatabaseCurrentTimestamp();
+        return new ResponseEntity<>(currentTimestamp, HttpStatus.OK);
     }
 
     /**
@@ -144,8 +130,6 @@ public class FichajesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
         }
     }
 
@@ -168,11 +152,9 @@ public class FichajesController {
             log.info(LogConstants.LOG_CHECK_PAUSA_EMPLEADOS_JORNADA, RequestMethod.GET);
             List<Date> tiemposPausa = fichajeOnlineService.getTimesPause(SecurityUtils.getCurrentUserUidCia());
             return new ResponseEntity<>(tiemposPausa, HttpStatus.OK);
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.info(e);
-            throw new IntranetException(Date.class);
-        } finally {
-            log.info(LogConstants.LOG_RESPONSE, HttpStatus.OK);
+            throw e;
         }
     }
 

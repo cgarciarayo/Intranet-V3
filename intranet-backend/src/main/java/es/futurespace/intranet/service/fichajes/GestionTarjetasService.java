@@ -30,7 +30,7 @@ public interface GestionTarjetasService {
 
     List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys() throws IntranetException, ParseException;
 
-    List<AcTarjetas> getAllActiveEmployeeCards() throws IntranetException, ParseException;
+    List<AcTarjetas> getAllActiveEmployeeCards();
 
     AcTarjetas deleteCardForEmployee(Integer idCiaEmpleado, String userLoggedIn) throws IntranetException;
 

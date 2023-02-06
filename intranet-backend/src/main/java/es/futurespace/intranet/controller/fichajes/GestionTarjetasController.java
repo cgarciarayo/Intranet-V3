@@ -47,16 +47,9 @@ public class GestionTarjetasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
-            List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
-            return new ResponseEntity<>(tarjetasEmpleados, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(AcTarjetas.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        log.info(LogConstants.LOG_GET_ALLACTIVEEMPLOYEECARD, userLoggedIn, RequestMethod.GET);
+        List<AcTarjetas> tarjetasEmpleados = gestionTarjetasService.getAllActiveEmployeeCards();
+        return new ResponseEntity<>(tarjetasEmpleados, HttpStatus.OK);
     }
 
     /**

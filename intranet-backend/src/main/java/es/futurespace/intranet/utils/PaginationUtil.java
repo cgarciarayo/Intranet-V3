@@ -18,8 +18,7 @@ public class PaginationUtil {
 
     private PaginationUtil () {}
 
-    public static HttpHeaders generatePaginationHttpHeaders(Page<?> page, String baseUrl)
-            throws URISyntaxException {
+    public static HttpHeaders generatePaginationHttpHeaders(Page<?> page, String baseUrl) throws URISyntaxException {
         HttpHeaders headers = new HttpHeaders();
         headers.add("X-Total-Count", "" + page.getTotalElements());
         String link = "";
