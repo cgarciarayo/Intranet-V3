@@ -6,6 +6,7 @@
                           :filter-active-function="filterSearchFunction"
                          :flag-filter-active="true"
                           @datosParaBuscar="buscarInformacion"
+                          :add-function="addItem"
                          :flag-search-with-pagination="true">
     </componente-cabecera>
     <dialog-avisos
