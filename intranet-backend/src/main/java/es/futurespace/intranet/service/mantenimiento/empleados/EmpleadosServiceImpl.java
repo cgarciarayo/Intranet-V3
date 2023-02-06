@@ -729,25 +729,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     }
 
     /**
-     * Método que devuelve una lista de empleados según el idCiaManager
-     *
-     * @param idCiaManager id del manager
-     * @return Lista de empleados con el mismo idCiaManager
-     */
-    @Override
-    public List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) throws IntranetException {
-
-        try {
-            return empleadosRepository.getEmployeeByIdCiaManager(idCiaManager);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-
-    /**
      * Método que devuelve una lista de empleados según los responsables técnicos seleccionados
      *
      * @param idRTList una lista con los id de los responsable técnicos
@@ -766,33 +747,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     }
 
-    /**
-     * Método para saber si el usuario tiene el rol de MANAGER
-     *
-     * @return un empleado
-     */
-    public EmEmpleados getManagerUser() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            //Guarda el usuario si es MANAGER
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid());
-            if (rolesUser.contains(ROLE_MANAGER.getIdRol())) {
-                EmEmpleados a = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-                log.info(a);
-                return a;
-
-            } else {
-                return null;
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
-    }
 
     /**
      * Método que crea el excel para descargar con todos los empleados por manager
@@ -1027,20 +981,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    ////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    /**
-     * Método que busca a un empleado por su tarjeta, si no lo encuentra devuelve -1
-     *
-     * @param tarjeta La tarjeta del empleado
-     * @return El id cia del empleado, o -1
-     */
-    @Override
-    public Integer getIdEmpleadoByTarjeta(String tarjeta) {
-        List<EmEmpleados> empleadoPorTarjeta = empleadosRepository.findEmpleadoByTarjeta(tarjeta);
-        if (empleadoPorTarjeta.isEmpty()) return -1;
-        else return empleadoPorTarjeta.get(0).getIdCiaEmpleado();
-    }
 
     ///////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
 
@@ -1321,6 +1261,17 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
         return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
+    }
+
+    @Override
+    public Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) {
+        Page<EmEmpleados> empleadosPage;
+        if(activos){
+            empleadosPage = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
+        }else{
+            empleadosPage = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
+        }
+        return empleadosPage;
     }
 
 

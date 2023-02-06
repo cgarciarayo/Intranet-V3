@@ -81,29 +81,19 @@ public class EmpleadosController {
      * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
      * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
      *
-     * @param active     indica si se deben mostrar solo los activos
-     * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
-     *                   de los empleados capados o no
+     *
      * @return devuelve una lista de empleados según las condiciones de la petición
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployees(@RequestParam boolean active,
-                                                             @RequestParam String originView) throws IntranetException {
+    public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(value = "userTextFilter",required = false, defaultValue = "")
+                                                             String userTextFilter, Boolean activos) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLEMPLOYEES, userLoggedIn, RequestMethod.GET, active, originView);
-
-            List<EmEmpleados> empleados = empleadosService.getAllEmployees(active, originView);
-            return new ResponseEntity<>(empleados, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
+        return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
     /**
@@ -117,7 +107,7 @@ public class EmpleadosController {
      * @throws IntranetException IntranetException
      */
     @GetMapping(value = "/empleados/getSelectorEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleados(Pageable page,
+    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleadosSelector(Pageable page,
                                                                          @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
                                                                          @RequestParam Boolean activos,
                                                                          @RequestParam(required = false) String originView,
@@ -418,35 +408,6 @@ public class EmpleadosController {
     }
 
 
-
-    /**
-     * Método que devuelve una lista de empleados según el idCiaManager
-     *
-     * @param idCiaManager idCia del manager
-     * @return devuelve una lista de empleados con el mismo idCiaManager
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                           o su sesión ha caducado
-     */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idCiaManager);
-
-            List<EmEmpleados> empleadosList = empleadosService.getEmployeeByIdCiaManager(idCiaManager);
-            return new ResponseEntity<>(empleadosList, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
-    }
-
     /**
      * @param idRTList una lista con los id de los responsable técnicos
      * @return devuelve una lista de empleados de los managers en la lista
@@ -465,27 +426,6 @@ public class EmpleadosController {
 
             List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
             return new ResponseEntity<>(empleadosList, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
-    }
-
-    /**
-     * Método para saber si el usuario tiene el rol de MANAGER
-     *
-     * @return un empleado
-     */
-    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getManagerUser() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_MANAGER_USER, userLoggedIn, RequestMethod.GET);
-            return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;

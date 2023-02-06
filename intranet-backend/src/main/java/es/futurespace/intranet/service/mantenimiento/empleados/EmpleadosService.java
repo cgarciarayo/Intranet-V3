@@ -15,7 +15,6 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmployees(boolean active, String originView) throws IntranetException;
 
-
     EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException;
 
     EmEmpleados obtenerEmpleadoAutenticado() throws IntranetException;
@@ -41,7 +40,6 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
 
-    List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) throws IntranetException;
 
 
     List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) throws IntranetException;
@@ -56,11 +54,6 @@ public interface EmpleadosService {
 
 
 
-    Integer getIdEmpleadoByTarjeta(String tarjeta);
-
-    EmEmpleados getManagerUser() throws IntranetException;
-
-
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException;
 
@@ -71,6 +64,8 @@ public interface EmpleadosService {
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;
 
     Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
+
+    Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) throws IntranetException;
 }
 
 

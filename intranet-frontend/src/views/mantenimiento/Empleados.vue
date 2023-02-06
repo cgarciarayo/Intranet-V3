@@ -2,11 +2,10 @@
   <div>
     <componente-cabecera  ref="componenteCabecera"
                           :page-title="pageTitle"
-                          :search="search"
-                          :filter-search-function="filterSearchFunction"
                           :flag-filter-active="true"
+                          @datosParaBuscar="buscarInformacion"
                           :filter-active-function="getEmployees"
-                          :flag-search="true"
+                          :flag-search-with-pagination="true"
                           :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -36,8 +35,18 @@
                         :puestos="positions"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla class="pt-5" :elements="filteredElements" :headers="headers"
-    :call-edit="editItem" :call-delete="deleteItem"></componente-tabla>
+
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="employees"
+                                   :call-edit="editItem"
+                                   :call-delete="deleteItem"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   @updateData="getEmployees"
+    ></ComponenteTablaPaginacionBack>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
   </div>
 </template>
 
@@ -49,10 +58,11 @@ import { oficinasService } from '@/services/oficinas/oficinas.service'
 import Vue from 'vue'
 import VueClipboard from 'vue-clipboard2'
 import {Decrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES'
-import componenteTabla from "@/components/ComponenteTabla";
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dateFormatting from "../../mixins/dateFormatting";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 Vue.use(VueClipboard)
@@ -63,13 +73,18 @@ export default {
   name: 'empleados',
   mixins:[dateFormatting],
   components: {
-    componenteTabla,
+    ComponenteTablaPaginacionBack,
     ComponenteDialogo,
     ComponenteCabecera,
-    dialogAvisos
+    dialogAvisos,
+    LoadSpinner
   },
   data () {
     return {
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
+
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -97,11 +112,14 @@ export default {
       encryptedActualBankAccount: '',
       decryptedActualBankAccount: '',
       filterActive: true,
-      ancho: '70%',
-      footerProps: {
-        'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
       },
+      ancho: '70%',
+
       headers: [
         { text: this.$t('lCode'), value: 'idCiaEmpleado', sortable: true, align: 'left', width: '10%' ,class: "headerTableColor"},
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
@@ -112,7 +130,7 @@ export default {
       managers: [],
       offices: [],
       positions: [],
-      search: '',
+      userTextFilter: '',
       diasAPagarAlEmpleadoDadoDeBaja: null
     }
   },
@@ -123,18 +141,21 @@ export default {
     pageTitle () {
       return this.$route.meta.title
     },
-    filteredElements(){
-      return this.employees.filter((element) => {
-          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
-    },
     isDark(){
       return this.$vuetify.theme.dark;
     },
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.getEmployees()
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -142,17 +163,36 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
-    filterSearchFunction(search) {
-      this.search = search
-    },
-    getEmployees () {
+    getEmployees (pageOptions) {
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      empleadosService.getAllEmployees(this.filterActive, originView)
+      this.message = this.$t('lPerformingSearch')
+      this.activarSpinner()
+
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      empleadosService.getAllEmployees( this.filterActive, this.userTextFilter, optionsAux)
           .then((response) => {
-            this.employees = response.data
+            this.desactivarSpinner()
+            this.employees = response.data.content
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+          })
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
           })
     },
     getManagers () {
@@ -344,6 +384,4 @@ export default {
 }
 </script>
 
-<style scoped>
 
-</style>
