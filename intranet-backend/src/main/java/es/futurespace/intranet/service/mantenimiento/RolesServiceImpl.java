@@ -27,8 +27,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_RESP_COMERCIAL;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
