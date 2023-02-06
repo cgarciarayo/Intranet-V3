@@ -467,7 +467,7 @@
           <!--          Filtros por responsables comerciales-->
           <v-text-field outlined class="text-field-class" :diabled="rcFilterActive" :value="rcsSelectedNames.join(', ')" type="text"
                         :append-icon="rcIconAux !== '' ? rcIconAux : rcIcon" @input="rcIconAux = ''" @change="rcIconAux = ''" clearable 
-                        :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []">
+                        :label="$t('lRoleFilter2')" @click="openDialogRC" @click:clear="rcIcon = 'mdi-briefcase-check-outline'; rcsSelectedNames = []; rcsSelectedIds=[]; rcsSelected=[]">
           </v-text-field>
         </v-col>
         <v-col cols="12" sm="3" v-if="flagRT" v-show="advSearchSelected">
