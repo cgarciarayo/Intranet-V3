@@ -68,12 +68,12 @@ public class XAuthTokenFilter extends GenericFilterBean {
     }
 
     @Override
-    public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
-        long now = System.currentTimeMillis();
-        // get the request/response, and the auth token headers
-        HttpServletRequest request = (HttpServletRequest) servletRequest;
-        HttpServletResponse response = (HttpServletResponse) servletResponse;
-        String authToken = request.getHeader(XAUTH_TOKEN_HEADER_NAME);
+        public void doFilter(ServletRequest servletRequest, ServletResponse servletResponse, FilterChain filterChain) throws IOException, ServletException {
+            long now = System.currentTimeMillis();
+            // get the request/response, and the auth token headers
+            HttpServletRequest request = (HttpServletRequest) servletRequest;
+            HttpServletResponse response = (HttpServletResponse) servletResponse;
+            String authToken = request.getHeader(XAUTH_TOKEN_HEADER_NAME);
         String fixedToken = request.getHeader(FIXED_TOKEN_HEADER_NAME);
 
         // if the request path is not any of the ones to be ignored
