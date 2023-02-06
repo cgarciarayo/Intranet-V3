@@ -19,6 +19,7 @@
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :flag-filter-active="true"
+                         :filter-active-function="buscarInformacion"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination="true"
                          :add-function="addItem">

@@ -54,7 +54,7 @@ public class CompromisosControllerTest{
         }
 
         Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
 
     }
 

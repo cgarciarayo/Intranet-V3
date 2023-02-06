@@ -44,7 +44,7 @@ public class CompromisosServiceImpl implements CompromisosService {
      * @throws IntranetException excepcion si no se encuentra ningun compromiso
      */
     @Override
-    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable) throws IntranetException {
+    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable){
         try {
             Page<CtCompromisos> allCompromisos = compromisoRepository.getCompromisos(pageable, userTextFilter);
             log.debug(LogConstants.LOG_COMPROMISOS_SIZE, allCompromisos != null ? allCompromisos.getContent().size() : 0);
