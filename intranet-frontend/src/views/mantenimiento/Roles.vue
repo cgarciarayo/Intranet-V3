@@ -15,20 +15,19 @@
         :text-area-label="labelTextArea"
         :persistent="isPersistent">
     </dialog-avisos>
-    <componente-cabecera  :page-title="pageTitle" 
-                          :search="search" 
-                          :filter-search-function="filterSearchFunction"
-                          :add-function="addItem"
-                          :flag-search="true">
+    <componente-cabecera :page-title="pageTitle"
+                         :add-function="addItem"
+                         @datosParaBuscar="buscarInformacion"
+                         :flag-search-with-pagination="true">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogoAlta"
-                        :ancho="ajusteDialog" 
-                        :cerrar="closeSave" 
+                        :ancho="ajusteDialog"
+                        :cerrar="closeSave"
                         :dialogo="dialogAssignRoles"
                         :flagAltaRoles="true"
                         @guardarDatos="saveAssignRoles"
                         :headers="assignHeaders"
-                        :itemKey="itemKey" 
+                        :itemKey="itemKey"
                         :roles="rolesEmpleados"
                         @guardarRolSelector="returnEmpleadosForSelected"
                         @guardarRolesEmpleado="saveRolesEmployee"
@@ -36,53 +35,61 @@
                         :titulo="this.$t('tAssignRoles')">
     </componente-dialogo>
     <componente-dialogo ref="componenteDialogoEditar"
-                        :ancho="ajusteDialog" 
-                        :cerrar="closeEdit" 
+                        :ancho="ajusteDialog"
+                        :cerrar="closeEdit"
                         :dialogo="dialogEditRoles"
                         :flagEditarRoles="true"
                         @guardarDatos="saveChecksRoles"
-                        @guardarRolSeleccionadoCheck="guardarRolSeleccionadoCheck" 
+                        @guardarRolSeleccionadoCheck="guardarRolSeleccionadoCheck"
                         :roles="rolesEmpleados"
                         :titulo="tituloEditar">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :flagRoles="true"></componente-tabla>
+
+    <componente-tabla-paginacion-back
+        :elements="elements"
+        :headers="headers"
+        :call-edit="editItem"
+        :total-pages="optionsTable.totalPages"
+        :total-items="optionsTable.totalItems"
+        @updateData="getRoles"
+    ></componente-tabla-paginacion-back>
+
   </div>
 </template>
 
 <script>
-import { rolesService } from '@/services/mantenimiento/roles.service'
-import componenteTabla from "@/components/ComponenteTabla"
+import {rolesService} from '@/services/mantenimiento/roles.service'
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
 export default {
-  components:{
-    componenteTabla,
+  components: {
+    ComponenteTablaPaginacionBack,
     ComponenteCabecera,
     ComponenteDialogo,
     dialogAvisos,
     LoadSpinner,
   },
-  data () {
+  data() {
     return {
       //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       isResponsible: 0, //Valdrá 0 cuando no sea responsable, 1 - RT, 2 - RC, 3 - RT && RC
       elements: [],
       assignElements: [],
-      search: '',
+      userTextFilter: '',
       assignSearch: '',
       selectedRole: '',
       selectedEmployees: [],
@@ -92,40 +99,93 @@ export default {
       itemKey: "idCiaEmpleado",
       singleSelection: false,
       rolesEmpleados: [
-        {label: this.$t('lRoleAdmin'), idRol:1},
-        {label: this.$t('lRoleAdminIQA'), idRol:2},
-        {label: this.$t('lRoleComunicacion'), idRol:3},
-        {label: this.$t('lRoleDirector'), idRol:4},
-        {label: this.$t('lRoleJefeProyecto'), idRol:5},
-        {label: this.$t('lRoleManager'), idRol:6},
-        {label: this.$t('lRoleRespComercial'), idRol:7},
-        {label: this.$t('lRoleValidador'), idRol:9}
+        {label: this.$t('lRoleAdmin'), idRol: 1},
+        {label: this.$t('lRoleAdminIQA'), idRol: 2},
+        {label: this.$t('lRoleComunicacion'), idRol: 3},
+        {label: this.$t('lRoleDirector'), idRol: 4},
+        {label: this.$t('lRoleJefeProyecto'), idRol: 5},
+        {label: this.$t('lRoleManager'), idRol: 6},
+        {label: this.$t('lRoleRespComercial'), idRol: 7},
+        {label: this.$t('lRoleValidador'), idRol: 9}
       ],
       editedIndex: -1,
       editedItem: {
         id: -1,
         nombre: null,
       },
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
       headers: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '10%' ,class: "headerTableColor"},
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
-        { text: this.$t('lRoles'), value: 'roles', cellClass: 'text-truncate', align: 'left', width: '50%', sortable: false, filterable: false ,class: "headerTableColor"},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
+        {
+          text: this.$t('lCode'),
+          value: 'idCiaEmpleado',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          width: '10%',
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          cellClass: 'text-truncate',
+          align: 'left',
+          width: 100,
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lRoles'),
+          value: 'roles',
+          cellClass: 'text-truncate',
+          align: 'left',
+          width: '50%',
+          sortable: false,
+          filterable: false,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
       assignHeaders: [
-        { text: this.$t('lCode'), value: 'idCiaEmpleado', align: 'left', sortable: true, filterable: true, width: '20%' ,class: "headerTableColor"},
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: '70%', sortable: true, filterable: true ,class: "headerTableColor"},
+        {
+          text: this.$t('lCode'),
+          value: 'idCiaEmpleado',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          width: '20%',
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: '70%',
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
       ],
       //Spinner
       dialogLoadSpinner: false,
       message: '',
     }
   },
-  mounted () {
+  mounted() {
     this.getRoles()
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.getRoles()
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -133,127 +193,122 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
-    filterSearchFunction(search) {
-      this.search = search
-    },
-    addItem (){
+    addItem() {
       this.editedIndex = -1
       this.editedItem = {}
       this.dialogAssignRoles = true
     },
-    editItem (item) {
+    editItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.dialogEditRoles = true
       this.selectedCheckRoles = []
       let roles = item.roles
-      for (let ctRoles of roles){
-        if(ctRoles.idRol !== 8){
+      for (let ctRoles of roles) {
+        if (ctRoles.idRol !== 8) {
           this.selectedCheckRoles.push(ctRoles.idRol)
         }
       }
       this.$refs.componenteDialogoEditar.rolSeleccionadoCheck = this.selectedCheckRoles
     },
-    saveAssignRoles () {
+    saveAssignRoles() {
       let idCiasEmpleado = []
-      for(let employee of this.selectedEmployees){
+      for (let employee of this.selectedEmployees) {
         idCiasEmpleado.push(employee.idCiaEmpleado)
       }
-      if(this.selectedRole && idCiasEmpleado.length > 0){
+      if (this.selectedRole && idCiasEmpleado.length > 0) {
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
-          .then(() => {
-            this.getRoles()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+            .then(() => {
+              this.getRoles()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
         this.dialogAssignRoles = false
-        this.selectedRole=''
-        this.selectedEmployees=[] 
-        this.assignSearch=''
+        this.selectedRole = ''
+        this.selectedEmployees = []
+        this.assignSearch = ''
       }
     },
     guardarRolSeleccionadoCheck(rolesCheck) {
       this.selectedCheckRoles = rolesCheck
     },
-    saveChecksRoles () {
+    saveChecksRoles() {
       let roles = []
-      for(let ctRoles of this.editedItem.roles){
+      for (let ctRoles of this.editedItem.roles) {
         roles.push(ctRoles.idRol)
       }
       let insertRoles = []
-      for(let idRole of this.selectedCheckRoles){
-        if(!roles.includes(idRole)){
+      for (let idRole of this.selectedCheckRoles) {
+        if (!roles.includes(idRole)) {
           insertRoles.push(idRole)
         }
       }
       let deleteRoles = []
-      for(let ctRoles of roles){
-        if(!this.selectedCheckRoles.includes(ctRoles)) {
+      for (let ctRoles of roles) {
+        if (!this.selectedCheckRoles.includes(ctRoles)) {
           deleteRoles.push(ctRoles)
         }
       }
-      if(insertRoles.length > 0 || deleteRoles.length > 0){
+      if (insertRoles.length > 0 || deleteRoles.length > 0) {
         //Roles que se han deseleccionado
-        if(!deleteRoles.includes(7) && deleteRoles.includes(5)){
+        if (!deleteRoles.includes(7) && deleteRoles.includes(5)) {
           this.isResponsible = 1//RT
-        }
-        else if(deleteRoles.includes(7) && !deleteRoles.includes(5)){
+        } else if (deleteRoles.includes(7) && !deleteRoles.includes(5)) {
           this.isResponsible = 2//RC
-        }else if(deleteRoles.includes(7) && deleteRoles.includes(5)){
+        } else if (deleteRoles.includes(7) && deleteRoles.includes(5)) {
           this.isResponsible = 3//Es RT y RC
-        }else{
-          this.isResponsible =  0 //Valor por defecto si el empleado no es responsable de un proyecto
+        } else {
+          this.isResponsible = 0 //Valor por defecto si el empleado no es responsable de un proyecto
         }
         //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
         rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
-            .then((response)=>{
+            .then((response) => {
               /**
                * En el caso de que se cumpla que los roles que se han borrado sean los mimos a los que está asignado
                * como responsable
                */
 
-              if(this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0){
+              if (this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0) {
                 this.gestionAvisos('warning', this.$t('tInfoAlert'), this.setMessageToDialog, false, true)
                 this.$refs.modalDialog.popUpPromise()
                     .then((result) => {
                       if (result.isConfirmed) {
-                          this.dialogLoadSpinner = true
-                          this.assignAndDeleteRoles(insertRoles, deleteRoles)
+                        this.dialogLoadSpinner = true
+                        this.assignAndDeleteRoles(insertRoles, deleteRoles)
                       }
                       this.buttonYesOrNo = false
                     })
-              }else{
-                  this.assignAndDeleteRoles(insertRoles, deleteRoles)
+              } else {
+                this.assignAndDeleteRoles(insertRoles, deleteRoles)
               }
-              })
-              .catch((error) => {
-                this.gestionAvisos('error',this.$t('tErrorAlert'),
-                    this.$t('e' + error.response.headers["errorKey"]), false, false)
-              })
-      }else{
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+      } else {
         this.gestionAvisos('warning', this.$t('tInfoAlert'), this.$t('lNoChangesAlert'), false, false)
       }
       this.dialogEditRoles = false
 
     },
-    proveRoles(data){
-      if(!data.includes(7) && data.includes(5)){
+    proveRoles(data) {
+      if (!data.includes(7) && data.includes(5)) {
         return 1//RT
-      }
-      else if(data.includes(7) && !data.includes(5)){
+      } else if (data.includes(7) && !data.includes(5)) {
         return 2//RC
-      }else if(data.includes(7) && data.includes(5)){
+      } else if (data.includes(7) && data.includes(5)) {
         return 3//Es RT y RC
-      }else{
-        return  0 //Valor por defecto si el empleado no es responsable de un proyecto
+      } else {
+        return 0 //Valor por defecto si el empleado no es responsable de un proyecto
       }
     },
-    assignAndDeleteRoles(insertRoles, deleteRoles){
+    assignAndDeleteRoles(insertRoles, deleteRoles) {
       //Asignación de roles
       rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
           .then(() => {
@@ -261,55 +316,69 @@ export default {
             rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then(() => {
                   this.dialogLoadSpinner = false
-                  this.gestionAvisos('success', this.$t('tOkAlert'),this.$t('lEditAlert'))
+                  this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.isResponsible = 0
                   this.getRoles()
                 })
                 .catch((error) => {
                   this.isResponsible = 0
                   this.dialogLoadSpinner = false
-                  this.gestionAvisos('error',this.$t('tErrorAlert'),
+                  this.gestionAvisos('error', this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["errorKey"]), false, false)
                   this.getRoles()
                 })
           })
           .catch((error) => {
             this.dialogLoadSpinner = false
-            this.gestionAvisos('error',this.$t('tErrorAlert'),
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    getRoles () {
+    getRoles(pageOptions) {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.elements = []
-      rolesService.retrieveRoles(8)
-        .then((response) => {
-          this.elements = this.transformData(response.data)
-          this.dialogLoadSpinner = false
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      rolesService.retrieveRoles(this.userTextFilter, 8, optionsAux)
+          .then((response) => {
+            this.elements = this.transformData(response.data.content)
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+            this.dialogLoadSpinner = false
+          })
+          .catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    returnEmpleadosForSelected(rol){
+    returnEmpleadosForSelected(rol) {
       this.assignElements = []
       this.selectedRole = rol
       rolesService.retrieveRolesExcept(this.selectedRole)
           .then((response) => {
-          this.assignElements = this.transformData(response.data)
-          this.$refs.componenteDialogoAlta.elementos = this.assignElements
-        })
-        .catch((error) => {
-          this.gestionAvisos('error',this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        }) 
+            this.assignElements = this.transformData(response.data)
+            this.$refs.componenteDialogoAlta.elementos = this.assignElements
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    transformData (data) {
-      let resultado = [] 
+    transformData(data) {
+      let resultado = []
       for (let registro of data) {
         registro.nombre = registro.nombre + ' ' + registro.primerApellido + ' ' + registro.segundoApellido
         registro.roles = registro.roles.filter(ctRoles => ctRoles.idRol !== 8).sort(this.compare)
@@ -317,11 +386,11 @@ export default {
       }
       return resultado
     },
-    compare( a, b ) {
-      if ( a.idRol < b.idRol ){
+    compare(a, b) {
+      if (a.idRol < b.idRol) {
         return -1;
       }
-      if ( a.idRol > b.idRol ){
+      if (a.idRol > b.idRol) {
         return 1;
       }
       return 0;
@@ -329,36 +398,29 @@ export default {
     saveRolesEmployee(empleados) {
       this.selectedEmployees = empleados
     },
-    closeSave(){
+    closeSave() {
       this.dialogAssignRoles = false
-      this.selectedRole=''
-      this.selectedEmployees=[]
-      this.assignSearch=''
+      this.selectedRole = ''
+      this.selectedEmployees = []
+      this.assignSearch = ''
     },
-    closeEdit(){
+    closeEdit() {
       this.dialogEditRoles = false
-      this.selectedCheckRoles=[]
+      this.selectedCheckRoles = []
     }
   },
   computed: {
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
-    },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
-    ajusteDialog(){
+    ajusteDialog() {
       return this.selectedRole ? '60%' : '500px'
     },
-    setMessageToDialog(){
-      switch (this.isResponsible){
+    setMessageToDialog() {
+      switch (this.isResponsible) {
         case 0:
           return this.$t('lEditAlert')
         case 1:

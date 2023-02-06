@@ -24,11 +24,17 @@ function compruebaSiResponsable (idCiaEmpleado) {
 
 
 // executes the request to get all the employees with the desired role
-function retrieveRoles (idRol) {
+function retrieveRoles (userTextFilter, idRol, pageOptions) {
   return AXIOS({
     method: 'get',
     url: 'api/rolesEmpleadosWithIdRol',
-    params: { idRol: idRol },
+    params: {
+      idRol: idRol,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+      userTextFilter:userTextFilter,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

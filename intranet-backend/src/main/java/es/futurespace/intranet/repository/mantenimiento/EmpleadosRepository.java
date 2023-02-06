@@ -434,8 +434,15 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
      (*)Los datos que contiene cada empleado son: idCia, nombre, apellidos e email
      */
     @Query("SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
+            " AND (ea.idRol = :idRol) AND " +
+            "(e.nombre LIKE %:userTextFilter% OR e.primerApellido LIKE %:userTextFilter% OR e.segundoApellido LIKE %:userTextFilter%)" +
+            " ORDER BY e.idCiaEmpleado ")
+    Page<EmEmpleados> findPageEmpleadosWithIdRol(@Param("idRol") Integer idRol, Pageable pageable,
+                                                 @Param("userTextFilter") String userTextFilter);
+
+    @Query("SELECT e FROM EmEmpleados e JOIN e.roles  ea WHERE (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)" +
             " AND (ea.idRol = :idRol) ORDER BY e.idCiaEmpleado ")
-    List<EmEmpleados> findEmpleadosWithIdRol(@Param("idRol") Integer idRol);
+    List<EmEmpleados> findListEmpleadosWithIdRol(@Param("idRol") Integer idRol);
 
     // Obtiene la lista de empleados que no contiene el idRol indicado y que no tengan el puesto
     //     de "Developer" o "Presales"

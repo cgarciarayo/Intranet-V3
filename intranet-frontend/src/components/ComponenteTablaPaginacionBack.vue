@@ -268,6 +268,17 @@
                {{item.proyecto.idProyecto}}
             </span>
         </template>
+
+        <!-- Mantenimiento -->
+
+        <!-- ROLES -->
+        <template v-slot:[`item.roles`]="{ item }">
+            <span v-for="ctRoles in getAuthorities(item.roles)" :key="ctRoles.name">
+              {{ ctRoles }}
+              <br>
+            </span>
+        </template>
+
       </v-data-table>
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
@@ -326,7 +337,18 @@ export default {
         page:1,
         itemsPerPage:10,
       },
-      dataSearched: ''
+      dataSearched: '',
+
+      rolesEmpleados: [
+        {label: this.$t('lRoleAdmin'), idRol:1},
+        {label: this.$t('lRoleAdminIQA'), idRol:2},
+        {label: this.$t('lRoleComunicacion'), idRol:3},
+        {label: this.$t('lRoleDirector'), idRol:4},
+        {label: this.$t('lRoleJefeProyecto'), idRol:5},
+        {label: this.$t('lRoleManager'), idRol:6},
+        {label: this.$t('lRoleRespComercial'), idRol:7},
+        {label: this.$t('lRoleValidador'), idRol:9}
+      ],
     }
   },
   computed:{
@@ -335,6 +357,19 @@ export default {
     },
   },
   methods:{
+    getAuthorities(roles){
+      let salida = [];
+
+      for (let ctRoles of roles) {
+        for (const item of this.rolesEmpleados) {
+          let rol = item.idRol;
+          if(rol === ctRoles.idRol){
+            salida.push(item.label)
+          }
+        }
+      }
+      return salida;
+    },
     editItem(item){
       this.callEdit(item)
     },
