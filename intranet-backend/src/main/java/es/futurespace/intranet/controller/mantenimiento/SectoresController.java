@@ -49,7 +49,7 @@ public class SectoresController {
      * @throws IntranetException si el usuario loggeado es null
      */
     @ResponseBody
-    @GetMapping(value = ApiConstants.SECTORESCONTROLLER_OBTENERSECTORES_PATH,
+    @GetMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.COMERCIAL+  ","+ AuthoritiesConstants.DIRECTOR+"')")
     public List<CtSectores> getAllSectores(boolean filterActive) throws IntranetException {
@@ -102,7 +102,7 @@ public class SectoresController {
      * @throws IntranetException si el usuario loggeado es null
      */
     //@ResponseBody
-    @PostMapping(value = ApiConstants.SECTORESCONTROLLER_CREARSECTOR_PATH,
+    @PostMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> createSector(@RequestBody CtSectores ctSectores) throws IntranetException {
@@ -138,7 +138,7 @@ public class SectoresController {
      * @throws IntranetException si el susuario loggeado es null
      */
     @ResponseBody
-    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_ACTUALIZARSECTOR_PATH,
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     //  @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtSectores> updateSector(@RequestBody CtSectores ctSectores) throws IntranetException {

@@ -34,7 +34,7 @@ public class TiposProyectoController {
      * @param tiposProyecto tipo de proyecto a crear
      * @return ResponseEntity con el tipo de proyecto creado
      */
-    @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_CREARPROYECTO_PATH,
+    @PostMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> createTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         return ResponseEntity.ok(tiposProyectoService.createTipoProyectos(tiposProyecto));
@@ -46,7 +46,7 @@ public class TiposProyectoController {
      * @param filterActive indica si se cogen todos los tipos o solo los activos
      * @return ResponseEntity con la lista de todos los tipos
      */
-    @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_OBTENERPROYECTO_PATH,
+    @GetMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     @ResponseBody
@@ -64,7 +64,7 @@ public class TiposProyectoController {
      * @param tiposProyecto tipo de proyecto existente con datos nuevos
      * @return ResponseEntity con el tipo de proyecto creado y/o la respuesta pertinente
      */
-    @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_ACTUALIZARPROYECTO_PATH,
+    @PutMapping(value = ApiConstants.TIPOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposProyecto> updateTipoProyecto(@RequestBody CtTiposProyecto tiposProyecto) throws IntranetException {
         return ResponseEntity.ok(tiposProyectoService.updateTipoProyectos(tiposProyecto));

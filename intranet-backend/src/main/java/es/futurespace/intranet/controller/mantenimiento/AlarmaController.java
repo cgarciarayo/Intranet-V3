@@ -39,7 +39,7 @@ public class AlarmaController {
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PostMapping(value = ApiConstants.ALARMACONTROLLER_CREARALARMA_PATH,
+    @PostMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
         return ResponseEntity.ok(alarmaService.createAlarma(alAlarmas));
@@ -51,7 +51,7 @@ public class AlarmaController {
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas las probabilidades
      */
-    @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERTODASALARMAS_PATH,
+    @GetMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) {
@@ -68,7 +68,7 @@ public class AlarmaController {
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTUALIZARALARMAS_PATH,
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
         return ResponseEntity.ok(alarmaService.updateAlarma(alAlarmas));

@@ -33,7 +33,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_CREARESTADOOFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         return ResponseEntity.ok(estadosOfertaService.createEstadoOferta(estadoOferta));
     }
@@ -48,7 +48,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) no se pudo devolver la lista
      */
-    @GetMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_OBTENERTODOSESTADOSOFERTA_PATH,
+    @GetMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosOferta>> getAllEstadosOferta(@RequestParam boolean filtroActivos) throws IntranetException {
         List<CtEstadosOferta> estadosOfertaList = (filtroActivos) ?
@@ -67,7 +67,7 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARESTADOOFERTA_PATH,
+    @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
         return ResponseEntity.ok(estadosOfertaService.updateEstadoOferta(estadoOferta));

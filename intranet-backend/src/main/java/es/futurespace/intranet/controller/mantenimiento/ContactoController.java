@@ -50,7 +50,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_CREARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -83,7 +83,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -114,7 +114,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtContactos>> getContactos(Pageable pageable,
                                                           @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter) throws IntranetException {
 
@@ -172,7 +172,7 @@ public class ContactoController {
      *                           * o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_BORRARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {
 

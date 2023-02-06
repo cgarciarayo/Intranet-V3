@@ -49,7 +49,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo crear
      */
-    @PostMapping(value = ApiConstants.COMPROMISOSCONTROLLER_CREARCOMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> createCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -81,7 +81,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_OBTENERLISTACOMPROMISOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -117,7 +117,7 @@ public class CompromisosController {
      * ResponseEntity con status 400 (Bad Request) si el compromiso no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el compromiso no se pudo actualizar
      */
-    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_ACTUALIZARCOMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtCompromisos> updateCompromiso(@RequestBody CtCompromisos compromiso) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         HttpStatus httpStatus = HttpStatus.OK;

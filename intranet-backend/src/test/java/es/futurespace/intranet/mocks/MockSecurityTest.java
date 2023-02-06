@@ -2,7 +2,6 @@ package es.futurespace.intranet.mocks;
 
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.oficinas.CtOficinas;
-import es.futurespace.intranet.entity.security.CurrentUser;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import org.mockito.Mockito;
 import org.springframework.security.core.Authentication;

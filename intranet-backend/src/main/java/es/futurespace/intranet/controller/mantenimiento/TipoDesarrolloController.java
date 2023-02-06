@@ -32,7 +32,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_CREARTIPODESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> createTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         return ResponseEntity.ok(tipoDesarrolloService.createTipoDesarrollo(tipoDesarrollo));
     }
@@ -47,7 +47,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo crearse
      */
-    @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_OBTENERTIPOSDESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) throws IntranetException {
         return ResponseEntity.ok(filtroActivos ? tipoDesarrolloService.getAllTipoDesarrollo() : tipoDesarrolloService.getAllTipoDesarrolloFiltereActive());
     }
@@ -61,7 +61,7 @@ public class TipoDesarrolloController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el tipoDesarrollo no pudo actualizarse
      */
-    @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_ACTUALIZARTIPODESARROLLO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposDesarrollo> updateTipoDesarrollo(@RequestBody CtTiposDesarrollo tipoDesarrollo) throws IntranetException {
         return ResponseEntity.ok(tipoDesarrolloService.updateTipoDesarrollo(tipoDesarrollo));
     }

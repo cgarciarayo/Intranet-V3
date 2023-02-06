@@ -35,7 +35,7 @@ public class TipoClienteController {
      * tipoCliente has already an ID
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_CREARTIPOCLIENTE_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         return ResponseEntity.ok(tipoClienteService.createTipoCliente(tipoCliente));
     }
@@ -50,7 +50,7 @@ public class TipoClienteController {
      * tipoCliente couldnt be updated
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_ACTUALIZARTIPOCLIENTE_PATH,
+    @PutMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> updateTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         return ResponseEntity.ok(tipoClienteService.updateTipoCliente(tipoCliente));
@@ -62,7 +62,7 @@ public class TipoClienteController {
      * @return the ResponseEntity with status 200 (OK) and the list of
      * tipoCliente in body
      */
-    @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_OBTENERTIPOCLIENTE_PATH,
+    @GetMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposCliente>> getAllTipoCliente(@RequestParam boolean filtroActivo) throws IntranetException {
         List<CtTiposCliente> tiposClientes = filtroActivo ?

@@ -34,8 +34,7 @@ public class ValoresController {
      * @param valores Parametro con toda la informacion necesaria para crear el valor
      * @return guarda un valor en base de datos
      */
-    @PostMapping(value = ApiConstants.VALORESCONTROLLER_CREARVALORES_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) throws IntranetException {
         return ResponseEntity.ok(valoresService.createValores(valores));
@@ -48,8 +47,7 @@ public class ValoresController {
      * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
      * @return una lista con todas los valores de la tabla CM_VALORES
      */
-    @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORES_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) throws IntranetException {
         return ResponseEntity.ok(filtroActivo ? valoresService.getValoresFilteredActive() : valoresService.getAllValores());
     }
@@ -62,8 +60,7 @@ public class ValoresController {
      * @param idValores id del valor a borrar de manera logica
      * @return un valor entero con la cantidad de filas actualizadas (0 es un no borrado, y 1 un borrado)
      */
-    @DeleteMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALORESID_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = ApiConstants.VALORESCONTROLLER_BORRARVALORESID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
     public ResponseEntity<CtValores> deleteValores(@PathVariable Integer idValores) throws IntranetException {
         return ResponseEntity.ok(valoresService.bajaValores(idValores));
@@ -78,8 +75,7 @@ public class ValoresController {
      * ResponseEntity con status 400 (Bad Request) si el valor no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el valor no se pudo actualizar
      */
-    @PutMapping(value = ApiConstants.VALORESCONTROLLER_ACTUALIZARVALORES_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
     public ResponseEntity<CtValores> updateValores(@RequestBody CtValores valores) throws IntranetException {
         return ResponseEntity.ok(valoresService.updateValores(valores));

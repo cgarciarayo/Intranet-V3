@@ -45,7 +45,7 @@ public class EstadosProyectoController {
      * @return la lista de todos los estados proyecro
      * @throws IntranetException si el usuario loggeado es null
      */
-    @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTO_PATH,
+    @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtEstadosProyecto> getAllEstadosProyecto(boolean filterActive) throws IntranetException {
@@ -89,7 +89,7 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException IntranetException si el usuario loggeado es null
      */
-    @PostMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_CREARESTADOPROYECTO_PATH,
+    @PostMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
 
     public ResponseEntity<CtEstadosProyecto> createEstadosProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
@@ -118,7 +118,7 @@ public class EstadosProyectoController {
      * o status 500 (Internal Server Error) si el estado proyecto no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_ACTUALIZARESTADOPROYECTO_PATH,
+    @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosProyecto> actualizarEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
