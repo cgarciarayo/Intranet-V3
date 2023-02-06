@@ -19,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 public class TipoClienteController {
+
     private final TipoClienteService tipoClienteService;
 
     @Autowired
@@ -90,7 +91,6 @@ public class TipoClienteController {
     public ResponseEntity<CtTiposCliente> activarTiposCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         return ResponseEntity.ok(tipoClienteService.activarTipoCliente(tipoCliente));
     }
-
 
     /**
      * DELETE /tipoCliente/:id : delete the "id" tipoCliente.

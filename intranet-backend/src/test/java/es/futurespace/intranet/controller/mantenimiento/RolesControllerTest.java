@@ -7,6 +7,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmRolesEmpleado;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,6 +15,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -45,16 +50,20 @@ public class RolesControllerTest{
     @Test
     public void testGetAllRolesEmpleados() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmpleadosDTO>> result = null;
+        ResponseEntity<Page<EmpleadosDTO>> result = null;
 
         List<EmpleadosDTO> empleadosDTOList = new ArrayList<>();
+        Pageable pageable = PageRequest.of(0, 1);
         empleadosDTOList.add(mockEmpleadosDTO());
+        PageImpl empleadosDTOPage = new PageImpl<>(empleadosDTOList, pageable, empleadosDTOList.size());
+
 
         try {
-            Mockito.when(rolesService.getAllEmpleadosWithIdRol(Mockito.anyInt(), Mockito.anyString()))
-                    .thenReturn(empleadosDTOList);
+            Mockito.when(rolesService.getAllEmpleadosWithIdRol(Mockito.anyInt(), Mockito.anyString(), Mockito.any(Pageable.class),
+                            Mockito.anyString()))
+                    .thenReturn(empleadosDTOPage);
 
-            result = rolesController.getAllRolesEmpleados(0);
+            result = rolesController.getAllRolesEmpleados(StringUtils.EMPTY, pageable, 0);
         } catch (IntranetException e){
             Assert.fail();
         }

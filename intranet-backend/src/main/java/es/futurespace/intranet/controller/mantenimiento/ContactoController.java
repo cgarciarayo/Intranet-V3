@@ -21,8 +21,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-
 /**
  * Controller que recibe las peticiones relacionadas con Mantenimiento > Contactos
  */
@@ -67,8 +65,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -99,8 +95,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -127,8 +121,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -156,8 +148,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -186,8 +176,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

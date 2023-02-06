@@ -16,6 +16,9 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -24,8 +27,8 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
+import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_RESP_COMERCIAL;
 
 /**
  * Clase que implementa interfaz RolesService para la gestion de operaciones relativas a Roles de Empleados
@@ -88,14 +91,14 @@ public class RolesServiceImpl implements RolesService {
      * @throws IntranetException excepcion por validacion del campo idRol
      */
     @Override
-    public List<EmpleadosDTO> getAllEmpleadosWithIdRol(Integer idRol, String userLoggedIn) throws IntranetException {
+    public Page<EmpleadosDTO> getAllEmpleadosWithIdRol(Integer idRol, String userLoggedIn, Pageable pageable, String userTextFilter) throws IntranetException {
         try {
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRol);
 
             validateIdRol(idRol, userLoggedIn);
-            List<EmEmpleados> emList = empleadosRepository.findEmpleadosWithIdRol(idRol);
+            Page<EmEmpleados> empleadosPage = empleadosRepository.findPageEmpleadosWithIdRol(idRol, pageable, userTextFilter);
 
-            return emList.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
+            return new PageImpl<>(empleadosPage.getContent().stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList()), pageable, empleadosPage.getTotalElements());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -114,8 +117,6 @@ public class RolesServiceImpl implements RolesService {
      */
     @Override
     public List<EmRolesEmpleado> addRoleToEmpleados(Integer idRol, List<Integer> idCiasEmpleado, String userLoggedIn) throws IntranetException {
-
-        this.checkAdminPermissions();
 
         try {
 
@@ -156,7 +157,6 @@ public class RolesServiceImpl implements RolesService {
     @Override
     public List<EmRolesEmpleado> addRolesToAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException {
 
-        this.checkAdminPermissions();
 
         try {
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
@@ -194,7 +194,6 @@ public class RolesServiceImpl implements RolesService {
     public void deleteRolesFromAnEmpleado(Integer idCiaEmpleado, List<Integer> idRoles, String userLoggedIn) throws IntranetException {
 
         try {
-            this.checkAdminPermissions();
             log.debug(TRACE_LOG_IDROL, userLoggedIn, idRoles);
             log.debug(TRACE_LOG_IDCIA, userLoggedIn, idCiaEmpleado);
 
@@ -404,18 +403,4 @@ public class RolesServiceImpl implements RolesService {
             validateRoleIsFound(idRol, idCiaEmpleado, userLoggedIn);
         }
     }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
     }
-
-}

@@ -116,7 +116,7 @@ public final class SecurityUtils {
      * @param userDetails los detalles del usuario
      * @return <code>true</code> si el token es valido, <code>false</code> si no lo es
      */
-    public static Boolean validateTokenWithoutExpiration(String authToken, UserDetails userDetails) {
+    public static boolean validateTokenWithoutExpiration(String authToken, UserDetails userDetails) {
         // if the token is null, return null
         if (authToken == null) {
             return false;

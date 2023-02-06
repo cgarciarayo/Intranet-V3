@@ -1,6 +1,5 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
-import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.entity.mantenimiento.CtProbabilidadesVenta;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.ProbabilidadesVentaService;
@@ -9,25 +8,20 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
+@Log4j2
 public class ProbabilidadesVentaController {
-    private static final Logger log = LogManager.getLogger(ProbabilidadesVentaController.class);
-    private static final String PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME = "Probabilidades Venta Controller";
 
     private final ProbabilidadesVentaService probabilidadesVentaService;
 
@@ -46,33 +40,20 @@ public class ProbabilidadesVentaController {
      */
     @PostMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtProbabilidadesVenta> createProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.CREATED;
-        Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-        log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.POST);
-        try {
-            // If the logged user doesnt exist, we throw a custom exception that will result in an UNAUTHORIZED response to the front
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // In other case, we create the new type, calling the service class
-            CtProbabilidadesVenta result = probabilidadesVentaService.createProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
-            // If everything went good, we return the new object and a 201 response
-            return ResponseEntity.created(new URI("/api/probabilidadesVenta/" + result.getIdProbabilidadesVenta()))
-                    .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
-                    .body(result);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
+        try {
+            log.info(LogConstants.LOG_CREATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.POST);
+            CtProbabilidadesVenta result = probabilidadesVentaService.createProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtProbabilidadesVenta.class.getName(),
+                            result.getIdProbabilidadesVenta().toString())).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtProbabilidadesVenta.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
-
     }
 
     /**
@@ -83,19 +64,14 @@ public class ProbabilidadesVentaController {
      */
     @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     @ResponseBody
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(@RequestParam boolean filterActive) throws IntranetException {
-        // We measure the execution time of this petition
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
-
-        // We call the service that will get us the filtered sell probabilities
-        List<CtProbabilidadesVenta> results = probabilidadesVentaService.getAllProbabilidadesVenta(userLoggedIn, filterActive);
-
-        log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        return results;
+        return probabilidadesVentaService.getAllProbabilidadesVenta(userLoggedIn, filterActive);
     }
 
 
@@ -110,30 +86,20 @@ public class ProbabilidadesVentaController {
      */
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtProbabilidadesVenta> updateProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
-        // Variables for the logs
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // The service will check the object
+            log.info(LogConstants.LOG_UPDATE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+
             CtProbabilidadesVenta result = probabilidadesVentaService.updateProbabilidadesVenta(userLoggedIn, ctProbabilidadesVenta);
-            // In case everything went ok, we return ok
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.getIdProbabilidadesVenta().toString()))
-                    .body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtProbabilidadesVenta.class.getName(),
+                            result.getIdProbabilidadesVenta().toString())).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtProbabilidadesVenta.class, ctProbabilidadesVenta);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -147,27 +113,19 @@ public class ProbabilidadesVentaController {
      */
     @GetMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_OBTENERPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    // @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtProbabilidadesVenta> getProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // We call the service to give us the project type
+            log.info(LogConstants.LOG_GET_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.GET);
+
             CtProbabilidadesVenta ctProbabilidadesVenta = probabilidadesVentaService.getProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ctProbabilidadesVenta, httpStatus);
+            return new ResponseEntity<>(ctProbabilidadesVenta, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -182,20 +140,18 @@ public class ProbabilidadesVentaController {
      */
     @PutMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_ACTIVAR_PROBABILIDAD_VENTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtProbabilidadesVenta> activarProbabilidadesVenta(@RequestBody CtProbabilidadesVenta ctProbabilidadesVenta) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_ACTIVAR_PROBABILIDAD_VENTA, userLoggedIn, RequestMethod.PUT);
             CtProbabilidadesVenta retrievedProbabilidadesVenta = probabilidadesVentaService.activarProbabilidadesVenta(ctProbabilidadesVenta, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(), ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtProbabilidadesVenta.class.getName(),
+                    ctProbabilidadesVenta.getIdProbabilidadesVenta().toString())).body(retrievedProbabilidadesVenta);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtEstadosProyecto.class, ctProbabilidadesVenta);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -208,27 +164,20 @@ public class ProbabilidadesVentaController {
      */
     @DeleteMapping(value = ApiConstants.PROBABILIDADVENTACONTROLLER_BORRARPROBABILIDADESVENTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.JEFE_PROYECTO + "," + AuthoritiesConstants.DIRECTOR + "," + AuthoritiesConstants.MANAGER+ "," + AuthoritiesConstants.COMERCIAL+ "," + AuthoritiesConstants.VALIDADOR+"')")
     public ResponseEntity<CtProbabilidadesVenta> bajaProbabilidadesVenta(@PathVariable Integer idProbabilidadesVenta) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.DELETE);
-        try {
-            // If the user logged doesnt exists we throw an exception
-            Integer idCiaUserLogged = SecurityUtils.getCurrentUserUidCia();
-            ValidationUtils.comprobarLoginUsuario(idCiaUserLogged);
-            // The service will do the comprobations of the object
-            CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
 
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(PROBABILIDAD_VENTAS_CONTROLLER_ENTITY_NAME, result.toString())).build();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_DELETE_PROBABILIDADESVENTACONTROLLER, userLoggedIn, RequestMethod.DELETE);
+
+            CtProbabilidadesVenta result = probabilidadesVentaService.bajaProbabilidadesVenta(userLoggedIn, idProbabilidadesVenta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtProbabilidadesVenta.class.getName(),
+                    result.toString())).build();
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtProbabilidadesVenta.class, idProbabilidadesVenta);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 }

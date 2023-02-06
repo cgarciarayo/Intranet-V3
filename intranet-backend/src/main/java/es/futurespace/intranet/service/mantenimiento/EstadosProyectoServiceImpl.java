@@ -85,7 +85,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @throws Exception en el caso de que no se pueda modificar (nombre nulo o ya existe)
      */
     @Override
-    public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto estadosProyecto) throws Exception {
+    public CtEstadosProyecto updateEstadosProyecto(CtEstadosProyecto estadosProyecto) throws IntranetException {
         CtEstadosProyecto oldEstadosProyecto = estadosProyectoRepository.findById(estadosProyecto.getIdEstadoProyecto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND));
         // comprobar que el nuevo nombre no existiese anteriormente
@@ -127,7 +127,7 @@ public class EstadosProyectoServiceImpl implements EstadosProyectoService {
      * @throws Exception en el caso de que no se pueda dar de baja un estadosProyecto porque no exista
      */
     @Override
-    public CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto) throws Exception {
+    public CtEstadosProyecto bajaEstadosProyecto(Integer idEstadoProyecto) throws IntranetException {
         CtEstadosProyecto estadoProyecto = estadosProyectoRepository.findById(idEstadoProyecto)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADOS_PROYECTO_NOT_FOUND));
         // actualizamos el usuario que lo ha dado de baja

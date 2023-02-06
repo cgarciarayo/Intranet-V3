@@ -21,8 +21,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
 @CrossOrigin
@@ -48,8 +46,7 @@ public class ClientesController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista de clientes
      */
-    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.CLIENTESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<ClClientes>> getClientsPageable(Pageable pageable,
                                                                @RequestParam(value = "userTextFilter", required = false,
                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
@@ -63,8 +60,6 @@ public class ClientesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -103,8 +98,6 @@ public class ClientesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -126,8 +119,6 @@ public class ClientesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -156,8 +147,6 @@ public class ClientesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -186,8 +175,6 @@ public class ClientesController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

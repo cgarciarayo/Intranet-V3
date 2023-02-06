@@ -246,18 +246,22 @@ export default {
       }
     },
     showErrorMessage() {
-      this.$swal({
+      /*this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
         text: this.$t('lErrorAlert')
       })
+
+       */
     },
     showSuccessMessage(message) {
-      this.$swal({
+      /*this.$swal({
         icon: 'success',
         title: this.$t('tOkAlert'),
         text: message
       })
+
+       */
     }
   },
   computed: {

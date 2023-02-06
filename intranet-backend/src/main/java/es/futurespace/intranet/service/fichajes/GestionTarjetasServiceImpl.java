@@ -244,28 +244,18 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      *
      * @return devuelve la lista de tarjetas de empleados
      */
-    public List<AcTarjetas> getAllActiveEmployeeCards() throws IntranetException, ParseException {
+    public List<AcTarjetas> getAllActiveEmployeeCards() {
 
-        List<AcTarjetas> tarjetasEmpleados;
+        List<AcTarjetas> tarjetasEmpleados = gestionTarjetasRepository.obtenerTarjetasEmpleadosActivos();
 
-        try {
-            // Obtiene los empleados activos
-            tarjetasEmpleados = gestionTarjetasRepository.obtenerTarjetasEmpleadosActivos();
-
-            int i;
-            for (i = 0; i < tarjetasEmpleados.size(); i++) {
-                if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(Constants.ONE_STRING)) {
-                    tarjetasEmpleados.get(i).setTipoTarjeta(Constants.PERMANENT);
-                } else {
-                    tarjetasEmpleados.get(i).setTipoTarjeta(Constants.TEMPORAL);
-                }
+        for (int i = 0; i < tarjetasEmpleados.size(); i++) {
+            if (tarjetasEmpleados.get(i).getTipoTarjeta().equals(Constants.ONE_STRING)) {
+                tarjetasEmpleados.get(i).setTipoTarjeta(Constants.PERMANENT);
+            } else {
+                tarjetasEmpleados.get(i).setTipoTarjeta(Constants.TEMPORAL);
             }
-
-
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST_CARD, e);
-            throw e;
         }
+
         return tarjetasEmpleados;
     }
 
@@ -276,24 +266,17 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      */
     public List<TarjetasControlAccesoDTO> getAllCardsFromRaspberrys() throws IntranetException, ParseException {
 
-        List<TarjetasControlAccesoDTO> listaTarjetasCuenca;
-        List<TarjetasControlAccesoDTO> listaTarjetasMadrid;
         List<TarjetasControlAccesoDTO> listaTarjetas = new ArrayList<>();
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        try {
-            // Obtiene las tarjetas de las Raspberrys
-            listaTarjetasCuenca = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION, userLoggedIn);
-            listaTarjetasMadrid = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION2, userLoggedIn);
+        // Obtiene las tarjetas de las Raspberrys
+        List<TarjetasControlAccesoDTO> listaTarjetasCuenca = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION, userLoggedIn);
+        List<TarjetasControlAccesoDTO> listaTarjetasMadrid = getAccessControlCardsBySite(Constants.CONTROL_LOCALIZACION2, userLoggedIn);
 
-            listaTarjetas.addAll(listaTarjetasCuenca);
-            listaTarjetas.addAll(listaTarjetasMadrid);
+        listaTarjetas.addAll(listaTarjetasCuenca);
+        listaTarjetas.addAll(listaTarjetasMadrid);
 
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST_CARD2, e);
-            throw e;
-        }
         return listaTarjetas;
     }
 
@@ -303,20 +286,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
      *
      * @return devuelve la lista de tarjetas de usuarios externos
      */
-    public List<AcTarjetasDTO> getAllActiveExternalUserCards() throws IntranetException {
-
-        List<AcTarjetas> tarjetasInvitados;
-        List<AcTarjetasDTO> listaDTO;
-        try {
-            // Obtiene los usuarios externos activos
-            tarjetasInvitados = gestionTarjetasRepository.obtenerTarjetasUsuariosExternosActivos();
-            listaDTO = tarjetasInvitados.stream().map(t -> TarjetasUtil.generarAcTarjetasDTO(t)).collect(Collectors.toList());
-
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_LIST_EXTERNAL_USER, e);
-            throw e;
-        }
-        return listaDTO;
+    public List<AcTarjetasDTO> getAllActiveExternalUserCards() {
+        List<AcTarjetas> tarjetasInvitados = gestionTarjetasRepository.obtenerTarjetasUsuariosExternosActivos();
+        return tarjetasInvitados.stream().map(t -> TarjetasUtil.generarAcTarjetasDTO(t)).collect(Collectors.toList());
     }
 
     /**
@@ -540,7 +512,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             //Inserto un registro en la tabla de EM_EMPLEADOS
             EmEmpleados empleado;
             empleado = empleadosRepository.findByIdCiaEmpleado(acTarjetas.getIdCiaEmpleado())
-                            .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
             empleadosRepository.updateEmployee(empleado.getIdCiaEmpleado(), acTarjetas.getTarjeta(), acTarjetas.getAccesoCPD(),
                     acTarjetas.getAccesoAlmacen(), empleado.getHorasSemanales(), empleado.getFechaAltaCia(),
@@ -1089,7 +1061,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         try {
             for (AcTarjetas tarjetaDDBB : tarjetasDDBB) {
                 empleado = empleadosRepository.findByIdCiaEmpleado(tarjetaDDBB.getIdCiaEmpleado())
-                                .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
 
                 log.info(LOG_EMPLOYEE_DISCHARGED +
                                 LogConstants.LOG_INFO_CARD_DISABLE, userLogged, empleado.getIdCiaEmpleado(),

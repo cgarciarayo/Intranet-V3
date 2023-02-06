@@ -11,12 +11,12 @@ public interface SectoresService {
 
     CtSectores getSector(Integer idSector, String userLoggedIn) throws IntranetException;
 
-    CtSectores createSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
+    CtSectores createSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException;
 
-    CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
+    CtSectores updateSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException;
 
-    CtSectores bajaSector(Integer idSector, String userLoggedIn) throws Exception;
+    CtSectores bajaSector(Integer idSector, String userLoggedIn) throws IntranetException;
 
-    CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws Exception;
+    CtSectores activarSector(CtSectores ctSectores, String userLoggedIn) throws IntranetException;
 
 }

@@ -47,9 +47,6 @@ public class CompromisosServiceImpl implements CompromisosService {
         try {
             List<CtCompromisos> allCompromisos = compromisoRepository.findAll();
             log.debug(LogConstants.LOG_COMPROMISOS_SIZE, userLoggedIn, allCompromisos != null ? allCompromisos.size() : 0);
-            if (allCompromisos == null) {
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
-            }
             return allCompromisos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -146,43 +143,36 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
-            if(compromiso != null){
-                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
-                validateNombre(compromiso.getNombre(), userLoggedIn);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
+            validateNombre(compromiso.getNombre(), userLoggedIn);
 
-                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
+            log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
 
-                //Comprobar que el nuevo nombre no existiese anteriormente
-                CtCompromisos existeConOtroNombre = null;
-                existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
+            //Comprobar que el nuevo nombre no existiese anteriormente
+            CtCompromisos existeConOtroNombre = null;
+            existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
-                if(existeConOtroNombre != null){
-                    log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST, userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
-                }
-
-                //Comprobar que sea distinto que el nuevo
-                if (!compromiso.getNombre().equals(oldCompromiso.getNombre())) {
-                    oldCompromiso.setNombre(compromiso.getNombre());
-                }
-
-
-                //insertamos última fecha de modificación y el usuario que la está realizando
-                oldCompromiso.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-                compromisoRepository.updateCompromisos(oldCompromiso.getIdCompromiso(),
-                        oldCompromiso.getNombre(), oldCompromiso.getIdCiaUsuarioModi());
-
-            }else{
-                log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            if (existeConOtroNombre != null) {
+                log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST, userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
             }
 
-           CtCompromisos compromisoReturn = compromisoRepository.findById(oldCompromiso.getIdCompromiso()).get();
+            //Comprobar que sea distinto que el nuevo
+            if (!compromiso.getNombre().equals(oldCompromiso.getNombre())) {
+                oldCompromiso.setNombre(compromiso.getNombre());
+            }
+
+            //insertamos última fecha de modificación y el usuario que la está realizando
+            oldCompromiso.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+            compromisoRepository.updateCompromisos(oldCompromiso.getIdCompromiso(),
+                    oldCompromiso.getNombre(), oldCompromiso.getIdCiaUsuarioModi());
+
+            CtCompromisos compromisoReturn = compromisoRepository.findById(oldCompromiso.getIdCompromiso()).get();
 
             log.debug(LogConstants.LOG_CT_COMPROMISOS, userLoggedIn, compromiso);
 
-            return  compromisoReturn;
+            return compromisoReturn;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
@@ -238,7 +228,7 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
-            if(compromiso != null){
+            if (compromiso != null) {
                 validateNombre(compromiso.getNombre(), userLoggedIn);
 
                 //Actualizamos fecha de baja
@@ -247,11 +237,10 @@ public class CompromisosServiceImpl implements CompromisosService {
                 compromisoRepository.save(oldCompromiso);
 
                 return oldCompromiso;
-            }else{
+            } else {
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
-
 
 
         } catch (Exception e) {
@@ -260,6 +249,7 @@ public class CompromisosServiceImpl implements CompromisosService {
             throw e;
         }
     }
+
     /**
      * Metodo que obtiene un compromiso a partir de su id
      *
