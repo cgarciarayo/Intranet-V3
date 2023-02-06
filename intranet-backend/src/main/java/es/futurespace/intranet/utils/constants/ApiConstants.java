@@ -1001,7 +1001,7 @@ public class ApiConstants {
     /**
      * The constant ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH.
      */
-    public static final String ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH = PATH + "altaEstadosProyecto";
+    public static final String ESTADOS_PROYECTO_CONTROLLER_ACTIVAR_ESTADO_PROYECTO_PATH = PATH + "activarEstadosProyecto";
 
     /////////////////////////////ESTADOS OFERTA CONTROLLER///////////////////////////////
 
@@ -1025,7 +1025,7 @@ public class ApiConstants {
      */
     public static final String ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH = PATH + "estadoOferta/{idEstadoOferta}";
 
-    public static final String ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH = PATH + "altaEstadoOferta";
+    public static final String ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH = PATH + "activarEstadoOferta";
 
     /////////////////////////////EMPLEADOS CONTROLLER///////////////////////////////
 
