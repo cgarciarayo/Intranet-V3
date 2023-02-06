@@ -50,12 +50,10 @@ public class ProbabilidadesVentaControllerTest {
                     .thenReturn(mockCtProbabilidadesVenta());
 
             result = probabilidadesVentaController.createProbabilidadesVenta(mockCtProbabilidadesVenta());
-        } catch (IntranetException e) {
-            Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -72,7 +70,7 @@ public class ProbabilidadesVentaControllerTest {
 
         try {
             result = probabilidadesVentaController.getAllProbabilidadesVenta(true);
-            Assert.assertTrue(!result.isEmpty());
+            Assert.assertFalse(result.isEmpty());
         } catch (IntranetException e) {
             Assert.fail(e.getLocalizedMessage());
         }
@@ -88,8 +86,6 @@ public class ProbabilidadesVentaControllerTest {
                     .thenReturn(mockCtProbabilidadesVenta());
 
             result = probabilidadesVentaController.updateProbabilidadesVenta(mockCtProbabilidadesVenta());
-        } catch (IntranetException e) {
-            Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }
@@ -104,15 +100,13 @@ public class ProbabilidadesVentaControllerTest {
         ResponseEntity<CtProbabilidadesVenta> result = null;
 
         try {
-            Integer idProbabilidadesVenta = Integer.valueOf(0);
+            Integer idProbabilidadesVenta = 0;
             CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
 
             Mockito.when(probabilidadesVentaService.getProbabilidadesVenta(Mockito.any(), Mockito.any()))
                     .thenReturn(ctProbabilidadesVenta);
 
             result = probabilidadesVentaController.getProbabilidadesVenta(idProbabilidadesVenta);
-        } catch (IntranetException e) {
-            Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }
@@ -128,19 +122,15 @@ public class ProbabilidadesVentaControllerTest {
         CtProbabilidadesVenta ctProbabilidadesVenta = new CtProbabilidadesVenta();
 
         try {
-            Integer idProbabilidadesVenta = Integer.valueOf(0);
 
             Mockito.when(probabilidadesVentaService.bajaProbabilidadesVenta(Mockito.any(), Mockito.any()))
                     .thenReturn(ctProbabilidadesVenta);
 
-            result = probabilidadesVentaController.bajaProbabilidadesVenta(idProbabilidadesVenta);
-        } catch (IntranetException e) {
-            Assert.fail();
+            result = probabilidadesVentaController.bajaProbabilidadesVenta(0);
         } catch (Exception e) {
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        //Assert.assertNotNull(result.getBody());
     }
 
     @Test

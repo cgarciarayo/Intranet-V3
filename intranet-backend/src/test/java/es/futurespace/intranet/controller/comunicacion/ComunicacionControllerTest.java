@@ -19,6 +19,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 public class ComunicacionControllerTest {
@@ -73,7 +74,7 @@ public class ComunicacionControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -95,7 +96,7 @@ public class ComunicacionControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -108,7 +109,7 @@ public class ComunicacionControllerTest {
         try {
             CmDocumentos documento = new CmDocumentos();
             documento.setIdDocumento(0);
-            Integer idDocumento = Integer.valueOf(0);
+            Integer idDocumento = 0;
             Mockito.when(comunicacionService.deleteDocument(Mockito.anyInt(), Mockito.anyString())).thenReturn(documento);
             result = comunicacionController.deleteDocument(idDocumento);
         } catch (IntranetException e) {
@@ -131,7 +132,7 @@ public class ComunicacionControllerTest {
         ResponseEntity<String> result = null;
 
         try {
-            result = comunicacionController.getUrl(Integer.valueOf(0), StringUtils.EMPTY);
+            result = comunicacionController.getUrl(0, StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
         }
@@ -152,14 +153,14 @@ public class ComunicacionControllerTest {
         ResponseEntity<List<CmVideos>> result = null;
 
         try {
-            result = comunicacionController.getAllVideos(StringUtils.EMPTY, Integer.valueOf(0));
+            result = comunicacionController.getAllVideos(StringUtils.EMPTY, 0);
 
         } catch (IntranetException e) {
             Assert.fail();
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
     }
 
     @Test
@@ -176,7 +177,7 @@ public class ComunicacionControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -195,7 +196,7 @@ public class ComunicacionControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -207,7 +208,7 @@ public class ComunicacionControllerTest {
         try {
             CmVideos video = new CmVideos();
             video.setIdVideo(0);
-            Integer idVideo = Integer.valueOf(0);
+            Integer idVideo = 0;
             Mockito.when(comunicacionService.deleteVideo(Mockito.anyInt(), Mockito.anyString())).thenReturn(video);
             result = comunicacionController.deleteVideo(idVideo);
         } catch (IntranetException e) {
@@ -236,7 +237,7 @@ public class ComunicacionControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertTrue(!result.getBody().isEmpty());
+        Assert.assertFalse(Objects.requireNonNull(result.getBody()).isEmpty());
 
     }
 

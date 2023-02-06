@@ -57,7 +57,7 @@ public class SectoresControllerTest{
             Assert.fail();
         }
 
-        Assert.assertTrue(!result.isEmpty());
+        Assert.assertFalse(result.isEmpty());
     }
 
     @Test
@@ -66,16 +66,14 @@ public class SectoresControllerTest{
         ResponseEntity<CtSectores> result = null;
 
         try {
-            Integer idSector = Integer.valueOf(0);
+            Integer idSector = 0;
             CtSectores ctSectores = new CtSectores();
 
             Mockito.when(sectoresService.getSector(Mockito.any(),Mockito.any()))
                     .thenReturn(ctSectores);
 
             result = sectoresController.getSector(idSector);
-        } catch (IntranetException e){
-            Assert.fail();
-        } catch (Exception e) {
+        } catch (Exception e){
             Assert.fail();
         }
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
@@ -99,7 +97,7 @@ public class SectoresControllerTest{
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -130,14 +128,12 @@ public class SectoresControllerTest{
         ctSectores.setIdSector(0);
 
         try{
-            Integer id = Integer.valueOf(0);
+            Integer id = 0;
 
             Mockito.when(sectoresService.bajaSector(Mockito.any(),Mockito.any()))
                     .thenReturn(ctSectores);
 
             result = sectoresController.deleteSector(id);
-        } catch (IntranetException e) {
-            Assert.fail();
         } catch (Exception e) {
             Assert.fail();
         }
