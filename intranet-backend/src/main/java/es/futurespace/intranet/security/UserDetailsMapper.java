@@ -35,7 +35,6 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
     }
 
     public AuthenticatedUser loadByUsername(String username) {
-        log.info("Authenticating {}", username);
         // construimos el email
         Optional<EmEmpleados> userOptional = empleadosRepository.findByEmailAndFechaBajaCiaNull(username + "@futurespace.es");
         // si no se encuentra al empleado, devolver un usuario sin roles
@@ -58,14 +57,12 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
                 .map(authority -> new SimpleGrantedAuthority(authority.getNombre()))
                 .collect(Collectors.toList());
 
-
-        log.info("Authorities {}", StringUtils.join(authorities, ", "));
-
         return new AuthenticatedUser(userOptional.get().getIdCiaEmpleado(), username.toLowerCase(), username.toLowerCase(), authorities, null);
     }
 
     @Override
     public UserDetails mapUserFromContext(DirContextOperations dirContextOperations, String username, Collection<? extends GrantedAuthority> collection) {
+        log.info("Authenticating {}", username);
         AuthenticatedUser user = loadByUsername(username);
         // comprobar si el perfil cargado es sin LDAP
         if (Arrays.asList(activeProfiles.split(",")).contains(Constants.SPRING_PROFILE_NO_LDAP)) {
@@ -75,6 +72,7 @@ public class UserDetailsMapper implements UserDetailsContextMapper {
         if (user.getUid() != Integer.parseInt(dirContextOperations.getStringAttribute("uid"))) {
             return new AuthenticatedUser(null, null, null, Collections.emptyList(), null);
         }
+        log.info("Authorities {}", StringUtils.join(user.getAuthorities().stream().map(GrantedAuthority::getAuthority), ", "));
         // devolver usuario autenticado
         return user;
     }
