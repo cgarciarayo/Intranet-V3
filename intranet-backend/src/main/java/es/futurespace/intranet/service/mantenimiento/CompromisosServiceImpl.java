@@ -11,6 +11,8 @@ import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.logging.Utilities;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
@@ -38,19 +40,18 @@ public class CompromisosServiceImpl implements CompromisosService {
     /**
      * Metodo que obtiene todos los compromisos existentes
      *
-     * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos existentes
      * @throws IntranetException excepcion si no se encuentra ningun compromiso
      */
     @Override
-    public List<CtCompromisos> getAllCompromisos(String userLoggedIn) throws IntranetException {
+    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable) throws IntranetException {
         try {
-            List<CtCompromisos> allCompromisos = compromisoRepository.findAll();
-            log.debug(LogConstants.LOG_COMPROMISOS_SIZE, userLoggedIn, allCompromisos != null ? allCompromisos.size() : 0);
+            Page<CtCompromisos> allCompromisos = compromisoRepository.getCompromisos(pageable, userTextFilter);
+            log.debug(LogConstants.LOG_COMPROMISOS_SIZE, allCompromisos != null ? allCompromisos.getContent().size() : 0);
             return allCompromisos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -58,20 +59,17 @@ public class CompromisosServiceImpl implements CompromisosService {
     /**
      * Metodo que obtiene todos los compromisos activos
      *
-     * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos activos
      */
     @Override
-    public List<CtCompromisos> getCompromisosActiveList(String userLoggedIn) {
+    public Page<CtCompromisos> getCompromisosActivos(String userTextFilter, Pageable pageable) {
         try {
-            List<CtCompromisos> compromisosActivosList = compromisoRepository.searchActives();
-            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, userLoggedIn, compromisosActivosList.size());
-
-            return compromisosActivosList;
-
+            Page<CtCompromisos> compromisosActivos = compromisoRepository.getCompromisosActivos(pageable, userTextFilter);
+            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, compromisosActivos.getContent().size());
+            return compromisosActivos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
+            errorLog.error(ERROR_LOG, Utilities.printStackTrace(e));
             throw e;
         }
     }

@@ -10,6 +10,8 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -71,7 +73,8 @@ public class CompromisosController {
      */
     @GetMapping(value = ApiConstants.COMPROMISOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public ResponseEntity<List<CtCompromisos>> getCompromisos(boolean filtroActivo) throws IntranetException {
+    public ResponseEntity<Page<CtCompromisos>> getCompromisos(boolean filtroActivo, @RequestParam(value = "userTextFilter", required = false,
+            defaultValue = "") String userTextFilter, Pageable pageable) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
@@ -79,13 +82,13 @@ public class CompromisosController {
         try {
             log.info(LogConstants.LOG_GET_CTCOMPROMISOS, userLoggedIn, RequestMethod.GET);
 
-            List<CtCompromisos> compromisosList;
+            Page<CtCompromisos> compromisosPage;
             if (filtroActivo) {
-                compromisosList = compromisosService.getCompromisosActiveList(userLoggedIn);
+                compromisosPage = compromisosService.getCompromisosActivos(userTextFilter, pageable);
             } else {
-                compromisosList = compromisosService.getAllCompromisos(userLoggedIn);
+                compromisosPage = compromisosService.getTodosLosCompromisos(userTextFilter, pageable);
             }
-            return new ResponseEntity<>(compromisosList, HttpStatus.OK);
+            return new ResponseEntity<>(compromisosPage, HttpStatus.OK);
         } catch (IntranetException e) {
             log.info(e);
             throw e;

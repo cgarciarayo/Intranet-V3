@@ -9,12 +9,18 @@ export const compromisosService = {
 }
 
 // executes the request to get all commitments
-function retrieveCommitments (filtroActivo) {
+function retrieveCommitments ( userTextFilter,pageOptions,filtroActivo) {
 
   return AXIOS({
     method: 'get',
     url: '/api/compromiso',
-    params: { filtroActivo: filtroActivo },
+    params: {
+      filtroActivo: filtroActivo,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+      userTextFilter:userTextFilter,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

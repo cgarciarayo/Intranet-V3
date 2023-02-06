@@ -16,50 +16,53 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-cabecera  ref="componenteCabecera"
-                          :page-title="pageTitle" 
-                          :search="search" 
-                          :filter-search-function="filterSearchFunction"
-                          :flag-filter-active="true"
-                          :filter-active-function="getCommitments" 
-                          :flag-search="true"
-                          :add-function="addItem">
+    <componente-cabecera ref="componenteCabecera"
+                         :page-title="pageTitle"
+                         :flag-filter-active="true"
+                         @datosParaBuscar="buscarInformacion"
+                         :flag-search-with-pagination="true"
+                         :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultCommitment"
-                        @guardarDatos="saveItemConfirm" 
-                        :titulo="itemDialogTitle" 
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle"
                         :flagNombre="true"
                         :flagCompromiso="true">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" 
-                      :headers="headers" 
-                      :call-edit="editItem"
-                      :call-delete="deleteItem" 
-                      :call-active-item = "activateItem" ></componente-tabla>
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="elements"
+                                   :call-edit="editItem"
+                                   :call-delete="deleteItem"
+                                   :call-active-item="activateItem"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   @updateData="getCommitments"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
 <script>
-import { compromisosService } from '@/services/mantenimiento/compromisos.service'
-import componenteTabla from "@/components/ComponenteTabla";
+import {compromisosService} from '@/services/mantenimiento/compromisos.service'
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
-  components:{
-    componenteTabla,
+  components: {
+
+    ComponenteTablaPaginacionBack,
     ComponenteCabecera,
     ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
-  data () {
+  data() {
     return {
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -69,11 +72,13 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
+
+      userTextFilter: '',
 
       nuevo: false,
       filterActive: true,
@@ -83,7 +88,7 @@ export default {
       ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -91,8 +96,15 @@ export default {
         idCompromiso: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor" }
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
       ],
       defaultCommitment: {
         nombre: '',
@@ -102,182 +114,198 @@ export default {
         idCompromiso: -1,
         idCiaUsuarioAlta: '',
         idCiaUsuarioModi: ''
-      }
+      },
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
     }
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.getCommitments()
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     filterSearchFunction(search) {
       this.search = search
     },
-    addItem () {
+    addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    deleteItem (item) {
+    deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-      true, true)
-          this.$refs.modalDialog.popUpPromise()
+      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+          true, true)
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.deleteItemConfirm()
             } else if (result.isDismissed) {
               this.closeDelete()
             }
-      })
+          })
     },
-    activateItem (item) {
+    activateItem(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
-          this.$refs.modalDialog.popUpPromise()
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.activateCommitment(item)
             } else if (result.isDenied) {
               this.isPersistent = false
             }
-      })
+          })
     },
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
       this.nuevo = false
       this.dialogSave = false
     },
-    closeDelete () {
+    closeDelete() {
       this.resetearEditedItem()
     },
-    deleteItemConfirm () {
+    deleteItemConfirm() {
       this.deleteCommitment()
       this.closeDelete()
     },
-    saveItemConfirm (editedItem) {
+    saveItemConfirm(editedItem) {
       this.sendCommitment(editedItem)
       this.close()
     },
-    getCommitments () {
+    getCommitments(pageOptions) {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-      this.filterActive = this.$refs.componenteCabecera.filterActive 
+      this.filterActive = this.$refs.componenteCabecera.filterActive
       this.elements = []
-      compromisosService.retrieveCommitments(this.filterActive)
-        .then((response) => {
-          this.dialogLoadSpinner = false
-          this.elements = response.data
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      compromisosService.retrieveCommitments(this.userTextFilter, optionsAux, this.filterActive)
+          .then((response) => {
+            this.dialogLoadSpinner = false
+            this.elements = response.data.content
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+          })
+          .catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    deleteCommitment () {
+    deleteCommitment() {
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
-        .then(() => {
-          this.getCommitments()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then(() => {
+            this.getCommitments()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    activateCommitment (item) {
+    activateCommitment(item) {
       compromisosService.activateCommitment(item)
-        .then(() => {
-          this.getCommitments()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then(() => {
+            this.getCommitments()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    sendCommitment (editedItem) {
+    sendCommitment(editedItem) {
       this.dialogLoadSpinner = true
       this.message = this.$t('lSaving')
       this.editedItem = editedItem
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
-          .then(() => {
-            this.getCommitments()
-            this.dialogLoadSpinner = false
-            this.resetearEditedItem()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-            this.$refs.componenteDialogo.limpiar = true
-          })
-          .catch((error) => {
-            this.dialogLoadSpinner = false
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            this.$refs.componenteDialogo.limpiar = false
-          })
+            .then(() => {
+              this.getCommitments()
+              this.dialogLoadSpinner = false
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+              this.$refs.componenteDialogo.limpiar = true
+            })
+            .catch((error) => {
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$refs.componenteDialogo.limpiar = false
+            })
       } else {
         compromisosService.updateCommitment(this.editedItem)
-          .then(() => {
-            this.getCommitments()
-            this.dialogLoadSpinner = false
-            this.resetearEditedItem()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-            this.$refs.componenteDialogo.limpiar = true
-          })
-          .catch((error) => {
-            this.dialogLoadSpinner = false
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-            this.$refs.componenteDialogo.limpiar = false
-          })
+            .then(() => {
+              this.getCommitments()
+              this.dialogLoadSpinner = false
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+              this.$refs.componenteDialogo.limpiar = true
+            })
+            .catch((error) => {
+              this.dialogLoadSpinner = false
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+              this.$refs.componenteDialogo.limpiar = false
+            })
       }
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultCommitment)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewCommitment') : this.$t('tEditCommitment')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
-    },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  mounted () {
+  mounted() {
     this.getCommitments()
   }
 }
@@ -285,17 +313,16 @@ export default {
 
 <style>
 tbody tr:nth-of-type(odd) {
-   background-color: rgba(0, 0, 0, .03) !important;
+  background-color: rgba(0, 0, 0, .03) !important;
 }
 
-.v-data-table > .v-data-table__wrapper > table > thead > tr > th
-{
-   font-size: 18px !important;
+.v-data-table > .v-data-table__wrapper > table > thead > tr > th {
+  font-size: 18px !important;
 }
 
 
 :focus {
-    outline: none;
+  outline: none;
 }
 
 </style>
