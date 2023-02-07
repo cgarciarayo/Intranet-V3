@@ -112,7 +112,7 @@ public class EstadosProyectoControllerTest {
             Mockito.when(estadosProyectoService.updateEstadosProyecto(Mockito.any()))
                     .thenReturn(ctEstadosProyecto);
 
-            result = estadosProyectoController.actualizarEstadoOferta(ctEstadosProyecto);
+            result = estadosProyectoController.actualizarEstadoProyecto(ctEstadosProyecto);
         } catch (Exception e){
             Assert.fail();
         }

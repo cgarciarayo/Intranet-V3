@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class EstadosOfertaServiceImpl implements EstadosOfertaService {
@@ -92,15 +91,12 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     public CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException {
         CtEstadosOferta oldEstadosOferta = estadoOfertaRepository.findById(estadoOferta.getIdEstadoOferta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
-        // comprobar que el nombre sea distinto que el anterior
-        if (!Objects.equals(estadoOferta.getNombre(), oldEstadosOferta.getNombre())) {
-            oldEstadosOferta.setNombre(estadoOferta.getNombre());
-        }
         // comprobar que el nuevo nombre no existiese anteriormente
         if (estadoOfertaRepository.existsByNombre(estadoOferta.getNombre())) {
             throw new IntranetException(ErroresEnum.ESTADO_OFERTA_ALREADY_EXIST);
         }
-        // insertamos el usuario que la está realizando la modificación
+        oldEstadosOferta.setNombre(estadoOferta.getNombre());
+        // insertamos el usuario que le está realizando la modificación
         oldEstadosOferta.setIdCiaUsuarioModi(principal.getLoggedIdCia());
         // actualizamos el objeto en base de datos
         return estadoOfertaRepository.save(oldEstadosOferta);
@@ -130,13 +126,13 @@ public class EstadosOfertaServiceImpl implements EstadosOfertaService {
     /**
      * Da de baja un estado de oferta con el estadoOferta de entrada
      *
-     * @param idEstadoProyecto Objeto asociado a un estado de oferta
+     * @param idEstadoOferta Objeto asociado a un estado de oferta
      * @return CtEstadosOferta Objeto estado de oferta con fecha de baja actualizada
      * @throws IntranetException ESTADO_OFERTA_NOT_FOUND, ID_ESTADO_OFERTA_NULL
      */
     @Override
-    public CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws IntranetException {
-        CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoProyecto)
+    public CtEstadosOferta bajaEstadosOferta(Integer idEstadoOferta) throws IntranetException {
+        CtEstadosOferta estadosOferta = estadoOfertaRepository.findById(idEstadoOferta)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.ESTADO_OFERTA_NOT_FOUND));
         // actualizamos el usuario que lo ha dado de baja
         estadosOferta.setIdCiaUsuarioBaja(principal.getLoggedIdCia());

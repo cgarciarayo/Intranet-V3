@@ -1,19 +1,26 @@
 package es.futurespace.intranet.controller.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtEstadosOferta;
+import es.futurespace.intranet.entity.mantenimiento.CtEstadosProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.EstadosOfertaService;
+import es.futurespace.intranet.utils.HeaderUtil;
+import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.LogConstants;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
+@CrossOrigin
+@Log4j2
 @RequestMapping(ApiConstants.API_PATH)
 public class EstadosOfertaController {
 
@@ -33,10 +40,20 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo crearse
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PostMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> createEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
-        return ResponseEntity.ok(estadosOfertaService.createEstadoOferta(estadoOferta));
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            CtEstadosOferta retrievedES = estadosOfertaService.createEstadoOferta(estadoOferta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtEstadosOferta.class.getName(),
+                    retrievedES.getIdEstadoOferta().toString())).body(retrievedES);
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
     }
 
 
@@ -67,11 +84,21 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si el estadoOferta no pudo actualizarse
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @PutMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> updateEstadoOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
-        return ResponseEntity.ok(estadosOfertaService.updateEstadoOferta(estadoOferta));
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.debug(LogConstants.LOG_DEBUG_RESTREQUESTOFERTACONTROLLER, userLoggedIn, RequestMethod.PUT);
+            CtEstadosOferta retrievedES = estadosOfertaService.updateEstadoOferta(estadoOferta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
+                    estadoOferta.getIdEstadoOferta().toString())).body(retrievedES);
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
     }
 
     /**
@@ -113,17 +140,37 @@ public class EstadosOfertaController {
      * - ResponseEntity con status 401 (Unauthorized) si el usuario no esta logeado,
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo dar de baja el estado de oferta
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     @DeleteMapping(value = ApiConstants.ESTADOSOFERTACONTROLLER_ACTUALIZARFECHABAJAESTADOOFERTAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaEstadoOferta(@PathVariable Integer idEstadoOferta) throws IntranetException {
-        estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
-        return ResponseEntity.ok().build();
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            CtEstadosOferta ctEstadosOferta = estadosOfertaService.bajaEstadosOferta(idEstadoOferta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtEstadosOferta.class.getName(),
+                    ctEstadosOferta.toString())).build();
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
     }
 
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+
     @PutMapping(value = ApiConstants.ESTADOS_OFERTA_CONTROLLER_ACTIVAR_ESTADO_OFERTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtEstadosOferta> activarEstadosOferta(@RequestBody CtEstadosOferta estadoOferta) throws IntranetException {
-        return ResponseEntity.ok(estadosOfertaService.activarEstadosOferta(estadoOferta));
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_ESTADOOFERTA, userLoggedIn, RequestMethod.PUT);
+            CtEstadosOferta retrievedEstadosOferta = estadosOfertaService.activarEstadosOferta(estadoOferta);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtEstadosOferta.class.getName(),
+                    estadoOferta.getIdEstadoOferta().toString())).body(retrievedEstadosOferta);
+        } catch (IntranetException e) {
+            log.error(e);
+            throw e;
+        }
     }
 }

@@ -49,7 +49,7 @@ function activateSector (sector) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaSectores',
+    url: '/api/activarSectores',
     data: sector,
     headers: {
       'Content-Type': 'application/json',

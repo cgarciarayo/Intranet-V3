@@ -151,11 +151,10 @@ public class SectoresServiceImpl implements SectoresService {
             log.debug(LogConstants.LOG_UPDATE_ID_SECTOR, userLoggedIn, ctSectores.getIdSector());
 
 
-            //actualizamos fecha de alta y de baja y el usuario que la está realizando
+            //actualizamos fecha de baja y el usuario que la está realizando
             oldCtSectores.setFechaBaja(null);
             oldCtSectores.setIdCiaUsuarioBaja(null);
             oldCtSectores.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-            oldCtSectores.setFechaAlta(new Date(System.currentTimeMillis()));
             sectoresRepository.save(oldCtSectores);
 
             return oldCtSectores;
