@@ -32,9 +32,6 @@
                   :exportFunction="confirmExport"
                   @getDataFromChildAndSearch="searchIAs"
                   />
-
-
-
     <v-col v-for="(value, index) in this.dataTable"  :key="value.index" class="class_tables_consultaIAs">
       <ComponenteTablaConsultaIAs :headersFinal="headersFinal" :injected-items="value" :total="imputacionesTotalesTodosLosProyectos[index]"
                                   :info-general="claves[index]"
@@ -143,6 +140,7 @@ export default {
     },
 
     searchIAs(Employees) {
+      
         //activamos el LoadSpinner
         this.dialogLoadSpinner = true
         this.message = this.$t('lPerformingSearch')

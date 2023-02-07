@@ -65,7 +65,6 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 public class ImputacionesActividadServiceImpl implements ImputacionesActividadService {
 
     private static final Logger log = LogManager.getLogger(ImputacionesActividadServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
 
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
@@ -1753,10 +1752,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     ias = imputacionesProyectosRepository.getIAsByIdsRT(idRTList, fechaInicio, fechaFin);
                 } else if (!idUnidadEjecucionList.isEmpty()) {
                     ias = imputacionesProyectosRepository.getIAsByExecutionUnit(idUnidadEjecucionList, fechaInicio, fechaFin);
-                } else if (idEmpleadoList.isEmpty()) {
+                } else if (idEmpleadoList.isEmpty() && idProyectoList.isEmpty()) {
                     idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
                     ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
-                } else {
+                } else if(!idProyectoList.isEmpty()){
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAdmin(fechaInicio,fechaFin,idProyectoList);
+                }
+                else {
                     ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
                 }
                 break;
