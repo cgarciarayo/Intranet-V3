@@ -38,7 +38,7 @@ function addPosition (position) {
 function eliminarPuesto (id) {
 
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/puestos/' + id,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
