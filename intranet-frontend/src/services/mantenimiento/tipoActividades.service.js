@@ -51,7 +51,7 @@ function activateTipoActividad (tipoActividad) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaTipoActividad',
+    url: '/api/activarTipoActividad',
     data: tipoActividad,
     headers: {
       'Content-Type': 'application/json',
