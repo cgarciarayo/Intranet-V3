@@ -1013,9 +1013,12 @@ public class LogConstants {
     public static final String LOG_CREATE_COMPROMISOESTADOSOFERTA = "[{}] {} -  create compromiso";
     public static final String LOG_GET_ALLESTADOSOFERTA = "[{}] {} -  getAll estadosOferta";
     public static final String LOG_UPDATE_ESTADOOFERTA = "[{}] {} -  update estadoOferta";
-    public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  alta estadoOferta";
+    public static final String LOG_ACTIVAR_ESTADOOFERTA = "[{}] {} -  activar estadoOferta";
 
     public static final String LOG_GET_ESTADOOFERTA = "[{}] {} -  get estadoOferta";
+
+    public static final String LOG_DEBUG_RESTREQUESTOFERTACONTROLLER = "[{}] {}  REST request to update ctEstadosOferta : {}";
+
 
     //////////////////////EstadosProyecto controller//////////////////////
     public static final String LOG_DEBUG_RESTREQUESTPROYECTOCONTROLLER = "[{}] {}  REST request to update ctEstadosProyecto : {}";
