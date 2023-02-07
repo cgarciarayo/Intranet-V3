@@ -315,7 +315,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
         // Colores de fondo
         switch (estadoImputacion) {
             case DISTINTAS_HORAS:
-                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.PINK.getIndex());
                 break;
             case PENDIENTE:
                 backgroundStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
@@ -327,7 +327,7 @@ public class ConsultaIAsEmpleadoExcelView extends AbstractXlsxView {
                 backgroundStyle.setFillForegroundColor(IndexedColors.LIGHT_BLUE.getIndex());
                 break;
             case RECHAZADA:
-                backgroundStyle.setFillForegroundColor(IndexedColors.PINK.getIndex());
+                backgroundStyle.setFillForegroundColor(IndexedColors.RED.getIndex());
                 break;
             case MODIFICADA:
                 backgroundStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
