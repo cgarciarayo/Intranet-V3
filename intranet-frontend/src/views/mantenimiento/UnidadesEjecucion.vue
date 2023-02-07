@@ -232,7 +232,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false) 
           })
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)

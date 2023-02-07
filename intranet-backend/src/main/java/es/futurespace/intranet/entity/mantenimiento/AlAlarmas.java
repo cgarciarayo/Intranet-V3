@@ -33,7 +33,7 @@ public class AlAlarmas {
     @Column(name = "asunto", length = 100, nullable = false)
     private String asunto;
 
-    @Column(name = "plantilla", length = 2000, nullable = false)
+    @Column(name = "plantilla", length = 2000)
     private String plantilla;
 
     @Column(name = "fechaBaja")
