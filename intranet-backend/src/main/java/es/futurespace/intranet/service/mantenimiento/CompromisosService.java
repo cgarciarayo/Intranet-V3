@@ -5,8 +5,6 @@ import es.futurespace.intranet.exception.IntranetException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import java.util.List;
-
 /**
  * Interfaz con los metodos para la gestion de operaciones relativas a Compromisos
  */
