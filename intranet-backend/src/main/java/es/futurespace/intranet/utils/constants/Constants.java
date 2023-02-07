@@ -194,8 +194,6 @@ public final class Constants {
 
     public static final String ESTADO_FECHA3 = "calendarios";
 
-    public static final String NOMBRE_DIA_FUTURE = "Dia Future";
-    public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
     public static final Integer ESTADO_PENDIENTE=1;
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
@@ -535,6 +533,33 @@ public final class Constants {
      * The constant Clave del refresh token.
      */
     public static final String REFRESH_TOKEN = "refreshtoken";
+
+    // VACACIONES
+
+    /**
+     * The constant NOMBRE_DIA_FUTURE.
+     */
+    public static final String NOMBRE_DIA_FUTURE = "Dia Future";
+
+    /**
+     * The constant NOMBRE_DIA_FESTIVO.
+     */
+    public static final String NOMBRE_DIA_FESTIVO = "Dia Festivo";
+
+    /**
+     * The constant NOMBRE_DIA_CADUCIDAD.
+     */
+    public static final String NOMBRE_DIA_CADUCIDAD = "Caducidad";
+
+    /**
+     * The constant ENTITY_NAME_SOLICITUDES.
+     */
+    public static final String ENTITY_NAME_SOLICITUDES = "VC_SOLICITUDES_VACACIONES";
+
+    /**
+     * The constant ENTITY_NAME_VALIDACIONES.
+     */
+    public static final String ENTITY_NAME_VALIDACIONES = "VC_VALIDACIONES";
 
 }
 

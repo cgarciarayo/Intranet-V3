@@ -9,8 +9,7 @@ import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.core.io.Resource;
@@ -30,19 +29,17 @@ import java.util.List;
 
 @Controller
 @RequestMapping(ApiConstants.OFERTASCONTROLLER_PATH)
-@CrossOrigin
+@Log4j2
 public class OfertasController {
-
-    private final Logger log = FsLogManager.getLogger(OfertasController.class);
 
     private final OfertasService ofertasService;
 
-    @Autowired
-    private ServletContext servletContext;
+    private final ServletContext servletContext;
 
     @Autowired
-    public OfertasController(OfertasService ofertasService) {
+    public OfertasController(OfertasService ofertasService, ServletContext servletContext) {
         this.ofertasService = ofertasService;
+        this.servletContext = servletContext;
     }
 
     /**
@@ -54,21 +51,17 @@ public class OfertasController {
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_GET_OFERTASPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ofertas, httpStatus);
+            return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
             log.info(e);
             throw e;
-        }
-        catch (Exception e) {
-           throw new IntranetException(PrOfertas.class,idProyecto);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -81,19 +74,13 @@ public class OfertasController {
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        try {
-            log.info(LogConstants.LOG_GET_PROYECTOSCONOFERTA, userLoggedIn, RequestMethod.GET);
-            List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(idsProyectos, httpStatus);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        log.info(LogConstants.LOG_GET_PROYECTOSCONOFERTA, userLoggedIn, RequestMethod.GET);
+        List<Long> idsProyectos = ofertasService.getOfertasProyectoIdOnly(userLoggedIn);
+        return new ResponseEntity<>(idsProyectos, HttpStatus.OK);
     }
 
     /**
@@ -106,21 +93,17 @@ public class OfertasController {
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_GET_OFERTASBYIDPROYECTO, userLoggedIn, RequestMethod.GET, idProyecto);
             List<PrOfertas> ofertas = ofertasService.findByProyecto(idProyecto, userLoggedIn);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ofertas, httpStatus);
+            return new ResponseEntity<>(ofertas, HttpStatus.OK);
         } catch (IntranetException e){
             log.info(e);
             throw e;
-        }
-        catch (Exception e) {
-            throw new IntranetException(PrOfertas.class,idProyecto);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -133,7 +116,10 @@ public class OfertasController {
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> setBajaOferta(@RequestBody Integer idOferta) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
             Date fechaActual = new Date(System.currentTimeMillis());
@@ -141,9 +127,7 @@ public class OfertasController {
             return new ResponseEntity<>(ofertaDadaDeBaja, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new IntranetException(e);
         }
     }
 
@@ -156,8 +140,8 @@ public class OfertasController {
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_CREAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> altaOfertas(@RequestBody PrOfertas oferta) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
@@ -165,9 +149,7 @@ public class OfertasController {
             return new ResponseEntity<>(ofertasService.altaOferta(oferta, userLoggedIn), HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            throw new IntranetException(e);
         }
     }
 
@@ -180,16 +162,17 @@ public class OfertasController {
     @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> updateOferta(@RequestBody PrOfertas oferta) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_UPDATE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, oferta.getIdOferta());
             PrOfertas ofertaUpdate = ofertasService.editarOferta(oferta, userLoggedIn);
             return new ResponseEntity<>(ofertaUpdate, HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+            throw new IntranetException(e);
         }
     }
 
@@ -202,18 +185,16 @@ public class OfertasController {
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERVACIAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrOfertas> getOfertaVacia() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             log.info(LogConstants.LOG_OBTENER_OFERTASVACIAS, userLoggedIn, RequestMethod.GET);
-            PrOfertas newOffer = new PrOfertas();
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(newOffer, httpStatus);
+            return new ResponseEntity<>(new PrOfertas(), HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            throw new IntranetException(e);
         }
     }
 
@@ -226,8 +207,10 @@ public class OfertasController {
     @PostMapping(value = ApiConstants.OFERTASCONTROLLER_GUARDAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<String> altaOferta(@RequestParam("file") MultipartFile multipartFile) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             if (!multipartFile.isEmpty()) {
                 // Se obtiene la extensión del archivo adjunto a la oferta
@@ -236,24 +219,23 @@ public class OfertasController {
                     return ResponseEntity.status(500).body(null);
             }
             log.info(LogConstants.LOG_CREATE_NUEVAOFERTA, userLoggedIn, RequestMethod.POST, multipartFile.getOriginalFilename());
-            httpStatus = HttpStatus.OK;
             String nombreFichero = ofertasService.subidaNombreFicheroGuardado(multipartFile);
             return new ResponseEntity<>(String.format(Constants.FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS,
-                    nombreFichero), httpStatus);
+                    nombreFichero), HttpStatus.OK);
         } catch (Exception e) {
             log.error(e);
-            throw new IntranetException(PrOfertas.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            throw new IntranetException(e);
         }
     }
 
     /**
      * GET - Se obtiene un fichero a partir del directorio local para descargarlo desde el front
      *
-     * @param urlFichero
-     * @return
-     * @throws IOException
+     * TODO: LLEVAR LOGICA A LA CAPA DE SERVICIO
+     *
+     * @param urlFichero url del fichero
+     * @return fichero
+     * @throws IOException excepcion
      */
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_DESCARGAR_PATH)
     public ResponseEntity<InputStreamSource> descargaOferta(@RequestParam String urlFichero) throws IOException, IntranetException {
@@ -261,7 +243,6 @@ public class OfertasController {
         Resource resource;
         try {
             resource = ofertasService.descargaFicheroGuardadPorNombre(urlFichero);
-
         } catch(NoSuchFileException e){
             log.error(e);
             throw new IntranetException(ErroresEnum.FILE_NOT_FOUND);

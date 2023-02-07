@@ -4,20 +4,16 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.CuentaBancariaService;
 import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 
 /**
@@ -25,9 +21,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPO
  */
 @RestController
 @RequestMapping(ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_PATH)
+@Log4j2
 public class SolicitudCambioCuentaBancariaController {
-
-    private static final Logger log = FsLogManager.getLogger(SolicitudCambioCuentaBancariaController.class);
 
     private final CuentaBancariaService cuentaBancariaService;
 
@@ -49,13 +44,12 @@ public class SolicitudCambioCuentaBancariaController {
     @RequestMapping(value =ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_MOSTRARCUENTAEMPLEADO_PATH,
             method = RequestMethod.GET)
     public String showCuentaBancaria(@RequestParam(required = false) Integer idCiaEmpleado) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         EmEmpleados empleadoLogeado = empleadosService.obtenerEmpleadoAutenticado();
 
-        log.info(LogConstants.LOG_GET_CUENTABANCARIA,
-                SecurityUtils.getCurrentUserLogin(),
-                RequestMethod.GET);
         try {
+            log.info(LogConstants.LOG_GET_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.GET);
+
             String encriptadaBBDD;
             String encriptadaFront;
 
@@ -65,18 +59,18 @@ public class SolicitudCambioCuentaBancariaController {
             } else {
                 encriptadaBBDD = empleadoLogeado.getCuentaBancaria();
             }
+
             if (encriptadaBBDD == null || encriptadaBBDD.equals("")) {
                 encriptadaFront = ""; // Si no tiene cuenta almacenada en bbdd lo enviamos vacio (esto hace que no se muestre)
             } else {
                 String cuentaDesencriptadaBBDD = cuentaBancariaService.desencriptarCuentaBancariaBBDD(encriptadaBBDD);
                 encriptadaFront = cuentaBancariaService.encriptarCuentaBancariaFront(cuentaDesencriptadaBBDD);
             }
-            return encriptadaFront;
 
-        } catch (Exception e) {
-            throw new IntranetException(SolicitudCambioCuentaBancariaController.class, idCiaEmpleado);
-        } finally {
-            log.info(FINALLY_RESPONSE, SecurityUtils.getCurrentUserLogin(), httpStatus);
+            return encriptadaFront;
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 
@@ -89,28 +83,21 @@ public class SolicitudCambioCuentaBancariaController {
      *                y que corresponde con el algoritmo de la clase java CryptographyUtils
      * @return
      */
-    @RequestMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH,
-            method = RequestMethod.POST)
+    @PostMapping(value = ApiConstants.SOLICITUDCAMBIOCUENTABANCARIACONTROLLER_ACTUALIZARCUENTAEMPLEADO_PATH)
     @Transactional
-//    @PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')")
     public ResponseEntity<?> updateCuentaBancaria(@RequestBody String nCuenta) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
-
         try {
-            // llamamos al servicio de actualizacion de cuenta bancaria
+            log.info(LogConstants.LOG_UPDATE_CUENTABANCARIA, SecurityUtils.getCurrentUserLogin(), RequestMethod.POST);
             cuentaBancariaService.updateCuentaBancaria(nCuenta);
-        } catch (IntranetException e) {
-
-            return ResponseEntity.badRequest().headers(HeaderUtil.createFailureAlert
-                    (e.getEntityName(), e.getErrorKey(), e.getDefaultMessage())).body(null);
-
         } catch (Exception e) {
-            throw new IntranetException(SolicitudCambioCuentaBancariaController.class, nCuenta);
+            log.error(e);
+            throw new IntranetException(e);
         }
+
         return new ResponseEntity<>(HttpStatus.OK);
     }
 }

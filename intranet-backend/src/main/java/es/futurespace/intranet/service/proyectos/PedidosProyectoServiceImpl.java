@@ -176,13 +176,11 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return el pedido creado
      */
     @Override
-    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws Exception {
+    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
         try {
-
             PrPedidos nuevoPedido = null;
             log.debug(LogConstants.LOG_ORDER, userLoggedIn);
             if (pedido != null) {
-
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                 validateReservedFilenames(pedido.getUri(), userLoggedIn);
                 validateFilenameLength(pedido.getUri(), userLoggedIn);
@@ -221,7 +219,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 }
             }
             return nuevoPedido;
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
@@ -298,7 +296,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @return List<Pedidos>
      * @throws Exception
      */
-    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
+    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws IntranetException {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
             for (PrPedidos pedido : pedidosList) {
@@ -349,36 +347,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 }
             }
             return nuevosPedidos;
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
-     * Método para controlar los errores producidos en los métodos relativos a Pedidos
-     *
-     * @param userLoggedIn usuario logeado
-     * @param idProyecto   identificador del proyecto
-     * @throws Exception Excepción relativa a los errores que puede dar
-     */
-    @Override
-    public void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception {
-        try {
-            if (userLoggedIn != null) {
-                log.error(LogConstants.LOG_EMPLEADO +
-                        LogConstants.LOG_EMPLEADO2, userLoggedIn, idProyecto);
-
-                if (!proyectoRepository.isProyectActive(idProyecto)) {
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
-                }
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_ERROR);
-            } else {
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION);
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -391,7 +361,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws Exception excepción relativa a los errores que puede dar
      */
     @Override
-    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception {
+    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
         try {
             log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
             //Extraemos los datos recibidos
@@ -420,7 +390,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 urlPedidoNew = pedido.getUri();
                 pedidoRepository.editOrder(idPedido, pedido.getUri());
             }
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -436,7 +406,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws Exception excepción relativa a errores
      */
     @Override
-    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception {
+    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws IntranetException {
         try {
             log.info(LogConstants.LOG_PEDIDO5, userLoggedIn);
             if (!listaIds.isEmpty()) {
@@ -444,7 +414,7 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                     deletePedido(listaId, userLoggedIn);
                 }
             }
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
@@ -459,19 +429,13 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
      * @throws Exception excepción relativa a errores
      */
     @Override
-    public void deletePedido(int idPedido, String userLoggedIn) throws Exception {
+    public void deletePedido(int idPedido, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
         try {
-            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
-            try {
-                pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
-
-            } catch (NullPointerException npe) {
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
-            }
-        } catch (Exception e) {
+            pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
+        } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
         }
     }
 
@@ -485,20 +449,15 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
-        try {
-            for (Integer idPedido : idPedidosList) {
-                log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
-                try {
-                    pedidoRepository.deleteById(idPedido);
-                } catch (NullPointerException npe) {
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
-                }
+    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws IntranetException {
+        for (Integer idPedido : idPedidosList) {
+            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
+            try {
+                pedidoRepository.deleteById(idPedido);
+            } catch (NullPointerException e) {
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
         }
     }
 
