@@ -101,7 +101,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.direccion"
-                            :rules="[rules.maxLength100]"
+                            :rules="[rules.validations.required,rules.maxLength100]"
                             :label="$t('lAddress')"
                             append-icon="mdi-map-marker-outline"
                             type="text">
@@ -137,7 +137,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.codigoPostal"
-                            :rules="[rules.validations.numeric, rules.maxLength5]"
+                            :rules="[rules.validations.required,rules.validations.numeric, rules.maxLength5]"
                             :label="$t('lPostalCode')"
                             append-icon="mdi-mailbox-up-outline"
                             type="text">
@@ -147,7 +147,7 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.localidad"
-                            :rules="[rules.maxLength30]"
+                            :rules="[rules.validations.required,rules.maxLength30]"
                             :label="$t('lCity')"
                             append-icon="mdi-map-marker-outline"
                             type="text">

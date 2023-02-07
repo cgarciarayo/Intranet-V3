@@ -4,8 +4,6 @@ import es.futurespace.intranet.entity.mantenimiento.CtTiposProyecto;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposProyectoService;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -15,10 +13,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
-@CrossOrigin
 public class TiposProyectoController {
-    private static final Logger log = LogManager.getLogger(TiposProyectoController.class);
-    private static final String TIPOPROYECTOCONTROLLER_ENTITY_NAME = "Tipo Proyecto Controller";
+
     private final TiposProyectoService tiposProyectoService;
 
     @Autowired
