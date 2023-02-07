@@ -137,4 +137,39 @@ public class CompaniaControllerTest {
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
+
+    @Test
+    public void testBajaCompania(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Void> result = null;
+        CoCompania compania= new CoCompania();
+        compania.setIdCompania(0);
+        try{
+            Mockito.when(companiaService.bajaCompania(Mockito.anyInt(),Mockito.anyString())).
+                    thenReturn(compania);
+            result = companiaController.bajaCompania(0);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+    }
+
+
+    @Test
+    public void testActivarCompania(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CoCompania> result = null;
+        CoCompania compania = new CoCompania();
+        compania.setIdCompania(0);
+        try{
+            Mockito.when(companiaService.activarCompania(Mockito.any(),Mockito.anyString())).
+                    thenReturn(compania);
+            result=companiaController.activarCompania(compania);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+
+    }
 }
