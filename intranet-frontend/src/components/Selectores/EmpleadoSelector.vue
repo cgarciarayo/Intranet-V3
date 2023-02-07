@@ -85,6 +85,9 @@ import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagin
 
 const GESTION_PROYECTOS = 'proyectos';
 
+const CONSULTA_IAS = 'consultaIAs';
+const CONSULTA_PL = 'responsableTécnico';
+
 const GET_RT = 'getResponsablesTecnicos';
 const GET_RC = 'getResponsablesComerciales';
 const GET_MANAGERS = 'getManagers';
@@ -229,10 +232,13 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-
+      console.log(this.$route.name)
+      console.log(this.$route.params.originView)
       if (this.$route.name !== GESTION_PROYECTOS) {
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
+        } else if (this.$route.params.originView == CONSULTA_PL ) {
+          this.originView = this.$route.name
         } else {
           if (this.$route.params.originView === undefined) {
             this.originView = this.$route.name
@@ -256,7 +262,7 @@ export default {
         filterActive: this.filterActive,
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
-      }
+      }//$route.name
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
