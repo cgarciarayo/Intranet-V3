@@ -3,8 +3,10 @@
     <componente-cabecera  ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="userTextFilter"
+                          :filter-active-function="filterSearchFunction"
                          :flag-filter-active="true"
                           @datosParaBuscar="buscarInformacion"
+                          :add-function="addItem"
                          :flag-search-with-pagination="true">
     </componente-cabecera>
     <dialog-avisos
@@ -171,6 +173,10 @@ export default {
         this.$refs.modalDialog.popUp()
       }
     },
+    filterSearchFunction(search) {
+      this.userTextFilter = search
+      this.retrieveCompanias()
+    },
     addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
@@ -217,6 +223,9 @@ export default {
       }
       this.nuevo = false
       this.dialogSave = false
+    },
+    cancelEmpleadoSelector() {
+      this.dialogEmpleadoByPuestoSelector = false
     },
     saveEmpleadoSelector(empleado) {
       this.dialogEmpleadoByPuestoSelector = false
@@ -350,6 +359,13 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
+    },
+    filteredElements(){
+      return this.elements.filter((element) => {
+          let toSearch = element.nombre
+          return !this.userTextFilter.toLowerCase().split(' ').some(
+          p => !toSearch.toLowerCase().includes(p))
+        })
     },
     isDark(){
       return this.$vuetify.theme.dark;

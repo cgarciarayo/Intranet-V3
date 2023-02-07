@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtCompromisos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.CompromisosService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -12,6 +13,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -49,7 +54,7 @@ public class CompromisosControllerTest{
         }
 
         Assert.assertNotNull(result.getBody());
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
 
     }
 
@@ -57,21 +62,25 @@ public class CompromisosControllerTest{
     public void testGetCompromisos() {
         MockSecurityTest.mockSecurity();
 
+        Pageable pageable = PageRequest.of(0, 1);
+        ResponseEntity<Page<CtCompromisos>> response = null;
         List<CtCompromisos> ctCompromisosList = new ArrayList<>();
         ctCompromisosList.add(new CtCompromisos());
+        Page<CtCompromisos> compromisosPage =
+                new PageImpl<>(ctCompromisosList, pageable, ctCompromisosList.size());
 
 
-        ResponseEntity<List<CtCompromisos>> result1 = null;
-        ResponseEntity<List<CtCompromisos>> result2 = null;
+        ResponseEntity<Page<CtCompromisos>> result1 = null;
+        ResponseEntity<Page<CtCompromisos>> result2 = null;
 
         try {
-            Mockito.when(compromisosService.getAllCompromisos(Mockito.anyString()))
-                    .thenReturn(ctCompromisosList);
-            Mockito.when(compromisosService.getCompromisosActiveList(Mockito.anyString()))
-                    .thenReturn(ctCompromisosList);
+            Mockito.when(compromisosService.getTodosLosCompromisos(Mockito.anyString(), Mockito.any(Pageable.class)))
+                    .thenReturn(compromisosPage);
+            Mockito.when(compromisosService.getCompromisosActivos(Mockito.anyString(), Mockito.any(Pageable.class)))
+                    .thenReturn(compromisosPage);
 
-           result1 = compromisosController.getCompromisos(true);
-           result2 = compromisosController.getCompromisos(false);
+           result1 = compromisosController.getCompromisos(true, StringUtils.EMPTY, pageable);
+           result2 = compromisosController.getCompromisos(false, StringUtils.EMPTY, pageable);
         } catch (IntranetException e) {
             Assert.fail();
         }

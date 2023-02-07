@@ -25,6 +25,13 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
+    @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
+            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
+            "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
+    Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
+
+
 
     @Modifying
     @Query(value = "UPDATE CoCompania co SET " +

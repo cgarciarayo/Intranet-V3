@@ -59,7 +59,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                            co -> CompaniasUtil.generarCompania(co))
+                            CompaniasUtil::generarCompania)
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -90,7 +90,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
                     userTextFilter);
             return new PageImpl<>(companias.getContent().stream().map(
-                            co -> CompaniasUtil.generarCompaniaDatosNecesarios(co))
+                            CompaniasUtil::generarCompaniaDatosNecesarios)
                     .collect(Collectors.toList()),
                     pageable, companias.getTotalElements());
 
@@ -254,14 +254,7 @@ public class CompaniaServiceImpl implements CompaniaService {
     public Page<CoCompania> getAllCompanias(Pageable pageable, String userTextFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         try {
-            Page<CoCompania> allCompania = companiaRepository.findAll(pageable.previousOrFirst());
-            return allCompania;
-            /*new PageImpl<>(allCompania.getContent().stream().map(
-                            co -> CompaniasUtil.generarCompania(co))
-                    .collect(Collectors.toList()),
-                    pageable, allCompania.getTotalElements());
-
-             */
+            return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));

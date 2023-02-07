@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class EstadosProyectoControllerTest {
 
@@ -59,7 +60,7 @@ public class EstadosProyectoControllerTest {
             Assert.fail();
         }
 
-        Assert.assertTrue(!result1.isEmpty());
+        Assert.assertFalse(result1.isEmpty());
     }
 
     @Test
@@ -80,7 +81,7 @@ public class EstadosProyectoControllerTest {
         }
 
         Assert.assertEquals(HttpStatus.OK, result1.getStatusCode());
-        Assert.assertTrue(!result1.getBody().isEmpty());
+        Assert.assertFalse(Objects.requireNonNull(result1.getBody()).isEmpty());
     }
 
     @Test
@@ -94,12 +95,10 @@ public class EstadosProyectoControllerTest {
                     .thenReturn(ctEstadosProyecto);
 
             result = estadosProyectoController.createEstadosProyecto(ctEstadosProyecto);
-        } catch (IntranetException e){
-            Assert.fail();
-        } catch (Exception e) {
+        } catch (Exception e){
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -114,9 +113,7 @@ public class EstadosProyectoControllerTest {
                     .thenReturn(ctEstadosProyecto);
 
             result = estadosProyectoController.actualizarEstadoOferta(ctEstadosProyecto);
-        } catch (IntranetException e){
-            Assert.fail();
-        } catch (Exception e) {
+        } catch (Exception e){
             Assert.fail();
         }
 
@@ -131,11 +128,10 @@ public class EstadosProyectoControllerTest {
         CtEstadosProyecto ctEstadosProyecto = new CtEstadosProyecto();
 
         try{
-            Integer idEstadoProyecto = Integer.valueOf(0);
             Mockito.when(estadosProyectoService.bajaEstadosProyecto(Mockito.anyInt()))
                     .thenReturn(ctEstadosProyecto);
 
-            result =  estadosProyectoController.darDeBajaEstadoProyecto(Integer.valueOf(0));
+            result =  estadosProyectoController.darDeBajaEstadoProyecto(0);
         } catch (IntranetException e) {
             Assert.fail();
         } catch (Exception e) {

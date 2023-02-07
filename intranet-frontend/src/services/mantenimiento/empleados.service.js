@@ -16,8 +16,6 @@ export const empleadosService = {
   getCountEmpleadoAssigned2Manager,
   getRcs,
   getRts,
-  getManagerUser,
-  getEmployeeByIdCiaManager,
   getSelectorEmpleados,
   bajaEmpleado,
   calculaDiasAPagar,
@@ -39,11 +37,17 @@ function getUserLoggedIn () {
 active = true  -> only active employees
 active = false -> all employees
  */
-function  getAllEmployees (active, originView) {
+function  getAllEmployees (activos, userTextFilter, pageOptions) {
   return AXIOS({
     method: 'get',
     url: '/api/empleados',
-    params: { active: active, originView: originView },
+    params: {
+      activos: activos,
+      userTextFilter: userTextFilter,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')
@@ -312,27 +316,7 @@ function getRcs() {
   })
 }
 
-function getManagerUser () {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleadosDeManager/managerUser',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
-function getEmployeeByIdCiaManager(idCiaManager) {
-  return AXIOS({
-    method: 'get',
-    url: '/api/empleadosDeManager/employeeByManager',
-    params:{idCiaManager:idCiaManager},
-    headers: {
-      Authorization: sessionStorage.getItem('token')
-    }
-  })
-}
 
 
 
