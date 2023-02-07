@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,7 +39,7 @@ public class AlarmaController {
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -67,7 +68,7 @@ public class AlarmaController {
      * @param alAlarmas alarma existente con datos nuevos
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
@@ -96,7 +97,7 @@ public class AlarmaController {
      * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
      */
     @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
         return ResponseEntity.ok(alarmaService.deleteAlarma(idAlarma));
