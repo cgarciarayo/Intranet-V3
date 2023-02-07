@@ -67,7 +67,8 @@
                         <v-text-field class="text-field-class" outlined append-icon="mdi-email-outline"
                                       v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
                                       v-model="editedAlarm.columnasEmail" type="number"
-                                      :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
+                                      :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero]"
+                                      >
                         </v-text-field>
                       </template>
                       <span>{{ $t("ttEmailColumn") }}</span>
