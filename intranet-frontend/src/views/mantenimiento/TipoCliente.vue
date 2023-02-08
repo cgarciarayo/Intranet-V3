@@ -209,7 +209,7 @@ export default {
       tipoclientesService.activateTipoCliente(item)
           .then(() => {
             this.getAllTipoCliente()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateItem'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
