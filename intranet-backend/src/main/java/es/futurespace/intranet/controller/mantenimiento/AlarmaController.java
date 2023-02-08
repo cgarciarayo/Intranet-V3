@@ -96,7 +96,7 @@ public class AlarmaController {
      * @param idAlarma id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
