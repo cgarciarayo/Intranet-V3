@@ -85,6 +85,9 @@ import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagin
 
 const GESTION_PROYECTOS = 'proyectos';
 
+const CONSULTA_IAS = 'consultaIAs';
+const CONSULTA_PL = 'responsableTécnico';
+
 const GET_RT = 'getResponsablesTecnicos';
 const GET_RC = 'getResponsablesComerciales';
 const GET_MANAGERS = 'getManagers';
@@ -233,6 +236,8 @@ export default {
       if (this.$route.name !== GESTION_PROYECTOS) {
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
+        } else if (this.$route.params.originView == CONSULTA_PL ) {
+          this.originView = this.$route.name
         } else {
           if (this.$route.params.originView === undefined) {
             this.originView = this.$route.name

@@ -86,8 +86,8 @@
               'diaFestivo': item.L.tipoJornada === 'Dia Festivo',
               'jornadaIntensivaClass': item.L.tipoJornada === 'Jornada Intensiva' && !isDark,
               'jornadaIntensivaClassDark': item.L.tipoJornada === 'Jornada Intensiva' && isDark,
-               'jornadaReducidaClass': item.L.tipoJornada === 'Jornada Reducida' && !isDark,
-               'jornadaReducidaClassDark': item.L.tipoJornada === 'Jornada Reducida' && isDark}">
+              'jornadaReducidaClass': item.L.tipoJornada === 'Jornada Reducida' && !isDark,
+              'jornadaReducidaClassDark': item.L.tipoJornada === 'Jornada Reducida' && isDark}">
               <v-subheader>{{ $t('hDays.Monday') }}</v-subheader>
               <v-text-field  placeholder="0"
                              v-model="item.L.hora"
@@ -274,7 +274,6 @@
                 <v-text-field v-model="item.L"  readonly dense solo flat background-color="transparent">
                 </v-text-field>
               </template>
-
               <template v-slot:[`item.M`]="{ item }">
                 <v-text-field v-model="item.M"  readonly dense solo flat background-color="transparent">
                 </v-text-field>
@@ -305,15 +304,9 @@
               </template>
             </v-data-table>
           </td>
-          <!-- <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
-            <div>{{ totalSemana }}</div>
-          </td> -->
         </tr>
       </template>
     </v-data-table>
-
-
-
     <v-dialog
         v-model="this.infoHelp"
         width="50%"
@@ -504,6 +497,7 @@ export default {
     },
     setProjectTextField(item) {
 
+      this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
         this.rows.splice(
@@ -550,10 +544,8 @@ export default {
 
     },
     saveProyectoSelector(item) {
-
       //Aquí se guardará la actividad Desarrollo del Proyecto/Producto
       this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
-
       let proyectosSelected = []
       this.rows.forEach((item) =>{ //Guardo en el array los ids de los proeyctos seleccionados
         proyectosSelected.push(item.idProyecto)
@@ -566,7 +558,6 @@ export default {
           this.rows[this.indexItemSelected].idProyecto = 0 //Seteo el proy 0 en caso de que ya existiese la imp al proycto
           this.rowsBeginning = this.rows
         }else{
-
           this.dialogProyectoSelector=false
           let proyecto = {
             actividad: null,
