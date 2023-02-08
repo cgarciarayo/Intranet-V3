@@ -24,7 +24,6 @@
                         :ancho="ancho"
                         :cerrar="close"
                         :dialogo="dialogSave"
-                        :itemPorDefecto="defaultItem"
                         :flagCliente="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
@@ -35,7 +34,7 @@
                         :titulo="itemDialogTitle">
     </componente-dialogo>
     <ComponenteTablaPaginacionBack :headers="headers"
-                                   :elements="filteredElements"
+                                   :elements="elements"
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
@@ -189,6 +188,7 @@ export default {
       this.dialogSave = false
     },
     saveItemConfirm(editedItem) {
+      console.log(this.editedItem)
       this.saveCliente(editedItem)
       this.close()
     },
@@ -258,7 +258,7 @@ export default {
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activaSpinner()
-      if (this.editedItem.idCliente === -1) {
+      if (this.editedItem.idCliente === -1 || null) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
@@ -267,6 +267,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+              this.resetearEditedItem()
               this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
@@ -297,13 +298,6 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return !this.userTextFilter.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;

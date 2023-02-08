@@ -25,8 +25,9 @@
                   </v-text-field>
                 </template>
                 <v-date-picker v-model="editedItem.fechaPublicacion"
-                                locale="es-ES" :first-day-of-week="1"
-                                show-current @input="modalDate = false; fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
+                               locale="es-ES" :first-day-of-week="1"
+                               show-current
+                               @input="modalDate = false; fechaPublicacionFormateada = setSeparatorToDatePickerDays(editedItem.fechaPublicacion)">
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -335,12 +336,12 @@
                   </v-text-field>
                 </template>
                 <v-date-picker @input="calendarioFechaInicio = false"
-                                v-if="calendarioFechaInicio"
-                                v-model="editedItem.fechaAltaCia"
-                                :max="editedItem.fechaBajaCia"
-                                width="300"
-                                locale="es-ES"
-                                first-day-of-week="1">
+                               v-if="calendarioFechaInicio"
+                               v-model="editedItem.fechaAltaCia"
+                               :max="editedItem.fechaBajaCia"
+                               width="300"
+                               locale="es-ES"
+                               first-day-of-week="1">
                 </v-date-picker>
               </v-menu>
             </v-col>
@@ -384,13 +385,13 @@
               <v-tooltip content-class="custom-tooltip" top>
                 <template v-slot:activator="{ on, attrs }">
                   <v-icon v-bind="attrs"
-                      v-on="on"
-                      type="button"
-                      v-clipboard:copy="cuentBancariaRealDescifrada"
-                      v-clipboard:success="onCopy"
-                      v-clipboard:error="onError"
-                      style="margin-top: 4px">
-                      mdi-content-copy
+                          v-on="on"
+                          type="button"
+                          v-clipboard:copy="cuentBancariaRealDescifrada"
+                          v-clipboard:success="onCopy"
+                          v-clipboard:error="onError"
+                          style="margin-top: 4px">
+                    mdi-content-copy
                   </v-icon>
                 </template>
                 <span>{{ $t('ttCopyBankAccountNumber') }}</span>
@@ -409,7 +410,7 @@
                   </v-checkbox>
                 </div>
               </template>
-              <span>{{ $t('tAccessCPDOnlyMadrid')}}</span>
+              <span>{{ $t('tAccessCPDOnlyMadrid') }}</span>
             </v-tooltip>
             <v-tooltip content-class="custom-tooltip" top :disabled="!revisarCPDAlmacenDesactivado">
               <template v-slot:activator="{ on }">
@@ -423,12 +424,12 @@
                   </v-checkbox>
                 </div>
               </template>
-              <span>{{ $t('tAccessAlmacenOnlyMadrid')}}</span>
+              <span>{{ $t('tAccessAlmacenOnlyMadrid') }}</span>
             </v-tooltip>
             <v-checkbox v-if="flagEmpleado"
-                v-model="editedItem.excluidoNotificaciones"
-                :label="$t('lExcludeNotifications')"
-                style="width: fit-content">
+                        v-model="editedItem.excluidoNotificaciones"
+                        :label="$t('lExcludeNotifications')"
+                        style="width: fit-content">
             </v-checkbox>
             <v-col v-if="flagEmpleado" cols="12">
               <h3>{{ $t('tVacations') }}</h3>
@@ -438,7 +439,7 @@
                             class="text-field-class"
                             v-model="editedItem.diasVacacionesPasado"
                             :label="tituloDiasVacacionesPasadas"
-                            type="number"  
+                            type="number"
                             min="0">
               </v-text-field>
             </v-col>
@@ -495,28 +496,28 @@
             <v-col v-if="flagPuestos" cols="12" sm="6">
               <v-text-field outlined
                             append-icon="mdi-currency-eur"
-                            class="text-field-class" 
+                            class="text-field-class"
                             v-model.number="editedItem.costeHora"
                             :rules="[(editedItem.conRentabilidad === false) || rules.validations.required, rules.validations.noNegativeValue ]"
-                            :label="$t('lCostpHour')" 
+                            :label="$t('lCostpHour')"
                             :placeholder="$t('lRequiredPlaceholder')">
               </v-text-field>
             </v-col>
             <div v-if="flagPuestos" class="ml-3">
-              <v-checkbox class="mb-3 mt-n4" 
+              <v-checkbox class="mb-3 mt-n4"
                           v-model="editedItem.conRentabilidad"
                           :label="$t('lWithProfitability')">
               </v-checkbox>
             </div>
             <v-col v-if="flagAltaRoles" cols="12" md="6" sm="6">
-              <v-autocomplete outlined 
+              <v-autocomplete outlined
                               class="text-field-class"
                               append-icon="mdi-account-tie-outline"
-                              :items="roles" 
+                              :items="roles"
                               v-model="rolSeleccionado"
-                              item-text="label" 
+                              item-text="label"
                               item-value="idRol"
-                              :label="$t('lSelectRol')" 
+                              :label="$t('lSelectRol')"
                               v-on:change="guardarRolSelector">
               </v-autocomplete>
             </v-col>
@@ -539,12 +540,12 @@
                                           @saveObjects="guardarRolesEmpleado">
               </componente-tabla-selecable>
             </v-col>
-            <div v-if="flagEditarRoles" class="mt-4"> 
+            <div v-if="flagEditarRoles" class="mt-4">
               <v-col v-for="rol in roles" v-bind:key="rol.idRol" class="mt-n12" cols="12" md="12">
                 <span>
                   <v-checkbox v-model="rolSeleccionadoCheck"
                               :label="rol.label"
-                              :value="rol.idRol" 
+                              :value="rol.idRol"
                               :key="rol.idRol"
                               @change="guardarRolSeleccionadoCheck">
                   </v-checkbox>
@@ -639,13 +640,15 @@
                             :label="$t('lValue')"
                             append-icon="mdi-numeric"
                             type="text">
-                            
+
               </v-text-field>
             </v-col>
           </v-row>
           <v-row class="justify-start">
-              <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
-              <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}"  @click="cerrarDialogo()">{{ $t('bCancel') }}</v-btn>
+            <v-btn class="mr-5 ml-3" color="primary" @click="guardarDatos()">{{ $t('bSave') }}</v-btn>
+            <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cerrarDialogo()">
+              {{ $t('bCancel') }}
+            </v-btn>
           </v-row>
         </v-card>
       </v-form>
@@ -657,11 +660,11 @@
                                          @save="guardarSelectorCliente"
                                          class="elevation-2"/>
     <empleado-by-puesto-selector :dialogEmpleadoByPuestoSelector.sync="dialogEmpleadoByPuestoSelector"
-                                  :empleadoSelected.sync="editedItem.empleadoTAM"
-                                  :singleSelection="true"
-                                  @cancel="cerrarSelectorEmpleado"
-                                  @save="guardarSelectorEmpleado"
-                                  class="elevation-2"/>
+                                 :empleadoSelected.sync="editedItem.empleadoTAM"
+                                 :singleSelection="true"
+                                 @cancel="cerrarSelectorEmpleado"
+                                 @save="guardarSelectorEmpleado"
+                                 class="elevation-2"/>
   </div>
 </template>
 <script>
@@ -672,20 +675,19 @@ import empleadoByPuestoSelector from "./Selectores/EmpleadoByPuestoSelector.vue"
 import dateFormatting from "../mixins/dateFormatting";
 
 export default {
-  components:{
+  components: {
     componenteTablaSelecable,
     ClientesSelectorWithFrontPagination,
     empleadoByPuestoSelector
   },
-  mixins:[dateFormatting],
-  props:{
+  mixins: [dateFormatting],
+  props: {
     ancho: {type: String},
     cerrar: {type: Function},
     dialogo: {type: Boolean},
     directores: {type: Array},
     directorPlaceholder: {type: String},
     headers: {type: Array},
-    itemPorDefecto: {type: Object},
     itemKey: {type: String},
     guardar: {type: Function},
     managers: {type: Array},
@@ -701,7 +703,7 @@ export default {
     tiposCliente: {type: Array},
     tiposVideo: {type: Array},
     titulo: {type: String},
-    
+
     // Flags 
     flagAltaRoles: {type: Boolean},
     flagApellidos: {type: Boolean},
@@ -716,12 +718,12 @@ export default {
     flagNombre: {type: Boolean},
     flagProbabilidad: {type: Boolean},
     flagPuestos: {type: Boolean},
-    flagUE: {type: Boolean}, 
-    flagVideo: {type: Boolean}, 
-    flagValor: {type: Boolean}, 
+    flagUE: {type: Boolean},
+    flagVideo: {type: Boolean},
+    flagValor: {type: Boolean},
   },
-  data () {
-    return{
+  data() {
+    return {
       // Fechas
       calendarioFechaInicio: false,
       calendarioFechaFin: false,
@@ -758,10 +760,10 @@ export default {
           return (value && (value.trim().length <= 25)) || this.$t('lMaxLengthDefault')
         },
         maxLength5: value => {
-          return (value && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')        
+          return (value && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
         },
         maxLength500: value => {
-          return (value && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')        
+          return (value && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
         },
       },
       search: '',
@@ -793,33 +795,32 @@ export default {
     validar() {
       return this.$refs.form.validate()
     },
-    guardarRolSelector(){
+    guardarRolSelector() {
       this.$emit('guardarRolSelector', this.rolSeleccionado)
     },
-    guardarRolesEmpleado(empleados){
+    guardarRolesEmpleado(empleados) {
       this.$emit('guardarRolesEmpleado', empleados)
     },
-    guardarRolSeleccionadoCheck(){
+    guardarRolSeleccionadoCheck() {
       this.$emit('guardarRolSeleccionadoCheck', this.rolSeleccionadoCheck)
     },
     /*Abrir el modal para seleccionar un cliente*/
-    abrirSelectorCliente () {
+    abrirSelectorCliente() {
       this.dialogListaClientes = true
     },
     /*Cuando se cierra el dialogo de elegir un asignamos el cliente al ctContactos*/
-    cerrarSelectorCliente(){
+    cerrarSelectorCliente() {
       this.dialogListaClientes = false
     },
-    guardarSelectorCliente(cliente){
+    guardarSelectorCliente(cliente) {
       this.dialogListaClientes = false
-      if (cliente != null){
+      if (cliente != null) {
         this.editedItem.cliente = cliente
         this.editedItem.idCliente = cliente.idCliente
-      }
-        else{
+      } else {
         this.editedItem.cliente = null
       }
-        this.$refs.selectorClientes.selectedClient = []
+      this.$refs.selectorClientes.selectedClient = []
     },
     cerrarSelectorEmpleado() {
       this.dialogEmpleadoByPuestoSelector = false
@@ -828,146 +829,145 @@ export default {
       this.dialogEmpleadoByPuestoSelector = false
       this.editedItem.empleadoTAM = empleado != null ? empleado : null
     },
-    cambioOficina(){
+    cambioOficina() {
       this.revisarCPDAlmacenDesactivado = !(this.editedItem.idOficina === 1 || this.editedItem.idOficina === 0);
-      if (this.editedItem.idOficina === 2){
-        this.editedItem.accesoCPD=false
+      if (this.editedItem.idOficina === 2) {
+        this.editedItem.accesoCPD = false
         this.editedItem.accesoAlmacen = false
       }
     },
     onCopy: function (e) {
-      alert(this.$t('mAccountNumberCopied')+': ' + e.text)
+      alert(this.$t('mAccountNumberCopied') + ': ' + e.text)
     },
     onError: function (e) {
-      alert(this.$t('mFailCopyAccountNumber')+': ' + e.text)
+      alert(this.$t('mFailCopyAccountNumber') + ': ' + e.text)
     },
-    getTitulosVacaciones (){
+    getTitulosVacaciones() {
       let date = new Date()
       let year = date.getFullYear()
-      let pastYear = year-1
-      let nextYear = year+1
-      this.tituloDiasVacaciones = this.$t('lPendingDays')+' '+year
-      this.tituloDiasVacacionesPasadas = this.$t('lPendingDays')+ ' ' +pastYear
-      this.tituloDiasVacacionesFuturas = this.$t('lPendingDays')+ ' '+ nextYear
+      let pastYear = year - 1
+      let nextYear = year + 1
+      this.tituloDiasVacaciones = this.$t('lPendingDays') + ' ' + year
+      this.tituloDiasVacacionesPasadas = this.$t('lPendingDays') + ' ' + pastYear
+      this.tituloDiasVacacionesFuturas = this.$t('lPendingDays') + ' ' + nextYear
+    },
+    montarObjeto() {
+      if (this.flagCliente) {
+        this.editedItem = {
+          idCliente: -1,
+          numbernombre: null,
+          cif: null,
+          direccion: null,
+          codigoPostal: null,
+          localidad: null,
+          provincia: null,
+          pais: null,
+          telefono1: null,
+          telefono2: null,
+          web: null,
+          exCliente: false,
+          empleadoTAM: null,
+          tipoCliente: null,
+          sector: null,
+        }
+      }
     },
   },
   computed: {
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark
     },
 
+
     iconNombre() {
-      if(this.flagVideo){
+      if (this.flagVideo) {
         return "mdi-video-outline"
-      } else if(this.flagDocumento){
+      } else if (this.flagDocumento) {
         return "mdi-file-document-outline"
-      }
-      else return "mdi-text"
+      } else return "mdi-text"
     },
-    labelNombre(){
-      if(this.flagCompromiso){
+    labelNombre() {
+      if (this.flagCompromiso) {
         return this.$t('lCommitment')
-      }
-      else if(this.flagPuestos){
+      } else if (this.flagPuestos) {
         return this.$t('lPosition')
-      }
-      else return this.$t('lName')
+      } else return this.$t('lName')
     },
-    colsNombre(){
-      if(this.flagCliente || this.flagCompania || this.flagPuestos){
+    colsNombre() {
+      if (this.flagCliente || this.flagCompania || this.flagPuestos) {
         return "6"
-      }
-      else if(this.flagContacto || this.flagEmpleado){
+      } else if (this.flagContacto || this.flagEmpleado) {
         return "3"
-      }
-      else return "12"
+      } else return "12"
     },
-    colsCif(){
-      if(this.flagCliente){
+    colsCif() {
+      if (this.flagCliente) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "6"
-      }
-      else return ""
+      } else return ""
     },
-    colsDireccion(){
-      if(this.flagCliente || this.flagContacto){
+    colsDireccion() {
+      if (this.flagCliente || this.flagContacto) {
         return "6"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsPais(){
-      if(this.flagCliente || this.flagContacto){
+    colsPais() {
+      if (this.flagCliente || this.flagContacto) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsProvincia(){
-      if(this.flagCliente || this.flagContacto){
+    colsProvincia() {
+      if (this.flagCliente || this.flagContacto) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsLocalidad(){
-      if(this.flagCliente || this.flagContacto){
+    colsLocalidad() {
+      if (this.flagCliente || this.flagContacto) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsCodigoPostal(){
-      if(this.flagCliente || this.flagContacto){
+    colsCodigoPostal() {
+      if (this.flagCliente || this.flagContacto) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsTelefono(){
-      if(this.flagCliente || this.flagContacto){
+    colsTelefono() {
+      if (this.flagCliente || this.flagContacto) {
         return "3"
-      }
-      else if(this.flagCompania){
+      } else if (this.flagCompania) {
         return "4"
-      }
-      else return ""
+      } else return ""
     },
-    colsDescripcion(){
-      if(this.flagValor){
+    colsDescripcion() {
+      if (this.flagValor) {
         return "6"
-      }
-      else return ""
+      } else return ""
     },
-    colsType(){
-      if(this.flagValor){
+    colsType() {
+      if (this.flagValor) {
         return "6"
-      }
-      else return ""
+      } else return ""
     },
-    colsKey(){
-      if(this.flagValor){
+    colsKey() {
+      if (this.flagValor) {
         return "6"
-      }
-      else return ""
+      } else return ""
     },
-    colsValue(){
-      if(this.flagValor){
+    colsValue() {
+      if (this.flagValor) {
         return "6"
-      }
-      else return ""
+      } else return ""
     },
   },
   mounted() {

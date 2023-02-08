@@ -293,6 +293,7 @@ export default {
     },
     saveCompania(editedItem) {
       this.editedItem = editedItem
+      this.message = this.$t('lSaving')
       if (this.editedItem.idCompania === -1) {
         companiaService.createCompania(this.editedItem)
             .then(() => {
@@ -301,6 +302,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
+              this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
@@ -359,13 +361,6 @@ export default {
     },
     pageTitle () {
       return this.$route.meta.title
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return !this.userTextFilter.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p))
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;
