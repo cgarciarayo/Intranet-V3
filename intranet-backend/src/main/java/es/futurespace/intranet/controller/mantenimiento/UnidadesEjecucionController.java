@@ -12,6 +12,8 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
+import static es.futurespace.intranet.utils.constants.ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH;
 
 /**
  * Controller para gestionar las unidades de ejecucion
@@ -71,6 +75,24 @@ public class UnidadesEjecucionController {
         return new ResponseEntity<>(unidadesEjecucionService.getAllUnits(), HttpStatus.OK);
     }
 
+    /**
+     * método que devuelve la lista con todas las unidades de ejecucion
+     **/
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
+            Pageable pageable,
+            Boolean activos,
+            @RequestParam(value = "userTextFilter", required = false,
+                    defaultValue = "") String userTextFilter )
+            throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        return new ResponseEntity<>(unidadesEjecucionService.getUnidadesEjecicion(activos, pageable, userTextFilter), HttpStatus.OK);
+    }
+
 
     /**
      * PUT  /unidadesEjecucion
@@ -102,6 +124,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
+
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {

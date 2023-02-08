@@ -5,6 +5,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.UnidadesEjecucionService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -12,12 +13,14 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
 
 public class UnidadesEjecucionControllerTest {
 
@@ -38,7 +41,7 @@ public class UnidadesEjecucionControllerTest {
         ResponseEntity<List<CtUnidadesEjecucion>> result = null;
 
         CtUnidadesEjecucion unidadesEjecucion = new CtUnidadesEjecucion();
-        List<CtUnidadesEjecucion> unidadesEjecucionList = Arrays.asList(unidadesEjecucion);
+        List<CtUnidadesEjecucion> unidadesEjecucionList = Collections.singletonList(unidadesEjecucion);
 
         try {
             Mockito.when(unidadesEjecucionService.getAllUnits())
@@ -50,6 +53,39 @@ public class UnidadesEjecucionControllerTest {
 
         Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result);
+    }
+
+    @Test
+    public void testGetUnidadesEjecucion(){
+        MockSecurityTest.mockSecurity();
+
+        List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
+        Pageable pageable = PageRequest.of(0, 1);
+        ResponseEntity<Page<UnidadesEjecucionDTO>> response = null;
+        Page<UnidadesEjecucionDTO> unidadesEjecucionDTOPage =
+                new PageImpl<>(unidadesEjecucionDTOList, pageable, 0);
+
+        Mockito.when(unidadesEjecucionService.getUnidadesEjecicion(
+                Mockito.anyBoolean(),
+                Mockito.any(Pageable.class),
+                Mockito.anyString()
+        )).thenReturn(unidadesEjecucionDTOPage);
+
+        try {
+            response = unidadesEjecucionController.getUnidadesEjecucion(
+                    pageable,
+                    true,
+                    StringUtils.EMPTY
+            );
+        } catch (IntranetException e) {
+            Assert.fail();
+        }
+
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
+        Assert.assertNotNull(Objects.requireNonNull(response.getBody()).getContent());
+
+
+
     }
 
     @Test
@@ -82,7 +118,7 @@ public class UnidadesEjecucionControllerTest {
 
         unidadesEjecucion.setIdUnidadEjecucion(0);
         unidadesEjecucion.setNombre("prueba");
-        List<CtUnidadesEjecucion> ctUnidadesEjecucionList = Arrays.asList(unidadesEjecucion);
+        List<CtUnidadesEjecucion> ctUnidadesEjecucionList = Collections.singletonList(unidadesEjecucion);
 
         try {
             Mockito.when(unidadesEjecucionService.getUnidadesEjecucionActivasList())

@@ -10,6 +10,9 @@ import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -80,6 +83,20 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     @Override
     public List<CtUnidadesEjecucion> getAllUnits() {
         return unidadEjecucionRepository.findAll();
+    }
+
+    @Override
+    public Page<UnidadesEjecucionDTO> getUnidadesEjecicion(Boolean activos, Pageable pageable, String userTextFilter) {
+        Page<UnidadesEjecucionDTO> unidadesEjecucionDTOPage;
+        Page<CtUnidadesEjecucion> unidadesEjecucions;
+        if(activos){
+            unidadesEjecucions = unidadEjecucionRepository.getUnidadesEjecucionActivas(pageable, userTextFilter);
+            unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
+        }else{
+            unidadesEjecucions = unidadEjecucionRepository.getTodasLasUnidadesEjecucion(pageable, userTextFilter);
+            unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
+        }
+        return unidadesEjecucionDTOPage;
     }
 
     /**
@@ -180,6 +197,33 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         }
 
         return unidadesEjecucionDTOList;
+    }
+
+    /**
+     * Metodo que setea la informacion completa del empleado director y PM (si existe) en la unidad de ejecucion
+     * a partir de los campos idEmpleado
+     *
+     * @param unidadesEjecucion listado de CtUnidadesEjecucion con los campos de director y PM a incluir
+     * @return listado de objetos UnidadesEjecucionDTO con los empleados añadidos
+     */
+    @Override
+    public Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion) {
+
+        List<UnidadesEjecucionDTO> unidadesEjecucionDTOList = new ArrayList<>();
+
+        for (CtUnidadesEjecucion uE : unidadesEjecucion.getContent()) {
+            unidadesEjecucionDTOList.add(new UnidadesEjecucionDTO(uE));
+        }
+
+        for (UnidadesEjecucionDTO u : unidadesEjecucionDTOList) {
+            u.setEmpleadoDirector(findEmpleadoDirector(u));
+            if (u.getIdCiaPM() != null) {
+                u.setEmpleadoPM(this.findEmpleadoPM(u));
+            }
+        }
+
+
+        return new PageImpl<>(unidadesEjecucionDTOList, unidadesEjecucion.getPageable(), unidadesEjecucion.getTotalElements());
     }
 }
 

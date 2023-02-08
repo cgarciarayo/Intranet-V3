@@ -852,6 +852,11 @@ public class ApiConstants {
     public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH = PATH + "lista/unidadesEjecucion";
 
     /**
+     * The constant UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH.
+     */
+    public static final String UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH = PATH + "unidadesEjecucion/paginado";
+
+    /**
      * The constant UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH.
      */
     public static final String UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH = PATH + "unidadesEjecucion/{id}";
