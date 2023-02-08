@@ -36,7 +36,7 @@ public class TipoClienteController {
      * new tipoCliente, or with status 400 (Bad Request) if the
      * tipoCliente has already an ID
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.TIPOCLIENTECONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposCliente> createTipoCliente(@RequestBody CtTiposCliente tipoCliente) throws IntranetException {
         return ResponseEntity.ok(tipoClienteService.createTipoCliente(tipoCliente));
