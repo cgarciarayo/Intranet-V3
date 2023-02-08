@@ -41,6 +41,7 @@
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :call-delete="deleteItem"
+                                   :call-active-item = "activateItem"
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    @updateData="getEU"
@@ -229,7 +230,7 @@ export default {
       unidadesEjecucionService.activateUnidadEjecucion(item)
           .then(() => {
             this.getEU()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
