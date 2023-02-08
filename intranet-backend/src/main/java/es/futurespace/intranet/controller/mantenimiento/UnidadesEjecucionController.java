@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static es.futurespace.intranet.utils.constants.ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH;
+
 /**
  * Controller para gestionar las unidades de ejecucion
  */
@@ -77,7 +79,7 @@ public class UnidadesEjecucionController {
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
-    @GetMapping(value = "/unidadesEjecucion/paginado", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
             Pageable pageable,
             Boolean activos,
