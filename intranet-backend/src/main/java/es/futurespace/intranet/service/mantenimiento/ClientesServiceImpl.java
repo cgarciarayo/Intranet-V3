@@ -15,9 +15,7 @@ import es.futurespace.intranet.utils.clientes.ClientesUtil;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,16 +26,15 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
+@Log4j2
 public class ClientesServiceImpl implements ClientesService {
-
-    private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final AuthenticationFacade principal;
 
@@ -75,7 +72,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -93,7 +89,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -112,7 +107,6 @@ public class ClientesServiceImpl implements ClientesService {
             return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -163,7 +157,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -187,7 +180,6 @@ public class ClientesServiceImpl implements ClientesService {
             return clienteRepository.save(cliente);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -221,7 +213,6 @@ public class ClientesServiceImpl implements ClientesService {
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -275,14 +266,6 @@ public class ClientesServiceImpl implements ClientesService {
             }
 
         }
-        //Validación CIF
-        //TODO: Determinar si se quiere validar la obligatoriedad del CIF
-        /*if (cliente.getCif() == null) {
-            log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CIF_NULL);
-        }*/
 
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());

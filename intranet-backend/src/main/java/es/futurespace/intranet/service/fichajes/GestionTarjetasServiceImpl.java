@@ -14,11 +14,10 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
 import es.futurespace.intranet.utils.tarjetas.TarjetasUtil;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.codec.binary.Base64;
-import org.apache.logging.log4j.Logger;
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -54,11 +53,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 @Service
+@Log4j2
 public class GestionTarjetasServiceImpl implements GestionTarjetasService {
-
-    // Constantes de clase
-    private static final Logger log = FsLogManager.getLogger(GestionTarjetasServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final GestionTarjetasRepository gestionTarjetasRepository;
     private final EmpleadosRepository empleadosRepository;
@@ -133,7 +129,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             throw new IntranetException(ACCESS_CONTROL_CONNECTION_ERROR);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -206,11 +201,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             }
             return hashtext;
         } catch (Exception e) {
-            errorLog.error(Utilities.printStackTrace(e));
             return null;
         }
     }
-
 
     /**
      * Método que realiza el cifrado de texto para la firma y establecer la comunicación
@@ -233,10 +226,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             //devolvemos el byte realizando el encode a string para que se pueda tratar en el otro lado de la comunicación.
             return Base64.encodeBase64String(encrypted);
         } catch (Exception e) {
-            errorLog.error(Utilities.printStackTrace(e));
-            return "";
+            log.error(e.getMessage());
+            return StringUtils.EMPTY;
         }
-
     }
 
     /**
@@ -349,12 +341,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
-
 
     /**
      * Método para dar de alta tarjetas temporales a empleados
@@ -409,10 +398,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**
@@ -461,7 +448,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -530,7 +516,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -577,7 +562,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return deleteTarjeta;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -605,7 +589,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_INFO_DELETE_EXTERNAL_USER_ERROR);
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -672,11 +655,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             return newTarjeta;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
-
 
     /////////////////////////////////////Servicios para comunicarse con las Raspberries//////////////////////////////////
 
@@ -718,8 +699,8 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_FAILURE_CONNECT);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
+
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
 
@@ -762,7 +743,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_FAILURE_CONNECT2);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
@@ -806,11 +786,9 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_CARD_FAILED_DELETE, usserLogged);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
         }
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-
     }
 
     /**
@@ -859,7 +837,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.info(LogConstants.LOG_FAILED, usserLogged);
             log.error(LOG_ERROR_RESPONSE, usserLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, usserLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1042,7 +1019,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
-                errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             }
         }
     }
@@ -1093,9 +1069,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                     e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
         }
-
     }
 
     /**
@@ -1123,7 +1097,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                     e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
         }
 
         List<List<TarjetasControlAccesoDTO>> listasTarjetasProcedencia = new ArrayList<>();
@@ -1170,8 +1143,7 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                             listaErroresDetectados.append(errorMessageAux);
                         }
                     } else {
-                        log.info(LogConstants.LOG_CARD_USER +
-                                        "control that is not active, it will be deleted.", userLogged,
+                        log.info(LogConstants.LOG_CARD_USER + "control that is not active, it will be deleted.", userLogged,
                                 tarjetaDTO.getIdUsuario(), procedencias.get(iteracion));
                         this.deleteCardFromRaspBerry(tarjetaDTO.getIdUsuario().toString(),
                                 tarjetaDTO.getTarjetaControlAcceso(), procedencias.get(iteracion), userLogged);
@@ -1179,7 +1151,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
 
                 } catch (Exception e) {
                     log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-                    errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 }
             }
             iteracion++;
@@ -1267,7 +1238,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
-                errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 madridFailed = true;
             }
             try {
@@ -1275,7 +1245,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
-                errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 cuencaFailed = true;
             }
 
@@ -1284,7 +1253,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
-                errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 cpdFailed = true;
             }
             try {
@@ -1292,7 +1260,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                         e.getMessage());
-                errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
                 almacenFailed = true;
             }
             dateTimeAux = dateTimeAux.plusDays(7);
@@ -1378,7 +1345,6 @@ public class GestionTarjetasServiceImpl implements GestionTarjetasService {
                 } catch (Exception e) {
                     log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(),
                             e.getMessage());
-                    errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
 
                     switch (idProcedencia) {
                         case 1:

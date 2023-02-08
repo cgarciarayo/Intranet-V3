@@ -37,7 +37,7 @@ function activateTipoDesarrollo (tipoDesarrollo) {
 
     return AXIOS({
         method: 'put',
-        url: '/api/altaTipoDesarrollo',
+        url: '/api/activarTipoDesarrollo',
         data: tipoDesarrollo,
         headers: {
             'Content-Type': 'application/json',

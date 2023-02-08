@@ -11,9 +11,8 @@ import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.constants.MailConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.mail.MailSender;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.env.Environment;
@@ -33,14 +32,10 @@ import static java.time.temporal.ChronoUnit.DAYS;
 
 
 @Service
+@Log4j2
 public class EmailService {
 
-    private static final Logger log = FsLogManager.getLogger(EmailService.class);
-
-
-
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
-
     private final MailSender mailSender;
     private final Environment env;
 

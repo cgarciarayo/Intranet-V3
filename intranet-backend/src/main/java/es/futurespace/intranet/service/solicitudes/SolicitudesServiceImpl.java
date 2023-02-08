@@ -8,8 +8,7 @@ import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRe
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,9 +20,8 @@ import java.util.List;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 @Service
+@Log4j2
 public class SolicitudesServiceImpl implements SolicitudesService {
-
-    private static final Logger log = FsLogManager.getLogger(SolicitudesServiceImpl.class);
 
     private static final Integer ESTADO_PENDIENTE = 1;
     private static final Integer ESTADO_VALIDADA = 2;

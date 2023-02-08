@@ -34,10 +34,8 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.tuple.Triple;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.lang.NonNull;
@@ -56,7 +54,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.EstadoVacacionesEnum.*;
@@ -64,10 +61,8 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
+@Log4j2
 public class VacacionesServiceImpl implements VacacionesService {
-
-    private static final Logger log = FsLogManager.getLogger(VacacionesServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     /* Constantes de clase */
     private static final String CONTENIDO_LITERAL = Constants.CONTENIDO_LITERAL;
@@ -155,7 +150,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             return solicitudesVacacionesProyectoRepository.getPLsByVacationId(idSolicitud);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -179,7 +173,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             return getValidacionesVacacionesDTOS(periodosVacaciones);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -274,7 +267,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             return generatedRequest;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -367,7 +359,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             return cancelledVacationRequest;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -398,7 +389,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             solicitudesVacacionesRepository.updateEstadoVacaciones(idSolicitudVacaciones, DISFRUTADA.getIdEstadoVacaciones(), 0, Constants.DISFRUTADA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -716,10 +706,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**
@@ -741,10 +729,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**
@@ -804,7 +790,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -883,7 +868,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
         }
     }
 
@@ -959,10 +943,8 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
 
@@ -1153,7 +1135,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
                     } catch (Exception e) {
                         log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                        errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                         throw e;
                     }
                 }
@@ -1194,7 +1175,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1351,7 +1331,6 @@ public class VacacionesServiceImpl implements VacacionesService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

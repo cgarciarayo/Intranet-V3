@@ -14,11 +14,8 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
@@ -52,10 +49,9 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
  * Clase que implementa los metodos para el control de los ficheros de ofertas del panel de proyecto
  */
 @Service
+@Log4j2
 public class OfertasServiceImpl implements OfertasService {
 
-    private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
-    private final Logger logError = FsLogManager.getErrorLog();
     private static final String OFERTAS = Constants.OFERTAS;
 
     private Path ficheroEncontrado;
@@ -113,7 +109,6 @@ public class OfertasServiceImpl implements OfertasService {
             log.info(LogConstants.LOG_PROYECTOSAVE2, RequestMethod.POST, response.getStatusCode().value());
             log.info(LogConstants.LOG_PROYECTOSAVE3, RequestMethod.POST);
         } catch (Exception e) {
-            logError.error(e.getMessage());
             log.error(e.getMessage());
             throw new IntranetException(ErroresEnum.PROJECT_OFERTA_GENERAL_ERROR);
         }
@@ -140,7 +135,6 @@ public class OfertasServiceImpl implements OfertasService {
             return ofertas;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -156,7 +150,6 @@ public class OfertasServiceImpl implements OfertasService {
             return listaId;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -222,7 +215,6 @@ public class OfertasServiceImpl implements OfertasService {
             return resultado;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -292,7 +284,6 @@ public class OfertasServiceImpl implements OfertasService {
             return resultado;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -355,7 +346,6 @@ public class OfertasServiceImpl implements OfertasService {
             return oferta;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -374,7 +364,6 @@ public class OfertasServiceImpl implements OfertasService {
         String uri = Constants.OFERTA;
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add(Constants.BORRAR_OFERTA, Constants.BORRAR_OFERTA2);
-
 
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -395,7 +384,6 @@ public class OfertasServiceImpl implements OfertasService {
                 ofertaList.add(oferta);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
-                logError.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
                 throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
             }
 
@@ -567,7 +555,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -583,7 +570,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -599,7 +585,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -615,7 +600,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

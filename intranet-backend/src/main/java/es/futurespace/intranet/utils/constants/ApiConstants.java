@@ -357,11 +357,6 @@ public class ApiConstants {
     public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERESTADOVALIDACIONRT_PATH = PATH + "status/validationsRT";
 
     /**
-     * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPROCESOMIGRACION_PATH.
-     */
-    public static final String IMPUTACIONESACTIVIDADCONTROLLER_OBTENERPROCESOMIGRACION_PATH = PATH + "migracion";
-
-    /**
      * The constant IMPUTACIONESACTIVIDADCONTROLLER_OBTENERCONSULTAIASEMPLEADOSESTADO_PATH.
      * todo: CAMBIAR A FORMATO CORRECTO
      */
@@ -458,18 +453,6 @@ public class ApiConstants {
      * The constant OFERTASCONTROLLER_DESCARGAR_PATH.
      */
     public static final String OFERTASCONTROLLER_DESCARGAR_PATH = PATH + "descargarOferta";
-
-    /////////////////////////////JTW TOKEN CONTROLLER///////////////////////////////
-
-    /**
-     * The constant JWTTOKENCONTROLLER_PATH.
-     */
-    public static final String JWTTOKENCONTROLLER_PATH = API_PATH + PATH + "token";
-
-    /**
-     * The constant JWTTOKENCONTROLLER_OBTENERREFRESH_PATH.
-     */
-    public static final String JWTTOKENCONTROLLER_OBTENERREFRESH_PATH = PATH + "refresh";
 
     /////////////////////////////SOLICITUD CAMBIO  CUENTA BANCARIA CONTROLLER///////////////////////////////
 
@@ -1162,14 +1145,6 @@ public class ApiConstants {
      */
     public static final String EMPLEADOSCONTROLLER_GUARDARNUMEROEMPLEADOSMANAGER_PATH = PATH + "empleados/countEmpleadosAssigned2Manager";
 
-
-
-    /**
-     * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH = PATH + "empleadosDeManager/employeeByManager";
-
-
     /**
      * The constant EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSRT_PATH.
      */
@@ -1179,11 +1154,6 @@ public class ApiConstants {
      * The constant EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH.
      */
     public static final String EMPLEADOSCONTROLLER_GUARDARARRAYMANAGERSEMPLEADOS_PATH = PATH + "empleadosDeManager";
-
-    /**
-     * The constant EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH.
-     */
-    public static final String EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH = PATH + "empleadosDeManager/managerUser";
 
     /**
      * The constant EMPLEADOSCONTROLLER_EXPORTARINFORMESEGUNMANAGER_PATH.

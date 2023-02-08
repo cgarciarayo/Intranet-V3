@@ -106,7 +106,7 @@ public class EstadosProyectoController {
      */
     @PutMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<CtEstadosProyecto> actualizarEstadoOferta(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
+    public ResponseEntity<CtEstadosProyecto> actualizarEstadoProyecto(@RequestBody CtEstadosProyecto estadosProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);

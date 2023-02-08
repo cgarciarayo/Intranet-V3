@@ -13,10 +13,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,17 +24,14 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 
 @Service
+@Log4j2
 public class ValidadoresServiceImpl implements ValidadoresService {
 
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(ValidadoresServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String PROJECT_NOT_EXIST = LogConstants.PROJECT_NOT_EXIST ;
     private static final String VALIDATION_NOT_PASSED_CORRECTLY = LogConstants.VALIDATION_NOT_PASSED_CORRECTLY;
 
@@ -84,7 +78,6 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             validadoresList = validadoresRepository.findActiveValidadoresByIdProyecto(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
         log.info(LogConstants.VALIDATIONPROJECT2, userLogged, idProyecto);
@@ -130,10 +123,8 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             log.info(LogConstants.VALIDATIONPROJECT6, userLogged, idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**
@@ -198,10 +189,8 @@ public class ValidadoresServiceImpl implements ValidadoresService {
             log.info(LogConstants.VALIDATIONPROJECT6, userLogged, idProyecto);
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**

@@ -5,32 +5,26 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.TiposActividadService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
+import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.sql.Date;
 import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-
 
 /**
  * REST controller for managing CtTiposActividad.
  */
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class TiposActividadController {
-
-    private static final Logger log = FsLogManager.getLogger(TiposActividadController.class);
 
     private final TiposActividadService tiposActividadService;
 
@@ -48,25 +42,20 @@ public class TiposActividadController {
      */
     @PostMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposActividad> createTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
-        try {
-            CtTiposActividad retrievedCtTiposActividad = tiposActividadService.createTipoActividad(ctTiposActividad);
 
-            return ResponseEntity.created(new URI("/api/ctTiposActividad/" + retrievedCtTiposActividad.getIdTipoActividad()))
-                    .headers(HeaderUtil.createEntityCreationAlert("ctTiposActividad",
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_CREATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
+
+            CtTiposActividad retrievedCtTiposActividad = tiposActividadService.createTipoActividad(ctTiposActividad);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtTiposActividad.class.getName(),
                             retrievedCtTiposActividad.getIdTipoActividad().toString())).body(retrievedCtTiposActividad);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposActividad.class, ctTiposActividad);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -80,24 +69,20 @@ public class TiposActividadController {
      */
     @PutMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<CtTiposActividad> updateTipoActividad(@RequestBody CtTiposActividad ctTiposActividad) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.POST);
+
             CtTiposActividad result = tiposActividadService.updateTipoActividad(ctTiposActividad);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityUpdateAlert("CtTiposActividad", ctTiposActividad.getIdTipoActividad().toString()))
-                    .body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(),
+                            ctTiposActividad.getIdTipoActividad().toString())).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposActividad.class, ctTiposActividad);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -109,22 +94,20 @@ public class TiposActividadController {
      */
     @DeleteMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.ADMIN + ","+ AuthoritiesConstants.ADMINIQA+"')")
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_DELETE_TIPOACTIVIDADID, userLoggedIn, RequestMethod.DELETE, idTipoActividad);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_DELETE_TIPOACTIVIDADID, userLoggedIn, RequestMethod.DELETE, idTipoActividad);
+
             CtTiposActividad result = tiposActividadService.bajaTipoActividad(idTipoActividad);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert("tipoActividad", result.toString())).build();
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtTiposActividad.class.getName(),
+                    result.toString())).build();
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposActividad.class, idTipoActividad);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -136,7 +119,6 @@ public class TiposActividadController {
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
     public ResponseEntity<List<CtTiposActividad>> getAllTipoActividad(boolean filterActive) throws IntranetException {
         return ResponseEntity.ok(tiposActividadService.getAllTipoActividad(filterActive));
     }
@@ -150,14 +132,11 @@ public class TiposActividadController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public List<CtTiposActividad> getAllTipoActividadIA() throws IntranetException {
-        long startTime = System.currentTimeMillis();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         log.info(LogConstants.LOG_GET_ALLTIPOACTIVIDAD, userLoggedIn, RequestMethod.GET);
-        List<CtTiposActividad> resultList;
-        resultList = tiposActividadService.getAllTipoActividad(false);
-        log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug(LogConstants.LOG_DEBUG_ELAPSETIMETIPOSACTIVIDAD, userLoggedIn, System.currentTimeMillis() - startTime);
-        return resultList;
+        return tiposActividadService.getAllTipoActividad(false);
     }
 
 
@@ -169,71 +148,49 @@ public class TiposActividadController {
      */
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    //@PreAuthorize("hasAnyRole('"+ AuthoritiesConstants.USER +"')") // se llama desde actividad laboral
     public ResponseEntity<CtTiposActividad> getTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.NOT_IMPLEMENTED;
-        log.info(LogConstants.LOG_GET_TIPOACTIVIDAD, userLoggedIn, RequestMethod.GET, idTipoActividad);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_GET_TIPOACTIVIDAD, userLoggedIn, RequestMethod.GET, idTipoActividad);
             CtTiposActividad ctTiposActividad = tiposActividadService.getTipoActividad(idTipoActividad);
-            httpStatus = HttpStatus.OK;
-            return new ResponseEntity<>(ctTiposActividad, httpStatus);
+            return new ResponseEntity<>(ctTiposActividad, HttpStatus.OK);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposActividad.class, idTipoActividad);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
     @PutMapping(value = ApiConstants.TIPOSACTIVIDAD_ACTIVAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtTiposActividad> activarTipoActividad(@RequestBody CtTiposActividad tipoActividad) throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
+            log.info(LogConstants.LOG_UPDATE_CTTIPOACTIVIDAD, userLoggedIn, RequestMethod.PUT);
+
             CtTiposActividad retrievedTipoActividad = tiposActividadService.activarTipoActividad(tipoActividad);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(), tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtTiposActividad.class.getName(),
+                    tipoActividad.getIdTipoActividad().toString())).body(retrievedTipoActividad);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CtTiposActividad.class, tipoActividad);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
-
     @GetMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_OBTENERTIPOACTIVIDADACTIVOSRANGOFECHA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposActividad>> getAllActiveActivityTypesOnDateRange(@RequestParam Date fechaInicio,
-                                                                                       @RequestParam Date fechaFin)
-            throws IntranetException {
+                                                                                       @RequestParam Date fechaFin) throws IntranetException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        if (userLoggedIn == null) {
-            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-        }
-        log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE,
-                userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
+        log.info(LogConstants.LOG_GET_ALLACTIVIDADESACTIVASONDATERANGE, userLoggedIn, RequestMethod.GET, fechaInicio, fechaFin);
 
-        try {
-            List<CtTiposActividad> tiposActividad = tiposActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
-            return new ResponseEntity<>(tiposActividad, httpStatus);
-
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CtTiposActividad.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
-
+        List<CtTiposActividad> tiposActividad = tiposActividadService.getAllActiveActivityTypesOnDateRange(fechaInicio, fechaFin);
+        return new ResponseEntity<>(tiposActividad, HttpStatus.OK);
     }
 }

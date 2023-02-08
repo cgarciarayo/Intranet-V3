@@ -245,13 +245,13 @@ public class ConsultaCalidadExcelView extends AbstractXlsxView {
                 iColumn++;
 
                 Cell cellOfert = row.createCell(iColumn);
-                cellOfert.setCellValue(project.getOferta() ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
-                cellOfert.setCellStyle(setBackgroundStyle((project.getOferta() ? SI : NO), workbook));
+                cellOfert.setCellValue(Boolean.TRUE.equals(project.getOferta()) ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
+                cellOfert.setCellStyle(setBackgroundStyle((Boolean.TRUE.equals(project.getOferta()) ? SI : NO), workbook));
                 iColumn++;
 
                 Cell cellPedi = row.createCell(iColumn);
-                cellPedi.setCellValue(project.getPedido() ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
-                cellPedi.setCellStyle(setBackgroundStyle((project.getPedido() ? SI : NO), workbook));
+                cellPedi.setCellValue(Boolean.TRUE.equals(project.getPedido()) ? LANGUAGE_FILE.getString("bYes") : LANGUAGE_FILE.getString("bNo"));
+                cellPedi.setCellStyle(setBackgroundStyle((Boolean.TRUE.equals(project.getPedido()) ? SI : NO), workbook));
 
             }
 

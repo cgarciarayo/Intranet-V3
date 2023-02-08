@@ -5,7 +5,6 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="true"
                          :filter-active-function="getAllValues"
                          :add-function="addItem">
     </componente-cabecera>

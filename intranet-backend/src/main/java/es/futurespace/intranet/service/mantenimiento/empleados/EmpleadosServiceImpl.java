@@ -22,10 +22,8 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -53,13 +51,9 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
-
 @Service
+@Log4j2
 public class EmpleadosServiceImpl implements EmpleadosService {
-
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final AuthenticationFacade principal;
     private final EmpleadosRepository empleadosRepository;
@@ -120,7 +114,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return empleados;
@@ -146,13 +139,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
-
     }
-
 
     /**
      * Método para obtener un empleado a partir de su idCia
@@ -274,7 +263,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -298,7 +286,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -369,7 +356,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                     } catch (Exception e) {
                         log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                        errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                     }
                 }
 
@@ -400,7 +386,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -457,7 +442,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return 0;
@@ -608,7 +592,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -636,7 +619,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return countEmployees;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -692,7 +674,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return mapEmpleados;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -723,7 +704,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosFinal;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -741,7 +721,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.getEmployeesByRTList(idRTList);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -783,7 +762,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -842,7 +820,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                     .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1004,7 +981,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1029,7 +1005,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1041,10 +1016,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
                 .getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
-        Page<EmEmpleados> emEmpleados = null;
+
+        Page<EmEmpleados> emEmpleados;
 
         if(originView == null){
-            originView = "";
+            originView = StringUtils.EMPTY;
         }
 
         //Solo Rol de Jefe de proyecto
@@ -1266,7 +1242,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     @Override
     public Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) {
         Page<EmEmpleados> empleadosPage;
-        if(activos){
+        if(Boolean.TRUE.equals(activos)) {
             empleadosPage = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
         }else{
             empleadosPage = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
@@ -1306,7 +1282,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 manager2Check.toString();
             } catch (StackOverflowError e) {
                 log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
                 throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
 
             }
@@ -1322,7 +1297,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1348,7 +1322,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1411,10 +1384,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         final String regex = Constants.CORREO_FUTURE;
         String correo = empleados.getEmail();
 
-        final Pattern PATTERN = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(correo);
+        final Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher matcher = pattern.matcher(correo);
 
-        if (!MATCHER.find()) {
+        if (!matcher.find()) {
             log.error(LogConstants.LOG_EXT_CORREO_FUTURE,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);

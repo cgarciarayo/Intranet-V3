@@ -21,10 +21,7 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.security.core.GrantedAuthority;
@@ -36,16 +33,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
+@Log4j2
 public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesService {
-
-    private static final Logger log = LogManager.getLogger(IaPeriodoImputacionesServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final IaPeriodoImputacionesRepository iaPeriodoImputacionesRepository;
 
@@ -100,10 +94,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             return list;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     @Override
@@ -125,7 +117,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             return ias;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -191,7 +182,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -386,10 +376,8 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 }
             } catch (Exception e) {
                 log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                 throw e;
             }
-
 
             List<Integer> idPeriodosImputacionesManagerLastWeek = periodoImputacionesRepository.getIdPeriodoImputacionByDatesAndStateAndEmpleado(fechaInicio, fechaFin, idEstadoImputacion, 0, idEmpleadosManager);
             idPeriodosImputacionesManager.addAll(idPeriodosImputacionesManagerLastWeek);
@@ -708,13 +696,13 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 }
                 log.info(LogConstants.LOG_INFO_ACT_REGISTROS, numeroRegistros);
             }
-//           Heemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
+
+//           Hemos tenido que comprobar el estado del resto de imputaciones que tengan ese periodo para,
 //            en el caso de que todas estén validadas, ese periodo se valide automáticamente o que si se
 //            rechaza el resto de imputaciones de ese periodo vuelvan a pendientes de validar
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -783,7 +771,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

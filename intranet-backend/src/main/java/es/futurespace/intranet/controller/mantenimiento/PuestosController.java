@@ -8,7 +8,7 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,7 +37,7 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto ya existe
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo crear
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> createPuestos(@RequestBody CtPuestos puesto) throws IntranetException {
         return ResponseEntity.ok(puestosService.createPuesto(puesto));
@@ -52,14 +52,14 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request) si el puesto no es valido
      * ResponseEntity con status 500 (Internal Server Error) si el puesto no se pudo actualizar
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> updatePuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         return ResponseEntity.ok(puestosService.updatePuestos(puestos));
     }
 
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_ACTIVAR_PUESTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtPuestos> activarPuestos(@RequestBody CtPuestos puestos) throws IntranetException {
         return ResponseEntity.ok(puestosService.activarPuestos(puestos));
@@ -92,8 +92,8 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
-    @DeleteMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PutMapping(value = ApiConstants.PUESTOSCONTROLLER_BORRARPUESTOID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaPuestos(@PathVariable Integer id) throws Exception {
         puestosService.bajaPuestos(id);

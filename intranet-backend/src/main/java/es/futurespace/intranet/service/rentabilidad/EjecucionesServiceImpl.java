@@ -932,11 +932,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
         List<Integer> idProyectosActualizados = new ArrayList<>();
 
         try {
-            // Fecha a partir de la cual entra en Producción Rentabilidad
-            String fRent = "2020-08-05";
-            Date fInicioRent;
-            fInicioRent = new Date((formato.parse(fRent)).getTime());
-
             List<RtEjecuciones> ejecuciones;
 
             //Si hubiese datos de horas habría que eliminarlos para actualizarlos a las IAs

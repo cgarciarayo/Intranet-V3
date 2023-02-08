@@ -8,9 +8,7 @@ import es.futurespace.intranet.repository.mantenimiento.ContactosRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,7 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.sql.Date;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
@@ -28,14 +25,11 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
  * Implementa la interfaz ContactosService.
  */
 @Service
+@Log4j2
 public class ContactosServiceImpl implements ContactosService {
-
-    private static final Logger log = FsLogManager.getLogger(ContactosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final ContactosRepository contactosRepository;
     private final ClienteRepository clienteRepository;
-
 
     @Autowired
     public ContactosServiceImpl(ContactosRepository contactosRepository, ClienteRepository clienteRepository) {
@@ -103,7 +97,6 @@ public class ContactosServiceImpl implements ContactosService {
             return contactosRepository.save(ctContactos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -127,7 +120,6 @@ public class ContactosServiceImpl implements ContactosService {
             return contactosRepository.getContactoById(ctContactos.getIdContacto());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -153,7 +145,6 @@ public class ContactosServiceImpl implements ContactosService {
             contactosRepository.removeContactoByIdAndClienteHistoric(idContacto, idCliente);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return numeroBorrados;

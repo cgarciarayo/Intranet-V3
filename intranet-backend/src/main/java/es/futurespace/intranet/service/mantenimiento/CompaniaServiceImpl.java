@@ -10,9 +10,7 @@ import es.futurespace.intranet.utils.companias.CompaniasUtil;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.codehaus.plexus.util.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -28,10 +26,9 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
 
 @Service
+@Log4j2
 public class CompaniaServiceImpl implements CompaniaService {
 
-    private static final Logger log = FsLogManager.getLogger(CompaniaServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private final CompaniaRepository companiaRepository;
 
     @Autowired
@@ -66,7 +63,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -96,7 +92,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -120,7 +115,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -140,7 +134,6 @@ public class CompaniaServiceImpl implements CompaniaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -167,7 +160,6 @@ public class CompaniaServiceImpl implements CompaniaService {
             return companiaRepository.getOne(compania.getIdCompania());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -190,7 +182,6 @@ public class CompaniaServiceImpl implements CompaniaService {
             return compania;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -257,15 +248,7 @@ public class CompaniaServiceImpl implements CompaniaService {
             return companiaRepository.findAllCoCompaniaPageable(pageable, userTextFilter);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
-
-
 }
-
-
-
-
-

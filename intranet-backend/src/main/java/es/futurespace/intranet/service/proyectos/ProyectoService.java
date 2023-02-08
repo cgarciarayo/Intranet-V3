@@ -7,8 +7,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
-import javax.mail.MessagingException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 /**
@@ -21,13 +19,13 @@ public interface ProyectoService {
 
     PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
-    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException;
 
-    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException, MessagingException;
+    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
 
-    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
+    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException;
 
     List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException;
 

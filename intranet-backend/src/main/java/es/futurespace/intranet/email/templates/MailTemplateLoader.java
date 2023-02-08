@@ -2,8 +2,7 @@ package es.futurespace.intranet.email.templates;
 
 import es.futurespace.intranet.email.templates.tags.MailTagBuilder;
 import es.futurespace.intranet.utils.enums.HtmlFileEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,8 +11,8 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 
+@Log4j2
 public class MailTemplateLoader {
-    private static final Logger log = FsLogManager.getLogger(MailTemplateLoader.class);
 
     private static final String RESOURCE_FOLDER = "mailtemplates";
     private static final String HTML_EXTENSION = ".html";

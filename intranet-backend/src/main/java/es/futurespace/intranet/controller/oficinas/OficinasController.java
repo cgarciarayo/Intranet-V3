@@ -7,8 +7,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -20,12 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class OficinasController {
-
-    private static final Logger log = LogManager.getLogger(OficinasController.class);
 
     private final OficinasService oficinasService;
 
@@ -39,17 +36,11 @@ public class OficinasController {
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         log.info(LogConstants.LOG_GETALL_OFICINAS, userLoggedIn, RequestMethod.GET, vistaOrigen);
 
-        try {
-            List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
-            return new ResponseEntity<>(oficinas, httpStatus);
-        } catch (Exception e) {
-            throw new IntranetException(CtOficinas.class, vistaOrigen);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
-        }
+        List<CtOficinas> oficinas = oficinasService.getAllOffices(vistaOrigen);
+        return new ResponseEntity<>(oficinas, HttpStatus.OK);
     }
 }
