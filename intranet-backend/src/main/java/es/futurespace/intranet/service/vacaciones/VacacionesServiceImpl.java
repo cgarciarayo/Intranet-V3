@@ -728,7 +728,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         log.info(LogConstants.LOG_MANAGER_SOLICITUDES_VALIDACION, userLoggedIn);
 
-        this.checkManagerPermissions();
 
         try {
             ValidacionesVacacionesGroupByEmpleadoDTO vacacionesPorEmpleadoDTOAux;
