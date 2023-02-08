@@ -11,27 +11,17 @@ import java.util.List;
  */
 public interface ValoresService {
 
-
     List<CtValores> getAllValores() throws IntranetException;
 
+    CtValores createValores(CtValores valores) throws IntranetException;
 
-    CtValores createValores(CtValores valores) throws Exception;
+    CtValores updateValores(CtValores valores) throws IntranetException;
 
+    CtValores bajaValores(Integer idValor) throws IntranetException;
 
-    CtValores updateValores(CtValores valores) throws Exception;
-
-
-    CtValores bajaValores(CtValores valores) throws Exception;
-
-
-    List<CtValores> getValoresFiltereActive();
-
-
-    CtValores findValoresByDescripcion(String descripcion) throws IntranetException;
-
+    List<CtValores> getValoresFilteredActive();
 
     CtValores findValoresByIdValores(Integer idValores) throws IntranetException;
-
 
     CtValores findValoresByClaveAndTipo(String clave, Integer tipo) throws IntranetException;
 

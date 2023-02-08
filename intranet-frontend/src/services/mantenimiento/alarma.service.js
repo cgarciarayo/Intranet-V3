@@ -25,7 +25,8 @@ function addAlarma (alarma) {
     return AXIOS({
         method: 'post',
         url: '/api/alarmas',
-        data: JSON.stringify({ nombre: alarma.nombre,
+        data: JSON.stringify({
+            nombre: alarma.nombre,
             descripcion: alarma.descripcion,
             periodicidad: alarma.periodicidad,
             tipoNotificacion: alarma.tipoNotificacion,
@@ -35,7 +36,8 @@ function addAlarma (alarma) {
             asunto: alarma.asunto,
             columnasEmail: alarma.columnasEmail,
             tipoAlarma: alarma.tipoAlarma,
-            estado: alarma.estado}),
+            estado: false,
+        }),
         headers: {
             'Content-Type': 'application/json',
             Authorization: sessionStorage.getItem('token')

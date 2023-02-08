@@ -1,8 +1,7 @@
 package es.futurespace.intranet.security.events;
 
 import es.futurespace.intranet.service.fichajes.EmDatosSesionService;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -14,8 +13,8 @@ import org.springframework.stereotype.Component;
  * y habilita al usuario asociado a su idCiaEmpleado
  */
 @Component
+@Log4j2
 public class CustomAuthenticationSuccessListener implements ApplicationListener<AuthenticationSuccessEvent> {
-    private static final Logger log = FsLogManager.getLogger(CustomAuthenticationSuccessListener.class);
 
     @Autowired
     private EmDatosSesionService emDatosSesionService;

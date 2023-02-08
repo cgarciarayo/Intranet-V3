@@ -49,7 +49,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo devolver la lista
      */
     @ResponseBody
-    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_OBTENERLISTACALENDARIO_PATH,
+    @GetMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> getCalendarByOfficeAndYear(@RequestParam("idOficina") Integer idOficina,
                                                                           @RequestParam("periodo") Integer periodo) throws IntranetException {
@@ -67,8 +67,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -99,8 +97,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -130,8 +126,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -159,8 +153,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -189,8 +181,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -218,8 +208,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -232,7 +220,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
      */
     @ResponseBody
-    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_ACTUALIZARCALENDARIO_PATH,
+    @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
 
@@ -247,8 +235,6 @@ public class CalendarioController {
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CaCalendarios.class, calendariosList);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -261,7 +247,7 @@ public class CalendarioController {
      * - ResponseEntity con status 500 (INTERNAL SEVER ERROR) si se produjo algún error
      */
     @ResponseBody
-    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_BORRAREVENTOSCALENDARIO_PATH,
+    @DeleteMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CaCalendarios>> deleteCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
 
@@ -276,8 +262,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -307,8 +291,6 @@ public class CalendarioController {
         } catch (IntranetException e){
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -337,8 +319,6 @@ public class CalendarioController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

@@ -9,11 +9,14 @@ import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
 @Repository
 @Transactional
 public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, Integer> {
+
+    CaTiposJornadas findCaTiposJornadasByIdOficinaAndFechaAlta(Integer idOficina, Date fechaAlta);
 
     // Busca los tipos de jornada correspondientes a la oficina y el año de entrada
     @Query("SELECT ca FROM CaTiposJornadas ca " +
@@ -30,5 +33,9 @@ public interface TiposJornadasRepository extends JpaRepository<CaTiposJornadas, 
     void updateHoursById(@Param("idTipoJornada") Integer idTipoJornada,
                          @Param("horas") BigDecimal horas,
                          @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
+
+    CaTiposJornadas findByIdOficinaAndPeriodoAplicacionAndNombre(@Param("idOficina") Integer idOficina,
+                                                                 @Param("periodoAplicacion") Integer periodoAplicacion,
+                                                                 @Param("nombre") String nombre);
 
 }

@@ -11,16 +11,13 @@ import java.util.List;
  */
 public interface TiposProyectoService {
 
+    List<CtTiposProyecto> getAllTipoProyectos(boolean soloActivos);
 
-    List<CtTiposProyecto> getAllTipoProyectos(String userLoggedIn, boolean soloActivos);
+    CtTiposProyecto getTipoProyectos(Integer idTipoProyecto) throws IntranetException;
 
-    CtTiposProyecto getTipoProyectos(Integer idTipoProyecto, String userLoggedIn) throws IntranetException;
+    CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto) throws IntranetException;
 
-    CtTiposProyecto createTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException;
+    CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto) throws IntranetException;
 
-    CtTiposProyecto updateTipoProyectos(CtTiposProyecto ctTiposProyecto, String userLoggedIn) throws IntranetException;
-
-    CtTiposProyecto bajaTipoProyectos(Integer idTipoProyecto, String userLoggedIn) throws IntranetException;
-
-
+    CtTiposProyecto bajaTipoProyectos(Integer idTipoProyecto) throws IntranetException;
 }

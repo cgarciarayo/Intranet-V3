@@ -4,6 +4,7 @@ import es.futurespace.intranet.entity.mantenimiento.CtContactos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.mocks.MockSecurityTest;
 import es.futurespace.intranet.service.mantenimiento.ContactosService;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -11,6 +12,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -45,7 +50,7 @@ public class ContactoControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -64,20 +69,27 @@ public class ContactoControllerTest{
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
     @Test
-    public void testGetAllContacto() {
+    public void testGetContactos() {
         MockSecurityTest.mockSecurity();
         CtContactos ctContactos = new CtContactos();
+        Pageable pageable = PageRequest.of(0, 1);
         List<CtContactos> contactosList = Arrays.asList(ctContactos);
-        ResponseEntity<List<CtContactos>> result = null;
+        ResponseEntity<Page<CtContactos>> result = null;
+
+        Page<CtContactos> contactosPage =
+                new PageImpl<>(contactosList, pageable, contactosList.size());
 
         try {
-            Mockito.when(contactosService.getAllContactos()).thenReturn(contactosList);
-            result = contactoController.getAllContacto();
+            Mockito.when(contactosService.getContactos(Mockito.any(Pageable.class),
+                    Mockito.anyString()))
+                    .thenReturn(contactosPage);
+            result = contactoController.getContactos(pageable,
+                    StringUtils.EMPTY);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -90,13 +102,12 @@ public class ContactoControllerTest{
     @Test
     public void testGetContacto() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<CtContactos>> result = null;
+        ResponseEntity<CtContactos> result = null;
 
         try {
-            Integer id = Integer.valueOf(0);
             CtContactos ctContactos = new CtContactos();
             Mockito.when(contactosService.getContacto(Mockito.anyInt())).thenReturn(ctContactos);
-            result = contactoController.getAllContacto();
+            result = contactoController.getContacto(0);
         } catch (IntranetException e){
             Assert.fail();
         }
@@ -112,8 +123,8 @@ public class ContactoControllerTest{
         ResponseEntity<Void> result = null;
 
         try {
-            Mockito.when(contactosService.deleteContacto(Mockito.anyInt(),Mockito.anyInt())).thenReturn(Integer.valueOf(0));
-            result = contactoController.bajaContactos(Integer.valueOf(0),Integer.valueOf(0));
+            Mockito.when(contactosService.deleteContacto(Mockito.anyInt(),Mockito.anyInt())).thenReturn(0);
+            result = contactoController.bajaContactos(0, 0);
         } catch (IntranetException e){
             Assert.fail();
         }

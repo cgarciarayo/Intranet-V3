@@ -1,32 +1,21 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.service.GenericServiceImpl;
-import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,12 +35,10 @@ import java.util.regex.Pattern;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
-
 @Service
-public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, PedidoRepository> implements PedidosProyectoService {
+@Log4j2
+public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
-    private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
     private Path ficheroEncontrado;
@@ -70,114 +57,9 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
 
     @Autowired
     public PedidosProyectoServiceImpl(ClienteRepository clienteRepository, PedidoRepository pedidoRepository, ProyectoRepository proyectoRepository) {
-        super(pedidoRepository);
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
-    }
-
-    /**
-     * Método que realiza el control de pedidos de un proyecto para guardar, modificar y/o eliminar
-     *
-     * @param pedidosNuevos      lista de nuevos pedidos asociados a un proyecto
-     * @param pedidosModificados lista de pedidos modificados asociados a un proyecto
-     * @param pedidosEliminados  lista de pedidos a eliminar asociados a un proyecto
-     * @param idProyecto         identificador del proyecto cuyos pedidos se van a guardar, modificar y/o eliminar
-     * @throws Exception excepción si ha habido algún problema en el proceso
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void controlPedidos(List<PedidoDTO> pedidosNuevos, List<PedidoDTO> pedidosModificados,
-                               List<Integer> pedidosEliminados, Integer idProyecto) throws Exception {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            log.info(LogConstants.LOG_PEDIDOS, userLoggedIn);
-            if (!pedidosNuevos.isEmpty()) {
-                savePedido(pedidosNuevos, idProyecto, userLoggedIn);
-            }
-            if (!pedidosEliminados.isEmpty()) {
-                deleteAllPedidos(pedidosEliminados, userLoggedIn);
-            }
-            log.info(LogConstants.LOG_PEDIDOS2, userLoggedIn);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
-    }
-
-    /**
-     * Método para guardar los pedidos correspondientes a un proyecto
-     *
-     * @param pedidosNuevos lista de nuevos pedidos
-     * @param idProyecto    identificador del proyecto al cual pertenecen los pedidos
-     * @param userLoggedIn  usuario logeado
-     * @throws Exception excepción al producirse algún error
-     */
-    @Override
-    public void savePedido(List<PedidoDTO> pedidosNuevos, Integer idProyecto, String userLoggedIn) throws Exception {
-        try {
-            final EmEmpleados empleadoLogado;
-            empleadoLogado = validarUsuario();
-
-            log.info(LogConstants.LOG_PEDIDO, userLoggedIn);
-            InputStream input;
-
-            for (PedidoDTO pedido : pedidosNuevos) {
-
-                MultipartFile multipartFile = pedido.getFile();
-                String fileName = multipartFile.getOriginalFilename();
-                log.debug(LogConstants.LOG_PEDIDO2, userLoggedIn, fileName);
-                validateSpecialCharactersFilename(fileName, userLoggedIn);
-                validateReservedFilenames(fileName, userLoggedIn);
-                validateFilenameLength(fileName, userLoggedIn);
-                validateFileExtension(fileName, userLoggedIn);
-
-                if (empleadoLogado != null) {
-                    PrPedidos prPedidosAGuardar = new PrPedidos();
-
-                    //Obteción de los datos del proyecto
-                    PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
-
-                    //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                    EmEmpleados empleado = SecurityUtils.getCurrentUser();
-                    PrProyectos proyectoFinalizadoSinEstadoFinalizado =
-                            ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-
-                    // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                    if (proyecto == null && (empleado.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN)))) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
-                    // si no que sigue en PEDIDO, se permite el guardado
-                    else if (proyectoFinalizadoSinEstadoFinalizado != null) {
-                        proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                    }
-
-                    String nombreCliente = null;
-                    prPedidosAGuardar.setProyecto(proyecto);
-                    prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                    prPedidosAGuardar.setIdCiaUsuarioAlta(empleadoLogado.getIdCiaEmpleado());
-                    prPedidosAGuardar.setUri(fileName);
-
-                    //Guardado del documento del pedido
-                    input = multipartFile.getInputStream();
-                    String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
-                    input.close();
-                    log.info(LogConstants.LOG_FICHERO);
-                    prPedidosAGuardar.setUri(Paths.get(filePath).toString());
-                    saveAndFlush(prPedidosAGuardar);
-                } else {
-                    controlErrores(userLoggedIn, idProyecto);
-                }
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
     }
 
     /**
@@ -187,13 +69,11 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
      * @return el pedido creado
      */
     @Override
-    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws Exception {
+    public PrPedidos createPedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
         try {
-
             PrPedidos nuevoPedido = null;
             log.debug(LogConstants.LOG_ORDER, userLoggedIn);
             if (pedido != null) {
-
                 validateSpecialCharactersFilename(pedido.getUri(), userLoggedIn);
                 validateReservedFilenames(pedido.getUri(), userLoggedIn);
                 validateFilenameLength(pedido.getUri(), userLoggedIn);
@@ -232,7 +112,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 }
             }
             return nuevoPedido;
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
@@ -309,7 +189,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
      * @return List<Pedidos>
      * @throws Exception
      */
-    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws Exception {
+    public List<PrPedidos> createPedidos(List<PrPedidos> pedidosList, String userLoggedIn) throws IntranetException {
         try {
             List<PrPedidos> nuevosPedidos = new ArrayList<>();
             for (PrPedidos pedido : pedidosList) {
@@ -352,7 +232,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                         pedidoNuevo.setUri(urlPedido);
                         pedidoNuevo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
                         pedidoNuevo.setFechaAlta(new Date(System.currentTimeMillis()));
-                        nuevosPedidos.add((PrPedidos) super.saveNewObject(pedidoRepo, pedidoNuevo));
+                        nuevosPedidos.add((PrPedidos) pedidoRepository.save(pedidoNuevo));
                     } catch (DataAccessException e) {
                         log.error(LogConstants.LOG_NOPEDIDO, pedido.getId(), e.getMessage());
                         throw new IntranetException(LogConstants.LOG_NOPEDIDO2);
@@ -360,36 +240,8 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 }
             }
             return nuevosPedidos;
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
-     * Método para controlar los errores producidos en los métodos relativos a Pedidos
-     *
-     * @param userLoggedIn usuario logeado
-     * @param idProyecto   identificador del proyecto
-     * @throws Exception Excepción relativa a los errores que puede dar
-     */
-    @Override
-    public void controlErrores(String userLoggedIn, Integer idProyecto) throws Exception {
-        try {
-            if (userLoggedIn != null) {
-                log.error(LogConstants.LOG_EMPLEADO +
-                        LogConstants.LOG_EMPLEADO2, userLoggedIn, idProyecto);
-
-                if (!proyectoRepository.isProyectActive(idProyecto)) {
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_DATES_ERROR);
-                }
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_PERMITS_ERROR);
-            } else {
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_LOGGED_USER_VALIDATION);
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -402,7 +254,7 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
      * @throws Exception excepción relativa a los errores que puede dar
      */
     @Override
-    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws Exception {
+    public PrPedidos updatePedido(PrPedidos pedido, String userLoggedIn) throws IntranetException {
         try {
             log.info(LogConstants.LOG_PEDIDO3, userLoggedIn);
             //Extraemos los datos recibidos
@@ -431,35 +283,11 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                 urlPedidoNew = pedido.getUri();
                 pedidoRepository.editOrder(idPedido, pedido.getUri());
             }
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return pedido;
-    }
-
-    /**
-     * Método para borrar los pedidos a eliminar
-     *
-     * @param listaIds     lista con los identificadores correspondientes a cada pedido
-     * @param userLoggedIn usuario logeado
-     * @throws Exception excepción relativa a errores
-     */
-    @Override
-    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws Exception {
-        try {
-            log.info(LogConstants.LOG_PEDIDO5, userLoggedIn);
-            if (!listaIds.isEmpty()) {
-                for (Integer listaId : listaIds) {
-                    deletePedido(listaId, userLoggedIn);
-                }
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
     }
 
     /**
@@ -470,19 +298,13 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
      * @throws Exception excepción relativa a errores
      */
     @Override
-    public void deletePedido(int idPedido, String userLoggedIn) throws Exception {
+    public void deletePedido(int idPedido, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
         try {
-            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
-            try {
-                pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
-
-            } catch (NullPointerException npe) {
-                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
-            }
-        } catch (Exception e) {
+            pedidoRepository.deleteOrder(idPedido, new Date(System.currentTimeMillis()));
+        } catch (NullPointerException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
+            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
         }
     }
 
@@ -496,69 +318,16 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws Exception {
-        try {
-            for (Integer idPedido : idPedidosList) {
-                log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
-                try {
-                    super.deleteById(idPedido);
-                } catch (NullPointerException npe) {
-                    throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
-                }
+    public void deletePedidos(List<Integer> idPedidosList, String userLoggedIn) throws IntranetException {
+        for (Integer idPedido : idPedidosList) {
+            log.info(LogConstants.LOG_PEDIDO6, userLoggedIn, idPedido);
+            try {
+                pedidoRepository.deleteById(idPedido);
+            } catch (NullPointerException e) {
+                log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+                throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
         }
-    }
-
-    /**
-     * Generalización de guardar un pedido
-     *
-     * @param prPedidosGuardado PrPedidos que se desee guardar
-     * @return 200, si se ha guardado correctamente
-     * 409, si se ha encontrado algun error durante el guardado
-     */
-    @Override
-    public void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception {
-        try {
-            log.info(LogConstants.LOG_PRPEDIDOS);
-        } catch (Exception e) {
-            log.warn(LogConstants.LOG_PRPEDIDO2, e.getMessage(), e);
-            throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
-        }
-    }
-
-    /**
-     * Método para validar si el usuario está conectado
-     *
-     * @return el empleado logeado o null si no está conectado
-     */
-    public EmEmpleados validarUsuario() {
-        return SecurityUtils.getCurrentUser();
-    }
-
-    /**
-     * Método para comprobar que el usuario logeado tiene autorización para subir pedidos
-     *
-     * @param empleadoPeticion empleado logeado que intenta subir pedidos
-     * @param idProyecto       identificador del proyecto del pedido
-     * @return devuelve true si tiene autorización y false si no la tiene
-     */
-    @Override
-    public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
-
-        if (empleadoPeticion != null) {
-            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.ADMIN))
-                    || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
-                //Siempre que es admin se le deja subir pedidos
-                return true;
-                //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.COMERCIAL)))
-                return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
-        }
-        return false;
     }
 
     /**
@@ -577,7 +346,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             return prPedidos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -597,7 +365,6 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
             return pedidoRepository.findActiveByIdPro(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -731,10 +498,5 @@ public class PedidosProyectoServiceImpl extends GenericServiceImpl<PrPedidos, Pe
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(INVALID_FILE_EXTENSION);
         }
-    }
-
-    @Override
-    public Page<PrPedidos> findAllBySpecification(String search, Pageable page) {
-        return null;
     }
 }

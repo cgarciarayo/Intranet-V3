@@ -51,7 +51,7 @@ public interface RtEstadosRentabilidadRepository extends JpaRepository<RtEstados
 
     //Obtiene el valor oferta dado un proyecto
     @Query(value = "SELECT r.valorOferta FROM RtEstadosRentabilidad r WHERE r.idProyecto = :idProyecto")
-    BigDecimal getValorOferta(@Param("idProyecto") Integer idProyecto);
+    Double getValorOferta(@Param("idProyecto") Integer idProyecto);
 
     /////////////// CONSULTAS DE RENTABILIDAD ///////////////////
 

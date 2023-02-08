@@ -8,26 +8,19 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
-@CrossOrigin
+@Log4j2
 public class UbicacionesController {
-
-    private static final Logger log = LogManager.getLogger(UbicacionesController.class);
-    private static final String ENTITY_NAME_COUNTRY = "CtPaises";
-    private static final String ENTITY_NAME_PROVINCE = "CtPaises";
 
     private final UbicacionesService ubicacionesService;
 
@@ -46,34 +39,20 @@ public class UbicacionesController {
      */
     @GetMapping(value = ApiConstants.UBICACIONESCONTROLLER_OBTENERUBICACIONES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<UbicacionesDTO> getUbicaciones() {
-        HttpStatus httpStatus = HttpStatus.OK;
+    public ResponseEntity<UbicacionesDTO> getUbicaciones() throws IntranetException {
+
         String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
             log.info(LogConstants.LOG_GET_ALLUBICACIONES, userLogin, RequestMethod.GET);
 
-            /* Check current user */
-            ValidationUtils.comprobarLoginUsuario(userLogin);
-
             UbicacionesDTO ubicaciones = ubicacionesService.getUbicaciones();
 
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createAlert(ENTITY_NAME_COUNTRY + ", " + ENTITY_NAME_PROVINCE))
-                    .body(ubicaciones);
+            return ResponseEntity.ok().headers(HeaderUtil.createAlert(UbicacionesDTO.class.getName())).body(ubicaciones);
         } catch (IntranetException e) {
-            httpStatus = HttpStatus.BAD_REQUEST;
-            return ResponseEntity.badRequest()
-                    .headers(HeaderUtil.createFailureAlert(
-                            e.getEntityName(),
-                            e.getErrorKey(),
-                            e.getDefaultMessage()))
-                    .body(null);
-        } catch (Exception e) {
-            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-            return new ResponseEntity<>(httpStatus);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
+            log.error(e);
+            throw e;
         }
     }
 }

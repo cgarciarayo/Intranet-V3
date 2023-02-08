@@ -5,6 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ProbabilidadesVentaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,13 +13,11 @@ import java.util.Date;
 import java.util.List;
 
 @Service
+@Log4j2
 public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaService {
-    private final ProbabilidadesVentaRepository probabilidadesVentaRepository;
 
     @Autowired
-    public ProbabilidadesVentaServiceImpl(ProbabilidadesVentaRepository probabilidadesVentaRepository) {
-        this.probabilidadesVentaRepository = probabilidadesVentaRepository;
-    }
+    private ProbabilidadesVentaRepository probabilidadesVentaRepository;
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
@@ -30,7 +29,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(String userLoggedIn, boolean soloActivos) {
         if(soloActivos){
             return probabilidadesVentaRepository.findCtProbabilidadesVentaByFechaBajaIsNull();
-        }else{
+        } else {
             return probabilidadesVentaRepository.findAll();
         }
     }
@@ -123,7 +122,6 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
      * @param idProbabilidadesVenta id del tipo de proyecto al que se quiere dar de baja
      * @param userLoggedIn          usuario persistido en sesión (usuario logeado)
      * @return el tipo de proyecto dado de baja
-     * @throws IntranetException en el caso de que no se pueda dar de baja un tipo de proyecto porque no exista
      */
     @Override
     public CtProbabilidadesVenta bajaProbabilidadesVenta(String userLoggedIn, Integer idProbabilidadesVenta) throws IntranetException {

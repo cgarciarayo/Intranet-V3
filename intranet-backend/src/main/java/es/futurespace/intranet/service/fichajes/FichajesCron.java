@@ -11,12 +11,11 @@ import es.futurespace.intranet.repository.fichajes.AcMantenimientoFichajesReposi
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.ValoresRepository;
 import es.futurespace.intranet.service.email.EmailService;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
+import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.util.Pair;
@@ -36,14 +35,11 @@ import java.util.List;
 import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Controller
+@Log4j2
 public class FichajesCron {
-
-    private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final AcFichajesRepository acFichajesRepository;
 
@@ -79,179 +75,6 @@ public class FichajesCron {
         this.valoresRepository = valoresRepository;
         this.acMantenimientoFichajesRepository = acMantenimientoFichajesRepository;
         this.emailService = emailService;
-    }
-
-
-    private enum TipoConexionEnum {
-        FICHAJE_ONLINE(0),
-        TARJETA(1),
-        DOBLE(2);
-        int idTipoConexion;
-
-        TipoConexionEnum(int idTipoConexion) {
-            this.idTipoConexion = idTipoConexion;
-        }
-    }
-
-    private enum OrigenRaspBerry {
-        OFICINA_MADRID(0, Constants.CONTROL_PROCEDENCIA4, Constants.CONTROL_ACCESO),
-        CPD(1, Constants.CONTROL_PROCEDENCIA2, Constants.CONTROL_ACCESO2),
-        ALMACEN(2, Constants.CONTROL_PROCEDENCIA3, Constants.CONTROL_ACCESO3);
-        int idOrigenRaspBerry;
-        String property;
-        String nombre;
-
-        OrigenRaspBerry(int idOrigenRaspBerry, String nombre, String property) {
-            this.idOrigenRaspBerry = idOrigenRaspBerry;
-            this.nombre = nombre;
-            this.property = property;
-        }
-
-        public int getIdOrigenRaspBerry() {
-            return idOrigenRaspBerry;
-        }
-
-        public String getProperty() {
-            return property;
-        }
-
-        public String getNombre() {
-            return nombre;
-        }
-    }
-
-    /*Crons de traida de datos de fichajes*/
-
-    /*
-     * Crones que se traen los fichajes del CPD a la base de datos de la Intranet
-     * CPD -> 6:04 AM todos los dias
-     * Almacen -> 6:03 AM todos los dias
-     * Oficina Madrid -> 6:02 AM todos los dias
-     */
-
-    /**
-     * Cron fichajes del CPD
-     */
-    //@Scheduled(cron = "0 * * * * *")
-    //@Scheduled(cron = "${batch.datos.sincronizacionFichajesCPD}")
-    public void getFichajesCPD() {
-        getDatosSincronizacionBatch(OrigenRaspBerry.CPD);
-    }
-
-    /**
-     * Cron Fichajes del Almacen
-     */
-    //@Scheduled(cron = "1 * * * * *")
-    //@Scheduled(cron = "${batch.datos.sincronizacionFichajesAlmacen}")
-    public void getFichajesAlmacen() {
-        getDatosSincronizacionBatch(OrigenRaspBerry.ALMACEN);
-    }
-
-    /**
-     * Cron Fichajes de la oficina de Madrid
-     */
-    //@Scheduled(cron = "2 * * * * *")
-    //@Scheduled(cron = "${batch.datos.sincronizacionFichajes}")
-    public void getFichajesMadrid() {
-        getDatosSincronizacionBatch(OrigenRaspBerry.OFICINA_MADRID);
-    }
-
-    //TODO Revisar método sin refactorizar
-    public void getDatosSincronizacionBatch(OrigenRaspBerry origenRaspBerry) {
-        /* CODIGO MAGICAMENTE ARREGLADO ASI QUE NO SE TOCA *//*
-        log.info("Comienza la migracion de fichajes diario de {}", origenRaspBerry.getNombre());
-        List<Long> peticionesDiarias = new ArrayList<>();
-        // Semanas para traerse del batch, actualmente se trae la totalidad del dato que se establece en el batch
-        // 20 semanas es lo que hay en la base de datos mas reciente (a fecha 13/03/2020)
-        // 71 semanas es lo que hay en la base de datos antigua
-
-            Calendar diario = Calendar.getInstance();
-            java.util.Date date = new java.util.Date();
-            diario.setTime(date);
-            diario.set(Calendar.HOUR_OF_DAY, 0);
-            diario.set(Calendar.MINUTE, 0);
-            diario.set(Calendar.SECOND, 0);
-            diario.set(Calendar.MILLISECOND, 0);
-            diario.add(Calendar.DAY_OF_WEEK, -1);
-            long fechaPeticion = diario.getTimeInMillis();
-            log.info("Nos traemos desde el timestamp: " + fechaPeticion);
-            log.info("Pidiendo datos desde la fecha: " + new java.sql.Date(fechaPeticion));
-
-            //Conseguir los datos de la base de datos de Javi
-            Calendar calendar = Calendar.getInstance();
-            Long fechaBatch = fechaPeticion / 1000L; // Antes habia un 100L y daba fallo
-            calendar.setTime(new java.sql.Date(fechaBatch));
-            ResponseEntity<String> response = gestionSincronizacionTarjetas.obtenerFichajes(calendar, origenRaspBerry.getProperty());
-
-            Object obj;
-            JSONArray data = null;
-            if (response.getBody() != null) { // Si se ha traido dato, si el dato no existe pero no hay error el array de datos viene vacio
-                try {
-                    obj = new JSONParser().parse(response.getBody());
-                    JSONObject jo = (JSONObject) obj;
-                    data = (JSONArray) jo.get("data");
-                } catch (ParseException e) {
-                    e.printStackTrace();
-                }
-                log.info("Llamada a sincronizar trajetas OK");
-
-                List<AcFichajes> listaTarjetas = new ArrayList<>();
-
-                for( Object tarjeta:data){
-                    int idEmpleado = Integer.parseInt(((JSONObject) tarjeta).get("idEmpleado").toString());
-                    int puerta = Integer.parseInt(((JSONObject) tarjeta).get("puerta").toString());
-                    long tiempo = Long.parseLong(((JSONObject) tarjeta).get("ts").toString());
-                    tiempo = tiempo * 1000;
-                    java.util.Date ts = new java.util.Date(tiempo);
-
-                    String card = null;
-                    if(((JSONObject) tarjeta).get("card") != null){
-                        card = (String) ((JSONObject) tarjeta).get("card");
-                    }
-                    AcFichajes fichaje= new AcFichajes();
-
-                    // We set the origin
-                    switch (origenRaspBerry){
-                        case OFICINA_MADRID:
-                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.MADRID.getIdProcedencia()));
-                            break;
-                        case CPD:
-                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.CPD.getIdProcedencia()));
-                            break;
-                        case ALMACEN:
-                            fichaje.setAcTipoProcedencia(new AcTipoProcedencia(ProcedenciaEnum.ALMACEN.getIdProcedencia()));
-                            break;
-                    }
-
-                    //We set the id, if the recieved id is -1, it means the Rasp didnt recognize
-                    if(idEmpleado == -1){
-                        idEmpleado = empleadosService.getIdEmpleadoByTarjeta(card);
-                    }
-                    fichaje.setAcTipoFichaje(new AcTipoFichaje(puerta));
-                    fichaje.setHoraFichaje(ts);
-                    fichaje.setIdCiaEmpleado(idEmpleado);
-                    fichaje.setTarjeta(card);
-                    listaTarjetas.add(fichaje);
-                }
-
-
-                if (!listaTarjetas.isEmpty()) {
-                    log.info("Llamamos al guardado en base de datos");
-                    //Guardar esos datos en la base de datos
-                    acFichajesRepository.saveAll(listaTarjetas);
-                    log.info("Guardado en base de datos OK");
-
-                } else{
-                    log.info("La peticion con TS: " + fechaPeticion + " no ha fallado pero no ha traido dato");
-                }
-            } else {
-                log.info("La peticion con TS: " + fechaPeticion + " Ha fallado, servidor caido u otro fallo");
-            }
-            // End
-
-
-        // Hasta aqui solo hemos gestionado cuantos elementos del batch cogemos
-        log.info("FIN DE LA TRANSFERENCIA DE DATOS DE FICHAJE");*/
     }
 
     /**
@@ -433,7 +256,6 @@ public class FichajesCron {
             gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -447,7 +269,6 @@ public class FichajesCron {
             gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -462,7 +283,6 @@ public class FichajesCron {
             gestionTarjetasService.checkRegisteredCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -474,7 +294,6 @@ public class FichajesCron {
             gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA, USER_LOGGED);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -518,7 +337,6 @@ public class FichajesCron {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(),
                     e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
 
         log.info(LogConstants.LOG_CRON_FINISH);

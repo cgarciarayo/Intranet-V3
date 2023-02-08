@@ -18,7 +18,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ValoresControllerTest{
+public class ValoresControllerTest {
     @InjectMocks
     private ValoresController valoresController;
 
@@ -26,29 +26,8 @@ public class ValoresControllerTest{
     private ValoresService valoresService;
 
     @Before
-    public void setUp(){
+    public void setUp() {
         MockitoAnnotations.initMocks(this);
-    }
-
-    @Test
-    public void testCreateValores() {
-        MockSecurityTest.mockSecurity();
-        ResponseEntity<CtValores> result = null;
-        CtValores valor = new CtValores();
-        valor.setIdValor(0);
-        valor.setDescripcion("descripcion");
-        try {
-            Mockito.when(valoresService.createValores(Mockito.any(CtValores.class)))
-                    .thenReturn(valor);
-            Mockito.when(valoresService.findValoresByDescripcion(Mockito.anyString()))
-                    .thenReturn(valor);
-
-            result = valoresController.createValores(valor);
-        } catch (Exception e) {
-                Assert.fail();
-        }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
     }
 
     @Test
@@ -61,7 +40,7 @@ public class ValoresControllerTest{
         List<CtValores> valoresList = new ArrayList<>();
 
         try {
-            Mockito.when(valoresService.getValoresFiltereActive()).thenReturn(valoresListActive);
+            Mockito.when(valoresService.getValoresFilteredActive()).thenReturn(valoresListActive);
             Mockito.when(valoresService.getAllValores()).thenReturn(valoresList);
 
             result1 = valoresController.getAllValores(true);
@@ -93,7 +72,7 @@ public class ValoresControllerTest{
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
 
     }
@@ -114,7 +93,7 @@ public class ValoresControllerTest{
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -133,7 +112,7 @@ public class ValoresControllerTest{
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 

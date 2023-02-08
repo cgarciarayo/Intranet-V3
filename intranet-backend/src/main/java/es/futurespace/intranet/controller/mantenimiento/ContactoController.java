@@ -12,21 +12,20 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 /**
  * Controller que recibe las peticiones relacionadas con Mantenimiento > Contactos
  */
 @CrossOrigin
-@RestController
+@Controller
 @RequestMapping(ApiConstants.API_PATH)
 @Log4j2
 public class ContactoController {
@@ -49,7 +48,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_CREARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -66,8 +65,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -82,7 +79,7 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_ACTUALIZARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
@@ -98,8 +95,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -113,21 +108,19 @@ public class ContactoController {
      *                           o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERLISTACONTACTOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CtContactos>> getAllContacto() throws IntranetException {
+    @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Page<CtContactos>> getContactos(Pageable pageable,
+                                                          @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
-
+        Page<CtContactos> contactos;
         try {
-            log.info(LogConstants.LOG_GET_TODOSCONTACTOS, userLogin, RequestMethod.GET);
-            List<CtContactos> resultList = contactosService.getAllContactos();
-            return new ResponseEntity<>(resultList, HttpStatus.OK);
+            contactos = contactosService.getContactos(pageable, userTextFilter);
+            return ResponseEntity.ok().body(contactos);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -155,8 +148,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -171,7 +162,7 @@ public class ContactoController {
      *                           * o alguna validacion lo lanza
      */
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_BORRARCONTACTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {
 
@@ -185,8 +176,6 @@ public class ContactoController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 }

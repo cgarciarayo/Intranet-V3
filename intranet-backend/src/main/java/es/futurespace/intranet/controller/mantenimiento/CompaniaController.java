@@ -16,13 +16,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
 
 @Controller
 @RequestMapping(ApiConstants.API_PATH)
@@ -53,25 +50,32 @@ public class CompaniaController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CoCompania>> getCompaniaPageable(Pageable pageable,
                                                                 @RequestParam(value = "userTextFilter", required = false,
-                                                                        defaultValue = "") String userTextFilter) throws IntranetException {
+                                                                        defaultValue = "") String userTextFilter, boolean filtroActivo) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            Page<CoCompania> compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+            Page<CoCompania> compania;
+            if (filtroActivo) {
+                compania = companiaService.getCompaniaPageable(pageable, userTextFilter);
+            } else {
+                compania = companiaService.getAllCompanias(pageable, userTextFilter);
+            }
+
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(compania, Constants.ENTITY_NAME_COMPANIA);
             return ResponseEntity.ok().headers(headers).body(compania);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         } catch (Exception e) {
             log.info(e);
-            throw new IntranetException(CoCompania.class, pageable);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
+            throw new IntranetException(CompaniaDTO.class, pageable);
         }
     }
 
     /**
-     * GET  /companiaFilter: Devuelve la lista de compañías con paginación dependiendo del
+     * GET /companiaFilter: Devuelve la lista de compañías con paginación dependiendo del
      * parametro que se introduzca en el fintro de busqueda, devuelve un DTO con los campos idCompania, nombre, cif
      * y pais.
      *
@@ -93,33 +97,45 @@ public class CompaniaController {
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
         try {
-            // Obtenemos la lista de Clientes con Paginacion del servicio
             Page<CompaniaDTO> companiaDTOs = companiaService.getCompaniaDTOPageable(pageable, userTextFilter);
             HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(companiaDTOs, Constants.ENTITY_NAME_COMPANIA);
             return ResponseEntity.ok().headers(headers).body(companiaDTOs);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         } catch (Exception e) {
             log.info(e);
             throw new IntranetException(CompaniaDTO.class, pageable);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
+    /**
+     * Gets compania dto pageable.
+     *
+     * @return the compania dto pageable
+     * @throws IntranetException the intranet exception
+     */
     @GetMapping(value = ApiConstants.COMPANIACONTROLLER_OBTENERCOMPANIAPORDEFECTO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CompaniaDTO> getCompaniaDTOPageable() throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
-        return ResponseEntity.ok().body(companiaDefDTO);
+        try {
+            CompaniaDTO companiaDefDTO = companiaService.getDefaultCompaniaDTO();
+            return ResponseEntity.ok().body(companiaDefDTO);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
     }
 
     /**
-     * Método que actualiza una compañia existente en BBDD
+     * Update compania response entity.
      *
-     * @param compania
-     * @return
+     * @param compania the compania
+     * @return the response entity
+     * @throws IntranetException the intranet exception
      */
     @PutMapping(value = ApiConstants.COMPANIACONTROLLER_ACTUALIZARCOMPANIA_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
@@ -133,12 +149,13 @@ public class CompaniaController {
 
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CoCompania companiaUpdated = companiaService.updateCompania(compania);
-            return ResponseEntity.ok().body(companiaUpdated);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(
+                            Constants.ENTITY_NAME_COMPANIA,
+                            companiaUpdated.getIdCompania().toString()))
+                    .body(companiaUpdated);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
@@ -162,31 +179,48 @@ public class CompaniaController {
 
             compania.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CoCompania companiaCreated = companiaService.createCompania(compania);
-            return ResponseEntity.ok().body(companiaCreated);
+
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(
+                            Constants.ENTITY_NAME_COMPANIA,
+                            companiaCreated.getIdCompania().toString()))
+                    .body(companiaCreated);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
-    @DeleteMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH,produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException{
+    @DeleteMapping(value = ApiConstants.COMPANIASCONTROLLER_BORRARCOMPANIAID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> bajaCompania(@PathVariable Integer id) throws IntranetException {
 
         String userLogin = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogin);
 
-        try{
-            log.info(LogConstants.LOG_DELETE_COMPANIAID, userLogin, RequestMethod.DELETE,id);
-            CoCompania compania = companiaService.bajaCompania(id,userLogin);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CoCompania.class.getName(),compania.toString())).build();
-        } catch (IntranetException e){
+        try {
+            log.info(LogConstants.LOG_DELETE_COMPANIAID, userLogin, RequestMethod.DELETE, id);
+
+            CoCompania compania = companiaService.bajaCompania(id, userLogin);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CoCompania.class.getName(), compania.toString())).build();
+        } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLogin, HttpStatus.OK);
         }
     }
 
+    @PutMapping(value = ApiConstants.COMPANIASCONTROLLER_ACTIVAR_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CoCompania> activarCompania(@RequestBody CoCompania compania) throws IntranetException {
+
+        String userLogin = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLogin);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_COMPANIA, userLogin, RequestMethod.PUT);
+
+            CoCompania coCompania = companiaService.activarCompania(compania, userLogin);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CoCompania.class.getName(), compania.getIdCompania().toString())).body(coCompania);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
 }

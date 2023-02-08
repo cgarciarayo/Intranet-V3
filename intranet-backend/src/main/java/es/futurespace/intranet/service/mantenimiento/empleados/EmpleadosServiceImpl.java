@@ -11,8 +11,8 @@ import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.mantenimiento.RolesEmpleadoRepository;
 import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVacacionesRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
-import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -20,11 +20,10 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -52,15 +51,11 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 import static java.time.temporal.ChronoUnit.DAYS;
 
-
 @Service
+@Log4j2
 public class EmpleadosServiceImpl implements EmpleadosService {
 
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EmpleadosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
-
+    private final AuthenticationFacade principal;
     private final EmpleadosRepository empleadosRepository;
 
     private final ProyectoRepository proyectoRepository;
@@ -77,7 +72,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private final ProyectoService proyectoService;
 
     @Autowired
-    public EmpleadosServiceImpl(EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository) {
+    public EmpleadosServiceImpl(AuthenticationFacade principal, EmpleadosRepository empleadosRepository, RolesService rolesService, EmpleadosPorManagerExcelView empleadosDeManagerExcelView, GestionTarjetasService gestionTarjetasService, RolesEmpleadoRepository rolesEmpleadoRepository, @Lazy ProyectoService proyectoService, ProyectoRepository proyectoRepository, CalendarioVacacionesRepository calendarioVacacionesRepository) {
+        this.principal = principal;
         this.empleadosRepository = empleadosRepository;
         this.rolesService = rolesService;
         this.empleadosDeManagerExcelView = empleadosDeManagerExcelView;
@@ -98,7 +94,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      *                   de los empleados capados o no.
      * @return devuelve una lista de empleados según las condiciones de la petición
      */
-    public List<EmEmpleados> getAllEmployees(boolean active, String originView) {
+    public List<EmEmpleados> getAllEmployees(boolean active, String originView) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         List<EmEmpleados> empleados;
@@ -118,7 +114,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return empleados;
@@ -144,13 +139,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
-
     }
-
 
     /**
      * Método para obtener un empleado a partir de su idCia
@@ -158,19 +149,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @param idCiaEmpleado idCia del empleado que se quieres obtener
      * @return devuelve el empleado solicitado
      */
-    public EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) {
-
-        EmEmpleados empleado = null;
-
-        try {
-            if (idCiaEmpleado != null) {
-                empleado = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
-            }
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST, e);
-            throw e;
-        }
-        return empleado;
+    public EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException {
+        return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
     }
 
     /**
@@ -192,6 +173,11 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             throw e;
         }
         return empleados;
+    }
+
+    public EmEmpleados obtenerEmpleadoAutenticado() throws IntranetException {
+        return empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.UNAUTHORIZED));
     }
 
     /**
@@ -277,7 +263,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -301,7 +286,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosRepository.findByIdCiaEmpleadoLimited(idCiaEmpleado);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -355,7 +339,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 boolean accesoCPD = empleado.isAccesoCPD();
                 boolean accesoAlmacen = empleado.isAccesoAlmacen();
 
-                EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                EmEmpleados empleadoSinActualizar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
 
                 if (empleadoSinActualizar.getTarjeta() != null) {
@@ -371,7 +356,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
                     } catch (Exception e) {
                         log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-                        errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
                     }
                 }
 
@@ -402,7 +386,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleado;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -423,7 +406,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         EmEmpleados empleadoExistente;
         boolean empleadoExiste = false;
         try {
-            empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             if (empleadoExistente != null && (operation.equals(Constants.UPDATE) || operation.equals(Constants.CONFIRM))) {
                 empleadoExiste = true;
                 log.info(Constants.EMPLEADOS_INFO2);
@@ -447,7 +431,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
     public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id);
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(id)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
             if (empleado == null) {
                 log.error(LOG_EMPLEADO_IDCIA_NOT_FOUND, userLoggedIn, id, IntranetException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
@@ -457,7 +442,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             log.debug(LogConstants.LOG_EMPLOYEE_BAJA, userLoggedIn, id, empleado.getFechaBajaCia());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return 0;
@@ -490,7 +474,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         //Días trabajados entre la fecha de inicio y la fecha de baja
         float diasTrabajados = DAYS.between(fechaInicioCalculo, fechaBaja);
         //Días entre la fecha de inicio y el fin de año
-        float diasFAltaAFinAnio = DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) + 1;
+        float diasFAltaAFinAnio = (float) DAYS.between(fechaInicioCalculo, LocalDate.of(LocalDate.now().getYear(), Month.DECEMBER, 31)) + 1;
         //Dias de vacaciones que corresponden al empleado según los días trabajados comparados con un periodo desde la fecha de inicio a la fecha de fin de año
         float diasCorrespondientes = (diasFAltaAFinAnio * diasVacacionesPeriodo) / 365;
 
@@ -581,7 +565,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         List<EmEmpleados> empleados;
 
         try {
-            empleados = empleadosRepository.findEmpleadosWithIdRol(idRol);
+            empleados = empleadosRepository.findListEmpleadosWithIdRol(idRol);
 
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_GET_LIST3, idRol, e);
@@ -601,17 +585,13 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      *                       managers dados de baja que tienen asignados empleados
      * @return lista de managers con los empleados encontrados que cumplen las condiciones
      */
-    public List<EmpleadosDTO> getAllManager(boolean managersActive) {
+    public List<EmpleadosDTO> getAllManager(boolean managersActive) throws IntranetException {
         try {
             List<EmEmpleados> managers = !managersActive ? empleadosRepository.findAllManagers() : empleadosRepository.findAllActiveManagers();
-            if (log.isTraceEnabled()) {
-                managers.forEach(e -> log.trace(LOG_DEBUG_IN, SecurityUtils.getCurrentUserLogin(), e));
-            }
             return managers.stream().map(m -> new EmpleadosDTO(m.getIdCiaEmpleado(), m.getNombre(), m.getPrimerApellido(), m.getSegundoApellido(), m.getEmail(), m.getRoles(), m.getOficina(), m.getPuesto())).collect(Collectors.toList());
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -639,76 +619,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return countEmployees;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
-    }
-
-    /**
-     * Metodo para obtener los empleados activos que se pueden asignar a un determinado manager, se excluyen a los que
-     * estan dados de baja y al propio manager. Despues de obtener la lista de la base de datos se eliminan de ella, en
-     * caso necesario los managers que estén por encima en la jerarquia de este manager. Para evitar por ejemplo que se
-     * asigne como manager de su propio manager.
-     *
-     * @param idCiaManager idCia del manager al que no deben tener los empleados
-     * @return empleadosDeManager listado con los empleados del manager
-     * @throws IntranetException si el id de algún manager no existe
-     */
-    public List<EmpleadoManagerSelectorDTO> getAllActiveEmpleadosCanBeAssigned2ThisManager(Integer idCiaManager) throws IntranetException {
-        List<EmEmpleados> auxManagers = empleadosRepository.findAllManagers();
-        List<EmEmpleados> empleadosList;
-        EmEmpleados manager2Check;
-
-        if (auxManagers.stream().filter(manager -> manager.getIdCiaEmpleado().equals(idCiaManager)).findAny().orElse(null) == null) {
-            throw new IntranetException(ErroresEnum.MANAGER_NOT_EXIST);
-        }
-
-        try {
-            empleadosList = empleadosRepository.findActiveEmpleadosCanBeAssigned2ThisManager(idCiaManager);
-            try {
-                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
-                //This line is to check if there is a StackOverFlowError
-                manager2Check.toString();
-            } catch (StackOverflowError e) {
-                log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-                throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
-
-            }
-            while (true) {
-                if (manager2Check.getIdCiaManager() != null) {
-                    empleadosList.remove(manager2Check);
-                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager());
-
-                } else {
-                    break;
-                }
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-
-        return empleadosList.stream().map(e -> EmpleadosUtil.generarEmpleadoManagerSelectorDTO(e)).collect(Collectors.toList());
-    }
-
-    /**
-     * Metodo para obtener los empleados activos en un rango de fechas buscando por su manager
-     *
-     * @param fechaInicio    Date con la fecha de inicio que selecciona el usuario
-     * @param fechaFin       Date con la fecha de final que selecciona el usuario
-     * @param idsCiaManagers Lista de enteros con las ids de los managers en la compañía
-     * @return empleadosDeManager listado con los empleados del manager
-     */
-    public List<EmEmpleados> getAllActiveEmployeesOnDateRangeByManager(Date fechaInicio, Date fechaFin, List<Integer> idsCiaManagers) {
-
-        List<EmEmpleados> empleadosDeManager;
-
-        empleadosDeManager = empleadosRepository.findEmployeesByIdCiaManagerOnDateRange(fechaInicio, fechaFin, idsCiaManagers);
-
-
-        return empleadosDeManager;
     }
 
 
@@ -762,7 +674,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return mapEmpleados;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -793,29 +704,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleadosFinal;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
-
-    /**
-     * Método que devuelve una lista de empleados según el idCiaManager
-     *
-     * @param idCiaManager id del manager
-     * @return Lista de empleados con el mismo idCiaManager
-     */
-    @Override
-    public List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager) {
-
-        try {
-            return empleadosRepository.getEmployeeByIdCiaManager(idCiaManager);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
 
     /**
      * Método que devuelve una lista de empleados según los responsables técnicos seleccionados
@@ -824,44 +715,17 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      * @return Lista de empleados con el mismo idCiaManager
      */
     @Override
-    public List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) {
+    public List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) throws IntranetException {
 
         try {
             return empleadosRepository.getEmployeesByRTList(idRTList);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
     }
 
-    /**
-     * Método para saber si el usuario tiene el rol de MANAGER
-     *
-     * @return un empleado
-     */
-    public EmEmpleados getManagerUser() {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            //Guarda el usuario si es MANAGER
-            List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-            if (rolesUser.contains(ROLE_MANAGER.getIdRol())) {
-                EmEmpleados a = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getIdCiaEmpleado());
-                log.info(a);
-                return a;
-
-            } else {
-                return null;
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-
-    }
 
     /**
      * Método que crea el excel para descargar con todos los empleados por manager
@@ -898,7 +762,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -921,7 +784,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     @Transactional
     @Override
     public EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException {
-        String userLoggedIn = idCiaUsuarioModi == 0 ? empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi).getNombre() : SecurityUtils.getCurrentUserLogin();
+        String userLoggedIn = idCiaUsuarioModi == 0 ? empleadosRepository.findByIdCiaEmpleado(idCiaUsuarioModi)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND)).getNombre() : SecurityUtils.getCurrentUserLogin();
 
         log.info(LogConstants.LOG_VACATION_DAYS_IDCIA, userLoggedIn, idCiaEmpleado, consumedPastDays, consumedPresentDays, consumedOverexertionDays);
 
@@ -952,10 +816,10 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             empleadosRepository.updateOverexertionDaysEmployee(idCiaEmpleado, updatedOverexertionDays, idCiaUsuarioModi);
 
 
-            return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado);
+            return empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1094,20 +958,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    ////////////////////////////// Fichajes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    /**
-     * Método que busca a un empleado por su tarjeta, si no lo encuentra devuelve -1
-     *
-     * @param tarjeta La tarjeta del empleado
-     * @return El id cia del empleado, o -1
-     */
-    @Override
-    public Integer getIdEmpleadoByTarjeta(String tarjeta) {
-        List<EmEmpleados> empleadoPorTarjeta = empleadosRepository.findEmpleadoByTarjeta(tarjeta);
-        if (empleadoPorTarjeta.isEmpty()) return -1;
-        else return empleadoPorTarjeta.get(0).getIdCiaEmpleado();
-    }
 
     ///////////////////////////////////////////////Responsables////////////////////////////////////////////////////////
 
@@ -1119,7 +969,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public List<EmEmpleados> getRts() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
@@ -1130,7 +981,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1143,7 +993,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public List<EmEmpleados> getRcs() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null && empleado.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null && (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto())) {
             throw new IntranetException(ErroresEnum.UNAUTHORIZED_ROL);
         }
@@ -1154,7 +1005,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1163,15 +1013,19 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     public Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException {
 
         Integer idCiaEmpleadoLogueado = SecurityUtils.getCurrentUserUidCia();
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
+        List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
+                .getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
+
         Page<EmEmpleados> emEmpleados;
 
         if(originView == null){
-            originView = "";
+            originView = StringUtils.EMPTY;
         }
 
         //Solo Rol de Jefe de proyecto
-        if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) || (originView.isEmpty() & listRoles.contains(ROLE_JEFE_PROYECTO))) {
+        if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) ||
+                (originView.isEmpty() && listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()))) {
 
             emEmpleados = this.getEmpleadosPorRT(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 
@@ -1379,10 +1233,22 @@ public class EmpleadosServiceImpl implements EmpleadosService {
 
 
     @Override
-    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado){
-        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado);
+    public Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException {
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(idEmpleado)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         //Obtener días de vacaciones a pagar
         return calculoVacacionesPagarEmpleadoBaja(empleado, empleado.getDiasVacacionesTotal());
+    }
+
+    @Override
+    public Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) {
+        Page<EmEmpleados> empleadosPage;
+        if(Boolean.TRUE.equals(activos)) {
+            empleadosPage = empleadosRepository.getEmpleadosActivosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
+        }else{
+            empleadosPage = empleadosRepository.getEmpleadosByNombreAndIdCiaEmpleado(pageable, userTextFilter);
+        }
+        return empleadosPage;
     }
 
 
@@ -1396,7 +1262,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         try {
-            if (activos) {
+            if (Boolean.TRUE.equals(activos)) {
                 if (userTextFilter.isEmpty()) {
                     empleadosList = empleadosRepository.getEmpleadosActivosQuePuedenSerAsignadosAEsteManager(idCiaManager);
                 } else {
@@ -1411,19 +1277,20 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
 
             try {
-                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager);
+                manager2Check = empleadosRepository.findByIdCiaEmpleado(idCiaManager)
+                        .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
                 //This line is to check if there is a StackOverFlowError
                 manager2Check.toString();
             } catch (StackOverflowError e) {
                 log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
                 throw new IntranetException(ErroresEnum.MANAGER_STACK_OVERFLOW);
 
             }
             while (true) {
                 if (manager2Check.getIdCiaManager() != null) {
                     empleadosList.remove(manager2Check);
-                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager());
+                    manager2Check = empleadosRepository.findByIdCiaEmpleado(manager2Check.getIdCiaManager())
+                            .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
                 } else {
                     break;
@@ -1431,7 +1298,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1457,7 +1323,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             return empleados.stream().map(e -> new EmpleadosDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getEmail(), e.getRoles(), e.getOficina(), e.getPuesto())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1489,7 +1354,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     private void validateExistingManager(Integer idCiaManager) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        List<EmEmpleados> todosManagers = empleadosRepository.findEmpleadosWithIdRol(6);
+        List<EmEmpleados> todosManagers = empleadosRepository.findListEmpleadosWithIdRol(6);
         List<Integer> managers = new ArrayList<>();
         for (EmEmpleados e : todosManagers) {
             managers.add(e.getIdCiaEmpleado());
@@ -1508,22 +1373,22 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      **/
     private void checkValidatorPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
             log.error(LogConstants.LOG_NOT_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
     }
 
-
     private void comprobarCorreo(EmEmpleados empleados, String userLoggedIn) throws IntranetException {
         final String regex = Constants.CORREO_FUTURE;
         String correo = empleados.getEmail();
 
-        final Pattern PATTERN = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
-        final Matcher MATCHER = PATTERN.matcher(correo);
+        final Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+        final Matcher matcher = pattern.matcher(correo);
 
-        if (!MATCHER.find()) {
+        if (!matcher.find()) {
             log.error(LogConstants.LOG_EXT_CORREO_FUTURE,
                     userLoggedIn, IntranetException.class.getSimpleName());
             throw new IntranetException(RESERVED_NAMES);

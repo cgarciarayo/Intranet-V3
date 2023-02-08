@@ -4,6 +4,8 @@ import es.futurespace.intranet.dto.mantenimiento.UnidadesEjecucionDTO;
 import es.futurespace.intranet.entity.mantenimiento.CtUnidadesEjecucion;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -12,38 +14,27 @@ import java.util.List;
  */
 public interface UnidadesEjecucionService {
 
-    CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
-    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion updateUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
     List<CtUnidadesEjecucion> getAllUnits();
 
-    List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList(String userLoggedIn) throws IntranetException;
+    Page<UnidadesEjecucionDTO> getUnidadesEjecicion(Boolean activos, Pageable pageable, String userTextFilter);
 
-    List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage(String userLoggedIn) throws IntranetException;
+    List<CtUnidadesEjecucion> getUnidadesEjecucionActivasList() throws IntranetException;
 
-    List<CtUnidadesEjecucion> listUnidadesEjecucionByUserAuthority(EmEmpleados empleado, String userLoggedIn) throws IntranetException;
+    List<CtUnidadesEjecucion> getAllUnidadesEjecucionNoPage() throws IntranetException;
 
-    CtUnidadesEjecucion getUnidadEjecucionById(Integer id, String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion) throws IntranetException;
 
-    List<Integer> getAllIdsUnidadesEjecucion(String userLoggedIn) throws IntranetException;
+    CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException;
 
-    //Obtención de las Unidades de Ejecución para un empleado por su id
-    CtUnidadesEjecucion findUnidadEjecucionByName(String nombre, String userLoggedIn) throws IntranetException;
+    EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u);
 
-    List<CtUnidadesEjecucion> getUnidadesEjecucionWithouthDirector(List<Integer> idsUnidadesEjecucionConDirector, String userLoggedIn)
-            throws IntranetException;
+    EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u) throws IntranetException;
 
-    List<CtUnidadesEjecucion> getUnidadEjecucionByIdCiaDirector(Integer idCiaEmpleado, String userLoggedIn);
+    List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion);
 
-    CtUnidadesEjecucion deleteUnidadEjecucion(Integer idUnidadEjecucion, String userLoggedIn) throws IntranetException;
-    CtUnidadesEjecucion activarUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion, String userLoggedIn) throws Exception;
-
-    //Encuentra el empleado que es Director de una Unidad de ejecución
-    EmEmpleados findEmpleadoPM(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
-
-    EmEmpleados findEmpleadoDirector(UnidadesEjecucionDTO u, String userLoggedIn) throws IntranetException;
-
-    List<UnidadesEjecucionDTO> setEmpleados(List<CtUnidadesEjecucion> unidadesEjecucion, String userLoggedIn);
-
+    Page<UnidadesEjecucionDTO> setEmpleadosPaginados(Page<CtUnidadesEjecucion> unidadesEjecucion);
 }

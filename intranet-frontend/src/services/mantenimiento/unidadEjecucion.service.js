@@ -3,6 +3,7 @@ import { AXIOS } from '@/plugins/axios'
 export const unidadesEjecucionService = {
   getAllUnits,
   getEU,
+  getUnidadesEjecicion,
   getAllActiveExecutionUnitsOnDateRange,
   addEU,
   updateEU,
@@ -30,6 +31,25 @@ function getEU (active) {
     method: 'get',
     url: '/api/unidadesEjecucion',
     params: { filtroActivo: active },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Authorization: sessionStorage.getItem('token')
+    }
+  })
+}
+
+// executes the request to get all execution units filtered by active
+function getUnidadesEjecicion (active, userTextFilter, pageOptions) {
+  return AXIOS({
+    method: 'get',
+    url: '/api/unidadesEjecucion/paginado',
+    params: {
+      activos: active,
+      page:pageOptions.page,
+      size:pageOptions.itemsPerPage,
+      sort:pageOptions.sorting,
+      userTextFilter:userTextFilter
+    },
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
       Authorization: sessionStorage.getItem('token')

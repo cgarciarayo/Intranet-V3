@@ -3,17 +3,17 @@ package es.futurespace.intranet.service.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
+import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.exception.IntranetInvalidParamException;
 import es.futurespace.intranet.repository.comunicacion.DocumentosRepository;
 import es.futurespace.intranet.repository.comunicacion.VideosRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,22 +22,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Service
+@Log4j2
 public class ComunicacionServiceImpl implements ComunicacionService {
 
-    private static final Logger log = LogManager.getLogger(ComunicacionServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
+    private final AuthenticationFacade principal;
     private final VideosRepository videosRepository;
     private final DocumentosRepository documentosRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    public ComunicacionServiceImpl(VideosRepository videosRepository, DocumentosRepository documentosRepository) {
+    public ComunicacionServiceImpl(AuthenticationFacade principal,
+                                   VideosRepository videosRepository,
+                                   DocumentosRepository documentosRepository,
+                                   EmpleadosRepository empleadosRepository) {
+        this.principal = principal;
         this.videosRepository = videosRepository;
         this.documentosRepository = documentosRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -45,34 +49,26 @@ public class ComunicacionServiceImpl implements ComunicacionService {
     /**
      * Método para obtener la lista de documentos según la vista desde la que se realiza la petición
      *
-     * @param oficina     a la que pertenece el empleado que realiza la acción
      * @param vistaOrigen vista desde la que se realiza la petición
      * @return vista "home": devuelve todos los documentos comunes entre oficinas
      * y los que son solo de la oficina del empleado logado.
      * vista "cmDocumenos": devuelve todos los documentos subidos a Comunicación/Documentos
      */
-    public List<CmDocumentos> getAllDocuments(String oficina, String vistaOrigen) {
+    public List<CmDocumentos> getAllDocuments(String vistaOrigen) throws IntranetException {
+        EmEmpleados usuarioAutenticado = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
-        List<CmDocumentos> listDocumentos = new ArrayList<>();
+        if (vistaOrigen.equals(Constants.DOCUMENTS)) {
+            return documentosRepository.findAll();
 
-        try {
-            if (vistaOrigen.equals(Constants.DOCUMENTS)) {
-                listDocumentos = documentosRepository.findAll();
-
-
-            } else if (vistaOrigen.equals(Constants.HOME)) {
-                Integer idOficina = documentosRepository.getIdOficina(oficina);
-
-                listDocumentos = documentosRepository.getAllDocumentsHome(idOficina);
-            }
-
-            return listDocumentos;
-
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_GET_LIST_DOCS, vistaOrigen, e);
-            throw e;
         }
 
+        if (vistaOrigen.equals(Constants.HOME)) {
+            return documentosRepository.getAllDocumentsHome(usuarioAutenticado.getIdOficina());
+        }
+
+        // TODO: Comprobar si este error es correcto o hay que crear una adicional
+        throw new IntranetException(ErroresEnum.DOCUMENT_NOT_FOUND);
     }
 
     /**
@@ -96,7 +92,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -131,7 +126,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documento;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -165,7 +159,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return documentToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -262,7 +255,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -297,7 +289,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return video;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -330,7 +321,6 @@ public class ComunicacionServiceImpl implements ComunicacionService {
             return videoToDelete;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

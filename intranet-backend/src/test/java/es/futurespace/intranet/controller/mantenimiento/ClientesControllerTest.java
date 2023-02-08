@@ -67,9 +67,9 @@ public class ClientesControllerTest {
         ClienteLimitedDTO clienteLimitedDTO = new ClienteLimitedDTO();
         clienteLimitedDTOArrayList.add(clienteLimitedDTO);
 
-        Mockito.when(clientesService.getAllClientesInClientesLimitedDTO())
-                .thenReturn(clienteLimitedDTOArrayList);
         try {
+            Mockito.when(clientesService.getAllClientesInClientesLimitedDTO())
+                    .thenReturn(clienteLimitedDTOArrayList);
             result = clientesController.getAllClientesInClientesLimitedDTO();
         } catch (IntranetException e) {
             Assert.fail();
@@ -147,7 +147,7 @@ public class ClientesControllerTest {
             Assert.fail();
         }
         Assert.assertNotNull(result);
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
     }
 
     @Test
@@ -167,7 +167,7 @@ public class ClientesControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 }

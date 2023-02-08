@@ -3,17 +3,13 @@ package es.futurespace.intranet.controller.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.mantenimiento.alarma.AlarmaService;
-import es.futurespace.intranet.utils.HeaderUtil;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +24,7 @@ public class AlarmaController {
 
     /**
      * Constructor del controlador
+     *
      * @param alarmaService alarmaService
      */
     @Autowired
@@ -41,23 +38,11 @@ public class AlarmaController {
      * @param alAlarmas la alarma recibida de front
      * @return Un ResponseEntity con la alarma creada o el error correspondiente
      */
-    @PostMapping(value = ApiConstants.ALARMACONTROLLER_CREARALARMA_PATH,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PostMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> createAlarm(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_ALARMA, userLoggedIn, RequestMethod.POST);
-            AlAlarmas result = alarmaService.createAlarma(userLoggedIn, alAlarmas);
-            return new ResponseEntity<>(result, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn);
-        }
+        return ResponseEntity.ok(alarmaService.createAlarma(alAlarmas));
     }
 
     /**
@@ -66,21 +51,11 @@ public class AlarmaController {
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas las probabilidades
      */
-    @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERTODASALARMAS_PATH,
+    @GetMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public List<AlAlarmas> getAllAlarmas(@RequestParam boolean filterActive) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        // We measure the execution time of this petition
-        long startTime = System.currentTimeMillis();
-        log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
-        // We call the service that will get us the filtered sell probabilities
-        List<AlAlarmas> results = alarmaService.getAllAlarmas(userLoggedIn, filterActive);
-        log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        log.debug(LogConstants.LOG_ALARMA_ELAPSEDTIME, userLoggedIn, System.currentTimeMillis() - startTime);
-        return results;
+    public ResponseEntity<List<AlAlarmas>> getAllAlarmas(@RequestParam boolean filterActive) {
+        return ResponseEntity.ok(alarmaService.getAllAlarmas(filterActive));
     }
 
     /**
@@ -92,27 +67,11 @@ public class AlarmaController {
      * @param alAlarmas alarma existente con datos nuevos
      * @return ResponseEntity con la alarma creado y/o la respuesta pertinente
      */
-    @PutMapping(value = ApiConstants.ALARMACONTROLLER_ACTUALIZARALARMAS_PATH,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_UPDATE_ALARMA, userLoggedIn, RequestMethod.PUT);
-
-            AlAlarmas result = alarmaService.updateAlarma(userLoggedIn, alAlarmas);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.getIdAlarma().toString()))
-                    .body(result);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
-
+        return ResponseEntity.ok(alarmaService.updateAlarma(alAlarmas));
     }
 
     /**
@@ -126,21 +85,7 @@ public class AlarmaController {
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_ALARMA, userLoggedIn, RequestMethod.GET);
-
-            AlAlarmas result = alarmaService.getAlarma(userLoggedIn, idAlarma);
-            return new ResponseEntity<>(result, HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        return ResponseEntity.ok(alarmaService.getAlarma(idAlarma));
     }
 
     /**
@@ -150,25 +95,10 @@ public class AlarmaController {
      * @param idAlarma id del probabilidad de ventas a dar de baja
      * @return ResponseEntity con la alarma dado de baja y/o la respuesta pretinente
      */
-    @DeleteMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PutMapping(value = ApiConstants.ALARMACONTROLLER_BORRARALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> deleteAlarma(@PathVariable Integer idAlarma) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_DELETE_ALARMA, userLoggedIn, RequestMethod.DELETE);
-
-            AlAlarmas result = alarmaService.deleteAlarma(userLoggedIn, idAlarma);
-            return ResponseEntity.ok().headers(
-                    HeaderUtil.createEntityDeletionAlert(Constants.ALARMA_CONTROLLER_ENTITY_NAME, result.toString()))
-                    .build();
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        return ResponseEntity.ok(alarmaService.deleteAlarma(idAlarma));
     }
 }

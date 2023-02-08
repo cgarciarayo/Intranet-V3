@@ -3,171 +3,140 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.CtPuestos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.PuestosRepository;
-import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
+import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.service.mantenimiento.empleados.EmpleadosService;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Optional;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import java.util.Objects;
 
 /**
- * Clase que implementa interfaz PuestosService para la gestion de operaciones relativas a Puestos
+ * Clase que implementa interfaz PuestosService para la gestión de operaciones relativas a Puestos
  */
 @Service
 public class PuestosServiceImpl implements PuestosService {
-
-    private static final Logger log = FsLogManager.getLogger(PuestosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
+    // encapsulado de las propiedades del usuario autenticado en la aplicación
+    private final AuthenticationFacade principal;
     private final PuestosRepository puestosRepository;
 
-    @Autowired
-    public PuestosServiceImpl(PuestosRepository puestosRepository) {
-        this.puestosRepository = puestosRepository;
+    private final EmpleadosService empleadosService;
 
+    @Autowired
+    public PuestosServiceImpl(PuestosRepository puestosRepository, EmpleadosService empleadosService,
+                              AuthenticationFacade principal) {
+        this.puestosRepository = puestosRepository;
+        this.empleadosService = empleadosService;
+        this.principal = principal;
     }
 
     /**
-     * Metodo que obtiene una lista con todos los puestos de la Base de Datos
+     * Método que obtiene una lista con todos los puestos de la Base de Datos
      *
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return la lista de CtPuestos
      */
     @Override
-    public List<CtPuestos> getAllPuestos(String userLoggedIn) {
+    public List<CtPuestos> getAllPuestos() {
         return puestosRepository.findAll();
     }
 
     /**
-     * Metodo para dar de alta un nuevo puesto
+     * Método para recuperar todos los puestos activos
      *
-     * @param puestos      Puesto que se va a insertar en Base de Datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto que se da de alta
-     * @throws Exception en el caso de que no se pueda dar de alta (nombre o costeHora nulos, o ya
-     *                   exista el puesto)
-     */
-    @Override
-    public CtPuestos createPuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
-        try {
-            log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
-
-            if (puestosRepository.existsCtPuestosByNombre(puestos.getNombre())) {
-                log.error(LogConstants.LOG_PUESTO_EXIST, userLoggedIn, puestos.getNombre(), puestos.getIdPuesto(), IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
-            }
-            puestos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-
-            return puestosRepository.save(puestos);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo para actualizar un Puesto
-     *
-     * @param puestos      Puesto modificado para actualizar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto modificado
-     * @throws Exception en el caso de que no se pueda modificar (nombre o costeHora nulos, o ya
-     *                   exista la nombre)
-     */
-    @Override
-    public CtPuestos updatePuestos(CtPuestos puestos, String userLoggedIn) throws Exception {
-        try {
-            log.debug(LOG_DEBUG_IN, userLoggedIn, puestos);
-            Optional<CtPuestos> result = puestosRepository.findById(puestos.getIdPuesto());
-
-            if (!result.isPresent()) {
-                throw new IntranetException(ErroresEnum.PUESTO_NOT_FOUND_TO_UPDATE);
-            }
-
-            Integer usuarioModificacion = SecurityUtils.getCurrentUserUidCia();
-            puestos.setIdCiaUsuarioModi(usuarioModificacion);
-            log.debug(LogConstants.LOG_IDCIA_MODIF, userLoggedIn, puestos.getIdCiaUsuarioModi());
-
-            return puestosRepository.save(puestos);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo para dar de baja de manera logica un Puesto
-     *
-     * @param idPuesto     id del puesto al que se quiere dar de baja
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto dado de baja
-     * @throws Exception en el caso de que no se pueda dar de baja un puesto porque no exista
-     */
-    @Override
-    public CtPuestos bajaPuestos(Integer idPuesto, String userLoggedIn) throws Exception {
-
-        CtPuestos puestos = puestosRepository.findById(idPuesto)
-                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
-
-        puestos.setFechaBaja(new Date(System.currentTimeMillis()));
-        puestos.setIdCiaUsuarioBaja(SecurityUtils.getCurrentUserUidCia());
-        puestos.setConRentabilidad(false);
-
-        return puestosRepository.save(puestos);
-    }
-
-    /**
-     * Metodo para activar un Puesto
-     *
-     * @param puestos      Puesto modificado para activar en Base de datos
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
-     * @return el puesto activado
-     * @throws Exception en el caso de que no se pueda activar (nombre o costeHora nulos, o ya
-     *                   exista la nombre)
-     */
-    @Override
-    public CtPuestos activarPuestos(CtPuestos puestos, String userLoggedIn) throws IntranetException {
-
-        CtPuestos oldPuestos = puestosRepository.findById(puestos.getIdPuesto())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
-
-        //Actualizamos fecha de baja
-        oldPuestos.setFechaBaja(null);
-        oldPuestos.setIdCiaUsuarioBaja(null);
-        oldPuestos.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-
-        return puestosRepository.save(oldPuestos);
-    }
-
-    /**
-     * Metodo para recuperar todos los puestos activos
-     *
-     * @param userLoggedIn usuario persistido en sesión (usuario logeado)
      * @return listado de objetos Ctpuestos con los puestos activos
      */
     @Override
-    public List<CtPuestos> getPuestosActivosList(String userLoggedIn) {
-        try {
-            List<CtPuestos> puestosActiveList = puestosRepository.searchActives();
-            log.debug(LogConstants.LOG_EJECUACION_SIZE, userLoggedIn, puestosActiveList.size());
-            return puestosActiveList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
+    public List<CtPuestos> getAllPuestosActivos() {
+        return puestosRepository.findAllActive();
     }
 
+    /**
+     * Método para dar de alta un nuevo puesto
+     *
+     * @param puesto Puesto que se va a insertar en Base de Datos
+     * @return el puesto que se da de alta
+     * @throws IntranetException en el caso de que no se pueda dar de alta (nombre o costeHora nulos, o ya
+     *                           exista el puesto)
+     */
+    @Override
+    public CtPuestos createPuesto(CtPuestos puesto) throws IntranetException {
+        // comprobar si ya existe el puesto
+        if (puestosRepository.existsByNombre(puesto.getNombre())) {
+            throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+        // guardamos el nuevo puesto asignando como autor el usuario autenticado
+        puesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        return puestosRepository.save(puesto);
+    }
 
+    /**
+     * Método para actualizar un Puesto
+     *
+     * @param puesto Puesto modificado para actualizar en Base de datos
+     * @return el puesto modificado
+     * @throws IntranetException en el caso de que no se pueda modificar (nombre o costeHora nulos, o ya
+     *                           exista la nombre)
+     */
+    @Override
+    public CtPuestos updatePuestos(CtPuestos puesto) throws IntranetException {
+        CtPuestos oldPuesto = puestosRepository.findById(puesto.getIdPuesto())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
+        // comprobar que el nombre sea distinto que el anterior
+        if (!Objects.equals(puesto.getNombre(), oldPuesto.getNombre())) {
+            oldPuesto.setNombre(puesto.getNombre());
+        }
+        // comprobar que el nuevo nombre no existiese anteriormente
+        if (puestosRepository.existsByNombre(puesto.getNombre())) {
+            throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+        // insertamos el usuario que está realizando la modificación
+        oldPuesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
+        // actualizamos el objeto en base de datos
+        return puestosRepository.save(oldPuesto);
+    }
+
+    /**
+     * Da de alta un estado de oferta utilizando el usuario autenticado como autor.
+     *
+     * @return CtPuestos Puesto habilitado de nuevo
+     * @throws IntranetException ESTADO_OFERTA_NOT_FOUND
+     */
+    public CtPuestos activarPuestos(CtPuestos puesto) throws IntranetException {
+        CtPuestos oldPuesto = puestosRepository.findById(puesto.getIdPuesto())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
+        // aseguramos que se elimina la fecha de baja y el usuario que lo dio de baja
+        oldPuesto.setFechaBaja(null);
+        oldPuesto.setIdCiaUsuarioBaja(null);
+        // insertamos el usuario que la está realizando la modificación
+        oldPuesto.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        // actualizamos el objeto en base de datos
+        return puestosRepository.save(oldPuesto);
+    }
+
+    /**
+     * Método para dar de baja de manera logica un Puesto
+     *
+     * @param idPuesto id del puesto al que se quiere dar de baja
+     * @return el puesto dado de baja
+     * @throws IntranetException en el caso de que no se pueda dar de baja un puesto porque no exista
+     */
+    @Override
+    public CtPuestos bajaPuestos(Integer idPuesto) throws IntranetException {
+        CtPuestos puesto = puestosRepository.findById(idPuesto)
+                .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
+
+        // comprobar si el puesto está en uso por algún empleado activo
+        if (!empleadosService.findEmpleadoByIdPuesto(idPuesto).isEmpty()) {
+            throw new IntranetException(ErroresEnum.POSITION_ID_FOUND);
+        }
+
+        // actualizamos el usuario que lo ha dado de baja
+        puesto.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
+        puesto.setFechaBaja(new Date(System.currentTimeMillis()));
+        puesto.setConRentabilidad(false);
+        // actualizamos el objeto en base de datos
+        return puestosRepository.save(puesto);
+    }
 }

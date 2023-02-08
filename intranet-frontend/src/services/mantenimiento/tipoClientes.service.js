@@ -37,7 +37,7 @@ function createTipoCliente (tipoCliente) {
 // executes the request to add a new position
 function bajaTipoCliente (idTipoCliente) {
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/tiposCliente/' + idTipoCliente,
     headers: {
       Authorization: sessionStorage.getItem('token')
@@ -48,7 +48,7 @@ function activateTipoCliente (tipoCliente) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaTipoCliente',
+    url: '/api/activarTipoCliente',
     data: tipoCliente,
     headers: {
       'Content-Type': 'application/json',

@@ -10,9 +10,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.util.Pair;
@@ -32,6 +30,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.API_PATH)
+@Log4j2
 public class RentabilidadController {
 
     private final RentabilidadService rentabilidadService;
@@ -39,8 +38,6 @@ public class RentabilidadController {
     private final EstadosRentabilidadService estadosRentabilidadService;
 
     private final EjecucionesService ejecucionesService;
-
-    private static final Logger log = FsLogManager.getLogger(RentabilidadController.class);
 
     @Autowired
     public RentabilidadController(RentabilidadService rentabilidadService,
@@ -65,8 +62,8 @@ public class RentabilidadController {
      * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>>> getByDinamicQuery(@PathVariable String originView,
                                                                                                                 @RequestParam Date fechaInicio,
@@ -79,16 +76,15 @@ public class RentabilidadController {
                                                                                                                 @RequestParam(required = false) List<Integer> idsCliente) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
             Pair<List<RentabilidadProyectoDTO>, List<RentabilidadProyectoDTO>> list = estadosRentabilidadService.getRentProject(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects,
                     idsUnits, idsRT, idsRC, idsCliente);
-            return new ResponseEntity<>(list, httpStatus);
-        } catch (Exception e) {
+            return new ResponseEntity<>(list, HttpStatus.OK);
+        } catch (IntranetException e) {
             log.error(e);
-            throw new IntranetException(RentabilidadController.class);
+            throw e;
         }
     }
 
@@ -106,8 +102,8 @@ public class RentabilidadController {
      * @param idsCliente    una lista con los ids de los clientes
      * @return una lista con proyectos con datos de rentabilidad y otra lista con proyectos sin datos de rentabilidad
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.COMERCIAL + "')" +
-            " OR hasRole('" + AuthoritiesConstants.JEFE_PROYECTO + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "')" +
+            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')")
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getExcelRentabilidad(@PathVariable String originView,
@@ -121,17 +117,16 @@ public class RentabilidadController {
                                              @RequestParam(required = false) List<Integer> idsCliente,
                                              HttpServletResponse response) throws IntranetException {
 
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERY, userLogged, RequestMethod.POST);
+            log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERY, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaRent(originView, fechaInicio, fechaFin, idCiaEmpleado, idsProjects, idsUnits,
                     idsRT, idsRC, idsCliente, response);
         } catch (IntranetException e) {
             log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
+            throw e;
         }
     }
 
@@ -148,16 +143,15 @@ public class RentabilidadController {
                                                 @RequestParam List<String> proNames,
                                                 HttpServletResponse response) throws IntranetException {
 
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLogged, RequestMethod.POST);
+            log.info(LogConstants.LOG_GET_EXCELRENTABILIDADQUERYQUALITY, userLoggedIn, RequestMethod.POST);
             return estadosRentabilidadService.exportConsultaCalidad(fechaInicio, fechaFin, idsProjects, idsRT, rtNames, proNames, response);
         } catch (IntranetException e) {
             log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogged, httpStatus);
+            throw e;
         }
     }
 
@@ -172,23 +166,17 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENEREJECUCIONPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EjecucionesProyectoDTO> getEjecucionesByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_EJECUCIONES, userLogin, RequestMethod.GET);
-            checkCurrentUser(userLogin);
+            log.info(LogConstants.LOG_GET_EJECUCIONES, userLoggedIn, RequestMethod.GET);
             EjecucionesProyectoDTO result = ejecucionesService.getEjecucionesByIdProyecto(idProyecto);
-            return ResponseEntity.ok()
-                    .body(result);
+            return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -199,23 +187,18 @@ public class RentabilidadController {
     @DeleteMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BORRAREJECUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteEjecution(@RequestParam List<Date> meses, Integer idProyecto) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
         try {
-            log.info(LogConstants.LOG_DELETE_FECHADEEJECUCION,
-                    userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idProyecto);
-
+            log.info(LogConstants.LOG_DELETE_FECHADEEJECUCION, userLoggedIn, getClass().getSimpleName(),
+                    RequestMethod.DELETE, idProyecto);
             rentabilidadService.deleteEjecution(meses, idProyecto);
-
             return ResponseEntity.ok().build();
-
-        } catch (Exception e) {
+        } catch (IntranetException e) {
             log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            throw e;
         }
     }
 
@@ -228,23 +211,17 @@ public class RentabilidadController {
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDAREJECUCION_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> saveEjecuciones(@RequestBody EjecucionesProyectoDTO ejecucionesProyectoDTO, Double valorOferta) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_CREATE_EJECUCION, userLogin, RequestMethod.POST);
-            checkCurrentUser(userLogin);
+            log.info(LogConstants.LOG_CREATE_EJECUCION, userLoggedIn, RequestMethod.POST);
             rentabilidadService.saveEjecucionesAndUpdateRentabilidad(ejecucionesProyectoDTO, valorOferta);
-            return ResponseEntity.ok()
-                    .body(1);
+            return ResponseEntity.ok().body(1);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -254,24 +231,13 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERCOSTEPUESTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CostePuestosDTO> getCostePuestos() throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
 
-        try {
-            log.info(LogConstants.LOG_GET_COSTEPUESTO, userLogin, RequestMethod.GET);
-            checkCurrentUser(userLogin);
-            CostePuestosDTO result = ejecucionesService.getCostePuestos();
-            return ResponseEntity.ok()
-                    .body(result);
-        } catch (IntranetException e) {
-            log.error(e);
-            throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        log.info(LogConstants.LOG_GET_COSTEPUESTO, userLoggedIn, RequestMethod.GET);
+        CostePuestosDTO result = ejecucionesService.getCostePuestos();
+        return ResponseEntity.ok().body(result);
     }
 
     ///////////////////////////////////////Obtener y guardar estados de rentabilidad///////////////////////////////////
@@ -284,23 +250,17 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EstadoRentabilidadDTO> getEstadosRentabilidadByIdProyecto(@Param("idProyecto") Integer idProyecto) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_GET_EJECUCIONES, userLogin, RequestMethod.GET);
-            checkCurrentUser(userLogin);
+            log.info(LogConstants.LOG_GET_EJECUCIONES, userLoggedIn, RequestMethod.GET);
             EstadoRentabilidadDTO result = estadosRentabilidadService.getEstadosRentabilidadByIdProyecto(idProyecto);
-            return ResponseEntity.ok()
-                    .body(result);
+            return ResponseEntity.ok().body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
         }
     }
 
@@ -312,37 +272,19 @@ public class RentabilidadController {
     @PostMapping(value = ApiConstants.RENTABILIDADCONTROLLER_GUARDARESTADOSRENTABILIDAD_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Integer> saveEstadosRentabilidad(@RequestBody EstadoRentabilidadDTO estadoRentabilidadDTO) throws IntranetException {
-        HttpStatus httpStatus = HttpStatus.OK;
-        String userLogin = SecurityUtils.getCurrentUserLogin();
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_UPDATE_ESTADOSRENTABILIDAD, userLogin, RequestMethod.PUT);
-            checkCurrentUser(userLogin);
+            log.info(LogConstants.LOG_UPDATE_ESTADOSRENTABILIDAD, userLoggedIn, RequestMethod.PUT);
             rentabilidadService.saveEstadosRentabilidadAndUpdateDistribucionesAndCostes(estadoRentabilidadDTO.getIdProyecto(),
                     estadoRentabilidadDTO.getValorOferta(), estadoRentabilidadDTO.getRentabilidadInicial(),
                     estadoRentabilidadDTO.getRentabilidadMinimaObjetivo());
-            return ResponseEntity.ok()
-                    .body(1);
+            return ResponseEntity.ok().body(1);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLogin, httpStatus);
-        }
-    }
-
-
-    /**
-     * Método que checkea que el usuario está loggeado
-     *
-     * @param userLogin usuario loggeado
-     */
-    private void checkCurrentUser(String userLogin) throws IntranetException {
-        if (userLogin == null) {
-            throw new IntranetException(ErroresEnum.FORBIDDEN);
         }
     }
 
@@ -360,18 +302,10 @@ public class RentabilidadController {
                                                                                 @RequestParam(required = false) List<Integer> idsCostumers) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
-            return new ResponseEntity<>(results, httpStatus);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        }
-
+        List<DistribucionRentabilidadDTO> results = ejecucionesService.getAllProjectsExecution(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers);
+        return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
     /**
@@ -395,17 +329,14 @@ public class RentabilidadController {
                                                 HttpServletResponse response) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
             log.info(LogConstants.LOG_GET_RENTMENSUALINCOMESDISTRIBUTIONEXCEL, userLoggedIn, RequestMethod.POST);
-
             return estadosRentabilidadService.getMensualIncomesDistributionExcel(fechaInicio, fechaFin, idsProjects, idsUnit, idsCostumers, response);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
         }
     }
 
@@ -422,17 +353,10 @@ public class RentabilidadController {
                                                        @RequestParam(required = false) List<Integer> idsRT) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-        try {
-            List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
-            return new ResponseEntity<>(results, httpStatus);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(RentabilidadController.class);
-        }
 
+        List<CalidadDTO> results = estadosRentabilidadService.getCalidadProject(fechaInicio, fechaFin, idsProjects, idsRT);
+        return new ResponseEntity<>(results, HttpStatus.OK);
     }
 
     //////////////////////////////////// REST RENTABILIDAD ///////////////////////////////////////////////////////////////////
@@ -445,7 +369,8 @@ public class RentabilidadController {
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_OBTENERINTEGRACIONIA_PATH)
     public void integrarIAsRentabilidad(@RequestParam String fechaInicioRango,
                                         @RequestParam String fechaFinRango,
-                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException {
+                                        @RequestParam(required = false) List<Integer> idsProyecto) throws ParseException, IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDAD, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidad(fechaInicioRango, fechaFinRango, idsProyecto);
@@ -455,7 +380,8 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para iniciar el volcado de IAs en Rentabilidad
      */
     @Scheduled(cron = "${integracion.rentabilidad.ias.semanal}")
-    public void integrarIAsRentabilidadCron() {
+    public void integrarIAsRentabilidadCron() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_GET_INTEGRARIASRENTABILIDADCRON, userLoggedIn, RequestMethod.GET);
         ejecucionesService.integrarIAsRentabilidadCron();
@@ -465,7 +391,8 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @GetMapping(value = ApiConstants.RENTABILIDADCONTROLLER_BATCHPROYECTOSPADRE_PATH)
-    public void actualizarRentabilidadProyectosPadre() {
+    public void actualizarRentabilidadProyectosPadre() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRE, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();
@@ -475,7 +402,8 @@ public class RentabilidadController {
      * Cron que se lanza semanalmente para actualizar la rentabilidad de los proyectos padre
      */
     @Scheduled(cron = "${integracion.rentabilidad.rentabilidadPadre}")
-    public void actualizarRentabilidadProyectosPadreCron() {
+    public void actualizarRentabilidadProyectosPadreCron() throws IntranetException {
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         log.info(LogConstants.LOG_UPDATE_RENTABILIDADPROYECTOSPADRECRON, userLoggedIn, RequestMethod.GET);
         rentabilidadService.getProyectosHijosToUpdateProyectoPadre();

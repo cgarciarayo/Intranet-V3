@@ -6,8 +6,8 @@ import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
 import es.futurespace.intranet.utils.rss.RssPosts;
+import lombok.extern.log4j.Log4j2;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
 import org.apache.http.client.methods.HttpGet;
@@ -15,7 +15,6 @@ import org.apache.http.client.methods.HttpUriRequest;
 import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
-import org.apache.logging.log4j.Logger;
 import org.jsoup.Jsoup;
 import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
@@ -40,15 +39,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 @Service
+@Log4j2
 public class FeedReaderService {
+
     private static final Pattern patternImg = Pattern.compile("src=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
     private static final Pattern PATTERN_IMG_SIZE = Pattern.compile("size-full");
     private static final Pattern PATTERN_P_IMG = Pattern.compile("<p>.*?<img");
     private static final Pattern PATTERN_FIGURE_IMG = Pattern.compile("<figure.*?<img");
     private static final Pattern patternImgBlog = Pattern.compile(".*?content=\"(http(s)?://.*?.futurespace.es.*?/.*?)\"");
     private static final Pattern patternImgBlog2 = Pattern.compile(".*?https?:/(?:/[^/]+)+\\.(?:jpg|gif|png)");
-    private static final Logger log = FsLogManager.getLogger(FeedReaderService.class);
-    private static final Logger logError = FsLogManager.getErrorLog();
+
     @Inject
     private Environment env;
 
@@ -106,7 +106,6 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_READING_POST_ERROR, e);
-            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         return posts;
     }
@@ -175,8 +174,8 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_READING_POST_ERROR, e);
-            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
+
         return new PageImpl<>(posts, PageRequest.of(1, 4), 4);
     }
 
@@ -267,7 +266,6 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_READING_POST_ERROR, e);
-            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
         log.debug(totalEntries);
         return new PageImpl<>(posts, pageable, totalEntries);
@@ -336,8 +334,8 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_READING_POST_ERROR, e);
-            logError.error(LogConstants.LOG_READING_POST_ERROR, e);
         }
+
         return posts;
     }
 
@@ -370,8 +368,8 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_EXTRACTING_ERROR, e);
-            logError.error(LogConstants.LOG_EXTRACTING_ERROR, e);
         }
+
         return line;
     }
 
@@ -416,7 +414,6 @@ public class FeedReaderService {
             }
         } catch (Exception e) {
             log.error(LogConstants.LOG_GETTING_ERROR, e);
-            logError.error(LogConstants.LOG_GETTING_ERROR, e);
         }
 
         return line;
@@ -470,8 +467,8 @@ public class FeedReaderService {
             response = client.execute(request);
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_PETICION, e);
-            logError.error(LogConstants.LOG_ERROR_PETICION, e);
         }
+
         return response;
     }
 }

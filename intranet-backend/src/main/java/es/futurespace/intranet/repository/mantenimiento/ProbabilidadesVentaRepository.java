@@ -9,7 +9,6 @@ import java.util.List;
 @Repository
 public interface ProbabilidadesVentaRepository extends JpaRepository<CtProbabilidadesVenta, Integer> {
 
-
     boolean existsByProbabilidad(Integer probabilidad);
 
     List<CtProbabilidadesVenta> findCtProbabilidadesVentaByFechaBajaIsNull();

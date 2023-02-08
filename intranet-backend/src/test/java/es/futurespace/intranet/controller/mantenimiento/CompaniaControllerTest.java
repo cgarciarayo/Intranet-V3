@@ -50,7 +50,7 @@ public class CompaniaControllerTest {
             Mockito.when(companiaService.getCompaniaPageable(Mockito.any(Pageable.class), Mockito.any()))
                     .thenReturn(companiaPage);
 
-            result = companiaController.getCompaniaPageable(pageable, StringUtils.EMPTY);
+            result = companiaController.getCompaniaPageable(pageable, StringUtils.EMPTY,true);
         } catch (IntranetException e) {
             Assert.fail();
         }
@@ -70,10 +70,9 @@ public class CompaniaControllerTest {
         Page<CompaniaDTO> companiaPage =
                 new PageImpl<>(coCompaniaList, pageable, coCompaniaList.size());
 
-        Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
-                .thenReturn(companiaPage);
-
         try {
+            Mockito.when(companiaService.getCompaniaDTOPageable(Mockito.any(Pageable.class), Mockito.any()))
+                    .thenReturn(companiaPage);
             result = companiaController.getCompaniaDTOPageable(pageable, StringUtils.EMPTY);
         } catch (IntranetException e) {
             Assert.fail();
@@ -90,9 +89,8 @@ public class CompaniaControllerTest {
         ResponseEntity<CompaniaDTO> result = null;
         CompaniaDTO compania = new CompaniaDTO();
 
-        Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
-
         try {
+            Mockito.when(companiaService.getDefaultCompaniaDTO()).thenReturn(compania);
             result = companiaController.getCompaniaDTOPageable();
         } catch (IntranetException e) {
             Assert.fail();
@@ -117,7 +115,7 @@ public class CompaniaControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
     }
 
@@ -136,7 +134,42 @@ public class CompaniaControllerTest {
         } catch (IntranetException e) {
             Assert.fail();
         }
-        Assert.assertEquals(HttpStatus.CREATED, result.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
         Assert.assertNotNull(result.getBody());
+    }
+
+    @Test
+    public void testBajaCompania(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Void> result = null;
+        CoCompania compania= new CoCompania();
+        compania.setIdCompania(0);
+        try{
+            Mockito.when(companiaService.bajaCompania(Mockito.anyInt(),Mockito.anyString())).
+                    thenReturn(compania);
+            result = companiaController.bajaCompania(0);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+    }
+
+
+    @Test
+    public void testActivarCompania(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<CoCompania> result = null;
+        CoCompania compania = new CoCompania();
+        compania.setIdCompania(0);
+        try{
+            Mockito.when(companiaService.activarCompania(Mockito.any(),Mockito.anyString())).
+                    thenReturn(compania);
+            result=companiaController.activarCompania(compania);
+        } catch (IntranetException e){
+            Assert.fail();
+        }
+        Assert.assertEquals(HttpStatus.OK,result.getStatusCode());
+        Assert.assertNotNull(result.getBody());
+
     }
 }

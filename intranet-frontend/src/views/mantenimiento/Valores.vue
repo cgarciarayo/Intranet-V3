@@ -5,7 +5,6 @@
                          :search="search"
                          :flag-search="true"
                          :filter-search-function="filterSearchFunction"
-                         :flag-filter-active="true"
                          :filter-active-function="getAllValues"
                          :add-function="addItem">
     </componente-cabecera>
@@ -246,18 +245,22 @@ export default {
       }
     },
     showErrorMessage() {
-      this.$swal({
+      /*this.$swal({
         icon: 'error',
         title: this.$t('tErrorAlert'),
         text: this.$t('lErrorAlert')
       })
+
+       */
     },
     showSuccessMessage(message) {
-      this.$swal({
+      /*this.$swal({
         icon: 'success',
         title: this.$t('tOkAlert'),
         text: message
       })
+
+       */
     }
   },
   computed: {

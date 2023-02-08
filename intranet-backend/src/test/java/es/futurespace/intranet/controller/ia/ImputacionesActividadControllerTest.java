@@ -426,9 +426,8 @@ public class ImputacionesActividadControllerTest {
         IaPeriodoImputaciones iaPeriodoImputaciones = new IaPeriodoImputaciones();
         iaPeriodoImputacionesList.add(iaPeriodoImputaciones);
 
-        Mockito.when(iaPeriodoImputacionesService.getDataWithOutDates(Mockito.any(), Mockito.any())).thenReturn(iaPeriodoImputacionesList);
-
         try {
+            Mockito.when(iaPeriodoImputacionesService.getDataWithOutDates(Mockito.any(), Mockito.any())).thenReturn(iaPeriodoImputacionesList);
             response = imputacionesActividadController.getAllIaEstados(new ArrayList<>());
 
             Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -466,16 +465,11 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetFechasManagers() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<LinkedHashSet<String>> response = null;
         LinkedHashSet<String> fechas = new LinkedHashSet<>();
 
         Mockito.when(imputacionesActividadService.getPeriodosValidaciones(Mockito.any(), Mockito.any())).thenReturn(fechas);
 
-        try {
-            response = imputacionesActividadController.getFechasManagers(fechaInicio, fechaFin);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
+        ResponseEntity<LinkedHashSet<String>> response = imputacionesActividadController.getFechasManagers(fechaInicio, fechaFin);
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
@@ -504,9 +498,8 @@ public class ImputacionesActividadControllerTest {
         ResponseEntity<List<ImputacionesProyectoDTO>> response = null;
         List<ImputacionesProyectoDTO> ias = new ArrayList<>();
 
-        Mockito.when(iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, new ArrayList<>())).thenReturn(ias);
-
         try {
+            Mockito.when(iaPeriodoImputacionesService.getIaAdmin(fechaInicio, fechaFin, new ArrayList<>())).thenReturn(ias);
             response = imputacionesActividadController.allIAsEmployeesStateAdmin(fechaInicio, fechaFin, new ArrayList<>());
         } catch (IntranetException e) {
             Assert.fail();
@@ -590,27 +583,20 @@ public class ImputacionesActividadControllerTest {
     @Test
     public void testGetEmpleadosSinImputacion() {
         MockSecurityTest.mockSecurity();
-        ResponseEntity<List<EmEmpleados>> response = null;
         List<EmEmpleados> empleadosList = new ArrayList<>();
         empleadosList.add(new EmEmpleados());
 
         Mockito.when(iaImputacionesHorasService.getEmpleadosSinImputacion(Mockito.any(), Mockito.any(), Mockito.any())).thenReturn(empleadosList);
 
-        try {
-            response = imputacionesActividadController.getEmpleadosSinImputacion(0, StringUtils.EMPTY, StringUtils.EMPTY);
-        } catch (IntranetException e) {
-            Assert.fail();
-        }
-
+        ResponseEntity<List<EmEmpleados>> response = imputacionesActividadController.getEmpleadosSinImputacion(0, StringUtils.EMPTY, StringUtils.EMPTY);
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
-
     }
 
     @Test
     public void testEnviarEmailRecordatorio() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<HttpStatus> response;
-        EmEmpleados empleados=new EmEmpleados();
+        Optional<EmEmpleados> empleados=Optional.of(new EmEmpleados());
         PrProyectos proyectos=new PrProyectos();
         try{
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
@@ -627,7 +613,7 @@ public class ImputacionesActividadControllerTest {
     public void testEnviarEmailAvisoRechazo() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<HttpStatus> response;
-        EmEmpleados empleados=new EmEmpleados();
+        Optional<EmEmpleados> empleados=Optional.of(new EmEmpleados());
         PrProyectos proyectos=new PrProyectos();
         try{
             Mockito.when(empleadosRepository.findByIdCiaEmpleado(Mockito.anyInt())).thenReturn(empleados);
@@ -647,7 +633,7 @@ public class ImputacionesActividadControllerTest {
     public void testEnviarEmailAvisoIARechazadaEditada() {
         MockSecurityTest.mockSecurity();
         ResponseEntity<HttpStatus> response;
-        EmEmpleados empleados=new EmEmpleados();
+        Optional<EmEmpleados> empleados=Optional.of(new EmEmpleados());
         PrProyectos proyectos=new PrProyectos();
         try{
             Mockito.doNothing().when(emailService).emailAvisoManagerRtIARechazadaEditada(Mockito.any(),Mockito.any(),Mockito.any(),Mockito.anyString(),Mockito.anyString());

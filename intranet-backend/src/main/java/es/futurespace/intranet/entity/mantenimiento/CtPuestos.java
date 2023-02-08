@@ -4,7 +4,6 @@ import lombok.Data;
 
 import javax.persistence.*;
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -39,7 +38,7 @@ public class CtPuestos implements Serializable {
     private Date fechaBaja;
 
     @Column(name = "costeHora", precision = 12, scale = 3)
-    private BigDecimal costeHora;
+    private Double costeHora;
 
     @Column(name = "idCiaUsuarioBaja")
     private Integer idCiaUsuarioBaja;

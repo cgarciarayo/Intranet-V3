@@ -3,17 +3,15 @@ package es.futurespace.intranet.service.mantenimiento;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.CryptographyUtils;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -24,29 +22,28 @@ import java.security.MessageDigest;
 import java.util.Arrays;
 import java.util.Base64;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 
 /**
  * Esta clase contiene los metodos para la gestion de las operaciones relacionadas con la cuenta bancaria del empleado.
  * Implementa la interfaz CuentaBancariaService.
  */
 @Service
+@Log4j2
 public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
-    private static final Logger log = FsLogManager.getLogger(CuentaBancariaServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
+    private final AuthenticationFacade principal;
 
-    @Autowired
-    private EmpleadosRepository empleadosRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     private final EmailService emailService;
 
     @Autowired
-    private Environment env;
-
-    @Autowired
-    public CuentaBancariaServiceImpl(EmailService emailService) {
+    public CuentaBancariaServiceImpl(AuthenticationFacade principal, EmailService emailService, EmpleadosRepository empleadosRepository) {
+        this.principal = principal;
         this.emailService = emailService;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -57,7 +54,9 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
      * @return número de cuenta encriptado
      */
     public String updateCuentaBancaria(String nCuentaEncriptadaFront) throws Exception {
-        EmEmpleados empleadoLogeado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogeado = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -76,7 +75,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return nCuentaEncriptadoBBDD;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -110,7 +108,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_ENCRYPT_CUENTABAN, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_ENCRYPT);
         }
     }
@@ -141,7 +138,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_DESENCRYPT_CUENTABAN, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_DENCRYPT);
         }
     }
@@ -170,7 +166,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ErroresEnum.ERROR_EMPLOY_UPDATE_BANK_ACCOUNT_CREATE_ENCRYPT_KEY);
         }
     }
@@ -199,7 +194,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return cuentaEncriptadaFront;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -226,58 +220,7 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
             return desencriptadaFront;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG + LogConstants.LOG_ERROR_CREATE_CLAVE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
-        }
-    }
-
-    /**
-     * Validamos el número de cuenta bancaria
-     *
-     * @param nCuenta Número de cuenta a validar
-     */
-    public void validarCuentaBancaria(String nCuenta) throws IntranetException {
-        log.info(LogConstants.LOG_VALID_CUENTABAN, SecurityUtils.getCurrentUserLogin());
-        try {
-            nCuenta = desencriptarCuentaBancariaFront(nCuenta);
-        } catch (Exception e) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_CIPHER);
-        }
-        if (nCuenta == null) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_NULL);
-        }
-        if (!isIbanValid(nCuenta)) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        if (nCuenta.equals("")) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_EMPTY);
-        }
-        if (nCuenta.length() != 24) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String countryCode = nCuenta.substring(0, 2);
-        if (!countryCode.equals("ES")) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String controlDigit = nCuenta.substring(2, 4);
-        if (controlDigit.trim().length() != 2) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankCode = nCuenta.substring(4, 8);
-        if (bankCode.trim().length() != 4) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankOfficeCode = nCuenta.substring(8, 12);
-        if (bankOfficeCode.trim().length() != 4) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankControlDigit = nCuenta.substring(12, 14);
-        if (bankControlDigit.trim().length() != 2) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankAccountNumber = nCuenta.substring(14, 24);
-        if (bankAccountNumber.trim().length() != 10) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
         }
     }
 

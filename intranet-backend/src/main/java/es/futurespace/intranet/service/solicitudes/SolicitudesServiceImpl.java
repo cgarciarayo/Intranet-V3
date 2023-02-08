@@ -8,8 +8,7 @@ import es.futurespace.intranet.repository.solicitudes.SolicitudesSobreesfuerzoRe
 import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,13 +18,10 @@ import java.sql.Timestamp;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_ADMIN;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
 
 @Service
+@Log4j2
 public class SolicitudesServiceImpl implements SolicitudesService {
-
-    private static final Logger log = FsLogManager.getLogger(SolicitudesServiceImpl.class);
 
     private static final Integer ESTADO_PENDIENTE = 1;
     private static final Integer ESTADO_VALIDADA = 2;
@@ -56,9 +52,11 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         List<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getSolicitudesSobreesfuerzoByIdEstado(ESTADO_PENDIENTE);
 
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
 
             solicitud.setEmSolicitor(emSolitor);
@@ -68,36 +66,41 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
     @Override
-    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable) throws IntranetException {
-        this.checkManagerPermissions();
-        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAlta(pageable.previousOrFirst());
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByManager(Pageable pageable, String textFilter) throws IntranetException {
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+        Page<EmDiasSobreesfuerzo> sobreEsfuerzoList = solicitudesSobreesfuerzoRepository
+                .getAllSolicitudesByManagerOrderByFechaAlta(pageable.previousOrFirst(), userUidCia, textFilter);
+
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
-            if (userUidCia.toString().equals(empleado.getIdCiaManager().toString())) {
-                solicitud.setEmSolicitor(emSolitor);
-                solicitud.setEmpleado(empleado);
-            }
         }
         return sobreEsfuerzoList;
     }
 
     @Override
-    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByFechaAlta(Pageable pageable) throws IntranetException {
-        this.checkAdminPermissions();
+    public Page<EmDiasSobreesfuerzo> getAllSolicitudesSobreesfuerzoByAdmin(Pageable pageable,
+                                                                           String textFilter
+    ) throws IntranetException {
+
         if (pageable == null) {
             log.error(LogConstants.LOG_PAGEABLE_NULL);
             throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
         Page<EmDiasSobreesfuerzo> sobreEsfuerzoList
-                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByFechaAltaPage(pageable.previousOrFirst());
+                = solicitudesSobreesfuerzoRepository.getAllSolicitudesByAdminOrderByFechaAlta(pageable.previousOrFirst(),
+                textFilter);
         for (EmDiasSobreesfuerzo solicitud : sobreEsfuerzoList) {
-            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado());
+            EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             empleado.setManager(null);
-            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor());
+            EmEmpleados emSolitor = empleadosRepository.findByIdCiaEmpleado(solicitud.getIdCiaSolicitor())
+                    .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
             emSolitor.setManager(null);
 
             solicitud.setEmSolicitor(emSolitor);
@@ -123,7 +126,8 @@ public class SolicitudesServiceImpl implements SolicitudesService {
         try {
             if (solicitudSobreesfuerzo.getIdEstado().equals(ESTADO_VALIDADA)) {
                 // Si la solicitud es validada por RRHH, se añaden dias de sobreesfuerzo a las vacaciones del empleado adjunto a la solicitud
-                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado());
+                EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(solicitudSobreesfuerzo.getIdCiaEmpleado())
+                        .orElseThrow(() -> new IntranetException(EMPLOYEE_NOT_FOUND));
                 emp.setDiasSobreesfuerzo(emp.getDiasSobreesfuerzo() + solicitudSobreesfuerzo.getNumeroDias());
                 emp.setDiasVacacionesTotal(emp.getDiasVacacionesTotal() + solicitudSobreesfuerzo.getNumeroDias());
                 empleadosRepository.updateDiasSobreesfuerzoEmpleado(emp.getDiasSobreesfuerzo(), emp.getDiasVacacionesTotal(), solicitudSobreesfuerzo.getIdCiaUsuarioModi(), emp.getIdCiaEmpleado());
@@ -151,33 +155,4 @@ public class SolicitudesServiceImpl implements SolicitudesService {
     }
 
 
-    /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de manager
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkManagerPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_MANAGER_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 }

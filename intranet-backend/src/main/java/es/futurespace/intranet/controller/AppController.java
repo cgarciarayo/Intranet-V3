@@ -1,8 +1,8 @@
 package es.futurespace.intranet.controller;
 
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,9 +13,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping(ApiConstants.APPCONTROLLER_PATH)
+@Log4j2
 public class AppController {
-
-    private static final Logger log = LogManager.getLogger(AppController.class);
 
     private final MavenXpp3Reader pomReader = new MavenXpp3Reader();
 
@@ -28,7 +27,7 @@ public class AppController {
      */
     @GetMapping(value = ApiConstants.APPCONTROLLER_OBTENERVERSION_PATH)
     public String getVersion() {
-        String version = "";
+        String version = StringUtils.EMPTY;
 
         //En el war está bloqueado
         /*try (java.io.InputStream is = new FileInputStream("pom.xml")) {

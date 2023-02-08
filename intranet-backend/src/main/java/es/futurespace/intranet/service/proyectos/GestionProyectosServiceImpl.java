@@ -4,10 +4,12 @@ import es.futurespace.intranet.dto.SelectorProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.GestionProyectosDTO;
 import es.futurespace.intranet.dto.proyectos.SolicitudListaProyectosDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
+import es.futurespace.intranet.entity.mantenimiento.CtRoles;
 import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.excel.ConsultaProyectosExcelView;
 import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
@@ -16,10 +18,8 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -42,7 +42,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -52,6 +51,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
  * Los metodos que tiene este servicio son utilizados en el panel principal de Gestion de Proyectos.
  */
 @Service
+@Log4j2
 public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final EntityManager entityManager;
@@ -62,15 +62,20 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final PedidoRepository pedidoRepository;
 
+    private final EmpleadosRepository empleadosRepository;
+
     private final ConsultaProyectosExcelView consultaProyectosExcelView;
 
     @Autowired
     public GestionProyectosServiceImpl(EntityManager entityManager, ProyectoRepository proyectoRepository,
-                                       OfertasRepository ofertasRepository, PedidoRepository pedidoRepository, ConsultaProyectosExcelView consultaProyectosExcelView) {
+                                       OfertasRepository ofertasRepository, PedidoRepository pedidoRepository,
+                                       ConsultaProyectosExcelView consultaProyectosExcelView,
+                                       EmpleadosRepository empleadosRepository) {
         this.entityManager = entityManager;
         this.proyectoRepository = proyectoRepository;
         this.ofertasRepository = ofertasRepository;
         this.pedidoRepository = pedidoRepository;
+        this.empleadosRepository = empleadosRepository;
         this.consultaProyectosExcelView = consultaProyectosExcelView;
     }
 
@@ -79,13 +84,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String AND_STRING = Constants.AND_STRING;
     private static final String FECHA_INICIO = Constants.FECHA_INICIO_PROYECTOS;
     private static final String FECHA_FIN = Constants.FECHA_FIN_PROYECTOS;
-    private static final String FECHA_GARANTIA = Constants.FECHA_GARANTIA ;
+    private static final String FECHA_GARANTIA = Constants.FECHA_GARANTIA;
     private static final String FECHA_KICKOFF = Constants.FECHA_KICKOFF;
-
-    // Logs
-    private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
 
     /**
      * Este método es para obtener una pagina con un DTO que contiene los datos del proyecto y unos flags para indicar si
@@ -110,7 +110,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
         }
 
@@ -135,7 +134,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         boolean isTheFirstFilter = true;
 
         // Comprobamos el usuario en sesion
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
         log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
@@ -267,7 +267,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -281,7 +280,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @param empleado empleado que hace la consulta de los proyectos
      * @return String con lo que hay que añadir a la query de la consulta
      */
-    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado, String vistaOrigen) {
+    private String queryString2LimitByRolesAndPuesto(@NotNull EmEmpleados empleado, String vistaOrigen) throws IntranetException {
         //Como se van a revisar los roles para limitar los proyectos que puede ver, esto es para comprobar cada vez que
         //se miren los roles si ya tiene una limitación anterior y es necesario añadir un OR a la query
         boolean hasOneOrMoreLimitationByRol = false;
@@ -296,7 +295,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("responsableComercial"))) {
-            log.info(LogConstants.LOG_QUERYSTRING2 , userLoggedIn);
+            log.info(LogConstants.LOG_QUERYSTRING2, userLoggedIn);
             queryBuilder.append(" WHERE (p.idCiaRC =").append(empleado.getIdCiaEmpleado());
             hasOneOrMoreLimitationByRol = true;
         }
@@ -310,25 +309,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 hasOneOrMoreLimitationByRol = true;
             }
         }
+
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("director"))) {
             log.info(LogConstants.LOG_QUERYSTRING5 +
                     "unit", userLoggedIn);
-            return "";
-            /*
-            List<Integer> unidadesEjecucionList = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(
-                    empleado.getIdCiaEmpleado());
-            String unidadesEjecucion = unidadesEjecucionList.toString().replace("[", "(")
-                    .replace("]", ")");
-            if (hasOneOrMoreLimitationByRol){
-                queryBuilder.append(" OR p.idUnidadEjecucion IN ").append(unidadesEjecucion);
-            }else {
-                queryBuilder.append(" WHERE (p.idUnidadEjecucion IN ").append(unidadesEjecucion);
-                hasOneOrMoreLimitationByRol = true;
-            }
-
-             */
+            return StringUtils.EMPTY;
         }
+
         if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()) {
             log.info(LogConstants.LOG_EMPTAMORSDM, userLoggedIn);
             if (hasOneOrMoreLimitationByRol) {
@@ -357,7 +345,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProjectCode(@NotNull StringBuilder queryBuilder, String codeFilter,
-                                           @NotNull boolean isTheFirstFilter) {
+                                           @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (codeFilter == null || codeFilter.equals("") || codeFilter.equals("undefined")) {
             log.info(LogConstants.LOG_NOCODE, userLoggedIn);
@@ -387,7 +375,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProjectName(@NotNull StringBuilder queryBuilder, String nameFilter,
-                                           @NotNull boolean isTheFirstFilter) {
+                                           @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (nameFilter == null || nameFilter.equals("") || nameFilter.equals("undefined")) {
             log.info(LogConstants.LOG_NONAME, userLoggedIn);
@@ -426,7 +414,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         Date dateInicioConsulta = null;
         Date dateFinConsulta = null;
         try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Constants.SIMPLEDATEFORMAT );
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(Constants.SIMPLEDATEFORMAT);
             if (fechaInicioConsulta != null && !fechaInicioConsulta.equals("")) {
                 dateInicioConsulta = Date.valueOf(LocalDate.parse(fechaInicioConsulta, formatter));
             }
@@ -436,7 +424,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ERROR_PARSING_DATES_OF_FILTERS);
         }
 
@@ -475,7 +462,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByUnidadesEjecucion(@NotNull StringBuilder queryBuilder, List<Integer> unidadesEjecucion,
-                                                 @NotNull boolean isTheFirstFilter) {
+                                                 @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (unidadesEjecucion == null || unidadesEjecucion.isEmpty()) {
             log.info(LogConstants.LOG_NOEXECUTION, userLoggedIn);
@@ -506,7 +493,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByProyectoPadre(@NotNull StringBuilder queryBuilder, List<Integer> idsProyectoPadre,
-                                             @NotNull boolean isTheFirstFilter) {
+                                             @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (idsProyectoPadre == null || idsProyectoPadre.isEmpty()) {
             log.info(LogConstants.LOG_NOFATHER, userLoggedIn);
@@ -536,7 +523,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByRTs(@NotNull StringBuilder queryBuilder, List<Integer> rts,
-                                   @NotNull boolean isTheFirstFilter) {
+                                   @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (rts == null || rts.isEmpty()) {
             log.info(LogConstants.LOG_NORTS, userLoggedIn);
@@ -567,7 +554,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * que el contenido del filtro esté vacío o no sea valido, false si se ha añadido la instrucción
      */
     private boolean addFilterByRCs(@NotNull StringBuilder queryBuilder, List<Integer> rcs,
-                                   @NotNull boolean isTheFirstFilter) {
+                                   @NotNull boolean isTheFirstFilter) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         if (rcs == null || rcs.isEmpty()) {
             log.info(LogConstants.LOG_NORCS, userLoggedIn);
@@ -903,7 +890,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     public List<PrProyectos> getParentProjectsOfProjectsByCurrentUser(boolean fromActiveProjects)
             throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
                 && empleado.getRoles().stream().filter(
@@ -921,7 +909,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) != null) {
                 log.info(LogConstants.LOG_QUERYSTRING, userLoggedIn);
                 if (fromActiveProjects) {
-                    log.info(LogConstants.LOG_PARENTPROJECTACTIVE , userLoggedIn);
+                    log.info(LogConstants.LOG_PARENTPROJECTACTIVE, userLoggedIn);
                     return proyectoRepository.getAllParentProjectsLimitedFromActiveProjects();
                 } else {
                     log.info(LogConstants.LOG_PARENTALLPROJECT, userLoggedIn);
@@ -939,7 +927,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -955,7 +942,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         boolean isTheFirstFilter = true;
 
         // Comprobamos el usuario en sesion
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
 
         log.info(LogConstants.LOG_QUERYSTRING4, userLoggedIn);
         try {
@@ -1053,10 +1041,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             this.addFilterByEquipoTrabajo(queryBuilder, solicitudListaProyectosDTO.isFilterEquipoTrabajo(),
                     isTheFirstFilter);
 
-
-            ///////////////////////////////////////////Ordenar la lista//////////////////////////////////////////////
-            //this.addSortCommands(queryBuilder, solicitudListaProyectosDTO.getPageable());
-
             /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
             Query query = entityManager.createNativeQuery(queryBuilder.toString(), PrProyectos.class);
 
@@ -1073,7 +1057,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1096,7 +1079,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             return new ModelAndView(consultaProyectosExcelView, mapaAuxiliar);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1108,11 +1090,13 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return
      */
     @Override
-    public Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView) {
+    public Page<SelectorProyectosDTO> getSelectorProjectsPageable(Pageable page, String userTextFilter, Boolean activos, String originView) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         Integer idCiaEmpleado = SecurityUtils.getCurrentUserUidCia();
         Page<PrProyectos> projects = null;
-        List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+        List<String> listRoles = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND))
+                .getRoles().stream().map(CtRoles::getNombre).collect(Collectors.toList());
 
         /**
          * Se evaluará por roles y por procedencia de la petición para saber a qué query llamar
@@ -1226,7 +1210,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     page, projects.getTotalElements());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

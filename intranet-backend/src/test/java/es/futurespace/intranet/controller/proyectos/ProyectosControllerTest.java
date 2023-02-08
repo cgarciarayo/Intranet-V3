@@ -26,9 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -96,12 +94,8 @@ public class ProyectosControllerTest {
 
 
         try {
-            try {
-                Mockito.when(proyectoService.updateProyectoDTO(Mockito.any(), Mockito.any()))
-                        .thenReturn(proyectos);
-            } catch (MessagingException e) {
-                Assert.fail();
-            }
+            Mockito.when(proyectoService.updateProyectoDTO(Mockito.any(), Mockito.any()))
+                    .thenReturn(proyectos);
             result = proyectosController.updateProyectoDTO(0, new ProyectosDTO());
         } catch (IntranetException e) {
             Assert.fail();
@@ -119,17 +113,8 @@ public class ProyectosControllerTest {
         List<ProyectosDTO> proyectosDTOList = Arrays.asList(proyectos);
 
         try {
-
-            try {
-                Mockito.when(proyectoService.updateProyectosDTO(Mockito.any()))
-                        .thenReturn(proyectosDTOList);
-            } catch (MessagingException e) {
-                Assert.fail();
-            } catch (InvocationTargetException e) {
-                Assert.fail();
-            } catch (IllegalAccessException e) {
-                Assert.fail();
-            }
+            Mockito.when(proyectoService.updateProyectosDTO(Mockito.any()))
+                    .thenReturn(proyectosDTOList);
 
             result = proyectosController.updateProyectosDTOs(proyectosDTOList);
         } catch (IntranetException e) {
@@ -146,14 +131,10 @@ public class ProyectosControllerTest {
         ProyectosDTO proyectos = new ProyectosDTO();
 
         try {
-            try {
-                Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
-                        .thenReturn(proyectos);
-                result = proyectosController.createProyectoDTO(proyectos);
-            } catch (IntranetException e) {
-                Assert.fail();
-            }
-        } catch (MessagingException e) {
+            Mockito.when(proyectoService.createProyectoDTO(Mockito.any()))
+                    .thenReturn(proyectos);
+            result = proyectosController.createProyectoDTO(proyectos);
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -170,14 +151,10 @@ public class ProyectosControllerTest {
         List<ProyectosDTO> proyectosDTOList = Arrays.asList(proyectos);
 
         try {
-            try {
-                Mockito.when(proyectoService.createProyectosDTO(Mockito.any()))
-                        .thenReturn(proyectosDTOList);
-                result = proyectosController.createProyectosDTO(proyectosDTOList);
-            } catch (IntranetException e) {
-                Assert.fail();
-            }
-        } catch (MessagingException e) {
+            Mockito.when(proyectoService.createProyectosDTO(Mockito.any()))
+                    .thenReturn(proyectosDTOList);
+            result = proyectosController.createProyectosDTO(proyectosDTOList);
+        } catch (IntranetException e) {
             Assert.fail();
         }
 
@@ -291,9 +268,9 @@ public class ProyectosControllerTest {
         EmEmpleados empleado = new EmEmpleados();
         List<EmEmpleados> empleados = Arrays.asList(empleado);
 
-        Mockito.when(proyectoService.getEmpleadosCanBeValidators())
-                .thenReturn(empleados);
         try {
+            Mockito.when(proyectoService.getEmpleadosCanBeValidators())
+                    .thenReturn(empleados);
             response = proyectosController.getEmpleadosCanBeValidators();
         } catch (IntranetException e) {
             Assert.fail();
@@ -310,9 +287,9 @@ public class ProyectosControllerTest {
         proyecto.setIdProyecto(0);
         List<PrProyectos> prProyectosList = Arrays.asList(proyecto);
 
-        Mockito.when(proyectoService.getHijos(Mockito.any()))
-                .thenReturn(prProyectosList);
         try {
+            Mockito.when(proyectoService.getHijos(Mockito.any()))
+                    .thenReturn(prProyectosList);
             response = proyectosController.getHijos(0);
         } catch (IntranetException e) {
             Assert.fail();

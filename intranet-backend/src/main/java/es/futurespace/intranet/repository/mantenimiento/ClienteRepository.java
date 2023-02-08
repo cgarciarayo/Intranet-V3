@@ -40,10 +40,6 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
     Page<ClClientes> findClientesPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
 
-    //Devuelve una lista con los idClente
-    @Query(value = "SELECT cl.idCliente FROM ClClientes cl")
-    List<Integer> findAllIdsCliente();
-
     //Actualiza los datos de un cliente
     @Modifying
     @Query(value = "UPDATE ClClientes ct SET " +
@@ -70,17 +66,8 @@ public interface ClienteRepository extends JpaRepository<ClClientes, Integer> {
                        @Param("exCliente") Boolean exCliente,
                        @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    //Devuelve una lista de idCliente si pertenecen a la lista de idsCliente
-    @Query(value = "SELECT c.idCliente FROM ClClientes c WHERE c.idCliente IN(:idsCliente)")
-    List<Integer> getNumberValidClients(@Param("idsCliente") List<Integer> idsCliente);
-
-    //Devuelve una lista de idCliente si pertenecen a la lista de idsCliente a través del idCiaEmpleadoTamSdm
-    @Query(value = "SELECT c.idCliente FROM ClClientes c WHERE c.idCliente IN(:idsCliente)" +
-            "AND c.idCiaEmpleadoTamSdm =:idCiaEmpleadoTamSdm")
-    List<Integer> getNumberValidClientsfromTAM(@Param("idsCliente") List<Integer> idsCliente,
-                                               @Param("idCiaEmpleadoTamSdm") Integer idCiaEmpleadoTamSdm);
-
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
     //Devuelve una lista con todos los clientes pero en objetos ClienteLimitedDTO
     @Query("SELECT NEW es.futurespace.intranet.dto.proyectos.ClienteLimitedDTO(cl.idCliente, cl.nombre, cl.cif, " +
             "cl.pais.nombre) FROM ClClientes cl")

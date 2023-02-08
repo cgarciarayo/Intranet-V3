@@ -13,10 +13,11 @@ import java.util.List;
 
 public interface EmpleadosService {
 
-    List<EmEmpleados> getAllEmployees(boolean active, String originView);
+    List<EmEmpleados> getAllEmployees(boolean active, String originView) throws IntranetException;
 
+    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado) throws IntranetException;
 
-    EmEmpleados findEmpleadoByIdCia(Integer idCiaEmpleado);
+    EmEmpleados obtenerEmpleadoAutenticado() throws IntranetException;
 
     List<EmEmpleados> findEmpleadosByIdsCia(List<Integer> empleadosIds);
 
@@ -39,25 +40,11 @@ public interface EmpleadosService {
 
     List<EmEmpleados> getAllEmpleadoPorRt(List<Integer> idCiaRts) throws IntranetException;
 
-    List<EmEmpleados> getEmployeeByIdCiaManager(Integer idCiaManager);
-
-
-    List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList);
-
-
+    List<EmEmpleados> getEmployeesByRTList(List<Integer> idRTList) throws IntranetException;
 
     ModelAndView getEmpleadosIdDeManagerExcelView(List<Integer> idsEmpleadosManager, HttpServletResponse response) throws IntranetException;
 
-
-
     List<EmEmpleados> findEmpleadosWithIdRol(Integer idRol);
-
-
-
-    Integer getIdEmpleadoByTarjeta(String tarjeta);
-
-    EmEmpleados getManagerUser();
-
 
     ////////////////////////////////////////////// Vacaciones \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     EmEmpleados updateVacationDaysEmployee(Integer idCiaEmpleado, int consumedPastDays, int consumedPresentDays, int consumedOverexertionDays, Integer idCiaUsuarioModi) throws IntranetException;
@@ -69,6 +56,7 @@ public interface EmpleadosService {
     Page<EmpleadoManagerSelectorDTO> getEmpleados(Boolean activos, String originView, Pageable page, String userTextFilter, Integer idCiaEmpleado) throws IntranetException;
 
     Integer calculaDiasAPagarAEmpleadoDadoDeBaja(Integer idEmpleado) throws IntranetException;
+
+    Page<EmEmpleados> getEmpleados(Pageable pageable, Boolean activos, String userTextFilter) throws IntranetException;
+
 }
-
-

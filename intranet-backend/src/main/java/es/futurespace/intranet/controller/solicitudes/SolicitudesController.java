@@ -5,18 +5,17 @@ import es.futurespace.intranet.entity.mantenimiento.EmDomiciliosEmpleado;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.solicitudes.SolicitudesService;
-import es.futurespace.intranet.utils.PaginationUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,11 +27,9 @@ import java.util.List;
 
 @RestController
 @RequestMapping(ApiConstants.SOLICITUDESCONTROLLER_PATH)
+@Log4j2
 public class SolicitudesController {
 
-    private static final Logger log = LogManager.getLogger(SolicitudesController.class);
-    private static final String ADMINISTRACION = "administraciónRRHH";
-    private static final String MANAGER = "manager";
     private final SolicitudesService solicitudesService;
 
     @Autowired
@@ -44,156 +41,100 @@ public class SolicitudesController {
     public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoValidacion() throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-        log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
-                userLoggedIn, RequestMethod.GET);
 
         try {
+            log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION, userLoggedIn, RequestMethod.GET);
             List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getSolicitudesSobreesfuerzoPendienteValidar();
-            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
-
-        } catch (Exception e) {
-            throw new IntranetException(EmDiasSobreesfuerzo.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsulta(@PathVariable String originView, Pageable pageable) throws IntranetException {
+    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsulta(@PathVariable String originView,
+                                                                                         Pageable pageable,
+                                                                                         String textFilter) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-        Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = null;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-        log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION,
-                userLoggedIn, RequestMethod.GET);
-        try {
-            switch (originView){
-                case ADMINISTRACION:
-                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
-                    break;
-                case MANAGER:
-                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager(pageable);
-                    break;
-                default: break;
-            }
-            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(solicitudesSobreesfuerzoValidacion, "EmDiasSobreesfuerzo");
-            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers, httpStatus);
 
-        } catch (Exception e) {
-            throw new IntranetException(EmDiasSobreesfuerzo.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+        try {
+            if (textFilter == null) {
+                textFilter = StringUtils.EMPTY;
+            }
+            log.info(LogConstants.LOG_GET_OVEREXERTIONREQUESTFORVALIDATION, userLoggedIn, RequestMethod.GET);
+
+            Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = null;
+            switch (originView) {
+                case Constants.ADMINISTRACION:
+                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByAdmin(pageable, textFilter);
+                    break;
+                case Constants.MANAGER:
+                    solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager(pageable, textFilter);
+                    break;
+                default:
+                    break;
+            }
+            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
-//    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "')")
-//    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<List<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaManager() throws IntranetException {
-//
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        HttpStatus httpStatus = HttpStatus.OK;
-//
-//        if (userLoggedIn == null) {
-//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-//        }
-//        log.info("[{}] {} -  Get overexertion request for validation",
-//                userLoggedIn, RequestMethod.GET);
-//
-//        try {
-//            List<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByManager();
-//            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, httpStatus);
-//
-//        } catch (Exception e) {
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally {
-//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-//        }
-//    }
-//
-//    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "')")
-//    @GetMapping(value = ApiConstants.SOLICITUDESCONTROLLER_OBTENERCONSULTAADMIN_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ResponseEntity<Page<EmDiasSobreesfuerzo>> getSolicitudesSobreesfuerzoConsultaAdmin(Pageable pageable) throws IntranetException {
-//
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        HttpStatus httpStatus = HttpStatus.OK;
-//
-//        if (userLoggedIn == null) {
-//            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
-//        }
-//        log.info("[{}] {} -  Get overexertion request for validation",
-//                userLoggedIn, RequestMethod.GET);
-//
-//        try {
-//            Page<EmDiasSobreesfuerzo> solicitudesSobreesfuerzoValidacion = solicitudesService.getAllSolicitudesSobreesfuerzoByFechaAlta(pageable);
-//            HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(solicitudesSobreesfuerzoValidacion, "EmDiasSobreesfuerzo");
-//            return new ResponseEntity<>(solicitudesSobreesfuerzoValidacion, headers, httpStatus);
-//
-//        } catch (Exception e) {
-//            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
-//            return new ResponseEntity<>(httpStatus);
-//        } finally {
-//            log.info(FINALLY_RESPONSE, userLoggedIn, httpStatus);
-//        }
-//    }
 
     /**
      * Actualiza el estado de la solicitud tras validacion de admin o rechazo del manager
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PutMapping(value = ApiConstants.SOLICITUDESCONTROLLER_ACTUALIZARVALIDACION_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<EmDomiciliosEmpleado> setSolicitudSobreesfuerzoValidacion(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo, @RequestParam(required = false) String motivoRechazo) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-        log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
-                userLoggedIn, RequestMethod.PUT);
-        if (motivoRechazo == null) {
-            motivoRechazo = "";
-        }
+
         try {
+            if (motivoRechazo == null) {
+                motivoRechazo = StringUtils.EMPTY;
+            }
+
+            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.PUT);
+
             solicitudesService.validarSolicitudSobreesfuerzo(solicitudSobreesfuerzo, motivoRechazo);
-            return new ResponseEntity<>(httpStatus);
-        } catch (Exception e) {
-            throw new IntranetException(EmDiasSobreesfuerzo.class);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            return new ResponseEntity<>(HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 
     /**
      * Guarda una solicitud de sobreesfuerzo realizada por el mánager y pendiente de validar por RRHH
      *
-     * @param solicitudSobreesfuerzo
-     * @return
-     * @throws IntranetException
+     * @param solicitudSobreesfuerzo solicitud de sobreesfuerzo
+     * @return Object
+     * @throws IntranetException IntranetException
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @PostMapping(value = ApiConstants.SOLICITUDESCONTROLLER_CREAR_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Object> saveSobreesfuerzo(@RequestBody EmDiasSobreesfuerzo solicitudSobreesfuerzo)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        HttpStatus httpStatus = HttpStatus.OK;
-
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-        log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION,
-                userLoggedIn, RequestMethod.POST);
+
         try {
+            log.info(LogConstants.LOG_CREATE_OVEREXERTIONREQUESTVALIDATION, userLoggedIn, RequestMethod.POST);
+
             solicitudesService.save(solicitudSobreesfuerzo);
-            return new ResponseEntity<>(httpStatus);
+            return new ResponseEntity<>(HttpStatus.OK);
         } catch (Exception e) {
-            throw new IntranetException(EmDiasSobreesfuerzo.class,solicitudSobreesfuerzo);
-        } finally {
-            log.info(LogConstants.FINALLY_RESPONSE, userLoggedIn, httpStatus);
+            throw new IntranetException(EmDiasSobreesfuerzo.class, solicitudSobreesfuerzo);
         }
     }
 }

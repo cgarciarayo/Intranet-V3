@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.sql.Date;
 import java.util.List;
 
 @Repository
@@ -18,10 +17,6 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idSolicitudVacaciones = :idSolicitudVacaciones)")
     VcSolicitudesVacaciones findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
-
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE(sv.idEstadoVacaciones = :idEstadoVacaciones)")
-    List<VcSolicitudesVacaciones> findByIdEstadoVacaciones(@Param("idEstadoVacaciones") Integer idEstadoVacaciones);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE(sv.idCiaEmpleado = :idCiaEmpleado)")
@@ -52,17 +47,6 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
             " :idCiaEmpleado AND pv.fechaFin IS NULL))")
     List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
-            "WHERE sv.estadoVacaciones.idEstadoVacaciones IN(11, 12, 16) " +
-            "AND sv.idSolicitudVacaciones IN(" +
-            "SELECT pv.idSolicitudVacaciones FROM VcPeriodosVacaciones pv " +
-            "WHERE ((:fechaInicio <= pv.fechaInicio AND pv.fechaInicio <= :fechaFin) OR " +
-            "(:fechaInicio <= pv.fechaFin AND pv.fechaFin <= :fechaFin)) AND " +
-            "pv.idSolicitudVacaciones IN(" +
-            "SELECT pvp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto pvp " +
-            "WHERE pvp.idProyecto = :idProyecto))")
-    List<VcSolicitudesVacaciones> findSolape(@Param("idProyecto") Integer idProyecto, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +

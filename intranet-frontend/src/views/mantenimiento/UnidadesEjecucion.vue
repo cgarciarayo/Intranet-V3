@@ -17,8 +17,8 @@
     <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="search"
-                         :flag-search="true"
-                         :filter-search-function="filterSearchFunction"
+                         @datosParaBuscar="buscarInformacion"
+                         :flag-search-with-pagination="true"
                          :flag-filter-active="true"
                          :filter-active-function="getEU"
                          :add-function="addItem">
@@ -37,25 +37,31 @@
                         :pmPlaceholder="pmPlaceholder"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
-
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="elements"
+                                   :call-edit="editItem"
+                                   :call-delete="deleteItem"
+                                   :call-active-item = "activateItem"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   @updateData="getEU"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
 <script>
 import { unidadesEjecucionService } from '@/services/mantenimiento/unidadEjecucion.service'
 import { empleadosService } from '@/services/mantenimiento/empleados.service'
-import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
   components:{
-    componenteTabla,
     ComponenteCabecera,
+    ComponenteTablaPaginacionBack,
     ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
@@ -91,6 +97,14 @@ export default {
       search: '',
       dialogSave: false,
 
+      //Objeto para la paginación
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
+
       editedIndex: -1,
       editedItem: {
         idUnidadEjecucion: -1,
@@ -119,6 +133,10 @@ export default {
     this.getDirectores()
   },
   methods: {
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.getEU()
+    },
     activaSpinner(){
       this.dialogLoadSpinner = true
     },
@@ -147,9 +165,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -214,7 +230,7 @@ export default {
       unidadesEjecucionService.activateUnidadEjecucion(item)
           .then(() => {
             this.getEU()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -232,7 +248,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false) 
           })
       } else {
         unidadesEjecucionService.updateEU(this.editedItem)
@@ -247,20 +263,34 @@ export default {
           })
       }
     },
-    getEU () {
+    getEU (pageOptions) {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
       this.filterActive = this.$refs.componenteCabecera.filterActive
-      unidadesEjecucionService.getEU(this.filterActive)
+
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+      unidadesEjecucionService.getUnidadesEjecicion(this.filterActive, this.userTextFilter, optionsAux)
         .then((response) => {
-          this.elements = response.data
+          this.elements = response.data.content
+          this.optionsTable.totalItems = response.data.totalElements
+          this.optionsTable.totalPages = response.data.totalPages
           this.desactivaSpinner()
         })
         .catch((error) => {
           this.desactivaSpinner()
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
@@ -313,13 +343,6 @@ export default {
         return this.editedItem.empleadoPM.nombre + ' ' + this.editedItem.empleadoPM.primerApellido + ' ' + this.editedItem.empleadoPM.segundoApellido
       }
       return null
-    },
-    filteredElements(){
-      return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
     },
     isDark(){
       return this.$vuetify.theme.dark;

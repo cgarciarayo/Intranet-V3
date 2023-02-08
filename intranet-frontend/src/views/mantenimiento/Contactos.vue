@@ -17,9 +17,8 @@
         :persistent="isPersistent">
     </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
-                         :search="search"
-                         :filter-search-function="filterSearchFunction"
-                         :flag-search="true"
+                         @datosParaBuscar="buscarInformacion"
+                         :flag-search-with-pagination="true"
                          :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
@@ -36,31 +35,40 @@
                         :provincias="provincias"
                         :titulo="itemDialogTitle">
     </componente-dialogo>
-    <componente-tabla :loading-data="loadingData" :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :flag-vista-contactos="true"></componente-tabla>
+
+    <ComponenteTablaPaginacionBack :headers="headers"
+                                   :elements="contacts"
+                                   :call-edit="editItem"
+                                   :call-delete="deleteItem"
+                                   :total-pages="optionsTable.totalPages"
+                                   :total-items="optionsTable.totalItems"
+                                   :loading-data="loadingData"
+                                   :search="userTextFilter"
+                                   @updateData="retrieveContacts"
+    ></ComponenteTablaPaginacionBack>
   </div>
 </template>
 
 <script>
 import {contactosService} from '@/services/mantenimiento/contactos.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service"
-import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 import LoadSpinner from '../../components/LoadSpinner.vue'
+import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
 
 
 export default {
   name: 'contactos',
   components: {
-    componenteTabla,
+    ComponenteTablaPaginacionBack,
     ComponenteCabecera,
     ComponenteDialogo,
     dialogAvisos,
     LoadSpinner
   },
-  data () {
+  data() {
     return {
       //Spinner
       dialogLoadSpinner: false,
@@ -70,11 +78,21 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
+
+      userTextFilter: '',
+
+      //Objeto para la paginación
+      optionsTable: {
+        page: 1,
+        itemsPerPage: 10,
+        totalItems: 0,
+        totalPages: 0,
+      },
 
       nuevo: false,
       loadingData: false,
@@ -82,11 +100,11 @@ export default {
       paises: [],
       provincias: [],
       dialogSave: false,
-      search: '',
+
       ancho: '60%',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: '-1' }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: '-1'}]
       },
       editedIndex: -1,
       editedItem: {
@@ -111,9 +129,25 @@ export default {
         idCiaUsuarioModi: null,
       },
       headers: [
-        { text: this.$t('lName'), value: 'fullName', cellClass: 'text-truncate truncate-config', align: 'left', width: 100 ,class: "headerTableColor"},
-        { text: this.$t('lClient'), value: 'cliente', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true ,class: "headerTableColor"},
-        {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%',class: "headerTableColor" }
+        {
+          text: this.$t('lName'),
+          value: 'fullName',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lClient'),
+          value: 'cliente',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
       ],
       defaultContact: {
         idContacto: null,
@@ -139,31 +173,33 @@ export default {
     }
   },
   methods: {
-    activarSpinner(){
+    activarSpinner() {
       this.dialogLoadSpinner = true
     },
-    desactivarSpinner(){
+    desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    buscarInformacion(userTextFilter) {
+      this.userTextFilter = userTextFilter
+      this.retrieveContacts()
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if (!this.buttonYesOrNo) {
+        this.$refs.modalDialog.popUp()
+      }
     },
-    filterSearchFunction(search) {
-      this.search = search
-    },
-    addItem () {
+    addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.contacts.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
@@ -172,14 +208,14 @@ export default {
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    deleteItem (item) {
+    deleteItem(item) {
       this.editedIndex = this.contacts.indexOf(item)
       this.editedItem = Object.assign({}, item)
       this.gestionAvisos(
-        "question",
-        this.$t("tDeactivateItem"),
-        this.$t("lDeactivateItem"),
-        true, true)
+          "question",
+          this.$t("tDeactivateItem"),
+          this.$t("lDeactivateItem"),
+          true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
@@ -187,128 +223,139 @@ export default {
             } else if (result.isDismissed) {
               this.closeDelete()
             }
-      })
+          })
     },
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
       this.nuevo = false
       this.dialogSave = false
     },
-    closeDelete () {
+    closeDelete() {
       this.resetearEditedItem()
     },
-    deleteItemConfirm () {
+    deleteItemConfirm() {
       this.deleteContact()
       this.closeDelete()
     },
-    saveItemConfirm (editedItem) {
+    saveItemConfirm(editedItem) {
       this.sendContact(editedItem)
       this.close()
     },
-    getContacts () {
+    retrieveContacts(pageOptions) {
+
       this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
       this.contacts = []
-      contactosService.retrieveContacts()
-        .then((response) => {
-          this.contacts = response.data
-          if (this.contacts !== 0){
-            this.loadingData = false
+
+      if (pageOptions === undefined) {
+        this.optionsTable.page = 1
+        this.optionsTable.itemsPerPage = 10
+      } else {
+        this.optionsTable.page = pageOptions.page
+        this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
+      }
+
+      let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
+      optionsAux.page = optionsAux.page - 1
+
+
+      contactosService.retrieveContacts(this.userTextFilter, optionsAux)
+          .then((response) => {
+            this.contacts = response.data.content
+            console.log(this.contacts)
+            // Paginacion
             this.dialogLoadSpinner = false
-          }
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-        })
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+            this.loadingData = false
+
+          })
+          .catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    retrieveUbicaciones(){
+    retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
           .catch((error) => {
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
-    deleteContact () {
-      contactosService.deleteContact(this.editedItem.idContacto,this.editedItem.cliente.idCliente)
-        .then(() => {
-          this.getContacts()
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-        })
+    deleteContact() {
+      contactosService.deleteContact(this.editedItem.idContacto, this.editedItem.cliente.idCliente)
+          .then(() => {
+            this.retrieveUbicaciones()
+            this.retrieveContacts()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    sendContact (editedItem) {
-      console.log(this.editedItem)
+    sendContact(editedItem) {
+
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activarSpinner()
       if (this.editedItem.idContacto === null) {
         contactosService.addContact(this.editedItem)
-          .then(() => {
-            this.getContacts()
-            this.desactivarSpinner()
-            this.resetearEditedItem()
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
-          })
-          .catch((error) => {
-            this.desactivarSpinner()
-            this.resetearEditedItem()
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-          })
+            .then(() => {
+              this.retrieveContacts(this.userTextFilter, optionsAux)
+              this.desactivarSpinner()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch((error) => {
+              this.desactivarSpinner()
+              this.resetearEditedItem()
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
       } else {
-        console.log(this.editedItem)
+
         contactosService.updateContact(this.editedItem)
-          .then(() => {
-            this.desactivarSpinner()
-            this.getContacts()
-            this.resetearEditedItem()
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
-            this.desactivarSpinner()
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-          })
+            .then(() => {
+              this.desactivarSpinner()
+              this.retrieveContacts(this.userTextFilter, optionsAux)
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            })
+            .catch((error) => {
+              this.desactivarSpinner()
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
       }
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultContact)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewContact') : this.$t('tEditContact')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    filteredElements(){
-      return this.contacts.filter((element) => {
-          let toSearch = element.nombre + element.primerApellido + element.segundoApellido
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
-    },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  mounted () {
+  mounted() {
     this.loadingData = true
-    this.getContacts()
+    this.retrieveContacts()
     this.retrieveUbicaciones()
   }
 }

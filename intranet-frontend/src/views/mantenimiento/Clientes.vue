@@ -3,7 +3,7 @@
     <componente-cabecera ref="componenteCabecera" :page-title="pageTitle"
                          :search="userTextFilter"
                          :flag-search-with-pagination="true"
-                         :filter-search-function="filterSearchFunction"
+                         @datosParaBuscar="filterSearchFunction"
                          :add-function="addItem">
     </componente-cabecera>
     <dialog-avisos
@@ -157,11 +157,13 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
+
     },
-    filterSearchFunction() {
-      this.userTextFilter = this.$refs.componenteCabecera.searchFinal
+    filterSearchFunction(userTextFilter) {
+      this.userTextFilter = userTextFilter
       this.retrieveClientes()
     },
     addItem() {

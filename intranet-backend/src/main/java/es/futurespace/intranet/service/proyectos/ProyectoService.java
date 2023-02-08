@@ -7,8 +7,6 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 
-import javax.mail.MessagingException;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 /**
@@ -16,20 +14,19 @@ import java.util.List;
  */
 public interface ProyectoService {
 
-
     ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
     PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
 
-    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO updateProyectoDTO(Integer idProyecto, ProyectosDTO proyectosDTO) throws IntranetException;
 
-    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException;
+    ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException;
 
-    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException, MessagingException;
+    List<ProyectosDTO> createProyectosDTO(List<ProyectosDTO> proyectosDTO) throws IntranetException;
 
-    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException, MessagingException, InvocationTargetException, IllegalAccessException;
+    List<ProyectosDTO> updateProyectosDTO(List<ProyectosDTO> proyectosDTOList) throws IntranetException;
 
-    List<EmEmpleados> getEmpleadosCanBeValidators();
+    List<EmEmpleados> getEmpleadosCanBeValidators() throws IntranetException;
 
     List<Integer> getProjectsIdsByIdRT(Integer idCiaRT) throws IntranetException;
 
@@ -38,7 +35,7 @@ public interface ProyectoService {
     List<EmEmpleados> getAllEmployeesByProjectsIds(List<Integer> projectsIds) throws IntranetException;
 
 
-    List<PrProyectos> getHijos(Integer idProyecto);
+    List<PrProyectos> getHijos(Integer idProyecto) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdRT(Integer idCiaRT) throws IntranetException;
 
@@ -49,9 +46,5 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
-
-
-
-
 
 }

@@ -67,7 +67,8 @@
                         <v-text-field class="text-field-class" outlined append-icon="mdi-email-outline"
                                       v-on="on" v-bind="attrs" :label="$t('lEmailColumn')"
                                       v-model="editedAlarm.columnasEmail" type="number"
-                                      :rules="[rules.val.requiredNumeric,rules.val.numeric,rules.maxLengthNumero]">
+                                      :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero]"
+                                      >
                         </v-text-field>
                       </template>
                       <span>{{ $t("ttEmailColumn") }}</span>
@@ -147,11 +148,6 @@
                     </v-text-field>
                   </v-col>
                 </v-row>
-                <!--<v-row>
-                  <v-col>
-                    <p>{{ $t("lEmailTemplate") }}</p>
-                  </v-col>
-                </v-row>-->
                 <v-row>
                   <v-col>
                     <quill-editor :options="quillOptions" ref="textEditorPeriodicCreate" v-model="plantillaPeriodic">
@@ -379,11 +375,6 @@ export default {
     cancelSave(){
       this.openCloseDialog()
     },
-    // gestionErrores(error) {
-    //   this.gestionAvisos(
-    //        "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false)
-    //   )
-    // },
     /**
      * Metodo que resetea las validaciones
      */
@@ -457,7 +448,7 @@ export default {
       } else {
         alarmaService
             .updateAlarma(this.editedAlarm)
-            .then((response) => {
+            .then(() => {
 
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
@@ -489,13 +480,3 @@ export default {
 
 </script>
 
-<style scoped>
-.active-tab-alarm{
-  background-color: white;
-  border-radius: 10px;
-  height: 35px !important;
-  margin-top: 7px !important;
-  font-weight: bold;
-}
-
-</style>

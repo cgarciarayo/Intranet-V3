@@ -19,13 +19,13 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.entity.proyectos.*;
 import es.futurespace.intranet.entity.rentabilidad.RtEjecuciones;
 import es.futurespace.intranet.entity.rentabilidad.RtEstadosRentabilidad;
-import es.futurespace.intranet.entity.security.AccountCredentials;
 import es.futurespace.intranet.entity.solicitudes.CtEstadosSolicitud;
 import es.futurespace.intranet.entity.solicitudes.EmDiasSobreesfuerzo;
 import es.futurespace.intranet.entity.vacaciones.CtEstadosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacaciones;
 import es.futurespace.intranet.entity.vacaciones.VcSolicitudesVacacionesProyecto;
+import es.futurespace.intranet.security.UsernamePasswordDTO;
 import es.futurespace.intranet.utils.JavaBeanTester;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -157,7 +157,7 @@ public class EntitiesTest {
 
     @Test
     public void testSecurityEntities() throws IntrospectionException {
-        JavaBeanTester.test(AccountCredentials.class);
+        JavaBeanTester.test(UsernamePasswordDTO.class);
         //JavaBeanTester.test(CurrentUser.class);
     }
 

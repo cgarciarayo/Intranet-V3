@@ -17,11 +17,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 
 @Service
@@ -43,14 +39,6 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         this.consultaIAsEmpleadoExcelView = consultaIAsEmpleadoExcelView;
         this.calendarioService = calendarioService;
         this.empleadosRepository = empleadosRepository;
-    }
-
-    /**
-     * método para devolver todas las IAs, sin implementar en el controller
-     **/
-    @Override
-    public List<IaImputacionesHoras> getAllIas() {
-        return imputacionesHorasRepository.findAll();
     }
 
 

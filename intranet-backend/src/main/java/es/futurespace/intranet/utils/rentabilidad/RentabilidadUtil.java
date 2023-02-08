@@ -50,7 +50,7 @@ public class RentabilidadUtil {
             idTipocal = HORAS_BECARIO.getIdTipoCal();
         } else if (puesto == ANALISTA_INTELIGENCIA.getIdPuesto()) {
             idTipocal = HORAS_ANALISTA_INTELIGENCIA.getIdTipoCal();
-        } else if (puesto == ANALISTA_JUNIOR.getIdPuesto()) {
+        } else if (puesto == ANALISTA_JUNIOR_INTELIGENCIA.getIdPuesto()) {
             idTipocal = HORAS_ANALISTA_JR_INTELIGENCIA.getIdTipoCal();
         } else if (puesto == ANALISTA_DATOS.getIdPuesto()) {
             idTipocal = HORAS_ANALISTA_DATOS.getIdTipoCal();
@@ -62,5 +62,4 @@ public class RentabilidadUtil {
 
         return idTipocal;
     }
-
 }

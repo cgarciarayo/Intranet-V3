@@ -1,8 +1,7 @@
 package es.futurespace.intranet.security.events;
 
 import es.futurespace.intranet.service.fichajes.EmDatosSesionService;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
@@ -14,9 +13,8 @@ import org.springframework.stereotype.Component;
  * desbloqueo.
  */
 @Component
+@Log4j2
 public class CustomAuthenticationFailureListener implements ApplicationListener<AuthenticationFailureBadCredentialsEvent> {
-
-    private static final Logger log = FsLogManager.getLogger(CustomAuthenticationFailureListener.class);
 
     @Autowired
     private EmDatosSesionService emDatosSesionService;

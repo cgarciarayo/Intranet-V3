@@ -216,7 +216,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       } else {
-        tipoActividadService.updateActivity(this.editedItem)
+        tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities()
             this.resetearEditedItem()

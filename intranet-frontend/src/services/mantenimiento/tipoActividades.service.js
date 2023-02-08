@@ -51,7 +51,7 @@ function activateTipoActividad (tipoActividad) {
 
   return AXIOS({
     method: 'put',
-    url: '/api/altaTipoActividad',
+    url: '/api/activarTipoActividad',
     data: tipoActividad,
     headers: {
       'Content-Type': 'application/json',
@@ -76,7 +76,7 @@ function addActivity (activity) {
 // executes the request to remove an activity
 function deleteActivity (idTipoActividad) {
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/tipoActividad/' + idTipoActividad,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

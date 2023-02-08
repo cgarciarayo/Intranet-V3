@@ -7,15 +7,15 @@ import es.futurespace.intranet.entity.mantenimiento.clientes.CtPaises;
 import es.futurespace.intranet.entity.mantenimiento.clientes.CtProvincias;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
+import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
+import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.clientes.ClientesUtil;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -26,27 +26,31 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.*;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_INFO;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 
 @Service
+@Log4j2
 public class ClientesServiceImpl implements ClientesService {
 
-    private static final Logger log = FsLogManager.getLogger(ClientesServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
+    private final AuthenticationFacade principal;
 
     private final ClienteRepository clienteRepository;
 
     private final ProyectoRepository proyectoRepository;
+    private final EmpleadosRepository empleadosRepository;
 
     @Autowired
-    public ClientesServiceImpl(ClienteRepository clienteRepository,
-                               ProyectoRepository proyectoRepository) {
-
+    public ClientesServiceImpl(AuthenticationFacade principal, ClienteRepository clienteRepository,
+                               ProyectoRepository proyectoRepository,
+                               EmpleadosRepository empleadosRepository) {
+        this.principal = principal;
         this.clienteRepository = clienteRepository;
         this.proyectoRepository = proyectoRepository;
+        this.empleadosRepository = empleadosRepository;
     }
 
     /**
@@ -68,7 +72,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -78,7 +81,7 @@ public class ClientesServiceImpl implements ClientesService {
      *
      * @return una lista de objetos tipo ClienteLimitedDTO
      */
-    public List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO() {
+    public List<ClienteLimitedDTO> getAllClientesInClientesLimitedDTO() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
@@ -86,7 +89,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -105,7 +107,6 @@ public class ClientesServiceImpl implements ClientesService {
             return clientes.stream().map(cl -> new ClienteLimitedDTO(cl.getIdCliente(), cl.getNombre(), cl.getCif(), cl.getPais().getNombre())).collect(Collectors.toList());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -120,7 +121,8 @@ public class ClientesServiceImpl implements ClientesService {
      */
     public List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleado = SecurityUtils.getCurrentUser();
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null
                 && empleado.getRoles().stream().filter(
@@ -155,7 +157,6 @@ public class ClientesServiceImpl implements ClientesService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -179,7 +180,6 @@ public class ClientesServiceImpl implements ClientesService {
             return clienteRepository.save(cliente);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -213,7 +213,6 @@ public class ClientesServiceImpl implements ClientesService {
             return ClientesUtil.generarCliente(cl);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -227,21 +226,20 @@ public class ClientesServiceImpl implements ClientesService {
      * @throws IntranetException INVALID_ID_CLIENT, NAME_NULL, CLIENT_ALREADY_EXISTS, CLIENT_NOT_FOUND
      */
     private void validateCliente(ClClientes cliente) throws IntranetException {
-        Integer idCliente = cliente.getIdCliente();
         String nombre = cliente.getNombre();
         ClClientes clienteAux;
         CtProvincias provincia = cliente.getProvincia();
         CtPaises pais = cliente.getPais();
 
         //Validación Pais
-        if (pais == null){
+        if (pais == null) {
             log.error(LogConstants.LOG_PAIS_NOT_NULL,
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.CLIENT_COUNTRY_NULL);
-        } else{
+        } else {
             //Validación Provincia, el numero 79 es la valor asignado a spain
-            if(pais.getIdPais() == 79 && provincia == null){
+            if (pais.getIdPais() == 79 && provincia == null) {
                 log.error(LogConstants.LOG_PROVINCIA_NOT_NULL,
                         SecurityUtils.getCurrentUserLogin(),
                         IntranetException.class.getSimpleName());
@@ -267,14 +265,6 @@ public class ClientesServiceImpl implements ClientesService {
             }
 
         }
-        //Validación CIF
-        //TODO: Determinar si se quiere validar la obligatoriedad del CIF
-        /*if (cliente.getCif() == null) {
-            log.error("[{}] El campo nombre del cliente no puede ser null. Lanzando {}",
-                    SecurityUtils.getCurrentUserLogin(),
-                    IntranetException.class.getSimpleName());
-            throw new IntranetException(ErroresEnum.CIF_NULL);
-        }*/
 
         if (cliente.getCif() != null) {
             clienteAux = clienteRepository.findByCif(cliente.getCif());
@@ -289,23 +279,8 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
 
-
-        /* Update validations */
-        if (idCliente > 0) {
-            // Check that client exist
-            clienteAux = clienteRepository.findByIdCliente(idCliente);
-            if (clienteAux == null) {
-                log.error(LogConstants.LOG_CLIENTE_NOT_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        nombre,
-                        idCliente,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
-            }
-        }
-
         /* Common validations */
-        validateParamsLength(cliente);
+        validateClientes2(cliente);
     }
 
     /**
@@ -314,7 +289,22 @@ public class ClientesServiceImpl implements ClientesService {
      * @param cliente Objeto cliente a validar
      * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
      */
-    private void validateParamsLength(ClClientes cliente) throws IntranetException {
+    private void validateClientes2(ClClientes cliente) throws IntranetException {
+        Integer idCliente = cliente.getIdCliente();
+        /* Update validations */
+        if (idCliente > 0) {
+            // Check that client exist
+            ClClientes clienteAux = clienteRepository.findByIdCliente(idCliente);
+            if (clienteAux == null) {
+                log.error(LogConstants.LOG_CLIENTE_NOT_EXIST,
+                        SecurityUtils.getCurrentUserLogin(),
+                        cliente.getNombre(),
+                        idCliente,
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
+            }
+        }
+
         if (cliente.getNombre() != null && cliente.getNombre().length() > 100) {
             log.error(LogConstants.LOG_NOMBRE_LESS,
                     SecurityUtils.getCurrentUserLogin(),
@@ -351,6 +341,10 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
 
+        validateClientes3(cliente);
+    }
+
+    private void validateClientes3(ClClientes cliente) throws IntranetException {
         if (cliente.getTelefono1() != null && cliente.getTelefono1().length() > 12) {
             log.error(LogConstants.LOG_TEL1_LESS,
                     SecurityUtils.getCurrentUserLogin(),
@@ -363,7 +357,6 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-
         }
 
         if (cliente.getWeb() != null && cliente.getWeb().length() > 100) {
@@ -371,7 +364,6 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-
         }
     }
 
@@ -383,7 +375,8 @@ public class ClientesServiceImpl implements ClientesService {
      */
     private void checkRTPermissions() throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = SecurityUtils.getCurrentUser();
+        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(principal.getLoggedIdCia())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
         if (empleadoLogged.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
                 && empleadoLogged.getRoles().stream().filter(

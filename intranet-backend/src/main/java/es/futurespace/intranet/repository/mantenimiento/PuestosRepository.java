@@ -15,12 +15,10 @@ import java.util.List;
 @Repository
 public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
-    boolean existsCtPuestosByNombre(String nombre);
-
     //Query para obtener los puestos activos, aquellos que no están dados de baja
     @Query(value = "SELECT p FROM CtPuestos p" +
             " WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")
-    List<CtPuestos> searchActives();
+    List<CtPuestos> findAllActive();
 
     @Query(nativeQuery = true, value = "SELECT CT_PUESTOS_H.costeHora  FROM CT_PUESTOS_H " +
             "WHERE idPuesto = :id AND CT_PUESTOS_H.costeHora IS NOT NULL AND fechaModi >= :fInicioProyecto ORDER BY fechaModi ASC LIMIT 1")
@@ -28,5 +26,7 @@ public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
     @Query("SELECT ct.costeHora FROM CtPuestos ct WHERE ct.idPuesto = :id")
     BigDecimal costeHoraByCategoria(@Param("id") Integer id);
+
+    boolean existsByNombre(String nombre);
 
 }

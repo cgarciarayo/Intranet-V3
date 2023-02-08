@@ -1,6 +1,5 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.PanelProyectoDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
 import es.futurespace.intranet.entity.proyectos.PrOfertas;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
@@ -8,28 +7,19 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.OfertasRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
-import es.futurespace.intranet.utils.constants.ErrorConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
+import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FileUtils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
@@ -42,7 +32,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -52,10 +41,9 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
  * Clase que implementa los metodos para el control de los ficheros de ofertas del panel de proyecto
  */
 @Service
+@Log4j2
 public class OfertasServiceImpl implements OfertasService {
 
-    private static final Logger log = LogManager.getLogger(OfertasServiceImpl.class);
-    private final Logger logError = FsLogManager.getErrorLog();
     private static final String OFERTAS = Constants.OFERTAS;
 
     private Path ficheroEncontrado;
@@ -86,45 +74,6 @@ public class OfertasServiceImpl implements OfertasService {
     }
 
     /**
-     * Metodo para el control de ofertas al guardar o editar un proyecto desde el panel de proyecto
-     *
-     * @param proyectoDTO - Bean con los datos de proyecto
-     * @param fileMap     - Mapa de ficheros
-     * @throws Exception
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void controlOfertas(PanelProyectoDTO proyectoDTO, Map<String, MultipartFile> fileMap, String userLoggedIn) throws Exception {
-        log.info(LogConstants.LOG_PROYECTOSAVE, RequestMethod.POST);
-        List<PrOfertas> newOfertas = proyectoDTO.getOfertasNuevas();
-        List<PrOfertas> updateOfertas = proyectoDTO.getOfertasEditadas();
-        ResponseEntity response = new ResponseEntity(HttpStatus.OK);
-        try {
-            if (!newOfertas.isEmpty()) {
-                response = crearOfertas(newOfertas, proyectoDTO, userLoggedIn);
-                if (response.getStatusCode().equals(HttpStatus.OK)) {
-                    guardarFicheroOfertaService.saveOfertaFromProyecto(fileMap);
-                }
-            }
-
-            if (!updateOfertas.isEmpty()) {
-                response = editarOfertas(updateOfertas, userLoggedIn);
-            }
-            log.info(LogConstants.LOG_PROYECTOSAVE2, RequestMethod.POST, response.getStatusCode().value());
-            log.info(LogConstants.LOG_PROYECTOSAVE3, RequestMethod.POST);
-        } catch (Exception e) {
-            logError.error(e.getMessage());
-            log.error(e.getMessage());
-            throw new IntranetException(ErroresEnum.PROJECT_OFERTA_GENERAL_ERROR);
-        }
-
-        if (!response.getStatusCode().equals(HttpStatus.OK)) {
-            throw new IntranetException(ErroresEnum.PROJECT_OFERTA_GENERAL_ERROR);
-        }
-
-    }
-
-    /**
      * Metodo que devuelve los datos de los ficheros de oferta de un proyecto por su id
      *
      * @param id - id del proyecto
@@ -140,7 +89,6 @@ public class OfertasServiceImpl implements OfertasService {
             return ofertas;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -156,73 +104,6 @@ public class OfertasServiceImpl implements OfertasService {
             return listaId;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Crea la oferta en base de datos
-     *
-     * @param listaOfertas - Lista de ofertas
-     * @param proyectoDTO  - Bean de guardado de proyecto
-     * @return - Devuelve la lista de PrOfertas
-     */
-    @Override
-    public ResponseEntity<PrOfertas> crearOfertas(List<PrOfertas> listaOfertas, PanelProyectoDTO proyectoDTO,
-                                                  String userLoggedIn) throws Exception {
-        try {
-            HttpHeaders responseHeaders = new HttpHeaders();
-            String uri = Constants.URI_OFERTA;
-            responseHeaders.setLocation(new URI(uri));
-            responseHeaders.add(Constants.HEADER_OFERTA, Constants.HEADER_OFERTA2);
-
-            ResponseEntity<PrOfertas> resultado = new ResponseEntity<>(HttpStatus.CHECKPOINT);
-
-            if (userLoggedIn == null) {
-                log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
-                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-            }
-
-            log.debug(LogConstants.LOG_RESET_OFERTA, listaOfertas.size(), userLoggedIn);
-            //String ROOTDIRECTORY = "C:";
-            /*boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
-
-            if (env.getActiveProfiles()[0].equals("pre") && origin) {
-                ROOTDIRECTORY = "C:";
-            }*/
-
-            for (PrOfertas oferta : listaOfertas) {
-                log.debug(LogConstants.LOG_OFERTA, oferta.getNumeroOferta());
-                oferta = validateNOferta(oferta, userLoggedIn);
-                oferta = validateNVersion(oferta, userLoggedIn);
-                oferta = validateNRevision(oferta, userLoggedIn);
-                oferta = validateidResponsableComercial(oferta, userLoggedIn);
-                validateSpecialCharactersFilename(oferta, userLoggedIn);
-                validateReservedFilenames(oferta, userLoggedIn);
-                validateFilenameLength(oferta, userLoggedIn);
-                validateFileExtension(oferta, userLoggedIn);
-
-//                oferta.setIdProyecto(proyectoDTO.getProyecto().getIdProyecto());
-                oferta.setNumeroOferta(oferta.getNumeroOferta());
-                oferta.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                oferta.setAutor(oferta.getAutor());
-                //String urlFinal = parseUrl(oferta);
-                String urlFinal = oferta.getUrl();
-                oferta.setUrl(urlFinal);
-                try {
-                    ofertasRepository.save(oferta);
-                    resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.OK);
-                } catch (DataAccessException e) {
-                    log.error(LogConstants.LOG_NOOFERTA, oferta.getIdOferta(), e.getMessage());
-                    resultado = new ResponseEntity<>(oferta, responseHeaders, HttpStatus.BAD_GATEWAY);
-                }
-            }
-            return resultado;
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -292,7 +173,6 @@ public class OfertasServiceImpl implements OfertasService {
             return resultado;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -355,7 +235,6 @@ public class OfertasServiceImpl implements OfertasService {
             return oferta;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -374,7 +253,6 @@ public class OfertasServiceImpl implements OfertasService {
         String uri = Constants.OFERTA;
         responseHeaders.setLocation(new URI(uri));
         responseHeaders.add(Constants.BORRAR_OFERTA, Constants.BORRAR_OFERTA2);
-
 
         log.debug(LogConstants.LOG_RESET_USUOFERTA, idOferta);
         // Itero sobre la lista de ofertas las cuales se hará set su fecha de baja
@@ -395,7 +273,6 @@ public class OfertasServiceImpl implements OfertasService {
                 ofertaList.add(oferta);
             } catch (Exception e) {
                 log.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
-                logError.error(LogConstants.LOG_BORRAR_OFERTA3, oferta.getIdOferta(), e.getMessage());
                 throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
             }
 
@@ -411,49 +288,6 @@ public class OfertasServiceImpl implements OfertasService {
 
         //Eliminamos la oferta de la bbdd
         return idOferta;
-    }
-
-    /**
-     * Edita la oferta en base de datos
-     *
-     * @param listaOfertas - Lista de PrOfertas a editar
-     * @return respuesta
-     * @throws Exception
-     */
-    @Override
-    public ResponseEntity<Void> editarOfertas(List<PrOfertas> listaOfertas, String userLoggedIn) throws Exception {
-        if (userLoggedIn == null) {
-            log.debug(ErrorConstants.MSGERROR_NO_EXISTE_LOGIN);
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
-        }
-
-        /*String ROOTDIRECTORY = "";
-        boolean origin = env.getProperty("spring.datasource.url").equals("jdbc:mysql://192.168.10.19:3306/INTRANET_DES?useSSL=false");
-
-        if (env.getActiveProfiles()[0].equals("pre") && origin) {
-            ROOTDIRECTORY = "C:";
-        }*/
-
-        log.debug(LogConstants.LOG_BORRAR_OFERTA7, listaOfertas.size());
-
-        for (PrOfertas oferta : listaOfertas) {
-            log.debug(LogConstants.LOG_ACTUALIZAR_OFERTA, oferta.getIdOferta());
-            oferta = validateNOferta(oferta, userLoggedIn);
-            oferta = validateNVersion(oferta, userLoggedIn);
-            oferta = validateNRevision(oferta, userLoggedIn);
-            oferta = validateidResponsableComercial(oferta, userLoggedIn);
-            validateSpecialCharactersFilename(oferta, userLoggedIn);
-            validateReservedFilenames(oferta, userLoggedIn);
-            validateFilenameLength(oferta, userLoggedIn);
-            validateFileExtension(oferta, userLoggedIn);
-
-            oferta.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-            String urlFinal = parseUrl(oferta);
-            oferta.setUrl(ROOTDIRECTORY + urlFinal);
-            log.debug(LogConstants.LOG_ACTUALIZAR_OFERTA2, urlFinal, userLoggedIn);
-            ofertasRepository.save(oferta);
-        }
-        return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(Constants.UPDATE_OFERTA)).build();
     }
 
     /**
@@ -567,7 +401,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -583,7 +416,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -599,7 +431,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -615,7 +446,6 @@ public class OfertasServiceImpl implements OfertasService {
             }
         } catch (IntranetException e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            logError.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

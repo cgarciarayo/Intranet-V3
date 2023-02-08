@@ -7,19 +7,13 @@ import java.util.List;
 
 public interface AlarmaService {
 
-    AlAlarmas createAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException;
+    AlAlarmas createAlarma(AlAlarmas alarma) throws IntranetException;
 
-    List<AlAlarmas> getAllAlarmas(String userLoggedIn, boolean soloActivos);
+    List<AlAlarmas> getAllAlarmas(boolean soloActivos);
 
-    List<AlAlarmas> getAllAlarmasEncendidas(String userLoggedIn);
+    AlAlarmas updateAlarma(AlAlarmas alarma) throws IntranetException;
 
-    List<AlAlarmas> getAllEventosUpdatedProject(String userLoggedIn, boolean soloActivos);
+    AlAlarmas getAlarma(Integer idAlarma) throws IntranetException;
 
-    List<AlAlarmas> getAllEventosModifiedIA(String userLoggedIn, boolean soloActivos);
-
-    AlAlarmas updateAlarma(String userLoggedIn, AlAlarmas alarma) throws IntranetException;
-
-    AlAlarmas getAlarma(String userLoggedIn, Integer idAlarma) throws IntranetException;
-
-    AlAlarmas deleteAlarma(String userLoggedIn, Integer idAlarma) throws IntranetException;
+    AlAlarmas deleteAlarma(Integer idAlarma) throws IntranetException;
 }

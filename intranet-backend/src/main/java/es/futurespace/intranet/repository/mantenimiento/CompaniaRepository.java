@@ -20,13 +20,16 @@ import java.util.Date;
 public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
 
 
-    //Devuelve la lista de compañia con paginación dependiendo del parámetro que se introduce en el filtro de búsqueda y fecha de baja es nula.
     @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
             " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% and co.fechaBaja is null or co.nombre LIKE %:userTextFilter% and co.fechaBaja is null " +
             "or co.cif LIKE %:userTextFilter% and co.fechaBaja is null or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<CoCompania> findCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-    //Actualiza los datos de un cliente
+    @Query(value = "SELECT * FROM CO_COMPANIA co LEFT OUTER JOIN CT_SECTORES s ON co.idSector = s.idSector" +
+            " WHERE CAST(co.idCompania as CHAR) LIKE %:userTextFilter% or co.nombre LIKE %:userTextFilter% " +
+            "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
+    Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+
     @Modifying
     @Query(value = "UPDATE CoCompania co SET " +
             "co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, " +
@@ -50,15 +53,8 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
                         @Param("idCiaUsuarioAlta") Integer idCiaUsuarioAlta,
                         @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
 
-    @Query(value = "SELECT co.idCompania FROM CoCompania co  WHERE nombre=:nombre")
-    Integer findIdByNombre(String nombre);
 
     //Obtiene un Compañia por su nombre
     CoCompania findByNombreLike(String nombre);
 
-    //Obtiene un Compañia por su CIF
-    CoCompania findByCif(String cif);
-
-    //Obtiene una compañia por su id
-    CoCompania findByIdCompania(Integer idCompania);
 }

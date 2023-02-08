@@ -8,7 +8,6 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -45,15 +44,8 @@ public class IaImputacionesHorasController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
-            return new ResponseEntity<>(ias, HttpStatus.OK);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(ImputacionesEmpleadoDTO.class, idCiaEmpleado);
-        } finally {
-            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLoggedIn, HttpStatus.OK);
-        }
+        List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
+        return new ResponseEntity<>(ias, HttpStatus.OK);
     }
 
     /**
@@ -82,9 +74,8 @@ public class IaImputacionesHorasController {
         try {
             return imputacionesHorasService.getIAConsultaEmpleadoExcel(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion, response, userLogged);
         } catch (IntranetException e) {
-            throw new IntranetException(ModelAndView.class);
-        } finally {
-            log.info(LogConstants.LOG_FINALLY_RESPONSE_IAIMPUTACIONESHORAS, userLogged, HttpStatus.OK);
+            log.error(e);
+            throw e;
         }
     }
 

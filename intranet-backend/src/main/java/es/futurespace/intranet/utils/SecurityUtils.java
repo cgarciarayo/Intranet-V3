@@ -1,25 +1,31 @@
 package es.futurespace.intranet.utils;
 
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
-import es.futurespace.intranet.entity.security.CurrentUser;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
+import es.futurespace.intranet.config.AuthenticationConfig;
+import es.futurespace.intranet.exception.IntranetException;
+import es.futurespace.intranet.security.AuthenticatedUser;
+import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import io.jsonwebtoken.Jwts;
+import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.session.SessionInformation;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.codec.Hex;
+import org.springframework.util.StringUtils;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 import javax.servlet.http.HttpServletRequest;
 import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.Security;
 import java.util.*;
 
@@ -28,12 +34,10 @@ import java.util.*;
  */
 public final class SecurityUtils {
 
-    private static final String SECRET = Constants.SECURITYUTILS_SECRET;
-
     /**
      * Instance of logger
      */
-    private static final Logger log = LoggerFactory.getLogger(SecurityUtils.class);
+    private final static Logger log = LoggerFactory.getLogger(SecurityUtils.class);
 
     /**
      * Bytes of the key
@@ -51,25 +55,28 @@ public final class SecurityUtils {
      * 1 -> Key: ipClient - Value: ipClientAdress
      * 2 -> Key: userAgent - Value: userAgentName
      */
-    private static final Map<String, Object> clientCredentials = new HashMap<>();
+    static final Map<String, Object> clientCredentials = new HashMap<String, Object>();
 
 
     private SecurityUtils() {
     }
 
     /**
-     * Get the current first error.
+     * Crea un nuevo token utilizando los datos dados
      *
-     * @return the current user
+     * @param userDetails los datos del usuario
+     * @param seed        la semilla
+     * @return el token creado
      */
-    public static String getCurrentFirtError() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        String error = "0";
-        if (authentication != null) {
-            error = ((CurrentUser) authentication.getPrincipal()).getError();
-        }
-        return error;
+    public static Token createToken(UserDetails userDetails, String seed) {
+        // get the expiration date (in milliseconds)
+        long expires = System.currentTimeMillis() + 1000L * AuthenticationConfig.getInstance().getTokenValidity();
+        // modify username to avoid domain
+        String username = userDetails.getUsername();
+        // generate the token string
+        String token = username + ":" + expires + ":" + computeSignatureWithoutExpiration(userDetails, seed) + ":" + seed;
+        // and create the token (encrypting it)
+        return new Token(encrypt(token), username, expires);
     }
 
     /**
@@ -81,6 +88,133 @@ public final class SecurityUtils {
         // Se añade la dirección ip del cliente autenticado
         clientCredentials.put("ipClient", SecurityUtils.getClientIp(req));
         clientCredentials.put("userAgent", SecurityUtils.getUserAgent(req));
+    }
+
+    /**
+     * Devuelve la huella digital del token dado
+     *
+     * @param authToken el token para extraer la huella digital
+     * @return la huella digital del token dado, <code>null</code> si no se da el token
+     */
+    public static String getFingerprintFromToken(String authToken) {
+        // if the token is null, return null
+        if (null == authToken) {
+            return null;
+        }
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token
+        String[] parts = decrypted.split(":");
+        // return the fingerprint
+        return parts[2];
+    }
+
+    /**
+     * Comprueba la validez del token ignorando la fecha de caducidad
+     *
+     * @param authToken   el token de autenticación que debe ser validado
+     * @param userDetails los detalles del usuario
+     * @return <code>true</code> si el token es valido, <code>false</code> si no lo es
+     */
+    public static boolean validateTokenWithoutExpiration(String authToken, UserDetails userDetails) {
+        // if the token is null, return null
+        if (authToken == null) {
+            return false;
+        }
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token in parts
+        String[] parts = decrypted.split(":");
+        // take the signature
+        String signature = parts[2];
+        // the seed
+        String seed = parts[3];
+        // and compute the signature without expiration
+        String signatureToMatch = computeSignatureWithoutExpiration(userDetails, seed);
+        // if the signature matches
+        if (Objects.equals(signature, signatureToMatch)) {
+            // if the user details is an instance of the custom implementation
+            if (userDetails instanceof AuthenticatedUser) {
+                // validate the fingerprint
+                return Objects.equals(signature, ((AuthenticatedUser) userDetails).getFingerprint());
+            }
+            // otherwise return true, the token is valid anyway
+            return true;
+        }
+        // otherwise, return false the signature doesn't match
+        return false;
+    }
+
+    /**
+     * Elimina al usuario del Contexto de Seguridad
+     *
+     * @param user            que el usuario se desconecte
+     * @param sessionRegistry el registro de la sesión donde se eliminará el usuario
+     */
+    public static void removePrincipal(String user, SessionRegistry sessionRegistry) {
+        // get the list of principals
+        List<Object> principals = sessionRegistry.getAllPrincipals();
+        // loop over them
+        for (Object o : principals) {
+            // cast each of them to an user representation
+            User principal = (User) o;
+            // if is the user to be disconnected
+            if (principal.getUsername().equals(user)) {
+                principal.eraseCredentials();
+                // get all session for this user
+                List<SessionInformation> sessionList = sessionRegistry.getAllSessions(principal, true);
+                // loop over each one, to remove them
+                for (SessionInformation info : sessionList) {
+                    sessionRegistry.removeSessionInformation(info.getSessionId());
+                    info.expireNow();
+                }
+            }
+        }
+    }
+
+    /**
+     * Extiende el tiempo de expiración del token dado
+     *
+     * @param authToken el token de autenticidad que se va a ampliar
+     * @return el token ampliado
+     */
+    public static String extendToken(String authToken) {
+        // if the token is null, return null
+        if (authToken == null) {
+            return null;
+        }
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token in parts
+        String[] parts = decrypted.split(":");
+        // get the expiration date (in milliseconds)
+        long expires = System.currentTimeMillis() + 1000L * AuthenticationConfig.getInstance().getTokenValidity();
+        // regenerate the token string with the new expired time
+        String extendedToken = parts[0] + ":" + expires + ":" + parts[2] + ":" + parts[3];
+        // and encrypt it before return it
+        return encrypt(extendedToken);
+
+    }
+
+    /**
+     * Comprueba si el token está expirado
+     *
+     * @param authToken el token que se va a comprobar
+     * @return <code>true</code> si el token es válido, <code>false</code> si no lo es, <code>null</code> si no se da el token
+     */
+    public static boolean tokenExpired(String authToken) {
+        // if the token is null, return true
+        if (null == authToken) {
+            return true;
+        }
+        // decrypt the auth token
+        String decrypted = decrypt(authToken);
+        // split the token in parts
+        String[] parts = decrypted.split(":");
+        // get the timestamp
+        long expires = Long.parseLong(parts[1]);
+        // check if it's expired or not
+        return expires < System.currentTimeMillis();
     }
 
     /**
@@ -134,14 +268,13 @@ public final class SecurityUtils {
      *
      * @return the current user
      */
-    public static EmEmpleados getCurrentUser() {
+    public static AuthenticatedUser getCurrentUser() throws IntranetException {
         SecurityContext securityContext = SecurityContextHolder.getContext();
         Authentication authentication = securityContext.getAuthentication();
-        EmEmpleados currentUser = null;
-        if (authentication != null) {
-            currentUser = ((CurrentUser) authentication.getPrincipal()).getEmpleado();
+        if (authentication == null) {
+            throw new IntranetException(ErroresEnum.UNAUTHORIZED);
         }
-        return currentUser;
+        return (AuthenticatedUser) authentication.getPrincipal();
     }
 
     /**
@@ -149,89 +282,12 @@ public final class SecurityUtils {
      *
      * @return the login of the current user
      */
-    public static String getCurrentUserLogin() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        String userName = null;
-        if (authentication != null) {
-            if (authentication.getPrincipal() instanceof UserDetails) {
-                UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
-                userName = springSecurityUser.getUsername();
-            } else if (authentication.getPrincipal() instanceof String) {
-                userName = (String) authentication.getPrincipal();
-            }
-        }
-        return userName;
+    public static String getCurrentUserLogin() throws IntranetException {
+        return getCurrentUser().getUsername();
     }
 
-    public static Integer getCurrentUserUidCia() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        Integer uidCia = null;
-        if (authentication != null) {
-            if (authentication.getPrincipal() instanceof CurrentUser) {
-                CurrentUser springSecurityUser = (CurrentUser) authentication.getPrincipal();
-                uidCia = springSecurityUser.getUidEmpleadoCIA();
-            } else if (authentication.getPrincipal() instanceof Integer) {
-                uidCia = (Integer) authentication.getPrincipal();
-            }
-        }
-        return uidCia;
-    }
-
-
-    /**
-     * Check if a user is authenticated.
-     *
-     * @return true if the user is authenticated, false otherwise
-     */
-    public static boolean isAuthenticated() {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Collection<? extends GrantedAuthority> authorities = securityContext.getAuthentication().getAuthorities();
-        if (authorities != null) {
-            for (GrantedAuthority authority : authorities) {
-                if (authority.getAuthority().equals(AuthoritiesConstants.ANONYMOUS)) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-    /**
-     * If the current user has a specific authority (security role).
-     *
-     * <p>The name of this method comes from the isUserInRole() method in the Servlet API</p>
-     *
-     * @param authority the authorithy to check
-     * @return true if the current user has the authority, false otherwise
-     */
-    public static boolean isCurrentUserInRole(String authority) {
-        SecurityContext securityContext = SecurityContextHolder.getContext();
-        Authentication authentication = securityContext.getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof UserDetails) {
-            UserDetails springSecurityUser = (UserDetails) authentication.getPrincipal();
-            return springSecurityUser.getAuthorities().contains(new SimpleGrantedAuthority(authority));
-        }
-
-        return false;
-    }
-
-    /**
-     * Checks if the token is expired
-     *
-     * @param authToken the token to be checked
-     * @return <code>true</code> if the token is valid, <code>false</code> if not, <code>null</code> if token is not
-     * given
-     */
-    public static boolean tokenExpired(String authToken) {
-        Date expirationTime = Jwts.parser()
-                .setSigningKey(SECRET)
-                .parseClaimsJws(authToken.replace(Constants.TOKEN_PREFIX, ""))
-                .getBody()
-                .getExpiration();
-        Date newDate = new Date();
-        return !expirationTime.before(newDate);
+    public static Integer getCurrentUserUidCia() throws IntranetException {
+        return getCurrentUser().getUid();
     }
 
     /**
@@ -287,22 +343,50 @@ public final class SecurityUtils {
     }
 
     /**
-     * Returns the login from the given token
+     * Devuelve el nombre de usuario del token dado
      *
-     * @param authToken the token to extract the login
-     * @return the login from the given token, <code>null</code> if token is not given
+     * @param authToken el token para extraer el nombre de usuario
+     * @return el nombre de usuario del token dado, <code>null</code> si no se da el token
      */
     public static String getUsernameFromToken(String authToken) {
         // if the token is null, return null
-        if (null == authToken) return null;
+        if (null == authToken) {
+            return null;
+        }
         // decrypt the auth token
         String decrypted = decrypt(authToken);
         // split the token
         String[] parts = decrypted.split(":");
         // return the login
-        return parts[0];
+        return StringUtils.hasText(parts[0]) ? parts[0] : "sin-autenticar";
     }
 
+    /**
+     * Ejecuta el cálculo de la firma basándose en los datos del usuario y la semilla dada
+     *
+     * @param userDetails los detalles del usuario
+     * @param seed        la semilla para calcular la firma
+     * @return la firma calculada
+     * @throws IllegalStateException si el algoritmo de encriptación no está disponible
+     */
+    private static String computeSignatureWithoutExpiration(UserDetails userDetails, String seed) {
+        // create the digester
+        MessageDigest digest;
+        try {
+            // initialize it
+            digest = MessageDigest.getInstance("MD5");
+        } catch (NoSuchAlgorithmException e) {
+            log.error(LogConstants.LOG_INFO_EXCEPCION, userDetails.getUsername(), e);
+            throw new IllegalStateException("No MD5 algorithm available!");
+        }
+        // create the signature string
+        String signature = userDetails.getUsername() + ":" +
+                userDetails.getPassword() + ":" +
+                AuthenticationConfig.getInstance().getSecretKey() +
+                seed;
+        // encode it and return its bytes
+        return new String(Hex.encode(digest.digest(signature.getBytes())));
+    }
 
     /**
      * Encrypts the given string

@@ -382,13 +382,13 @@ public class RentabilidadControllerTest {
             Mockito.verify(ejecucionesService, times(1)).integrarIAsRentabilidad(Mockito.anyString(),
                     Mockito.anyString(),
                     Mockito.any());
-        } catch (ParseException e) {
+        } catch (ParseException | IntranetException e) {
             throw new RuntimeException(e);
         }
     }
 
     @Test
-    public void testIntegrarIAsRentabilidadCron() {
+    public void testIntegrarIAsRentabilidadCron() throws IntranetException {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(ejecucionesService).integrarIAsRentabilidadCron();
         rentabilidadController.integrarIAsRentabilidadCron();
@@ -397,7 +397,7 @@ public class RentabilidadControllerTest {
     }
 
     @Test
-    public void testActualizarRentabilidadProyectosPadre() {
+    public void testActualizarRentabilidadProyectosPadre() throws IntranetException {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
         rentabilidadController.actualizarRentabilidadProyectosPadre();
@@ -406,7 +406,7 @@ public class RentabilidadControllerTest {
     }
 
     @Test
-    public void testActualizarRentabilidadProyectosPadreCron() {
+    public void testActualizarRentabilidadProyectosPadreCron() throws IntranetException {
         MockSecurityTest.mockSecurity();
         Mockito.doNothing().when(rentabilidadService).getProyectosHijosToUpdateProyectoPadre();
         rentabilidadController.actualizarRentabilidadProyectosPadreCron();

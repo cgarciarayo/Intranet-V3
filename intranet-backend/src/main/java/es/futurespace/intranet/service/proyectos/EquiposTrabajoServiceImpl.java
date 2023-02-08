@@ -14,10 +14,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,9 +27,8 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROYECT;
+import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
 
 
@@ -40,11 +36,9 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_I
  * Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto)
  */
 @Service
+@Log4j2
 public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EquiposTrabajoServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String PROJECT_NOT_EXIST = LogConstants.PROJECTCODE_NOT_EXIST;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
@@ -52,7 +46,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private final ProyectoRepository proyectoRepository;
 
     private final EmpleadosRepository empleadosRepository;
-
 
     private final EmailService emailService;
 
@@ -87,32 +80,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
-            throw e;
-        }
-    }
-
-    /**
-     * Metodo para guardar el equipo de trabajo de un proyecto
-     *
-     * @param empleadosList - empleados que forman parte del equipo de trabajo
-     * @param idProyecto    - id de proyecto
-     */
-    public void saveEmpleadosEquipoTrabajo(List<EmpleadoEquipoDTO> empleadosList, Integer idProyecto) throws MessagingException {
-        String userLogged = SecurityUtils.getCurrentUserLogin();
-
-        try {
-            log.info(LogConstants.LOG_SAVE_EMPLEADOSEQUIPOTRABAJO, userLogged, idProyecto);
-
-            PrProyectos proyecto = proyectoRepository.getProyectoById(idProyecto);
-
-            for (EmpleadoEquipoDTO empleado : empleadosList) {
-                this.createWorkTeam(empleado, proyecto);
-            }
-
-        } catch (MessagingException e) {
-            log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -162,7 +129,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -177,7 +143,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findById(idsProyectos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -190,26 +155,28 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
 
-    private void createWorkTeam(EmpleadoEquipoDTO empleado, PrProyectos proyecto) throws MessagingException {
+    private void createWorkTeam(EmpleadoEquipoDTO empleadoDTO, PrProyectos proyecto) throws MessagingException, IntranetException {
+        EmEmpleados empleado = empleadosRepository.findByIdCiaEmpleado(empleadoDTO.getIdCiaEmpleado())
+                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
         PrEquiposTrabajo equipoTrabajo = new PrEquiposTrabajo();
         equipoTrabajo.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
-        equipoTrabajo.setEmpleado(empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()));
+        equipoTrabajo.setEmpleado(empleado);
         equipoTrabajo.setIdProyecto(proyecto.getIdProyecto());
         equipoTrabajo.setProyecto(proyecto);
         equipoTrabajo.setFechaAlta(new Date(System.currentTimeMillis()));
         equipoTrabajo.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-        equipoTrabajo.setFechaInicio(this.formatString(empleado.getFechaInicio()));
-        equipoTrabajo.setFechaFin(this.formatString(empleado.getFechaFin()));
-        equipoTrabajo.setDedicacion(empleado.getDedicacion());
+        equipoTrabajo.setFechaInicio(this.formatString(empleadoDTO.getFechaInicio()));
+        equipoTrabajo.setFechaFin(this.formatString(empleadoDTO.getFechaFin()));
+        equipoTrabajo.setDedicacion(empleadoDTO.getDedicacion());
 
         equiposTrabajoRepository.save(equipoTrabajo);
 
-        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado()), proyecto);
+        emailService.avisoAsignacion(SecurityUtils.getCurrentUserLogin(), empleado, proyecto);
     }
 
 
@@ -241,8 +208,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
      */
     public void validateEquiposTrabajo(List<EmpleadoEquipoDTO> empleadosList, @NotNull PrProyectos proyecto) throws IntranetException {
         String userLogged = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoAValidar;
-        Date currentDate = Date.valueOf(LocalDate.now());
 
         log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO, userLogged, proyecto.getIdProyecto());
 
@@ -251,7 +216,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             validateProyecto(proyecto.getIdProyecto(), userLogged);
         }
 
-
         if (proyecto.getFechaInicio() == null || proyecto.getFechaFin() == null) {
             log.error(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO2,
                     userLogged, IntranetInvalidParamException.class.getSimpleName());
@@ -259,33 +223,42 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
         }
 
         if (!empleadosList.isEmpty()) {
-            // Validar empleados
-            boolean encontrado = false;
-            for (EmpleadoEquipoDTO empleado : empleadosList) {
-                // Comprobar que el RT está en el equipo de trabajo
-                if (!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyecto.getIdCiaRT());
+            validarListaEmpleados(empleadosList, proyecto, userLogged);
+        } else {
+            log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,
+                    userLogged, proyecto.getIdProyecto());
 
-                validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
-                empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado());
+            log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
+                    proyecto.getIdProyecto());
+            throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
+        }
+    }
 
-                if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
-                    log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
-                            userLogged, empleadoAValidar.getIdCiaEmpleado(), proyecto.getIdProyecto());
+    private void validarListaEmpleados(List<EmpleadoEquipoDTO> empleadosList, PrProyectos proyecto,
+                                       String userLogged) throws IntranetException {
 
-                    log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
-                            proyecto.getIdProyecto());
-                    throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
-                }
-            }
-            if (!encontrado) {
-                log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,
-                        userLogged, proyecto.getIdProyecto());
+        Date currentDate = Date.valueOf(LocalDate.now());
+
+        // Validar empleados
+        boolean encontrado = false;
+        for (EmpleadoEquipoDTO empleado : empleadosList) {
+            // Comprobar que el RT está en el equipo de trabajo
+            if (!encontrado) encontrado = empleado.getIdCiaEmpleado().equals(proyecto.getIdCiaRT());
+
+            validateIdCiaEmpleado(empleado.getIdCiaEmpleado(), userLogged);
+            EmEmpleados empleadoAValidar = empleadosRepository.findByIdCiaEmpleado(empleado.getIdCiaEmpleado())
+                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
+
+            if (empleadoAValidar.getFechaBajaCia() != null && empleadoAValidar.getFechaBajaCia().getTime() < currentDate.getTime()) {
+                log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO3,
+                        userLogged, empleadoAValidar.getIdCiaEmpleado(), proyecto.getIdProyecto());
 
                 log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO4, userLogged,
                         proyecto.getIdProyecto());
                 throw new IntranetException(PROJECT_WORKTEAM_IS_DISCHARGED);
             }
-        } else {
+        }
+        if (!encontrado) {
             log.info(LogConstants.LOG_VALIDATEEQUIPOSTRABAJO5,
                     userLogged, proyecto.getIdProyecto());
 
@@ -311,7 +284,7 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
     private void validateProyecto(Integer idProyecto, String userLogged) throws IntranetException {
         if (proyectoRepository.getProyectoById(idProyecto) == null) {
             log.info(PROJECT_NOT_EXIST, userLogged, idProyecto);
-            throw new IntranetException(INVALID_ID_PROYECT);
+            throw new IntranetException(INVALID_ID_PROJECT);
         }
     }
 }

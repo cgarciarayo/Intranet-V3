@@ -22,6 +22,4 @@ public class ApiException {
         this.errorKey = errorKey;
         this.timestamp = timestamp;
     }
-
-
 }

@@ -215,6 +215,7 @@ export default {
     eliminarPuesto () {
       this.activaSpinner()
       this.editedItem.conRentabilidad=false
+      console.log(this.editedItem.idPuesto)
       puestosService.eliminarPuesto(this.editedItem.idPuesto)
         .then(() => {
           this.desactivaSpinner()
@@ -223,7 +224,7 @@ export default {
         })
         .catch((error) => {
           this.desactivaSpinner()
-          this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
+          this.gestionAvisos('error', this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },

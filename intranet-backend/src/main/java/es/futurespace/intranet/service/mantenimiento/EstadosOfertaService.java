@@ -12,7 +12,7 @@ public interface EstadosOfertaService {
     List<CtEstadosOferta> getAllEstadosOferta();
 
     /* Devuelve una lista con los estados de oferta activos */
-    List<CtEstadosOferta> getAllEstadosOfertaFilterActive() throws IntranetException;
+    List<CtEstadosOferta> getAllEstadosOfertaActivas() throws IntranetException;
 
     /* Devuelve estado de oferta con el idEstadoOferta asociado */
     CtEstadosOferta getEstadoOfertaById(Integer idEstadoOferta) throws IntranetException;
@@ -27,9 +27,9 @@ public interface EstadosOfertaService {
     CtEstadosOferta updateEstadoOferta(CtEstadosOferta estadoOferta) throws IntranetException;
 
     /* Da de baja el estado de oferta asociado al objeto estadoOferta  */
-    CtEstadosOferta bajaEstadosOferta(Integer idEstadoProyecto) throws Exception;
+    CtEstadosOferta bajaEstadosOferta(Integer idEstadoOferta) throws IntranetException;
 
     /* Da de alta el estado de oferta asociado al objeto estadoOferta  */
-    CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta, String userLoggedIn) throws Exception;
+    CtEstadosOferta activarEstadosOferta(CtEstadosOferta estadoOferta) throws IntranetException;
 
 }

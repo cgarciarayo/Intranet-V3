@@ -7,26 +7,22 @@ import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Clase que implementa interfaz CompromisosService para la gestion de operaciones relativas a Compromisos
  */
 @Service
+@Log4j2
 public class CompromisosServiceImpl implements CompromisosService {
-
-    private static final Logger log = FsLogManager.getLogger(CompromisosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final CompromisoRepository compromisoRepository;
 
@@ -38,22 +34,17 @@ public class CompromisosServiceImpl implements CompromisosService {
     /**
      * Metodo que obtiene todos los compromisos existentes
      *
-     * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos existentes
      * @throws IntranetException excepcion si no se encuentra ningun compromiso
      */
     @Override
-    public List<CtCompromisos> getAllCompromisos(String userLoggedIn) throws IntranetException {
+    public Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable){
         try {
-            List<CtCompromisos> allCompromisos = compromisoRepository.findAll();
-            log.debug(LogConstants.LOG_COMPROMISOS_SIZE, userLoggedIn, allCompromisos != null ? allCompromisos.size() : 0);
-            if (allCompromisos == null) {
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND);
-            }
+            Page<CtCompromisos> allCompromisos = compromisoRepository.getCompromisos(pageable, userTextFilter);
+            log.debug(LogConstants.LOG_COMPROMISOS_SIZE, allCompromisos != null ? allCompromisos.getContent().size() : 0);
             return allCompromisos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -61,20 +52,16 @@ public class CompromisosServiceImpl implements CompromisosService {
     /**
      * Metodo que obtiene todos los compromisos activos
      *
-     * @param userLoggedIn String con el usuario logado
      * @return listado de objetos CtCompromisos con los compromisos activos
      */
     @Override
-    public List<CtCompromisos> getCompromisosActiveList(String userLoggedIn) {
+    public Page<CtCompromisos> getCompromisosActivos(String userTextFilter, Pageable pageable) {
         try {
-            List<CtCompromisos> compromisosActivosList = compromisoRepository.searchActives();
-            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, userLoggedIn, compromisosActivosList.size());
-
-            return compromisosActivosList;
-
+            Page<CtCompromisos> compromisosActivos = compromisoRepository.getCompromisosActivos(pageable, userTextFilter);
+            log.debug(LogConstants.LOG_COMPROMISOS_ACTIVOS_SIZE, compromisosActivos.getContent().size());
+            return compromisosActivos;
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
+            log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
@@ -127,7 +114,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromiso;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -146,47 +132,39 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
-            if(compromiso != null){
-                log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
-                validateNombre(compromiso.getNombre(), userLoggedIn);
+            log.debug(LogConstants.LOG_DEBUG_IN, userLoggedIn, compromiso);
+            validateNombre(compromiso.getNombre(), userLoggedIn);
 
-                log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
+            log.debug(LogConstants.LOG_UPDATE_ID_COMPROMISOS, userLoggedIn, compromiso.getIdCompromiso());
 
-                //Comprobar que el nuevo nombre no existiese anteriormente
-                CtCompromisos existeConOtroNombre = null;
-                existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
+            //Comprobar que el nuevo nombre no existiese anteriormente
+            CtCompromisos existeConOtroNombre = null;
+            existeConOtroNombre = compromisoRepository.findCtCompromisosByNombre(compromiso.getNombre());
 
-                if(existeConOtroNombre != null){
-                    log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST, userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
-                    throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
-                }
-
-                //Comprobar que sea distinto que el nuevo
-                if (!compromiso.getNombre().equals(oldCompromiso.getNombre())) {
-                    oldCompromiso.setNombre(compromiso.getNombre());
-                }
-
-
-                //insertamos última fecha de modificación y el usuario que la está realizando
-                oldCompromiso.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-
-                compromisoRepository.updateCompromisos(oldCompromiso.getIdCompromiso(),
-                        oldCompromiso.getNombre(), oldCompromiso.getIdCiaUsuarioModi());
-
-            }else{
-                log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
+            if (existeConOtroNombre != null) {
+                log.error(LogConstants.LOG_COMPROMISOS_NOMBRE_EXIST, userLoggedIn, compromiso.getNombre(), compromiso.getIdCompromiso(), IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.COMMITMENT_ALREADY_EXISTS);
             }
 
-           CtCompromisos compromisoReturn = compromisoRepository.findById(oldCompromiso.getIdCompromiso()).get();
+            //Comprobar que sea distinto que el nuevo
+            if (!compromiso.getNombre().equals(oldCompromiso.getNombre())) {
+                oldCompromiso.setNombre(compromiso.getNombre());
+            }
+
+            //insertamos última fecha de modificación y el usuario que la está realizando
+            oldCompromiso.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+
+            compromisoRepository.updateCompromisos(oldCompromiso.getIdCompromiso(),
+                    oldCompromiso.getNombre(), oldCompromiso.getIdCiaUsuarioModi());
+
+            CtCompromisos compromisoReturn = compromisoRepository.findById(oldCompromiso.getIdCompromiso()).get();
 
             log.debug(LogConstants.LOG_CT_COMPROMISOS, userLoggedIn, compromiso);
 
-            return  compromisoReturn;
+            return compromisoReturn;
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -219,7 +197,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromiso;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -238,7 +215,7 @@ public class CompromisosServiceImpl implements CompromisosService {
 
             CtCompromisos oldCompromiso = compromisoRepository.findById(compromiso.getIdCompromiso()).get();
 
-            if(compromiso != null){
+            if (compromiso != null) {
                 validateNombre(compromiso.getNombre(), userLoggedIn);
 
                 //Actualizamos fecha de baja
@@ -247,19 +224,18 @@ public class CompromisosServiceImpl implements CompromisosService {
                 compromisoRepository.save(oldCompromiso);
 
                 return oldCompromiso;
-            }else{
+            } else {
                 log.error(LogConstants.LOG_CTCOMPROMISOS_NOT_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
                 throw new IntranetException(ErroresEnum.COMMITMENT_NOT_FOUND_TO_UPDATE);
             }
 
 
-
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
+
     /**
      * Metodo que obtiene un compromiso a partir de su id
      *
@@ -282,7 +258,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromisos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

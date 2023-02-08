@@ -218,7 +218,7 @@ export default {
     },
     addTipoCliente (editedItem) {
       this.editedItem = editedItem
-      if (this.editedItem.idTipoCliente === -1) {
+      if (!this.editedItem.idTipoCliente) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
@@ -230,7 +230,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
-        tipoclientesService.updateTipoCliente(this.editedItem)
+        tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
             this.resetearEditedItem()

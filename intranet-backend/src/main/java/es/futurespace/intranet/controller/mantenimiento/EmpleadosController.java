@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -29,9 +30,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static es.futurespace.intranet.utils.constants.LogConstants.FINALLY_RESPONSE;
-
 
 /**
  * REST controller for managing EmEmpleados.
@@ -58,12 +56,9 @@ public class EmpleadosController {
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERCONECTADO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosLoginDTO> getLoggedInEmployee() throws IntranetException {
-
-        log.debug(LogConstants.LOG_DEBUG_LOGGED);
-        EmpleadosLoginDTO empleadoDTO = null;
         try {
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
-            empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
+            EmEmpleados empleado = empleadosService.obtenerEmpleadoAutenticado();
+            EmpleadosLoginDTO empleadoDTO = new EmpleadosLoginDTO(empleado.getIdCiaEmpleado(), empleado.getNombre(),
                     empleado.getPrimerApellido(), empleado.getSegundoApellido(), empleado.getEmail(),
                     empleado.getRoles(), empleado.getOficina(), empleado.getPuesto(), empleado.getDiasVacacionesPasado(),
                     empleado.getDiasVacacionesPresente(), empleado.getDiasVacacionesTotal(), empleado.getDiasSobreesfuerzo(),
@@ -73,11 +68,9 @@ public class EmpleadosController {
                             result,
                             HttpStatus.OK))
                     .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, "", empleadoDTO);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 
@@ -88,46 +81,33 @@ public class EmpleadosController {
      * (*) En caso de que la llamada se haga desde una vista diferente al panel de "mantenimiento de empleados",
      * los datos que se mandan de un empleado son: idCia, nombre, apellidos e email
      *
-     * @param active     indica si se deben mostrar solo los activos
-     * @param originView indica desde que vista se realiza la petición para, en función de esta, mandar los datos
-     *                   de los empleados capados o no
+     *
      * @return devuelve una lista de empleados según las condiciones de la petición
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERTODOS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getAllEmployees(@RequestParam boolean active,
-                                                             @RequestParam String originView) throws IntranetException {
+    public ResponseEntity<Page<EmEmpleados>> getEmpleados(Pageable pageable, @RequestParam(value = "userTextFilter",required = false, defaultValue = "")
+                                                             String userTextFilter, Boolean activos) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLEMPLOYEES, userLoggedIn, RequestMethod.GET, active, originView);
-
-            List<EmEmpleados> empleados = empleadosService.getAllEmployees(active, originView);
-            return new ResponseEntity<>(empleados, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
-
+        return new ResponseEntity<>(empleadosService.getEmpleados(pageable, activos, userTextFilter), HttpStatus.OK);
     }
 
     /**
      * Método get para el selector de proyectos
      *
-     * @param userTextFilter
-     * @param activos
-     * @param originView
-     * @param page
-     * @return
-     * @throws IntranetException
+     * @param userTextFilter userTextFilter
+     * @param activos activos
+     * @param originView originView
+     * @param page page
+     * @return Page<EmpleadoManagerSelectorDTO>
+     * @throws IntranetException IntranetException
      */
     @GetMapping(value = "/empleados/getSelectorEmpleados", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleados(Pageable page,
+    public ResponseEntity<Page<EmpleadoManagerSelectorDTO>> getEmpleadosSelector(Pageable page,
                                                                          @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
                                                                          @RequestParam Boolean activos,
                                                                          @RequestParam(required = false) String originView,
@@ -142,10 +122,8 @@ public class EmpleadosController {
             Page<EmpleadoManagerSelectorDTO> empleados = empleadosService.getEmpleados(activos, originView, page, userTextFilter, idCiaEmpleado);
             return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -168,7 +146,7 @@ public class EmpleadosController {
 
         try {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-            List<String> listRoles = SecurityUtils.getCurrentUser().getRoles().stream().map(r -> r.getNombre()).collect(Collectors.toList());
+            List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities().stream().map(GrantedAuthority::getAuthority).collect(Collectors.toList());
             if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_DIRECTOR") && !listRoles.contains("ROLE_ADMIN")
                     && !listRoles.contains("ROLE_JEFE_PROYECTO") && !listRoles.contains("ROLE_MANAGER") && !listRoles.contains("ROLE_RESP_COMERCIAL")
                     && userUidCia != idCia.intValue()) {
@@ -180,11 +158,9 @@ public class EmpleadosController {
 
             EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCia);
             return new ResponseEntity<>(empleado, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 
@@ -213,10 +189,8 @@ public class EmpleadosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(EmEmpleados.class.getName(),
                             result.getIdCiaEmpleado().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -241,10 +215,8 @@ public class EmpleadosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(EmEmpleados.class.getName(),
                     StringUtils.EMPTY)).build();
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -273,10 +245,8 @@ public class EmpleadosController {
                     .headers(HeaderUtil.createEntityUpdateAlert(EmEmpleados.class.getName(), result.getIdCiaEmpleado().toString()))
                     .body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -305,10 +275,8 @@ public class EmpleadosController {
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert
                             (EmEmpleados.class.getName(), result.getIdCiaEmpleado().toString())).body(result);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -330,16 +298,9 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
-            List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
-            return new ResponseEntity<>(empleados, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET, idPuesto);
+        List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuesto(idPuesto);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
     /**
@@ -357,17 +318,10 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET);
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHPOSITIONID, userLoggedIn, RequestMethod.GET);
 
-            List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuestoTamSdm();
-            return new ResponseEntity<>(empleados, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        List<EmEmpleados> empleados = empleadosService.findEmpleadoByIdPuestoTamSdm();
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
     //////////////////////////////////////////////// Roles \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -387,17 +341,10 @@ public class EmpleadosController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
+        log.info(LogConstants.LOG_GET_ALLEMPLOYEESWITHROLID, userLoggedIn, RequestMethod.GET, idRol);
 
-            List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
-            return new ResponseEntity<>(empleados, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
+        List<EmEmpleados> empleados = empleadosService.findEmpleadosWithIdRol(idRol);
+        return new ResponseEntity<>(empleados, HttpStatus.OK);
     }
 
     /////////////////////////////////////////// Empleados de manager \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -412,7 +359,7 @@ public class EmpleadosController {
      * @throws IntranetException salta una excepción cuando el usuario no está conectado
      *                           o su sesión ha caducado
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') ")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAMANAGERS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllManagers(@RequestParam Boolean managersActive)
@@ -427,10 +374,8 @@ public class EmpleadosController {
             List<EmpleadosDTO> managers = empleadosService.getAllManager(managersActive);
             return new ResponseEntity<>(managers, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -457,42 +402,11 @@ public class EmpleadosController {
             List<Integer> haveManagerRoleList = empleadosService.getCountEmployeesAssigned2Managers(idCiaManagers);
             return new ResponseEntity<>(haveManagerRoleList, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
-    /**
-     * Método que devuelve una lista de empleados según el idCiaManager
-     *
-     * @param idCiaManager idCia del manager
-     * @return devuelve una lista de empleados con el mismo idCiaManager
-     * @throws IntranetException salta una excepción cuando el usuario no está conectado
-     *                           o su sesión ha caducado
-     */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.ADMIN + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
-    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_OBTENERLISTAEMPLEADOSIDCIAMANAGER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<EmEmpleados>> getEmployeesByIdCiaManager(@RequestParam Integer idCiaManager)
-            throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_EMPLOYEESBYMANAGER, userLoggedIn, RequestMethod.GET, idCiaManager);
-
-            List<EmEmpleados> empleadosList = empleadosService.getEmployeeByIdCiaManager(idCiaManager);
-            return new ResponseEntity<>(empleadosList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
-    }
 
     /**
      * @param idRTList una lista con los id de los responsable técnicos
@@ -512,36 +426,10 @@ public class EmpleadosController {
 
             List<EmEmpleados> empleadosList = empleadosService.getEmployeesByRTList(idRTList);
             return new ResponseEntity<>(empleadosList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
-    }
-
-    /**
-     * Método para saber si el usuario tiene el rol de MANAGER
-     *
-     * @return un empleado
-     */
-    @GetMapping(value = ApiConstants.EMPLEADOSCONTROLLER_COMPROBAREMPLEADOESMANAGER_PATH,
-            produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<EmEmpleados> getManagerUser() throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_GET_MANAGER_USER, userLoggedIn, RequestMethod.GET);
-            return new ResponseEntity<>(empleadosService.getManagerUser(), HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(EmEmpleados.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
-        }
-
     }
 
     /**
@@ -561,10 +449,8 @@ public class EmpleadosController {
             List<List<EmEmpleados>> empleados = empleadosService.getAllEmpleadoPorManager(idManager);
             return ResponseEntity.ok().body(empleados);
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -591,10 +477,8 @@ public class EmpleadosController {
             modelAndView.setStatus(HttpStatus.OK);
             return modelAndView;
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -615,10 +499,8 @@ public class EmpleadosController {
         try {
             return ResponseEntity.ok().body(empleadosService.getRts());
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -637,10 +519,8 @@ public class EmpleadosController {
         try {
             return ResponseEntity.ok().body(empleadosService.getRcs());
         } catch (IntranetException e) {
-            log.error(e);
+            log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -661,8 +541,6 @@ public class EmpleadosController {
         } catch (IntranetException e) {
             log.info(e);
             throw e;
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }

@@ -3,14 +3,12 @@ package es.futurespace.intranet.controller.comunicacion;
 import es.futurespace.intranet.entity.comunicacion.CmDocumentos;
 import es.futurespace.intranet.entity.comunicacion.CmVideos;
 import es.futurespace.intranet.entity.comunicacion.CtTiposVideo;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.comunicacion.ComunicacionService;
 import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -18,7 +16,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.net.URI;
 import java.util.List;
 
 import static es.futurespace.intranet.utils.constants.LogConstants.*;
@@ -27,15 +24,12 @@ import static es.futurespace.intranet.utils.constants.LogConstants.*;
 @RequestMapping(ApiConstants.COMUNICACIONCONTROLLER_PATH)
 @Log4j2
 public class ComunicacionController {
-
     private final ComunicacionService comunicacionService;
 
     @Autowired
     public ComunicacionController(ComunicacionService comunicacionService) {
         this.comunicacionService = comunicacionService;
     }
-
-    /////////////////////////////////////////////// Documentos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
      * Método para obtener la lista de documentos según la vista desde la que se realiza la petición
@@ -49,20 +43,7 @@ public class ComunicacionController {
      */
     @GetMapping(value = ApiConstants.COMUNICACIONCONTROLLER_DOCUMENTOS_PATH)
     public ResponseEntity<List<CmDocumentos>> getAllDocuments(String vistaOrigen) throws IntranetException {
-
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
-        try {
-            EmEmpleados empleado = SecurityUtils.getCurrentUser();
-            String procedencia = empleado.getOficina().getNombre();
-            List<CmDocumentos> cmDocumentosList = comunicacionService.getAllDocuments(procedencia, vistaOrigen);
-            return new ResponseEntity<>(cmDocumentosList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        }
-
+        return ResponseEntity.ok(comunicacionService.getAllDocuments(vistaOrigen));
     }
 
     /**
@@ -87,18 +68,12 @@ public class ComunicacionController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmDocumentos result = comunicacionService.newDocument(documento, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI(ApiConstants.COMUNICACIONCONTROLLER_INCORPORARDOCUMENTOS_PATH + result.getIdDocumento()))
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
-                    .body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CmDocumentos.class.getName(),
+                            result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -124,19 +99,12 @@ public class ComunicacionController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmDocumentos result = comunicacionService.updateDocument(documento, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI(ApiConstants.COMUNICACIONCONTROLLER_ACTUALIZARDOCUMENTOS_PATH + result.getIdDocumento()))
-                    .headers(HeaderUtil.createEntityUpdateAlert
-                            (Constants.DOCUMENTS_COM, result.getIdDocumento().toString()))
-                    .body(result);
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CmDocumentos.class.getName(),
+                            result.getIdDocumento().toString())).body(result);
 
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -159,18 +127,11 @@ public class ComunicacionController {
                     RequestMethod.DELETE, idDocumento);
 
             CmDocumentos result = comunicacionService.deleteDocument(idDocumento, userLoggedIn);
-
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
-                    (Constants.DOCUMENTS_COM, result.toString())).build();
-
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmDocumentos.class.getName(),
+                    result.toString())).build();
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -180,13 +141,8 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
-            return new ResponseEntity<>(url, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        }
+        String url = comunicacionService.getUrlByNameAndIdOficina(idOficina, tipoDocumento);
+        return new ResponseEntity<>(url, HttpStatus.OK);
     }
 
     ///////////////////////////////////////////////// Vídeos \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
@@ -206,13 +162,8 @@ public class ComunicacionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        try {
-            List<CmVideos> cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
-            return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        }
+        List<CmVideos> cmVideosList = comunicacionService.getAllVideos(vistaOrigen, idTipoVideo);
+        return new ResponseEntity<>(cmVideosList, HttpStatus.OK);
     }
 
 
@@ -238,19 +189,11 @@ public class ComunicacionController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmVideos result = comunicacionService.newVideo(video, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI("/communication/videos/new" + result.getIdVideo()))
-                    .headers(HeaderUtil.createEntityCreationAlert(Constants.VIDEOS_COM, result.getIdVideo().toString()))
-                    .body(result);
-
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CmVideos.class.getName(),
+                            result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -276,19 +219,11 @@ public class ComunicacionController {
             Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
             CmVideos result = comunicacionService.updateVideo(video, userUidCia, userLoggedIn);
 
-            return ResponseEntity.created(new URI("/api/communication/videos/update" + result.getIdVideo()))
-                    .headers(HeaderUtil.createEntityUpdateAlert
-                            (Constants.VIDEOS_COM, result.getIdVideo().toString()))
-                    .body(result);
-
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CmVideos.class.getName(),
+                            result.getIdVideo().toString())).body(result);
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -310,17 +245,11 @@ public class ComunicacionController {
             log.info(LOG_DELETE_VIDEO_ID, userLoggedIn, getClass().getSimpleName(), RequestMethod.DELETE, idVideo);
 
             CmVideos result = comunicacionService.deleteVideo(idVideo, userLoggedIn);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert
-                    (Constants.VIDEOS_COM, result.toString())).build();
-
+            return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CmVideos.class.getName(),
+                    result.toString())).build();
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 
@@ -336,11 +265,6 @@ public class ComunicacionController {
         } catch (IntranetException e) {
             log.error(e);
             throw e;
-        } catch (Exception e) {
-            log.error(e);
-            throw new IntranetException(CmDocumentos.class);
-        } finally {
-            log.info(FINALLY_RESPONSE, userLoggedIn, HttpStatus.OK);
         }
     }
 }
