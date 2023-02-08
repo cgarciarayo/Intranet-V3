@@ -294,6 +294,7 @@ export default {
       contactosService.deleteContact(this.editedItem.idContacto, this.editedItem.cliente.idCliente)
           .then(() => {
             this.retrieveUbicaciones()
+            this.retrieveContacts()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
           })
           .catch((error) => {
