@@ -297,7 +297,6 @@ const routes = [
             {
                 path: '/intranet/gestionProyectos/consulta/consultaRentabilidad',
                 name: 'consultaRentabilidadMensualIngresos',
-                beforeEnter: requireAdmin,
                 component: RentabilidadMensualIngresos,
                 meta: {requiresAuth: true, title: i18n.t('tMonthlyIncomeDistribution')}
             },
