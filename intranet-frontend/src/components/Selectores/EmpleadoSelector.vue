@@ -232,8 +232,7 @@ export default {
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
       optionsAux.page = optionsAux.page - 1
 
-      console.log(this.$route.name)
-      console.log(this.$route.params.originView)
+
       if (this.$route.name !== GESTION_PROYECTOS) {
         if (this.flagManagers) {
           this.originView = GET_MANAGERS
@@ -262,7 +261,7 @@ export default {
         filterActive: this.filterActive,
         originView: this.originView,
         idCiaEmpleado: this.idCiaEmpleado
-      }//$route.name
+      }
 
       empleadosService.getSelectorEmpleados(params)
           .then((response) => {
