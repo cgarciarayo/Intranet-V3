@@ -596,6 +596,7 @@ export default {
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
+      this.getAlarms
     },
     saveEventAlarm(){
       if(this.$refs.eventForm.validate()){
