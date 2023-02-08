@@ -17,6 +17,8 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
     @Query("SELECT alarma FROM AlAlarmas alarma WHERE (alarma.fechaBaja IS NULL) AND (alarma.periodicidad > 0)")
     List<AlAlarmas> findAllActivas();
 
+    List<AlAlarmas> findByEstado(Boolean estado);
+
     @Modifying
     @Transactional
     @Query(value = "UPDATE AlAlarmas al SET al.nombre = :nombre, " +

@@ -19,6 +19,7 @@ import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -63,17 +64,19 @@ public class AlarmaPeriodicaManager {
     /**
      * Metodo que cada vez que se crea una instancia de esta clase rearranca todos los hilos
      */
-//    @PostConstruct
-//    public void init() {
-//        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-//        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findAllActivas();
-//        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
-//            for (AlAlarmas alarma : alarmasListEncendidas)
-//                arrancarHiloAlarma(alarma);
-//            log.info(LogConstants.LOG_ALARMA_PERIODICA, userLoggedIn, alarmasListEncendidas.size());
-//        } else
-//            log.info(LogConstants.LOG_NOT_ALARMA, userLoggedIn);
-//    }
+    @PostConstruct
+    public void init(){
+
+        List<AlAlarmas> alarmasListEncendidas = alarmasRepository.findByEstado(true);
+        if (alarmasListEncendidas != null && !alarmasListEncendidas.isEmpty()) {
+            log.info("Iniciando hilos", alarmasListEncendidas.size());
+            for (AlAlarmas alarma : alarmasListEncendidas){
+                arrancarHiloAlarma(alarma);
+                log.info("Iniciando hilo de alarma "+ alarma.getIdAlarma().toString() + " - " + alarma.getNombre() +
+                        " con asunto: " + alarma.getAsunto());
+            }
+        }
+    }
 
     /**
      * Metodo que ajusta cuanto tiempo estara dormido en funcion de si hemos cambiado de hora
