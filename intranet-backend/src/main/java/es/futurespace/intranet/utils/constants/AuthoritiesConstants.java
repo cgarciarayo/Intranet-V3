@@ -13,11 +13,6 @@ public final class AuthoritiesConstants {
     public static final String RRHH_ADMIN = "ADMIN";
 
     /**
-     * The constant ADMINIQA.
-     */
-    public static final String ADMINIQA = "ADMINIQA";
-
-    /**
      * The constant IQA.
      */
     public static final String IQA = "ADMINIQA";
@@ -51,15 +46,5 @@ public final class AuthoritiesConstants {
      * The constant VALIDADOR.
      */
     public static final String VALIDADOR = "VALIDADOR";
-
-    /**
-     * The constant COMUNICACION.
-     */
-    public static final String COMUNICACION = "COMUNICACION";
-
-    /**
-     * The constant ANONYMOUS.
-     */
-    public static final String ANONYMOUS = "ANONYMOUS";
 
 }

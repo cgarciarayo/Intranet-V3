@@ -16,9 +16,7 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -41,12 +39,10 @@ import java.util.regex.Pattern;
 
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
-
 @Service
+@Log4j2
 public class PedidosProyectoServiceImpl implements PedidosProyectoService {
 
-    private static final Logger log = FsLogManager.getLogger(PedidosProyectoServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
     private Path ficheroEncontrado;
@@ -95,10 +91,8 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             log.info(LogConstants.LOG_PEDIDOS2, userLoggedIn);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
-
     }
 
     /**
@@ -164,7 +158,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -392,7 +385,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             }
         } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return pedido;
@@ -416,7 +408,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             }
         } catch (IntranetException e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -516,7 +507,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             return prPedidos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -536,7 +526,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
             return pedidoRepository.findActiveByIdPro(idProyecto);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

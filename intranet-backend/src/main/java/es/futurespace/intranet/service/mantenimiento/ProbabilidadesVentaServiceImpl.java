@@ -5,8 +5,7 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ProbabilidadesVentaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,12 +13,11 @@ import java.util.Date;
 import java.util.List;
 
 @Service
+@Log4j2
 public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaService {
+
     @Autowired
     private ProbabilidadesVentaRepository probabilidadesVentaRepository;
-
-    private static final Logger log = FsLogManager.getLogger(ProbabilidadesVentaServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     /**
      * Método que obtiene una lista con todos los tipos de proyecto de la Base de Datos
@@ -31,7 +29,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     public List<CtProbabilidadesVenta> getAllProbabilidadesVenta(String userLoggedIn, boolean soloActivos) {
         if(soloActivos){
             return probabilidadesVentaRepository.findCtProbabilidadesVentaByFechaBajaIsNull();
-        }else{
+        } else {
             return probabilidadesVentaRepository.findAll();
         }
     }

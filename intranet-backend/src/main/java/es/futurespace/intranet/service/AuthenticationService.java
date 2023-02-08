@@ -1,7 +1,6 @@
 package es.futurespace.intranet.service;
 
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.security.AuthenticatedUser;
 import es.futurespace.intranet.security.Token;
 import es.futurespace.intranet.security.UserDetailsMapper;
@@ -36,7 +35,6 @@ public class AuthenticationService {
      * Instancia del registro de sesiones
      */
     private final SessionRegistry sessionRegistry;
-    private final EmpleadosRepository empleadosRepository;
 
     private final UserDetailsMapper userDetailsMapper;
 
@@ -49,11 +47,9 @@ public class AuthenticationService {
     @Autowired
     public AuthenticationService(AuthenticationManager authenticationManager,
                                  SessionRegistry sessionRegistry,
-                                 EmpleadosRepository empleadosRepository,
                                  UserDetailsMapper userDetailsMapper) {
         this.authenticationManager = authenticationManager;
         this.sessionRegistry = sessionRegistry;
-        this.empleadosRepository = empleadosRepository;
         this.userDetailsMapper = userDetailsMapper;
     }
 

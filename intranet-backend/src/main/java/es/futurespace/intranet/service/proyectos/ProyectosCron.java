@@ -4,9 +4,7 @@ import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -17,10 +15,9 @@ import java.util.List;
 
 @Service
 @EnableScheduling
+@Log4j2
 public class ProyectosCron {
 
-    private static final Logger log = FsLogManager.getLogger(ProyectosCron.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
     private static final String USER_LOGGED = Constants.USER_LOGGED;
@@ -55,7 +52,6 @@ public class ProyectosCron {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, ProyectosCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
     }
 }

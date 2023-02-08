@@ -29,9 +29,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -62,12 +60,8 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
+@Log4j2
 public class ImputacionesActividadServiceImpl implements ImputacionesActividadService {
-
-    private static final Logger log = LogManager.getLogger(ImputacionesActividadServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
-
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final EntityManager entityManager;
     private final CalendarioService calendarioService;

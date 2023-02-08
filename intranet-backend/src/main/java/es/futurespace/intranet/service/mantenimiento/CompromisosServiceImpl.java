@@ -7,9 +7,7 @@ import es.futurespace.intranet.repository.mantenimiento.CompromisoRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,17 +15,14 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
  * Clase que implementa interfaz CompromisosService para la gestion de operaciones relativas a Compromisos
  */
 @Service
+@Log4j2
 public class CompromisosServiceImpl implements CompromisosService {
-
-    private static final Logger log = FsLogManager.getLogger(CompromisosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final CompromisoRepository compromisoRepository;
 
@@ -50,7 +45,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return allCompromisos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -68,7 +62,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromisosActivos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -121,7 +114,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromiso;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -173,7 +165,6 @@ public class CompromisosServiceImpl implements CompromisosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -206,7 +197,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromiso;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -242,7 +232,6 @@ public class CompromisosServiceImpl implements CompromisosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -269,7 +258,6 @@ public class CompromisosServiceImpl implements CompromisosService {
             return compromisos;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

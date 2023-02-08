@@ -4,9 +4,7 @@ import es.futurespace.intranet.entity.oficinas.CtOficinas;
 import es.futurespace.intranet.repository.oficinas.OficinasRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,15 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Log4j2
 public class OficinasServiceImpl implements OficinasService {
 
-    private static final Logger log = LogManager.getLogger(OficinasServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
-    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
+    private final OficinasRepository oficinasRepository;
 
     @Autowired
-    private OficinasRepository oficinasRepository;
+    public OficinasServiceImpl(OficinasRepository oficinasRepository) {
+        this.oficinasRepository = oficinasRepository;
+    }
 
     public List<CtOficinas> getAllOffices(String vistaOrigen) {
 

@@ -18,10 +18,7 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -44,7 +41,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 import static es.futurespace.intranet.utils.enums.RolesEnum.*;
@@ -54,6 +50,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
  * Los metodos que tiene este servicio son utilizados en el panel principal de Gestion de Proyectos.
  */
 @Service
+@Log4j2
 public class GestionProyectosServiceImpl implements GestionProyectosService {
 
     private final EntityManager entityManager;
@@ -89,11 +86,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
     private static final String FECHA_GARANTIA = Constants.FECHA_GARANTIA;
     private static final String FECHA_KICKOFF = Constants.FECHA_KICKOFF;
 
-    // Logs
-    private static final Logger log = LogManager.getLogger(GestionProyectosServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
-
     /**
      * Este método es para obtener una pagina con un DTO que contiene los datos del proyecto y unos flags para indicar si
      * tiene ofertas, equipo de trabajo o pedidos
@@ -117,7 +109,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             throw e;
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
         }
 
@@ -275,7 +266,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -444,7 +434,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw new IntranetException(ERROR_PARSING_DATES_OF_FILTERS);
         }
 
@@ -948,7 +937,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1083,7 +1071,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -1106,7 +1093,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             return new ModelAndView(consultaProyectosExcelView, mapaAuxiliar);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -1238,7 +1224,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     page, projects.getTotalElements());
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

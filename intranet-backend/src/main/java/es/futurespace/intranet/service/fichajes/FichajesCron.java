@@ -14,9 +14,7 @@ import es.futurespace.intranet.service.email.EmailService;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ValoresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.data.util.Pair;
@@ -36,14 +34,11 @@ import java.util.List;
 import java.util.Objects;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 @Controller
+@Log4j2
 public class FichajesCron {
-
-    private static final Logger log = FsLogManager.getLogger(FichajesCron.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     private final AcFichajesRepository acFichajesRepository;
 
@@ -433,7 +428,6 @@ public class FichajesCron {
             gestionTarjetasService.deleteExpiredTemporalCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -447,7 +441,6 @@ public class FichajesCron {
             gestionTarjetasService.deleteDischargedEmployeeCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -462,7 +455,6 @@ public class FichajesCron {
             gestionTarjetasService.checkRegisteredCards(USER_LOGGED, USER_UIDCIA);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -474,7 +466,6 @@ public class FichajesCron {
             gestionTarjetasService.getSignsFromRaspberriesAndSaveInDataBase(USER_UIDCIA, USER_LOGGED);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
     }
 
@@ -518,7 +509,6 @@ public class FichajesCron {
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, USER_LOGGED, e.getClass().getSimpleName(),
                     e.getMessage());
-            errorLog.error(ERROR_LOG, USER_LOGGED, Utilities.printStackTrace(e));
         }
 
         log.info(LogConstants.LOG_CRON_FINISH);

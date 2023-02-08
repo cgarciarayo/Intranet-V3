@@ -8,20 +8,15 @@ import es.futurespace.intranet.repository.mantenimiento.cliente.PaisRepository;
 import es.futurespace.intranet.repository.mantenimiento.cliente.ProvinciaRepository;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-
 @Service
+@Log4j2
 public class UbicacionesServiceImpl implements UbicacionesService {
-
-    private static final Logger log = FsLogManager.getLogger(UbicacionesServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
 
     @Autowired
     private PaisRepository paisRepository;
@@ -58,7 +53,6 @@ public class UbicacionesServiceImpl implements UbicacionesService {
             return ubicaciones;
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(LogConstants.ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }

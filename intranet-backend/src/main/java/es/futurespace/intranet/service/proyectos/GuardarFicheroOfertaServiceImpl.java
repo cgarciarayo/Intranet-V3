@@ -6,9 +6,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.http.HttpHeaders;
@@ -30,10 +28,9 @@ import java.util.Map;
  * Servicio para la gestion de los ficheros de oferta
  */
 @Service
+@Log4j2
 public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaService {
 
-    private static final Logger log = LogManager.getLogger(GuardarFicheroOfertaServiceImpl.class);
-    private final Logger logError = FsLogManager.getErrorLog();
     private static final String ESTADO_SUBIDA = Constants.ESTADO_SUBIDA;
     private static final String API_URL = Constants.API_URL;
 
@@ -148,7 +145,6 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
             log.info(LogConstants.LOG_SAVEOFERTAPROYECTO, userLoggedIn);
         } catch (Exception e) {
             log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
-            logError.error(LogConstants.LOG_ERRORUSU, e.getMessage());
             throw new IntranetException(ErroresEnum.PROJECT_OFERTA_LOGGED_USER_ERROR);
         }
 
@@ -202,7 +198,6 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
             String msg = LogConstants.LOG_FICHERONODESCARGADO;
             resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
             log.error(msg);
-            logError.error(msg);
         } catch (FileNotFoundException fnfe) {
             String msg = LogConstants.LOG_FICHERONODESCARGADO2
                     .concat(fnfe.getMessage());
@@ -215,7 +210,6 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
                     .concat(ioe.getMessage());
             resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
             log.error(msg);
-            logError.error(msg);
         }
 
         return resultado;

@@ -13,9 +13,7 @@ import es.futurespace.intranet.service.mantenimiento.calendario.CalendarioServic
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -29,10 +27,9 @@ import java.util.List;
 
 @Service
 @EnableScheduling
+@Log4j2
 class VacacionesCron {
 
-    private static final Logger log = FsLogManager.getLogger(VacacionesCron.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
     private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
 
@@ -80,7 +77,6 @@ class VacacionesCron {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
     }
 
@@ -114,9 +110,7 @@ class VacacionesCron {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
-
     }
 
     /**
@@ -132,7 +126,6 @@ class VacacionesCron {
             emailService.cronVacacionesReminder(USER_LOGGED);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
     }
 
@@ -152,11 +145,9 @@ class VacacionesCron {
         } catch (MessagingException e) {
             log.error(LogConstants.LOG_CONFIRMACION_RRHH_ERROR, USER_LOGGED);
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         } catch (Exception e) {
             log.error(LogConstants.LOG_ACTUALIZAR_CONTADORES_ERROR, USER_LOGGED);
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
 
             try {
                 emailService.cronVacacionesError(USER_LOGGED);
@@ -164,7 +155,6 @@ class VacacionesCron {
             } catch (MessagingException messagingException) {
                 log.error(LogConstants.LOG_MAIL_RRHH_ERROR, USER_LOGGED);
                 log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-                errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
@@ -204,7 +194,6 @@ class VacacionesCron {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
     }
 
@@ -234,7 +223,6 @@ class VacacionesCron {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG_RESPONSE, VacacionesCron.class.getSimpleName(), Utilities.printStackTrace(e));
         }
     }
 }

@@ -17,9 +17,7 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
 import org.springframework.stereotype.Service;
@@ -30,7 +28,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 
 /**
@@ -39,11 +36,8 @@ import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RES
  */
 
 @Service
+@Log4j2
 public class FichajeOnlineServiceImpl implements FichajeOnlineService {
-
-    private static final Logger log = FsLogManager.getLogger(FichajeOnlineServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
-
 
     private final AcFichajesRepository acFichajesRepository;
     private final AcFichajesErroneosRepository acFichajesErroneosRepository;
@@ -138,7 +132,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, idCiaEmpleado, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, idCiaEmpleado, Utilities.printStackTrace(e));
             throw e;
         }
 
@@ -173,7 +166,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
 
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -213,7 +205,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             return lastFichaje.getHoraFichaje();
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -275,7 +266,6 @@ public class FichajeOnlineServiceImpl implements FichajeOnlineService {
             }
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLoggedIn, Utilities.printStackTrace(e));
             throw e;
         }
         return fichajesPausa;

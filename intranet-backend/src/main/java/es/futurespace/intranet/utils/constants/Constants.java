@@ -15,9 +15,7 @@ public final class Constants {
     public static final String SPRING_PROFILE_PREPRODUCTION = "pre";
     public static final String SPRING_PROFILE_PRODUCTION = "pro";
     public static final String SPRING_PROFILE_NO_AUTH = "no-auth";
-
     public static final String SPRING_PROFILE_NO_LDAP = "no-ldap";
-    public static final String SPRING_PROFILE_DOCKER = "docker";
 
     //Representación del formato para obtener un string de un ZonedDateTime
     public static final String DATE_TIME_FORMAT_EMAIL_FICHAJES = "dd/MM/uu HH:mm";
@@ -43,18 +41,6 @@ public final class Constants {
             " sign in with date and time [{}]. As it has a duration longer than the notification threshold and the " +
             "notification period has passed, another notification is sent to him";
 
-    /////////////////////////////////////////////////Migracion de fichajes////////////////////////////////////////////
-    public static final String INSERT_PERIODO_IA = "INSERT INTO `IA_PERIODO_IMPUTACIONES` (`idCiaEmpleado`, `fechaInicio`," +
-            " `fechaFin`, `idEstadoImputacion`, `idCiaUsuarioAlta`, `fechaAlta`, `idCiaUsuarioModi`,`fechaModi`) VALUES ('";
-    public static final String INSERT_IA_PROYECTO = "INSERT INTO `IA_IMPUTACIONES_PROYECTO` (`idPeriodoImputacion`, " +
-            "`idProyecto`, `idTipoActividad`, `idEstadoImputacion`, `observaciones`, `idCiaValidador`, `fechaAlta`, " +
-            "`idCiaUsuarioAlta`, `idCiaUsuarioModi`,`fechaModi`) VALUES ";
-    public static final String INSERT_HORAS_IA = "INSERT INTO `IA_IMPUTACIONES_HORAS` (`idImputacionProyecto`, " +
-            "`fechaImputacion`, `horasImputadas`, `idCiaUsuarioAlta`, `fechaAlta`, `idCiaUsuarioModi`, `fechaModi`) VALUES";
-    public static final String SEPARADOR = "','";
-    public static final String CURRENT_TIMESTAMP = "', CURRENT_TIMESTAMP )";
-
-
     public static final Locale LANGUAGE = new Locale("es", "ES");
     public static final ResourceBundle LANGUAGE_FILE = ResourceBundle.getBundle("lang/lang", LANGUAGE);
 
@@ -72,10 +58,6 @@ public final class Constants {
     public static final String DOCUMENTO_UPDATE = "Document updated";
     public static final String DOCUMENTO_ID_NULL = "ID Document is null";
     public static final String NULL = " NULL,";
-    public static final String APPEND = "'";
-    public static final String APPEND2 = ",'";
-    public static final String APPEND3 = "',";
-    public static final String P_C = ";";
 
     public static final String DOCUMENTO_DELETE = "Document deleted";
 
@@ -182,19 +164,15 @@ public final class Constants {
     public static final String ESTADO_SUBIDA = "Estado_Subida";
     public static final String API_URL = "/GestorArchivosOfertas";
     public static final String FILE_PATH = "filePath";
+
     public static final String ESTADO_FICHAJE = "Conexion";
-
     public static final String ESTADO_FICHAJE2 = "Desconexion";
-
     public static final String ESTADO_FICHAJE3 = "Pausa";
 
     public static final String ESTADO_FECHA = "fechaInicio";
-
     public static final String ESTADO_FECHA2 = "fechaFin";
-
     public static final String ESTADO_FECHA3 = "calendarios";
 
-    public static final Integer ESTADO_PENDIENTE=1;
     public static final Integer COMPLETADA = 2;
     public static final Integer VALIDADA = 3;
     public static final Integer RECHAZADA = 4;
@@ -259,8 +237,6 @@ public final class Constants {
     public static final Integer ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID = 2;
 
     public static final String NOMBRE_UE = "Ninguna";
-
-    public static final String FICHERO_MIGRACION = "fichero.migracion";
 
     public static final String ESTADO_IA = "C";
     public static final String ESTADO_IA2 = "V";
@@ -333,37 +309,24 @@ public final class Constants {
 
     //////////////////////////////CONTROLADORES/////////////////////////
 
-    //////////////////////Comunicacion controller//////////////////////
-    public static final String DOCUMENTS_COM = "CmDocumentos";
-    public static final String VIDEOS_COM = "CmVideos";
     //////////////////////ImputacionesActividad controller//////////////////////
     public static final String ENTITY_NAME_IMPUTACIONES = "IA_IMPUTACIONES_ACTIVIDAD";
-    //////////////////////Alarma controller//////////////////////
-    public static final String ALARMA_CONTROLLER_ENTITY_NAME = "Alarma Controller";
+
     //////////////////////Calendario controller//////////////////////
     public static final String ENTITY_NAME_CALENDARIO = "CA_CALENDARIOS";
-    public static final String ENTITY_NAME_TIPOS_JORNADAS = "CA_TIPOS_JORNADAS";
-    public static final String ENTITY_NAME_CALENDARIO_VACACIONES = "CA_CALENDARIOS_VACACIONES";
-    //////////////////////Clientes controller//////////////////////
-    public static final String ENTITY_NAME_CLIENTES = "ClClientes";
+
     //////////////////////Compania controller//////////////////////
     public static final String ENTITY_NAME_COMPANIA = "ClClientes";
-    //////////////////////EstadosOferta controller//////////////////////
-    public static final String ENTITY_NAME_ESTADOSOFERTA = "CtEstadosOferta";
-    //////////////////////TipoCliente controller//////////////////////
-    public static final String TIPOCLIENTE_ENTITY_NAME = "CtTiposCliente";
 
-    //////////////////////TipoDesarrollo controller//////////////////////
-    public static final String TIPODESARROLLO_ENTITY_NAME = "CtTiposDesarrollo";
     //////////////////////TipoGestorDocumentacion controller//////////////////////
     public static final String TIPOGESTORDOCUMENTACION_ENTITY_NAME = "CtTiposGestorDocumentacion";
-    //////////////////////Valores controller//////////////////////
-    public static final String VALORES_ENTITY_NAME = "CtValores";
+
     //////////////////////Pedido controller//////////////////////
     public static final String FICHERO_GUARDADO_CORRECTAMENTE = "Fichero %s guardado correctamente";
     public static final String MINE_TYPE_OFFICE_SHEET = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     public static final String MINE_TYPEMSWORD = "application/msword";
     public static final String DOWNLOAD_FILE_NAME = "DownloadFileName";
+
     //////////////////////Ofertas controller//////////////////////
     public static final String FICHERO_GUARDADO_CORRECTAMENTE_OFERTAS = "Fichero %s guardado correctamente";
     public static final String MINE_TYPE_OFFICE_SHEET_OFERTAS = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -471,8 +434,6 @@ public final class Constants {
     public static final String PATHCREATOR_SUB_DIRECTORY10_95 = "95 Documentos no pertenecientes a fases de proyecto";
     public static final String PATHCREATOR_SUB_DIRECTORY10_96 = "96 Actas de reuniones con cliente (de cualquier fase de proyecto)";
 
-    ////////////////////SecurityUtils/////////////////////////
-    public static final String SECURITYUTILS_SECRET = "secretBackTemplate";
     ////////////////////Rentabilidad/////////////////////////
     public static final String CONTENT_DISPOSITION2 = "CONTENT_DISPOSITION";
     public static final String PRO_NAMES = "proNames";
@@ -494,41 +455,14 @@ public final class Constants {
     public static final String COMENTARIO_NULL = "null";
 
     ///////////////////GenericServiceImpl/////////////////////////
-    public static final String FECHA_BAJA = "fechaBaja";
     public static final String GET = "get";
     public static final String SET = "set";
     public static final String PROJECT_DELETE_PEDIDO_HEADER = "Error durante el guardado, No ha sido posible guardar el pedido";
 
-    ////////////////////////////ESTADOS DE LAS IAS //////////////////////
-
-    public static final Integer ESTADO_IA_PENDIENTE = 1;
-    public static final Integer ESTADO_IA_COMPLETADA = 2;
-    public static final Integer ESTADO_IA_VALIDADA = 3;
-    public static final Integer ESTADO_IA_RECHAZDA = 4;
     public static final Integer ESTADO_IA_MODIFICADA = 5;
-    public static final Integer ESTADO_IA_DESCONOCIDO = 6;
 
     /////////////////////////////TOKEN///////////////////////////////
-    /**
-     * The constant EXPIRATION_TIME_ACCESS_TOKEN, tiempo de expiración del access token
-     */
-    public static final long EXPIRATION_TIME_ACCESS_TOKEN = 60;
-    /**
-     * The constant EXPIRATION_TIME_REFRESH_TOKEN, Tiempo de expiración del token de refresco.
-     */
-    public static final long EXPIRATION_TIME_REFRESH_TOKEN = 70;
-    /**
-     * The constant SECRET, clave para codificar el token.
-     */
-    public static final String SECRET = "secretBackTemplate";
-    /**
-     * The constant TOKEN_PREFIX, Prefijo del token.
-     */
-    public static final String TOKEN_PREFIX = "Bearer";
-    /**
-     * The constant Prefijo del access token.
-     */
-    public static final String HEADER_STRING = "Authorization";
+
     /**
      * The constant Clave del refresh token.
      */

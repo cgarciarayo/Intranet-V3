@@ -14,10 +14,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import es.futurespace.intranet.utils.logging.Utilities;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,7 +27,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.LogConstants.ERROR_LOG;
 import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.INVALID_ID_PROJECT;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_IS_DISCHARGED;
@@ -40,11 +36,9 @@ import static es.futurespace.intranet.utils.enums.ErroresEnum.PROJECT_WORKTEAM_I
  * Clase que implementa los metodos de la interfaz EquiposTrabajo (metodos relacionados con los equipos de trabajo de un proyecto)
  */
 @Service
+@Log4j2
 public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
-    // Constantes de clase
-    private static final Logger log = LogManager.getLogger(EquiposTrabajoServiceImpl.class);
-    private static final Logger errorLog = FsLogManager.getErrorLog();
     private static final String PROJECT_NOT_EXIST = LogConstants.PROJECTCODE_NOT_EXIST;
 
     private final EquiposTrabajoRepository equiposTrabajoRepository;
@@ -87,7 +81,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -112,7 +105,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -162,7 +154,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
 
         } catch (MessagingException e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -177,7 +168,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findById(idsProyectos);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, SecurityUtils.getCurrentUserLogin(), Utilities.printStackTrace(e));
             throw e;
         }
     }
@@ -190,7 +180,6 @@ public class EquiposTrabajoServiceImpl implements EquiposTrabajoService {
             return equiposTrabajoRepository.findProjectsByIdCiaEmpleadoAndDate(idCiaEmpleado, fechaInicio);
         } catch (Exception e) {
             log.error(LOG_ERROR_RESPONSE, userLogged, e.getClass().getSimpleName(), e.getMessage());
-            errorLog.error(ERROR_LOG, userLogged, Utilities.printStackTrace(e));
             throw e;
         }
     }

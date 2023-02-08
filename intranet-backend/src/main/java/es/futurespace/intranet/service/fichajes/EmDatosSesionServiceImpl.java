@@ -4,8 +4,7 @@ import es.futurespace.intranet.repository.fichajes.EmDatosSesionRepository;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.logging.FsLogManager;
-import org.apache.logging.log4j.Logger;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
@@ -14,10 +13,8 @@ import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 @Service
+@Log4j2
 public class EmDatosSesionServiceImpl implements EmDatosSesionService {
-
-
-    private static final Logger log = FsLogManager.getLogger(EmDatosSesionServiceImpl.class);
 
     private final EmDatosSesionRepository emDatosSesionRepository;
 
