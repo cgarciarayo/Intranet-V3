@@ -66,7 +66,7 @@
         </v-col>
         <v-col cols="12" sm="3" v-if="flagCliente">
           <!--          Filtros por Cliente-->
-          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter" @click="openDialogCliente" readonly 
+          <v-text-field outlined class="text-field-class" :value="clientesSelectedFilter2" @click="openDialogCliente" readonly 
               :label="headers[7].text" clearable :append-icon="clientIconAux !== '' ? clientIconAux : clientIcon" 
               @input="clientIconAux = ''" @change="clientIconAux = ''" @click:clear="clientIcon = 'mdi-briefcase-search-outline'; clientesSelectedFilter = []">
           </v-text-field>
@@ -939,6 +939,7 @@ export default {
       rtDisabled: false,
       //Filtra por cliente
       clientesSelectedFilter:[],
+      clientesSelectedFilter2:[],
       dialogListaClientes:false,
       clientesSelectedModal:[],
       clientesAll:[],
@@ -1282,9 +1283,11 @@ export default {
     saveClienteSelector(clienteList) {
       this.dialogListaClientes = false
       this.clientesSelectedFilter = []
+      this.clientesSelectedFilter2 = []
 
       for(let cliente of clienteList){
-        this.clientesSelectedFilter.push(cliente.nombre)
+        this.clientesSelectedFilter.push(cliente.idCliente)
+        this.clientesSelectedFilter2.push(cliente.nombre)
       }
 
     },
@@ -1447,6 +1450,7 @@ export default {
       clearFilter(){
         this.clientIcon = 'mdi-briefcase-search-outline' 
         this.clientesSelectedFilter = []
+        this.clientesSelectedFilter2 = []
         this.rcIcon = 'mdi-briefcase-check-outline'
         this.rcsSelectedNames = []
         this.rcsSelected=[]
