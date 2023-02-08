@@ -1284,7 +1284,7 @@ export default {
       this.clientesSelectedFilter = []
 
       for(let cliente of clienteList){
-        this.clientesSelectedFilter.push(cliente.idCliente)
+        this.clientesSelectedFilter.push(cliente.nombre)
       }
 
     },
