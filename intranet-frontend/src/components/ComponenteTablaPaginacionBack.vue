@@ -279,6 +279,23 @@
             </span>
         </template>
 
+        <template v-slot:[`item.empleadoDirector`]="{ item }">
+          <tooltip-tabla
+              v-if = "item.empleadoDirector !== null && item.empleadoDirector.idCiaEmpleado !== undefined && item.empleadoDirector.idCiaEmpleado !== null"
+              :tooltipText= "item.empleadoDirector.idCiaEmpleado+ ' - ' + item.empleadoDirector.nombre + ' ' + item.empleadoDirector.primerApellido + ' ' + item.empleadoDirector.segundoApellido"
+              textMaxLength= 25
+          ></tooltip-tabla>
+          <span v-else>No existen datos</span>
+        </template>
+        <template v-slot:[`item.empleadoPM`]="{ item }">
+          <tooltip-tabla
+              v-if = "item.empleadoPM !== null && item.empleadoPM.idCiaEmpleado !== undefined && item.empleadoPM.idCiaEmpleado !== null"
+              :tooltipText= "item.empleadoPM.idCiaEmpleado+ ' - ' + item.empleadoPM.nombre + ' ' + item.empleadoPM.primerApellido + ' ' + item.empleadoPM.segundoApellido"
+              textMaxLength= 25
+          ></tooltip-tabla>
+
+        </template>
+
       </v-data-table>
     </v-card>
     <v-card color="transparent" elevation="0" class="px-5">
