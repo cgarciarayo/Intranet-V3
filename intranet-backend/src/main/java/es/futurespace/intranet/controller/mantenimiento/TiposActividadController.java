@@ -92,7 +92,7 @@ public class TiposActividadController {
      * @param idTipoActividad el id de tiposEmpleado para setear la fechaBaja
      * @return el ResponseEntity con estado 200 (OK)
      */
-    @DeleteMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
+    @PutMapping(value = ApiConstants.TIPOSACTIVIDADCONTROLLER_BORRARTIPOACTIVIDADID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaTipoActividad(@PathVariable Integer idTipoActividad) throws IntranetException {
 

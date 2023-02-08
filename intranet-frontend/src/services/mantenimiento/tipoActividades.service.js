@@ -76,7 +76,7 @@ function addActivity (activity) {
 // executes the request to remove an activity
 function deleteActivity (idTipoActividad) {
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/tipoActividad/' + idTipoActividad,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
