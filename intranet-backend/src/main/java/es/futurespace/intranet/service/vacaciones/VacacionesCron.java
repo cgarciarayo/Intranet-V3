@@ -14,7 +14,7 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.EstadoVacacionesEnum;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -30,16 +30,7 @@ import java.util.List;
 @Log4j2
 class VacacionesCron {
 
-    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
-    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
-
-    private static final String MAIL_DATE_FORMAT = Constants.DATE_FORMAT_DDMMYYYY;
-
-    private static final String USER_LOGGED = Constants.USER_LOGGED;
-    private static final Integer USER_UIDCIA = 0;
-
     private final EmailService emailService;
-    private final Environment env;
     private final CalendarioService calendarioService;
     private final EmpleadosRepository empleadosRepository;
     private final PeriodosVacacionesRepository periodosVacacionesRepository;
@@ -47,11 +38,11 @@ class VacacionesCron {
     private final SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository;
     private final VacacionesService vacacionesService;
 
-    public VacacionesCron(EmailService emailService, Environment env, SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
+    @Autowired
+    public VacacionesCron(EmailService emailService, SolicitudesVacacionesProyectoRepository solicitudesVacacionesProyectoRepository,
                           CalendarioService calendarioService, EmpleadosRepository empleadosRepository,
                           PeriodosVacacionesRepository periodosVacacionesRepository, SolicitudesVacacionesRepository solicitudesVacacionesRepository, VacacionesService vacacionesService) {
         this.emailService = emailService;
-        this.env = env;
         this.calendarioService = calendarioService;
         this.empleadosRepository = empleadosRepository;
         this.periodosVacacionesRepository = periodosVacacionesRepository;
@@ -66,17 +57,18 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.comprobar.caducidad}")
     private void resetPastVacationDaysCounter() {
-        log.info(LogConstants.LOG_CRON_RESET_VACACIONES, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_RESET_VACACIONES, Constants.USER_LOGGED);
         try {
             LocalDate today = LocalDate.now();
             LocalDate expirationDate = calendarioService.getActiveExpirationDate().toLocalDate();
 
             if (today.isEqual(expirationDate)) {
-                log.info(LogConstants.LOG_RESET_VACACIONES_WITH_EXPIRATION, USER_LOGGED);
-                empleadosRepository.resetPastVacationDaysCounterAllEmployees(USER_UIDCIA);
+                log.info(LogConstants.LOG_RESET_VACACIONES_WITH_EXPIRATION, Constants.USER_LOGGED);
+                empleadosRepository.resetPastVacationDaysCounterAllEmployees(Constants.USER_UIDCIA);
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
@@ -88,12 +80,12 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.recordatorio.validacion}")
     private void sendReminderToVacationValidators() {
-        log.info(LogConstants.LOG_CRON_RECORDATORIO_VALIDACION_VACACIONES, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_RECORDATORIO_VALIDACION_VACACIONES, Constants.USER_LOGGED);
 
         try {
             List<VcPeriodosVacaciones> pendingVacationPeriodList = periodosVacacionesRepository.findPendingVacationRequestBeforeDate(java.sql.Date.valueOf(LocalDate.now().plusDays(10)));
             if (!pendingVacationPeriodList.isEmpty()) {
-                log.info(LogConstants.LOG_RECORDATORIO_VALIDACION_VACACIONES, USER_LOGGED);
+                log.info(LogConstants.LOG_RECORDATORIO_VALIDACION_VACACIONES, Constants.USER_LOGGED);
 
                 for (VcPeriodosVacaciones pendingVacationPeriod : pendingVacationPeriodList) {
                     VcSolicitudesVacaciones pendingVacationRequest = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(pendingVacationPeriod.getIdSolicitudVacaciones());
@@ -102,14 +94,15 @@ class VacacionesCron {
                     List<PrProyectos> proyectosEmpleadoList = solicitudesVacacionesProyectoRepository.getProjectsByVacationId(pendingVacationRequest.getIdSolicitudVacaciones());
                     LocalDate fechaInicio = pendingVacationPeriod.getFechaInicio().toLocalDate();
                     LocalDate fechaFin = pendingVacationPeriod.getFechaFin().toLocalDate();
-                    String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
-                    String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(MAIL_DATE_FORMAT));
+                    String fechaInicioFormated = fechaInicio.format(DateTimeFormatter.ofPattern(Constants.DATE_FORMAT_DDMMYYYY));
+                    String fechaFinFormated = fechaFin.format(DateTimeFormatter.ofPattern(Constants.DATE_FORMAT_DDMMYYYY));
                     String periodo = fechaInicio.equals(fechaFin) ? fechaInicioFormated : fechaInicioFormated + " - " + fechaFinFormated;
-                    emailService.recordatorioValidacion(USER_LOGGED, empleado, proyectosEmpleadoList, periodo, pendingVacationRequest.getIdEstadoVacaciones(), urgente);
+                    emailService.recordatorioValidacion(Constants.USER_LOGGED, empleado, proyectosEmpleadoList, periodo, pendingVacationRequest.getIdEstadoVacaciones(), urgente);
                 }
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
@@ -119,13 +112,14 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.recordatorio.rrhh}")
     private void sendReminderRRHHSetVacationDaysAndExpirationDate() {
-        log.info(LogConstants.LOG_CRON_RECORDATORIO_RRHH_VACACIONES, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_RECORDATORIO_RRHH_VACACIONES, Constants.USER_LOGGED);
 
         try {
-            log.info(LogConstants.LOG_RECORDATORIO_RRHH_VACACIONES, USER_LOGGED, LocalDate.now());
-            emailService.cronVacacionesReminder(USER_LOGGED);
+            log.info(LogConstants.LOG_RECORDATORIO_RRHH_VACACIONES, Constants.USER_LOGGED, LocalDate.now());
+            emailService.cronVacacionesReminder(Constants.USER_LOGGED);
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
@@ -135,26 +129,28 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.establecer.contadores}")
     private void updateVacationDaysCounterAllEmployee() {
-        log.info(LogConstants.LOG_CRON_CONTADORES_VACACIONES, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_CONTADORES_VACACIONES, Constants.USER_LOGGED);
 
         try {
-            log.info(LogConstants.LOG_ACTUALIZAR_CONTADORES_VACACIONES, USER_LOGGED, LocalDate.now());
-            empleadosRepository.updateVacationDaysCountersNewYear(USER_UIDCIA);
-            emailService.cronVacacionesSuccess(USER_LOGGED);
+            log.info(LogConstants.LOG_ACTUALIZAR_CONTADORES_VACACIONES, Constants.USER_LOGGED, LocalDate.now());
+            empleadosRepository.updateVacationDaysCountersNewYear(Constants.USER_UIDCIA);
+            emailService.cronVacacionesSuccess(Constants.USER_LOGGED);
 
         } catch (MessagingException e) {
-            log.error(LogConstants.LOG_CONFIRMACION_RRHH_ERROR, USER_LOGGED);
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_CONFIRMACION_RRHH_ERROR, Constants.USER_LOGGED);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         } catch (Exception e) {
-            log.error(LogConstants.LOG_ACTUALIZAR_CONTADORES_ERROR, USER_LOGGED);
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ACTUALIZAR_CONTADORES_ERROR, Constants.USER_LOGGED);
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
 
             try {
-                emailService.cronVacacionesError(USER_LOGGED);
-
+                emailService.cronVacacionesError(Constants.USER_LOGGED);
             } catch (MessagingException messagingException) {
-                log.error(LogConstants.LOG_MAIL_RRHH_ERROR, USER_LOGGED);
-                log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+                log.error(LogConstants.LOG_MAIL_RRHH_ERROR, Constants.USER_LOGGED);
+                log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                        e.getClass().getSimpleName(), e.getMessage());
             } catch (Exception ex) {
                 ex.printStackTrace();
             }
@@ -167,7 +163,7 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.comprobar.empleado}")
     private void cancelVacationRequestOfDischargedEmployees() {
-        log.info(LogConstants.LOG_CRON_CANCEL_SOLICITUD_VACACIONES, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_CANCEL_SOLICITUD_VACACIONES, Constants.USER_LOGGED);
 
         try {
             java.sql.Date today = new java.sql.Date(System.currentTimeMillis());
@@ -181,19 +177,20 @@ class VacacionesCron {
 
                     if (!vacationRequestList.isEmpty()) {
                         log.info(LogConstants.LOG_CANCEL_SOLICITUD_VACACIONES,
-                                USER_LOGGED,
+                                Constants.USER_LOGGED,
                                 vacationRequestList.size(),
                                 dischargedEmployee.getIdCiaEmpleado(),
                                 dischargedEmployee.getIdEmpleado());
 
                         for (VcPeriodosVacaciones vacationRequest : vacationRequestList) {
-                            vacacionesService.cancelVacationRequest(vacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
+                            vacacionesService.cancelVacationRequest(vacationRequest.getIdSolicitudVacaciones(), Constants.USER_UIDCIA);
                         }
                     }
                 }
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
@@ -204,7 +201,7 @@ class VacacionesCron {
      */
     @Scheduled(cron = "${vacaciones.comprobar.disfrutadas}")
     private void changeVacationRequestStateToEnjoyed() {
-        log.info(LogConstants.LOG_CRON_ESTADO_VACACIONES_DISFRUTADA, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON_ESTADO_VACACIONES_DISFRUTADA, Constants.USER_LOGGED);
 
         try {
             List<VcPeriodosVacaciones> validatedVacationRequestList =
@@ -214,15 +211,16 @@ class VacacionesCron {
 
                 for (VcPeriodosVacaciones validatedVacationRequest : validatedVacationRequestList) {
                     log.info(LogConstants.LOG_CAMBIO_ESTADO_VACACIONES_DISFRUTADA,
-                            USER_LOGGED,
+                            Constants.USER_LOGGED,
                             validatedVacationRequest.getIdSolicitudVacaciones(),
                             EstadoVacacionesEnum.DISFRUTADA);
 
-                    vacacionesService.enjoyVacationPeriod(validatedVacationRequest.getIdSolicitudVacaciones(), USER_UIDCIA);
+                    vacacionesService.enjoyVacationPeriod(validatedVacationRequest.getIdSolicitudVacaciones(), Constants.USER_UIDCIA);
                 }
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, VacacionesCron.class.getSimpleName(),
+                    e.getClass().getSimpleName(), e.getMessage());
         }
     }
 }

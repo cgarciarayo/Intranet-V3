@@ -17,6 +17,8 @@ import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
+import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;

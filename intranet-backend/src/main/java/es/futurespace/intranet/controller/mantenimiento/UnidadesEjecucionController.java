@@ -23,8 +23,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static es.futurespace.intranet.utils.constants.ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH;
-
 /**
  * Controller para gestionar las unidades de ejecucion
  */

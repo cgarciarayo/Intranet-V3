@@ -18,14 +18,7 @@ import java.util.List;
 @Log4j2
 public class ProyectosCron {
 
-    private static final String LOG_ERROR_RESPONSE = LogConstants.LOG_ERROR_RESPONSE;
-    private static final String ERROR_LOG_RESPONSE = LogConstants.ERROR_LOG;
-    private static final String USER_LOGGED = Constants.USER_LOGGED;
-
     private final ProyectoRepository proyectoRepository;
-
-    private static final Integer FINALIZADA =Constants.FINALIZADA;
-
 
     public ProyectosCron(ProyectoRepository proyectoRepository) {
         this.proyectoRepository = proyectoRepository;
@@ -36,7 +29,7 @@ public class ProyectosCron {
      */
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
     private void setProjectFinalState() {
-        log.info(LogConstants.LOG_CRON2, USER_LOGGED);
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
 
         try { //Acceder a todos los proyectos y actualizar
             LocalDate today = LocalDate.now();
@@ -46,12 +39,12 @@ public class ProyectosCron {
 
             for (PrProyectos proyecto : listaProyectos) {
                 if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
-                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), FINALIZADA);
-                    log.info(LogConstants.LOG_CRON, USER_LOGGED);
+                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
+                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
                 }
             }
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
+            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
 }

@@ -383,15 +383,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
             "AND (e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE)")
     Integer countEmployeesAssigned2Manager(@Param("idCiaManager") Integer idCiaManager);
 
-    //Buscar a los empleados activos que pueden ser asignados a un manager a partir de su idCiaManager, en la lista no
-    // aparecerán los que tengan como idCiaManager un Null (el presidente por ejemplo), ni tampoco el propio manager (
-    // un empleado no se puede asignar a si mismo como manager). Igualmente, por si acaso, se comprueba que no tenga el
-    // idPuesto 20, que es el del presidente
-    @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
-            "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
-            "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
-    List<EmEmpleados> findActiveEmpleadosCanBeAssigned2ThisManager(@Param("idCiaManager") Integer idCiaManager);
-
     @Query(value = "SELECT e FROM EmEmpleados e WHERE e.idCiaManager <> :idCiaManager AND " +
             "e.idCiaEmpleado <> :idCiaManager AND e.idPuesto <> 20 AND " +
             "(e.fechaBajaCia IS NULL OR e.fechaBajaCia >= CURRENT_DATE) ORDER BY e.idCiaEmpleado ASC")
@@ -525,9 +516,6 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
 
 
     ///////////////////////////////////////////// Pendiente de Revisión \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    @Query("SELECT e FROM EmEmpleados e WHERE e.email = :email AND (e.fechaBajaCia is null OR e.fechaBajaCia >= current_date)")
-    EmEmpleados findByEmailAndActive(@Param("email") String email);
 
     @Query("SELECT e from EmEmpleados e WHERE e.idCiaManager IN(:idsCiaManagers) AND (e.fechaBajaCia is NULL)" +
             "ORDER BY e.idCiaManager")

@@ -1,11 +1,9 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
-import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -18,11 +16,13 @@ import org.springframework.web.multipart.MultipartHttpServletRequest;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.*;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Iterator;
-import java.util.Map;
 
 /**
  * Servicio para la gestion de los ficheros de oferta
@@ -132,87 +132,6 @@ public class GuardarFicheroOfertaServiceImpl implements GuardarFicheroOfertaServ
             buf = bos.toByteArray();
         }
         return buf;
-    }
-
-    /**
-     * REST_Api Da la orden de crear la estructura de carpetas necesaria para guardar una oferta y guarda el fichero de
-     * la oferta.
-     */
-    public void saveOfertaFromProyecto(Map<String, MultipartFile> files) throws Exception {
-        String userLoggedIn = null;
-        try {
-            userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info(LogConstants.LOG_SAVEOFERTAPROYECTO, userLoggedIn);
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
-            throw new IntranetException(ErroresEnum.PROJECT_OFERTA_LOGGED_USER_ERROR);
-        }
-
-        InputStream input;
-
-        log.debug(LogConstants.LOG_GUARDARFICHERO, userLoggedIn);
-
-        for (Map.Entry<String, MultipartFile> fileEntry : files.entrySet()) {
-            MultipartFile mFile = fileEntry.getValue();
-
-            log.info(LogConstants.LOG_INTENTARGUARDAR, userLoggedIn, mFile.getName());
-
-            input = mFile.getInputStream();
-            String filePath = PathCreator.guardarFichero(fileEntry.getKey(), getBytes(input));
-            input.close();
-            log.info(LogConstants.LOG_FICHEROCORRECTO, userLoggedIn);
-        }
-    }
-
-    /**
-     * REST_Api que obtiene el fichero de la oferta
-     *
-     * @param response 200 -> si se ha encontrado el fichero y los bytes del fichero
-     *                 304 -> si la ruta es null o no se puede acceder al fichero
-     *                 GET /conexionSFTP
-     */
-    @Override
-    public ResponseEntity<byte[]> getFicheroOferta(HttpServletRequest request, HttpServletResponse response) {
-        String userLoggedIn = null;
-        try {
-            userLoggedIn = SecurityUtils.getCurrentUserLogin();
-            log.info(LogConstants.LOG_GETFICHEROOFERTA, userLoggedIn);
-        } catch (
-                Exception e) {
-            log.error(LogConstants.LOG_ERRORUSU, e.getMessage());
-        }
-
-        ResponseEntity<byte[]> resultado;
-        String ruta;
-        byte[] datos;
-
-        ruta = request.getParameter(Constants.OK_RUTA);//Si la ruta es null, saltará el error NullPointerException
-        try (InputStream is = new FileInputStream(ruta)) {
-            datos = getBytes(is);
-            log.debug(LogConstants.LOG_FICHERORECUPERADO, userLoggedIn, datos.length / (1024));
-            response.setStatus(HttpServletResponse.SC_OK);
-            resultado = new ResponseEntity<>(datos, HttpStatus.OK);
-            log.info(LogConstants.LOG_FICHERODESCARGADO, userLoggedIn, ruta);
-
-        } catch (NullPointerException npe) {
-            String msg = LogConstants.LOG_FICHERONODESCARGADO;
-            resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
-            log.error(msg);
-        } catch (FileNotFoundException fnfe) {
-            String msg = LogConstants.LOG_FICHERONODESCARGADO2
-                    .concat(fnfe.getMessage());
-            response.addHeader(Constants.ERROR_STRING, msg);
-
-            resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NO_CONTENT);
-            log.error(msg);
-        } catch (IOException ioe) {
-            String msg = LogConstants.LOG_FICHERONODESCARGADO3
-                    .concat(ioe.getMessage());
-            resultado = new ResponseEntity<>(msg.getBytes(), HttpStatus.NOT_MODIFIED);
-            log.error(msg);
-        }
-
-        return resultado;
     }
 
 

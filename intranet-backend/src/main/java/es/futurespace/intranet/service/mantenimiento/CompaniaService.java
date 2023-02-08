@@ -17,5 +17,4 @@ public interface CompaniaService {
     CoCompania activarCompania(CoCompania compania, String userLoggedIn) throws IntranetException;
     Page<CoCompania> getAllCompanias(Pageable pageable,String userTextFilter) throws IntranetException;
 
-
 }

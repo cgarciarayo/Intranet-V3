@@ -46,6 +46,5 @@ public interface ClientesService {
 
     List<ClienteLimitedDTO> getClientesByRT(Integer idCiaRT) throws IntranetException;
 
-
     List<ClienteLimitedDTO> getClientesFromProjectsByCurrentUser(boolean fromActiveProjects) throws IntranetException;
 }

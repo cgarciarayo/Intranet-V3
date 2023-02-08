@@ -47,16 +47,5 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
                       @Param("idAlarma") Integer idAlarma);
 
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE AlAlarmas al SET " +
-            "al.fechaBaja = :fechaBaja, " +
-            "al.idCiaUsuarioBaja = :idCiaUsuarioBaja, " +
-            "al.estado = false " +
-            "WHERE al.idAlarma = :idAlarma")
-    void dischargeAlarma(@Param("fechaBaja") Date fechaBaja,
-                         @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja,
-                         @Param("idAlarma") Integer idAlarma);
-
     boolean existsByNombre(String nombre);
 }

@@ -1,4 +1,4 @@
-package es.futurespace.intranet.service.fichajes;
+package es.futurespace.intranet.utils.enums;
 
 import es.futurespace.intranet.utils.constants.Constants;
 import lombok.AllArgsConstructor;

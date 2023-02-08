@@ -13,7 +13,6 @@ import es.futurespace.intranet.repository.mantenimiento.calendario.CalendarioVac
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.service.fichajes.GestionTarjetasService;
-import es.futurespace.intranet.service.fichajes.ProcedenciaEnum;
 import es.futurespace.intranet.service.mantenimiento.RolesService;
 import es.futurespace.intranet.service.proyectos.ProyectoService;
 import es.futurespace.intranet.utils.SecurityUtils;
@@ -21,6 +20,7 @@ import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.empleados.EmpleadosUtil;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -1024,7 +1024,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
 
         //Solo Rol de Jefe de proyecto
-        if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) || (originView.isEmpty() && listRoles.contains(ROLE_JEFE_PROYECTO))) {
+        if (listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()) && (originView.equals(Constants.RT)) ||
+                (originView.isEmpty() && listRoles.contains(ROLE_JEFE_PROYECTO.getNombre()))) {
 
             emEmpleados = this.getEmpleadosPorRT(userTextFilter, page, idCiaEmpleadoLogueado, activos);
 

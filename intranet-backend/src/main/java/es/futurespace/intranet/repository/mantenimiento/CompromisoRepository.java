@@ -23,8 +23,6 @@ public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integ
     @Query(value = "SELECT p FROM CtCompromisos p where p.nombre like %:userTextFilter% ORDER BY p.nombre ASC")
     Page<CtCompromisos> getCompromisos(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-
-
     @Modifying
     @Transactional
     @Query(value = "UPDATE CtCompromisos ct SET ct.nombre = :nombre," +
@@ -33,8 +31,6 @@ public interface CompromisoRepository extends JpaRepository<CtCompromisos, Integ
     void updateCompromisos(@Param("idCompromiso") Integer idCompromiso,
                            @Param("nombre") String nombre,
                            @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
-
 
     CtCompromisos findCtCompromisosByNombre(String nombre);
 }

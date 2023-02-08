@@ -28,11 +28,6 @@ public class EmDatosSesionServiceImpl implements EmDatosSesionService {
     }
 
     @Override
-    public Date getUltimoInicioSesion(Integer idCiaEmpleado) {
-        return emDatosSesionRepository.obtenerUltimoInicioSesion(idCiaEmpleado);
-    }
-
-    @Override
     public void updateUltimaFecha(String username) {
         Integer idCiaEmpleado = empleadosRepository.findIdByEmail(username + Constants.DOMINIO_FUTURE).get(0);
         emDatosSesionRepository.actualizarUltimaFechaAutenticacion(idCiaEmpleado);

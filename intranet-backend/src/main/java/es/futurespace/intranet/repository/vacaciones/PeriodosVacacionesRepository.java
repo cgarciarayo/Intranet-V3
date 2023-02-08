@@ -35,18 +35,6 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
                                                                     @Param("fFin") java.sql.Date fFin,
                                                                     @Param("idEstado") Integer idEstado);
 
-    @Query(value = "SELECT pa from VcPeriodosVacaciones pa JOIN VcSolicitudesVacaciones sv WHERE " +
-            "pa.fechaInicio >= :fechaInicio AND pa.fechaFin <= :fechaFin " +
-            "AND sv.idEstadoVacaciones IN (:idsEstados) " +
-            "ORDER BY pa.idCiaEmpleado, pa.fechaInicio")
-    List<VcPeriodosVacaciones> findAllPeticionesOfAllEmployeesByDate(@Param("fechaInicio") java.sql.Date fInicio, @Param("fechaFin") java.sql.Date fFin, @Param("idsEstados") List<Long> idsEstados);
-
-
-    //VALIDACION
-    @Query(value = "SELECT vc from VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones  sv WHERE sv.idEstadoVacaciones IN (10,11,12,16,18) " +
-            "ORDER BY vc.fechaAlta desc, vc.fechaInicio")
-    List<VcPeriodosVacaciones> findSolicitudesPorRRHH();
-
     @Query("SELECT vc FROM VcPeriodosVacaciones vc JOIN VcSolicitudesVacaciones sv " +
             "WHERE sv.idEstadoVacaciones IN (10,11,12,19) " +
             "AND vc.fechaInicio <= :fechaLimite")
@@ -66,10 +54,6 @@ public interface PeriodosVacacionesRepository extends JpaRepository<VcPeriodosVa
     @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
             "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
     List<VcPeriodosVacaciones> findByIdSolicitudVacaciones(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
-
-    @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
-            "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")
-    VcPeriodosVacaciones findByIdSolicitudVacacionesEntity(@Param("idSolicitudVacaciones") Integer idSolicitudVacaciones);
 
     @Query("SELECT vc FROM VcPeriodosVacaciones vc  " +
             "WHERE vc.idSolicitudVacaciones = :idSolicitudVacaciones")

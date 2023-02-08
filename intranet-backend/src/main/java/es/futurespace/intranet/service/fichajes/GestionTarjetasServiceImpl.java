@@ -14,6 +14,8 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
+import es.futurespace.intranet.utils.enums.ProcedenciaEnum;
+import es.futurespace.intranet.utils.enums.TipoFichajesEnum;
 import es.futurespace.intranet.utils.tarjetas.TarjetasUtil;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.codec.binary.Base64;

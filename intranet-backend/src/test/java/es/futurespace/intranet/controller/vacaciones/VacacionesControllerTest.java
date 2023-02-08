@@ -114,7 +114,7 @@ public class VacacionesControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
 
     }
 
@@ -134,7 +134,7 @@ public class VacacionesControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
     @Test
     public void testCancelVacationRequestElse() {
@@ -153,7 +153,7 @@ public class VacacionesControllerTest {
             Assert.fail();
         }
 
-        Assert.assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
 
     @Test

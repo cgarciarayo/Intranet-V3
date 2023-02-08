@@ -15,8 +15,6 @@ import java.util.List;
 @Repository
 public interface PuestosRepository extends JpaRepository<CtPuestos, Integer> {
 
-    boolean existsCtPuestosByNombre(String nombre);
-
     //Query para obtener los puestos activos, aquellos que no están dados de baja
     @Query(value = "SELECT p FROM CtPuestos p" +
             " WHERE (p.fechaBaja is null OR p.fechaBaja > CURRENT_TIMESTAMP) ORDER BY p.nombre ASC")

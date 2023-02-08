@@ -1,8 +1,7 @@
 package es.futurespace.intranet.exception;
 
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
@@ -13,10 +12,10 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 import java.util.Date;
 
 @ControllerAdvice
+@Log4j2
 public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
-    final Logger log = LoggerFactory.getLogger(ExceptionResourceHandler.class);
 
-    final String EXCEPTION_MSG = "Exception";
+    private static final String exceptionMsg = "Exception";
 
     @ExceptionHandler(value = {IntranetException.class})
     protected ResponseEntity<Object> intranetExceptionHandler(IntranetException e) {
@@ -30,9 +29,9 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
 
         // exception log
         if (e.getOriginalException() != null) {
-            log.error(EXCEPTION_MSG, e.getOriginalException());
+            log.error(exceptionMsg, e.getOriginalException());
         } else {
-            log.error(EXCEPTION_MSG, e);
+            log.error(exceptionMsg, e);
         }
 
         // Return response entity
@@ -55,7 +54,7 @@ public class ExceptionResourceHandler extends ResponseEntityExceptionHandler {
                 new Date(System.currentTimeMillis())
         );
 
-        log.error(EXCEPTION_MSG, e);
+        log.error(exceptionMsg, e);
 
         // Return response entity
         return new ResponseEntity<>(apiException, HttpStatus.INTERNAL_SERVER_ERROR);

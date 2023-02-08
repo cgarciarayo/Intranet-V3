@@ -62,8 +62,9 @@ public class AlarmaServiceImpl implements AlarmaService {
         PropertyUtils.copyNonNullProperties(alarma, oldAlarma);
         // actualizar usuario que ha modificado la alarma
         oldAlarma.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+
         // si la alarma es periódica,
-        if (!oldAlarma.getTipoAlarma()) {
+        if (Boolean.FALSE.equals(oldAlarma.getTipoAlarma())) {
             return alarmasRepository.save(oldAlarma);
         }
 
@@ -92,8 +93,9 @@ public class AlarmaServiceImpl implements AlarmaService {
         alarma.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         alarma.setFechaBaja(new Date(System.currentTimeMillis()));
         alarma.setEstado(false);
+
         // si la alarma es periódica
-        if (!alarma.getTipoAlarma()) {
+        if (Boolean.FALSE.equals(alarma.getTipoAlarma())) {
             return alarmasRepository.save(alarma);
         }
 

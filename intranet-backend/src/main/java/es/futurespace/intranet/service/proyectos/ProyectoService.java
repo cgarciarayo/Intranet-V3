@@ -14,7 +14,6 @@ import java.util.List;
  */
 public interface ProyectoService {
 
-
     ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException;
 
     PrProyectos getProyectoInfoIA(Integer idProyecto, String usserLogged) throws IntranetException;
@@ -47,9 +46,5 @@ public interface ProyectoService {
     List<SelectorProyectosDTO> getAllProjectsByIdValidador(Integer idCiaValidador) throws IntranetException;
 
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
-
-
-
-
 
 }

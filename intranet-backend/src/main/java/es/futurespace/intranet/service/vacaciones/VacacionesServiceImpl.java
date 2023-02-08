@@ -135,26 +135,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     //////////////////////////////////////////////// Solicitudes \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     /**
-     * Devuelve todos los empleados pendientes de validar la solicitud de vacaciones dada por su idSolicitud
-     *
-     * @param idSolicitud id de la solicitud de la que obtener los validadores pendientes
-     * @return List<VcPeriodosVacaciones> lista con las solicitudes de vacaciones del empleado
-     */
-    @Override
-    public List<EmEmpleados> getPendingValidatorsOfVacationPeriod(Integer idSolicitud) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_GET_PENDIENTE_VALIDACION
-                , userLoggedIn, idSolicitud);
-
-        try {
-            return solicitudesVacacionesProyectoRepository.getPLsByVacationId(idSolicitud);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
      * Devuelve todas las solicitudes de vacaciones del empleado dado por su idCiaEmpleado
      *
      * @param idCiaEmpleado idCia del empleado a obener sus solicitudes de vacaciones

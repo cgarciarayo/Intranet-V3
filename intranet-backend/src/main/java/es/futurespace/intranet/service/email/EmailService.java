@@ -34,7 +34,6 @@ import static java.time.temporal.ChronoUnit.DAYS;
 @Service
 @Log4j2
 public class EmailService {
-
     private final RolesEmpleadoRepository rolesEmpleadoRepository;
     private final MailSender mailSender;
     private final Environment env;

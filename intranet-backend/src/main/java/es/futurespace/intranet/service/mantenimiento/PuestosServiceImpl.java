@@ -126,11 +126,12 @@ public class PuestosServiceImpl implements PuestosService {
     public CtPuestos bajaPuestos(Integer idPuesto) throws IntranetException {
         CtPuestos puesto = puestosRepository.findById(idPuesto)
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
+
         // comprobar si el puesto está en uso por algún empleado activo
-        if (empleadosService.findEmpleadoByIdPuesto(idPuesto).size() > 0) {
-            // TODO: Comprobar si es el error correcto
+        if (!empleadosService.findEmpleadoByIdPuesto(idPuesto).isEmpty()) {
             throw new IntranetException(ErroresEnum.POSITION_ID_FOUND);
         }
+
         // actualizamos el usuario que lo ha dado de baja
         puesto.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         puesto.setFechaBaja(new Date(System.currentTimeMillis()));

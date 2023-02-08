@@ -341,7 +341,6 @@ public class LogConstants {
     public static final String LOG_CT_CONTACT_NOTNULL = "[{}] El campo id de ctContactos no puede ser null o menor que 0. Lanzando {}";
 
     //CuetaBancariaServiceImpl
-    public static final String LOG_VALID_CUENTABAN = "[{}] - validarCuentaBancaria ";
     public static final String LOG_INFO_UPDATE_CUENTABAN = "[{}] CuentaBancariaServiceImpl-updateCuentaBancaria - ";
     public static final String LOG_INFO_UPDATE_EMPLOYEES = "[{}] REST request to update an employees nCuenta : ";
     public static final String LOG_INFO_ENCRYPT_CUENTABAN = "[{}] encriptarCuentaBancariaBBDD ";
@@ -432,16 +431,6 @@ public class LogConstants {
     public static final String LOG_SFTP = "Conexión a SFTP correcta";
     public static final String LOG_SATISFACTORIA = "Satisfactoria";
     public static final String LOG_ERRORGUARDAR = "[{}] Error al guardar un fichero. \t{}";
-    public static final String LOG_SAVEOFERTAPROYECTO = "[{}] - saveOfertaFromProyecto";
-    public static final String LOG_GETFICHEROOFERTA = "[{}] - getFicheroOferta";
-    public static final String LOG_FICHERORECUPERADO = "[{}]  fichero recuperado tiene {}KB";
-    public static final String LOG_FICHERODESCARGADO = "[{}] La descarga del fichero {} ha sido correcta";
-    public static final String LOG_FICHERONODESCARGADO = "No se puede descargar el fichero.\tNo se ha guardado nada aún.";
-    public static final String LOG_FICHERONODESCARGADO2 = "No se puede descargar el fichero.\tNo se ha encontrado el fichero especificado.\n";
-    public static final String LOG_FICHERONODESCARGADO3 = "No se puede descargar el fichero.\tHa ocurrido un error inesperado.\n";
-    public static final String LOG_PROYECTOSAVE = " {} - saveAllProyecto - controlOfertas - Iniciando Control de PrOfertas";
-    public static final String LOG_PROYECTOSAVE2 = " {} - saveAllProyecto - controlOfertas - Respuesta Control de PrOfertas {}";
-    public static final String LOG_PROYECTOSAVE3 = " {} - saveAllProyecto - controlOfertas - Fin Control de PrOfertas";
     public static final String LOG_PROYECTOSAVE4 = "Número de ofertas asociadas al proyecto: {}";
     public static final String LOG_PROYECTOSOFERTAS = "Número de proyectos con ofertas: {}";
     public static final String LOG_CRON = "[{}] CRON - FechaFin updated";
@@ -464,7 +453,6 @@ public class LogConstants {
     public static final String EMPLOYEEWITHCODEROLE = "[{}] - Setting role validator to employee with code {}";
     public static final String EMPLOYEEWITHCODEROLE2 = "[{}] - Role validator set correctly to employee with code {}";
     public static final String EMPLOYEEWITHCODEROLE3 = "[{}] - Validation of validators for project {} has been passed correctly";
-    public static final String LOG_RESET_OFERTA = "REST request to create Oferta's list: {} by {}";
     public static final String LOG_OFERTA = "Oferta a crearse: {}";
     public static final String LOG_NOOFERTA = "No se ha podido encontrar la oferta {}: \t{}";
     public static final String LOG_CREAEROFERTA = "REST request to create Oferta: {} by {}";
@@ -480,9 +468,6 @@ public class LogConstants {
     public static final String LOG_BORRAR_OFERTA4 = "Error durante el guardado, No se ha podido borrar la oferta. Error Interno";
     public static final String LOG_BORRAR_OFERTA5 = "\n{} ha eliminado la oferta correctamente: {}";
     public static final String LOG_BORRAR_OFERTA6 = "Excepcion al intentar eliminar la ruta del fichero: {}";
-    public static final String LOG_BORRAR_OFERTA7 = "REST request to update Oferta's list: {}";
-    public static final String LOG_ACTUALIZAR_OFERTA = "Oferta a actualizar: {}";
-    public static final String LOG_ACTUALIZAR_OFERTA2 = "Oferta actualizada en URL {} por el usuario {}";
     public static final String LOG_DIRECTORIO = "\nSe crea un nuevo directorio";
     public static final String LOG_NUMEROVERSION = "[{}] El campo numeroVersion no puede ser nulo";
     public static final String LOG_NUMEROOFERTA = "[{}] El campo numeroOferta no puede ser nulo";
@@ -537,20 +522,12 @@ public class LogConstants {
     public static final String LOG_VALID_NOMBRE2 = "[{}] El campo nombre del proyecto no puede contener caracteres especiales. Lanzando {}";
     public static final String LOG_VALID_NOMBRE3 = "[{}] El campo nombre del proyecto no puede tener un nombre reservado. Lanzando {}";
     public static final String LOG_VALID_PROYECTOSHIJOS = "[{}] se están obteniendo los proyectos hijos del proyecto ({})";
-    public static final String LOG_PEDIDOS = "[{}] - controlPedidos";
-    public static final String LOG_PEDIDOS2 = "[{}] - controlPedidos - Fin Control de Pedidos";
-    public static final String LOG_PEDIDO = "[{}] - savePedido";
-    public static final String LOG_PEDIDO2 = "[{}] - savePedido. Intento de guardado del fichero:\t{}";
-    public static final String LOG_FICHERO = "Fichero creado correctamente.";
     public static final String LOG_ORDER = "REST request to create new order by {}";
     public static final String LOG_NOPEDIDO = "No se ha podido crear el pedido {}: \t{}";
     public static final String LOG_NOPEDIDO2 = "Error durante el guardado, No se ha podido crear el pedido. Error Interno";
     public static final String LOG_PEDIDO3 = "[{}] - updatePedido";
     public static final String LOG_PEDIDO4 = "Intento de guardado del pedido:\t{}";
-    public static final String LOG_PEDIDO5 = "[{}] - deleteAllPedidos";
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
-    public static final String LOG_PRPEDIDOS = "PrPedidos guardado correctamente.";
-    public static final String LOG_PRPEDIDO2 = "Se ha encontrado un error durante el guardado.\n\t{}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
 
@@ -584,7 +561,6 @@ public class LogConstants {
     public static final String LOG_CAMBIO_ESTADO_VACACIONES_DISFRUTADA = "[{}] Changing state of vacation request with id {} to {} .";
 
     //////////////////////VacacionesServiceImpl service//////////////////////
-    public static final String LOG_GET_PENDIENTE_VALIDACION = "[{}] Getting pending validators of vacation request with id: {}";
     public static final String LOG_GET_SOLICITUD_VACACIONES = "[{}] Getting vacation request of employee with idCia: {}";
     public static final String LOG_SAVE_PERIODO_VACACIONES = "[{}] Saving vacation request of employee with idCia: {}; number of days requested: {}";
     public static final String LOG_EMPLEADO_IDCIA_NOT_FOUND = "[{}] Employee with idCia {} not found. Throwing {}";

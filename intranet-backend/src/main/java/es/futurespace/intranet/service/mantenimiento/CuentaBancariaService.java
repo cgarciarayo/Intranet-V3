@@ -55,10 +55,4 @@ public interface CuentaBancariaService {
      */
     String desencriptarCuentaBancariaFront(String nCuentaCifrado) throws Exception;
 
-    /**
-     * Validamos el numero de cuenta bancaria en back
-     *
-     * @param nCuenta
-     */
-    void validarCuentaBancaria(String nCuenta) throws IntranetException;
 }

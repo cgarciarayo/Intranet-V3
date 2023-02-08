@@ -41,14 +41,6 @@ public class IaImputacionesHorasServiceImpl implements IaImputacionesHorasServic
         this.empleadosRepository = empleadosRepository;
     }
 
-    /**
-     * método para devolver todas las IAs, sin implementar en el controller
-     **/
-    @Override
-    public List<IaImputacionesHoras> getAllIas() {
-        return imputacionesHorasRepository.findAll();
-    }
-
 
     /**
      * Método que devolverá una lista de imputaciones del empleado

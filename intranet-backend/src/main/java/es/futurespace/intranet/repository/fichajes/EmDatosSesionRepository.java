@@ -14,16 +14,6 @@ import java.util.Date;
 @Transactional
 public interface EmDatosSesionRepository extends JpaRepository<EmDatosSesion, Integer> {
 
-    /**
-     * Obtiene la fecha en la que se inicio sesion correctamente por última vez, cuando el empleado tenia la cuenta
-     * habilitada
-     *
-     * @param idCiaEmpleado Id del empleado
-     * @return Date
-     */
-    @Query(value = "SELECT edm.ultimoInicioSesion FROM EmDatosSesion edm where edm.idCiaEmpleado = :idCiaEmpleado")
-    Date obtenerUltimoInicioSesion(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
 
     /**
      * Introduce los valores de sesión de un empleado que no se encontraba en la tabla de datos de sesion de BBDD

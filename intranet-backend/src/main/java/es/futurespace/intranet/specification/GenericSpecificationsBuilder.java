@@ -40,7 +40,7 @@ public class GenericSpecificationsBuilder<U> {
     }
 
     public Specification<U> build() {
-        if (params.size() == 0)
+        if (params.isEmpty())
             return null;
 
         Specification<U> result = new SpecificationImpl<U>(params.get(0));

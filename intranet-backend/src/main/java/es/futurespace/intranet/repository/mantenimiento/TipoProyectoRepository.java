@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import javax.transaction.Transactional;
-import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -21,9 +20,6 @@ public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, I
     @Query("SELECT tp FROM CtTiposProyecto tp WHERE tp.fechaBaja IS NULL")
     List<CtTiposProyecto> findAllWhereFechaBajaIsNull();
 
-    // Method that will return the project types in asc order
-    List<CtTiposProyecto> findByOrderByNombreAsc();
-
     @Modifying
     @Transactional
     @Query(value = "UPDATE CtTiposProyecto ct SET ct.nombre = :nombre, " +
@@ -32,15 +28,6 @@ public interface TipoProyectoRepository extends JpaRepository<CtTiposProyecto, I
     void updateTipoProyecto(@Param("idTipoProyecto") Integer idTiposProyecto,
                             @Param("nombre") String nombre,
                             @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi);
-
-    @Modifying
-    @Transactional
-    @Query(value = "UPDATE CtTiposProyecto ct SET ct.fechaBaja = :fechaBaja, " +
-            "ct.idCiaUsuarioBaja = :idCiaUsuarioBaja " +
-            "WHERE ct.idTipoProyecto = :idTipoProyecto")
-    void dischargeTipoProyecto(@Param("idTipoProyecto") Integer idTiposProyecto,
-                               @Param("fechaBaja") Date fechaBaja,
-                               @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja);
 
     boolean existsByNombre(String nombre);
 }

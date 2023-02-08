@@ -1,18 +1,13 @@
 package es.futurespace.intranet.service.proyectos;
 
-import es.futurespace.intranet.dto.proyectos.PedidoDTO;
 import es.futurespace.intranet.entity.mantenimiento.ClClientes;
-import es.futurespace.intranet.entity.mantenimiento.CtRoles;
-import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.proyectos.PrPedidos;
 import es.futurespace.intranet.entity.proyectos.PrProyectos;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.ClienteRepository;
 import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
-import es.futurespace.intranet.utils.PathCreator;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -21,8 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +26,10 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -64,102 +60,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
         this.proyectoRepository = proyectoRepository;
-    }
-
-    /**
-     * Método que realiza el control de pedidos de un proyecto para guardar, modificar y/o eliminar
-     *
-     * @param pedidosNuevos      lista de nuevos pedidos asociados a un proyecto
-     * @param pedidosModificados lista de pedidos modificados asociados a un proyecto
-     * @param pedidosEliminados  lista de pedidos a eliminar asociados a un proyecto
-     * @param idProyecto         identificador del proyecto cuyos pedidos se van a guardar, modificar y/o eliminar
-     * @throws Exception excepción si ha habido algún problema en el proceso
-     */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void controlPedidos(List<PedidoDTO> pedidosNuevos, List<PedidoDTO> pedidosModificados,
-                               List<Integer> pedidosEliminados, Integer idProyecto) throws Exception {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            log.info(LogConstants.LOG_PEDIDOS, userLoggedIn);
-            if (!pedidosNuevos.isEmpty()) {
-                savePedido(pedidosNuevos, idProyecto, userLoggedIn);
-            }
-            if (!pedidosEliminados.isEmpty()) {
-                deleteAllPedidos(pedidosEliminados, userLoggedIn);
-            }
-            log.info(LogConstants.LOG_PEDIDOS2, userLoggedIn);
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
-     * Método para guardar los pedidos correspondientes a un proyecto
-     *
-     * @param pedidosNuevos lista de nuevos pedidos
-     * @param idProyecto    identificador del proyecto al cual pertenecen los pedidos
-     * @param userLoggedIn  usuario logeado
-     * @throws Exception excepción al producirse algún error
-     */
-    @Override
-    public void savePedido(List<PedidoDTO> pedidosNuevos, Integer idProyecto, String userLoggedIn) throws Exception {
-        try {
-            log.info(LogConstants.LOG_PEDIDO, userLoggedIn);
-            InputStream input;
-
-            for (PedidoDTO pedido : pedidosNuevos) {
-
-                MultipartFile multipartFile = pedido.getFile();
-                String fileName = multipartFile.getOriginalFilename();
-                log.debug(LogConstants.LOG_PEDIDO2, userLoggedIn, fileName);
-                validateSpecialCharactersFilename(fileName, userLoggedIn);
-                validateReservedFilenames(fileName, userLoggedIn);
-                validateFilenameLength(fileName, userLoggedIn);
-                validateFileExtension(fileName, userLoggedIn);
-
-                PrPedidos prPedidosAGuardar = new PrPedidos();
-
-                //Obteción de los datos del proyecto
-                PrProyectos proyecto = proyectoRepository.findByIdProAndIsActive(idProyecto);
-
-                //Si el proyecto no está activo o no está en estado pedido, se abortará el guradado
-                PrProyectos proyectoFinalizadoSinEstadoFinalizado =
-                        ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-
-                boolean isAdmin = SecurityUtils.getCurrentUser().getAuthorities()
-                        .stream()
-                        .map(GrantedAuthority::getAuthority).anyMatch(role -> Objects.equals(role, AuthoritiesConstants.RRHH_ADMIN));
-                // si el proyecto no esta activo pero es admin si tiene que poder guardar la pedido
-                if (proyecto == null && isAdmin) {
-                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                }
-
-                //Si el proyecto no está activo pero su estado no se ha actualizado a FINALIZADO,
-                // si no que sigue en PEDIDO, se permite el guardado
-                else if (proyectoFinalizadoSinEstadoFinalizado != null) {
-                    proyecto = ((JpaRepository<PrProyectos, Integer>) proyectoRepository).findById(idProyecto).orElse(null);
-                }
-
-                String nombreCliente = null;
-                prPedidosAGuardar.setProyecto(proyecto);
-                prPedidosAGuardar.setFechaAlta(new Date(System.currentTimeMillis()));
-                prPedidosAGuardar.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                prPedidosAGuardar.setUri(fileName);
-
-                //Guardado del documento del pedido
-                input = multipartFile.getInputStream();
-                String filePath = PathCreator.guardarFichero(prPedidosAGuardar, nombreCliente, getBytes(input));
-                input.close();
-                log.info(LogConstants.LOG_FICHERO);
-                prPedidosAGuardar.setUri(Paths.get(filePath).toString());
-                saveAndFlush(prPedidosAGuardar);
-            }
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
     }
 
     /**
@@ -391,28 +291,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     }
 
     /**
-     * Método para borrar los pedidos a eliminar
-     *
-     * @param listaIds     lista con los identificadores correspondientes a cada pedido
-     * @param userLoggedIn usuario logeado
-     * @throws Exception excepción relativa a errores
-     */
-    @Override
-    public void deleteAllPedidos(List<Integer> listaIds, String userLoggedIn) throws IntranetException {
-        try {
-            log.info(LogConstants.LOG_PEDIDO5, userLoggedIn);
-            if (!listaIds.isEmpty()) {
-                for (Integer listaId : listaIds) {
-                    deletePedido(listaId, userLoggedIn);
-                }
-            }
-        } catch (IntranetException e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
-        }
-    }
-
-    /**
      * Método para eliminar un pedido
      *
      * @param idPedido     identificador del pedido a eliminar
@@ -450,45 +328,6 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
                 throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
             }
         }
-    }
-
-    /**
-     * Generalización de guardar un pedido
-     *
-     * @param prPedidosGuardado PrPedidos que se desee guardar
-     * @return 200, si se ha guardado correctamente
-     * 409, si se ha encontrado algun error durante el guardado
-     */
-    @Override
-    public void saveAndFlush(PrPedidos prPedidosGuardado) throws Exception {
-        try {
-            log.info(LogConstants.LOG_PRPEDIDOS);
-        } catch (Exception e) {
-            log.warn(LogConstants.LOG_PRPEDIDO2, e.getMessage(), e);
-            throw new IntranetException(ErroresEnum.PROJEC_PEDIDO_SAVE_GENERAL_ERROR);
-        }
-    }
-
-    /**
-     * Método para comprobar que el usuario logeado tiene autorización para subir pedidos
-     *
-     * @param empleadoPeticion empleado logeado que intenta subir pedidos
-     * @param idProyecto       identificador del proyecto del pedido
-     * @return devuelve true si tiene autorización y false si no la tiene
-     */
-    @Override
-    public boolean tieneAutorizacionParaSubirPedido(EmEmpleados empleadoPeticion, Integer idProyecto) {
-
-        if (empleadoPeticion != null) {
-            if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RRHH_ADMIN))
-                    || empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.DIRECTOR))) {
-                //Siempre que es admin se le deja subir pedidos
-                return true;
-                //Sino, el empleado ha de tener el role de RESP_COMERCIAL y ser el de ese proyecto
-            } else if (empleadoPeticion.getRoles().contains(new CtRoles(AuthoritiesConstants.RESPONSABLE_COMERCIAL)))
-                return proyectoRepository.isRespComercialProyecto(empleadoPeticion.getIdEmpleado(), idProyecto);
-        }
-        return false;
     }
 
     /**

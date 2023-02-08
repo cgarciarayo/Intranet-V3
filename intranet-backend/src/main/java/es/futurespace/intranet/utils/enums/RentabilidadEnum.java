@@ -1,7 +1,5 @@
 package es.futurespace.intranet.utils.enums;
 
-import java.util.EnumSet;
-
 /**
  * Correspondencia con los tipos de calculo de la tabla PR_TIPOS_CALCULO_RENTABILIDAD
  */
@@ -25,20 +23,6 @@ public enum RentabilidadEnum {
     HORAS_ANALISTA_DATOS(16, "Horas Analista de Datos"),
     HORAS_ANALISTA_JR_DATOS(17, "Horas Analista Junior de Datos"),
     NO_ENCONTRADO(-1, "No encontrado");
-
-    public final static EnumSet<RentabilidadEnum> FILAS_EDITABLES = EnumSet.of(
-            GRADO_AVANCE,
-            HORAS_ANALISTA_DATOS,
-            HORAS_ANALISTA_JR_DATOS,
-            HORAS_ANALISTA_INTELIGENCIA,
-            HORAS_ANALISTA_JR_INTELIGENCIA,
-            HORAS_BECARIO,
-            HORAS_DEVELOPER,
-            HORAS_DESIGNER,
-            HORAS_OTROS,
-            HORAS_PL,
-            OTROS_COSTES
-    );
 
     private final int idTipoCal;
     private final String descripcion;

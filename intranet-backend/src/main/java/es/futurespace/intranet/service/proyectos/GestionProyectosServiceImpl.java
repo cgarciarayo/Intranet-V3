@@ -19,6 +19,7 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.PuestosEnum;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -308,25 +309,14 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                 hasOneOrMoreLimitationByRol = true;
             }
         }
+
         if (empleado.getRoles().stream().filter(
                 rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) != null && (vistaOrigen.equals("director"))) {
             log.info(LogConstants.LOG_QUERYSTRING5 +
                     "unit", userLoggedIn);
-            return "";
-            /*
-            List<Integer> unidadesEjecucionList = unidadEjecucionRepository.findIdUnidadEjecucionByIdCiaDirector(
-                    empleado.getIdCiaEmpleado());
-            String unidadesEjecucion = unidadesEjecucionList.toString().replace("[", "(")
-                    .replace("]", ")");
-            if (hasOneOrMoreLimitationByRol){
-                queryBuilder.append(" OR p.idUnidadEjecucion IN ").append(unidadesEjecucion);
-            }else {
-                queryBuilder.append(" WHERE (p.idUnidadEjecucion IN ").append(unidadesEjecucion);
-                hasOneOrMoreLimitationByRol = true;
-            }
-
-             */
+            return StringUtils.EMPTY;
         }
+
         if (empleado.getIdPuesto() == PuestosEnum.TAM.getIdPuesto() || empleado.getIdPuesto() == PuestosEnum.SDM.getIdPuesto()) {
             log.info(LogConstants.LOG_EMPTAMORSDM, userLoggedIn);
             if (hasOneOrMoreLimitationByRol) {
@@ -1050,10 +1040,6 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             /////////////////////////////////////Filtro si hay equipo de trabajo////////////////////////////////////////
             this.addFilterByEquipoTrabajo(queryBuilder, solicitudListaProyectosDTO.isFilterEquipoTrabajo(),
                     isTheFirstFilter);
-
-
-            ///////////////////////////////////////////Ordenar la lista//////////////////////////////////////////////
-            //this.addSortCommands(queryBuilder, solicitudListaProyectosDTO.getPageable());
 
             /////////////////////////////////////////Ejecutar la consulta//////////////////////////////////////////////
             Query query = entityManager.createNativeQuery(queryBuilder.toString(), PrProyectos.class);

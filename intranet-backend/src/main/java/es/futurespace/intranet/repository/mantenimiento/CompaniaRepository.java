@@ -30,9 +30,6 @@ public interface CompaniaRepository extends JpaRepository<CoCompania, Integer> {
             "or co.cif LIKE %:userTextFilter% or s.nombre LIKE %:userTextFilter%", nativeQuery = true)
     Page<CoCompania> findAllCoCompaniaPageable(Pageable pageable, @Param("userTextFilter") String userTextFilter);
 
-
-
-
     @Modifying
     @Query(value = "UPDATE CoCompania co SET " +
             "co.nombre = :nombre, co.cif=:cif, co.direccion=:direccion, co.localidad=:localidad, " +

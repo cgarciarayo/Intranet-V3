@@ -71,13 +71,11 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
 
         domiciliosEmpleadoRepository.save(updatedAdress);
 
-        EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
-        if (emp != null) {
-            try {
-                emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
-            } catch (MessagingException e) {
-                throw new RuntimeException(e);
-            }
+        try {
+            EmEmpleados emp = empleadosRepository.findByIdCiaEmpleado(userUidCia).get();
+            emailService.emailAvisoCambioDomicilio(String.valueOf(userUidCia), emp);
+        } catch (MessagingException e) {
+            throw new RuntimeException(e);
         }
     }
 
@@ -98,14 +96,6 @@ public class DomicilioEmpleadoServiceImpl implements DomicilioEmpleadoService {
         domiciliosEmpleadoRepository.save(domicilio);
     }
 
-
-    /**
-     * Implementación del método del repository para obtener todos los domicilios de un empleado
-     **/
-    @Override
-    public List<EmDomiciliosEmpleado> getAllAdress(Integer idCiaEmpleado) {
-        return domiciliosEmpleadoRepository.getAllAdress(idCiaEmpleado);
-    }
 
     /**
      * Obtiene todos los domicilios

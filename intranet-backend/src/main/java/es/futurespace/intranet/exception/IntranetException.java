@@ -13,7 +13,6 @@ public class IntranetException extends Exception {
     private String defaultMessage;
     private Throwable originalException;
 
-
     public IntranetException(Exception e) {
         super(e);
     }

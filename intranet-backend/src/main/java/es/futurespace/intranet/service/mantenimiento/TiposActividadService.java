@@ -11,7 +11,6 @@ import java.util.List;
  */
 public interface TiposActividadService {
 
-
     CtTiposActividad createTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException;
 
     CtTiposActividad updateTipoActividad(CtTiposActividad ctTiposActividad) throws IntranetException;

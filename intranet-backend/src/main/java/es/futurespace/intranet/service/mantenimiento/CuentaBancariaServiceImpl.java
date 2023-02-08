@@ -225,56 +225,6 @@ public class CuentaBancariaServiceImpl implements CuentaBancariaService {
     }
 
     /**
-     * Validamos el número de cuenta bancaria
-     *
-     * @param nCuenta Número de cuenta a validar
-     */
-    public void validarCuentaBancaria(String nCuenta) throws IntranetException {
-        log.info(LogConstants.LOG_VALID_CUENTABAN, SecurityUtils.getCurrentUserLogin());
-        try {
-            nCuenta = desencriptarCuentaBancariaFront(nCuenta);
-        } catch (Exception e) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_CIPHER);
-        }
-        if (nCuenta == null) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_NULL);
-        }
-        if (!isIbanValid(nCuenta)) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        if (nCuenta.equals("")) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_EMPTY);
-        }
-        if (nCuenta.length() != 24) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String countryCode = nCuenta.substring(0, 2);
-        if (!countryCode.equals("ES")) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String controlDigit = nCuenta.substring(2, 4);
-        if (controlDigit.trim().length() != 2) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankCode = nCuenta.substring(4, 8);
-        if (bankCode.trim().length() != 4) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankOfficeCode = nCuenta.substring(8, 12);
-        if (bankOfficeCode.trim().length() != 4) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankControlDigit = nCuenta.substring(12, 14);
-        if (bankControlDigit.trim().length() != 2) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-        String bankAccountNumber = nCuenta.substring(14, 24);
-        if (bankAccountNumber.trim().length() != 10) {
-            throw new IntranetException(ErroresEnum.ERROR_BANK_ACCOUNT_VALIDATION_GENERAL);
-        }
-    }
-
-    /**
      * Método para validar que el contenido del iban es correcto
      *
      * @param iban - iban a validar

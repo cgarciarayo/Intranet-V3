@@ -226,7 +226,6 @@ public class ClientesServiceImpl implements ClientesService {
      * @throws IntranetException INVALID_ID_CLIENT, NAME_NULL, CLIENT_ALREADY_EXISTS, CLIENT_NOT_FOUND
      */
     private void validateCliente(ClClientes cliente) throws IntranetException {
-        Integer idCliente = cliente.getIdCliente();
         String nombre = cliente.getNombre();
         ClClientes clienteAux;
         CtProvincias provincia = cliente.getProvincia();
@@ -280,23 +279,8 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
 
-
-        /* Update validations */
-        if (idCliente > 0) {
-            // Check that client exist
-            clienteAux = clienteRepository.findByIdCliente(idCliente);
-            if (clienteAux == null) {
-                log.error(LogConstants.LOG_CLIENTE_NOT_EXIST,
-                        SecurityUtils.getCurrentUserLogin(),
-                        nombre,
-                        idCliente,
-                        IntranetException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
-            }
-        }
-
         /* Common validations */
-        validateParamsLength(cliente);
+        validateClientes2(cliente);
     }
 
     /**
@@ -305,7 +289,22 @@ public class ClientesServiceImpl implements ClientesService {
      * @param cliente Objeto cliente a validar
      * @throws IntranetException MAX_LENGTH_FIELD_EXCEEDED
      */
-    private void validateParamsLength(ClClientes cliente) throws IntranetException {
+    private void validateClientes2(ClClientes cliente) throws IntranetException {
+        Integer idCliente = cliente.getIdCliente();
+        /* Update validations */
+        if (idCliente > 0) {
+            // Check that client exist
+            ClClientes clienteAux = clienteRepository.findByIdCliente(idCliente);
+            if (clienteAux == null) {
+                log.error(LogConstants.LOG_CLIENTE_NOT_EXIST,
+                        SecurityUtils.getCurrentUserLogin(),
+                        cliente.getNombre(),
+                        idCliente,
+                        IntranetException.class.getSimpleName());
+                throw new IntranetException(ErroresEnum.CLIENT_NOT_FOUND);
+            }
+        }
+
         if (cliente.getNombre() != null && cliente.getNombre().length() > 100) {
             log.error(LogConstants.LOG_NOMBRE_LESS,
                     SecurityUtils.getCurrentUserLogin(),
@@ -342,6 +341,10 @@ public class ClientesServiceImpl implements ClientesService {
 
         }
 
+        validateClientes3(cliente);
+    }
+
+    private void validateClientes3(ClClientes cliente) throws IntranetException {
         if (cliente.getTelefono1() != null && cliente.getTelefono1().length() > 12) {
             log.error(LogConstants.LOG_TEL1_LESS,
                     SecurityUtils.getCurrentUserLogin(),
@@ -354,7 +357,6 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-
         }
 
         if (cliente.getWeb() != null && cliente.getWeb().length() > 100) {
@@ -362,7 +364,6 @@ public class ClientesServiceImpl implements ClientesService {
                     SecurityUtils.getCurrentUserLogin(),
                     IntranetException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.MAX_LENGTH_FIELD_EXCEEDED);
-
         }
     }
 

@@ -111,9 +111,7 @@ public final class Constants {
     public static final String EMPLEADOS_MANAGER ="empleadosDeManager";
     public static final String FECHA_INPUT = "fechas";
     public static final String USER_LOGGED = "FUTURE SPACE";
-
     public static final Integer USER_UIDCIA = 0;
-
     public static final Integer ESTADO_CONECTADO = 0;
     public static final Integer ESTADO_DESCONECTADO = 1;
     public static final Integer ESTADO_PRIMERO = -1;
@@ -154,11 +152,6 @@ public final class Constants {
     public static final String CONTROL_PROCEDENCIA2 = "CPD";
 
     public static final String CONTROL_PROCEDENCIA3 = "Almacen";
-    public static final String CONTROL_PROCEDENCIA4 = "Oficina Madrid";
-
-    public static final String CONTROL_ACCESO = "AccessControll.madrid";
-    public static final String CONTROL_ACCESO2 = "AccessControll.CPD";
-    public static final String CONTROL_ACCESO3 = "AccessControll.Almacen";
     public static final String FALLO_PROCEDENCIA5 = "<br>";
     public static final String SEND_MASS = "sendMass";
     public static final String ESTADO_SUBIDA = "Estado_Subida";
@@ -202,13 +195,13 @@ public final class Constants {
     public static final String ESTADO = "estado";
     public static final String ERROR_STRING = "Error";
     public static final String OK_STRING = "OK";
-    public static final String OK_RUTA = "ruta";
     public static final String ACTIVIDAD = "conActividad";
     public static final String MANAGER_NAMES = "managerNames";
     public static final String RT_NAMES = "rTNames";
     public static final String LISTA_RTS = "listaRts";
     public static final String LISTA_MANAGERS = "listaManagers";
     public static final String PENDIENTE_STR = "Pendiente";
+    public static final String RECHAZADA_STR = "Rechazada";
     public static final String VALIDADA_STR = "Validada";
     public static final String LUNES = "MONDAY";
     public static final String MARTES = "TUESDAY";
@@ -301,7 +294,6 @@ public final class Constants {
     public static final String OFERTA = "/oferta";
     public static final String BORRAR_OFERTA = "Borrado de ofertas";
     public static final String BORRAR_OFERTA2 = "Borrando ofertas";
-    public static final String UPDATE_OFERTA = "PrOfertas actualizadas";
     public static final String BARRA1 = "20 Confeccion de la Oferta";
     public static final String BARRA2 = "21 Propuesta Tecnica-Oferta";
     public static final String BARRA3 = "25 Pedido de Cliente";

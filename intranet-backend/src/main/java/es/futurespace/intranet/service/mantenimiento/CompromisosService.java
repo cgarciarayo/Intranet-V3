@@ -10,18 +10,13 @@ import org.springframework.data.domain.Pageable;
  */
 public interface CompromisosService {
 
-
     Page<CtCompromisos> getTodosLosCompromisos(String userTextFilter, Pageable pageable) throws IntranetException;
-
 
     Page<CtCompromisos> getCompromisosActivos(String userTextFilter, Pageable pageable) throws IntranetException;
 
-
     CtCompromisos getCompromiso(Integer idCompromiso, String userLoggedIn) throws IntranetException;
 
-
     CtCompromisos createCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException;
-
 
     CtCompromisos updateCompromiso(CtCompromisos compromiso, String userLoggedIn) throws IntranetException;
 

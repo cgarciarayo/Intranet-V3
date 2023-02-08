@@ -7,8 +7,6 @@ import java.util.List;
 
 public interface DomicilioEmpleadoService {
 
-    List<EmDomiciliosEmpleado> getAllAdress(Integer idCiaEmpleado);
-
     List<EmDomiciliosEmpleado> getAll();
 
     DomicilioDTO getHabitual(Integer idCiaEmpleado);

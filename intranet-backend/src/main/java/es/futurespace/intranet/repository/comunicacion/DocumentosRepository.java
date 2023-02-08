@@ -15,10 +15,6 @@ import java.util.List;
 @Transactional
 public interface DocumentosRepository extends JpaRepository<CmDocumentos, Integer> {
 
-    // Obtiene el id de la sede a la que pertenece el empleado
-    @Query(value = "SELECT o.idOficina FROM CtOficinas o WHERE o.nombre LIKE(:oficina)")
-    Integer getIdOficina(@Param("oficina") String oficina);
-
     /* Obtiene todos los documentos subidos a Comunicación/Documentos teniendo en cuenta
      la sede a la que perteneces el empleado, para mostrarlos en la pantalla Home */
     @Query(value = "SELECT d FROM CmDocumentos d WHERE d.idOficina in (0,:idOficina)" +
