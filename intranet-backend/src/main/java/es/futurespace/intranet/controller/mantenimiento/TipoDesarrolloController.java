@@ -49,7 +49,7 @@ public class TipoDesarrolloController {
      */
     @GetMapping(value = ApiConstants.TIPODESARROLLOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtTiposDesarrollo>> getAllTiposDesarrollo(@RequestParam boolean filtroActivos) throws IntranetException {
-        return ResponseEntity.ok(filtroActivos ? tipoDesarrolloService.getAllTipoDesarrollo() : tipoDesarrolloService.getAllTipoDesarrolloFiltereActive());
+        return ResponseEntity.ok(filtroActivos ? tipoDesarrolloService.getAllTipoDesarrolloFiltereActive() : tipoDesarrolloService.getAllTipoDesarrollo());
     }
 
     /**
