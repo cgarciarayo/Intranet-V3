@@ -95,7 +95,7 @@
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
                                       :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
                                       :label="$t('lStartDate')"
-                                      :rules="[rules.val.required,rules.val.notBeforeCurrentDate(fechaInicio, true)]"
+                                      :rules="[rules.val.required]"
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
@@ -114,8 +114,7 @@
                         <v-text-field
                             class="text-field-class" outlined
                             :value="tiempoInicio"
-                            :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
-                            fechaInicio,true)]"
+                            :rules="[rules.val.required]"
                             append-icon="access_time" :label="$t('lInitialHour')"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
@@ -441,6 +440,7 @@ export default {
       this.search = search
     },
     addItem () {
+      this.editAlarm = false
       this.editedAlarm = {}
       this.clearValidations()
       this.dialog = true
