@@ -786,7 +786,6 @@ export default {
   },
   methods: {
     guardarDatos() {
-      console.log(this.editedItem)
       if (this.validar()) {
         this.$emit('guardarDatos', this.editedItem)
         this.cerrarDialogo()
