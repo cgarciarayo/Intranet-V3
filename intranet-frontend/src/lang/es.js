@@ -43,6 +43,7 @@ const messages = {
     lAtItPermissionsDescription: 'Días de ausencia al trabajo con una baja médica, si está en situación de incapacidad temporal.',
     lAuthor: 'Autor',
     lBadProbability: 'Un porcentaje válido es requerido',
+    lBackToLoad: 'Volver a cargar',
     lBankCode: 'Entidad',
     lBankAccountNumber: 'Núm. Cuenta Bancaria',
     lBankOfficeCode: 'Oficina',
