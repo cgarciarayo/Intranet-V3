@@ -157,7 +157,7 @@ export default {
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProbVentas = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeleteItem'),this.$t('lDeleteItem'),
+      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
           true, true)
           this.$refs.modalDialog.popUpPromise()
             .then((result) => {
