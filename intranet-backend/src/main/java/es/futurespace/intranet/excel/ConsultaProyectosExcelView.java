@@ -53,7 +53,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
 
             row.createCell(0).setCellValue(p.getIdProyecto());
             row.createCell(1).setCellValue(p.getNombre());
-            row.createCell(2).setCellValue(p.getIdProyectoPadre() == null ? "" : formatter.format(p.getIdProyectoPadre()));
+            row.createCell(2).setCellValue(String.valueOf(p.getIdProyectoPadre() == null ? "" : p.getIdProyectoPadre()));
             row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : formatter.format(p.getFechaInicio()));
             row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : formatter.format(p.getFechaFin()));
             row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : formatter.format(p.getFechaGarantia()));
