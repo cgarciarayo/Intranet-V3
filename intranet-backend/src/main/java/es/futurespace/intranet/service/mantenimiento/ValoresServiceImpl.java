@@ -66,10 +66,12 @@ public class ValoresServiceImpl implements ValoresService {
     public CtValores updateValores(CtValores valores) throws IntranetException {
         CtValores valor = valoresRepository.findById(valores.getIdValor())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.VALORES_NOT_FOUND));
+
         // comprobar que la nueva clave no exista anteriormente
-        if (valoresRepository.existsByClave(valores.getClave())) {
-            throw new IntranetException(ErroresEnum.VALORES_ALREADY_EXSISTS);
+        if(!valores.getClave().equals(valor.getClave()) && valoresRepository.existsByClave(valores.getClave())){
+            throw new IntranetException(ErroresEnum.VALORES_KEY_ALREADY_EXSISTS);
         }
+
         // copiamos las propiedades
         PropertyUtils.copyNonNullProperties(valores, valor);
         // actualizamos el usuario que ha realizado la modificación
@@ -81,7 +83,6 @@ public class ValoresServiceImpl implements ValoresService {
     /**
      * Metodo que da de baja de manera logica un valor
      *
-     * @param valores objeto CtValores con la información del valor a dar de baja
      * @return objeto CtValores dado de baja
      * @throws Exception si no se encuentra el compromiso
      */

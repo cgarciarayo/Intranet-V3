@@ -341,6 +341,7 @@ public enum ErroresEnum {
     ID_VALORES_NULL("1802", "CtValores id is null"),
     VALORES_TYPE_NULL("1803", "CTValores type is null"),
     VALORES_VALUE_NULL("1804", "CtValores value is null"),
+    VALORES_KEY_ALREADY_EXSISTS("1805", "CtValores key already exists"),
 
 
     //Modulo fichajes (1810 - 1899)

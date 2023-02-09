@@ -8,7 +8,6 @@ import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
@@ -38,7 +37,6 @@ public class ValoresController {
      */
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
     public ResponseEntity<CtValores> createValores(@RequestBody CtValores valores) throws IntranetException {
         return ResponseEntity.ok(valoresService.createValores(valores));
     }
@@ -55,6 +53,7 @@ public class ValoresController {
     public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) throws IntranetException {
         return ResponseEntity.ok(filtroActivo ? valoresService.getValoresFilteredActive() : valoresService.getAllValores());
     }
+
     /**
      * PUT  /valores
      * Metodo que actualiza el valor pasado por parametro
