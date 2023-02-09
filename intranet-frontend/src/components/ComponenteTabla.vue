@@ -1754,10 +1754,10 @@ export default {
      * Metodo que cambia el estado de la alarma en la BBDD
      */
     changeEstado(item) {
+      console.log('ha entrado')
       alarmaService
           .updateAlarma(item)
           .then(() => {
-            this.getAlarms(this.filterActive);
             this.gestionAvisos(
                 "success",
                 this.$t("tOkAlert"),
@@ -1766,6 +1766,7 @@ export default {
             );
           })
           .catch((error) => {
+            console.log(error)
             this.gestionAvisos(
                 "error",
                 this.$t("tErrorAlert"),

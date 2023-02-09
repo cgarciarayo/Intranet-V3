@@ -455,6 +455,7 @@ export default {
      * @param item item de la tabla
      */
     editItem(item) {
+      console.log('activado')
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
@@ -535,11 +536,7 @@ export default {
         })
         .catch((error) => {
           this.desactivarSpinner()
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"], false, false)
-          );
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false));
         });
     },
 
@@ -564,11 +561,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"],
-            false,
-            false)
+            "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false)
           );
         });
     },

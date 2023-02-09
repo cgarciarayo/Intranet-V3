@@ -72,7 +72,7 @@ public class AlarmaController {
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
-        return ResponseEntity.ok(alarmaService.updateAlarma(alAlarmas));
+        return ResponseEntity.ok().body(alarmaService.updateAlarma(alAlarmas));
     }
 
     /**
