@@ -94,7 +94,7 @@ function getCompaniaDefault() {
 function deleteCommitment (id) {
 
     return AXIOS({
-      method: 'delete',
+      method: 'put',
       url: '/api/compania/' + id,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',

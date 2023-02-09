@@ -49,7 +49,7 @@ function activateEstadoOferta (estadoOferta) {
 // executes the request to delete an item
 function dischargeEstadoOferta (idEstadoOferta) {
     return AXIOS({
-        method: 'delete',
+        method: 'put',
         url: '/api/estadoOferta/' + idEstadoOferta,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

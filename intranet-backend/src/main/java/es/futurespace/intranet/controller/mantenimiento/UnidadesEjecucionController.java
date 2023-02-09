@@ -47,7 +47,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request) si la unidad de ejecucion ya existe
      * ResponseEntity con status 500 (Internal Server Error) si la unidad de ejecucion no se pudo crear
      */
-    @Secured({AuthoritiesConstants.RRHH_ADMIN})
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> createUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion)
@@ -64,6 +64,7 @@ public class UnidadesEjecucionController {
     /**
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
 
@@ -123,6 +124,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 500 (Internal Server Error)
      */
 
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {
@@ -149,7 +151,7 @@ public class UnidadesEjecucionController {
     }
 
     /**
-     * DELETE  /unidadesEjecucion/:id
+     * PUT /unidadesEjecucion/:id
      * Metodo que borra de manera logica la unidad de ejecucion a partir de su id
      *
      * @param id de la unidad de ejecucion a borrar
@@ -157,7 +159,9 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @DeleteMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH,
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
+    @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_BORRARUNIDADESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteUnidadEjecucion(@PathVariable Integer id) throws IntranetException {
 
@@ -165,7 +169,7 @@ public class UnidadesEjecucionController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.DELETE, id);
+            log.info(LogConstants.LOG_DELETE_UNIDADEJECUCIONID, userLoggedIn, RequestMethod.PUT, id);
 
             CtUnidadesEjecucion unidadEjecucion = unidadesEjecucionService.deleteUnidadEjecucion(id);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtUnidadesEjecucion.class.getName(),
@@ -184,6 +188,7 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_ALTA_COMPROMISO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtUnidadesEjecucion> activarUnidadEjecucion(@RequestBody CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
 

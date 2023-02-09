@@ -273,7 +273,7 @@ export default {
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
-        clientesService.updateCliente(this.editedItem)
+        clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
               this.desactivaSpinner()

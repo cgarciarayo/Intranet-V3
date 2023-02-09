@@ -112,7 +112,7 @@ function updateEU (eu) {
 // executes the request to delete an existing execution unit
 function deleteEU (id) {
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/unidadesEjecucion/' + id,
     headers: {
       Authorization: sessionStorage.getItem('token')

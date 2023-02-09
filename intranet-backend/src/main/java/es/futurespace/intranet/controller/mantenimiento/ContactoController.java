@@ -8,6 +8,7 @@ import es.futurespace.intranet.utils.HeaderUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -47,7 +48,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PostMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> createContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -78,7 +79,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @PutMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> updateContacto(@RequestBody CtContactos ctContactos) throws IntranetException {
 
@@ -107,7 +108,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<CtContactos>> getContactos(Pageable pageable,
                                                           @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter) throws IntranetException {
@@ -134,7 +135,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.CONTACTOCONTROLLER_OBTENERCONTACTOID_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtContactos> getContacto(@PathVariable Integer id) throws IntranetException {
 
@@ -152,7 +153,7 @@ public class ContactoController {
     }
 
     /**
-     * Delete /api/contactos
+     * PUT /api/contactos
      * Metodo para eliminar el contacto indicado por parametros
      *
      * @param idContacto ID del contacto a elimianr
@@ -161,7 +162,7 @@ public class ContactoController {
      * @throws IntranetException - Se lanza esta excepcion si se ha producido un error
      *                           * o alguna validacion lo lanza
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @DeleteMapping(value = ApiConstants.CONTACTOCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> bajaContactos(@RequestParam("idContacto") Integer idContacto,
                                               @RequestParam("idCliente") Integer idCliente) throws IntranetException {

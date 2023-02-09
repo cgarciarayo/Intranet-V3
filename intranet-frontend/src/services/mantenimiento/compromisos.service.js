@@ -46,7 +46,7 @@ function addCommitment (commitment) {
 function deleteCommitment (id) {
 
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/compromiso/' + id,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

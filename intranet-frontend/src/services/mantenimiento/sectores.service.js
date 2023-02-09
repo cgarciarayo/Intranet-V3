@@ -37,7 +37,7 @@ function addSector (sector) {
 // executes the request to add a new Sector
 function deleteSector (idSector) {
   return AXIOS({
-    method: 'delete',
+    method: 'put',
     url: '/api/sectores/' + idSector,
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
