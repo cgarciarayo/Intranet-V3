@@ -118,6 +118,12 @@ export default {
     },
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -133,16 +139,16 @@ export default {
     },
     getVideos () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
       const originView = 'cmVideos'
       comunicacionService.getVideos(originView)
         .then((response) => {
           this.videos = response.data
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -165,9 +171,7 @@ export default {
         this.editedIndex = this.videos.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.$refs.componenteDialogo.fechaPublicacionFormateada = this.setSeparatorToDatePickerDays(this.$refs.componenteDialogo.editedItem.fechaPublicacion)
@@ -186,37 +190,49 @@ export default {
               })
     },
     newVideo (editedItem) {
+      this.activarSpinner()
+      this.message = this.$t('lSaving')
       comunicacionService.newVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.desactivarSpinner()
           this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch((error) => {
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     updateVideo (editedItem) {
+      this.activarSpinner()
+      this.message = this.$t('lSaving')
       comunicacionService.updateVideo(editedItem)
         .then(() => {
           this.getVideos()
+          this.desactivarSpinner()
           this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch((error) => {
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deleteVideo (item) {
+      this.activarSpinner()
+      this.message = this.$t('lPerformingOperation')
       const idVideo = item.idVideo
       comunicacionService.deleteVideo(idVideo)
         .then(() => {
+          this.desactivarSpinner()
           this.getVideos()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch((error) => {
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -251,7 +267,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-
-</style>

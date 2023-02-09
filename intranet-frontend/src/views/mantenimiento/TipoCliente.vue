@@ -188,7 +188,7 @@ export default {
           this.elements = response.data
           this.dialogLoadSpinner = false
         })
-        .catch(() => {
+        .catch((error) => {
           this.dialogLoadSpinner = false
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
@@ -200,7 +200,7 @@ export default {
           this.getAllTipoCliente()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
         })
-        .catch(() => {
+        .catch((error) => {
           this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
         })
@@ -209,7 +209,7 @@ export default {
       tipoclientesService.activateTipoCliente(item)
           .then(() => {
             this.getAllTipoCliente()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateItem'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
@@ -225,7 +225,7 @@ export default {
             this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
-          .catch(() => {
+          .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
@@ -236,7 +236,7 @@ export default {
             this.resetearEditedItem()
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
-          .catch(() => {
+          .catch((error) => {
             this.gestionAvisos( 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })

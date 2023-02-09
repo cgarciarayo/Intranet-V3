@@ -9,8 +9,10 @@ import org.springframework.web.servlet.view.document.AbstractXlsxView;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.text.SimpleDateFormat;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.Constants.LANGUAGE_FILE;
 
@@ -33,6 +35,7 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
         headerCellStyle.setFont(headerFont);
 
         List<PrProyectos> listaProyectos = (List<PrProyectos>) mapAuxiliar.get("contenido");
+        List<PrProyectos> sortedListaProyectos = listaProyectos.stream().sorted(Comparator.comparingInt(PrProyectos::getIdProyecto).reversed()).collect(Collectors.toList());
 
         // Row for Header
         Row headerRow = sheet.createRow(0);
@@ -45,12 +48,12 @@ public class ConsultaProyectosExcelView extends AbstractXlsxView {
         }
 
         int rowIdx = 1;
-        for (PrProyectos p : listaProyectos) {
+        for (PrProyectos p : sortedListaProyectos) {
             Row row = sheet.createRow(rowIdx++);
 
             row.createCell(0).setCellValue(p.getIdProyecto());
             row.createCell(1).setCellValue(p.getNombre());
-            row.createCell(2).setCellValue(p.getIdProyectoPadre() == null ? "" : formatter.format(p.getIdProyectoPadre()));
+            row.createCell(2).setCellValue(String.valueOf(p.getIdProyectoPadre() == null ? "" : p.getIdProyectoPadre()));
             row.createCell(3).setCellValue(p.getFechaInicio() == null ? "" : formatter.format(p.getFechaInicio()));
             row.createCell(4).setCellValue(p.getFechaFin() == null ? "" : formatter.format(p.getFechaFin()));
             row.createCell(5).setCellValue(p.getFechaGarantia() == null ? "" : formatter.format(p.getFechaGarantia()));

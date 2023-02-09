@@ -16,7 +16,6 @@
         :persistent="isPersistent">
     </dialog-avisos>
     <componente-cabecera :page-title="pageTitle"
-                         :add-function="addItem"
                          @datosParaBuscar="buscarInformacion"
                          :flag-search-with-pagination="true">
     </componente-cabecera>
@@ -273,7 +272,7 @@ export default {
                * como responsable
                */
 
-              if (this.proveRoles(response.data.idRoles) != 0 && this.isResponsible != 0) {
+              if (this.proveRoles(response.data.idRoles) !== 0 && this.isResponsible !== 0) {
                 this.gestionAvisos('warning', this.$t('tInfoAlert'), this.setMessageToDialog, false, true)
                 this.$refs.modalDialog.popUpPromise()
                     .then((result) => {

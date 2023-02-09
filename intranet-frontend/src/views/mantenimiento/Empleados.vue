@@ -27,7 +27,7 @@
                         :itemPorDefecto="defaultEmployee"
                         :flagApellidos="true"
                         :flagNombre="true"
-                        :flagEmail="true"
+                        :flag-email-future="true"
                         :flagEmpleado="true"
                         @guardarDatos="actionSelection"
                         :managers="managers"

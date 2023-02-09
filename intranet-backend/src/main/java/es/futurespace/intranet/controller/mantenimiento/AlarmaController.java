@@ -51,6 +51,7 @@ public class AlarmaController {
      * @param filterActive indica si se cogen todas las probabilidades o solo las activas
      * @return ResponseEntity con la lista de todas las probabilidades
      */
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -71,7 +72,7 @@ public class AlarmaController {
     @PutMapping(value = ApiConstants.ALARMACONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> updateAlarma(@RequestBody AlAlarmas alAlarmas) throws IntranetException {
-        return ResponseEntity.ok(alarmaService.updateAlarma(alAlarmas));
+        return ResponseEntity.ok().body(alarmaService.updateAlarma(alAlarmas));
     }
 
     /**
@@ -82,6 +83,8 @@ public class AlarmaController {
      * @param idAlarma id de la alarma a encontrar
      * @return ResponseEntity con la alarma y/o la respuesta pertinente
      */
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ALARMACONTROLLER_OBTENERALARMAID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<AlAlarmas> getAlarma(@PathVariable Integer idAlarma) throws IntranetException {

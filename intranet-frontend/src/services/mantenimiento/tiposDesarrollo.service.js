@@ -49,7 +49,7 @@ function activateTipoDesarrollo (tipoDesarrollo) {
 // executes the request to delete a tipo de desarrollo
 function dischargeTipoDesarrollo (idTipoDesarrollo) {
     return AXIOS({
-        method: 'delete',
+        method: 'put',
         url: '/api/tipoDesarrollo/' + idTipoDesarrollo,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

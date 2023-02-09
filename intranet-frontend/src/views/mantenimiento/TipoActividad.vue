@@ -232,7 +232,7 @@ export default {
       tipoActividadService.activateTipoActividad(item)
           .then(() => {
             this.getActivities()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateItem'), false, false)
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),

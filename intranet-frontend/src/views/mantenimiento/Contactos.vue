@@ -28,7 +28,7 @@
                         :itemPorDefecto="defaultContact"
                         :flagApellidos="true"
                         :flagContacto="true"
-                        :flagEmail="true"
+                        :flag-email-generico="true"
                         :flagNombre="true"
                         @guardarDatos="saveItemConfirm"
                         :paises="paises"
@@ -307,10 +307,10 @@ export default {
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
       this.activarSpinner()
-      if (this.editedItem.idContacto === null) {
+      if (this.nuevo) {
         contactosService.addContact(this.editedItem)
             .then(() => {
-              this.retrieveContacts(this.userTextFilter, optionsAux)
+              this.retrieveContacts()
               this.desactivarSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
@@ -326,7 +326,7 @@ export default {
         contactosService.updateContact(this.editedItem)
             .then(() => {
               this.desactivarSpinner()
-              this.retrieveContacts(this.userTextFilter, optionsAux)
+              this.retrieveContacts()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })

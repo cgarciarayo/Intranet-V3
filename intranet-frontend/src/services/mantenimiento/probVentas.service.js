@@ -37,7 +37,7 @@ function addProbVentas (probabilidadesVenta) {
 // executes the request to add a new probabilidadesVenta
 function deleteProbVentas (id) {
     return AXIOS({
-        method: 'delete',
+        method: 'put',
         url: '/api/probabilidadesVenta/' + id,
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',

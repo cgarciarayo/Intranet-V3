@@ -95,7 +95,7 @@
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
                                       :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
                                       :label="$t('lStartDate')"
-                                      :rules="[rules.val.required,rules.val.notBeforeCurrentDate(fechaInicio, true)]"
+                                      :rules="[rules.val.required]"
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
@@ -114,8 +114,7 @@
                         <v-text-field
                             class="text-field-class" outlined
                             :value="tiempoInicio"
-                            :rules="[rules.val.required,rules.val.notBeforeCurrentTime(tiempoInicio,
-                            fechaInicio,true)]"
+                            :rules="[rules.val.required]"
                             append-icon="access_time" :label="$t('lInitialHour')"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
@@ -441,6 +440,7 @@ export default {
       this.search = search
     },
     addItem () {
+      this.editAlarm = false
       this.editedAlarm = {}
       this.clearValidations()
       this.dialog = true
@@ -455,6 +455,7 @@ export default {
      * @param item item de la tabla
      */
     editItem(item) {
+      console.log('activado')
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
@@ -535,11 +536,7 @@ export default {
         })
         .catch((error) => {
           this.desactivarSpinner()
-          this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"], false, false)
-          );
+          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false));
         });
     },
 
@@ -564,11 +561,7 @@ export default {
         .catch((error) => {
           this.desactivarSpinner()
           this.gestionAvisos(
-            "error",
-            this.$t("tErrorAlert"),
-            this.$t("e" + error.response.headers["errorKey"],
-            false,
-            false)
+            "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false)
           );
         });
     },
@@ -596,7 +589,7 @@ export default {
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
-      this.getAlarms
+      this.getAlarms(this.filterActive)
     },
     saveEventAlarm(){
       if(this.$refs.eventForm.validate()){
@@ -664,7 +657,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-
+              this.getAlarms(this.filterActive)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })

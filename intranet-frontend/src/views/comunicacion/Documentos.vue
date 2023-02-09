@@ -124,6 +124,12 @@ export default {
     },
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -139,21 +145,22 @@ export default {
     },
     getDocuments () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
       comunicacionService.getDocuments(originView)
         .then((response) => {
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
           this.documents = response.data
         })
         .catch((error) => {
-          this.dialogLoadSpinner = false
+          this.desactivarSpinner()
           this.gestionAvisos(
             "error",
             this.$t("tErrorAlert"),
             this.$t("e" + error.response.headers["errorKey"], false, false)
           );
-        });
+        })
+
     },
     actionSelection (editedItem) {
       this.editedItem = editedItem
@@ -192,38 +199,50 @@ export default {
               })
     },
     newDocument () {
+      this.activarSpinner()
+      this.message = this.$t('lSaving')
       this.editedItem.fechaPublicacion = new Date()
       this.editedItem.idOficina = this.user.oficina.idOficina
       comunicacionService.newDocument(this.editedItem)
         .then(() => {
           this.getDocuments()
+          this.desactivarSpinner()
           this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
         })
         .catch(() => {
+          this.desactivarSpinner()
           this.gestionAvisos('error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     updateDocument () {
+      this.message = this.$t('lSaving')
+      this.activarSpinner()
       comunicacionService.updateDocument(this.editedItem)
         .then(() => {
+          this.desactivarSpinner()
           this.getDocuments()
           this.resetearEditedItem()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
         })
         .catch(() => {
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
     deleteDocument () {
+      this.activarSpinner()
+      this.message = this.$t('lPerformingOperation')
       comunicacionService.deleteDocument(this.editedItem.idDocumento)
         .then(() => {
+          this.desactivarSpinner()
           this.getDocuments()
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeleteAlert'), false, false)
         })
         .catch(() => {
+          this.desactivarSpinner()
           this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
@@ -258,7 +277,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-
-</style>

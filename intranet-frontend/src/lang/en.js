@@ -1257,7 +1257,7 @@ const messages = {
   e1743: 'Invalid Activity id',
   // ====== TipoCliente(1750-1759) ======
   e1750: 'TipoCliente no encontrado',
-  e1751: 'El tipo Cliente ya existe',
+  e1751: 'Customer type already exists',
   e1752: 'Modificando tipo cliente inexistente',
   e1753: 'Nombre del tipo cliente nula',
   e1754: 'Id de tipo cliente inválido',

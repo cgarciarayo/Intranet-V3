@@ -1,6 +1,8 @@
 package es.futurespace.intranet.repository.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.AlAlarmas;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,6 +21,8 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
 
     List<AlAlarmas> findByEstado(Boolean estado);
 
+    @Query("SELECT alarma FROM AlAlarmas alarma")
+    Page<AlAlarmas> findAllAlarmas(Pageable pageable, @Param("userTextFilter") String userTextFilter);
     @Modifying
     @Transactional
     @Query(value = "UPDATE AlAlarmas al SET al.nombre = :nombre, " +
@@ -48,6 +52,17 @@ public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
                       @Param("estado") Boolean estado,
                       @Param("idCiaUsuarioModi") Integer idCiaUsuarioModi,
                       @Param("idAlarma") Integer idAlarma);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE AlAlarmas al SET " +
+            "al.fechaBaja = :fechaBaja, " +
+            "al.idCiaUsuarioBaja = :idCiaUsuarioBaja, " +
+            "al.estado = false " +
+            "WHERE al.idAlarma = :idAlarma")
+    void dischargeAlarma(@Param("fechaBaja") Date fechaBaja,
+                         @Param("idCiaUsuarioBaja") Integer idCiaUsuarioBaja,
+                         @Param("idAlarma") Integer idAlarma);
 
     boolean existsByNombre(String nombre);
 }

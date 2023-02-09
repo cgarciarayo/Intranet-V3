@@ -155,27 +155,8 @@ export default {
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
 
-      /*if(UE == undefined){
-        UE = ''
-        code = ''
-        name = ''
-        originProject = ''
-        startDateInitial = ''
-        starDateFinal = ''
-        finalDateInitial = ''
-        finalDateFinal = ''
-        warantyDateInitial = ''
-        warantyDateFinal = ''
-        status = ''
-        clientesSelectedIds = ''
-        rtsSelectedIds = ''
-        rcsSelectedIds = ''
-        filterEquipoTrabajo = false
-        filterOferta = false
-        filterPedido = false
-      }
-
-       */
+      console.log(this.clientesSelectedFilter)
+      
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
@@ -368,9 +349,6 @@ export default {
     toggleFilterCheckbox() {
       this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
       this.estadosSelected = []
-      this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
-          this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
-          this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)
       this.getEstadosProyecto()
     },
 
@@ -397,6 +375,7 @@ export default {
     },
     clickSearchButton(){
       this.getDataChild()
+      this.toggleFilterCheckbox()
       this.getProjects(this.filterActive, this.unidadesEjecucionSelectedIds, this.searchVariableByCode, this.searchVariableByName,this.proyectosPadreSelectedIds,this.filterStartDateDesde,
                       this.filterStartDateHasta,this.filterEndDateDesde, this.filterEndDateHasta , this.filterWarrantyDateDesde, this.filterWarrantyDateHasta, this.filterKickOffDate, this.estadosSelected,
                       this.clientesSelectedFilter,this.rtsSelectedIds,this.rcsSelectedIds,this.filterEquipoTrabajo, this.filterOferta,this.filterPedido)

@@ -169,6 +169,7 @@ export default {
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
+      console.log(this.editedIndex)
     },
     deleteItem (item) {
       this.editedIndex = this.elements.indexOf(item)
@@ -221,8 +222,8 @@ export default {
           this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'))
 
         })
-        .catch(() => {
-          this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+        .catch((error) => {
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
@@ -238,8 +239,10 @@ export default {
           })
     },
     saveEU (editedItem) {
+      console.log(this.editedIndex)
       this.editedItem = editedItem
-      if (this.editedItem.idUnidadEjecucion === -1) {
+      if (this.editedIndex === -1) {
+        console.log(this.editedIndex, 'ha entrado')
         unidadesEjecucionService.addEU(this.editedItem)
           .then(() => {
             this.getEU()
@@ -247,7 +250,7 @@ export default {
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false) 
           })
       } else {
@@ -258,7 +261,7 @@ export default {
             this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
           })
           .catch((error) => {
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
       }
@@ -303,7 +306,7 @@ export default {
         })
         .catch((error) => {
           this.desactivaSpinner()
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },
@@ -316,7 +319,7 @@ export default {
         })
         .catch((error) => {
           this.desactivaSpinner()
-          this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+          this.gestionAvisos( 'error',this.$t('tErrorAlert'),
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
     },

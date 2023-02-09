@@ -95,6 +95,14 @@ public interface ImputacionesProyectosRepository extends JpaRepository<IaImputac
                                                                            @Param("fechaFin") Date fechaFin,
                                                                            @Param("idProyectoList") List<Integer> idProyectoList);
 
+    @Query(value = "SELECT ia FROM IaImputacionesProyectos ia WHERE ia.idImputacionProyecto in (select ih.idImputacionProyecto from IaImputacionesHoras ih where ih.fechaImputacion  BETWEEN  :fechaInicio AND :fechaFin) " +
+            "AND ia.idProyecto IN :idProyectoList " +
+            "ORDER BY ia.idProyecto")
+    List<IaImputacionesProyectos> getActivityAllocationRequestQueryProjectAdmin(
+                                                                           @Param("fechaInicio") Date fechaInicio,
+                                                                           @Param("fechaFin") Date fechaFin,
+                                                                           @Param("idProyectoList") List<Integer> idProyectoList);
+
     /**
      * Query para consultar las imputaciones de una lista de empleados en una lista de proyectos y unidades de ejecución
      * en un rango de fechas

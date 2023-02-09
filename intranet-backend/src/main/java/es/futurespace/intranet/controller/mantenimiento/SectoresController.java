@@ -162,7 +162,7 @@ public class SectoresController {
      * o status 500 (Internal Server Error) si el sector no se ha podido actualizar
      * @throws IntranetException si el susuario loggeado es null
      */
-    @DeleteMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
+    @PutMapping(value = ApiConstants.SECTORESCONTROLLER_BORRARSECTORID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Void> deleteSector(@PathVariable Integer idSector) throws IntranetException {
 
@@ -170,7 +170,7 @@ public class SectoresController {
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
         try {
-            log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.POST, idSector);
+            log.info(LogConstants.LOG_DELETE_SECTORWITHID, userLoggedIn, RequestMethod.PUT, idSector);
             CtSectores ctSectores = sectoresService.bajaSector(idSector, userLoggedIn);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityDeletionAlert(CtSectores.class.getName(), ctSectores.toString())).build();
         } catch (IntranetException e) {

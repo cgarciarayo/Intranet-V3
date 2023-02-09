@@ -341,6 +341,7 @@ public enum ErroresEnum {
     ID_VALORES_NULL("1802", "CtValores id is null"),
     VALORES_TYPE_NULL("1803", "CTValores type is null"),
     VALORES_VALUE_NULL("1804", "CtValores value is null"),
+    VALORES_KEY_ALREADY_EXSISTS("1805", "CtValores key already exists"),
 
 
     //Modulo fichajes (1810 - 1899)
@@ -383,11 +384,12 @@ public enum ErroresEnum {
     INICIAL_RENTABILITY_CANNOT_BE_NULL("1914", "Inicial Rentability value cannot be null"),
 
     //Compañia (1915 - 1919)
-    COMPANY_NOT_FOUND("1620", "Company not found"),
-    COMPANY_ALREADY_EXISTS("1621", "Company already exists"),
-    INVALID_ID_COMPANY("1623", "Invalid company id"),
-    COMPANY_COUNTRY_NULL("1624", "Company country is null"),
-    COMPANY_REGION_NULL("1625", "Company region is null"),
+
+    COMPANY_NOT_FOUND("1915", "Company not found"),
+    COMPANY_ALREADY_EXISTS("1916", "Company already exists"),
+    INVALID_ID_COMPANY("1917", "Invalid company id"),
+    COMPANY_COUNTRY_NULL("1918", "Company country is null"),
+    COMPANY_REGION_NULL("1919", "Company region is null"),
 
 
 

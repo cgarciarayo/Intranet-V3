@@ -121,6 +121,12 @@ export default {
     }
   },
   methods: {
+    activarSpinner(){
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner(){
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -184,54 +190,61 @@ export default {
     },
     getAllValues () {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activarSpinner()
       this.message = this.$t('lPerformingSearch')
 
       this.filtroActivo=this.$refs.componenteCabecera.filterActive
       valoresService.getAllValues(this.filtroActivo)
           .then((response) => {
-            this.dialogLoadSpinner = false
+            this.desactivarSpinner()
             this.elements = response.data
           })
-          .catch(() => {
-            this.dialogLoadSpinner = false
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos('error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     deleteValue() {
+      this.activarSpinner()
+      this.message = this.$t('lPerformingOperation')
       valoresService.bajaValues(this.editedItem.idValor)
           .then(() => {
             this.getAllValues()
-            //this.showSuccessMessage(this.$t('lDeactivateAlert'))
+            this.desactivarSpinner()
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
-          .catch(() => {
-            this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     addValue() {
+      this.activarSpinner()
       if (this.editedItem.idValor === -1) {
         valoresService.createValues(this.editedItem)
             .then(() => {
+              this.desactivarSpinner()
               this.getAllValues()
-              //this.showSuccessMessage(this.$t('lRegisterAlert'))
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
-            .catch(() => {
-              this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            .catch((error) => {
+              this.desactivarSpinner()
+              this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       } else {
+        console.log('ha entrado')
         valoresService.updateValues(this.editedItem)
             .then(() => {
+              this.desactivarSpinner()
               this.getAllValues()
-              //this.showSuccessMessage(this.$t('lEditAlert'))
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
-            .catch(() => {
-              this.gestionAvisos(error, 'error',this.$t('tErrorAlert'),
+            .catch((error) => {
+              this.desactivarSpinner()
+              this.gestionAvisos( 'error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
       }
@@ -244,24 +257,6 @@ export default {
         return this.$refs.form.reset()
       }
     },
-    showErrorMessage() {
-      /*this.$swal({
-        icon: 'error',
-        title: this.$t('tErrorAlert'),
-        text: this.$t('lErrorAlert')
-      })
-
-       */
-    },
-    showSuccessMessage(message) {
-      /*this.$swal({
-        icon: 'success',
-        title: this.$t('tOkAlert'),
-        text: message
-      })
-
-       */
-    }
   },
   computed: {
     itemDialogTitle() {
