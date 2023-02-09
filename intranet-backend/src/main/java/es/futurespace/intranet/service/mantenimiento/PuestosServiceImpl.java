@@ -83,13 +83,14 @@ public class PuestosServiceImpl implements PuestosService {
     public CtPuestos updatePuestos(CtPuestos puesto) throws IntranetException {
         CtPuestos oldPuesto = puestosRepository.findById(puesto.getIdPuesto())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PUESTOS_NOT_FOUND));
-        // comprobar que el nombre sea distinto que el anterior
-        if (!Objects.equals(puesto.getNombre(), oldPuesto.getNombre())) {
-            oldPuesto.setNombre(puesto.getNombre());
-        }
+
         // comprobar que el nuevo nombre no existiese anteriormente
         if (puestosRepository.existsByNombre(puesto.getNombre())) {
             throw new IntranetException(ErroresEnum.PUESTO_ALREADY_EXISTS);
+        }
+        // comprobar que el nombre sea distinto que el anterior
+        if (!Objects.equals(puesto.getNombre(), oldPuesto.getNombre())) {
+            oldPuesto.setNombre(puesto.getNombre());
         }
         // insertamos el usuario que está realizando la modificación
         oldPuesto.setIdCiaUsuarioAlta(principal.getLoggedIdCia());
