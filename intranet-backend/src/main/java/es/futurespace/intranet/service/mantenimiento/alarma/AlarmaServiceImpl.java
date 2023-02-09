@@ -5,10 +5,8 @@ import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.AlarmasRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
 import es.futurespace.intranet.utils.PropertyUtils;
-import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,8 +15,8 @@ import java.util.List;
 import java.util.Objects;
 
 @Service
+@Log4j2
 public class AlarmaServiceImpl implements AlarmaService {
-    private static final Logger log = LoggerFactory.getLogger(AlarmaServiceImpl.class);
     private final AuthenticationFacade principal;
     private final AlarmasRepository alarmasRepository;
     private final AlarmaPeriodicaManager alarmaPeriodicaManager;
@@ -62,21 +60,8 @@ public class AlarmaServiceImpl implements AlarmaService {
         PropertyUtils.copyNonNullProperties(alarma, oldAlarma);
         // actualizar usuario que ha modificado la alarma
         oldAlarma.setIdCiaUsuarioModi(principal.getLoggedIdCia());
-
-        // si la alarma es periódica,
-        if (Boolean.FALSE.equals(oldAlarma.getTipoAlarma())) {
-            return alarmasRepository.save(oldAlarma);
-        }
-
-        log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, principal.getLoggedUsername(), alarma.getIdAlarma());
-        return Thread.getAllStackTraces().keySet()
-                .stream()
-                .filter(thread -> Objects.equals(thread.getName(), alarma.getIdAlarma().toString()))
-                .peek(Thread::interrupt)
-                .map(thread -> alarmasRepository.save(oldAlarma))
-                .peek(thread -> alarmaPeriodicaManager.arrancarHiloAlarma(alarma))
-                .findFirst()
-                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+        // y devolvemos la alarma actualizada
+        return modificarAlarma(oldAlarma);
     }
 
     @Override
@@ -93,19 +78,34 @@ public class AlarmaServiceImpl implements AlarmaService {
         alarma.setIdCiaUsuarioBaja(principal.getLoggedIdCia());
         alarma.setFechaBaja(new Date(System.currentTimeMillis()));
         alarma.setEstado(false);
+        // modificamos la alarma
+        return modificarAlarma(alarma);
+    }
 
-        // si la alarma es periódica
-        if (Boolean.FALSE.equals(alarma.getTipoAlarma())) {
-            return alarmasRepository.save(alarma);
+    /**
+     * Modifica una alarma parando el hilo ejecutado si existe y esta está activa para realizar una actualización
+     * del objeto de manera segura, rearrancando el hilo una vez se ha actualizado el objeto en BBDD.
+     *
+     * @param alarma Alarma con los datos actualizados lista para guardar en BBDD
+     * @return Alarma devuelta por BBDD tras la actualización
+     */
+    private AlAlarmas modificarAlarma(AlAlarmas alarma) {
+        // si la alarma está activa y no es periódica
+        if (Boolean.TRUE.equals(alarma.getEstado()) && Boolean.TRUE.equals(alarma.getTipoAlarma())) {
+            // buscamos el hilo para interrumpirlo
+            Thread.getAllStackTraces().keySet()
+                    .stream()
+                    .filter(thread -> Objects.equals(thread.getName(), alarma.getIdAlarma().toString()))
+                    .findFirst()
+                    .ifPresent(Thread::interrupt);
         }
-
-        log.info(LogConstants.LOG_ALARMA_SEARCH_HILOS, principal.getLoggedUsername(), alarma.getIdAlarma());
-        return Thread.getAllStackTraces().keySet()
-                .stream()
-                .filter(thread -> Objects.equals(thread.getName(), alarma.getIdAlarma().toString()))
-                .peek(Thread::interrupt)
-                .map(thread -> alarmasRepository.save(alarma))
-                .findFirst()
-                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+        // guardamos la alarma
+        AlAlarmas alarmaActualizada = alarmasRepository.save(alarma);
+        // y rearrancamos el hilo si aplica
+        if (Boolean.TRUE.equals(alarma.getEstado()) && Boolean.TRUE.equals(alarma.getTipoAlarma())) {
+            alarmaPeriodicaManager.arrancarHiloAlarma(alarmaActualizada);
+        }
+        // y devolvemos la alarma actualizada
+        return alarmaActualizada;
     }
 }

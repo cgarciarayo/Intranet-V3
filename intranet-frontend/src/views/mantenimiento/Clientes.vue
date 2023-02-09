@@ -282,6 +282,7 @@ export default {
             })
             .catch((error) => {
               this.desactivaSpinner()
+              this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
