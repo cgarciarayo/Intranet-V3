@@ -50,7 +50,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     @Override
     public CtUnidadesEjecucion createUnidadEjecucion(CtUnidadesEjecucion unidadEjecucion) throws IntranetException {
         // comprobar si ya existe una UE con el id dado
-        if (unidadEjecucionRepository.existsById(unidadEjecucion.getIdUnidadEjecucion())) {
+        if (unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
         //guardamos la nueva unidad de ejecución asignando como autor el usuario autenticado

@@ -251,7 +251,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]), false, false) 
           })
       } else {
-        unidadesEjecucionService.updateEU(this.editedItem)
+        unidadesEjecucionService.addEU(this.editedItem)
           .then(() => {
             this.getEU()
             this.resetearEditedItem()

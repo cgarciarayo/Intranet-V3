@@ -596,7 +596,7 @@ export default {
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
-      this.getAlarms
+      this.getAlarms(this.filterActive)
     },
     saveEventAlarm(){
       if(this.$refs.eventForm.validate()){
@@ -664,7 +664,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-
+              this.getAlarms(this.filterActive)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
