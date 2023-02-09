@@ -76,7 +76,7 @@ public class AlarmaServiceImpl implements AlarmaService {
                 .map(thread -> alarmasRepository.save(oldAlarma))
                 .peek(thread -> alarmaPeriodicaManager.arrancarHiloAlarma(alarma))
                 .findFirst()
-                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_NOT_FOUND));
+                .orElseThrow(() -> new IntranetException(ErroresEnum.ALARM_THREAD_NOT_FOUND));
     }
 
     @Override
