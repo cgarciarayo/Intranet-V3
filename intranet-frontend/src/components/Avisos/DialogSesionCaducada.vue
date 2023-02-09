@@ -1,22 +1,23 @@
 <template>
   <div>
     <v-dialog v-model="dialogActive" :persistent="isPersistent" width="75%">
-      <v-card color="background3" class="pa-10">
+      <v-card color="background3" class="pa-10 rounded-xl" >
+        <div class="mx-5 mx-3">
         <v-row>
           <h2>{{this.$t('tSessionExpired')}}</h2>
         </v-row>
         <v-row>
-          <div class="mt-2">
+          <div class="mt-4">
           <span>{{this.$t('lUserSessionExpired')}}</span>
             <a href="https://reporte.futurespace.es/login_page.php"><span class="ml-2">reporte</span></a>
           </div>
         </v-row>
         <v-row >
           <v-btn class="mt-5" color="primary" @click="goToHome">
-            {{this.$t('tOkAlert')}}
+            {{this.$t('lBackToLoad')}}
           </v-btn>
         </v-row>
-
+        </div>
       </v-card>
     </v-dialog>
   </div>
