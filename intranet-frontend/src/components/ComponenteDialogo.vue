@@ -61,7 +61,7 @@
                             v-model.trim="editedItem.primerApellido"
                             :label="$t('lSurname')"
                             type="text"
-                            :rules="[rules.maxLength60]"
+                            :rules="[rules.validations.required, rules.maxLength60]"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagApellidos" cols="3">
@@ -71,17 +71,27 @@
                             v-model.trim="editedItem.segundoApellido"
                             :label="$t('lSecondSurname')"
                             type="text"
-                            :rules="[rules.maxLength60]"
+                            :rules="[rules.validations.required,rules.maxLength60]"
               ></v-text-field>
             </v-col>
-            <v-col v-if="flagEmail" cols="3">
+            <v-col v-if="flagEmailGenerico" cols="3">
               <v-text-field outlined
                             class="text-field-class"
                             append-icon="mdi-email-outline"
                             v-model.trim="editedItem.email"
                             :label="$t('lEmail')"
                             type="text"
-                            :rules="[rules.maxLength40,rules.validations.email]"
+                            :rules="[rules.validations.required, rules.maxLength40,rules.validations.email]"
+              ></v-text-field>
+            </v-col>
+            <v-col v-else-if="!flagEmailGenerico && flagEmailFuture" cols="3">
+              <v-text-field outlined
+                            class="text-field-class"
+                            append-icon="mdi-email-outline"
+                            v-model.trim="editedItem.email"
+                            :label="$t('lEmail')"
+                            type="text"
+                            :rules="[rules.maxLength40,rules.validations.emailFuture]"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagCompania || flagCliente" :cols="colsCif">
@@ -102,7 +112,8 @@
               <v-text-field class="text-field-class"
                             outlined
                             v-model.trim="editedItem.direccion"
-                            :rules="[rules.validations.required,rules.maxLength100]"
+                            :rules="[rules.maxLength100]"
+                            counter="100"
                             :label="$t('lAddress')"
                             append-icon="mdi-map-marker-outline"
                             type="text">
@@ -181,7 +192,7 @@
                             v-model.trim="editedItem.departamento"
                             :label="$t('lDepartment')"
                             type="text"
-                            :rules="[rules.maxLength25]"
+                            :rules="[rules.validations.required, rules.maxLength25]"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagContacto" cols="3">
@@ -191,7 +202,7 @@
                             v-model.trim="editedItem.cargo"
                             :label="$t('lPosition')"
                             type="text"
-                            :rules="[rules.maxLength100]"
+                            :rules="[rules.validations.required, rules.maxLength100]"
               ></v-text-field>
             </v-col>
             <v-col v-if="flagContacto" cols="6">
@@ -712,7 +723,8 @@ export default {
     flagCompromiso: {type: Boolean},
     flagContacto: {type: Boolean},
     flagDocumento: {type: Boolean},
-    flagEmail: {type: Boolean},
+    flagEmailGenerico: {type: Boolean},
+    flagEmailFuture: {type: Boolean},
     flagEmpleado: {type: Boolean},
     flagEditarRoles: {type: Boolean},
     flagNombre: {type: Boolean},
@@ -742,28 +754,28 @@ export default {
       rules: {
         validations: validations,
         maxLength100: value => {
-          return (value && (value.trim().length <= 100)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 100)) || this.$t('lMaxLengthDefault')
         },
         maxLength60: value => {
-          return (value && (value.trim().length <= 60)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 60)) || this.$t('lMaxLengthDefault')
         },
         maxLength50: value => {
-          return (value && (value.trim().length <= 50)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 50)) || this.$t('lMaxLengthDefault')
         },
         maxLength40: value => {
-          return (value && (value.trim().length <= 40)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 40)) || this.$t('lMaxLengthDefault')
         },
         maxLength30: value => {
-          return (value && (value.trim().length <= 30)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 30)) || this.$t('lMaxLengthDefault')
         },
         maxLength25: value => {
-          return (value && (value.trim().length <= 25)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 25)) || this.$t('lMaxLengthDefault')
         },
         maxLength5: value => {
-          return (value && (value.trim().length <= 5)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 5)) || this.$t('lMaxLengthDefault')
         },
         maxLength500: value => {
-          return (value && (value.trim().length <= 500)) || this.$t('lMaxLengthDefault')
+          return (!value || (value) && (value.length <= 500)) || this.$t('lMaxLengthDefault')
         },
       },
       search: '',
@@ -850,27 +862,6 @@ export default {
       this.tituloDiasVacaciones = this.$t('lPendingDays') + ' ' + year
       this.tituloDiasVacacionesPasadas = this.$t('lPendingDays') + ' ' + pastYear
       this.tituloDiasVacacionesFuturas = this.$t('lPendingDays') + ' ' + nextYear
-    },
-    montarObjeto() {
-      if (this.flagCliente) {
-        this.editedItem = {
-          idCliente: -1,
-          numbernombre: null,
-          cif: null,
-          direccion: null,
-          codigoPostal: null,
-          localidad: null,
-          provincia: null,
-          pais: null,
-          telefono1: null,
-          telefono2: null,
-          web: null,
-          exCliente: false,
-          empleadoTAM: null,
-          tipoCliente: null,
-          sector: null,
-        }
-      }
     },
   },
   computed: {

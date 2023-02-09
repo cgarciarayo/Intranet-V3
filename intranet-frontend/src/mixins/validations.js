@@ -7,7 +7,9 @@ import { i18n } from '@/plugins/i18n'
  * @type {RegExp}
  */
 // eslint-disable-next-line
-const emailRegex = /.+@futurespace.(com|es)$/
+const emailFuture = /.+@futurespace.(com|es)$/
+
+const emailRegex = /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
 /**
  * Alphabetic regex
  * @type {RegExp}
@@ -142,6 +144,7 @@ const validations = {
     alphabetic: value => alphabeticRegex.test(value) || i18n.t('lAlphabetic'),
     alphanumeric: value => alphanumericRegex.test(value) || i18n.t('lAlphaNumeric'),
     alphanumericPlus: value => alphanumericPlusRegex.test(value) || i18n.t('lAlphaNumeric'),
+    emailFuture: value => emailFuture.test(value) || i18n.t('lEmailRequired'),
     email: value => emailRegex.test(value) || i18n.t('lEmailRequired'),
     fileSize: file => (file && file.size < 1048576) || i18n.t('validations.fileSize'),
     probability: value => (probabilityRegex.test(value) && (value.length <= 4) && (Number(value.substr(0,value.length - 1)) <= 100)) || i18n.t('lBadProbability'),
