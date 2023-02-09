@@ -60,8 +60,7 @@ public class ContactoController {
 
             ctContactos.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
             CtContactos retrievedContactos = contactosService.createContacto(ctContactos);
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), StringUtils.EMPTY))
-                    .body(retrievedContactos);
+            return ResponseEntity.ok().body(retrievedContactos);
 
         } catch (IntranetException e) {
             log.error(e);
@@ -90,9 +89,7 @@ public class ContactoController {
             log.info(LogConstants.LOG_UPDATE_CTCONTACTO, userLogin, RequestMethod.POST);
 
             CtContactos retrievedContactos = contactosService.updateContacto(ctContactos);
-            return ResponseEntity.ok()
-                    .headers(HeaderUtil.createEntityCreationAlert(CtContactos.class.getName(), StringUtils.EMPTY))
-                    .body(retrievedContactos);
+            return ResponseEntity.ok().body(retrievedContactos);
         } catch (IntranetException e) {
             log.info(e);
             throw e;
