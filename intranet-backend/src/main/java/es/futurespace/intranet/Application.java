@@ -69,6 +69,6 @@ public class Application {
         // Setting Spring Boot SetTimeZone
         TimeZone.setDefault(TimeZone.getTimeZone(timeZone.getID()));
 
-        log.info("Set " + timeZone.getID() + " as time zone by default");
+        log.info("Set {} as time zone by default", timeZone.getID());
     }
 }

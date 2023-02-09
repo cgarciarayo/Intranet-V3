@@ -5,7 +5,6 @@ import es.futurespace.intranet.dto.ia.ImputacionesEmpleadoDTO;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.service.ia.IaImputacionesHorasService;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
 import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import lombok.extern.log4j.Log4j2;
@@ -40,12 +39,7 @@ public class IaImputacionesHorasController {
                                                          @RequestParam Date fechaFin,
                                                          @RequestParam(required = false) List<Integer> idProyecto,
                                                          @RequestParam(required = false) List<Integer> idUnidadEjecucion) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        List<ImputacionesEmpleadoDTO> ias = imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion);
-        return new ResponseEntity<>(ias, HttpStatus.OK);
+        return new ResponseEntity<>(imputacionesHorasService.searchIasEmployee(idCiaEmpleado, fechaInicio, fechaFin, idProyecto, idUnidadEjecucion), HttpStatus.OK);
     }
 
     /**
@@ -59,8 +53,12 @@ public class IaImputacionesHorasController {
      * @param response          El response entity
      * @return The modelAndView of the Excel
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_JEFE_PROYECTO') " +
-            "OR hasRole('ROLE_MANAGER') OR hasRole('ROLE_DIRECTOR') OR hasRole('ROLE_VALIDADOR')")
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "','"
+            + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "','"
+            + AuthoritiesConstants.PROJECT_LEADER + "','"
+            + AuthoritiesConstants.MANAGER + "','"
+            + AuthoritiesConstants.DIRECTOR + "','"
+            + AuthoritiesConstants.VALIDADOR + "')")
     @PostMapping(value = ApiConstants.IMPUTACIONESHORASCONTROLLER_EXPORTARIASEMPLEADO_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaIAsEmpleadoExcel(@RequestParam Integer idCiaEmpleado,
                                                     @RequestParam Date fechaInicio,
