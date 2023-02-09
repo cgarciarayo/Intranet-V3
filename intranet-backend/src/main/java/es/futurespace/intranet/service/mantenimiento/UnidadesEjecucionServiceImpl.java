@@ -70,7 +70,7 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
         CtUnidadesEjecucion oldUnidadEjecucion = unidadEjecucionRepository.findById(unidadEjecucion.getIdUnidadEjecucion())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.EU_NOT_FOUND));
         // comprobar que el nuevo nombre no existiese anteriormente
-        if (unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
+        if (!unidadEjecucion.getNombre().equals(oldUnidadEjecucion.getNombre()) && unidadEjecucionRepository.existsByNombre(unidadEjecucion.getNombre())) {
             throw new IntranetException(ErroresEnum.EU_ALREADY_EXISTS);
         }
         PropertyUtils.copyNonNullProperties(unidadEjecucion, oldUnidadEjecucion);
@@ -89,13 +89,12 @@ public class UnidadesEjecucionServiceImpl implements UnidadesEjecucionService {
     public Page<UnidadesEjecucionDTO> getUnidadesEjecicion(Boolean activos, Pageable pageable, String userTextFilter) {
         Page<UnidadesEjecucionDTO> unidadesEjecucionDTOPage;
         Page<CtUnidadesEjecucion> unidadesEjecucions;
-        if(activos){
+        if(Boolean.TRUE.equals(activos)){
             unidadesEjecucions = unidadEjecucionRepository.getUnidadesEjecucionActivas(pageable, userTextFilter);
-            unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
         }else{
             unidadesEjecucions = unidadEjecucionRepository.getTodasLasUnidadesEjecucion(pageable, userTextFilter);
-            unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
         }
+        unidadesEjecucionDTOPage = this.setEmpleadosPaginados(unidadesEjecucions);
         return unidadesEjecucionDTOPage;
     }
 

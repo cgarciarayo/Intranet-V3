@@ -17,7 +17,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.annotation.Secured;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -83,7 +82,7 @@ public class UnidadesEjecucionController {
             Pageable pageable,
             Boolean activos,
             @RequestParam(value = "userTextFilter", required = false,
-                    defaultValue = "") String userTextFilter )
+                    defaultValue = "") String userTextFilter)
             throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
@@ -110,8 +109,7 @@ public class UnidadesEjecucionController {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
-        return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion().toString()))
-                .body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
+        return ResponseEntity.ok().body(unidadesEjecucionService.updateUnidadEjecucion(unidadEjecucion));
     }
 
     /**
@@ -201,7 +199,7 @@ public class UnidadesEjecucionController {
             CtUnidadesEjecucion retrievedUnidadEjecucion = unidadesEjecucionService.activarUnidadEjecucion(unidadEjecucion);
             return ResponseEntity.ok().headers(HeaderUtil.createEntityUpdateAlert(CtUnidadesEjecucion.class.getName(), unidadEjecucion.getIdUnidadEjecucion().toString())).body(retrievedUnidadEjecucion);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }
