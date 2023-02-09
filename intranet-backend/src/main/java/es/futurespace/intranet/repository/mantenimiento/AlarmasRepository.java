@@ -17,7 +17,7 @@ import java.util.List;
 @Transactional
 public interface AlarmasRepository extends JpaRepository<AlAlarmas, Integer> {
     @Query("SELECT alarma FROM AlAlarmas alarma WHERE (alarma.fechaBaja IS NULL) AND (alarma.periodicidad > 0)")
-    Page<AlAlarmas> findAllActivas(Pageable pageable, @Param("userTextFilter") String userTextFilter);
+    List<AlAlarmas> findAllActivas();
 
     List<AlAlarmas> findByEstado(Boolean estado);
 
