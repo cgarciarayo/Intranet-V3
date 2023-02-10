@@ -59,7 +59,7 @@ public class TiposActividadServiceImpl implements TiposActividadService {
         CtTiposActividad oldTipoActividad = tiposActividadRepository.findById(ctTiposActividad.getIdTipoActividad())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_NOT_FOUND));
         // comprobar que el nuevo nombre no existiese anteriormente
-        if (tiposActividadRepository.existsByNombre(ctTiposActividad.getNombre())) {
+        if (tiposActividadRepository.existsByNombre(ctTiposActividad.getNombre()) && !ctTiposActividad.getNombre().equals(oldTipoActividad.getNombre())) {
             throw new IntranetException(ErroresEnum.TIPO_ACTIVIDAD_ALREADY_EXISTS);
         }
         // copiamos las propiedades modificadas
