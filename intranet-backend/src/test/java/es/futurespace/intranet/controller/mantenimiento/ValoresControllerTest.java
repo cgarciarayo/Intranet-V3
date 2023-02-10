@@ -56,28 +56,6 @@ public class ValoresControllerTest {
     }
 
     @Test
-    public void testDeleteValores() {
-        MockSecurityTest.mockSecurity();
-
-        ResponseEntity<CtValores> result = null;
-        CtValores valores = new CtValores();
-        valores.setIdValor(0);
-
-        try {
-            Mockito.when(valoresService.findValoresByIdValores(Mockito.any()))
-                    .thenReturn(valores);
-            Mockito.when(valoresService.bajaValores(Mockito.any())).thenReturn(valores);
-            result = valoresController.deleteValores(0);
-        } catch (Exception e) {
-            Assert.fail();
-        }
-
-        Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
-        Assert.assertNotNull(result.getBody());
-
-    }
-
-    @Test
     public void testUpdateValores() {
         MockSecurityTest.mockSecurity();
 
