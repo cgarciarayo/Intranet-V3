@@ -78,12 +78,15 @@ public class TipoClienteServiceImpl implements TipoClienteService {
     @Override
     public CtTiposCliente updateTipoCliente(CtTiposCliente tipoCliente) throws IntranetException {
         CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_DESARROLLO_NOT_FOUND));
-        if (tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
-            throw new IntranetException(new IntranetException(ErroresEnum.TIPO_DESARROLLO_ALREADY_EXIST));
+                .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
+        // comprobar que el nombre sea distinto que el anterior
+        if (!Objects.equals(tipoCliente.getNombre(), oldTipoCliente.getNombre()) && tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
+            throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
         }
-        PropertyUtils.copyNonNullProperties(tipoCliente, oldTipoCliente);
+        // insertamos el usuario que la está realizando la modificación
         oldTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        oldTipoCliente.setNombre(tipoCliente.getNombre());
+        // actualizamos el objeto en base de datos
         return tipoClienteRepository.save(oldTipoCliente);
     }
 
