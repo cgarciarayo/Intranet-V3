@@ -96,6 +96,7 @@
                                       :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
                                       :label="$t('lStartDate')"
                                       :rules="[rules.val.required]"
+                                      v-model="editedAlarm.fechaInicio"
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
@@ -116,6 +117,7 @@
                             :value="tiempoInicio"
                             :rules="[rules.val.required]"
                             append-icon="access_time" :label="$t('lInitialHour')"
+                            v-model="editedAlarm.tiempoInicio"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
                       </template>
@@ -455,7 +457,6 @@ export default {
      * @param item item de la tabla
      */
     editItem(item) {
-      console.log('activado')
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
@@ -468,7 +469,6 @@ export default {
         this.dialogEventEdit = true
       }
       this.editAlarm = true
-
       this.openCloseDialog()
     },
     /**
@@ -657,7 +657,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-              this.getAlarms(this.filterActive)
+      this.getAlarms(this.filterActive)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
@@ -677,8 +677,8 @@ export default {
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false,false)
             })
-      }
-    },
+    }
+  },
     /**
      * Metodo que valida los requisitos al crear una alarma
      * @returns {*}
@@ -721,5 +721,5 @@ export default {
    height: 35px !important;
    margin-top: 7px !important;
    font-weight: bold;
- }
+}
 </style>
