@@ -50,19 +50,11 @@ public class CompaniaServiceImpl implements CompaniaService {
      */
     @Override
     public Page<CoCompania> getCompaniaPageable(Pageable pageable, String userTextFilter) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
         try {
-            Page<CoCompania> companias = companiaRepository.findCoCompaniaPageable(pageable.previousOrFirst(),
-                    userTextFilter);
-            return new PageImpl<>(companias.getContent().stream().map(
-                            CompaniasUtil::generarCompania)
-                    .collect(Collectors.toList()),
-                    pageable, companias.getTotalElements());
-
-
+            return companiaRepository.findCoCompaniaPageable(pageable, userTextFilter);
         } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            log.error(LOG_ERROR_RESPONSE, SecurityUtils.getCurrentUserLogin(), e.getClass().getSimpleName(), e.getMessage());
             throw e;
         }
     }
