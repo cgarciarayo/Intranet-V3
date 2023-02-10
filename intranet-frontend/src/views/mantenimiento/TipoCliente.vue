@@ -230,7 +230,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
-        tipoclientesService.createTipoCliente(this.editedItem)
+        tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
             this.resetearEditedItem()
