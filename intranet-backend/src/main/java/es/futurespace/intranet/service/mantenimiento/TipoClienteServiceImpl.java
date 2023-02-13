@@ -1,9 +1,11 @@
 package es.futurespace.intranet.service.mantenimiento;
 
 import es.futurespace.intranet.entity.mantenimiento.CtTiposCliente;
+import es.futurespace.intranet.entity.mantenimiento.CtTiposDesarrollo;
 import es.futurespace.intranet.exception.IntranetException;
 import es.futurespace.intranet.repository.mantenimiento.TipoClienteRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.PropertyUtils;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -78,15 +80,12 @@ public class TipoClienteServiceImpl implements TipoClienteService {
         CtTiposCliente oldTipoCliente = tipoClienteRepository.findById(tipoCliente.getIdTipoCliente())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.TIPO_CLIENTE_NOT_FOUND));
         // comprobar que el nombre sea distinto que el anterior
-        if (!Objects.equals(tipoCliente.getNombre(), oldTipoCliente.getNombre())) {
-            oldTipoCliente.setNombre(tipoCliente.getNombre());
-        }
-        // comprobar que el nuevo nombre no existiese anteriormente
-        if (tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
+        if (!Objects.equals(tipoCliente.getNombre(), oldTipoCliente.getNombre()) && tipoClienteRepository.existsByNombre(tipoCliente.getNombre())) {
             throw new IntranetException(ErroresEnum.TIPO_CLIENTE_ALREADY_EXIST);
         }
         // insertamos el usuario que la está realizando la modificación
         oldTipoCliente.setIdCiaUsuarioModi(principal.getLoggedIdCia());
+        oldTipoCliente.setNombre(tipoCliente.getNombre());
         // actualizamos el objeto en base de datos
         return tipoClienteRepository.save(oldTipoCliente);
     }

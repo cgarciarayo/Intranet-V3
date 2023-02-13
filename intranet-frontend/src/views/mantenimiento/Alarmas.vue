@@ -87,7 +87,7 @@
                   </v-col>
                   <!-- Campo de fecha de inicio-->
                   <v-col cols="12" md="4">
-                    <v-menu class="px-4 ma-4" v-model="modalDate"
+                    <v-menu class="px-4 ma-4" v-model="modalDate" 
                             ref="fechaInicio" :close-on-content-click="false"
                             transition="scale-transition" offset-y min-width="auto">
                       <template v-slot:activator="{ on, attrs }">
@@ -96,11 +96,12 @@
                                       :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
                                       :label="$t('lStartDate')"
                                       :rules="[rules.val.required]"
+                                      v-model="editedAlarm.fechaInicio"
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
-                      <v-date-picker v-model="fechaInicio"
-                                     width="300" locale="es-ES" :first-day-of-week="1"
+                      <v-date-picker v-model="editedAlarm.fechaInicio" 
+                                     width="300" locale="es-ES" :first-day-of-week="1" 
                                      show-current @input="modalDate = false">
                       </v-date-picker>
                     </v-menu>
@@ -115,11 +116,12 @@
                             class="text-field-class" outlined
                             :value="tiempoInicio"
                             :rules="[rules.val.required]"
+                            v-model="editedAlarm.tiempoInicio"
                             append-icon="access_time" :label="$t('lInitialHour')"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
                       </template>
-                      <v-time-picker width="300" locale="es-ES" v-model="tiempoInicio"
+                      <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
                                      @input="modalTime = false" format="ampm">
                       </v-time-picker>
                     </v-menu>
@@ -420,6 +422,7 @@ export default {
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
+
     desactivarSpinner(){
       this.dialogLoadSpinner = false
     },
@@ -455,7 +458,6 @@ export default {
      * @param item item de la tabla
      */
     editItem(item) {
-      console.log('activado')
       this.editedIndex = this.elements.indexOf(item)
       this.editedAlarm = Object.assign({}, item)
 
@@ -468,7 +470,6 @@ export default {
         this.dialogEventEdit = true
       }
       this.editAlarm = true
-
       this.openCloseDialog()
     },
     /**
@@ -657,7 +658,7 @@ export default {
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-              this.getAlarms(this.filterActive)
+      this.getAlarms(this.filterActive)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
@@ -673,12 +674,11 @@ export default {
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
-
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false,false)
             })
-      }
-    },
+    }
+  },
     /**
      * Metodo que valida los requisitos al crear una alarma
      * @returns {*}
@@ -721,5 +721,5 @@ export default {
    height: 35px !important;
    margin-top: 7px !important;
    font-weight: bold;
- }
+}
 </style>

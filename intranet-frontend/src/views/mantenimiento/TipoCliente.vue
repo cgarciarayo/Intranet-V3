@@ -127,9 +127,7 @@ export default {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
-        this.nuevo = true
-      } else this.nuevo = false
+      this.nuevo = this.editedIndex === -1;
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
@@ -218,7 +216,7 @@ export default {
     },
     addTipoCliente (editedItem) {
       this.editedItem = editedItem
-      if (!this.editedItem.idTipoCliente) {
+      if (this.editedIndex === -1) {
         tipoclientesService.createTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
@@ -230,7 +228,7 @@ export default {
                 this.$t('e' + error.response.headers["errorKey"]),false, false)
           })
       } else {
-        tipoclientesService.createTipoCliente(this.editedItem)
+        tipoclientesService.updateTipoCliente(this.editedItem)
           .then(() => {
             this.getAllTipoCliente()
             this.resetearEditedItem()
