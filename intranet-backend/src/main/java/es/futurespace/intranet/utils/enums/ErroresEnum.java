@@ -227,7 +227,7 @@ public enum ErroresEnum {
     INVALID_ID_COMMITMENT("1633", "Invalid commitment id"),
 
     //Empleados (1640-1649)
-    ID_CIA_ALREADY_EXISTS("1640", "company id already exists"),
+    ID_CIA_ALREADY_EXISTS("1640", "employee id already exists"),
     HOURS_PER_WEEK_NULL("1641", "null hours per week"),
     EMPLOYEE_JOINING_DATE_NULL("1642", "null employee joining date"),
     ID_CIA_MANAGER_NULL("1643", "null company id of employee's manager"),

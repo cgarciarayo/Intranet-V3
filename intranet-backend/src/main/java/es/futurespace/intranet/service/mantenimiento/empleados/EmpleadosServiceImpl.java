@@ -194,7 +194,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         try {
             Integer idCiaNuevoEmpleado = empleado.getIdCiaEmpleado();
             // Comprueba que no exista previamente un empleado con ese idCia
-            boolean empleadoExiste = employeeExists(idCiaNuevoEmpleado, Constants.CREATE);
+            boolean empleadoExiste = empleadosRepository.existsByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
             // Realiza la operación de guardado si el empleado no existe previamente
             if (!empleadoExiste) {
@@ -216,8 +216,8 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 /* Comprueba si al nuevo empleado se le han incluido días de vacaciones y
                  de ser así, se suman al contador "diasVacacionesTotal"
                  */
-                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente();
-                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado();
+                Integer diasVacacionesPresente = empleado.getDiasVacacionesPresente() != null ? empleado.getDiasVacacionesPresente(): 0;
+                Integer diasVacacionesPasado = empleado.getDiasVacacionesPasado()!= null ? empleado.getDiasVacacionesPasado(): 0;
                 Integer diasVacacionesTotales = diasVacacionesPresente + diasVacacionesPasado;
                 if (diasVacacionesTotales > 0) {
                     empleado.setDiasVacacionesTotal(diasVacacionesTotales);
@@ -248,7 +248,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
                 log.info(LogConstants.LOG_INFO_CREATE_EMPLOYEE);
             }
             // Comprueba que el nuevo empleado ya se ha guardado
-            boolean empleadoCreado = employeeExists(idCiaNuevoEmpleado, Constants.CONFIRM);
+            boolean empleadoCreado = empleadosRepository.existsByIdCiaEmpleado(idCiaNuevoEmpleado);
 
             if (empleadoCreado) {
                 // Parámetros necesarios para asignarle el rol por defecto
@@ -279,7 +279,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
      */
     public EmEmpleados updateIdCiaManagerEmployee(Integer idCiaEmpleado, Integer idCiaManager, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
-            if (employeeExists(idCiaEmpleado, Constants.UPDATE) && employeeExists(idCiaManager, Constants.UPDATE)) {
+            if (empleadosRepository.existsByIdCiaEmpleado(idCiaEmpleado) && empleadosRepository.existsByIdCiaEmpleado(idCiaManager)) {
                 empleadosRepository.updateIdCiaManagerEmpleado(idCiaManager, userUidCia, new Timestamp(System.currentTimeMillis()), idCiaEmpleado);
                 log.info(Constants.EMPLEADOS_INFO);
             }
@@ -304,7 +304,7 @@ public class EmpleadosServiceImpl implements EmpleadosService {
             // idCia del empleado que se va a actualizar
             Integer idCiaEmpleadoActualizado = empleado.getIdCiaEmpleado();
             // Comprueba que el empleado a actualizar exista
-            boolean empleadoExiste = employeeExists(idCiaEmpleadoActualizado, Constants.UPDATE);
+            boolean empleadoExiste = empleadosRepository.existsByIdCiaEmpleado(empleado.getIdCiaEmpleado());
 
             if (empleadoExiste) {
                 // Valida que no haya nulos en los campos obligatorios
@@ -390,44 +390,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         }
     }
 
-    /**
-     * Método que comprueba si un empleado ya existe y dependiendo de la operación, realiza una acción.
-     * Operación de alta: Si el idCia ya existe, lanza una excepción. Si no existe, devuelve "false" y continúa
-     * el proceso de alta
-     * Operación de actualización: Si el idCia ya existe, devuelve "true" y continúa con el proceso de actualización.
-     * En caso de que el idCia no exista, salta una excepción
-     *
-     * @param idCiaEmpleado idCia del Empleado que se da de alta o actualiza
-     * @param operation     operación que se está realizando en la comprobación: alta o actualización de un empleado
-     * @return devuelve true o false en función del resultado y de la operación
-     * @throws IntranetException excepción que salta cuando no se encuentra
-     */
-    private boolean employeeExists(Integer idCiaEmpleado, String operation) throws IntranetException {
-        EmEmpleados empleadoExistente;
-        boolean empleadoExiste = false;
-        try {
-            empleadoExistente = empleadosRepository.findByIdCiaEmpleado(idCiaEmpleado)
-                    .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-            if (empleadoExistente != null && (operation.equals(Constants.UPDATE) || operation.equals(Constants.CONFIRM))) {
-                empleadoExiste = true;
-                log.info(Constants.EMPLEADOS_INFO2);
-            } else if (empleadoExistente == null && operation.equals(Constants.CREATE)) {
-                log.info(LogConstants.LOG_ERROR_COMPANY_ID_FREE, idCiaEmpleado);
-            } else if (empleadoExistente != null && operation.equals(Constants.CREATE)) {
-                throw new IntranetException(ErroresEnum.ID_CIA_ALREADY_EXISTS);
-            } else {
-                throw new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND);
-            }
-        } catch (Exception e) {
-            if (operation.equals(Constants.UPDATE)) {
-                log.error(LogConstants.LOG_ERROR_EMPLOYEE_NOT_FOUND, idCiaEmpleado, e);
-            } else {
-                log.error(LogConstants.LOG_ERROR_COMPANY_EXIST, idCiaEmpleado, e);
-            }
-            throw e;
-        }
-        return empleadoExiste;
-    }
 
     public Integer bajaEmpleado(Integer id, Integer userUidCia, String userLoggedIn) throws IntranetException {
         try {
@@ -890,30 +852,6 @@ public class EmpleadosServiceImpl implements EmpleadosService {
         if (email == null) {
             log.error(LogConstants.LOG_EMAIL_NULL, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
             throw new IntranetException(ErroresEnum.EMAIL_NULL);
-        }
-        // Valida que el email no esté siendo utilizado en un empleado activo
-        else {
-            List<Object> listaEmailsEmpleadosActivos = new ArrayList<>();
-
-            // Obtiene la lista de emails de empleados activos para el alta
-            if (operation.equals(Constants.CREATE)) {
-                listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployees();
-            }
-            /* Obtiene la lista de emails de empleados activos para la actualización, excluyendo el que
-            hay  guardado previamente antes de la actualización.
-
-            Esto evita que se dé un falso positivo cuando se va a actualizar un empleado
-             */
-            else if (operation.equals(Constants.UPDATE)) {
-                listaEmailsEmpleadosActivos = empleadosRepository.getEmailsListOfActivesEmployeesExceptIdCiaEmpleado(idCiaEmpleado);
-            }
-
-            boolean emailExiste = listaEmailsEmpleadosActivos.contains(email);
-
-            if (emailExiste) {
-                log.error(LogConstants.LOG_EMAIL_EXIST, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());
-                throw new IntranetException(ErroresEnum.EMAIL_ALREADY_EXISTS);
-            }
         }
 
         if (idPuesto == null) {
