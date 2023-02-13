@@ -42,18 +42,6 @@
         <v-row>
           <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details :label="$t('lSeeActive')"></v-checkbox>
         </v-row>
-        <!--
-        <componente-tabla-selecable
-                :headers="headers"
-                :elements="elements"
-                :search="search"
-                :item-key="itemKey"
-                :selection="singleSelection"
-                :loading-data="loadingData"
-                :selected-elements="selectedProyecto"
-                @saveObjects="saveProyectos">
-        </componente-tabla-selecable>
-        -->
         <componente-tabla-selecable-pagination
             :selection="singleSelection"
             :item-key="itemKey"
