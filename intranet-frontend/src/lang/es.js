@@ -161,6 +161,8 @@ const messages = {
     lEstadoIAs: 'Estado IA',
     lErrorAlert: 'Se ha producido un error al realizar la operación',
     lErrorAlertBankAccountValidation: 'El número de cuenta bancaria no es válido',
+    lErrorIAsameImputation: 'Proyecto ya seleccionado en la IA para dicha actividad',
+    lErrorIA: 'Erroe en la IA',
     lEU: 'Unidad de Ejecución',
     lEventAlarm: 'Evento',
     lExClient: 'Ex-Cliente',
