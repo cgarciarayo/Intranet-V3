@@ -24,7 +24,6 @@
                             :flagInitialMonth="true"
                             :flagFinalMonth="true"
                             :flagSelectorProject="true"
-                            :flagUE="true"
                             :flagCliente="true"
                             :searchFunction="getRentabilidadProyectos"
                             :exportFunction="confirmExport"

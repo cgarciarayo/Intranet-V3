@@ -781,8 +781,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
         log.info(LogConstants.LOG_MANAGER_CHECK_VALIDACION, userLoggedIn);
 
-        //Se comprueba que se tienen los roles necesarios
-        this.checkManagerPermissions();
 
         VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(
                 idSolicitud);
@@ -863,18 +861,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
-    /**
-     * Método para comprobar si el empleado tiene rol de manager
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkManagerPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_MANAGER.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_MANAGER_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 
     /**
      * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
@@ -1377,8 +1363,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
             case MANAGER:
-                //Se comprueba que se tienen los roles necesarios
-                this.checkManagerPermissions();
                 if (estado.isEmpty()) {
                     if (idEmpleadosList.isEmpty()) {
                         List<Integer> listIdCiaManager = new ArrayList<>();
@@ -1434,7 +1418,6 @@ public class VacacionesServiceImpl implements VacacionesService {
 
     @Override
     public List<VacacionesPasadasDTO> getPastVacationDays(List<Integer> idEmpleadosList, List<Integer> idManagerList) throws IntranetException {
-        this.checkManagerPermissions();
         List<EmEmpleados> emp;
         if (!idManagerList.isEmpty()) {
             idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagerList);
@@ -1479,7 +1462,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     @Override
     public ModelAndView getConsultaDiasVacacionesPasadasExcel(List<Integer> idEmpleadosList, List<Integer> idRTsList, HttpServletResponse response, String userLogged)
             throws IntranetException {
-        this.checkManagerPermissions();
         Map<String, Object> mapaAuxiliar = new HashMap<>();
         List<VacacionesPasadasDTO> result = getPastVacationDays(idEmpleadosList, idRTsList);
         mapaAuxiliar.put(CONTENIDO_LITERAL, result);

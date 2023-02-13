@@ -1118,75 +1118,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     }
                 }
             } else {
-                //Entra desde una de RT y además tiene rol de RT
-                if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
-                        listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
+                if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
 
-                    if (activos) {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findActiveProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
-                        } else {
-                            projects = proyectoRepository.findActiveProjectsSelectorByRT(page, idCiaEmpleado);
-                        }
-                    } else {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findAllProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
-                        } else {
-                            projects = proyectoRepository.findAllProjectsSelectorByRT(page, idCiaEmpleado);
-                        }
-                    }
-
-                } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
-                        && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
-
-                    if (activos) {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findActiveProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
-                        } else {
-                            projects = proyectoRepository.findActiveProjectsSelectorByRC(page, idCiaEmpleado);
-                        }
-                    } else {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findAllProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
-                        } else {
-                            projects = proyectoRepository.findAllProjectsSelectorByRC(page, idCiaEmpleado);
-                        }
-                    }
-
-                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
-
-                    if (activos) {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findActiveProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findActiveProjectsByValidador(page, idCiaEmpleado);
-                        }
-                    } else {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findAllProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findAllProjectsByValidador(page, idCiaEmpleado);
-                        }
-                    }
-
-                } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_MANAGER.getNombre())) {
-
-                    if (activos) {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findActiveProjectsByManagerByText(page, idCiaEmpleado, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findActiveProjectsByManager(page, idCiaEmpleado);
-                        }
-                    } else {
-                        if (!userTextFilter.isEmpty()) {
-                            projects = proyectoRepository.findAllProjectsByManagerByText(page, idCiaEmpleado, userTextFilter);
-                        } else {
-                            projects = proyectoRepository.findAllProjectsByManager(page, idCiaEmpleado);
-                        }
-                    }
-
-                } else {
-                    //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
                     if (activos) {
                         if (!userTextFilter.isEmpty()) {
                             projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
@@ -1200,8 +1133,77 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                             projects = proyectoRepository.findAllProjectsSelector(page);
                         }
                     }
+
                 }
-            }
+                //Entra desde una de RT y además tiene rol de RT
+                else if ((originView.equals("consultaVacaciones") || originView.equals("consultaRentabilidad") || originView.equals("consultaIAs")) &&
+                            listRoles.contains(ROLE_JEFE_PROYECTO.getNombre())) {
+
+                        if (activos) {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findActiveProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                            } else {
+                                projects = proyectoRepository.findActiveProjectsSelectorByRT(page, idCiaEmpleado);
+                            }
+                        } else {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findAllProjectsSelectorByRTByText(page, userTextFilter, idCiaEmpleado);
+                            } else {
+                                projects = proyectoRepository.findAllProjectsSelectorByRT(page, idCiaEmpleado);
+                            }
+                        }
+
+                    } else if ((originView.equals("consultaRentabilidad") || originView.equals("consultaIAs"))
+                            && listRoles.contains(ROLE_RESP_COMERCIAL.getNombre())) {
+
+                        if (activos) {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findActiveProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                            } else {
+                                projects = proyectoRepository.findActiveProjectsSelectorByRC(page, idCiaEmpleado);
+                            }
+                        } else {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findAllProjectsSelectorByRCByText(page, userTextFilter, idCiaEmpleado);
+                            } else {
+                                projects = proyectoRepository.findAllProjectsSelectorByRC(page, idCiaEmpleado);
+                            }
+                        }
+
+                    } else if (originView.equals("consultaIAs") && listRoles.contains(ROLE_VALIDADOR.getNombre())) {
+
+                        if (activos) {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findActiveProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                            } else {
+                                projects = proyectoRepository.findActiveProjectsByValidador(page, idCiaEmpleado);
+                            }
+                        } else {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findAllProjectsByValidadorByText(page, idCiaEmpleado, userTextFilter);
+                            } else {
+                                projects = proyectoRepository.findAllProjectsByValidador(page, idCiaEmpleado);
+                            }
+                        }
+
+                    } else {
+                        //En el caso de que no exista ningun rol, se accederá a la misma lógica que en el caso de que se sea admin
+                        if (activos) {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findActiveProjectsSelectorByText(page, userTextFilter);
+                            } else {
+                                projects = proyectoRepository.findActiveProjectsSelector(page);
+                            }
+                        } else {
+                            if (!userTextFilter.isEmpty()) {
+                                projects = proyectoRepository.findAllProjectsSelectorByText(page, userTextFilter);
+                            } else {
+                                projects = proyectoRepository.findAllProjectsSelector(page);
+                            }
+                        }
+                    }
+                }
+
 
             return new PageImpl<>(projects.getContent().stream().map(
                             pr -> new SelectorProyectosDTO(pr.getIdProyecto(), pr.getNombre(), pr.getFechaInicio(), pr.getFechaFin(),

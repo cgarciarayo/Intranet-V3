@@ -260,6 +260,9 @@ public interface EmpleadosRepository extends JpaRepository<EmEmpleados, Integer>
                                                               @Param("fechaFin") Date fechaFin);
 
 
+    boolean existsByIdCiaEmpleado(Integer idCiaEmpleado);
+
+
     // Obtiene un empleado por su idCia
     Optional<EmEmpleados> findByIdCiaEmpleado(Integer idCiaEmpleado);
 
