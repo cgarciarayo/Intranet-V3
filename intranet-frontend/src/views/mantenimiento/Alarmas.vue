@@ -87,7 +87,7 @@
                   </v-col>
                   <!-- Campo de fecha de inicio-->
                   <v-col cols="12" md="4">
-                    <v-menu class="px-4 ma-4" v-model="modalDate"
+                    <v-menu class="px-4 ma-4" v-model="modalDate" 
                             ref="fechaInicio" :close-on-content-click="false"
                             transition="scale-transition" offset-y min-width="auto">
                       <template v-slot:activator="{ on, attrs }">
@@ -100,8 +100,8 @@
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
-                      <v-date-picker v-model="fechaInicio"
-                                     width="300" locale="es-ES" :first-day-of-week="1"
+                      <v-date-picker v-model="editedAlarm.fechaInicio" 
+                                     width="300" locale="es-ES" :first-day-of-week="1" 
                                      show-current @input="modalDate = false">
                       </v-date-picker>
                     </v-menu>
@@ -116,12 +116,12 @@
                             class="text-field-class" outlined
                             :value="tiempoInicio"
                             :rules="[rules.val.required]"
-                            append-icon="access_time" :label="$t('lInitialHour')"
                             v-model="editedAlarm.tiempoInicio"
+                            append-icon="access_time" :label="$t('lInitialHour')"
                             v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
                       </template>
-                      <v-time-picker width="300" locale="es-ES" v-model="tiempoInicio"
+                      <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
                                      @input="modalTime = false" format="ampm">
                       </v-time-picker>
                     </v-menu>
@@ -422,6 +422,7 @@ export default {
     activarSpinner(){
       this.dialogLoadSpinner = true
     },
+
     desactivarSpinner(){
       this.dialogLoadSpinner = false
     },
@@ -673,7 +674,6 @@ export default {
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
-
               this.gestionAvisos('error',this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false,false)
             })
