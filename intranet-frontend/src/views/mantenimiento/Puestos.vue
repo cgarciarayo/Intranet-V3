@@ -183,8 +183,22 @@ export default {
       this.closeDelete()
     },
     saveItemConfirm (editedItem) {
-        this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
+      if(editedItem.conRentabilidad === true){
+        this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lProfitability'),
             true, true)
+        this.$refs.modalDialog.popUpPromise()
+            .then((result) => {
+                if (result.isConfirmed) {
+                    this.crearPuesto(editedItem)
+                    this.close()
+                } else if (result.isDismissed) {
+                  this.close()
+                }
+        })
+      }
+        else{
+        this.gestionAvisos('warning',this.$t('tWarning'),this.$t('lWithoutProfitability'),
+            true, true)}
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
                 if (result.isConfirmed) {
