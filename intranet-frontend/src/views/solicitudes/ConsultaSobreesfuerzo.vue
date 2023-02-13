@@ -154,7 +154,10 @@ export default {
             this.gestionAvisos(error, 'error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-      this.fetchSolicitudesSobreesfuerzoValidacion()
+          .finally(()=>{
+            this.fetchSolicitudesSobreesfuerzoValidacion()
+          })
+
     },
     confirmarRechazo(solicitud) {
       this.confirmaOperacionConTextArea('question',this.$t('tOverexertionReject'),this.$t('lOverexertionValidationReject'),
