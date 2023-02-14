@@ -48,7 +48,7 @@ public class MailConstants {
 
     /////////////////////////////////////////////////Módulo de vacaciones\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     public static final String INFORMATIVE_VACATION_REQUEST_MAIL = "Este correo es informativo, no requiere de ninguna accion.<br>";
-    public static final String NOT_INFORMATIVE_VACATION_REQUEST_MAIL = "Esta accion requiere de su valicacion en la web de la intranet.<br>";
+    public static final String NOT_INFORMATIVE_VACATION_REQUEST_MAIL = "Esta accion requiere de su validación en la web de la intranet.<br>";
     public static final String URGENT_VACATION_VALIDATION_MAIL_BODY = "Esta solicitud requiere de validacion inmediata ya que comienza el proximo dia laboral.<br>";
     public static final String URGENT_VACATION_VALIDATION_MAIL_SUBJET = "[URGENTE] ";
 
