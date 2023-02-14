@@ -537,6 +537,7 @@ const messages = {
     tConsultaPL: 'Consulta IA Responsable Técnico',
     tConsultaRC: 'Consulta IA Responsable Comercial',
     tConsultaValidador: 'Consulta IA Validador',
+    tConsultValidadorVacations: 'Consulta Vacaciones Validador',
     tConsultAdminCostEffectiveness: 'Consulta Rentabilidad Administración',
     tConsultAdminVacations: 'Consulta Vacaciones Administración',
     tConsultDirectorCostEffectiveness: 'Consulta Rentabilidad Director',
@@ -989,6 +990,7 @@ const messages = {
                 consults: {
                     title: "Consultas",
                     IAs: "IAs",
+                    holidays: "Vacaciones",
                   }
             },
             comercialResponsable: {
