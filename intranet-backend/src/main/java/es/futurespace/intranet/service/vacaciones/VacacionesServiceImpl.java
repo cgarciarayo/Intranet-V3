@@ -849,47 +849,6 @@ public class VacacionesServiceImpl implements VacacionesService {
     }
 
     /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-
-    /**
-     * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de Jefe Proyecto ni de administrador
-     */
-    private void checkRTPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))
-                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_PL_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de director o de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkDirectorPermissions() throws IntranetException {
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_DIRECTOR.getNombre()))
-                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_PL_ADMIN_ROLE, SecurityUtils.getCurrentUserLogin());
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
      * Método que devuelve una lista de DTOs con el objeto solicitudes de vacaciones según el estado de la solicitud
      * y sus respectivos periodos de vacaciones
      *
@@ -1177,8 +1136,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         log.info(LogConstants.LOG_RESPUESTA_PL_SOLICITUD_VACACIONES, userLoggedIn,
                 idSolicitud);
 
-        //Se comprueba que se tienen los roles necesarios
-        this.checkPLPermissions();
 
         VcSolicitudesVacaciones solicitudVacaciones = solicitudesVacacionesRepository.findByIdSolicitudVacaciones(
                 idSolicitud);
@@ -1300,20 +1257,6 @@ public class VacacionesServiceImpl implements VacacionesService {
         }
     }
 
-    /**
-     * Método para comprobar si el empleado tiene rol de PL, de validador o de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de PL, ni de validador, ni de administrador
-     */
-    private void checkPLPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))
-                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_VALIDADOR.getNombre()))
-                && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
-            log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 
     //////////////////////////////////////////////// Consultas \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
     @Override
@@ -1326,8 +1269,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                                                                                                       String estado) throws IntranetException {
         switch (originView) {
             case ADMINISTRACION:
-                //Se comprueba que se tienen los roles necesarios
-                this.checkAdminPermissions();
+
                 if (estado.isEmpty()) {
                     if (!idManagersList.isEmpty()) {
                         idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagersList);
@@ -1348,8 +1290,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
             case DIRECTOR:
-                //Se comprueba que se tienen los roles necesarios
-                this.checkDirectorPermissions();
 
                 if (estado.isEmpty()) {
                     if (idEmpleadosList.isEmpty()) {
@@ -1381,8 +1321,6 @@ public class VacacionesServiceImpl implements VacacionesService {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
             case RT:
-                //        //Se comprueba que se tienen los roles necesarios
-                this.checkRTPermissions();
                 List<Integer> idsEmpleadosPorProyectos;
                 if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
                     if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_JEFE_PROYECTO.getNombre()))) {
@@ -1422,13 +1360,8 @@ public class VacacionesServiceImpl implements VacacionesService {
         if (!idManagerList.isEmpty()) {
             idEmpleadosList = empleadosRepository.findIdsCiaEmpleadoManagerByIdCiaManager(idManagerList);
         } else if (idEmpleadosList.isEmpty()) {
-            try {
-                this.checkAdminPermissions();
-                emp = empleadosRepository.getAllActiveEmployees();
-                return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
-            } catch (IntranetException e) {
-                idEmpleadosList = empleadosRepository.findIdCiaEmpleadoByIdCiaManager(SecurityUtils.getCurrentUserUidCia());
-            }
+            emp = empleadosRepository.getAllActiveEmployees();
+            return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
         }
         emp = empleadosRepository.getAllActiveEmployeesByIdCia(idEmpleadosList);
         return emp.stream().map(e -> new VacacionesPasadasDTO(e.getIdCiaEmpleado(), e.getNombre(), e.getPrimerApellido(), e.getSegundoApellido(), e.getManager(), e.getDiasVacacionesPasado(), e.getDiasVacacionesPresente())).collect(Collectors.toList());
