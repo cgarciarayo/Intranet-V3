@@ -204,7 +204,7 @@ export default {
     },
     sendActivity (editedItem) {
       this.editedItem = editedItem
-      if (!this.editedItem.idTipoActividad) {
+      if (this.editedIndex === -1) {
         tipoActividadService.addActivity(this.editedItem)
           .then(() => {
             this.getActivities()
