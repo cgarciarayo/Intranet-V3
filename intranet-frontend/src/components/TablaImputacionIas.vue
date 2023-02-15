@@ -480,11 +480,11 @@ export default {
     proyectosSeleccionadosConActividad(){
       let proyectosSelected = []
       this.rows.forEach(pr => {
+        let idTipoActividad = pr.actividad === null ? null : pr.actividad.idTipoActividad
         proyectosSelected.push(JSON.stringify(
             {
               idProyecto: pr.idProyecto,
-              idTipoActividad: pr.actividad.idTipoActividad !== null ?
-                  pr.actividad.idTipoActividad : null
+              idTipoActividad: idTipoActividad
             }
         ))
       })
@@ -493,7 +493,8 @@ export default {
     imputacionSeleccionada(item){
       return JSON.stringify({
         idProyecto: item.idProyecto,
-        idTipoActividad: item.actividad.idTipoActividad
+        idTipoActividad: item.actividad !== null ?
+            item.actividad.idTipoActividad: null
       })
     },
 
@@ -608,7 +609,9 @@ export default {
                 if (result.data) {
 
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                  result.data.proyecto.actividad = this.imputaciones[index].actividad
+                  if(this.rows[index].actividad !== null){
+                    result.data.proyecto.actividad = this.rows[index].actividad
+                  }
                   result.data.proyecto.activities = this.proyectoOriginal.activities
                   result.data.proyecto.idEstado = 2;
 
@@ -645,10 +648,13 @@ export default {
 
         let proyectosSelected = this.proyectosSeleccionadosConActividad()
 
+
         let imputacionSeleccionada = JSON.stringify({
           idProyecto: item.idProyecto,
-          idTipoActividad: this.rows[this.indexItemSelected].actividad.idTipoActividad
+          idTipoActividad: this.rows[this.indexItemSelected].actividad === null ?
+              null : this.rows[this.indexItemSelected].actividad.idTipoActividad
         })
+
         proyectosSelected.splice(this.rows.indexOf(item), 1) //Borro el último proy que se ha metido
         if (proyectosSelected.includes(imputacionSeleccionada)) { //Verifico si este último proy que acabo de borrar existía antes
           this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false)
@@ -659,7 +665,9 @@ export default {
                 if (result.data) {
 
                   result.data.proyecto.equiposTrabajo = result.data.equiposTrabajo;
-                  result.data.proyecto.actividad = this.imputaciones[this.indexItemSelected].actividad
+                  if(this.rows[this.indexItemSelected].actividad !== null){
+                    result.data.proyecto.actividad = this.rows[this.indexItemSelected].actividad
+                  }
                   result.data.proyecto.activities = this.proyectoOriginal.activities
                   result.data.proyecto.idEstado = 2;
 
