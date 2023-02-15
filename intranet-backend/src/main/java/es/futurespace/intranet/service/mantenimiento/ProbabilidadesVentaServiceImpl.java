@@ -83,7 +83,7 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
         CtProbabilidadesVenta oldProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 
-        if (probabilidadesVentaRepository.existsByProbabilidad(ctProbabilidadesVenta.getIdProbabilidadesVenta())) {
+        if (probabilidadesVentaRepository.existsByProbabilidad(oldProbabilidadesVenta.getIdProbabilidadesVenta())) {
             throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
         }
 
@@ -109,6 +109,10 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
     public CtProbabilidadesVenta activarProbabilidadesVenta(CtProbabilidadesVenta ctProbabilidadesVenta, String userLoggedIn) throws IntranetException {
         CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
+
+        if (probabilidadesVentaRepository.existsByProbabilidad(oldCtProbabilidadesVenta.getIdProbabilidadesVenta())) {
+            throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
+        }
 
         oldCtProbabilidadesVenta.setFechaBaja(null);
         oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(null);
