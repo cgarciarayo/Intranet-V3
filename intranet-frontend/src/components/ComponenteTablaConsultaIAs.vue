@@ -69,31 +69,33 @@
             <div v-if="header.value === 'idCiaEmpleado'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
               <span style="font-weight: bold;">{{ item.idCiaEmpleado }}</span>
             </div>
-            <div v-else-if="header.value === 'empleados'" class="px-4">
+            <div v-else-if="header.value === 'empleados'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.empleados"
-                textMaxLength= 25
+                textMaxLength="17"
               ></tooltip-tabla>
 
             </div>
-            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
+            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.unidadEjecucion"
-                textMaxLength= 25
+                textMaxLength="17"
               ></tooltip-tabla>
 
             </div>
-            <div v-else-if="header.value === 'actividad' && item.actividad !== $t('lTotalHoursCalculated')" class="px-4">
+            <div v-else-if="header.value === 'actividad' && item.actividad !== $t('lTotalHoursCalculated')" class="px-4"
+                 style="width: 350px !important;">
               <tooltip-tabla
                 :tooltipText= "item.actividad"
-                textMaxLength= 25
+                textMaxLength="17"
               ></tooltip-tabla>
 
             </div>
-            <div v-else-if="header.value === 'actividad' && item.actividad === $t('lTotalHoursCalculated')" class="px-4" style="font-weight: bold">
+            <div v-else-if="header.value === 'actividad' && item.actividad === $t('lTotalHoursCalculated')" class="px-4"
+                 style="font-weight: bold; width: 300px !important">
               {{ item.actividad }}
             </div>
-            <div v-else-if="header.value === 'total'" class="text-center px-4">
+            <div v-else-if="header.value === 'total'" class="text-center px-4" style="width: 100px !important;">
               {{ item.total }}
             </div>
             <div v-else style="text-align: center"
@@ -114,24 +116,24 @@
               :class="item[header.value] !== undefined ? estadoImputaciones[getIndexColor(item[header.value].color)] : 'Ninguno'"
           >
             <div v-if="header.value === 'codigo'" class="px-4" :class="{codigoEmpleadoDark: isDark,codigoEmpleadoLight: !isDark}">
-              {{ item.codigo }}
+              <span style="font-weight: bold;">{{ item.codigo }}</span>
             </div>
-            <div v-else-if="header.value === 'nombre'" class="px-4">
+            <div v-else-if="header.value === 'nombre'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.nombre"
-                textMaxLength= 25
+                textMaxLength= "17"
               ></tooltip-tabla>
             </div>
-            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4">
+            <div v-else-if="header.value === 'unidadEjecucion'" class="px-4" style="width: 260px !important;">
               <tooltip-tabla
                 :tooltipText= "item.unidadEjecucion"
-                textMaxLength= 25
+                textMaxLength= "17"
               ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad !== 'Total horas imputadas' && item.actividad !== 'Total horas esperadas'" class="px-4">
               <tooltip-tabla
                 :tooltipText= "item.actividad"
-                textMaxLength= 25
+                textMaxLength= "17"
               ></tooltip-tabla>
             </div>
             <div v-else-if="header.value === 'actividad' && item.actividad === 'Total horas imputadas'" class="px-4" style="font-weight: bold">
@@ -247,10 +249,7 @@ export default {
 
     },
     deshabilitarPaginacion(pageCount){
-      if(pageCount==1){
-        return false
-      } else
-        return true
+      return pageCount !== 1;
     },
     getArrayNumPages(value){
       let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
@@ -274,9 +273,9 @@ export default {
       let horasJornada = this.injectedItems[this.injectedItems.length-1]
       let totalImputadoEmpleado = this.injectedItems[this.injectedItems.length-2]
       if(horasJornada[index])
-        return horasJornada[index] != totalImputadoEmpleado[index] ? 'Diferencia_horas' : ''
+        return horasJornada[index] !== totalImputadoEmpleado[index] ? 'Diferencia_horas' : ''
       else
-        return totalImputadoEmpleado[index] != 0 ? 'Diferencia_horas' : ''
+        return totalImputadoEmpleado[index] !== 0 ? 'Diferencia_horas' : ''
     }
   },
   computed:{
