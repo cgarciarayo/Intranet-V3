@@ -1028,6 +1028,22 @@ export default {
         },
       },
       advSearchSelected: false,
+      vistaSelector: '',
+    }
+  },
+  watch: {
+    //En el caso en el que cambie la ruta, se resetean los parámetros
+    '$route.params.originView': {
+      handler: function(search) {
+        if(this.vistaSelector !== search){
+          this.vistaSelector = search
+          this.selectedEmpleados = []
+          this.employeesNames = []
+          this.selectedProyecto = []
+        }
+      },
+      deep: true,
+      immediate: true
     }
   },
   methods:{

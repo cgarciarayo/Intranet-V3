@@ -40,7 +40,8 @@
           </v-col>
         </v-row>
         <v-row>
-          <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details :label="$t('lSeeActive')"></v-checkbox>
+          <v-checkbox v-model="filterActive" @change="toggleFilterCheckbox" class="ml-3" hide-details
+                      :label="$t('lSeeActive')"></v-checkbox>
         </v-row>
         <componente-tabla-selecable-pagination
             :selection="singleSelection"
@@ -82,7 +83,7 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTablaSelecablePagination from '../ComponenteTablaSelecablePagination.vue';
 
 export default {
-  name:'proyectoSelector',
+  name: 'proyectoSelector',
   components: {
     dialogAvisos,
     componenteTablaSelecablePagination
@@ -94,11 +95,11 @@ export default {
     },
     proyectoSelected: null,
 
-    pageTitle:{
+    pageTitle: {
       type: String,
       default: null
     },
-    proyectosList:{
+    proyectosList: {
       type: Array,
       default: null
     },
@@ -108,23 +109,23 @@ export default {
       default: false
     },
   },
-  data () {
+  data() {
     return {
       //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
-      usserLoggedIn:{},
+      usserLoggedIn: {},
       idCiaUsserLoggedIn: null,
       esRT: false,
-      rolesEmployee:{},
+      rolesEmployee: {},
       esAdmin: false,
       esRC: false,
       esDirector: false,
@@ -151,20 +152,56 @@ export default {
       },
 
       headers: [
-        {text: this.$t('lCode'), value: 'idProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
-        {text: this.$t('lName'), value: 'nombre', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {
+          text: this.$t('lCode'),
+          value: 'idProyecto',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          class: 'headerTableColor'
+        },
         // { text: this.$t('lCodeFather'), value: 'proyectoPadre.idProyecto', align: 'left', sortable: true, filterable: true, width: '18%' },
-        {text: this.$t('lStartDate'), value: 'fechaInicio', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
-        {text: this.$t('lEndDate'), value: 'fechaFin', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
-        {text: this.$t('lState'), value: 'estadoProyecto', align: 'left', sortable: true, filterable: true, class:'headerTableColor'},
+        {
+          text: this.$t('lStartDate'),
+          value: 'fechaInicio',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('lEndDate'),
+          value: 'fechaFin',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          class: 'headerTableColor'
+        },
+        {
+          text: this.$t('lState'),
+          value: 'estadoProyecto',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          class: 'headerTableColor'
+        },
       ],
 
       filterActive: true,
     }
   },
+
   methods: {
 
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -172,29 +209,29 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
-    toggleFilterCheckbox(){
+    toggleFilterCheckbox() {
 
       this.retrieveProyectos(this.optionsTable)
     },
-    updateFilter(){
+    updateFilter() {
       this.retrieveProyectos()
     },
-    retrieveProyectos (pageOptions){
+    retrieveProyectos(pageOptions) {
       this.elements = []
       this.loadingData = true
 
-      if(pageOptions == undefined){
+      if (pageOptions == undefined) {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 5
-      } else{
+      } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
       }
 
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
-      optionsAux.page = optionsAux.page-1
+      optionsAux.page = optionsAux.page - 1
 
       let params = {
         pageOptions: optionsAux,
@@ -204,21 +241,21 @@ export default {
       }
 
       gestionProyectosService.getSelectorProjects(params)
-          .then((response)=>{
+          .then((response) => {
 
-            if(response.data.content.length != 0){
+            if (response.data.content.length != 0) {
               this.elements = response.data.content
               this.optionsTable.totalPages = response.data.totalPages
               this.optionsTable.totalItems = response.data.totalElements
-            }else{
-              if(this.dialogProyectoSelector){
-                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"),false, false)
+            } else {
+              if (this.dialogProyectoSelector) {
+                this.gestionAvisos("warning", this.$t("tInfoAlert"), this.$t("lNoProjects"), false, false)
               }
             }
 
             this.loadingData = false
           })
-          .catch((error)=>{
+          .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
@@ -230,11 +267,11 @@ export default {
       this.selectedProyecto = this.afterSelectionProyecto
     },
     /**Almacena los elementos traídos desde el hijo */
-    saveProyectos(proyectos){
+    saveProyectos(proyectos) {
       this.selectedProyecto = proyectos
     },
     save() {
-      switch(Object.prototype.toString.call(this.selectedProyecto)) {
+      switch (Object.prototype.toString.call(this.selectedProyecto)) {
         case '[object Array]':
           // Es un arreglo
           break;
@@ -253,31 +290,43 @@ export default {
   },
 
   computed: {
-    pageTitleFinal () {
-      if (this.pageTitle == null){
+    pageTitleFinal() {
+      if (this.pageTitle == null) {
         return this.$t('tSelectProject')
-      }else {
+      } else {
         return this.pageTitle
       }
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
   watch: {
-    proyectoSelected: function(){
-      if(this.singleSelection){
+    proyectoSelected: function () {
+      if (this.singleSelection) {
         this.afterSelectionProyecto[0] = this.selectedProyecto[0] = this.proyectoSelected
-      }else{
+      } else {
         this.afterSelectionProyecto = this.selectedProyecto = this.proyectoSelected
       }
     },
-    proyectosList: function (){
+    proyectosList: function () {
       this.elements = this.proyectosList
+    },
+    //En el caso en el que cambie la ruta, se resetean los parámetros
+    '$route.params.originView': {
+      handler: function (search) {
+        if (this.vistaSelector !== search) {
+          this.vistaSelector = search
+          this.search = ''
+        }
+      },
+      deep: true,
+      immediate: true
     }
+
   },
   mounted() {
-    if(this.proyectosList != null)
+    if (this.proyectosList != null)
       this.elements = this.proyectosList
     this.retrieveProyectos()
   }

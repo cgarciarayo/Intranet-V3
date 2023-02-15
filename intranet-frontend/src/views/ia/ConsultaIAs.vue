@@ -391,6 +391,7 @@ export default {
         this.$refs.componenteCabecera.rtsSelectedIds = []
         this.$refs.componenteCabecera.selectedRTname = []
         this.$refs.componenteCabecera.managersNames = []
+          this.$refs.componenteCabecera.selectedEmpleados = []
       }
     )
   }

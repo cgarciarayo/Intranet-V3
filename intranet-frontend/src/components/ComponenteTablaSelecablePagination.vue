@@ -3,13 +3,17 @@
     <v-card elevation="0" class="rounded-xl mt-5 pa-5" tile color="background3">
       <v-row class="d-flex flex-row justify-space-between px-sm-5 mb-2">
         <v-row class="mt-3">
-          <v-subheader class="pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</v-subheader>
-          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0" style="max-width: 90px"  @update:items-per-page="updateData"></v-select>
+          <v-subheader class="pr-0 hide_element1300px">{{ this.$t('lRowsPerPage') }}</v-subheader>
+          <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0"
+                    style="max-width: 90px" @update:items-per-page="updateData"></v-select>
         </v-row>
         <v-row class="mr-0 d-flex flex-row justify-end mt-3">
-          <v-subheader class="pr-5 d-none d-md-flex hide_element1300px">{{totalItems}} {{$t('lElementsFounded')}}</v-subheader>
-          <p class="mb-0 mt-3 pr-0 hide_element1300px">{{$t('lGoToPage')}}</p>
-          <v-select disabled v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"  @update:items-per-page="updateData" ></v-select>
+          <v-subheader class="pr-5 d-none d-md-flex hide_element1300px">{{ totalItems }} {{ $t('lElementsFounded') }}
+          </v-subheader>
+          <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ $t('lGoToPage') }}</p>
+          <v-select disabled v-model="pageOptions.page" :items="getArrayNumPages(totalPages)"
+                    class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"
+                    @update:items-per-page="updateData"></v-select>
         </v-row>
       </v-row>
       <v-data-table
@@ -30,7 +34,7 @@
           class="elevation-0"
           show-select
           return-object
-          :single-select= "selection"
+          :single-select="selection"
 
           :server-items-length="totalItems"
           :option.sync="pageOptions"
@@ -64,19 +68,19 @@
         </template>
 
         <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idCiaEmpleado}}</span>
+          <span class="text_light font-weight-bold">{{ item.idCiaEmpleado }}</span>
         </template>
 
         <template v-slot:[`item.idProyecto`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idProyecto}}</span>
+          <span class="text_light font-weight-bold">{{ item.idProyecto }}</span>
         </template>
 
         <template v-slot:[`item.idUnidadEjecucion`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idUnidadEjecucion}}</span>
+          <span class="text_light font-weight-bold">{{ item.idUnidadEjecucion }}</span>
         </template>
 
         <template v-slot:[`item.idCliente`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+          <span class="text_light font-weight-bold">{{ item.idCliente }}</span>
         </template>
 
 
@@ -103,7 +107,7 @@
           :server-items-length="totalItems"
           :option.sync="pageOptions"
 
-          :single-select= "selection"
+          :single-select="selection"
           :loading-text="$t('lLoading')"
           :search="search"
           :no-reults="this.elements.length===0"
@@ -131,18 +135,18 @@
         </template>
 
         <template v-slot:[`item.idCiaEmpleado`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idCiaEmpleado}}</span>
+          <span class="text_light font-weight-bold">{{ item.idCiaEmpleado }}</span>
         </template>
         <template v-slot:[`item.idProyecto`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idProyecto}}</span>
+          <span class="text_light font-weight-bold">{{ item.idProyecto }}</span>
         </template>
 
         <template v-slot:[`item.idUnidadEjecucion`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idUnidadEjecucion}}</span>
+          <span class="text_light font-weight-bold">{{ item.idUnidadEjecucion }}</span>
         </template>
 
         <template v-slot:[`item.idCliente`]="{ item }">
-          <span class="text_light font-weight-bold">{{item.idCliente}}</span>
+          <span class="text_light font-weight-bold">{{ item.idCliente }}</span>
         </template>
 
       </v-data-table>
@@ -151,17 +155,21 @@
       <v-row class="mt-3 d-flex flex-row justify-space-between">
         <v-col cols="auto">
           <v-row>
-            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lRowsPerPage')}}</p>
-            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList" class="px-3 mx-3 mt-2 py-0 hide_element1300px" style="max-width: 90px"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ this.$t('lRowsPerPage') }}</p>
+            <v-select v-model="pageOptions.itemsPerPage" :items="itemsPerPageList"
+                      class="px-3 mx-3 mt-2 py-0 hide_element1300px" style="max-width: 90px"></v-select>
           </v-row>
         </v-col>
-        <v-col cols="auto" class="custom-pagination" >
-          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2" @input="updateData"></v-pagination>
+        <v-col cols="auto" class="custom-pagination">
+          <v-pagination v-model="pageOptions.page" :length="totalPages" :total-visible="5" class="mt-n2"
+                        @input="updateData"></v-pagination>
         </v-col>
         <v-col cols="auto" class="mr-0">
           <v-row justify="end">
-            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{this.$t('lGoToPage')}}</p>
-            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)" class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px" @change="updateData"></v-select>
+            <p class="mb-0 mt-3 pr-0 hide_element1300px">{{ this.$t('lGoToPage') }}</p>
+            <v-select v-model="pageOptions.page" :items="getArrayNumPages(totalPages)"
+                      class="px-3 mr-1 mt-2 py-0 hide_element1300px" style="max-width: 90px"
+                      @change="updateData"></v-select>
           </v-row>
         </v-col>
       </v-row>
@@ -174,57 +182,60 @@ import dateFormatting from "../mixins/dateFormatting";
 
 export default {
   name: "componenteTablaSelecable.vue",
-  mixins:[dateFormatting],
-  props:{
-    headers:{type:Array,required:true},
-    elements:{type:Array,required:true},
-    selectedElements:{type:Array},
-    search:{type:String},
+  mixins: [dateFormatting],
+  props: {
+    headers: {type: Array, required: true},
+    elements: {type: Array, required: true},
+    selectedElements: {type: Array},
+    search: {type: String},
     totalPages: {type: Number, required: true},
-    totalItems: {type: Number, required:true},
-    itemKey:{type:String, required:true},
-    selection:{type:Boolean, required:true},
-    options:{type:Object},
+    totalItems: {type: Number, required: true},
+    itemKey: {type: String, required: true},
+    selection: {type: Boolean, required: true},
+    options: {type: Object},
   },
-  data(){
-    return{
-      itemsPerPageList:[5,10,15,20],
+  data() {
+    return {
+      itemsPerPageList: [5, 10, 15, 20],
       pageOptions: {
-        page:1,
-        itemsPerPage:5,
+        page: 1,
+        itemsPerPage: 5,
       },
       objectsList: [],
       selectedObject: []
     }
   },
-  methods:{
-    toggleSelectAllItemsInAssignTable(event){
-      if(event){this.saveObjects()}
-      else{this.selectedObject = []}
+  methods: {
+    toggleSelectAllItemsInAssignTable(event) {
+      if (event) {
+        this.saveObjects()
+      } else {
+        this.selectedObject = []
+      }
     },
-    updateData(){
+    updateData() {
       this.$emit('updateData', this.pageOptions)
     },
     /**Envía al padre los objetos seleccionados en la tabla */
-    saveObjects(){
+    saveObjects() {
       this.objectsList = this.selectedObject
       this.$emit('saveObjects', this.objectsList)
     },
-    getArrayNumPages(value){
-      let range = (start, stop, step) => Array.from({ length: (stop - start) / step + 1}, (_, i) => start + (i * step));
+    getArrayNumPages(value) {
+      let range = (start, stop, step) => Array.from({length: (stop - start) / step + 1}, (_, i) => start + (i * step));
       return range(1, value, 1);
     },
   },
-  watch:{
-    selectedElements(newVal, oldVal){
-      if(newVal.length === 0 && newVal!==oldVal) {
+  watch: {
+    selectedElements(newVal, oldVal) {
+      if (newVal.length === 0 && newVal !== oldVal) {
         this.selectedObject = []
-        this.objectsList=[]
+        this.objectsList = []
       }
     },
     // en esta vista se limita al 10 el numero de empleados que se pueden seleccionar
     selectedObject(val, oldVal) {
-      if(this.$route.name === 'desgloseMensual' && val != undefined){
+      if (this.$route.name === 'desgloseMensual' && val != undefined) {
         if (val.length > 10) {
           this.$nextTick(() => {
             this.selectedObject = oldVal
@@ -232,13 +243,27 @@ export default {
         }
       }
     },
+    //En el caso en el que cambie la ruta, se resetean los parámetros
+    '$route.params.originView': {
+      handler: function (search) {
+        if (this.vistaSelector !== search) {
+          this.vistaSelector = search
+          if (this.selectedObject !== undefined) {
+            this.selectedObject = []
+          }
+        }
+      },
+      deep: true,
+      immediate: true
+    }
+
   },
-  computed:{
-    isDark(){
+  computed: {
+    isDark() {
       return this.$vuetify.theme.dark
     }
   },
-  mounted(){
+  mounted() {
     this.selectedObject = this.selectedElements
   }
 }

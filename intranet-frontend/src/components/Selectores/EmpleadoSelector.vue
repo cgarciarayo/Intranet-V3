@@ -203,6 +203,19 @@ export default {
       idCiaEmpleado: null,
     }
   },
+  watch: {
+    //En el caso en el que cambie la ruta, se resetean los parámetros
+    '$route.params.originView': {
+      handler: function(search) {
+        if(this.vistaSelector !== search){
+          this.vistaSelector = search
+          this.search = ''
+        }
+      },
+      deep: true,
+      immediate: true
+    }
+  },
   methods: {
     gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
