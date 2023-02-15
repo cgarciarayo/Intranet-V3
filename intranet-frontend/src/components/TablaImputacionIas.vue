@@ -39,6 +39,7 @@
         <td :class="{'iaRechazada': item.idEstado===4}">
           <v-text-field v-model="item.idProyecto" id="proyectname-ias-texfield" color="primary"
                         solo flat background-color="transparent" value="0"
+                        min="0"
                         class="text-field-class inputCode pl-0 mr-3"
                         @focus="setIdProyectoInput(item.idProyecto);$event.target.select()"
                         @input="verificarProyecto(item, rows.indexOf(item))">
@@ -475,7 +476,7 @@ export default {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
         this.setProjectTextField(item, index)
-      }, 700)
+      }, 500)
     },
     proyectosSeleccionadosConActividad(){
       let proyectosSelected = []
@@ -583,6 +584,10 @@ export default {
       }
     },
     setProjectTextField(item, index) {
+
+      if(isNaN(item.idProyecto) || item.idProyecto === ''){
+        item.idProyecto = 0
+      }
 
       item.idProyecto = parseInt(item.idProyecto)
       if (item.idProyecto.toString() === "0") { //En caso de que se introduzca el proy 0
