@@ -489,6 +489,7 @@ const messages = {
   tConsultaPL: 'Project Leader Consult',
   tConsultaRC: 'Sales Manager Consult',
   tConsultaValidador: 'Validator Consult',
+  tConsultValidadorVacations: 'Validator Consult',
   tConsultAdminCostEffectiveness: 'Consult Administration Cost Effectiveness',
   tConsultAdminVacations: '',
   tConsultDirectorCostEffectiveness: 'Consult Director Cost Effectiveness',

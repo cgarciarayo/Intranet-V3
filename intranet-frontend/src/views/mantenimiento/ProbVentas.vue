@@ -257,7 +257,7 @@ export default {
         .then(() => {
           this.desactivaSpinner()
           this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-          this.getPositions()
+          this.getProbVentas()
         })
         .catch((error) => {
           this.gestionAvisos('error', this.$t('tErrorAlert'),

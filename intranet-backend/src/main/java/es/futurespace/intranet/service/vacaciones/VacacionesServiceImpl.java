@@ -71,6 +71,7 @@ public class VacacionesServiceImpl implements VacacionesService {
     private static final String DIRECTOR = Constants.DIRECTOR;
     private static final String MANAGER = Constants.MANAGER;
     private static final String RT = Constants.RT;
+    private static final String VALIDADOR = Constants.VALIDADOR;
     private static final String FORMATO_EXCEL = Constants.FORMATO_EXCEL;
     private static final String ESTADO = Constants.ESTADO;
     private static final String PROYECTOS = Constants.PROYECTOS_VACACIONES;
@@ -1290,6 +1291,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
             case DIRECTOR:
+            case VALIDADOR:
 
                 if (estado.isEmpty()) {
                     if (idEmpleadosList.isEmpty()) {
