@@ -491,6 +491,11 @@
             $t("menu.others.validatorsSpace.consults.IAs")
           }}</v-list-item-title>
         </v-list-item>
+        <v-list-item link to="/intranet/vacaciones/consulta/validador">
+          <v-list-item-title style="color:white">{{
+            $t("menu.others.validatorsSpace.consults.holidays")
+          }}</v-list-item-title>
+        </v-list-item>
       </v-list-group>
     </v-list-group>
     <!-- Responsable comercial -->

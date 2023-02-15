@@ -208,6 +208,8 @@ export default {
         return this.$t('tConsultRtVacations')
       case "manager":
         return this.$t('tConsultManagerVacations')
+      case "validador":
+        return this.$t('tConsultValidadorVacations') 
       default: return ''
       }
     },
