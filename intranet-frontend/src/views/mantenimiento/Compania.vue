@@ -138,6 +138,7 @@ export default {
         {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
         {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
+        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
       ],
       empleados: [],

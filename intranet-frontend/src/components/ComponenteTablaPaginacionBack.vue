@@ -204,6 +204,15 @@
           ></tooltip-tabla>
         </template>
 
+        <template v-slot:[`item.estado`]="{ item }">
+          <span v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null">
+             Activado
+          </span>
+          <span v-else>
+             Desactivado
+          </span>
+        </template>
+
         <!-- Gestión de proyectos -->
           <!--  Tooltip de nombre, cliente, estado      -->
         <template v-slot:[`item.proyecto.nombre`]="{ item }">
