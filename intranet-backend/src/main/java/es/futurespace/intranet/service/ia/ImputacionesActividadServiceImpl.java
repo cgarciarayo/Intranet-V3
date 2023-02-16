@@ -850,7 +850,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionActividadDTO.getFechaInicio().toString(),
                                 imputacionActividadDTO.getFechaFin().toString());
 
-                    } else if (proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null) {
+                    } else if (imputacion.getIdProyecto() != 0 &&
+                            proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null)
+                    {
                         EmEmpleados responsableTecnico = proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico();
                         log.info("Enviando correo a responsable técnico: " + responsableTecnico.getNombre() + ' ' + responsableTecnico.getPrimerApellido());
                         emailService.emailAvisoManagerRtIARechazadaEditada(
