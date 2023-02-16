@@ -451,7 +451,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         } else if (controlVista == 2) {
             // Comprueba que el usuario sea administrador
-            this.checkAdminPermissions();
 
             // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
             // Get calendar set to current date and time
@@ -472,10 +471,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
         } else {
             // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
-            if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+            /*if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
                 throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
                         " no puede imputar al usuario con id " + imputacionActividadDTO.getIdCiaEmpleado());
             }
+
+             */
             // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
             // Get calendar set to current date and time
             Calendar c = Calendar.getInstance();
@@ -1173,8 +1174,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         log.debug(imputacionLargoPlazo);
-        //Se comprueba que se tienen los roles necesarios
-        this.checkAdminPermissions();
 
         // Valida los datos recibidos
         this.validateImputacionActividadDTOLargoPlazo(imputacionLargoPlazo);
@@ -1739,7 +1738,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         switch (originView) {
             case ADMINISTRACION:
                 //Se comprueba que se tienen los roles de director o administración
-                this.checkDirectorOrAdminPermissions();
+
                 horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
                 if (!idManagerList.isEmpty()) {
                     ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdsManager(idManagerList, fechaInicio, fechaFin);
@@ -1759,7 +1758,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 break;
             case MANAGER:
                 //Se comprueba que se tiene el rol de manager
-                this.checkManagerPermissions();
+
                 horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
                 if (idEmpleadoList.isEmpty()) {
                     List<Integer> listIdCiaManager = new ArrayList<>();
@@ -1779,21 +1778,20 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 break;
             case RT:
                 //Se comprueba que se tiene el rol responsable técnico
-                this.checkRTPermissions();
+
                 horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
                 Integer idCiaRT = empleadoLogged.getIdCiaEmpleado(); //Id del RT
                 ias = imputacionesProyectosRepository.getActivityAllocationRequestByIdRT(fechaInicio, fechaFin, idCiaRT, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
                 break;
             case RC:
                 //Se comprueba que se tiene el rol responsable comercial
-                this.checkRCPermissions();
+
                 horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
                 Integer idCiaRC = empleadoLogged.getIdCiaEmpleado(); //Id del RC
                 ias = imputacionesProyectosRepository.getIAsByRC(fechaInicio, fechaFin, idCiaRC, idProyectoList, idEmpleadoList, idUnidadEjecucionList);
                 break;
             case VALIDADOR:
                 //Se comprueba que se tiene el rol de validador
-                this.checkValidatorPermissions();
                 horasJornadas = calendarioRepository.findWorkingHoursBetweenDates(fechaInicio, fechaFin);
                 Integer idCiaValidador = SecurityUtils.getCurrentUserUidCia();
                 if (idProyectoList.isEmpty()) {
@@ -1818,8 +1816,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     @Override
     public List<EstadoValidacionManagerDTO> getValidationsManagers(Date fechaInicio, Date fechaFin, List<Integer> idManager) throws IntranetException {
 
-        //Se comprueba que se tienen los roles necesarios
-        this.checkAdminPermissions();
 
         Set<EmEmpleados> ManagersList = periodoImputacionesRepository.getManagersStatusValidations(fechaInicio, fechaFin, idManager);
         List<EstadoValidacionManagerDTO> listaManager = new ArrayList<>();
@@ -2065,8 +2061,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                                   List<Integer> idManager, List<Integer> idRT,
                                                   HttpServletResponse response, String userLogged) throws IntranetException {
 
-        //check de permisos de administrador
-        this.checkAdminPermissions();
 
         String fechaIni = this.formatDate(fechaInicio);
         String fechaF = this.formatDate(fechaFin);
@@ -2097,102 +2091,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
     }
 
-    //////////////////////////////////////////////// Checks \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-    /**
-     * Método para comprobar si el empleado tiene rol de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de manager
-     *
-     * @throws IntranetException cuando no tiene permisos de manager
-     */
-    private void checkManagerPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_MANAGER.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de Jefe Proyecto o de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de Jefe Proyecto ni de administrador
-     */
-    private void checkRTPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_JEFE_PROYECTO.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el usuario tiene rol de responsable comercial
-     **/
-    private void checkRCPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_RESP_COMERCIAL.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_RC_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    /**
-     * Método para comprobar si el empleado tiene rol de director o de administrador
-     *
-     * @throws IntranetException cuando no tiene permisos ni de manager ni de administrador
-     */
-    private void checkDirectorOrAdminPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_DIRECTOR.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(
-                rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_ADMIN_MAN_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
-
-    private void checkValidatorPermissions() throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        EmEmpleados empleadoLogged = empleadosRepository.findByIdCiaEmpleado(SecurityUtils.getCurrentUser().getUid())
-                .orElseThrow(() -> new IntranetException(ErroresEnum.EMPLOYEE_NOT_FOUND));
-        if (empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_VALIDADOR.getIdRol())).findAny().orElse(null) == null
-                && empleadoLogged.getRoles().stream().filter(rol -> rol.getIdRol().equals(ROLE_ADMIN.getIdRol())).findAny().orElse(null) == null) {
-            log.error(LogConstants.LOG_NOT_PL_ROLE, userLoggedIn);
-            throw new IntranetException(UNAUTHORIZED_ROL);
-        }
-    }
 
     /**
      * Método para formatear las fechas
