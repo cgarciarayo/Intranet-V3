@@ -91,6 +91,7 @@ export default {
       },
       headers: [
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
+        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         {  value: 'actions', align: 'right', sortable: false, filterable: false, width: '40%' ,class: "headerTableColor"}
       ],
       defaultPosition: {

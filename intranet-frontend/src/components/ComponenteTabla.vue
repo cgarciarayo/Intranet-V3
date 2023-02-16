@@ -1259,6 +1259,15 @@
               <span>{{ $t("ttOrder") }}</span>
           </v-tooltip>
         </template>
+
+        <template v-slot:[`item.estado`]="{ item }">
+          <span v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null">
+             Activado
+          </span>
+          <span v-else>
+             Desactivado
+          </span>
+        </template>
         <!-- actions to menu for redirect -->
         <template v-if="redirect" v-slot:[`item.actions`]="{ item }">
                 <v-icon
@@ -1346,6 +1355,8 @@
             </v-list>
           </v-menu>
         </template>
+
+
 
         <template v-else-if="flagClientRent" v-slot:[`item.actions`]="{item}">
           <v-menu offset-y transition="slide-y-transition">

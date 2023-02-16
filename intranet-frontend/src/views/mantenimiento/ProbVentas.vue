@@ -95,6 +95,7 @@ export default {
       },
       headers: [
         { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%',class: "headerTableColor" },
+        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
       ],
       defaultProbVentas: {

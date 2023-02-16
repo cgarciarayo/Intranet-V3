@@ -151,7 +151,7 @@ public class ImputacionesActividadController {
             Boolean saveIA = imputacionesActividadService.saveIA(imputaciones, controlVista);
             return new ResponseEntity<>(saveIA, HttpStatus.OK);
         } catch (IntranetException e) {
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

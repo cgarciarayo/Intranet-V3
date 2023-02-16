@@ -90,6 +90,7 @@ export default {
         { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate ', align: 'left', width: '50%',class: "headerTableColor" },
         { text: this.$t('lCostpHour'), value: 'costeHora', align: 'left', sortable: false, filterable: false, width: '25%' ,class: "headerTableColor"},
         { text: this.$t('lWithProfitability'), value: 'conRentabilidad', align: 'left', width: '25%', type: 'checkbox',class: "headerTableColor"},
+        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
         { value: 'actions', align: 'right', sortable: false, filterable: false, width: '20%' ,class: "headerTableColor"}
       ],
       defaultPosition: {
