@@ -217,7 +217,7 @@ export default {
       this.dataTable = []
       this.imputacionesTotalesTodosLosProyectos = []
       let array = Object.values(data)
-
+      this.claves=[]
       for(let i = 0; i < Object.keys(array).length; i++){
         for(let j =0; j< array[i].length; j++){
           const imputaciones=[]
@@ -261,6 +261,7 @@ export default {
           nombreProyecto: array[i][0].nombreProyecto,
           cliente: array[i][0].cliente
         }
+        
         this.claves.push(infoGeneral)
         const imputacionTotalProyecto = {
           actividad: this.$t('lTotalHoursCalculated'),
