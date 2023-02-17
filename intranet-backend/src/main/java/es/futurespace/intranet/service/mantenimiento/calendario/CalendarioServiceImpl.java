@@ -250,80 +250,68 @@ public class CalendarioServiceImpl implements CalendarioService {
      */
     @Override
     public List<CaCalendarios> saveOrUpdateCalendar(List<CaCalendarios> calendariosList) throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        try {
+        CaCalendarios calendarioOld;
+        CaCalendarios calendarioAux;
+        CaTiposJornadas tipoJornadaAux;
+        CtTiposDia tipoDiaAux;
+        List<CaCalendarios> resultList = new ArrayList<>();
 
-            CaCalendarios calendarioOld;
-            CaCalendarios calendarioAux;
-            CaTiposJornadas tipoJornadaAux;
-            CtTiposDia tipoDiaAux;
-            List<CaCalendarios> resultList = new ArrayList<>();
+        for (CaCalendarios calendarioItem : calendariosList) {
 
-            log.info(LogConstants.LOG_SAVE_CALENDAR, userLoggedIn, calendariosList.size(), calendariosList);
+            // Inicializamos objetos auxilires
+            calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
+                    calendarioItem.getTipoJornada().getIdOficina(),
+                    calendarioItem.getFechaCalendario());
 
-            for (CaCalendarios calendarioItem : calendariosList) {
+            calendarioAux = new CaCalendarios();
 
-                // Validamos cada odbjeto de calendario por separado
-                validateCalendarItem(calendarioItem, userLoggedIn);
-
-                // Inicializamos objetos auxilires
-                calendarioOld = calendarioRepository.findCalendarByOfficeAndDate(
+            // Establecemos los parametros del objeto de calendario que se va a guardar / actualizar
+            if (calendarioItem.getIdTipoDia() != null) { // Se esta guardando un dia especial
+                tipoDiaAux = tiposDiaRepository.findByIdTipoDia(calendarioItem.getIdTipoDia());
+                tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
                         calendarioItem.getTipoJornada().getIdOficina(),
-                        calendarioItem.getFechaCalendario());
+                        calendarioItem.getTipoJornada().getPeriodoAplicacion(),
+                        Constants.NOMBRE_JORNADA_NORMAL);
+//                tipoJornadaAux = calendarioOld != null ? calendarioOld.getTipoJornada() : null;
 
+                calendarioAux.setTipoJornada(tipoJornadaAux);
+                calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
+                calendarioAux.setTipoDia(tipoDiaAux);
+                calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia() : null);
+            } else {                                       // Se esta guardando jornada
+                tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
+                    calendarioItem.getTipoJornada().getIdOficina(),
+                    calendarioItem.getTipoJornada().getPeriodoAplicacion(),
+                    calendarioItem.getTipoJornada().getNombre());
+                tipoDiaAux = calendarioOld != null ? calendarioOld.getTipoDia() : null;
 
-                calendarioAux = new CaCalendarios();
-
-                // Establecemos los parametros del objeto de calendario que se va a guardar / actualizar
-                if (calendarioItem.getTipoDia() != null) { // Se esta guardando un dia especial
-                    tipoDiaAux = tiposDiaRepository.findByNombre(calendarioItem.getTipoDia().getNombre());
-                    tipoJornadaAux = tiposJornadasRepository.findCaTiposJornadasByIdOficinaAndFechaAlta(
-                            calendarioItem.getTipoJornada().getIdOficina(),
-                            calendarioItem.getFechaCalendario());
-
-                    calendarioAux.setTipoJornada(tipoJornadaAux);
-                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
-                    calendarioAux.setTipoDia(tipoDiaAux);
-                    calendarioAux.setIdTipoDia(tipoDiaAux.getIdTipoDia());
-                } else {                                       // Se esta guardando jornada
-                    tipoJornadaAux = tiposJornadasRepository.findByIdOficinaAndPeriodoAplicacionAndNombre(
-                            calendarioItem.getTipoJornada().getIdOficina(),
-                            calendarioItem.getTipoJornada().getPeriodoAplicacion(),
-                            calendarioItem.getTipoJornada().getNombre());
-                    tipoDiaAux = calendarioOld != null ? calendarioOld.getTipoDia() : null;
-
-                    calendarioAux.setTipoJornada(tipoJornadaAux);
-                    calendarioAux.setIdTipoJornada(tipoJornadaAux.getIdTipoJornada());
-                    calendarioAux.setTipoDia(tipoDiaAux);
-                    calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia() : null);
-                }
-                calendarioAux.setFechaCalendario(calendarioItem.getFechaCalendario());
-
-                // Guardamos el objeto de calendario si NO existe en BD
-                if (calendarioOld == null) {
-                    calendarioAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
-                    log.info(LogConstants.LOG_SAVE_CALENDAR, userLoggedIn, calendarioAux);
-                    calendarioRepository.saveAndFlush(calendarioAux);
-
-                }
-                // Actualizamos el objeto de calendario si existe en BD
-                else {
-                    calendarioAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
-                    log.info(LogConstants.LOG_UPDATE_CALENDAR, userLoggedIn, calendarioAux, calendarioItem);
-                    calendarioRepository.updateByDate(calendarioAux.getFechaCalendario(),
-                            calendarioAux.getIdTipoDia(),
-                            calendarioAux.getIdTipoJornada(),
-                            calendarioAux.getIdCiaUsuarioModi());
-
-                }
-                resultList.add(calendarioAux);
+                calendarioAux.setTipoJornada(tipoJornadaAux);
+                calendarioAux.setIdTipoJornada(tipoJornadaAux != null ? tipoJornadaAux.getIdTipoJornada() : null);
+                calendarioAux.setTipoDia(tipoDiaAux);
+                calendarioAux.setIdTipoDia(tipoDiaAux != null ? tipoDiaAux.getIdTipoDia() : null);
             }
-            return resultList;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw e;
+            calendarioAux.setFechaCalendario(calendarioItem.getFechaCalendario());
+
+            // Guardamos el objeto de calendario si NO existe en BD
+            if (calendarioOld == null) {
+                calendarioAux.setIdCiaUsuarioAlta(SecurityUtils.getCurrentUserUidCia());
+                calendarioRepository.saveAndFlush(calendarioAux);
+
+            }
+            // Actualizamos el objeto de calendario si existe en BD
+            else {
+                calendarioAux.setIdCiaUsuarioModi(SecurityUtils.getCurrentUserUidCia());
+                calendarioRepository.updateByDate(calendarioAux.getFechaCalendario(),
+                        calendarioAux.getIdTipoDia(),
+                        calendarioAux.getIdTipoJornada(),
+                        calendarioAux.getIdCiaUsuarioModi());
+
+            }
+            resultList.add(calendarioAux);
         }
+        return resultList;
+
     }
 
     /**
