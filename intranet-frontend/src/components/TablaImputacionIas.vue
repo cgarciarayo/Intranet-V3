@@ -505,9 +505,9 @@ export default {
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
-
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     checkActivityNotNull() {
       let isNotNull = true
@@ -653,7 +653,6 @@ export default {
 
         let proyectosSelected = this.proyectosSeleccionadosConActividad()
 
-
         let imputacionSeleccionada = JSON.stringify({
           idProyecto: item.idProyecto,
           idTipoActividad: this.rows[this.indexItemSelected].actividad === null ?
@@ -661,6 +660,7 @@ export default {
         })
 
         proyectosSelected.splice(this.rows.indexOf(item), 1) //Borro el último proy que se ha metido
+        console.log(proyectosSelected)
         if (proyectosSelected.includes(imputacionSeleccionada)) { //Verifico si este último proy que acabo de borrar existía antes
           this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false)
           this.rows[this.indexItemSelected].idProyecto = 0
@@ -677,7 +677,7 @@ export default {
                   result.data.proyecto.idEstado = 2;
 
                   this.rows.splice(
-                      this.rows.indexOf(item),
+                      this.indexItemSelected,
                       1,
                       this.addDefaultDayTime(result.data.proyecto, true, true)
                   );
@@ -700,15 +700,6 @@ export default {
     },
     activitiesDisabled(item) {
       let disabled = false
-      /*
-      if(item.idTipoActividad === VACACIONES_ID ||
-          item.idTipoActividad === FIESTAS_OFICIALES_ID ||
-          item.idTipoActividad === DIAS_FUTURE_ID ||
-          item.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID){
-        disabled = true
-      }
-
-       */
 
       let actividadesSeleccionadasP0 = []
       let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0
