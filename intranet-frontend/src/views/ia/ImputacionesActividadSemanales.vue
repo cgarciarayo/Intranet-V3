@@ -49,7 +49,7 @@
     </v-card>
     <v-card color="background3" class="rounded-xl card-consultas pa-5 mb-10" elevation="0" v-if="iaRechazada">
       <v-card-title class="mx-0 px-0">
-        <v-row >
+        <v-row>
           <h3 class="ml-5 my-3">{{ $t('lActivityAllocationRejected') }}</h3>
         </v-row>
       </v-card-title>
@@ -60,9 +60,13 @@
         <div style="width: 50% !important;">
           <v-row class="ml-3 mt-3">
             <p class=" font-weight-bold ml-2">{{ $t('lEstadoIAs') }}: </p>
-            <p class="ml-2 mb-0 color-pendiente"  v-if="estadoIARechazada === 'Pendiente'">{{ estadoIARechazada }}</p>
-            <p class="ml-2 mb-0 color-completada" v-else-if="estadoIARechazada === 'Completada'">{{ estadoIARechazada }}</p>
-            <p class="ml-2 mb-0 color-rechazada"  v-else-if="estadoIARechazada === 'Rechazada'">{{ estadoIARechazada }}</p>
+            <p class="ml-2 mb-0 color-pendiente" v-if="estadoIARechazada === 'Pendiente'">{{ estadoIARechazada }}</p>
+            <p class="ml-2 mb-0 color-completada" v-else-if="estadoIARechazada === 'Completada'">{{
+                estadoIARechazada
+              }}</p>
+            <p class="ml-2 mb-0 color-rechazada" v-else-if="estadoIARechazada === 'Rechazada'">{{
+                estadoIARechazada
+              }}</p>
             <p class="ml-2 mb-0 color-modificada" v-else>{{ estadoIARechazada }}</p>
           </v-row>
         </div>
@@ -97,7 +101,7 @@
           </v-tooltip>
         </div>
       </v-row>
-      
+
       <tabla-imputacion-ias
           :rows="rowsRechazada"
           :headers="headers"
@@ -114,7 +118,7 @@
           @rows-beginning="(value) => this.rowsRechazada = value"
       ></tabla-imputacion-ias>
       <v-row>
-      
+
         <v-col cols="auto" class="mt-6"><span class="font-weight-bold">{{ $t('tNote') }}: </span>{{ $t('tMessageIA') }}
         </v-col>
       </v-row>
@@ -130,7 +134,7 @@
           <p class="ml-5 mb-0">{{ $t('lEstadoIAs') }}: </p>
           <p class="ml-2 mb-0 color-pendiente" v-if="estadoIA === 'Pendiente'">{{ estadoIA }}</p>
           <p class="ml-2 mb-0 color-completada" v-else-if="estadoIA === 'Completada'">{{ estadoIA }}</p>
-          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA}}</p>
+          <p class="ml-2 mb-0 color-completada" v-else>{{ estadoIA }}</p>
         </v-row>
         <v-row class="pa-2 mt-1">
           <v-icon color="#026FC1">mdi-calendar-multiselect</v-icon>
@@ -226,6 +230,7 @@ import {imputacionesActividadService} from "@/services/ia/imputacionesActividad.
 import tablaImputacionIas from "@/components/TablaImputacionIas"
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import DialogAvisos from "@/components/Avisos/Dialog";
+
 const ESTADO_VALIDADA = 3
 const PENDIENTE = 'Pendiente'
 
@@ -342,8 +347,8 @@ export default {
       fechas: [],
       fechasAnterior: [],
       fechasActual: [],
-      fechaInicio:'',
-      frechaFin:'',
+      fechaInicio: '',
+      frechaFin: '',
       pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
       currentWeekButton: false,
       currentWeek: true,
@@ -377,7 +382,7 @@ export default {
       diaFuture: false,
       diasFuture: [],
       diasFestivos: [],
-      diasFestivosOFuture:[]
+      diasFestivosOFuture: []
     }
   },
   computed: {
@@ -395,11 +400,10 @@ export default {
     },
   },
   methods: {
-    activaSpinner(){
+    activaSpinner() {
       this.dialogLoadSpinner = true
-      this.message = this.$t('lPerformingSearch')
     },
-    desactivaSpinner(){
+    desactivaSpinner() {
       this.dialogLoadSpinner = false
     },
     gestionAvisos(icon, title, message, persistent, buttons) {
@@ -528,6 +532,8 @@ export default {
       }
       this.remapeoPrevioAlEnvioDeDatos(false)
 
+      this.message = this.$t('lSaving')
+      this.activaSpinner()
       imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(() => {
         this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
         this.rowsBeginning = []
@@ -537,8 +543,10 @@ export default {
       }).catch((error) => {
         this.gestionAvisos('error', this.$t('tErrorAlert'),
             this.$t('e' + error.response.headers["errorKey"]), false, false)
-        //this.gestionAvisos('error',this.$t('e1104'),this.$t('e1105'),false, false)
       })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
       return true
     },
 
@@ -565,15 +573,21 @@ export default {
         this.$refs.modalDialog.popUpPromise()
             .then((result) => {
               if (result.isConfirmed) {
+                this.message = this.$t('lSaving')
+                this.activaSpinner()
                 this.remapeoPrevioAlEnvioDeDatos(true)
-                imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(() => {
-                  this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
-                  this.iaRechazada = false
-                  resolve(true)
-                }).catch(() => {
-                  this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
-                  resolve(false)
-                })
+                imputacionesActividadService.saveIA(this.imputacionActividad, 0)
+                    .then(() => {
+                      this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+                      this.iaRechazada = false
+                      resolve(true)
+                    }).catch(() => {
+                      this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+                      resolve(false)
+                    })
+                    .finally(() => {
+                      this.desactivaSpinner()
+                    })
               } else if (result.isDismissed) {
 
                 resolve(false)
@@ -615,7 +629,7 @@ export default {
 
       return true
     },
-    goLastWeek(){
+    goLastWeek() {
       this.fechaInicio = this.fechasAnterior[0]
       this.fechaFin = this.fechasAnterior[6]
       this.fechasActual = this.fechasAnterior
@@ -623,7 +637,7 @@ export default {
       this.currentWeekButton = true
       this.currentWeek = false
     },
-    goCurrentWeek(){
+    goCurrentWeek() {
       this.fechaInicio = this.fechas[0]
       this.fechaFin = this.fechas[6]
       this.fechasActual = this.fechas
@@ -639,6 +653,7 @@ export default {
       } else {
         this.goLastWeek()
       }
+      this.message = this.$t('lOnlyLoading')
       this.activaSpinner()
       imputacionesActividadService
           .getIAPorSemana(this.fechaInicio, this.fechaFin, this.user.idCiaEmpleado)
@@ -687,7 +702,7 @@ export default {
             this.idEstadoImputacion = resultIA.data.estadoImputacion.idEstadoImputacion
             this.estadoIA = resultIA.data.estadoImputacion.nombre
 
-            if(!actual) this.proveIsValidated()
+            if (!actual) this.proveIsValidated()
           })
           .catch(() => {
             this.rows.push(
@@ -738,13 +753,13 @@ export default {
       let diaSemanal = []
       let fechas = []
       let dias = {
-        L:{hora:'', tipoJornada: ''},
-        M:{hora:'', tipoJornada: ''},
-        X:{hora:'', tipoJornada: ''},
-        J:{hora:'', tipoJornada: ''},
-        V:{hora:'', tipoJornada: ''},
-        S:{hora:'', tipoJornada: ''},
-        D:{hora:'', tipoJornada: ''}
+        L: {hora: '', tipoJornada: ''},
+        M: {hora: '', tipoJornada: ''},
+        X: {hora: '', tipoJornada: ''},
+        J: {hora: '', tipoJornada: ''},
+        V: {hora: '', tipoJornada: ''},
+        S: {hora: '', tipoJornada: ''},
+        D: {hora: '', tipoJornada: ''}
       }
       if (actual) {
         fechas = this.fechasActual
@@ -762,8 +777,8 @@ export default {
         }
       })
 
-      for(let i=0; i <= 6; i++){
-        if(diaSemanal[i] === undefined){
+      for (let i = 0; i <= 6; i++) {
+        if (diaSemanal[i] === undefined) {
           diaSemanal[i] = {hora: 8, tipoJornada: 'Jornada Normal'}
         }
       }
@@ -833,7 +848,7 @@ export default {
 
     proveIsValidated() {
 
-      if(this.idEstadoImputacion !== null){
+      if (this.idEstadoImputacion !== null) {
         this.saveButton = this.idEstadoImputacion === ESTADO_VALIDADA;
       }
 
@@ -863,11 +878,11 @@ export default {
 
                   //En el caso de que se haya borrado una IA de la semana anterior se comprobará si está validada
                   //para así no permitir volver a enviar el IA
-                  if(!this.currentWeek){
+                  if (!this.currentWeek) {
                     this.proveIsValidated()
                   }
 
-                //En el caso de que la IA contenga una imputación
+                  //En el caso de que la IA contenga una imputación
                 } else if (result.isConfirmed && this.rows.length === 1) {
 
                   this.gestionAvisos('success', '', this.$t('lInformDeleteActivity'), false, false)
@@ -886,7 +901,7 @@ export default {
               this.rowsToDelete = []
               this.$refs.tablaImputaciones.rowsToDelete = []
 
-              if(!this.currentWeek){
+              if (!this.currentWeek) {
                 this.proveIsValidated()
               }
             })
@@ -1006,7 +1021,7 @@ export default {
       })
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
-    compruebaSiExistenDiasFestivosYFuture(){
+    compruebaSiExistenDiasFestivosYFuture() {
       //Verificacion dias festivos
       this.calendario.data.forEach((element) => {
         let index = this.fechasActual.indexOf(element.fechaCalendario)
@@ -1019,18 +1034,18 @@ export default {
         }
       })
     },
-    creaImputacionFestiva(fechaFestiva){
+    creaImputacionFestiva(fechaFestiva) {
 
       let diaSemanal = []
       //Objeto dias referente a la semana
       let dias = {
-        L:{hora:'', tipoJornada: ''},
-        M:{hora:'', tipoJornada: ''},
-        X:{hora:'', tipoJornada: ''},
-        J:{hora:'', tipoJornada: ''},
-        V:{hora:'', tipoJornada: ''},
-        S:{hora:'', tipoJornada: ''},
-        D:{hora:'', tipoJornada: ''}
+        L: {hora: '', tipoJornada: ''},
+        M: {hora: '', tipoJornada: ''},
+        X: {hora: '', tipoJornada: ''},
+        J: {hora: '', tipoJornada: ''},
+        V: {hora: '', tipoJornada: ''},
+        S: {hora: '', tipoJornada: ''},
+        D: {hora: '', tipoJornada: ''}
       }
 
 
@@ -1042,22 +1057,22 @@ export default {
         if (index !== -1) {
           if (fechaFestiva !== null && fechaFestiva.dia === element.fechaCalendario) {
             idTipoDia = fechaFestiva.idTipoDia
-            if(element.tipoJornada == null){
+            if (element.tipoJornada == null) {
               diaSemanal[index] = {hora: 8, tipoJornada: 'Jornada Normal'}
-            }else{
+            } else {
               //Relleno con el dia festivo o future
               diaSemanal[index] = {hora: element.tipoJornada.horas, tipoJornada: element.tipoDia.nombre}
             }
             //Relleno con los colores de tipo de jornada
-          }else if(element.tipoJornada !== null){
+          } else if (element.tipoJornada !== null) {
             diaSemanal[index] = {hora: 0, tipoJornada: element.tipoJornada.nombre}
           }
         }
       })
 
       //Relleno de los dias del perido
-      for(let i=0; i <= 6; i++){
-        if(diaSemanal[i] === undefined){
+      for (let i = 0; i <= 6; i++) {
+        if (diaSemanal[i] === undefined) {
           diaSemanal[i] = {hora: 0, tipoJornada: 'Jornada Normal'}
         }
       }
@@ -1081,15 +1096,15 @@ export default {
       let imputacion = this.addDefaultDayTime({...this.proyecto0}, true, true, false)
 
 
-      if(idTipoDia === 1){
+      if (idTipoDia === 1) {
         this.proyecto0.activities.forEach((activity) => {
-          if(activity.idTipoActividad === 13){
+          if (activity.idTipoActividad === 13) {
             imputacion.actividad = activity
           }
         })
-      }else if(idTipoDia === 2){
+      } else if (idTipoDia === 2) {
         this.proyecto0.activities.forEach((activity) => {
-          if(activity.idTipoActividad === 2){
+          if (activity.idTipoActividad === 2) {
             imputacion.actividad = activity
           }
         })
@@ -1106,11 +1121,11 @@ export default {
       this.rows.push(imputacion)
     },
 
-    resetDiasFestivos(){
+    resetDiasFestivos() {
       this.diasFestivos = [];
       this.diasFuture = []
     },
-    getIASemanaActual(){
+    getIASemanaActual() {
       //IA de la semana actual
       imputacionesActividadService.getIAPorSemana(this.fechas[0], this.fechas[6], this.user.idCiaEmpleado)
           .then((resultIA) => {
@@ -1174,7 +1189,7 @@ export default {
             this.saveButton = true
           })
     },
-    getIAsRechazadas(){
+    getIAsRechazadas() {
       //IA rechazada en el caso de que exista
       imputacionesActividadService.getIARechazada(this.fechasAnterior[0], this.fechasAnterior[6], this.user.idCiaEmpleado)
           .then((resultRechazada) => {
@@ -1224,7 +1239,7 @@ export default {
             }
           })
     },
-    cargarFechas(){
+    cargarFechas() {
       Date.prototype.GetDaysOfWeek = function (actual) {
         let fechas = []
         if (actual) {
@@ -1252,7 +1267,7 @@ export default {
       this.fechasActual = fecha.GetDaysOfWeek(true);
       this.fechasAnterior = fecha.GetDaysOfWeek(false);
     },
-    cargarInformacionNecesariaParaLasIAs(){
+    cargarInformacionNecesariaParaLasIAs() {
       //Información proyecto 0
       let today = new Date()
       proyectoService.retrieveProjectInfo(0)
@@ -1283,6 +1298,7 @@ export default {
   },
   created() {
 
+    this.message = this.$t('lOnlyLoading')
     this.activaSpinner()
 
     this.cargarFechas()

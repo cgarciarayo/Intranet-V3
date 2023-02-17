@@ -13,6 +13,11 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+    :dialog-load-spinner="dialogLoadSpinner"
+    :message="message">
+    </load-spinner>
+
     <v-data-table
         class="form"
         :headers="headers"
@@ -344,6 +349,7 @@ import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import loadSpinner from "@/components/LoadSpinner";
 
 
 const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
@@ -357,7 +363,8 @@ export default {
     proyectoSelector,
     infoProyectosImputacionActividad,
     dialogAvisos,
-    TooltipTabla
+    TooltipTabla,
+    loadSpinner
   },
   props: {
     headers: {type: Array, required: true},
@@ -384,6 +391,10 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
       rowsBeginning: null,
       indexItemSelected: null,
@@ -466,6 +477,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     verificarImputacion(item) {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
@@ -638,6 +655,10 @@ export default {
     },
     saveProyectoSelector(item) {
 
+      this.message = this.$t('lUpdating')
+      this.activaSpinner()
+      console.log('ha entrado')
+
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
@@ -692,6 +713,7 @@ export default {
         }
 
       }
+      this.desactivaSpinner()
     },
     openProyectoSelector(item, index) {
       this.indexItemSelected = index
