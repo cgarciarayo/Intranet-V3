@@ -2492,7 +2492,7 @@ export default {
       if (this.$route.params.id === undefined) {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
-        this.disabledTabs = [false, false, false, true, true]
+        this.disabledTabs = [false, false, true, true, true]
       }
     },
     dateNow() {
