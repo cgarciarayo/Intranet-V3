@@ -24,7 +24,7 @@
                         :flagSelectorEmployee="true"
                         :flagEstadosVacaciones="true"
                         :flagManagers="this.$route.params.originView === 'administraciónRRHH'"
-                        :flagSelectorProject="this.$route.params.originView === 'responsableTécnico'"
+                        :flagSelectorProject="this.$route.params.originView === 'responsableTécnico' || this.$route.params.originView === 'validador'"
                         :flagExpandDateRange="true"
                         :itemsEstadoVacaciones="estadosArray"
                         :searchFunction="searchVacations"

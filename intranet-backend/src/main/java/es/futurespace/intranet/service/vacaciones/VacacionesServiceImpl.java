@@ -1291,7 +1291,7 @@ public class VacacionesServiceImpl implements VacacionesService {
                     return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
                 }
             case DIRECTOR:
-            case VALIDADOR:
+            //case VALIDADOR:
 
                 if (estado.isEmpty()) {
                     if (idEmpleadosList.isEmpty()) {
@@ -1340,6 +1340,35 @@ public class VacacionesServiceImpl implements VacacionesService {
                     if (!idProyectos.isEmpty()) {
                         idsEmpleadosPorProyectos = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
                         for (Integer id : idsEmpleadosPorProyectos) {
+                            if (!idEmpleadosList.contains(id)) {
+                                idEmpleadosList.add(id);
+                            }
+                        }
+                    }
+                }
+                if (estado.isEmpty()) {
+                    return getAllByIdsCiaEmpleado(idEmpleadosList, fechaInicio, fechaFin);
+                } else {
+                    return getAllByIdsCiaEmpleadoAndEstado(idEmpleadosList, fechaInicio, fechaFin, estado);
+                }
+            case VALIDADOR:
+                List<Integer> idsEmpleadosPorProyectosValidador;
+                if (idEmpleadosList.isEmpty() && idProyectos.isEmpty()) {
+                    if (SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_VALIDADOR.getNombre()))) {
+                        idEmpleadosList = empleadosRepository.getAllIdCiaEmpleadoActive();
+                    } else {
+                        idProyectos = proyectoRepository.findIdsProyectoByRT(SecurityUtils.getCurrentUserUidCia());
+                        idsEmpleadosPorProyectosValidador = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                        for (Integer id : idsEmpleadosPorProyectosValidador) {
+                            if (!idEmpleadosList.contains(id)) {
+                                idEmpleadosList.add(id);
+                            }
+                        }
+                    }
+                } else {
+                    if (!idProyectos.isEmpty()) {
+                        idsEmpleadosPorProyectosValidador = empleadosRepository.findIdsCiaEmpleadosfromWorkTeamByIdProject(idProyectos);
+                        for (Integer id : idsEmpleadosPorProyectosValidador) {
                             if (!idEmpleadosList.contains(id)) {
                                 idEmpleadosList.add(id);
                             }
