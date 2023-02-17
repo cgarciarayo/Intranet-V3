@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import javax.mail.MessagingException;
 import java.sql.Date;
 import java.util.List;
 
@@ -222,20 +223,10 @@ public class CalendarioController {
     @ResponseBody
     @PutMapping(value = ApiConstants.CALENDARIOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException {
-
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
-        try {
-            log.info(LogConstants.LOG_UPDATE_CALENDARDAYS, userLogin, RequestMethod.PUT);
-
+    public ResponseEntity<List<CaCalendarios>> updateCalendar(@RequestBody List<CaCalendarios> calendariosList) throws IntranetException, MessagingException {
             List<CaCalendarios> resultList = calendarioService.saveOrUpdateCalendar(calendariosList);
             return new ResponseEntity<>(resultList, HttpStatus.OK);
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(CaCalendarios.class, calendariosList);
-        }
+
     }
 
     /**
