@@ -24,21 +24,21 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultActivity"
-                        @guardarDatos="saveItemConfirm" 
-                        :titulo="itemDialogTitle" 
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle"
                         :flagNombre="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
   </div>
 </template>
 
 <script>
-import { tipoActividadService } from '@/services/mantenimiento/tipoActividades.service'
+import {tipoActividadService} from '@/services/mantenimiento/tipoActividades.service'
 import componenteTabla from "@/components/ComponenteTabla"
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import LoadSpinner from '../../components/LoadSpinner.vue'
@@ -46,14 +46,14 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
-  components:{
+  components: {
     componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
-  data () {
+  data() {
     return {
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -63,10 +63,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       nuevo: false,
@@ -77,7 +77,7 @@ export default {
       ancho: '500px',
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedItem: {
@@ -86,9 +86,23 @@ export default {
         idCiaUsuarioAlta: -1
       },
       headers: [
-        { text: this.$t('lName'), value: 'nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor" },
-        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%' ,class: "headerTableColor"}
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lState'),
+          value: 'estado',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
       defaultActivity: {
         nombre: '',
@@ -102,7 +116,13 @@ export default {
     }
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivarSpinner() {
+      this.dialogLoadSpinner = false
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -110,42 +130,42 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     filterSearchFunction(search) {
       this.search = search
     },
-    addItem () {
+    addItem() {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
-      if(this.editedIndex === -1){
+      if (this.editedIndex === -1) {
         this.nuevo = true
       } else this.nuevo = false
       this.$refs.componenteDialogo.editedItem = this.editedItem
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    deleteItem (item) {
+    deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
-          this.$refs.modalDialog.popUpPromise()
-              .then((result) => {
-                if (result.isConfirmed) {
-                  this.deleteItemConfirm()
-                } else if (result.isDismissed) {
-                  this.closeDelete()
-                }
-              })
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm()
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+          })
     },
-    activateItem (item) {
+    activateItem(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
@@ -156,80 +176,97 @@ export default {
             }
           })
     },
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
       this.nuevo = false
       this.dialogSave = false
     },
-    closeDelete () {
+    closeDelete() {
       this.resetearEditedItem()
     },
-    deleteItemConfirm () {
+    deleteItemConfirm() {
       this.deleteActivity()
       this.closeDelete()
     },
-    saveItemConfirm (editedItem) {
+    saveItemConfirm(editedItem) {
       this.sendActivity(editedItem)
       this.close()
     },
-    getActivities () {
+    getActivities() {
       //activamos el LoadSpinner
       this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.elements = []
       tipoActividadService.retrieveActivities(this.filterActive)
-        .then((response) => {
-          this.elements = response.data
-          this.dialogLoadSpinner = false
-        })
-        .catch((error) => {
-          this.dialogLoadSpinner = false
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then((response) => {
+            this.elements = response.data
+            this.dialogLoadSpinner = false
+          })
+          .catch((error) => {
+            this.dialogLoadSpinner = false
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
-    deleteActivity () {
+    deleteActivity() {
+      this.activaSpinner()
+      this.message = this.$t('lOnlySaving')
       tipoActividadService.deleteActivity(this.editedItem.idTipoActividad)
-        .then(() => {
-          this.getActivities()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then(() => {
+            this.getActivities()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
-    sendActivity (editedItem) {
+    sendActivity(editedItem) {
       this.editedItem = editedItem
+      this.activaSpinner()
+      this.message = this.$t('lOnlySaving')
       if (this.editedIndex === -1) {
         tipoActividadService.addActivity(this.editedItem)
-          .then(() => {
-            this.getActivities()
-            this.resetearEditedItem()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+            .then(() => {
+              this.getActivities()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
       } else {
+        this.activaSpinner()
+        this.message = this.$t('lOnlySaving')
         tipoActividadService.updateActivity(this.editedItem)
-          .then(() => {
-            this.getActivities()
-            this.resetearEditedItem()
-            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos('error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]), false, false)
-          })
+            .then(() => {
+              this.getActivities()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
+            })
       }
     },
     activateTipoActividad(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activaSpinner()
       tipoActividadService.activateTipoActividad(item)
           .then(() => {
             this.getActivities()
@@ -239,31 +276,34 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          .finally(() => {
+            this.desactivarSpinner()
+          })
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultPosition)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewActivity') : this.$t('tEditActivity')
     },
     pageTitle: function () {
       return this.$route.meta.title
     },
-    filteredElements(){
+    filteredElements() {
       return this.elements.filter((element) => {
-          let toSearch = element.nombre
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
-        })
+        let toSearch = element.nombre
+        return (this.search ? !this.search.toLowerCase().split(' ').some(
+            p => !toSearch.toLowerCase().includes(p)) : ' ')
+      })
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  mounted () {
+  mounted() {
     this.getActivities()
   }
 }

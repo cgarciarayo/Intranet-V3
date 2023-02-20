@@ -38,7 +38,7 @@
                                    :call-edit="editItem"
                                    :total-pages="totalPages"
                                    :total-items="totalItems"
-                                    @updateData="retrieveClientes"
+                                   @updateData="retrieveClientes"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -73,10 +73,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       nuevo: false,
@@ -128,12 +128,56 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
-        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
-        {text: this.$t('lType') + ' ' + this.$t('lClient'), value: 'tipoCliente.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
-        {text: this.$t('lSector'), value: 'sector.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
-        {text: this.$t('lEmployeeTamSdm'), value: 'empleadoTAM', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          sortable: true,
+          filterable: true,
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lCif'),
+          value: 'cif',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          width: '10%',
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lType') + ' ' + this.$t('lClient'),
+          value: 'tipoCliente.nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lSector'),
+          value: 'sector.nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lEmployeeTamSdm'),
+          value: 'empleadoTAM',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: false,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
       empleados: [],
       selectedEmpleado: [{}],
@@ -141,25 +185,24 @@ export default {
       afterSelectionEmpleado: [{}],
     }
   },
-  
+
   methods: {
-    activaSpinner(){
+    activaSpinner() {
       this.dialogLoadSpinner = true
     },
-    desactivaSpinner(){
+    desactivaSpinner() {
       this.dialogLoadSpinner = false
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if(!this.buttonYesOrNo){
+      if (!this.buttonYesOrNo) {
         this.$refs.modalDialog.popUp()
       }
-
     },
     filterSearchFunction(userTextFilter) {
       this.userTextFilter = userTextFilter
@@ -169,8 +212,8 @@ export default {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
@@ -179,8 +222,8 @@ export default {
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
@@ -188,7 +231,6 @@ export default {
       this.dialogSave = false
     },
     saveItemConfirm(editedItem) {
-      console.log(this.editedItem)
       this.saveCliente(editedItem)
       this.close()
     },
@@ -196,10 +238,10 @@ export default {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
-      if(options === undefined){
-        options ={
-          page:1,
-          itemsPerPage:10,
+      if (options === undefined) {
+        options = {
+          page: 1,
+          itemsPerPage: 10,
           sorting: 'idCliente' + ',' + 'asc',
           userTextFilter: this.userTextFilter,
         }
@@ -207,19 +249,20 @@ export default {
       this.elements = []
 
       let optionsAux = JSON.parse(JSON.stringify(options))
-      optionsAux.page = optionsAux.page-1
-      clientesService.getClientsPageable(this.userTextFilter,optionsAux)
-            .then((response) => {
-              this.elements = response.data.content
-              this.totalPages = response.data.totalPages
-              this.totalItems = response.data.totalElements
-              this.desactivaSpinner()
-            })
-            .catch((error) => {
-              this.desactivaSpinner()
-              this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.data["errorKey"]), false, false)
-            })
+      optionsAux.page = optionsAux.page - 1
+      clientesService.getClientsPageable(this.userTextFilter, optionsAux)
+          .then((response) => {
+            this.elements = response.data.content
+            this.totalPages = response.data.totalPages
+            this.totalItems = response.data.totalElements
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.data["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -228,7 +271,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos(('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false))
+                this.$t('e' + error.response.headers["errorKey"]), false, false))
           })
     },
     retrieveTiposCliente() {
@@ -238,7 +281,7 @@ export default {
           })
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     retrieveUbicaciones() {
@@ -251,60 +294,62 @@ export default {
           .catch((error) => {
             this.desactivaSpinner()
             this.gestionAvisos('error', this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
     },
     saveCliente(editedItem) {
       this.editedItem = editedItem
-      this.message = this.$t('lSaving')
+      this.message = this.$t('lOnlySaving')
       this.activaSpinner()
       if (this.editedItem.idCliente === -1 || null) {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              this.desactivaSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
               this.resetearEditedItem()
-              this.desactivaSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
             })
       } else {
         clientesService.createCliente(this.editedItem)
             .then(() => {
               this.retrieveClientes()
-              this.desactivaSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.desactivaSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
       }
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewClient') : this.$t('tEditClient')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  created () {
+  created() {
     this.retrieveClientes()
     this.retrieveSectores()
     this.retrieveTiposCliente()

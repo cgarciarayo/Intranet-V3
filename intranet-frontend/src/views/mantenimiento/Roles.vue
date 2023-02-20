@@ -180,6 +180,12 @@ export default {
     this.getRoles()
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.getRoles()
@@ -218,14 +224,19 @@ export default {
         idCiasEmpleado.push(employee.idCiaEmpleado)
       }
       if (this.selectedRole && idCiasEmpleado.length > 0) {
+        this.activaSpinner()
+        this.message = this.$t('lSaving')
         rolesService.assignRoleToEmployees(this.selectedRole, idCiasEmpleado)
             .then(() => {
-              this.getRoles()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+              this.getRoles()
             })
         this.dialogAssignRoles = false
         this.selectedRole = ''
@@ -265,6 +276,7 @@ export default {
           this.isResponsible = 0 //Valor por defecto si el empleado no es responsable de un proyecto
         }
         //Aviso de comprobacion de que el empleado está asignado a un proyecto como RT o RC
+
         rolesService.compruebaSiResponsable(this.editedItem.idCiaEmpleado)
             .then((response) => {
               /**
@@ -277,7 +289,6 @@ export default {
                 this.$refs.modalDialog.popUpPromise()
                     .then((result) => {
                       if (result.isConfirmed) {
-                        this.dialogLoadSpinner = true
                         this.assignAndDeleteRoles(insertRoles, deleteRoles)
                       }
                       this.buttonYesOrNo = false
@@ -308,34 +319,35 @@ export default {
       }
     },
     assignAndDeleteRoles(insertRoles, deleteRoles) {
+      this.activaSpinner()
+      this.$t('lOnlySaving')
       //Asignación de roles
       rolesService.assignRolesToEmployee(this.editedItem.idCiaEmpleado, insertRoles)
           .then(() => {
             //Borrado de roles
             rolesService.deleteRolesFromEmployee(this.editedItem.idCiaEmpleado, deleteRoles)
                 .then(() => {
-                  this.dialogLoadSpinner = false
                   this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'))
                   this.isResponsible = 0
-                  this.getRoles()
                 })
                 .catch((error) => {
                   this.isResponsible = 0
-                  this.dialogLoadSpinner = false
                   this.gestionAvisos('error', this.$t('tErrorAlert'),
                       this.$t('e' + error.response.headers["errorKey"]), false, false)
-                  this.getRoles()
                 })
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+            this.getRoles()
           })
     },
     getRoles(pageOptions) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
+      this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
       this.elements = []
 
@@ -355,12 +367,13 @@ export default {
             this.elements = this.transformData(response.data.content)
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
-            this.dialogLoadSpinner = false
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
           })
     },
     returnEmpleadosForSelected(rol) {

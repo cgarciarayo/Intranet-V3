@@ -265,18 +265,17 @@ export default {
       contactosService.retrieveContacts(this.userTextFilter, optionsAux)
           .then((response) => {
             this.contacts = response.data.content
-            console.log(this.contacts)
-            // Paginacion
-            this.dialogLoadSpinner = false
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
             this.loadingData = false
 
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
           })
     },
     retrieveUbicaciones() {
@@ -291,6 +290,8 @@ export default {
           })
     },
     deleteContact() {
+      this.message = this.$t('lDeleting')
+      this.activarSpinner()
       contactosService.deleteContact(this.editedItem.idContacto, this.editedItem.cliente.idCliente)
           .then(() => {
             this.retrieveUbicaciones()
@@ -300,6 +301,9 @@ export default {
           .catch((error) => {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivarSpinner()
           })
     },
     sendContact(editedItem) {
@@ -311,29 +315,31 @@ export default {
         contactosService.addContact(this.editedItem)
             .then(() => {
               this.retrieveContacts()
-              this.desactivarSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             })
             .catch((error) => {
-              this.desactivarSpinner()
               this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
             })
       } else {
 
         contactosService.updateContact(this.editedItem)
             .then(() => {
-              this.desactivarSpinner()
               this.retrieveContacts()
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
             })
             .catch((error) => {
-              this.desactivarSpinner()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
             })
       }
     },
