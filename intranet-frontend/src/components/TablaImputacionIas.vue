@@ -653,7 +653,6 @@ export default {
 
       this.message = this.$t('lUpdating')
       this.activaSpinner()
-      console.log('ha entrado')
 
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
@@ -677,7 +676,6 @@ export default {
         })
 
         proyectosSelected.splice(this.rows.indexOf(item), 1) //Borro el último proy que se ha metido
-        console.log(proyectosSelected)
         if (proyectosSelected.includes(imputacionSeleccionada)) { //Verifico si este último proy que acabo de borrar existía antes
           this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false)
           this.rows[this.indexItemSelected].idProyecto = 0
@@ -777,7 +775,7 @@ export default {
         }
         suma += parseFloat("" + item.dias[0].L.hora.toString().replace(",", ".")) || 0
       })
-      console.log(typeof (+suma.toFixed(2)).toString().replace(".", ","))
+
       return (+suma.toFixed(2)).toString().replace(".", ",")
     },
     sumaColumnaM(items) {
