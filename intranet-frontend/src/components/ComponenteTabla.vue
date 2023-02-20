@@ -1135,7 +1135,7 @@
           ></tooltip-tabla>
         </template>
         <!--          &lt;!&ndash; Personalización de columna de boton de apagado y encendido &ndash;&gt;-->
-        <template v-if="viewAlarm" v-slot:[`item.estado`]="{ item }">
+        <template v-if="viewAlarm" v-slot:[`item.estadoAlarma`]="{ item }">
           <v-row >
             <v-col style="max-width: 70px">
               <span class="switch-estado">OFF</span>
@@ -1260,12 +1260,12 @@
           </v-tooltip>
         </template>
 
-        <template v-slot:[`item.estado`]="{ item }">
+        <template v-if="!viewAlarm" v-slot:[`item.estado`]="{ item }">
           <span v-if="item.fechaBaja === null || item.idCiaUsuarioBaja === null">
              Activado
           </span>
           <span v-else>
-             Desactivado
+            Desactivado
           </span>
         </template>
         <!-- actions to menu for redirect -->
@@ -1317,7 +1317,7 @@
           </v-tooltip>
         </template>
 
-        <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`]>
+        <template v-else-if="flagValidacionIaRtVal" v-slot:[`item.actions`] = "{item}">
           <v-menu offset-y transition="slide-y-transition">
             <template v-slot:activator="{ on }">
               <v-btn icon v-on="on">
@@ -1325,12 +1325,12 @@
               </v-btn>
             </template>
             <v-list>
-              <v-list-item @click="confirmarRechazo(obj)" v-if="callReject">
+              <v-list-item @click="confirmarRechazo(item)" v-if="callReject">
                   <v-list-item-content>
                     <v-list-item-title>{{ $t('tReject') }}</v-list-item-title>
                   </v-list-item-content>
               </v-list-item>
-              <v-list-item  @click="confirmarValidate(obj)" v-if="callAccept">
+              <v-list-item  @click="confirmarValidate(item)" v-if="callAccept">
                 <v-list-item-content>
                   <v-list-item-title>{{ $t('tValidate') }}</v-list-item-title>
                 </v-list-item-content>
@@ -1480,7 +1480,7 @@ export default {
     callDelete:{type:Function},
     search:{type:String},
     itemClass:{type:Function},
-    viewAlarm: {type: Boolean},
+    viewAlarm: {type: Boolean, default: false},
     redirect: {type: Boolean },
     flagTitleWithRent: {type: Boolean},
     flagTitleWithoutRent: {type: Boolean},
