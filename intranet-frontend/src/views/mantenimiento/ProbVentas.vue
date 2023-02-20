@@ -1,4 +1,3 @@
-
 <template>
   <div>
     <dialog-avisos
@@ -25,21 +24,21 @@
                          :add-function="addItem">
     </componente-cabecera>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultProbVentas"
-                        @guardarDatos="saveItemConfirm" 
-                        :titulo="itemDialogTitle" 
+                        @guardarDatos="saveItemConfirm"
+                        :titulo="itemDialogTitle"
                         :flagProbabilidad="true">
     </componente-dialogo>
     <componente-tabla :elements="filteredElements" :headers="headers" :call-edit="editItem"
-                      :call-delete="deleteItem" :call-active-item = "activateItem"></componente-tabla>
+                      :call-delete="deleteItem" :call-active-item="activateItem"></componente-tabla>
   </div>
 </template>
 
 <script>
-import { probVentasService } from '@/services/mantenimiento/probVentas.service'
+import {probVentasService} from '@/services/mantenimiento/probVentas.service'
 import validations from '@/mixins/validations'
 import componenteTabla from "@/components/ComponenteTabla";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
@@ -48,14 +47,14 @@ import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
 export default {
-  components:{
+  components: {
     componenteTabla,
     ComponenteCabecera,
     ComponenteDialogo,
     LoadSpinner,
     dialogAvisos
   },
-  data () {
+  data() {
     return {
       //LoadSpinner
       dialogLoadSpinner: false,
@@ -65,10 +64,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       nuevo: false,
@@ -80,7 +79,7 @@ export default {
       rules: validations,
       footerProps: {
         'items-per-page-text': this.$t('lRowsPerPage'),
-        'items-per-page-options': [5, 10, 20, { text: this.$t('lAll'), value: -1 }]
+        'items-per-page-options': [5, 10, 20, {text: this.$t('lAll'), value: -1}]
       },
       editedIndex: -1,
       editedProbVentas: {
@@ -94,9 +93,18 @@ export default {
         idCiaUsuarioBaja: 0
       },
       headers: [
-        { text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%',class: "headerTableColor" },
-        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
-        { value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%' ,class: "headerTableColor"}
+        {text: this.$t('lProbability'), value: 'probabilidad', align: 'left', width: '50%', class: "headerTableColor"},
+        {
+          text: this.$t('lState'),
+          value: 'estado',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: false,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
       ],
       defaultProbVentas: {
         idProbabilidadesVentas: -1,
@@ -111,13 +119,13 @@ export default {
     }
   },
   methods: {
-    activaSpinner(){
+    activaSpinner() {
       this.dialogLoadSpinner = true
     },
-    desactivaSpinner(){
+    desactivaSpinner() {
       this.dialogLoadSpinner = false
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -125,7 +133,7 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     filterSearchFunction(search) {
       this.search = search
@@ -133,7 +141,7 @@ export default {
     /**
      * Crea un nuevo registro en la tabla
      */
-    addItem () {
+    addItem() {
       this.nuevo = true
       this.editItem(this.editedProbVentas)
     },
@@ -141,8 +149,8 @@ export default {
      * Edita un registro de la tabla
      * @param item item de la tabla
      */
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedProbVentas = Object.assign({}, item)
       }
@@ -155,36 +163,36 @@ export default {
      * Elimina un registro de la tabla y muestra un mensaje de error o de confirmacion de la eliminacion
      * @param item item que se pretende eliminar
      */
-    deleteItem (item) {
+    deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedProbVentas = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeactivateItem'),this.$t('lDeactivateItem'),
+      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
           true, true)
-          this.$refs.modalDialog.popUpPromise()
-            .then((result) => {
-              if (result.isConfirmed) {
-                this.deleteItemConfirm(item.idProbabilidadesVenta)
-              } else if (result.isDismissed) {
-                this.closeDelete()
-              }
-        })
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.deleteItemConfirm(item.idProbabilidadesVenta)
+            } else if (result.isDismissed) {
+              this.closeDelete()
+            }
+          })
     },
-    activateItem (item) {
+    activateItem(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
-          this.$refs.modalDialog.popUpPromise()
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.activateProbVentas(item)
             } else if (result.isDenied) {
               this.isPersistent = false
             }
-      })
+          })
     },
     /**
      * Cierra el dialogo de guardar/editar un registro
      */
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedProbVentas = Object.assign({}, {})
       }
@@ -194,26 +202,26 @@ export default {
     /**
      * Cierra el dialogo de eliminar un registro, y resetea las validaciones
      */
-    closeDelete () {
+    closeDelete() {
       this.resetearEditedItem()
     },
     /**
      * LLama al metodo de eliminar un registro y cierra ese dialogo
      */
-    deleteItemConfirm (idProbabilidadesVenta) {
+    deleteItemConfirm(idProbabilidadesVenta) {
       this.deleteProbVentas(idProbabilidadesVenta)
       this.closeDelete()
     },
     /**
      * Llama al metodo de guardar/editar un registro y cierra ese dialogo
      */
-    saveItemConfirm (editedItem) {
+    saveItemConfirm(editedItem) {
       this.sendProbVentas(editedItem)
     },
     /**
      * Llama  al servicio de recoger todos las probabilidades de ventas pasandole el filtro correspondiente
      */
-    getProbVentas () {
+    getProbVentas() {
       //activamos el LoadSpinner
       this.activaSpinner()
       this.message = this.$t('lPerformingSearch')
@@ -221,105 +229,117 @@ export default {
       this.filterActive = this.$refs.componenteCabecera.filterActive
 
       probVentasService.retrieveProbVentas(this.filterActive)
-        .then((response) => {
-          this.elements = response.data
-          for(let elemento of this.elements)
-            elemento.probabilidad = String(elemento.probabilidad + '%')
+          .then((response) => {
+            this.elements = response.data
+            for (let elemento of this.elements)
+              elemento.probabilidad = String(elemento.probabilidad + '%')
             this.desactivaSpinner()
-        })
-        .catch((error) => {
-          this.desactivaSpinner()
-          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-        })
+          })
+          .catch((error) => {
+            this.desactivaSpinner()
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
     },
     /**
      * Metodo que llama al servicio de eliminar las probabilidades de ventas, mostrando un mensaje si ha ido bien o mal
      */
-    deleteProbVentas (idProbabilidadesVenta) {
+    deleteProbVentas(idProbabilidadesVenta) {
       this.message = this.$t('lDeleting')
       this.activaSpinner()
       probVentasService.deleteProbVentas(idProbabilidadesVenta)
-        .then(() => {
-          this.desactivaSpinner()
-          this.getProbVentas()
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lDeactivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-        })
+          .then(() => {
+            this.getProbVentas()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
-    activateProbVentas (item) {
-      this.message = this.$t('lSignUp')
+    activateProbVentas(item) {
+      this.message = this.$t('lActivatingItem')
       this.activaSpinner()
       item.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       probVentasService.activateProbVentas(item)
-        .then(() => {
-          this.desactivaSpinner()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-          this.getProbVentas()
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then(() => {
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+            this.getProbVentas()
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     /**
      * Metodo que llama al servicio de guardar o ediatr una probabilidad de venta en funcion de si se esstá en la ventana de guardar o de editar
      */
-    sendProbVentas (editedItem) {
+    sendProbVentas(editedItem) {
+      this.message = this.$t('lSaving')
+      this.activaSpinner()
       this.editedProbVentas = editedItem
       this.editedProbVentas.probabilidad = Number(this.editedProbVentas.probabilidad.split('%')[0])
       if (this.editedProbVentas.idProbabilidadesVentas === -1) {
         probVentasService.addProbVentas(this.editedProbVentas)
-          .then(() => {
-            this.getProbVentas()
-            this.resetearEditedItem()
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-          })
+            .then(() => {
+              this.getProbVentas()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
       } else {
         probVentasService.updateProbVentas(this.editedProbVentas)
-          .then(() => {
-            this.getProbVentas()
-            this.resetearEditedItem()
-            this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lEditAlert'), false, false)
-          })
-          .catch((error) => {
-            this.gestionAvisos( 'error', this.$t('tErrorAlert'),
-                this.$t('e' + error.response.headers["errorKey"]),false, false)
-          })
+            .then(() => {
+              this.getProbVentas()
+              this.resetearEditedItem()
+              this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+            })
+            .catch((error) => {
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
       }
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedProbVentas = Object.assign({}, this.defaultProbVentas)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewSellProbability') : this.$t('tEditSellProbability')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    filteredElements(){
+    filteredElements() {
       return this.elements.filter((element) => {
-          let toSearch = element.probabilidad
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        let toSearch = element.probabilidad
+        return (this.search ? !this.search.toLowerCase().split(' ').some(
+            p => !toSearch.toLowerCase().includes(p)) : ' ')
 
-        })
+      })
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  mounted () {
+  mounted() {
     this.getProbVentas()
   }
 }

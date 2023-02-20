@@ -1,12 +1,12 @@
 <template>
   <div>
-    <componente-cabecera  ref="componenteCabecera"
+    <componente-cabecera ref="componenteCabecera"
                          :page-title="pageTitle"
                          :search="userTextFilter"
-                          :filter-active-function="filterSearchFunction"
+                         :filter-active-function="filterSearchFunction"
                          :flag-filter-active="true"
-                          @datosParaBuscar="buscarInformacion"
-                          :add-function="addItem"
+                         @datosParaBuscar="buscarInformacion"
+                         :add-function="addItem"
                          :flag-search-with-pagination="true">
     </componente-cabecera>
     <dialog-avisos
@@ -24,8 +24,8 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"/>
     <componente-dialogo ref="componenteDialogo"
-                        :ancho="ancho" 
-                        :cerrar="close" 
+                        :ancho="ancho"
+                        :cerrar="close"
                         :dialogo="dialogSave"
                         :itemPorDefecto="defaultItem"
                         :paises="paises"
@@ -39,12 +39,12 @@
                                    :elements="elements"
                                    :call-edit="editItem"
                                    :call-delete="deleteItem"
-                                   :call-active-item = "activateItem" 
+                                   :call-active-item="activateItem"
                                    :total-pages="optionsTable.totalPages"
                                    :total-items="optionsTable.totalItems"
                                    :loading-data="loadingData"
                                    :search="userTextFilter"
-                                    @updateData="retrieveCompanias"
+                                   @updateData="retrieveCompanias"
     ></ComponenteTablaPaginacionBack>
   </div>
 </template>
@@ -56,7 +56,7 @@ import {sectoresService} from '@/services/mantenimiento/sectores.service'
 import {ubicacionesService} from "@/services/mantenimiento/ubicaciones.service";
 import ComponenteCabecera from "@/components/ComponenteCabecera"
 import ComponenteTablaPaginacionBack from "@/components/ComponenteTablaPaginacionBack";
-import LoadSpinner from '../../components/LoadSpinner.vue'  
+import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import ComponenteDialogo from '../../components/ComponenteDialogo.vue';
 
@@ -79,10 +79,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       elements: [],
@@ -105,7 +105,7 @@ export default {
       addButtonColor: this.$vuetify.theme.themes.light.primary,
       editedIndex: -1,
       editedItem: {
-        idCompania: -1,  
+        idCompania: -1,
         nombre: null,
         cif: null,
         direccion: null,
@@ -135,11 +135,46 @@ export default {
         sector: null,
       },
       headers: [
-        {text: this.$t('lName'), value: 'nombre', sortable: true, filterable: true, cellClass: 'text-truncate truncate-config', align: 'left', width: 100,class: "headerTableColor"},
-        {text: this.$t('lCif'), value: 'cif', align: 'left', sortable: true, filterable: true, width: '10%',class: "headerTableColor"},
-        {text: this.$t('lCountry'), value: 'pais.nombre', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: true, filterable: true,class: "headerTableColor"},
-        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
-        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%',class: "headerTableColor"}
+        {
+          text: this.$t('lName'),
+          value: 'nombre',
+          sortable: true,
+          filterable: true,
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lCif'),
+          value: 'cif',
+          align: 'left',
+          sortable: true,
+          filterable: true,
+          width: '10%',
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lCountry'),
+          value: 'pais.nombre',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: true,
+          filterable: true,
+          class: "headerTableColor"
+        },
+        {
+          text: this.$t('lState'),
+          value: 'estado',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: false,
+          class: "headerTableColor"
+        },
+        {value: 'actions', align: 'right', sortable: false, filterable: false, width: '5%', class: "headerTableColor"}
       ],
       empleados: [],
       selectedEmpleado: [{}],
@@ -158,18 +193,24 @@ export default {
     }
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.retrieveCompanias()
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if(!this.buttonYesOrNo){
+      if (!this.buttonYesOrNo) {
         this.$refs.modalDialog.popUp()
       }
     },
@@ -181,22 +222,22 @@ export default {
       this.nuevo = true
       this.editItem(this.editedItem)
     },
-    deleteItem (item) {
+    deleteItem(item) {
       this.editedIndex = this.elements.indexOf(item)
       this.editedItem = Object.assign({}, item)
-      this.gestionAvisos('question',this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
-      true, true)
-          this.$refs.modalDialog.popUpPromise()
+      this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
+          true, true)
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.deleteItemConfirm()
             } else if (result.isDismissed) {
               this.closeDelete()
             }
-      })
+          })
     },
-    editItem (item) {
-      if(!this.nuevo){
+    editItem(item) {
+      if (!this.nuevo) {
         this.editedIndex = this.elements.indexOf(item)
         this.editedItem = Object.assign({}, item)
       }
@@ -205,19 +246,19 @@ export default {
       this.$refs.componenteDialogo.editedIndex = this.editedIndex
       this.dialogSave = true
     },
-    activateItem (item) {
+    activateItem(item) {
       this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
-          this.$refs.modalDialog.popUpPromise()
+      this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
               this.activateCompania(item)
             } else if (result.isDenied) {
               this.isPersistent = false
             }
-      })
+          })
     },
-    close () {
-      if(!this.nuevo){
+    close() {
+      if (!this.nuevo) {
         this.editedIndex = -1
         this.editedItem = Object.assign({}, {})
       }
@@ -237,34 +278,34 @@ export default {
     },
     retrieveCompanias(pageOptions) {
 
-      //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
-      this.filterActive = this.$refs.componenteCabecera.filterActive 
-      if(pageOptions === undefined){
+      this.activaSpinner()
+      this.filterActive = this.$refs.componenteCabecera.filterActive
+      if (pageOptions === undefined) {
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
-      } else{
+      } else {
         this.optionsTable.page = pageOptions.page
         this.optionsTable.itemsPerPage = pageOptions.itemsPerPage
       }
       let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
-      optionsAux.page = optionsAux.page-1
+      optionsAux.page = optionsAux.page - 1
       this.elements = []
       this.loadingData = true
-      companiaService.getCompaniaPageable(this.userTextFilter,optionsAux,this.filterActive)
-            .then((response) => {
-              this.elements = response.data.content
-              // Paginacion
-              this.dialogLoadSpinner = false
-              this.optionsTable.totalItems = response.data.totalElements
-              this.optionsTable.totalPages = response.data.totalPages
-              this.loadingData = false
-            })
-            .catch((error) => {
-              if(error.response)
-                this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
-            })
+      companiaService.getCompaniaPageable(this.userTextFilter, optionsAux, this.filterActive)
+          .then((response) => {
+            this.elements = response.data.content
+            this.optionsTable.totalItems = response.data.totalElements
+            this.optionsTable.totalPages = response.data.totalPages
+            this.loadingData = false
+          })
+          .catch((error) => {
+            if (error.response)
+              this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     retrieveSectores() {
       sectoresService.retrieveSectors(true)
@@ -279,21 +320,18 @@ export default {
     retrieveUbicaciones() {
       ubicacionesService.getUbicaciones()
           .then((response) => {
-            this.dialogLoadSpinner = false
             this.paises = response.data.paisesList
             this.provincias = response.data.provinciasList
           })
-          
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
-          
     },
     saveCompania(editedItem) {
       this.editedItem = editedItem
       this.message = this.$t('lSaving')
+      this.activaSpinner()
       if (this.editedItem.idCompania === -1) {
         companiaService.createCompania(this.editedItem)
             .then(() => {
@@ -305,6 +343,9 @@ export default {
               this.resetearEditedItem()
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivaSpinner()
             })
       } else {
         companiaService.updateCompania(this.editedItem)
@@ -318,61 +359,71 @@ export default {
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
+            .finally(() => {
+              this.desactivaSpinner()
+            })
       }
     },
-    closeDelete () {
+    closeDelete() {
       this.resetearEditedItem()
     },
-    deleteCompania () {
+    deleteCompania() {
+      this.message = this.$t('lDeleting')
+      this.activaSpinner()
       companiaService.deleteCommitment(this.editedItem.idCompania)
-        .then(() => {
-          this.retrieveCompanias()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
-    
+          .then(() => {
+            this.retrieveCompanias()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lDeactivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+
     },
     activateCompania(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activaSpinner()
       companiaService.activateCommitment(item)
-        .then(() => {
-          this.retrieveCompanias()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
-        })
-        .catch((error) => {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
-        })
+          .then(() => {
+            this.retrieveCompanias()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
-    
-    deleteItemConfirm () {
+
+    deleteItemConfirm() {
       this.deleteCompania()
       this.closeDelete()
     },
-    resetearEditedItem(){
+    resetearEditedItem() {
       this.$refs.componenteDialogo.editedItem = this.editedItem = Object.assign({}, this.defaultItem)
       this.$refs.componenteDialogo.editedIndex = this.editedIndex = -1
     }
   },
   computed: {
-    itemDialogTitle () {
+    itemDialogTitle() {
       return this.editedIndex === -1 ? this.$t('tNewCompany') : this.$t('tEditCompany')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
   },
-  created () {
+  created() {
     this.retrieveSectores()
     this.retrieveUbicaciones()
   }
   ,
-  mounted () {
+  mounted() {
     this.retrieveCompanias()
   }
 }

@@ -44,6 +44,7 @@
                       :label="$t('lSeeActive')"></v-checkbox>
         </v-row>
         <componente-tabla-selecable-pagination
+            ref="componenteTableSelecable"
             :selection="singleSelection"
             :item-key="itemKey"
             :total-items="optionsTable.totalItems"
@@ -208,8 +209,10 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
 
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if(this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
+
     },
     toggleFilterCheckbox() {
 
@@ -302,6 +305,12 @@ export default {
     },
   },
   watch: {
+    //Actualización de variables al cerrar el dialog
+    dialogProyectoSelector(newValue){
+      if(!newValue){
+        this.$refs.componenteTableSelecable.selectedObject = []
+      }
+    },
     proyectoSelected: function () {
       if (this.singleSelection) {
         this.afterSelectionProyecto[0] = this.selectedProyecto[0] = this.proyectoSelected

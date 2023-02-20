@@ -116,16 +116,7 @@ public class ClientesController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ClienteLimitedDTO>> getClientesLimitedFromProjectsForCurrentUser(
             @Param("fromActiveProjects") boolean fromActiveProjects) throws IntranetException {
-
-        String userLogin = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLogin);
-
-        try {
             return ResponseEntity.ok().body(clientesService.getClientesFromProjectsByCurrentUser(fromActiveProjects));
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
     }
 
     /**

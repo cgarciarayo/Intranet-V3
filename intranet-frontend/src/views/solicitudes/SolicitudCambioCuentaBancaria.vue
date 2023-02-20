@@ -8,175 +8,189 @@
         :icon="icon"
     >
     </dialog-avisos>
+    <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
+                  :message="message"
+    />
     <v-card elevation="0" color="background3" class="rounded-xl cabeceraStyle">
       <v-row class="mt-5 mb-5 ml-0">
-        <div v-if="pageTitle"><h2>{{this.pageTitle}}</h2></div>
+        <div v-if="pageTitle"><h2>{{ this.pageTitle }}</h2></div>
       </v-row>
       <v-row>
-      <!-- Form para mostrar Cuenta Bancaria Anterior -->
-      <v-form ref="formCuentaActual" class="mx-3" v-if="encryptedActualBankAccount.length>0">
-        <v-row><p class="mx-3 mt-2"> {{ this.$t('tActualBankAccount') }} </p></v-row>
-        <v-row justify="space-between">
-          <v-col cols="12" lg="1" md="1" sm="6">
-            <v-text-field v-model.trim="actualBankAccount.countryCode" 
-                          type="text" 
-                          outlined
-                          readonly
-                          class="text-field-class">
-            </v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field outlined
-                          readonly
-                          class="text-field-class"
-                          v-model.number="actualBankAccount.controlDigit"
-                          type="text"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field outlined
-                          readonly
-                          class="text-field-class"
-                          v-model.number="actualBankAccount.bankCode"
-                          type="text"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field outlined
-                          readonly  
-                          class="text-field-class"
-                          v-model.number="actualBankAccount.bankOfficeCode"
-                          type="text"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field outlined
-                          readonly
-                          class="text-field-class"
-                          v-model.number="actualBankAccount.bankControlDigit"
-                          type="text"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="3" md="3" sm="6">
-            <v-text-field outlined
-                          readonly
-                          class="text-field-class"
-                          v-model.number="actualBankAccount.bankAccountNumber"
-                          type="text"
-            ></v-text-field>
-          </v-col>
-        </v-row>
-      </v-form>
-      <!-- Form  para introducir la nueva Cuenta Bancaria-->
-      <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
-        <v-row v-if="encryptedActualBankAccount.length>0"><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p></v-row>
-        <v-row>
-          <v-col cols="12" lg="1" md="1" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.countryCode"
-                :rules="[rules.validations.required,rules.validations.alphanumeric,rules.length2ValidationMax,rules.length2ValidationMin]"
-                :label="$t('lCountryCode')"
-                type="text"
-                counter="2"
-                :maxlength="2"
-                :disabled="true"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.controlDigit"
-                :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
-                :label="$t('lControlDigit')"
-                type="text"
-                counter="2"
-                :maxlength="2"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.bankCode"
-                :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
-                :label="$t('lBankCode')"
-                type="text"
-                counter="4"
-                :maxlength="4"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.bankOfficeCode"
-                :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
-                :label="$t('lBankOfficeCode')"
-                type="text"
-                counter="4"
-                :maxlength="4"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="2" md="2" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.bankControlDigit"
-                :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
-                :label="$t('lControlDigit')"
-                type="text"
-                counter="2"
-                :maxlength="2"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-          <v-col cols="12" lg="3" md="3" sm="6">
-            <v-text-field
-                outlined
-                class="text-field-class"
-                v-model.trim="newBankAccount.bankAccountNumber"
-                :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
-                :label="$t('lAccountNumber')"
-                type="text"
-                counter="10"
-                :maxlength="10"
-                :placeholder="$t('lRequiredPlaceholder')"
-            ></v-text-field>
-          </v-col>
-        </v-row>
-      </v-form>
+        <!-- Form para mostrar Cuenta Bancaria Anterior -->
+        <v-form ref="formCuentaActual" class="mx-3" v-if="encryptedActualBankAccount.length>0">
+          <v-row><p class="mx-3 mt-2"> {{ this.$t('tActualBankAccount') }} </p></v-row>
+          <v-row justify="space-between">
+            <v-col cols="12" lg="1" md="1" sm="6">
+              <v-text-field v-model.trim="actualBankAccount.countryCode"
+                            type="text"
+                            outlined
+                            readonly
+                            class="text-field-class">
+              </v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field outlined
+                            readonly
+                            class="text-field-class"
+                            v-model.number="actualBankAccount.controlDigit"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field outlined
+                            readonly
+                            class="text-field-class"
+                            v-model.number="actualBankAccount.bankCode"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field outlined
+                            readonly
+                            class="text-field-class"
+                            v-model.number="actualBankAccount.bankOfficeCode"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field outlined
+                            readonly
+                            class="text-field-class"
+                            v-model.number="actualBankAccount.bankControlDigit"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="3" md="3" sm="6">
+              <v-text-field outlined
+                            readonly
+                            class="text-field-class"
+                            v-model.number="actualBankAccount.bankAccountNumber"
+                            type="text"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+        </v-form>
+        <!-- Form  para introducir la nueva Cuenta Bancaria-->
+        <v-form ref="formNuevaCuenta" v-model="isValid" class="mx-3">
+          <v-row v-if="encryptedActualBankAccount.length>0"><p class="mx-3 mt-2"> {{ this.$t('tNewBankAccount') }} </p>
+          </v-row>
+          <v-row>
+            <v-col cols="12" lg="1" md="1" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.countryCode"
+                  :rules="[rules.validations.required,rules.validations.alphanumeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :label="$t('lCountryCode')"
+                  type="text"
+                  counter="2"
+                  :maxlength="2"
+                  :disabled="true"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.controlDigit"
+                  :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :label="$t('lControlDigit')"
+                  type="text"
+                  counter="2"
+                  :maxlength="2"
+                  :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.bankCode"
+                  :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
+                  :label="$t('lBankCode')"
+                  type="text"
+                  counter="4"
+                  :maxlength="4"
+                  :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.bankOfficeCode"
+                  :rules="[rules.validations.required,rules.numeric,rules.length4ValidationMax,rules.length4ValidationMin]"
+                  :label="$t('lBankOfficeCode')"
+                  type="text"
+                  counter="4"
+                  :maxlength="4"
+                  :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="2" md="2" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.bankControlDigit"
+                  :rules="[rules.validations.required,rules.numeric,rules.length2ValidationMax,rules.length2ValidationMin]"
+                  :label="$t('lControlDigit')"
+                  type="text"
+                  counter="2"
+                  :maxlength="2"
+                  :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
+            </v-col>
+            <v-col cols="12" lg="3" md="3" sm="6">
+              <v-text-field
+                  outlined
+                  class="text-field-class"
+                  v-model.trim="newBankAccount.bankAccountNumber"
+                  :rules="[rules.validations.required,rules.numeric,rules.length10ValidationMax,rules.length10ValidationMin]"
+                  :label="$t('lAccountNumber')"
+                  type="text"
+                  counter="10"
+                  :maxlength="10"
+                  :placeholder="$t('lRequiredPlaceholder')"
+              ></v-text-field>
+            </v-col>
+          </v-row>
+        </v-form>
       </v-row>
       <v-row>
-        <v-btn color="primary" class="ml-3 mt-3 mb-3" @click="saveItemConfirm" :disabled="!isValid">{{ $t('bSave') }}</v-btn>
+        <v-btn color="primary" class="ml-3 mt-3 mb-3" @click="saveItemConfirm" :disabled="!isValid">{{
+            $t('bSave')
+          }}
+        </v-btn>
       </v-row>
     </v-card>
   </div>
 </template>
 
 <script>
-import { solicitudCambioCuentaBancariaService } from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
+import {solicitudCambioCuentaBancariaService} from '@/services/solicitudes/solicitudCambioCuentaBancaria.service'
 import validations from '@/mixins/validations'
-import { Decrypt, Encrypt, keyStr, salt, iv, keySizeFront, iterationCountFront } from '@/mixins/cryptoUtilsAES.js'
+import {Decrypt, Encrypt, iterationCountFront, iv, keySizeFront, keyStr, salt} from '@/mixins/cryptoUtilsAES.js'
 import dialogAvisos from "@/components/Avisos/Dialog";
+import LoadSpinner from '../../components/LoadSpinner.vue'
+
 const numericRegex = /^[0-9]*$/
 
 export default {
-  components:{
-    dialogAvisos
+  components: {
+    dialogAvisos,
+    LoadSpinner
   },
-  data () {
+  data() {
     return {
       //Avisos
       stringAviso: '',
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
+
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
       dialogSave: false,
       rules: {
@@ -185,7 +199,7 @@ export default {
           return (value.toString().length <= 2 || this.$t('lMaxLength2'))
         },
         length4ValidationMax: value => {
-          return (value.toString().length <= 4 ||  this.$t('lMaxLength4'))
+          return (value.toString().length <= 4 || this.$t('lMaxLength4'))
         },
         length10ValidationMax: value => {
           return (value.toString().length <= 10 || this.$t('lMaxLength10'))
@@ -238,7 +252,13 @@ export default {
     }
   },
   methods: {
-    gestionAvisos(icon, title, message, persistent, buttons){
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -246,21 +266,21 @@ export default {
       this.buttonYesOrNo = buttons
 
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
-    getActualAccount () {
+    getActualAccount() {
       solicitudCambioCuentaBancariaService.retrieveActualAccount()
-        .then((response) => {
-          this.encryptedActualBankAccount = response.data
-          this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
-          this.splitAccountParts(this.decryptedActualBankAccount)
-        })
-        .catch((error) => {
-          console.log(error)
-          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
-        })
+          .then((response) => {
+            this.encryptedActualBankAccount = response.data
+            this.decryptedActualBankAccount = Decrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.encryptedActualBankAccount)
+            this.splitAccountParts(this.decryptedActualBankAccount)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.status))
+          })
     },
-    splitAccountParts (accountBank) {
+    splitAccountParts(accountBank) {
       this.actualBankAccount.countryCode = this.encriptacionCorta
       this.actualBankAccount.controlDigit = this.encriptacionCorta
       this.actualBankAccount.bankCode = this.encriptacionMedia
@@ -270,52 +290,56 @@ export default {
 
 
     },
-    joinAccountParts () {
+    joinAccountParts() {
       this.decryptedNewBankAccount = this.newBankAccount.countryCode +
-      this.newBankAccount.controlDigit + this.newBankAccount.bankCode +
-      this.newBankAccount.bankOfficeCode + this.newBankAccount.bankControlDigit + this.newBankAccount.bankAccountNumber
+          this.newBankAccount.controlDigit + this.newBankAccount.bankCode +
+          this.newBankAccount.bankOfficeCode + this.newBankAccount.bankControlDigit + this.newBankAccount.bankAccountNumber
     },
-    sendNewAccount () {
+    sendNewAccount() {
       this.encryptedNewBankAccount = Encrypt(salt, iv, keyStr, keySizeFront, iterationCountFront, this.decryptedNewBankAccount)
+      this.message = this.$t('lSaving')
+      this.activaSpinner()
       solicitudCambioCuentaBancariaService.updateAccount(this.encryptedNewBankAccount)
-        .then(() => {
-          this.getActualAccount()
-
-          this.gestionAvisos('success',this.$t('tOkAlert'),this.$t('lRegisterBankAccount'), false, false)
-        })
-        .catch((error) => {
-          console.log(error)
-          this.gestionAvisos('error',this.$t('tErrorAlert'),this.$t('e' + error.response.status))
-        })
+          .then(() => {
+            this.getActualAccount()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterBankAccount'), false, false)
+          })
+          .catch((error) => {
+            console.log(error)
+            this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('e' + error.response.status))
+          })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
-    saveItemConfirm () {
+    saveItemConfirm() {
       if (this.validate()) {
         this.joinAccountParts()
         if (this.validationIBAN(this.decryptedNewBankAccount)) { // Validamos el tamaño del numero completo antes de hacer nada
           this.sendNewAccount()
           this.close()
         } else {
-          this.gestionAvisos('error', this.$t('tErrorAlert'),this.$t('lErrorAlertBankAccountValidation'), false, false)
+          this.gestionAvisos('error', this.$t('tErrorAlert'), this.$t('lErrorAlertBankAccountValidation'), false, false)
         }
       }
     },
-    close () {
+    close() {
       this.clearForm()
       this.clearValidations()
     },
-    validate () {
+    validate() {
       return this.$refs.formNuevaCuenta.validate()
     },
-    clearValidations () {
+    clearValidations() {
       if (this.$refs.formNuevaCuenta) {
         return this.$refs.formNuevaCuenta.resetValidation()
       }
     },
-    clearForm () {
+    clearForm() {
       this.newBankAccount = Object.assign({}, this.defaultAccount)
     },
 
-    validationIBAN(decryptedAccount){
+    validationIBAN(decryptedAccount) {
       let esLenght = 24
       let iban = String(decryptedAccount).toUpperCase().replace(/[^A-Z0-9]/g, '')
       let code = iban.match(/^([A-Z]{2})(\d{2})([A-Z\d]+)$/)
@@ -335,24 +359,24 @@ export default {
   },
 
   computed: {
-    newBankAccountTitle () {
+    newBankAccountTitle() {
       return this.$t('tNewBankAccount')
     },
-    oldBankAccountTitle () {
+    oldBankAccountTitle() {
       return this.$t('tActualBankAccount')
     },
-    pageTitle () {
+    pageTitle() {
       return this.$route.meta.title
     }
   },
 
-  mounted () {
+  mounted() {
     this.getActualAccount()
   }
 }
 </script>
 <style scoped>
-.cabeceraStyle{
+.cabeceraStyle {
   padding-left: 40px;
   padding-right: 40px;
   padding-bottom: 20px;

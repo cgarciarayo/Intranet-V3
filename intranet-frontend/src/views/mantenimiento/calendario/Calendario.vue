@@ -511,21 +511,20 @@ export default {
       let selectedItem = {
         idCalendario: null,
         fechaCalendario: fechaPuntero,
-        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_REDUCIDA
-        || this.selectedTypeOfDay.currentValue === JORNADA_INTENSIVA ?
+        tipoJornada: this.selectedTypeOfDay.currentValue === JORNADA_REDUCIDA || this.selectedTypeOfDay.currentValue === JORNADA_INTENSIVA ?
             {
               periodoAplicacion: this.selectedYear,
               idOficina: this.selectedOffice.id,
               nombre: this.selectedTypeOfDay.currentValue
             } :
             {periodoAplicacion: this.selectedYear, idOficina: this.selectedOffice.id},
-        idTipoDia: this.selectedTypeOfDay.currentValue === DIA_FUTURE ?
-            this.typesOfDay.diaFuture.id :
-            this.selectedTypeOfDay.currentValue === DIA_FESTIVO ?
-                this.typesOfDay.diaFestivo.id :
-                this.selectedTypeOfDay.currentValue === FECHA_CADUCIDAD ?
-                    {nombre: this.selectedTypeOfDay.currentValue} :
-                    null,
+            idTipoDia:  this.selectedTypeOfDay.currentValue === DIA_FUTURE ?
+                        this.typesOfDay.diaFuture.id :
+                        this.selectedTypeOfDay.currentValue === DIA_FESTIVO ?
+                        this.typesOfDay.diaFestivo.id :
+                        this.selectedTypeOfDay.currentValue === FECHA_CADUCIDAD ?
+            {nombre: this.selectedTypeOfDay.currentValue} :
+             null,
       }
 
       // Solo se puede seleccionar un dia como fecha de caducidad
@@ -622,7 +621,7 @@ export default {
         tiposJornadasList = []
         let jornada = {
           idTipoJornada: null,
-          nombre: null,
+          nombre: this.selectedTypeOfDay.currentValue,
           horas: null,
           periodoAplicacion: this.selectedYear,
           idOficina: this.selectedOffice.id
@@ -753,7 +752,7 @@ export default {
       calendarioService.updateCalendar(calendarItemsList)
           .then(() => {
             this.cancelCalendar()
-            this.fetchCalendar(this.selectedOffice.id, this.selectedYear)
+            this.fetchCalendar(this.selectedOffice.id, this.selectedYear, this.selectedTypeOfDay.currentValue.nombre)
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           })
           .catch((error) => {

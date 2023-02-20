@@ -1,4 +1,3 @@
-
 <template>
   <div>
     <dialog-avisos
@@ -17,11 +16,11 @@
     <load-spinner :dialogLoadSpinner="dialogLoadSpinner"
                   :message="message"
     />
-    <componente-cabecera  :page-title="pageTitle" 
-                          :search="search" 
-                          :filter-search-function="filterSearchFunction"
-                          :add-function="addItem"
-                          :flag-search="true">
+    <componente-cabecera :page-title="pageTitle"
+                         :search="search"
+                         :filter-search-function="filterSearchFunction"
+                         :add-function="addItem"
+                         :flag-search="true">
     </componente-cabecera>
 
     <v-dialog v-model="this.dialog" @click:outside="cancelSave" persistent max-width="900px">
@@ -41,8 +40,8 @@
           <v-tab-item>
             <v-card color="background3">
               <v-row class="pb-4 pt-6">
-                <h3 class="ml-3" v-if="!editAlarm">{{$t("tNewPeriodicAlarm") }}</h3>
-                <h3 class="ml-3" v-else>{{$t("tEditPeriodicAlarm") }}</h3>
+                <h3 class="ml-3" v-if="!editAlarm">{{ $t("tNewPeriodicAlarm") }}</h3>
+                <h3 class="ml-3" v-else>{{ $t("tEditPeriodicAlarm") }}</h3>
               </v-row>
               <v-form ref="periodicForm" @submit="savePeriodicAlarm">
                 <v-row>
@@ -56,15 +55,18 @@
                   </v-col>
                   <!-- Cuadro de texto de tipo de notificacion-->
                   <v-col cols="12" md="4">
-                    <v-autocomplete class="text-field-class" append-icon="mdi-notification-clear-all" outlined v-model="editedAlarm.tipoNotificacion"
-                                    :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo" item-value="valor"
+                    <v-autocomplete class="text-field-class" append-icon="mdi-notification-clear-all" outlined
+                                    v-model="editedAlarm.tipoNotificacion"
+                                    :rules="[rules.val.required]" :items="tiposNotificacion" item-text="tipo"
+                                    item-value="valor"
                                     :placeholder="$t('lRequiredPlaceholder')" :label="$t('lNotificationType')"
                                     :disabled="tiposNotificacion.length === 0">
                     </v-autocomplete>
                   </v-col>
                   <!-- Campo de periodicidad-->
                   <v-col cols="12" md="4">
-                    <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined v-model.trim="editedAlarm.periodicidad"
+                    <v-text-field class="text-field-class" append-icon="mdi-table-clock" outlined
+                                  v-model.trim="editedAlarm.periodicidad"
                                   :rules="[rules.val.required,rules.val.numeric,rules.maxLengthNumero,rules.minNumero]"
                                   :placeholder="$t('lRequiredPlaceholder')" :label="$t('lPeriodicity')" type="number"
                     ></v-text-field>
@@ -87,21 +89,22 @@
                   </v-col>
                   <!-- Campo de fecha de inicio-->
                   <v-col cols="12" md="4">
-                    <v-menu class="px-4 ma-4" v-model="modalDate" 
+                    <v-menu class="px-4 ma-4" v-model="modalDate"
                             ref="fechaInicio" :close-on-content-click="false"
                             transition="scale-transition" offset-y min-width="auto">
                       <template v-slot:activator="{ on, attrs }">
                         <v-text-field outlined
                                       class="text-field-class" append-icon="mdi-calendar" @click:append="on.click"
-                                      :value="setSeparatorToDatePickerDays(fechaInicio)" :placeholder="$t('lRequiredPlaceholder')"
+                                      :value="setSeparatorToDatePickerDays(fechaInicio)"
+                                      :placeholder="$t('lRequiredPlaceholder')"
                                       :label="$t('lStartDate')"
                                       :rules="[rules.val.required]"
                                       v-model="editedAlarm.fechaInicio"
                                       v-bind="attrs" v-on="on">
                         </v-text-field>
                       </template>
-                      <v-date-picker v-model="editedAlarm.fechaInicio" 
-                                     width="300" locale="es-ES" :first-day-of-week="1" 
+                      <v-date-picker v-model="editedAlarm.fechaInicio"
+                                     width="300" locale="es-ES" :first-day-of-week="1"
                                      show-current @input="modalDate = false">
                       </v-date-picker>
                     </v-menu>
@@ -118,7 +121,7 @@
                             :rules="[rules.val.required]"
                             v-model="editedAlarm.tiempoInicio"
                             append-icon="access_time" :label="$t('lInitialHour')"
-                            v-bind="attrs" v-on="on"  :placeholder="$t('lRequiredPlaceholder')">
+                            v-bind="attrs" v-on="on" :placeholder="$t('lRequiredPlaceholder')">
                         </v-text-field>
                       </template>
                       <v-time-picker width="300" locale="es-ES" v-model="editedAlarm.tiempoInicio"
@@ -169,7 +172,9 @@
               </v-form>
               <v-row class="py-4 justify-start">
                 <v-btn class="ml-3 mr-5" color="primary" @click="savePeriodicAlarm">{{ $t("bSave") }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
+                  {{ $t("bCancel") }}
+                </v-btn>
               </v-row>
             </v-card>
           </v-tab-item>
@@ -177,8 +182,8 @@
           <v-tab-item>
             <v-card tile color="background3">
               <v-row class="pb-4 pt-6">
-                <h3 class="ml-3" v-if="!editAlarm">{{$t("tNewEventAlarm") }}</h3>
-                <h3 class="ml-3" v-else>{{$t("tEditEventAlarm") }}</h3>
+                <h3 class="ml-3" v-if="!editAlarm">{{ $t("tNewEventAlarm") }}</h3>
+                <h3 class="ml-3" v-else>{{ $t("tEditEventAlarm") }}</h3>
               </v-row>
               <v-form ref="eventForm" @submit="saveEventAlarm">
                 <v-row justify="space-between">
@@ -207,7 +212,7 @@
                   </v-col>
                 </v-row>
                 <v-row class="pb-4">
-                  <h3 class="ml-3" >{{ $t("tNotificationEmail") }}</h3>
+                  <h3 class="ml-3">{{ $t("tNotificationEmail") }}</h3>
                 </v-row>
                 <v-row>
                   <v-col>
@@ -232,7 +237,9 @@
               </v-form>
               <v-row class="py-4 justify-start">
                 <v-btn class="ml-3 mr-5" color="primary" @click="saveEventAlarm">{{ $t("bSave") }}</v-btn>
-                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">{{ $t("bCancel") }}</v-btn>
+                <v-btn :class="{btn_selector_light: !isDark, btn_selector_dark: isDark}" @click="cancelSave">
+                  {{ $t("bCancel") }}
+                </v-btn>
               </v-row>
             </v-card>
           </v-tab-item>
@@ -241,7 +248,7 @@
     </v-dialog>
 
     <componente-tabla :elements="filteredElements"
-                      :headers="headers" 
+                      :headers="headers"
                       :call-edit="editItem"
                       :viewAlarm="true"
                       :call-delete="deleteItem"></componente-tabla>
@@ -252,7 +259,7 @@
 import "quill/dist/quill.core.css";
 import "quill/dist/quill.snow.css";
 import "quill/dist/quill.bubble.css";
-import { alarmaService } from "@/services/mantenimiento/alarma.service.js";
+import {alarmaService} from "@/services/mantenimiento/alarma.service.js";
 import LoadSpinner from '../../components/LoadSpinner.vue'
 import dialogAvisos from "@/components/Avisos/Dialog";
 import componenteTabla from "@/components/ComponenteTabla";
@@ -263,9 +270,9 @@ import dateFormatting from "@/mixins/dateFormatting";
 
 
 export default {
-  mixins:[dateFormatting],
+  mixins: [dateFormatting],
   name: "Alarmas",
-  components:{
+  components: {
     componenteTabla,
     quillEditor,
     ComponenteCabecera,
@@ -283,10 +290,10 @@ export default {
       titleAviso: '',
       icon: '',
       buttonYesOrNo: false,
-      labelTextArea : '',
-      flagTextArea : false,
-      textAreaValidation:'',
-      isPersistent : false,
+      labelTextArea: '',
+      flagTextArea: false,
+      textAreaValidation: '',
+      isPersistent: false,
       buttonAccpetOrReject: false,
 
       filterActive: true,
@@ -323,12 +330,18 @@ export default {
         tipoAlarma: true, //True es periodica, false es evento
       },
       headers: [
-        {text: this.$t("lName"), value: "nombre",cellClass: 'text-truncate truncate-config', align: 'left',class: "headerTableColor"},
-        {text: this.$t("lAlarmType"), value: "tipoAlarma",  align: 'left',class: "headerTableColor"},
-        {text: this.$t("lPeriodicity"), value: "periodicidad",  align: "left",class: "headerTableColor"},
-        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left',class: "headerTableColor"},
-        {text: this.$t("lState"), value: "estado", align: 'left', sortable: false,class: "headerTableColor"},
-        { value: "actions", align: 'right', sortable: false, filterable: false,class: "headerTableColor"},
+        {
+          text: this.$t("lName"),
+          value: "nombre",
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          class: "headerTableColor"
+        },
+        {text: this.$t("lAlarmType"), value: "tipoAlarma", align: 'left', class: "headerTableColor"},
+        {text: this.$t("lPeriodicity"), value: "periodicidad", align: "left", class: "headerTableColor"},
+        {text: this.$t("lNotificationType"), value: "tipoNotificacion", align: 'left', class: "headerTableColor"},
+        {text: this.$t("lState"), value: "estadoAlarma", align: 'left', sortable: false, class: "headerTableColor"},
+        {value: "actions", align: 'right', sortable: false, filterable: false, class: "headerTableColor"},
       ],
       // alarmSend:{}
       editAlarm: false,
@@ -337,7 +350,7 @@ export default {
       tab: null,
       dirtyTextField: false,
       modalTime: false,
-      form:true,
+      form: true,
       modalDate: false,
 
       fechaInicio: '',
@@ -357,16 +370,17 @@ export default {
         maxLengthNumero: (value) => {
           return (value && value <= 2147483648) || this.$t("lMaxLengthDefault");
         },
-        minNumero: (value) => {return (value && value >= 0 ) || this.$t("lMinValue")
+        minNumero: (value) => {
+          return (value && value >= 0) || this.$t("lMinValue")
         },
         maxLengthAsunto: (value) => {
           return ((value && value.trim().length <= 100) || this.$t("lMaxLengthDefault"))
         }
       },
-      tiposNotificacion: [{ tipo: this.$t("lNotificationTypeEmailSent"), valor: "Mail" }],
+      tiposNotificacion: [{tipo: this.$t("lNotificationTypeEmailSent"), valor: "Mail"}],
       footerProps: {
         "items-per-page-text": this.$t("lRowsPerPage"),
-        "items-per-page-options": [5, 10, 20, { text: this.$t("lAll"), value: -1 }],
+        "items-per-page-options": [5, 10, 20, {text: this.$t("lAll"), value: -1}],
       },
       defaultAlarm: {
         idAlarma: -1,
@@ -419,17 +433,16 @@ export default {
     }
   },
   methods: {
-    activarSpinner(){
+    activarSpinner() {
       this.dialogLoadSpinner = true
     },
-
-    desactivarSpinner(){
+    desactivarSpinner() {
       this.dialogLoadSpinner = false
     },
-    cancelSave(){
+    cancelSave() {
       this.openCloseDialog()
     },
-    gestionAvisos(icon, title, message, persistent, buttons){
+    gestionAvisos(icon, title, message, persistent, buttons) {
       this.icon = icon
       this.titleAviso = title
       this.stringAviso = message
@@ -437,21 +450,21 @@ export default {
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
       !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp(): ''
+          this.$refs.modalDialog.popUp() : ''
     },
     filterSearchFunction(search) {
       this.search = search
     },
-    addItem () {
+    addItem() {
       this.editAlarm = false
       this.editedAlarm = {}
       this.clearValidations()
       this.dialog = true
     },
-    openCloseDialog(){
+    openCloseDialog() {
       this.dialog = !this.dialog
-      if(this.editedAlarm.idAlarma )
-      this.getAlarms(this.filterActive)
+      if (this.editedAlarm.idAlarma)
+        this.getAlarms(this.filterActive)
     },
     /**
      * Edita un registro de la tabla
@@ -464,8 +477,7 @@ export default {
       if (this.editedAlarm.tipoAlarma) {
         this.plantillaPeriodicEdit = item.plantilla
         this.dialogPeriodicEdit = true
-        }
-      else {
+      } else {
         this.plantillaEventEdit = item.plantilla
         this.dialogEventEdit = true
       }
@@ -482,10 +494,10 @@ export default {
       this.editedAlarm = Object.assign({}, item)
 
       this.gestionAvisos(
-        "question",
-        this.$t("tDeactivateItem"),
-        this.$t("lDeactivateItem"),
-        true,
+          "question",
+          this.$t("tDeactivateItem"),
+          this.$t("lDeactivateItem"),
+          true,
           true
       )
       this.$refs.modalDialog.popUpPromise()
@@ -526,19 +538,19 @@ export default {
       this.message = this.$t('lPerformingSearch')
 
       alarmaService
-        .retrieveAlarmas(filterActive)
-        .then((response) => {
-          this.elements = response.data
-          this.elements.forEach(el => {
-            el.tooltip=el.descripcion
+          .retrieveAlarmas(filterActive)
+          .then((response) => {
+            this.elements = response.data
+            this.elements.forEach(el => {
+              el.tooltip = el.descripcion
+            });
+            this.shortenDateStringAndHours()
+            this.desactivarSpinner()
+          })
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false));
           });
-          this.shortenDateStringAndHours()
-          this.desactivarSpinner()
-        })
-        .catch((error) => {
-          this.desactivarSpinner()
-          this.gestionAvisos("error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false));
-        });
     },
 
     /**
@@ -547,24 +559,24 @@ export default {
     deleteAlarm() {
 
       alarmaService
-        .deleteAlarma(this.editedAlarm.idAlarma)
-        .then(() => {
-          this.getAlarms(this.filterActive)
-          this.desactivarSpinner()
-          this.gestionAvisos(
-            "success",
-            this.$t("tOkAlert"),
-            this.$t("lDeactivateAlert"),
-              false,
-              false
-          );
-        })
-        .catch((error) => {
-          this.desactivarSpinner()
-          this.gestionAvisos(
-            "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false)
-          );
-        });
+          .deleteAlarma(this.editedAlarm.idAlarma)
+          .then(() => {
+            this.getAlarms(this.filterActive)
+            this.desactivarSpinner()
+            this.gestionAvisos(
+                "success",
+                this.$t("tOkAlert"),
+                this.$t("lDeactivateAlert"),
+                false,
+                false
+            );
+          })
+          .catch((error) => {
+            this.desactivarSpinner()
+            this.gestionAvisos(
+                "error", this.$t("tErrorAlert"), this.$t("e" + error.response.headers["errorKey"], false, false)
+            );
+          });
     },
     /**
      * Metodo que si se actualiza el check del filtro se vuelve a llamar al metodo
@@ -572,28 +584,28 @@ export default {
     toggleFilterCheckbox() {
       this.getAlarms(this.filterActive)
     },
-    shortenDateStringAndHours(){
-      for(let element of this.elements){
+    shortenDateStringAndHours() {
+      for (let element of this.elements) {
         let horasAux = ''
         let minutosAux = ''
 
-        horasAux = Number.parseInt(element.fechaInicio.slice(11,13))
-        minutosAux = Number.parseInt(element.fechaInicio.slice(14,16))
-        element.tiempoInicio = (horasAux < 10 ? "0" + (horasAux+1) : (horasAux+1)) + ":" + (minutosAux < 10 ? "0" + minutosAux : minutosAux)
+        horasAux = Number.parseInt(element.fechaInicio.slice(11, 13))
+        minutosAux = Number.parseInt(element.fechaInicio.slice(14, 16))
+        element.tiempoInicio = (horasAux < 10 ? "0" + (horasAux + 1) : (horasAux + 1)) + ":" + (minutosAux < 10 ? "0" + minutosAux : minutosAux)
         element.fechaInicio = element.fechaInicio ? element.fechaInicio.split('T')[0] : null
       }
     },
 
-    savePeriodicAlarm(){
-      if(this.$refs.periodicForm.validate()){
+    savePeriodicAlarm() {
+      if (this.$refs.periodicForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaPeriodic
         this.editedAlarm.tipoAlarma = true
         this.saveItemConfirm()
       }
       this.getAlarms(this.filterActive)
     },
-    saveEventAlarm(){
-      if(this.$refs.eventForm.validate()){
+    saveEventAlarm() {
+      if (this.$refs.eventForm.validate()) {
         this.editedAlarm.plantilla = this.plantillaEvent
         this.editedAlarm.tipoAlarma = false
         this.editItemConfirm()
@@ -605,10 +617,10 @@ export default {
      */
     clearValidations() {
       //If any of the forms is undefined (not written in yet) we reset it
-      if(this.$refs.periodicForm){
+      if (this.$refs.periodicForm) {
         this.$refs.periodicForm.reset()
       }
-      if(this.$refs.eventForm){
+      if (this.$refs.eventForm) {
         this.$refs.eventForm.reset()
       }
     },
@@ -652,19 +664,25 @@ export default {
       let fecha = this.fechaInicio
       let hora = this.tiempoInicio
 
-      let date = new Date(fecha +","+ hora)
+      let date = new Date(fecha + "," + hora)
       this.editedAlarm.fechaInicio = date.getTime()
+
+      this.message = this.$t('lOnlySaving')
+      this.activarSpinner()
 
       if (this.editedAlarm.idAlarma === undefined || this.editedAlarm.idAlarma === -1) {
         alarmaService.addAlarma(this.editedAlarm)
             .then(() => {
-      this.getAlarms(this.filterActive)
+              this.getAlarms(this.filterActive)
               this.openCloseDialog()
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lRegisterAlert"), false, false);
             })
             .catch((error) => {
-              this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false,false)
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
+            })
+            .finally(() => {
+              this.desactivarSpinner()
             })
       } else {
         alarmaService
@@ -674,11 +692,14 @@ export default {
               this.gestionAvisos("success", this.$t("tOkAlert"), this.$t("lEditAlert"), false, false)
             })
             .catch((error) => {
-              this.gestionAvisos('error',this.$t('tErrorAlert'),
-                  this.$t('e' + error.response.headers["errorKey"]), false,false)
+              this.gestionAvisos('error', this.$t('tErrorAlert'),
+                  this.$t('e' + error.response.headers["errorKey"]), false, false)
             })
-    }
-  },
+            .finally(() => {
+              this.desactivarSpinner()
+            })
+      }
+    },
     /**
      * Metodo que valida los requisitos al crear una alarma
      * @returns {*}
@@ -690,23 +711,23 @@ export default {
   computed: {
     itemDialogTitle() {
       return this.editedAlarm.tipoAlarma
-        ? this.$t("tEditPeriodicAlarm")
-        : this.$t("tEditEventAlarm")
+          ? this.$t("tEditPeriodicAlarm")
+          : this.$t("tEditEventAlarm")
     },
     pageTitle() {
       return this.$route.meta.title;
     },
-    isDark(){
+    isDark() {
       return this.$vuetify.theme.dark;
     },
-    filteredElements(){
+    filteredElements() {
       return this.elements.filter((element) => {
-          let toSearch = element.nombre
+        let toSearch = element.nombre
 
-          return (this.search ? !this.search.toLowerCase().split(' ').some(
-          p => !toSearch.toLowerCase().includes(p)) : ' ')
+        return (this.search ? !this.search.toLowerCase().split(' ').some(
+            p => !toSearch.toLowerCase().includes(p)) : ' ')
 
-        })
+      })
     }
   },
   mounted() {
@@ -715,11 +736,11 @@ export default {
 };
 </script>
 <style>
- .active-tab-alarm{
-   background-color: white;
-   border-radius: 10px;
-   height: 35px !important;
-   margin-top: 7px !important;
-   font-weight: bold;
+.active-tab-alarm {
+  background-color: white;
+  border-radius: 10px;
+  height: 35px !important;
+  margin-top: 7px !important;
+  font-weight: bold;
 }
 </style>

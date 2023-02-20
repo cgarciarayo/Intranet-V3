@@ -13,6 +13,11 @@
         :persistent="isPersistent"
     >
     </dialog-avisos>
+    <load-spinner
+    :dialog-load-spinner="dialogLoadSpinner"
+    :message="message">
+    </load-spinner>
+
     <v-data-table
         class="form"
         :headers="headers"
@@ -344,6 +349,7 @@ import proyectoSelector from "@/components/Selectores/ProyectoSelector";
 import infoProyectosImputacionActividad from "@/components/InfoProyectosImputacionActividad";
 import dialogAvisos from "@/components/Avisos/Dialog";
 import TooltipTabla from '../components/TooltipTabla.vue'
+import loadSpinner from "@/components/LoadSpinner";
 
 
 const DESAROLLO_PROYECTO_PRODUCTO_ID = 21
@@ -357,7 +363,8 @@ export default {
     proyectoSelector,
     infoProyectosImputacionActividad,
     dialogAvisos,
-    TooltipTabla
+    TooltipTabla,
+    loadSpinner
   },
   props: {
     headers: {type: Array, required: true},
@@ -384,6 +391,10 @@ export default {
       textAreaValidation: '',
       isPersistent: false,
       buttonAccpetOrReject: false,
+
+      //LoadSpinner
+      dialogLoadSpinner: false,
+      message: '',
 
       rowsBeginning: null,
       indexItemSelected: null,
@@ -466,6 +477,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     verificarImputacion(item) {
       clearTimeout(this.timer)
       this.timer = setTimeout(() => {
@@ -505,9 +522,9 @@ export default {
       this.stringAviso = message
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
-
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if(!this.buttonYesOrNo){
+        this.$refs.modalDialog.popUp()
+      }
     },
     checkActivityNotNull() {
       let isNotNull = true
@@ -638,6 +655,10 @@ export default {
     },
     saveProyectoSelector(item) {
 
+      this.message = this.$t('lUpdating')
+      this.activaSpinner()
+      console.log('ha entrado')
+
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
@@ -653,7 +674,6 @@ export default {
 
         let proyectosSelected = this.proyectosSeleccionadosConActividad()
 
-
         let imputacionSeleccionada = JSON.stringify({
           idProyecto: item.idProyecto,
           idTipoActividad: this.rows[this.indexItemSelected].actividad === null ?
@@ -661,6 +681,7 @@ export default {
         })
 
         proyectosSelected.splice(this.rows.indexOf(item), 1) //Borro el último proy que se ha metido
+        console.log(proyectosSelected)
         if (proyectosSelected.includes(imputacionSeleccionada)) { //Verifico si este último proy que acabo de borrar existía antes
           this.gestionAvisos('error', this.$t('lErrorIA'), this.$t('lErrorIAsameImputation'), false)
           this.rows[this.indexItemSelected].idProyecto = 0
@@ -677,7 +698,7 @@ export default {
                   result.data.proyecto.idEstado = 2;
 
                   this.rows.splice(
-                      this.rows.indexOf(item),
+                      this.indexItemSelected,
                       1,
                       this.addDefaultDayTime(result.data.proyecto, true, true)
                   );
@@ -692,6 +713,7 @@ export default {
         }
 
       }
+      this.desactivaSpinner()
     },
     openProyectoSelector(item, index) {
       this.indexItemSelected = index
@@ -700,15 +722,6 @@ export default {
     },
     activitiesDisabled(item) {
       let disabled = false
-      /*
-      if(item.idTipoActividad === VACACIONES_ID ||
-          item.idTipoActividad === FIESTAS_OFICIALES_ID ||
-          item.idTipoActividad === DIAS_FUTURE_ID ||
-          item.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID){
-        disabled = true
-      }
-
-       */
 
       let actividadesSeleccionadasP0 = []
       let imputacionesProyecto0 = this.rows.filter(pr => pr.idProyecto === 0) //Selecciono las imputaciones al pr 0

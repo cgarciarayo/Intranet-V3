@@ -393,6 +393,12 @@ export default {
   },
 
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
       this.icon = icon
       this.titleAviso = title
@@ -482,7 +488,6 @@ export default {
         if(JSON.stringify(this.editedHabitual) === JSON.stringify(this.domHabitual)){
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
         }else{
-          this.dialogLoadSpinner = true
           this.saveDomicilio(this.editedHabitual)
         }
       }
@@ -490,15 +495,14 @@ export default {
         if(JSON.stringify(this.editedProvisonal) === JSON.stringify(this.domProvisional)){
           this.gestionAvisos('warning', this.$t("tInfoAlert"), this.$t("lNoChangesAlert"), false, false)
         }else{
-          this.dialogLoadSpinner = true
           this.saveDomicilio(this.editedProvisonal)
         }
       }
     },
 
     saveDomicilio(domicilio) {
-      this.message = 'Guardando'
-      this.dialogLoadSpinner = true
+      this.message = this.$t('lOnlySaving')
+      this.activaSpinner()
         if(domicilio.idCiaEmpleado === null){
           domicilio.idCiaEmpleado = this.idCiaEmpleado
           domicilio.idCiaUsuarioAlta = this.idCiaEmpleado
@@ -511,6 +515,9 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false )
               })
+              .finally(()=>{
+                this.desactivaSpinner()
+              })
         } else {
           solicitudCambioDomicilio.updateDomicilio(domicilio)
               .then(() => {
@@ -521,8 +528,10 @@ export default {
                 this.gestionAvisos('error', this.$t('tErrorAlert'),
                     this.$t('e' + error.response.headers["errorKey"]), false, false )
               })
+              .finally(()=>{
+                this.desactivaSpinner()
+              })
         }
-        this.dialogLoadSpinner = false
     },
   },
 

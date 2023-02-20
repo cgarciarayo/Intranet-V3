@@ -105,7 +105,16 @@ export default {
           width: 100,
           class: "headerTableColor"
         },
-        {text: this.$t('lState'),value: 'estado', cellClass: 'text-truncate truncate-config', align: 'left', width: 100, sortable: false, filterable: false,class: "headerTableColor"},
+        {
+          text: this.$t('lState'),
+          value: 'estado',
+          cellClass: 'text-truncate truncate-config',
+          align: 'left',
+          width: 100,
+          sortable: false,
+          filterable: false,
+          class: "headerTableColor"
+        },
         {value: 'actions', align: 'right', sortable: false, filterable: false, width: '10%', class: "headerTableColor"}
       ],
       defaultCommitment: {
@@ -126,6 +135,12 @@ export default {
     }
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     buscarInformacion(userTextFilter) {
       this.userTextFilter = userTextFilter
       this.getCommitments()
@@ -137,7 +152,7 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      if(!this.buttonYesOrNo){
+      if (!this.buttonYesOrNo) {
         this.$refs.modalDialog.popUp()
       }
     },
@@ -204,8 +219,8 @@ export default {
     },
     getCommitments(pageOptions) {
       //activamos el LoadSpinner
-      this.dialogLoadSpinner = true
       this.message = this.$t('lPerformingSearch')
+      this.activaSpinner()
       this.filterActive = this.$refs.componenteCabecera.filterActive
       this.elements = []
 
@@ -222,18 +237,21 @@ export default {
 
       compromisosService.retrieveCommitments(this.userTextFilter, optionsAux, this.filterActive)
           .then((response) => {
-            this.dialogLoadSpinner = false
             this.elements = response.data.content
             this.optionsTable.totalItems = response.data.totalElements
             this.optionsTable.totalPages = response.data.totalPages
           })
           .catch((error) => {
-            this.dialogLoadSpinner = false
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     deleteCommitment() {
+      this.message = this.$t('lDeleting')
+      this.activaSpinner()
       compromisosService.deleteCommitment(this.editedItem.idCompromiso)
           .then(() => {
             this.getCommitments()
@@ -243,8 +261,13 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     activateCommitment(item) {
+      this.message = this.$t('lActivatingItem')
+      this.activaSpinner()
       compromisosService.activateCommitment(item)
           .then(() => {
             this.getCommitments()
@@ -254,40 +277,46 @@ export default {
             this.gestionAvisos('error', this.$t('tErrorAlert'),
                 this.$t('e' + error.response.headers["errorKey"]), false, false)
           })
+          .finally(() => {
+            this.desactivaSpinner()
+          })
     },
     sendCommitment(editedItem) {
-      this.dialogLoadSpinner = true
       this.message = this.$t('lSaving')
+      this.activaSpinner()
+
       this.editedItem = editedItem
       if (this.editedItem.idCompromiso === -1) {
         compromisosService.addCommitment(this.editedItem)
             .then(() => {
               this.getCommitments()
-              this.dialogLoadSpinner = false
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
               this.$refs.componenteDialogo.limpiar = true
             })
             .catch((error) => {
-              this.dialogLoadSpinner = false
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
               this.$refs.componenteDialogo.limpiar = false
+            })
+            .finally(() => {
+              this.desactivaSpinner()
             })
       } else {
         compromisosService.updateCommitment(this.editedItem)
             .then(() => {
               this.getCommitments()
-              this.dialogLoadSpinner = false
               this.resetearEditedItem()
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
               this.$refs.componenteDialogo.limpiar = true
             })
             .catch((error) => {
-              this.dialogLoadSpinner = false
               this.gestionAvisos('error', this.$t('tErrorAlert'),
                   this.$t('e' + error.response.headers["errorKey"]), false, false)
               this.$refs.componenteDialogo.limpiar = false
+            })
+            .finally(() => {
+              this.desactivaSpinner()
             })
       }
     },

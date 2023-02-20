@@ -318,6 +318,12 @@ export default {
     },
   },
   methods: {
+    activaSpinner() {
+      this.dialogLoadSpinner = true
+    },
+    desactivaSpinner() {
+      this.dialogLoadSpinner = false
+    },
     gestionAvisos(icon, title, message, persistent, buttons){
         this.icon = icon
         this.titleAviso = title
@@ -934,6 +940,9 @@ export default {
   },
   created() {
 
+    this.messageSpinner=this.$t('lOnlyLoading')
+    this.activaSpinner()
+
     this.selectedIA = this.$route.params;
 
     Date.prototype.GetDaysOfWeek = function(date) {
@@ -982,6 +991,9 @@ export default {
                     })
               })
         })
+        .finally(()=>{
+          this.desactivaSpinner()
+    })
   }
 }
 </script>

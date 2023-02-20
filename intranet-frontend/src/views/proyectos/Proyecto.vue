@@ -845,16 +845,6 @@
                               </v-menu>
                             </v-col>
                           </v-row>
-                          <!-- tabla de empleados que comento porque no tiene sentido que aparezca de nuevo en el dialog al editar un empleado
-                        <componente-tabla
-                          :headers="workTeamHeaders"
-                          :elements="proyectoDTO.empleadosEquipo"
-                          :call-edit="editEmployeeWorkTeam"
-                          :call-delete="deleteWorkTeam"
-                          :flag-validadores-y-equipo="true"
-                      >
-                      </componente-tabla>
-                      -->
                         </v-form>
                       </v-card-text>
                       <v-card-actions class="pa-4">
@@ -883,7 +873,7 @@
                   :estadoProyecto="proyectoDTO"
                   @addPresupuesto="addPresupuesto"
               />
-            </v-tab-item><!-- :tab-item-rentabilidad="true" -->
+            </v-tab-item>
             <!--          Pestaña de Documentación-->
             <v-tab-item>
               <v-card flat class="rounded-xl" color="background3">
@@ -1244,7 +1234,7 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>#.~€&/!¡¿$^{}+¨,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:$·€&/#|!¡¿~^{}+¨"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"$s!¡¿<^{}+¨>#/()€&.,;=~\x00-\x1f\x7f]+$/gi).test(value);
           return (
               this.validName || this.$t("lNoSpecialCharacters")
           )
@@ -2502,7 +2492,7 @@ export default {
       if (this.$route.params.id === undefined) {
         this.disableEstadoProyecto = false
         this.proyectoDTO.proyecto.idEstadoProyecto = 3
-        this.disabledTabs = [false, false, false, true, true]
+        this.disabledTabs = [false, false, true, true, true]
       }
     },
     dateNow() {

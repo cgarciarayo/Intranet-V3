@@ -45,6 +45,7 @@
         </v-row>
 
         <componente-tabla-selecable-pagination
+            ref="componenteTablaSelecable"
             :selection="singleSelection"
             :item-key="itemKey"
             :total-items="optionsTable.totalItems"
@@ -204,6 +205,12 @@ export default {
     }
   },
   watch: {
+    //Actualización de variables al cerrar el dialog
+    dialogEmpleadoSelector(newValue){
+      if(!newValue){
+        this.$refs.componenteTablaSelecable.selectedObject = []
+      }
+    },
     //En el caso en el que cambie la ruta, se resetean los parámetros
     '$route.params.originView': {
       handler: function(search) {
@@ -224,8 +231,9 @@ export default {
       this.isPersistent = persistent
       this.buttonYesOrNo = buttons
       this.flagTextArea = false
-      !this.buttonYesOrNo ?
-          this.$refs.modalDialog.popUp() : ''
+      if( !this.buttonYesOrNo ){
+        this.$refs.modalDialog.popUp()
+      }
     },
     updateFilter() {
       this.retrieveEmpleados()
