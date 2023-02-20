@@ -110,10 +110,6 @@ public class ProbabilidadesVentaServiceImpl implements ProbabilidadesVentaServic
         CtProbabilidadesVenta oldCtProbabilidadesVenta = probabilidadesVentaRepository.findById(ctProbabilidadesVenta.getIdProbabilidadesVenta())
                 .orElseThrow(() -> new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_NOT_FOUND));
 
-        if (probabilidadesVentaRepository.existsByProbabilidad(oldCtProbabilidadesVenta.getIdProbabilidadesVenta())) {
-            throw new IntranetException(ErroresEnum.PROBABILIDAD_VENTAS_ALREADY_EXISTS);
-        }
-
         oldCtProbabilidadesVenta.setFechaBaja(null);
         oldCtProbabilidadesVenta.setIdCiaUsuarioBaja(null);
 
