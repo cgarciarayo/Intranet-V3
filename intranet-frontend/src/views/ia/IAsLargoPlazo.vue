@@ -92,15 +92,6 @@
 
                 <template v-slot:[`item.actions`]="{ item }">
                   <div class="mb-3">
-                    <!--<v-tooltip content-class="custom-tooltip" top>
-                    <template v-slot:activator="{ on, attrs }">
-                       <v-icon
-                           color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
-                       >mdi-plus</v-icon
-                       >
-                     </template>
-                     <span>{{ $t("bAddRow") }}</span>
-                   </v-tooltip>-->
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
@@ -328,7 +319,6 @@ export default {
         imputacion.idTipoActividad = row.actividad.idTipoActividad;
         horas = parseFloat(row.Horas.toString().replace(",", "."));
         imputacion.horas = horas;
-        imputacion.
         this.imputacionLargoPlazo.imputaciones.push(imputacion);
       });
     },

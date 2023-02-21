@@ -952,7 +952,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 nuevoPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
                 nuevoPeriodoImputaciones.setFechaInicio(fechaInicio);
                 nuevoPeriodoImputaciones.setFechaFin(fechaFin);
-                nuevoPeriodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                nuevoPeriodoImputaciones.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
                 periodoImputacionesRepository.save(nuevoPeriodoImputaciones);
                 nuevoPeriodoImputaciones =
                         periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
@@ -1008,7 +1008,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
                         nuevaImputacionProyecto.setIdProyecto(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
                         nuevaImputacionProyecto.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                        nuevaImputacionProyecto.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
 
                         IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
                         idImputacionProyecto = savedImputacionProyecto.getIdImputacionProyecto();
@@ -1134,9 +1134,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
                 } else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    periodoImputacionesRepository.updateIdEstado(nuevoPeriodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
+                    periodoImputacionesRepository.updateIdEstado(nuevoPeriodoImputaciones.getIdPeriodoImputacion(), ID_ESTADO_VALIDADO);
                     imputacionesProyectosRepository.updateTipoActividad(nuevaImputacionProyecto.getIdImputacionProyecto(),
-                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), ID_ESTADO_VALIDADO);
 
                     List<IaImputacionesHoras> listaImputaciones = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(nuevaImputacionProyecto.getIdImputacionProyecto());
 
@@ -1247,7 +1247,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
 
                             ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
-                                    idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
+                                    idTipoActividad, ID_ESTADO_VALIDADO, idImputacionProyecto, horasProyecto);
 
                             primeraImputacionDTOList.add(primeraImputacionDTO);
                         }
