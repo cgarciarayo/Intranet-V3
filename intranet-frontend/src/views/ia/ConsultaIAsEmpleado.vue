@@ -327,6 +327,9 @@ export default {
     },
     listaFinal() {
       let lista = [];
+      let fInicio = new Date(this.fechaInicio + '-01')
+      let fFin = new Date(this.fechaFin + '-31')
+
 
       this.empleadoImputaciones.forEach(function(impu) {
         if (impu.length !== 0) {
@@ -337,18 +340,20 @@ export default {
             actividad: impu.actividad,
             key: impu.codigo + "-" + impu.actividad
           };
-
           ob[impu.fecha] = {
             value: impu.horasImputadas,
             color: impu.estado,
           };
-
+         
           let contadorTotal = impu.horasImputadas;
           // lo agregamos al total
           ob["total"] = contadorTotal;
           // buscamos en la lista si la imputación tiene la misma actividad y codigo de proyecto
-          if ( lista.findIndex((proyecto) => proyecto.codigo == ob["codigo"]) != -1 && lista.findIndex((proyecto) => proyecto.actividad === ob["actividad"]) != -1) {
+          // Entrará al if en el caso de que no se encuentre
+          if ( lista.findIndex((proyecto) => proyecto.codigo === ob["codigo"] &&  proyecto.actividad === ob["actividad"]) !== -1 ) {
+
             lista.map(function(proyecto) {
+           
               //modificamos el array si coinciden ambos datos
               if ( proyecto.codigo == ob["codigo"] && proyecto.actividad == ob["actividad"]) {
                 let totalFinal = proyecto.total; //guardamos el total antes de fusionarlo para que no se pierda el valor
@@ -379,6 +384,18 @@ export default {
           ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
         }
       })
+      let fechaPuntero = new Date(fInicio)
+          while(fFin.getTime() > fechaPuntero.getTime()){
+            ob["actividad"] = 'Domingo'
+            if(fechaPuntero.getDay() == 6){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+            }else if(fechaPuntero.getDay() == 0){
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
+            }else{
+              ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
+            }
+            fechaPuntero.setDate(fechaPuntero.getDate() + 1)
+          }
 
       lista.push(ob)
       lista.push(this.horasJornada)
@@ -389,6 +406,7 @@ export default {
     }
   },
   created() {
+    
     this.getIdEmpleado(-1);
   },
 };

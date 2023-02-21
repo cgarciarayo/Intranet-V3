@@ -92,15 +92,6 @@
 
                 <template v-slot:[`item.actions`]="{ item }">
                   <div class="mb-3">
-                    <!--<v-tooltip content-class="custom-tooltip" top>
-                    <template v-slot:activator="{ on, attrs }">
-                       <v-icon
-                           color="primary" v-bind="attrs" v-on="on" @click="addRow(item)"
-                       >mdi-plus</v-icon
-                       >
-                     </template>
-                     <span>{{ $t("bAddRow") }}</span>
-                   </v-tooltip>-->
                   <v-tooltip content-class="custom-tooltip" top>
                     <template v-slot:activator="{ on, attrs }">
                       <v-icon color="error" v-bind="attrs" v-on="on" @click="removeRow(item)"
@@ -221,7 +212,7 @@ export default {
         {
           text: this.$t("lActivity"),
           value: "actividad",
-          align: "center",
+          align: "left",
           sortable: false,
           width: "35%",
           class: "headerTableColor"
@@ -315,13 +306,14 @@ export default {
     },
     setRowsList() {
       
-      this.filas = this.rows;
+    this.filas = this.rows;
       this.imputacionLargoPlazo.idCiaEmpleado = this.$refs.componenteCabecera.selectedIdsEmployees[0];
       this.imputacionLargoPlazo.fechaInicio = this.$refs.componenteCabecera.filterInitialDate;
       this.imputacionLargoPlazo.fechaFin = this.$refs.componenteCabecera.filterFinalDate;
       this.imputacionLargoPlazo.imputaciones = [];
       let imputacion = {};
       let horas;
+
       this.filas.forEach((row) => {
         imputacion = {};
         imputacion.idProyecto = row.idProyecto;
@@ -331,6 +323,7 @@ export default {
         this.imputacionLargoPlazo.imputaciones.push(imputacion);
       });
     },
+    
     saveIALargoPlazo() {
       this.rows.forEach((row) => {
         if (row.actividad === null) {
@@ -351,16 +344,9 @@ export default {
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
-
-
-          this.$refs.componenteCabecera.selectedIdsEmployees[0] = '';
-          this.$refs.componenteCabecera.filterInitialDate= '';
-          this.$refs.componenteCabecera.filterFinalDate = '';
-          this.selectedEmpleados[0] = ''
-          this.$refs.componenteCabecera.employeesNames = [];
-          this.$refs.componenteCabecera.$refs.employeesSelector.selectedEmpleado = []
-
-
+          
+          this.$router.go(0)
+         
         })
         .catch((error) => {
           this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
