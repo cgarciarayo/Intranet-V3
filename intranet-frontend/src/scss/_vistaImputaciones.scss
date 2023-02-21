@@ -100,6 +100,7 @@
         }
     }
 
+
     .v-input__append-inner button {
         position: relative;
         top: -1px;
@@ -123,9 +124,8 @@
             border-color: var(--v-headerTableColor-base) !important;
             padding-left: 10px !important;
         }
-        tbody>tr>td:first-of-type {
-            padding-left: 10px !important;
-        }
+
+
     }
     // TABLA DIAS
 
@@ -285,15 +285,21 @@
         height: 54px;
         width: 75px;
     }
-    tbody > tr > td:nth-of-type(6),
-    tbody > tr > td:nth-of-type(7) {
+    tbody > tr > td:nth-of-type(1){
+        display: none !important;
+    }
+    tbody > tr > td:nth-of-type(7),
+    tbody > tr > td:nth-of-type(8) {
         background-color: #091E2E !important;
     }
 }
 .td-light-total>.v-data-table__wrapper {
     background-color: #F3F7FB !important;
-    tbody > tr > td:nth-of-type(6),
-    tbody > tr > td:nth-of-type(7) {
+    tbody > tr > td:nth-of-type(1){
+        display: none !important;
+    }
+    tbody > tr > td:nth-of-type(7),
+    tbody > tr > td:nth-of-type(8) {
         background-color: #EEF4FB !important;
     }
 }

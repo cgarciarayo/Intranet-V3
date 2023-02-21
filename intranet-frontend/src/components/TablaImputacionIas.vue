@@ -284,6 +284,7 @@
           <td :class="isDark ? 'td-dark-total' : 'td-light-total'">
             <span class="font-weight-bold ml-3">{{ $t('lActivityTotal') }}</span>
           </td>
+          <td style="display: none"></td>
           <td class="font-weight-bold">
             <v-data-table id="total-day-table" :class="isDark ? 'td-dark-total' : 'td-light-total'"
                           :headers="subheaders"

@@ -103,6 +103,7 @@
       </v-row>
 
       <tabla-imputacion-ias
+          class="mt-10"
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
@@ -199,6 +200,7 @@
         </v-row>
       </v-card-text>
       <tabla-imputacion-ias
+          class="mt-10"
           :rows="rows"
           :headers="headers"
           :periodo-inicial="fechasActual[0]"
