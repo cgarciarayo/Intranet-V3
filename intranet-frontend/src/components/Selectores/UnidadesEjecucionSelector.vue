@@ -38,6 +38,7 @@
         </v-row>
         <!-- Componente tabla del selector -->
         <componente-tabla-selecable
+                ref="ComponenteTablaSelecable"
                 :headers="headers"
                 :elements="unidadesEjecucion"
                 :search="search"
@@ -137,6 +138,7 @@ export default {
         sortBy: ['idUnidadEjecucion'],
         sortDesc: [false],
       },
+      vistaSelector:'',
     }
   },
   methods: {
@@ -199,6 +201,12 @@ export default {
     },
   },
   watch: {
+    //Actualización de variables al cerrar el dialog
+    dialogUnidadesEjecucionSelector(newValue){
+      if(!newValue){
+        this.$refs.ComponenteTablaSelecable.selectedObject = []
+      }
+    },
     unidadesSelected: function(){
       if(this.singleSelection) {
         this.afterSelectionUnidad[0] = this.selectedUnidad[0] = this.unidadesSelected
@@ -209,6 +217,16 @@ export default {
     },
     unidadesEjecucionList: function (){
       this.unidadesEjecucion = this.unidadesEjecucionList
+    },
+    '$route.params.originView': {
+      handler: function (search) {
+        if (this.vistaSelector !== search) {
+          this.vistaSelector = search
+          this.search = ''
+        }
+      },
+      deep: true,
+      immediate: true
     }
   },
   mounted () {

@@ -1037,9 +1037,37 @@ export default {
       handler: function(search) {
         if(this.vistaSelector !== search){
           this.vistaSelector = search
+          //Empleado
           this.selectedEmpleados = []
           this.employeesNames = []
+          //Proyecto
           this.selectedProyecto = []
+          //Cliente
+          this.clientesSelectedFilter2=[]
+          //Estados
+          this.estadosSelected=[]
+          //Codigo
+          this.searchVariableByCode=''
+          //Nombre proyecto
+          this.searchVariableByName=''
+          // Proyecto Padre
+          this.proyectosPadreSelectedFilter=''
+          // Fecha comienzo desde
+          this.filterStartDateDesde=''
+          // Fecha Comienzo Hasta
+          this.filterStartDateHasta=''
+          //Fecha Fin Desde
+          this.filterEndDateDesde=''
+          //Fecha garantia desde
+          this.filterWarrantyDateDesde=''
+          //Fecha Kick Off
+          this.filterKickOffDate=''
+          //Unidades de Ejecuccion 
+          this.unidadesEjecucionSelectedIds=[]
+          //Responsable tecnico 
+          this.rtsSelectedNames=[]
+          //Responsable Comercial
+          this.rcsSelectedNames=[]
         }
       },
       deep: true,
