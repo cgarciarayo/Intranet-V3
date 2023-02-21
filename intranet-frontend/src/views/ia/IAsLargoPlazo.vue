@@ -313,6 +313,7 @@ export default {
       this.imputacionLargoPlazo.imputaciones = [];
       let imputacion = {};
       let horas;
+
       this.filas.forEach((row) => {
         imputacion = {};
         imputacion.idProyecto = row.idProyecto;
@@ -343,6 +344,7 @@ export default {
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
+          
           this.$router.go(0)
          
         })

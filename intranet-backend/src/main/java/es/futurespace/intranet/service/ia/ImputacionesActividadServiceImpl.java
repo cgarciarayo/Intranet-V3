@@ -1248,7 +1248,6 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
                             ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
                                     idTipoActividad, ID_ESTADO_VALIDADO, idImputacionProyecto, horasProyecto);
-
                             primeraImputacionDTOList.add(primeraImputacionDTO);
                         }
                     });
