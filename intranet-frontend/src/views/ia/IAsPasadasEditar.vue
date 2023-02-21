@@ -854,12 +854,9 @@ export default {
 
 
                 let proyecto = {...ia.proyecto}
-                if (proyecto.idProyecto === 0) {
-                  proyecto.activities = this.proyecto0.activities
-                } else {
-                  proyecto.activities = []
-                  proyecto.activities.push(ia.actividad)
-                }
+
+                proyecto.activities = this.proyecto0.activities
+
                 proyecto = this.addDefaultDayTime(proyecto, true, false)
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
                 proyecto.actividad = ia.actividad
@@ -905,12 +902,7 @@ export default {
                     let proyecto = {...ia.proyecto}
                     proyecto.actividad = ia.actividad
 
-                    if (proyecto.idProyecto === 0) {
-                      proyecto.activities = this.proyecto0.activities
-                    } else {
-                      proyecto.activities = []
-                      proyecto.activities.push(ia.actividad)
-                    }
+                    proyecto.activities = this.proyecto0.activities
 
                     proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                     proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;

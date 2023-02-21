@@ -103,6 +103,7 @@
       </v-row>
 
       <tabla-imputacion-ias
+          class="mt-10"
           :rows="rowsRechazada"
           :headers="headers"
           :periodo="fechasAnterior"
@@ -199,6 +200,7 @@
         </v-row>
       </v-card-text>
       <tabla-imputacion-ias
+          class="mt-10"
           :rows="rows"
           :headers="headers"
           :periodo-inicial="fechasActual[0]"
@@ -349,7 +351,7 @@ export default {
       fechasActual: [],
       fechaInicio: '',
       frechaFin: '',
-      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 5,
+      pastWeekButton: new Date().getDay() === 1 || new Date().getDay() === 2,
       currentWeekButton: false,
       currentWeek: true,
       imputationData: {},
@@ -670,12 +672,8 @@ export default {
 
                 let proyecto = {...ia.proyecto};
                 proyecto.actividad = ia.actividad;
-                if (proyecto.idProyecto === 0) {
-                  proyecto.activities = this.proyecto0.activities;
-                } else {
-                  proyecto.activities = []
-                  proyecto.activities.push(this.proyecto0.activities[2]);
-                }
+
+                proyecto.activities = this.proyecto0.activities;
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false);
 
@@ -1147,12 +1145,9 @@ export default {
               resultIA.data.imputacionesProyectos.forEach((ia) => {
 
                 let proyecto = {...ia.proyecto}
-                if (proyecto.idProyecto === 0) {
-                  proyecto.activities = this.proyecto0.activities
-                } else {
-                  proyecto.activities = []
-                  proyecto.activities.push(ia.actividad)
-                }
+
+                proyecto.activities = this.proyecto0.activities
+
                 proyecto = this.addDefaultDayTime(proyecto, true, true, false)
                 this.resetDiasFestivos()
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion
@@ -1207,12 +1202,9 @@ export default {
                 let proyecto = {...ia.proyecto}
                 proyecto.actividad = ia.actividad
 
-                if (proyecto.idProyecto === 0) {
-                  proyecto.activities = this.proyecto0.activities
-                } else {
-                  proyecto.activities = []
-                  proyecto.activities.push(ia.actividad)
-                }
+
+                proyecto.activities = this.proyecto0.activities
+
 
                 proyecto.idImputacionProyecto = ia.idImputacionProyecto;
                 proyecto.idEstado = ia.estadoImputacion.idEstadoImputacion;
