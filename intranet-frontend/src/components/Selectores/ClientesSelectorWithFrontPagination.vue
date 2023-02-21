@@ -40,6 +40,7 @@
         </v-row>
         <!-- Componente tabla del selector -->
         <componente-tabla-selecable
+                ref="ComponenteTablaSelecable"
                 :headers="headers"
                 :elements="clientes"
                 :search="userTextFilter"
@@ -110,6 +111,7 @@ export default {
   },
   data () {
     return {
+      vistaSelector:'',
       //Avisos
       stringAviso: '',
       titleAviso: '',
@@ -194,6 +196,12 @@ export default {
     },
   },
   watch: {
+    //Actualización de variables al cerrar el dialog
+    dialogListaClientes(newValue){
+      if(!newValue){
+        this.$refs.ComponenteTablaSelecable.selectedObject = []
+      }
+    },
     clientSelected: function(){
       this.selectedClient = this.clientSelected
     },
@@ -203,6 +211,17 @@ export default {
     clientesList: function(){
       this.clientes = this.clientesList
     },
+    //En el caso en el que cambie la ruta, se resetean los parámetros
+    '$route.params.originView': {
+      handler: function(search) {
+        if(this.vistaSelector !== search){
+          this.vistaSelector = search
+          this.userTextFilter = ''
+        }
+      },
+      deep: true,
+      immediate: true
+    }
   },
 
   mounted () {
