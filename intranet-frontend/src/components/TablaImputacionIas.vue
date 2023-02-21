@@ -659,6 +659,19 @@ export default {
       this.activaSpinner()
       console.log('ha entrado')
 
+      var currentDate = new Date()
+      currentDate.setHours(0,0,0,0) //Fecha actual, hora 00:00 del día actual
+      currentDate.setDate(currentDate.getDate() + (((2 + 7 - currentDate.getDay()) % 7) || 7)); //Próximo martes
+      const offset = currentDate.getTimezoneOffset() //Si se quisiese ajustar la hora, ajuste de timezone
+      currentDate = new Date(currentDate.getTime() - (offset*60*1000))
+      currentDate = currentDate.toISOString().split('T')[0] //Formato YYYY-MM-DD, igual a fechas de DTO proyecto
+      
+
+      console.log('currentDate: ',currentDate, '\n fechaFin: ',item[0].fechaFin, '\n mayorF?: ',currentDate > item[0].fechaFin,'\n mayorG?: ',currentDate > item[0].fechaGarantia)
+      if(currentDate > item[0].fechaFin || currentDate > item[0].fechaGarantia){
+        gestionAvisos('error', 'Error', 'El proyecto seleccionado está cerrado', false, false)
+      }
+      
       this.dialogProyectoSelector = false
       //Esta linea setea por defecto la actividad desarrollo del producto
       //this.actividadDesarrollo = this.proyectoOriginal.activities.find(activity => activity.idTipoActividad === DESAROLLO_PROYECTO_PRODUCTO_ID)
@@ -670,7 +683,9 @@ export default {
             this.addDefaultDayTime({...this.proyectoOriginal}, true, true)
         );
 
-      } else {
+      } 
+
+      else {
 
         let proyectosSelected = this.proyectosSeleccionadosConActividad()
 
@@ -713,7 +728,8 @@ export default {
         }
 
       }
-      this.desactivaSpinner()
+      this.desactivaSpinner();
+      
     },
     openProyectoSelector(item, index) {
       this.indexItemSelected = index
