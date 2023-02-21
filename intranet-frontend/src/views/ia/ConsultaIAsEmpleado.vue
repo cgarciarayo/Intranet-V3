@@ -208,7 +208,7 @@ export default {
 
       jornadas.forEach(function(jornada) {
         header.forEach(function(head) {
-          if (head.value == jornada.fechaCalendario) {
+          if (head.value === jornada.fechaCalendario) {
             suma[head.value] = jornada.tipoJornada.horas;
             suma["total"] = suma["total"] + jornada.tipoJornada.horas;
           }
@@ -349,11 +349,13 @@ export default {
           // lo agregamos al total
           ob["total"] = contadorTotal;
           // buscamos en la lista si la imputación tiene la misma actividad y codigo de proyecto
-          if ( lista.findIndex((proyecto) => proyecto.codigo == ob["codigo"]) != -1 && lista.findIndex((proyecto) => proyecto.actividad === ob["actividad"]) != -1) {
+          // Entrará al if en el caso de que no se encuentre
+          if ( lista.findIndex((proyecto) => proyecto.codigo === ob["codigo"] &&  proyecto.actividad === ob["actividad"]) !== -1 ) {
+
             lista.map(function(proyecto) {
            
               //modificamos el array si coinciden ambos datos
-              if ( proyecto.codigo == ob["codigo"] && proyecto.actividad == ob["actividad"]) {
+              if ( proyecto.codigo === ob["codigo"] && proyecto.actividad === ob["actividad"]) {
                 let totalFinal = proyecto.total; //guardamos el total antes de fusionarlo para que no se pierda el valor
                 Object.assign(proyecto, ob); // los fusionamos
                 proyecto.total = totalFinal + contadorTotal; // sumamos el total de todos los periodos
@@ -371,12 +373,12 @@ export default {
       totalImputadoArray.forEach(function(element){
 
         let year = Object.keys(element)[0]
-        if(Object.values(element) == 'Total horas imputadas'){
+        if(Object.values(element) === 'Total horas imputadas'){
           ob['actividad'] = 'Total horas imputadas'
           ob['key'] = 'Total horas imputadas'
-        }else if(Object.keys(element) == 'total'){
+        }else if(Object.keys(element) === 'total'){
           ob['total'] = Object.values(element)[0]
-        }else if(Object.values(element) != 0 && !isNaN(Object.values(element))){
+        }else if(Object.values(element) !== 0 && !isNaN(Object.values(element))){
           ob[year] = {value: Object.values(element)[0], color: 'Diferencia_horas'}
         }else{
           ob[year] = {value: Object.values(element)[0], color: 'Ninguno'}
@@ -385,9 +387,9 @@ export default {
       let fechaPuntero = new Date(fInicio)
           while(fFin.getTime() > fechaPuntero.getTime()){
             ob["actividad"] = 'Domingo'
-            if(fechaPuntero.getDay() == 6){
+            if(fechaPuntero.getDay() === 6){
               ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
-            }else if(fechaPuntero.getDay() == 0){
+            }else if(fechaPuntero.getDay() === 0){
               ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] === ob["actividad"]
             }else{
               ob[fechaPuntero.getFullYear() + '.' + (fechaPuntero.getMonth() + 1) + '.' + fechaPuntero.getDate()] = 0
