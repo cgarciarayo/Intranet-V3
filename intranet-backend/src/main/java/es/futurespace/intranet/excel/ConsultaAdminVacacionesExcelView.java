@@ -13,6 +13,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -45,6 +46,8 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
         headerFont.setColor(IndexedColors.BLUE.getIndex());
         CellStyle headerCellStyle = workbook.createCellStyle();
         headerCellStyle.setFont(headerFont);
+
+
 
         List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>> listaSolicitudes = (List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>) mapAuxiliar
                 .get("contenido");
@@ -91,6 +94,19 @@ public class ConsultaAdminVacacionesExcelView extends AbstractXlsxView {
                     empleadoCell.setCellValue("0");
                     iHeader++;
 
+                    // Crear una instancia de CellStyle
+                    CellStyle estiloCelda = workbook.createCellStyle();
+
+                    // Establecer el color de fondo gris para los fines de semana
+
+                        if (ldFechaPuntero.getDayOfWeek() == DayOfWeek.SATURDAY || ldFechaPuntero.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                            estiloCelda.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+                            estiloCelda.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+                        }
+                        else {
+                            estiloCelda.setFillForegroundColor(IndexedColors.WHITE.getIndex());
+                        }
+                        empleadoCell.setCellStyle(estiloCelda);
                     iCelda++;
                     // Celdas con 1 ó 0
                     for (ValidacionesVacacionesDTO dto : par.getSecond()) {
