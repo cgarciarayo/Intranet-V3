@@ -315,7 +315,7 @@ export default {
     },
     setRowsList() {
       
-      this.filas = this.rows;
+    this.filas = this.rows;
       this.imputacionLargoPlazo.idCiaEmpleado = this.$refs.componenteCabecera.selectedIdsEmployees[0];
       this.imputacionLargoPlazo.fechaInicio = this.$refs.componenteCabecera.filterInitialDate;
       this.imputacionLargoPlazo.fechaFin = this.$refs.componenteCabecera.filterFinalDate;
@@ -328,9 +328,11 @@ export default {
         imputacion.idTipoActividad = row.actividad.idTipoActividad;
         horas = parseFloat(row.Horas.toString().replace(",", "."));
         imputacion.horas = horas;
+        imputacion.
         this.imputacionLargoPlazo.imputaciones.push(imputacion);
       });
     },
+    
     saveIALargoPlazo() {
       this.rows.forEach((row) => {
         if (row.actividad === null) {
@@ -351,16 +353,8 @@ export default {
           this.rows.forEach((row) => {
             this.rowsBeginning.push(row);
           });
-
-
-          this.$refs.componenteCabecera.selectedIdsEmployees[0] = '';
-          this.$refs.componenteCabecera.filterInitialDate= '';
-          this.$refs.componenteCabecera.filterFinalDate = '';
-          this.selectedEmpleados[0] = ''
-          this.$refs.componenteCabecera.employeesNames = [];
-          this.$refs.componenteCabecera.$refs.employeesSelector.selectedEmpleado = []
-
-
+          this.$router.go(0)
+         
         })
         .catch((error) => {
           this.gestionAvisos("error", this.$t("e1104"), this.$t("e1105"), false, false)
