@@ -212,7 +212,7 @@ export default {
         {
           text: this.$t("lActivity"),
           value: "actividad",
-          align: "center",
+          align: "left",
           sortable: false,
           width: "35%",
           class: "headerTableColor"
