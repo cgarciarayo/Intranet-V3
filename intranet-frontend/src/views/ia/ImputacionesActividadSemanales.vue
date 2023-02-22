@@ -261,12 +261,52 @@ export default {
             }
           })
     } else if (!this.rowsEquals(this.rowsRechazada, this.rowsRechazadaBeginning)) {
+      this.gestionAvisos('question', this.$t('tSaveChanges'), this.$t('lSaveChanges'), false, true)
       this.$refs.modalDialog.popUpPromise().then((result) => {
         if (result.isConfirmed) {
-          let p1 = new Promise((resolve) => {
-            resolve(this.saveIARechazadaLeave())
+          let saveIaRechazadaLeave = new Promise((resolve) => {
+            this.alertSaveIARechazada = false
+            let resultado = false
+            this.rowsRechazada.forEach(row => {
+              if (row.actividad === null) {
+                this.alertSaveIARechazada = true
+                row.actividadNull = true
+              }
+              //this.idsProyectos.push(row.idProyecto)
+            })
+            if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
+                this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
+              this.alertHorasSaveIA = true
+              resultado = false
+            }
+            if (this.alertSaveIARechazada) {
+              resultado = false
+            }
+            this.message = this.$t('lOnlySaving')
+            this.activaSpinner()
+            this.remapeoPrevioAlEnvioDeDatos(true)
+            imputacionesActividadService.saveIA(this.imputacionActividad, 0)
+                .then(() => {
+                  this.rowsRechazadaBeginning = []
+                  this.rowsRechazada.forEach(row => {
+                    this.rowsRechazadaBeginning.push(row)
+                  })
+                  this.iaRechazada = false
+                  resultado = true
+                })
+                .catch(() => {
+                  resultado = false
+                }).finally(() => {
+              this.desactivaSpinner()
+              if (resultado) {
+                this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+              } else {
+                this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+              }
+              resolve(resultado)
+            })
           });
-          p1.then(value => {
+          saveIaRechazadaLeave.then((value) => {
             if (value) {
               next()
             }
@@ -443,9 +483,11 @@ export default {
     },
     rowsEquals(rows, rows2) {
       let equals = true
-      if (Object.keys(rows).length !== Object.keys(rows2).length) {
+
+      /**if (Object.keys(rows).length !== Object.keys(rows2).length) {
         equals = false
       }
+       */
       if (equals) {
         let i = 0
         rows.forEach(row => {
@@ -551,6 +593,49 @@ export default {
           })
       return true
     },
+    saveIARechazadaLeave() {
+      this.alertSaveIARechazada = false
+      let resultado = false
+      this.rowsRechazada.forEach(row => {
+        if (row.actividad === null) {
+          this.alertSaveIARechazada = true
+          row.actividadNull = true
+        }
+        //this.idsProyectos.push(row.idProyecto)
+      })
+      if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
+          this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
+        this.alertHorasSaveIA = true
+        resultado = false
+      }
+      if (this.alertSaveIARechazada) {
+        resultado = false
+      }
+      this.message = this.$t('lOnlySaving')
+      this.activaSpinner()
+      this.remapeoPrevioAlEnvioDeDatos(true)
+      imputacionesActividadService.saveIA(this.imputacionActividad, 0)
+          .then(() => {
+            this.rowsRechazadaBeginning = []
+            this.rowsRechazada.forEach(row => {
+              this.rowsRechazadaBeginning.push(row)
+            })
+            this.iaRechazada = false
+            resultado = true
+          })
+          .catch(() => {
+            resultado = false
+          }).finally(() => {
+            this.desactivaSpinner()
+            if (resultado) {
+              this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+              return resultado
+            } else {
+              this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+              return resultado
+            }
+      })
+    },
 
     saveIARechazada() {
       this.alertSaveIARechazada = false
@@ -559,7 +644,7 @@ export default {
           this.alertSaveIARechazada = true
           row.actividadNull = true
         }
-        this.idsProyectos.push(row.idProyecto)
+        //this.idsProyectos.push(row.idProyecto)
       })
       if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
           this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
@@ -580,18 +665,21 @@ export default {
                 this.remapeoPrevioAlEnvioDeDatos(true)
                 imputacionesActividadService.saveIA(this.imputacionActividad, 0)
                     .then(() => {
+                      this.rowsRechazadaBeginning = []
+                      this.rowsRechazada.forEach(row => {
+                        this.rowsRechazadaBeginning.push(row)
+                      })
                       this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                       this.iaRechazada = false
                       resolve(true)
                     }).catch(() => {
-                      this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
-                      resolve(false)
-                    })
+                  this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+                  resolve(false)
+                })
                     .finally(() => {
                       this.desactivaSpinner()
                     })
               } else if (result.isDismissed) {
-
                 resolve(false)
               } else {
                 resolve(false)
@@ -603,34 +691,7 @@ export default {
         return value
       })
     },
-    saveIARechazadaLeave() {
-      this.alertSaveIARechazada = false
-      this.rowsRechazada.forEach(row => {
-        if (row.actividad === null) {
-          this.alertSaveIARechazada = true
-          row.actividadNull = true
-        }
-        this.idsProyectos.push(row.idProyecto)
-      })
-      if (this.sumaColumnaL(this.rowsRechazada) > 24 || this.sumaColumnaM(this.rowsRechazada) > 24 || this.sumaColumnaX(this.rowsRechazada) > 24 || this.sumaColumnaJ(this.rowsRechazada) > 24 ||
-          this.sumaColumnaV(this.rowsRechazada) > 24 || this.sumaColumnaS(this.rowsRechazada) > 24 || this.sumaColumnaD(this.rowsRechazada) > 24) {
-        this.alertHorasSaveIA = true
-        return false
-      }
-      if (this.alertSaveIARechazada) {
-        return false
-      }
-      this.remapeoPrevioAlEnvioDeDatos(true)
-      imputacionesActividadService.saveIA(this.imputacionActividad, 0).then(() => {
-        this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
-        this.iaRechazada = false
-      }).catch(() => {
-        this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
-        return false
-      })
 
-      return true
-    },
     goLastWeek() {
       this.fechaInicio = this.fechasAnterior[0]
       this.fechaFin = this.fechasAnterior[6]
