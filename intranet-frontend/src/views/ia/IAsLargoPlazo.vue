@@ -230,7 +230,7 @@ export default {
           value: "Horas",
           sortable: false,
           width: "6%",
-          align: "right",
+          align: "left",
           class: "headerTableColor"
         },
         {
