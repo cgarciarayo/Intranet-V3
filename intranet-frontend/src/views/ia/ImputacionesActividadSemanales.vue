@@ -246,10 +246,46 @@ export default {
       this.$refs.modalDialog.popUpPromise()
           .then((result) => {
             if (result.isConfirmed) {
-              let p1 = new Promise((resolve) => {
-                resolve(this.saveIA())
+              let saveIA = new Promise((resolve) => {
+                this.alertSaveIA = false
+                let resultado = false
+                this.rows.forEach(row => {
+                  if (row.actividad === null) {
+                    this.alertSaveIA = this.truerow = true
+                  }
+                })
+                if (this.sumaColumnaL(this.rows) > 24 || this.sumaColumnaM(this.rows) > 24 || this.sumaColumnaX(this.rows) > 24 || this.sumaColumnaJ(this.rows) > 24 ||
+                    this.sumaColumnaV(this.rows) > 24 || this.sumaColumnaS(this.rows) > 24 || this.sumaColumnaD(this.rows) > 24) {
+                  this.alertHorasSaveIA = true
+                  resultado = false
+                }
+                if (this.alertSaveIA) {
+                  resultado = false
+                }
+                this.remapeoPrevioAlEnvioDeDatos(false)
+
+                this.message = this.$t('lOnlySaving')
+                this.activaSpinner()
+                imputacionesActividadService.saveIA(this.imputacionActividad, 0)
+                    .then(() => {
+                      this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+                      this.rowsBeginning = []
+                      this.rows.forEach(row => {
+                        this.rowsBeginning.push(row)
+                      })
+                      resultado = true
+                    })
+                    .catch((error) => {
+                      resultado = false
+                      this.gestionAvisos('error', this.$t('tErrorAlert'),
+                          this.$t('e' + error.response.headers["errorKey"]), false, false)
+                    })
+                    .finally(() => {
+                      this.desactivaSpinner()
+                      setTimeout(resolve(resultado), 500)
+                    })
               });
-              p1.then(value => {
+              saveIA.then((value) => {
                 if (value) {
                   next()
                 }
@@ -292,19 +328,17 @@ export default {
                     this.rowsRechazadaBeginning.push(row)
                   })
                   this.iaRechazada = false
+                  this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
                   resultado = true
                 })
                 .catch(() => {
+                  this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
                   resultado = false
-                }).finally(() => {
-              this.desactivaSpinner()
-              if (resultado) {
-                this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
-              } else {
-                this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
-              }
-              resolve(resultado)
-            })
+                })
+                .finally(() => {
+                  this.desactivaSpinner()
+                  resolve(resultado)
+                })
           });
           saveIaRechazadaLeave.then((value) => {
             if (value) {
@@ -626,14 +660,14 @@ export default {
           .catch(() => {
             resultado = false
           }).finally(() => {
-            this.desactivaSpinner()
-            if (resultado) {
-              this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
-              return resultado
-            } else {
-              this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
-              return resultado
-            }
+        this.desactivaSpinner()
+        if (resultado) {
+          this.gestionAvisos('success', this.$t('tSaveIA'), this.$t('lSaveIA'), false, false)
+          return resultado
+        } else {
+          this.gestionAvisos('error', this.$t('e1104'), this.$t('e1105'), false, false)
+          return resultado
+        }
       })
     },
 
