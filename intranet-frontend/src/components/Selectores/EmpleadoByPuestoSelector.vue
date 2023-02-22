@@ -27,6 +27,7 @@
         </v-row>
         <!-- Componente tabla del selector -->
         <componente-tabla-selecable
+                ref="tablaSelecable"
                 :headers="headers"
                 :elements="empleados"
                 :search="search"
@@ -112,7 +113,7 @@ export default {
                 this.loadingData = false
             })
             .catch((error) => {
-
+              this.gestionAvisos("error",this.$t("tErrorAlert"),this.$t("e" + error.response.headers["errorKey"]), false, false);
             })
     },
 
@@ -139,19 +140,6 @@ export default {
       }
       this.selectedEmpleado = this.defaultEmpleado
     },
-
-    filterSearch(nombre,search,item) {
-
-      let nombreNormalizado = nombre.normalize("NFD").replace
-      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1").toLowerCase()
-      let searchNormalizado = search.normalize("NFD").replace
-      (/([^n\u0300-\u036f]|n(?!\u0303(?![\u0300-\u036f])))[\u0300-\u036f]+/gi,"$1", "").toLowerCase()
-
-      if(nombreNormalizado.includes(searchNormalizado)){
-        return item;
-      }
-
-    },
   },
   computed: {
     pageTitle () {
@@ -169,6 +157,9 @@ export default {
       else {
         this.afterSelectionEmpleado = this.selectedEmpleado = this.empleadoSelected
       }
+    },
+    dialogEmpleadoByPuestoSelector(){
+      this.$refs.tablaSelecable.selectedObject = []
     }
   },
   mounted () {
