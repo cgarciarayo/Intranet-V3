@@ -996,7 +996,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     ID_ESTADO_VALIDADO);
             imputacionProyecto = imputacionesProyectosRepository.save(imputacionProyecto);
             idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
-            listaImputacionesProyectos.add(imputacionProyecto.getIdImputacionProyecto());
+            listaImputacionesProyectos.add(idImputacionProyecto);
         }
 
         // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día Future
@@ -1004,7 +1004,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             IaImputacionesProyectos imputacionProyecto = ImputacionesUtil.generarIaImputacionesProyectos(periodoImputaciones.getIdPeriodoImputacion(),
                     FUTURE_SPACE_ID_CIA, ACTIVITY_TYPE_FUTURE_DAY_ID, ID_ESTADO_VALIDADO);
             imputacionProyecto = imputacionesProyectosRepository.save(imputacionProyecto);
-            listaImputacionesProyectos.add(imputacionProyecto.getIdImputacionProyecto());
+            idImputacionProyectoDiaFuture = imputacionProyecto.getIdImputacionProyecto();
+            listaImputacionesProyectos.add(idImputacionProyectoDiaFuture);
         }
 
         // Inserta un registro en iaImputacionesProyectos con los datos correspondientes si existe algún día festivo
@@ -1012,7 +1013,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             IaImputacionesProyectos imputacionProyecto = ImputacionesUtil.generarIaImputacionesProyectos(periodoImputaciones.getIdPeriodoImputacion(),
                     FUTURE_SPACE_ID_CIA, ACTIVITY_TYPE_PUBLIC_HOLIDAY_DAY_ID, ID_ESTADO_VALIDADO);
             imputacionProyecto = imputacionesProyectosRepository.save(imputacionProyecto);
-            listaImputacionesProyectos.add(imputacionProyecto.getIdImputacionProyecto());
+            idImputacionProyectoDiaFestivo = imputacionProyecto.getIdImputacionProyecto();
+            listaImputacionesProyectos.add(idImputacionProyectoDiaFestivo);
         }
 
         List<Date> diasFuture = new ArrayList<>();
