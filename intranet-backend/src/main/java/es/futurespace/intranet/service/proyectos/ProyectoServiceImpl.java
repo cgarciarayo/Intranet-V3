@@ -21,6 +21,7 @@ import es.futurespace.intranet.repository.proyectos.PedidoRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.service.email.EmailService;
+import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
@@ -35,7 +36,6 @@ import javax.mail.MessagingException;
 import javax.persistence.EntityManager;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -165,8 +165,8 @@ public class ProyectoServiceImpl implements ProyectoService {
                 empleado.setSegundoApellido(et.getEmpleado().getSegundoApellido());
                 empleado.setOficina(et.getEmpleado().getOficina());
                 empleado.setPuesto(et.getEmpleado().getPuesto());
-                empleado.setFechaInicio(et.getFechaInicio() != null ? this.formatDate(et.getFechaInicio()) : "");
-                empleado.setFechaFin(et.getFechaFin() != null ? this.formatDate(et.getFechaFin()) : "");
+                empleado.setFechaInicio(et.getFechaInicio() != null ? DateUtil.formatDate(et.getFechaInicio()) : "");
+                empleado.setFechaFin(et.getFechaFin() != null ? DateUtil.formatDate(et.getFechaFin()) : "");
                 empleado.setDedicacion(et.getDedicacion());
                 if (et.getEmpleado().getFechaBajaCia() == null) {//Comprobación de que el empleado no ha sido dado de baja
                     empleadosEquipo.add(empleado);
@@ -1037,14 +1037,6 @@ public class ProyectoServiceImpl implements ProyectoService {
             log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
         }
-    }
-
-    /**
-     * Método para formatear las fechas
-     **/
-    private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        return formato.format(fecha);
     }
 
 }

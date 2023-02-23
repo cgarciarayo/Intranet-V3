@@ -941,5 +941,17 @@ public class LogConstants {
     ////////////////////SecurityUtils/////////////////////////
     public static final String LOG_ERROR_ENCRIPTADO_STRING = "[{}] Error encrypting string. Reason: ";
 
+    /////// ImputacionesActividadServiceImpl ////////
+    public static final String LOG_LUNES_IMPUTADO = "Lunes imputado: ";
+    public static final String LOG_LUNES_SEMANA = "Lunes semana: ";
+    public static final String LOG_LUNES_ACTUAL = "Lunes actual: ";
+    public static final String LOG_LUNES_ANTERIOR = "Lunes anterior: ";
+    public static final String LOG_DOMINGO_IMPUTADO = " Domingo imputado: ";
+    public static final String LOG_DOMINGO_SEMANA = " Domingo semana: ";
+    public static final String LOG_DOMINGO_ACTUAL = " Domingo actual: ";
+    public static final String LOG_DOMINGO_ANTERIOR = " Domingo anterior: ";
+    public static final String LOG_ERROR_VALIDAR_FECHAS = "- Error al validar fechas ";
+    public static final String LOG_FECHA_INICIO = " fechaInicio: ";
+    public static final String LOG_FECHA_FIN = " fechaFin: ";
 
 }

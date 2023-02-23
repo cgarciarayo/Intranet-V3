@@ -231,12 +231,6 @@ public final class Constants {
 
     public static final String NOMBRE_UE = "Ninguna";
 
-    public static final String ESTADO_IA = "C";
-    public static final String ESTADO_IA2 = "V";
-    public static final String ESTADO_IA3 = "P";
-    public static final String ESTADO_IA4 = "R";
-    public static final String ESTADO_IA5 = "M";
-
     public static final int MAX_RECIPIENTS_GMAIL_LIMIT = 100;
     public static final String SENDING_EMAILS = "Enviando emails para: {}";
     public static final String ERROR_IN_ALARM = "Error en alarma: {}";

@@ -16,8 +16,8 @@ import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.rentabilidad.EjecucionesRepository;
 import es.futurespace.intranet.repository.rentabilidad.RtEstadosRentabilidadRepository;
 import es.futurespace.intranet.security.AuthenticationFacade;
+import es.futurespace.intranet.utils.DateUtil;
 import es.futurespace.intranet.utils.SecurityUtils;
-import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.enums.EstadosProyectoEnum;
@@ -622,9 +622,9 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             project.setUnitExecution(element.getProyecto().getUnidadEjecucion() != null ? element.getProyecto().getUnidadEjecucion().getNombre() : "");
             project.setDevelopmentType(element.getProyecto().getTipoDesarrollo().getNombre());
             project.setClient(element.getProyecto().getCliente().getNombre());
-            project.setFechaInicio(this.formatFullDate(element.getProyecto().getFechaInicio()));
-            project.setFechaFin(this.formatFullDate(element.getProyecto().getFechaFin()));
-            project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? this.formatFullDate(element.getProyecto().getFechaGarantia()) : "");
+            project.setFechaInicio(DateUtil.formatDate(element.getProyecto().getFechaInicio()));
+            project.setFechaFin(DateUtil.formatDate(element.getProyecto().getFechaFin()));
+            project.setFechaGarantia(element.getProyecto().getFechaGarantia() != null ? DateUtil.formatDate(element.getProyecto().getFechaGarantia()) : "");
             //consultamos uno a uno los proyectos para tener sus ejecuciones
             List<RtEjecuciones> list = ejecucionesRepository.getExecutionProject(fechaInicio, fechaFin, element.getIdProyecto());
             List<MesEjecucionDTO> listMesDTO = new ArrayList<>();
@@ -632,7 +632,7 @@ public class EjecucionesServiceImpl implements EjecucionesService {
             for (RtEjecuciones meses : list) {
 
                 MesEjecucionDTO mes = new MesEjecucionDTO();
-                mes.setMonth(this.formatDate(meses.getMes()));
+                mes.setMonth(DateUtil.formatMonthDate(meses.getMes()));
 
                 if (meses.getIdTipoCalculoRentabilidad() == 1) {
                     mes.setProgress(meses.getValor().floatValue());
@@ -647,19 +647,6 @@ public class EjecucionesServiceImpl implements EjecucionesService {
 
         }
         return result;
-    }
-
-    /**
-     * Método para formatear las fechas a nombre de mes y año
-     **/
-    private String formatDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.MONTH_FORMAT_MMMMYYYY);
-        return formato.format(fecha);
-    }
-
-    private String formatFullDate(Date fecha) {
-        SimpleDateFormat formato = new SimpleDateFormat(Constants.DATE_FORMAT_DDMMYYYY);
-        return formato.format(fecha);
     }
 
     /**

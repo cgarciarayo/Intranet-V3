@@ -20,7 +20,7 @@ import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
-import es.futurespace.intranet.utils.ia.PeriodoImputacionesUtil;
+import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.util.Pair;
@@ -717,7 +717,7 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
      **/
     private List<IAsPasadasDTO> builderIAPasadaDTO(List<IaPeriodoImputaciones> ias) {
 
-        return ias.stream().map(PeriodoImputacionesUtil::generarIAsPasadasDTO).collect(Collectors.toList());
+        return ias.stream().map(ImputacionesUtil::generarIAsPasadasDTO).collect(Collectors.toList());
     }
 
     /**
