@@ -53,11 +53,6 @@ import java.util.stream.Collectors;
 
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
-import static es.futurespace.intranet.utils.enums.ErroresEnum.UNAUTHORIZED_ROL;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_JEFE_PROYECTO;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_MANAGER;
-import static es.futurespace.intranet.utils.enums.RolesEnum.ROLE_VALIDADOR;
-import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 @Log4j2
@@ -806,23 +801,17 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     }
 
     /**
-     * Si ya existe imputación al proyecto, y se modifican las horas:
-     * -En el caso de que la IA esté validada se retornará el estado validada
-     * -En el caso de que la IA estuviese completada, se retornará modificada.
-     *
-     * @return el estado de la imputación(Integer)
+     * Una vez un usuario ha modificado la IA se cambiará a estado modificado,
+     * si en algún momento se quiere validar si esta ya estaba validada y se quiere comparar
+     * con las actualmente enviadas para verificar esa validación se podrá hacer en este método
+     * de momento se ha establecido como 'modificada' a petición de PL
      */
     public Integer verificarSiIAValidada(ImputacionActividadDTO imputacionActividadDTO, int i) {
-        if (imputacionActividadDTO.getImputaciones().get(i).getIdEstado().equals(VALIDADA))
-            return VALIDADA;
-        else
-            return MODIFICADA;
-
+        return MODIFICADA;
     }
 
 
     public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
-
 
 
         AtomicBoolean managerAvisado = new AtomicBoolean(false);
@@ -851,8 +840,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                                 imputacionActividadDTO.getFechaFin().toString());
 
                     } else if (imputacion.getIdProyecto() != 0 &&
-                            proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null)
-                    {
+                            proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico() != null) {
                         EmEmpleados responsableTecnico = proyectoRepository.findProyectoById(imputacion.getIdProyecto()).getResponsableTecnico();
                         log.info("Enviando correo a responsable técnico: " + responsableTecnico.getNombre() + ' ' + responsableTecnico.getPrimerApellido());
                         emailService.emailAvisoManagerRtIARechazadaEditada(
@@ -952,7 +940,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 nuevoPeriodoImputaciones.setFechaAlta(new Date(System.currentTimeMillis()));
                 nuevoPeriodoImputaciones.setFechaInicio(fechaInicio);
                 nuevoPeriodoImputaciones.setFechaFin(fechaFin);
-                nuevoPeriodoImputaciones.setIdEstadoImputacion(imputacionActividadDTO.getIdEstado());
+                nuevoPeriodoImputaciones.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
                 periodoImputacionesRepository.save(nuevoPeriodoImputaciones);
                 nuevoPeriodoImputaciones =
                         periodoImputacionesRepository.getImputationPeriodOnDateRangeByIdCiaEmpleado(
@@ -1008,7 +996,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         nuevaImputacionProyecto.setIdPeriodoImputacion(nuevoPeriodoImputaciones.getIdPeriodoImputacion());
                         nuevaImputacionProyecto.setIdProyecto(imputacionActividadDTO.getImputaciones().get(i).getIdProyecto());
                         nuevaImputacionProyecto.setIdTipoActividad(imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad());
-                        nuevaImputacionProyecto.setIdEstadoImputacion(imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                        nuevaImputacionProyecto.setIdEstadoImputacion(ID_ESTADO_VALIDADO);
 
                         IaImputacionesProyectos savedImputacionProyecto = imputacionesProyectosRepository.save(nuevaImputacionProyecto);
                         idImputacionProyecto = savedImputacionProyecto.getIdImputacionProyecto();
@@ -1134,9 +1122,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     }
                 } else {
                     // Si ya existen registros (se está modificando la IA) se actualizan los campos necesarios
-                    periodoImputacionesRepository.updateIdEstado(nuevoPeriodoImputaciones.getIdPeriodoImputacion(), imputacionActividadDTO.getIdEstado());
+                    periodoImputacionesRepository.updateIdEstado(nuevoPeriodoImputaciones.getIdPeriodoImputacion(), ID_ESTADO_VALIDADO);
                     imputacionesProyectosRepository.updateTipoActividad(nuevaImputacionProyecto.getIdImputacionProyecto(),
-                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), imputacionActividadDTO.getImputaciones().get(i).getIdEstado());
+                            imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(), ID_ESTADO_VALIDADO);
 
                     List<IaImputacionesHoras> listaImputaciones = imputacionesHorasRepository.obtenerHorasImputadasPorImputacionProyecto(nuevaImputacionProyecto.getIdImputacionProyecto());
 
@@ -1247,8 +1235,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                         if (!Objects.equals(idProyecto, imputacion.getIdProyecto()) || !Objects.equals(idTipoActividad, imputacion.getIdTipoActividad())) {
 
                             ImputacionDTO primeraImputacionDTO = new ImputacionDTO(idProyecto,
-                                    idTipoActividad, ID_ESTADO_COMPLETADO, idImputacionProyecto, horasProyecto);
-
+                                    idTipoActividad, ID_ESTADO_VALIDADO, idImputacionProyecto, horasProyecto);
                             primeraImputacionDTOList.add(primeraImputacionDTO);
                         }
                     });
@@ -1759,10 +1746,9 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                 } else if (idEmpleadoList.isEmpty() && idProyectoList.isEmpty()) {
                     idEmpleadoList = empleadosRepository.getAllIdCiaEmpleadoActive();
                     ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
-                } else if(!idProyectoList.isEmpty()){
-                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAdmin(fechaInicio,fechaFin,idProyectoList);
-                }
-                else {
+                } else if (!idProyectoList.isEmpty()) {
+                    ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryProjectAdmin(fechaInicio, fechaFin, idProyectoList);
+                } else {
                     ias = imputacionesProyectosRepository.getActivityAllocationRequestQueryAdmin(idEmpleadoList, fechaInicio, fechaFin);
                 }
                 break;

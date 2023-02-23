@@ -280,7 +280,7 @@ public class CalendarioController {
             List<CaCalendarios> result = calendarioService.getCalendarsByEmployeeAndDates(idCiaEmpleado, fechaInicio, fechaFin);
             return new ResponseEntity<>(result, HttpStatus.OK);
         } catch (IntranetException e){
-            log.info(e);
+            log.error(e);
             throw e;
         }
     }

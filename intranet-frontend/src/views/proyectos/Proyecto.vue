@@ -1234,7 +1234,7 @@ export default {
         },
 
         noSpecialCharacters: (value) => {
-          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>#.~€&/!¡¿$^{}+¨,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:$·€&/#|!¡¿~^{}+¨"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"$s!¡¿<^{}+¨>#/()€&.,;=~\x00-\x1f\x7f]+$/gi).test(value);
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
           return (
               this.validName || this.$t("lNoSpecialCharacters")
           )

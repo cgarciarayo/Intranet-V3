@@ -38,7 +38,7 @@
       <v-row>
         <v-col cols="12" sm="3" v-if="flagName">
           <!--          Filtros por Nombre-->
-          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text"
+          <v-text-field v-model="searchVariableByName" outlined class="text-field-class" type="text" :rules="[rules.noSpecialCharacters]"
                         :label="headers[1].text" clearable :append-icon="nameIconAux !== '' ? nameIconAux : nameIcon" @click:clear="nameIcon = 'mdi-magnify'"
                         @input="nameIconAux = ''" @change="nameIconAux = ''">
           </v-text-field>
@@ -1026,6 +1026,12 @@ export default {
         numberRule: (value) => {
           return ((!isNaN(parseFloat(value)) && value >= 1 && value <= 999) || this.$t('lOnlyNumbersBetween1And999'))
         },
+        noSpecialCharacters: (value) => {
+          value == null ? this.validName = false : this.validName = (/^[^\s\/\\?%*:|_"<>.,;=\xe5\xff\x00-\x1f\x7f][^\/\\?%*:|_"<>\x00-\x1f\x7f]*[^\s\/\\?%*:|"_<>.,;=\x00-\x1f\x7f]+$/gi).test(value);
+          return (
+              this.validName || this.$t("lNoSpecialCharacters")
+          )
+        },
       },
       advSearchSelected: false,
       vistaSelector: '',
@@ -1037,9 +1043,37 @@ export default {
       handler: function(search) {
         if(this.vistaSelector !== search){
           this.vistaSelector = search
+          //Empleado
           this.selectedEmpleados = []
           this.employeesNames = []
+          //Proyecto
           this.selectedProyecto = []
+          //Cliente
+          this.clientesSelectedFilter2=[]
+          //Estados
+          this.estadosSelected=[]
+          //Codigo
+          this.searchVariableByCode=''
+          //Nombre proyecto
+          this.searchVariableByName=''
+          // Proyecto Padre
+          this.proyectosPadreSelectedFilter=''
+          // Fecha comienzo desde
+          this.filterStartDateDesde=''
+          // Fecha Comienzo Hasta
+          this.filterStartDateHasta=''
+          //Fecha Fin Desde
+          this.filterEndDateDesde=''
+          //Fecha garantia desde
+          this.filterWarrantyDateDesde=''
+          //Fecha Kick Off
+          this.filterKickOffDate=''
+          //Unidades de Ejecuccion 
+          this.unidadesEjecucionSelectedIds=[]
+          //Responsable tecnico 
+          this.rtsSelectedNames=[]
+          //Responsable Comercial
+          this.rcsSelectedNames=[]
         }
       },
       deep: true,
@@ -1546,7 +1580,7 @@ export default {
     },
     nameIcon: {
       get: function () {
-        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false){
+        if(this.searchVariableByName ? this.searchVariableByName.length !== 0 : false && this.searchVariableByName.includes('*P*')){
           return "" 
         } else {
             return "mdi-magnify"
