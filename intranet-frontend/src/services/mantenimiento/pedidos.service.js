@@ -6,7 +6,8 @@ export const pedidosService = {
     uploadOrder,
     updateOrder,
     downloadOrder,
-    emptyOrder
+    emptyOrder,
+    activateOrder
 }
 
 function deleteOrder (idPedido) {
@@ -20,6 +21,19 @@ function deleteOrder (idPedido) {
         }
     })
 }
+// executes the request to activate an existing order
+function activateOrder (idPedido) {
+
+    return AXIOS({
+      method: 'put',
+      url: '/api/pedido/activarPedido',
+      params: {idPedido: idPedido},
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: sessionStorage.getItem('token')
+      }
+    })
+  }
 function createOrder (pedido) {
     return AXIOS({
         method: 'post',
