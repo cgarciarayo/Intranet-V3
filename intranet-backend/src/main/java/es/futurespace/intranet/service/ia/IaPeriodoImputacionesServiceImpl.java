@@ -8,10 +8,7 @@ import es.futurespace.intranet.entity.mantenimiento.EmEmpleados;
 import es.futurespace.intranet.entity.mantenimiento.calendario.CaCalendarios;
 import es.futurespace.intranet.entity.vacaciones.VcPeriodosVacaciones;
 import es.futurespace.intranet.exception.IntranetException;
-import es.futurespace.intranet.repository.ia.IaImputacionesHorasRepository;
-import es.futurespace.intranet.repository.ia.IaPeriodoImputacionesRepository;
-import es.futurespace.intranet.repository.ia.ImputacionesProyectosRepository;
-import es.futurespace.intranet.repository.ia.PeriodoImputacionesRepository;
+import es.futurespace.intranet.repository.ia.*;
 import es.futurespace.intranet.repository.mantenimiento.EmpleadosRepository;
 import es.futurespace.intranet.repository.proyectos.ProyectoRepository;
 import es.futurespace.intranet.repository.vacaciones.PeriodosVacacionesRepository;
@@ -23,11 +20,15 @@ import es.futurespace.intranet.utils.enums.ErroresEnum;
 import es.futurespace.intranet.utils.ia.ImputacionesUtil;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.util.Pair;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import java.sql.Date;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -775,4 +776,28 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         }
     }
 
+    /**
+     * Método que crea una lista de imputaciones vacías
+     * @return lista de IaPeriodoImputaciones
+     */
+    @Override
+    public void createIaVacia() throws IntranetException{
+        List<EmEmpleados> activos= empleadosRepository.getAllEmployeesLimited();
+
+        Date actual= new Date(System.currentTimeMillis());
+        //LocalDate semana=actual.toLocalDate().plusWeeks(1);
+        //LocalDate nuevalocalDate=localDate.plusWeeks(1);
+        for(EmEmpleados empleado: activos) {
+            if (!iaPeriodoImputacionesRepository.existByidCiaEmpleadoAndfechaInicioAndfechaFin(empleado.getIdCiaEmpleado(), actual, java.sql.Date.valueOf(actual.toLocalDate().plusWeeks(1)))) {
+                IaPeriodoImputaciones ia = new IaPeriodoImputaciones();
+                ia.setIdEstadoImputacion(1);
+                ia.setIdCiaUsuarioAlta(0);
+                ia.setFechaAlta(actual);
+                ia.setFechaInicio(actual);
+                ia.setFechaFin(java.sql.Date.valueOf(actual.toLocalDate().plusWeeks(1)));
+                ia.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
+                iaPeriodoImputacionesRepository.save(ia);
+            }
+        }
+    }
 }
