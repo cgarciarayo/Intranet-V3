@@ -66,6 +66,17 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     List<IaPeriodoImputaciones> obtenerImputacionesEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
 
     /**
+     * Obtener todas las imputaciones de un empleado en un rango
+     *
+     * @param idCiaEmpleado identificador de empleado
+     * @param fechaFin fecha fin de la imputacion
+     * @param fechaInicio fecha incio de la imputacion
+     * @return lista de imputaciones
+     */
+    @Query
+    boolean existByidCiaEmpleadoAndfechaInicioAndfechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaFin") Date fechaInicio, @Param("fechaFin") Date fechaFin);
+
+    /**
      * Actualizar estado de imputacion
      *
      * @param idEstado identificador de estado
@@ -76,5 +87,7 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
     @Query(value = " UPDATE IaPeriodoImputaciones ia SET ia.idEstadoImputacion = :idEstado WHERE ia.idPeriodoImputacion = :idPeriodo")
     void actualizarEstadoImputacion(@Param("idEstado") Integer idEstado,
                                     @Param("idPeriodo") Integer idPeriodo);
+    @Query(value="SELECT ia FROM IaPeriodoImputaciones ia ORDER BY ia.idEstadoImputacion DESC")
+    IaPeriodoImputaciones obtenerUltimoElemento();
 
 }
