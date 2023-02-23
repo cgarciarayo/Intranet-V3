@@ -530,6 +530,8 @@ public class LogConstants {
     public static final String LOG_PEDIDO6 = "[{}] - deletePedido {}";
     public static final String LOG_PEDIDO7 = "[{}] - getPedido";
     public static final String LOG_PEDIDO8 = "[{}] - getAllPedidos";
+    public static final String LOG_PEDIDO9 = "[{}] - activarPedido";
+
 
     //////////////////////Rentabilidad service//////////////////////
     public static final String LOG_INFO_INGRESOSMENOSGASTOS = "[ingresosMenosGastos] Ingresos del hijo: [{}] son: [{}]";
@@ -778,6 +780,7 @@ public class LogConstants {
     public static final String LOG_CREATE_PEDIDO = "[{}] {} -  Dar de alta nuevo pedido";
     public static final String LOG_CREATE_NEWPEDIDO = "[{}] {} -  Se da de alta un nuevo pedido: {}";
     public static final String LOG_UPDATE_PEDIDOID = "[{}] {} -  Editar pedido con id: [{}]";
+    public static final String LOG_ACTIVAR_PEDIDOID = "[{}] {} -  Activar pedido con id: [{}]";
     public static final String LOG_GET_DEVOLVERPEDIDOVACIO = "[{}] {} -  Devolver Pedido vacío";
 
     //////////////////////ProyectosController controller//////////////////////

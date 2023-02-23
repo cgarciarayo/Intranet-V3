@@ -445,6 +445,11 @@ public class ApiConstants {
     public static final String OFERTASCONTROLLER_OBTENERVACIAS_PATH = PATH + "getOfertaVacia";
 
     /**
+     * The constant OFERTASCONTROLLER_ACTIVAR_PATH.
+     */
+    public static final String OFERTASCONTROLLER_ACTIVAR_PATH = PATH + "ActivarOferta";
+
+    /**
      * The constant OFERTASCONTROLLER_GUARDAR_PATH.
      */
     public static final String OFERTASCONTROLLER_GUARDAR_PATH = PATH + "altaOferta";
@@ -715,6 +720,11 @@ public class ApiConstants {
      * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
      */
     public static final String PEDIDOCONTROLLER_ACTUALIZAR_PATH = PATH + "editarPedido";
+
+    /**
+     * The constant PEDIDOCONTROLLER_ACTUALIZAR_PATH.
+     */
+    public static final String PEDIDOCONTROLLER_ACTIVAR_PATH = PATH + "activarPedido";
 
     /**
      * The constant PEDIDOCONTROLLER_OBTENERVACIO_PATH.
