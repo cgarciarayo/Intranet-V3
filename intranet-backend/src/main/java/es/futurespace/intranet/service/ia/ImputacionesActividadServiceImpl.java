@@ -995,6 +995,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
                     imputacionActividadDTO.getImputaciones().get(i).getIdProyecto(), imputacionActividadDTO.getImputaciones().get(i).getIdTipoActividad(),
                     ID_ESTADO_VALIDADO);
             imputacionProyecto = imputacionesProyectosRepository.save(imputacionProyecto);
+            idImputacionProyecto = imputacionProyecto.getIdImputacionProyecto();
             listaImputacionesProyectos.add(imputacionProyecto.getIdImputacionProyecto());
         }
 
