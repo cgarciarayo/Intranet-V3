@@ -28,6 +28,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
@@ -158,18 +159,8 @@ public class ProyectosController {
             "OR hasRole('ROLE_RESP_COMERCIAL') OR hasRole('ROLE_MANAGER')")
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_PROYECTO, userLoggedIn, RequestMethod.POST);
-            return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        }
+    public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
+        return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
     }
 
     /**

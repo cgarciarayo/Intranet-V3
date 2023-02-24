@@ -2461,8 +2461,7 @@ export default {
               this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
             }).catch((error) => {
           this.dialogLoadSpinner = false
-          this.gestionAvisos('error', this.$t('tErrorAlert'),
-              this.$t('e' + error.response.headers["errorKey"]), false, false)
+          this.gestionAvisos('warning', this.$t('tLackOfData2FillIn'), this.$t('tLackOfData2CreateAProject'), false, false)
         })
       }
     },

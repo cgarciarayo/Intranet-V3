@@ -95,25 +95,16 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      * @return - Un objeto Page con los elementos a mostrar en la lista
      * @throws IntranetException - Si salta un error en los métodos privados
      */
-    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
-            throws IntranetException {
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        try {
-            if (solicitudListaProyectosDTO.getPageable() == null) {
-                log.error(LogConstants.LOG_GETGETSTIONPROYECTOS, userLoggedIn);
-                throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
-            }
-            Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
+    public Page<GestionProyectosDTO> getGestionProyectosDTO(SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen) throws IntranetException {
 
-            return this.createGestionProyectosDTO(proyectos);
-        } catch (IntranetException e) {
-            throw e;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(PROJECT_UNEXPECTED_ERROR_GETTING_LIST);
+        if (solicitudListaProyectosDTO.getPageable() == null) {
+            throw new IntranetException(ERROR_GETTING_PAGINATION_DATA);
         }
+        Page<PrProyectos> proyectos = this.getProyectosPageableGestionProyectos(solicitudListaProyectosDTO, vistaOrigen);
 
+        return this.createGestionProyectosDTO(proyectos);
     }
+
 
     /**
      * Este método del servicio obtiene de la base de datos la lista de proyectos para el Panel de gestión de proyectos.
@@ -144,7 +135,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
 
             queryBuilder.append("SELECT p.* FROM PR_PROYECTOS as p INNER JOIN CL_CLIENTES as cl on " +
                     "p.idCliente=cl.idCliente INNER JOIN CT_ESTADOS_PROYECTO as ep on " +
-                    "p.idEstadoProyecto=ep.idEstadoProyecto ");
+                    "p.idEstadoProyecto=ep.idEstadoProyecto");
 
             //////////Este primer bloque es para limitar la búsqueda en función de si es RT, RC o TAM/SDM//////////////
             String resultLimitByRole = this.queryString2LimitByRolesAndPuesto(empleado, vistaOrigen);
@@ -651,7 +642,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
-                " idProyecto IN (SELECT idProyecto from PR_OFERTAS as o group by idProyecto having count(*) > 0) ");
+                " idProyecto IN (SELECT idProyecto from PR_OFERTAS as o WHERE o.fechaBaja IS NULL group by idProyecto having count(*) > 0) ");
 
         return false;
     }
@@ -680,7 +671,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             queryBuilder.append(AND_STRING);
         }
         queryBuilder.append(
-                " idProyecto IN (SELECT idProyecto from PR_PEDIDOS as pe group by idProyecto having count(*) > 0) ");
+                " idProyecto IN (SELECT idProyecto from PR_PEDIDOS as pe WHERE pe.fechaBaja IS NULL group by idProyecto having count(*) > 0 )");
 
         return false;
     }
@@ -785,6 +776,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
      */
     public Page<GestionProyectosDTO> createGestionProyectosDTO(Page<PrProyectos> listaProyectos) {
         List<GestionProyectosDTO> listaGestionProyectosDTO = new ArrayList<>();
+
         for (PrProyectos proyecto : listaProyectos) {
             listaGestionProyectosDTO.add(new GestionProyectosDTO(proyecto, checkEquipoTrabajo(proyecto), checkOfertaActiva(proyecto), checkPedidoActivo(proyecto), getUrlUltimaOfertaActiva(proyecto), getUriUltimoPedidoActivo(proyecto)));
         }
