@@ -71,6 +71,7 @@
 
       <!-- Cabecera para el input de búsqueda por estado -->
       <v-card-title v-if="flagSearchByState && historial" >
+      <!-- Antes, borrar tras solucion
         <v-text-field class="text-field-class"
                       outlined v-model="search"
                       append-icon="mdi-magnify"
@@ -79,6 +80,27 @@
                       hide-details
         >
         </v-text-field>
+       -->
+       <v-row>
+        <v-autocomplete
+              outlined
+              class="text-field-class"
+              v-model="selectEstadoVacaciones"
+              :items="itemsEstadoVacaciones"
+              item-text="estado"
+              :label="$t('lState')"
+              clearable
+              @click:clear="selectEstadoVacaciones = ''"
+              >
+            </v-autocomplete>
+          </v-row>
+          <v-row>
+              <v-btn v-if="searchFunction" 
+                                      class="mb-4 ml-3" right
+                                      color="primary"
+                                      @click="find">{{ $t('bSearch') }}
+              </v-btn>
+      </v-row>
 
       </v-card-title>
 
@@ -1497,6 +1519,8 @@ export default {
     flagRoles:{type:Boolean},
     loadingData:{type:Boolean},
     flagHistorialSolicitudesVacaciones:{type:Boolean},
+    itemsEstadoVacaciones:{type:Array}, 
+    searchFunction:{type:Function},
     flagSearchByState:{type:Boolean},
     callCheck:{type:Function},
     flagEmpleadoData:{Type:Boolean},
@@ -1570,6 +1594,8 @@ export default {
 
       dataSearched:'',
 
+       //Estado de vacaciones:
+       selectEstadoVacaciones:'',
       page:1,
       pageCount:0,
       itemsPerPage:10,
@@ -1912,6 +1938,9 @@ export default {
     },
     actualizarEstados(item){
       this.$emit('actualizarEstados', item)
+    },
+    find(){
+        this.searchFunction()
     },
   },
   computed:{
