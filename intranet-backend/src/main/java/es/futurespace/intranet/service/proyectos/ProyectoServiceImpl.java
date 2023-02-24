@@ -208,12 +208,8 @@ public class ProyectoServiceImpl implements ProyectoService {
     @Transactional(rollbackFor = Exception.class, noRollbackFor = MessagingException.class,
             isolation = Isolation.SERIALIZABLE)
     @Override
-    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException {
+    public ProyectosDTO createProyectoDTO(ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
 
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        log.info(LogConstants.LOG_PROYECTO_CREADO, userLoggedIn);
-
-        try {
             //Datos del proyecto
             validateProject(proyectosDTO);
             FichaProyectoDTO fpro = proyectosDTO.getProyecto();
@@ -244,9 +240,6 @@ public class ProyectoServiceImpl implements ProyectoService {
                 this.validateResponsableTecnico(proyecto);
                 validadoresService.validateValidadores(proyectosDTO.getValidadores(), proyectosDTO.getProyecto().getIdProyecto());
                 equiposTrabajoService.validateEquiposTrabajo(proyectosDTO.getEmpleadosEquipo(), proyecto);
-            } else {
-                log.error(LogConstants.LOG_VALIDAR_LIST, userLoggedIn);
-                throw new IntranetException(PROJECT_VALIDATOR_LIST_IS_NULL);
             }
 
             // Guardar proyecto
@@ -266,21 +259,8 @@ public class ProyectoServiceImpl implements ProyectoService {
             proyectosDTO.setOfertas(new ArrayList<>());
             proyectosDTO.setEmpleadosEquipo(new ArrayList<>());
 
-            // Obtener datos de RT y RC
-            Optional<EmEmpleados> responsableTecnicoOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-            if (responsableTecnicoOptional.isPresent()) {
-                emailService.avisoRT(userLoggedIn, responsableTecnicoOptional.get(), proyectoCreado);
-            }
-            Optional<EmEmpleados> responsableComercialOptional = empleadosRepository.findByIdCiaEmpleado(proyectosDTO.getProyecto().getIdCiaRT());
-            if (responsableComercialOptional.isPresent()) {
-                emailService.avisoRT(userLoggedIn, responsableComercialOptional.get(), proyectoCreado);
-            }
 
             return proyectosDTO;
-        } catch (Exception e) {
-            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
-            throw new IntranetException(e);
-        }
 
     }
 
