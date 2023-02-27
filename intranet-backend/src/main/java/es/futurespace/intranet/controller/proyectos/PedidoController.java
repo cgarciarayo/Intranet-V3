@@ -275,7 +275,7 @@ public class PedidoController {
     /**
      * PUT /activarPedido: Pone fechaBaja a un pedido determinado
      *
-     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido actualizado,
+     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido activado,
      * o con estado 500 (Internal Server Error)
      */
     @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTIVAR_PATH,

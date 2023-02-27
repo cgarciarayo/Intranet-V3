@@ -454,6 +454,7 @@ public class LogConstants {
     public static final String EMPLOYEEWITHCODEROLE2 = "[{}] - Role validator set correctly to employee with code {}";
     public static final String EMPLOYEEWITHCODEROLE3 = "[{}] - Validation of validators for project {} has been passed correctly";
     public static final String LOG_OFERTA = "Oferta a crearse: {}";
+    public static final String LOG_OFERTA_ACTIVAR = "[{}] - activarOferta";
     public static final String LOG_NOOFERTA = "No se ha podido encontrar la oferta {}: \t{}";
     public static final String LOG_CREAEROFERTA = "REST request to create Oferta: {} by {}";
     public static final String LOG_ERROR_OFERTA = "Error durante el guardado, No se ha podido crear la oferta. Error Interno";
@@ -806,6 +807,7 @@ public class LogConstants {
     public static final String LOG_DELETE_OFERTASBYID = "[{}] {} - Dar de baja ofertas con id: [{}]";
     public static final String LOG_CREATE_OFERTAS = "[{}] {} - Dar de alta ofertas: [{}]";
     public static final String LOG_UPDATE_OFERTASBYID = "[{}] {} - Editar oferta con id: [{}]";
+    public static final String LOG_ACTIVAR_OFERTAID = "[{}] {} -  Activar oferta con id: [{}]";
     public static final String LOG_OBTENER_OFERTASVACIAS = "[{}] {} - Devolver Oferta vacía";
     public static final String LOG_CREATE_NUEVAOFERTA = "[{}] {} - Se da de alta una nueva oferta: {}";
 
