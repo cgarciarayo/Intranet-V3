@@ -154,7 +154,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+                queryBuilder.append(" p.idEstadoProyecto <> 351 OR p.idEstadoProyecto <> 5 OR p.idEstadoProyecto <> 7");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
@@ -237,6 +237,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
             List<PrProyectos> data = query.getResultList();
 
             for (PrProyectos proyecto : data) {
+                proyecto.getIdEstadoProyecto();
                 proyecto.setProyectoPadre(null);
                 ClClientes cliente = new ClClientes();
                 cliente.setIdCliente(proyecto.getCliente().getIdCliente());
