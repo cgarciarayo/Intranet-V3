@@ -24,6 +24,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.util.Pair;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
@@ -776,9 +777,11 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
 
     /**
      * Método que crea una lista de imputaciones vacías
-     * @return lista de IaPeriodoImputaciones
+     *
      */
+
     @Override
+    @Scheduled(cron="0 0 0 * * MON")
     public void createIaVacia() throws IntranetException{
         List<EmEmpleados> activos= empleadosRepository.getAllEmployeesLimited();
 
