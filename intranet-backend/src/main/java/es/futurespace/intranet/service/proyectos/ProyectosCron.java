@@ -28,7 +28,7 @@ public class ProyectosCron {
      * Establece un proyecto como finalizado una vez haya pasado la fecha fin del mismo
      */
     @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
-    private void setProjectFinalState() {
+    void setProjectFinalState() {
         log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
 
         try { //Acceder a todos los proyectos y actualizar

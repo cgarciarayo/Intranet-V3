@@ -154,7 +154,8 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
                     queryBuilder.append(WHERE_STRING);
                 }
                 log.info(LogConstants.LOG_FILTERACTIVE, userLoggedIn);
-                queryBuilder.append(" p.idEstadoProyecto <> 351 OR p.idEstadoProyecto <> 5 OR p.idEstadoProyecto <> 7");
+                queryBuilder.append(" (p.idEstadoProyecto=3 OR p.idEstadoProyecto=4 OR p.idEstadoProyecto=6)");
+                //queryBuilder.append(" (p.idEstadoProyecto!=5 OR p.idEstadoProyecto!=7 OR p.idEstadoProyecto!=351)");
             }
             ////////////////////////////////////Fin de filtrado por activos o no/////////////////////////////////////
 
