@@ -24,27 +24,5 @@ public class ProyectosCron {
         this.proyectoRepository = proyectoRepository;
     }
 
-    /**
-     * Establece un proyecto como finalizado una vez haya pasado la fecha fin del mismo
-     */
-    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
-    void setProjectFinalState() {
-        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
 
-        try { //Acceder a todos los proyectos y actualizar
-            LocalDate today = LocalDate.now();
-            Date sqlToday = Date.valueOf(today);
-
-            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
-
-            for (PrProyectos proyecto : listaProyectos) {
-                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
-                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
-                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
-                }
-            }
-        } catch (Exception e) {
-            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
-        }
-    }
 }
