@@ -73,8 +73,8 @@ public interface IaPeriodoImputacionesRepository extends JpaRepository<IaPeriodo
      * @param fechaInicio fecha incio de la imputacion
      * @return lista de imputaciones
      */
-    @Query
-    boolean existByidCiaEmpleadoAndfechaInicioAndfechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaFin") Date fechaInicio, @Param("fechaFin") Date fechaFin);
+    @Query ("SELECT COUNT(ia) > 0 FROM IaPeriodoImputaciones ia WHERE ia.idCiaEmpleado = ?1 AND ia.fechaInicio = ?2 AND ia.fechaFin = ?3")
+    boolean existsByidCiaEmpleadoAndfechaInicioAndfechaFin(@Param("idCiaEmpleado") Integer idCiaEmpleado, @Param("fechaInicio") Date fechaInicio, @Param("fechaFin") Date fechaFin);
 
     /**
      * Actualizar estado de imputacion
