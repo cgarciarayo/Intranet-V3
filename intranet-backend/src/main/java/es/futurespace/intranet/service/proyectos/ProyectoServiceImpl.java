@@ -1019,4 +1019,9 @@ public class ProyectoServiceImpl implements ProyectoService {
         }
     }
 
+    public void actualizarEstadosCron(){
+        ProyectosCron proyectosCron = new ProyectosCron(proyectoRepository);
+        proyectosCron.setProjectFinalState();
+    }
+
 }

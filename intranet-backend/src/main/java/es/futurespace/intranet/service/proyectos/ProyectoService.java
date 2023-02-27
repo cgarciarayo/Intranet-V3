@@ -48,4 +48,5 @@ public interface ProyectoService {
 
     List<SelectorProyectosDTO> getAllProjectsByIdManager(Integer idCiaManager) throws IntranetException;
 
+    void actualizarEstadosCron();
 }
