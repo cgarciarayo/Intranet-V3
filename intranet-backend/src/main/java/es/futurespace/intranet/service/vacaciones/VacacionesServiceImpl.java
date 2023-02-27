@@ -487,8 +487,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                 VcSolicitudesVacaciones solicitudVacaciones = new VcSolicitudesVacaciones();
 
                 solicitudVacaciones.setIdEstadoVacaciones(
-                        calculateVacationPeriodState(periodosVacaciones.getFechaFin(), periodosVacaciones.getIdCiaEmpleado(), !proyectosEmpleadoList.isEmpty())
-                                .getIdEstadoVacaciones());
+                        calculateVacationPeriodState(periodosVacaciones.getFechaFin(), periodosVacaciones.getIdCiaEmpleado(),
+                                !proyectosEmpleadoList.isEmpty()).getIdEstadoVacaciones());
 
 
                 solicitudVacaciones.setIdCiaEmpleado(empleadoSolicitante.getIdCiaEmpleado());
@@ -1494,12 +1494,12 @@ public class VacacionesServiceImpl implements VacacionesService {
             } else if (!isEmployeeInProject) {
                 result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
             } else {
-                List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(userUidCia);
+                /*List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(userUidCia);
                 if (rolesUser.contains(ROLE_JEFE_PROYECTO.getIdRol())) {
                     result = EstadoVacacionesEnum.PENDIENTE_MANAGER;
-                } else {
+                } else {*/
                     result = EstadoVacacionesEnum.PENDIENTE_PL;
-                }
+               // }
             }
         } else {
             if (!fechaFinSolicitud.toLocalDate().isAfter(today)) {
