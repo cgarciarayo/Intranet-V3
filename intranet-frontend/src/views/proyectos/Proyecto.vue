@@ -2273,7 +2273,6 @@ export default {
               .then((result) => {
                 if (result.isConfirmed) {
                   ofertasService.deleteOffers(idToDelete)
-                  //ofertasService.deleteOffers(this.offers[i].idOferta)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                         this.getProjectInfo()
