@@ -447,7 +447,7 @@ public class ApiConstants {
     /**
      * The constant OFERTASCONTROLLER_ACTIVAR_PATH.
      */
-    public static final String OFERTASCONTROLLER_ACTIVAR_PATH = PATH + "ActivarOferta";
+    public static final String OFERTASCONTROLLER_ACTIVAR_PATH = PATH + "activarOferta";
 
     /**
      * The constant OFERTASCONTROLLER_GUARDAR_PATH.

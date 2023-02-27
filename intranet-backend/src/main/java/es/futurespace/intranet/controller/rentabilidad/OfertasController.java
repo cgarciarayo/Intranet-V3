@@ -6,6 +6,7 @@ import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
+import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -17,11 +18,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.servlet.ServletContext;
+import javax.validation.constraints.NotNull;
 import java.io.IOException;
 import java.nio.file.NoSuchFileException;
 import java.util.Date;
@@ -48,9 +51,11 @@ public class OfertasController {
      * @param idProyecto el identificador del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas, o con estado 500 (Internal Server Error)
      */
+
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@PathVariable Integer idProyecto) throws IntranetException {
+    public ResponseEntity<List<PrOfertas>> getOfertaOfId(@NotNull @PathVariable Integer idProyecto) throws IntranetException {
 
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
@@ -71,6 +76,8 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ids de proyectos con ofertas,
      * o con estado 500 (Internal Server Error)
      */
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
+
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() throws IntranetException {
@@ -90,6 +97,7 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas del proyecto con id "idProyecto",
      * o con estado 500 (Internal Server Error)
      */
+    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {
@@ -129,7 +137,23 @@ public class OfertasController {
             log.error(e);
             throw new IntranetException(e);
         }
-    }
+    }/*
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTUALIZARFECHABAJA_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> setBajaOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_DELETE_OFERTASBYID, userLoggedIn, RequestMethod.PUT, idOferta);
+            ofertasService.bajaOferta(idOferta, userLoggedIn);
+            return new ResponseEntity<>(idOferta, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }*/
 
     /**
      * POST /crearOfertas: Da de alta una oferta
@@ -173,6 +197,29 @@ public class OfertasController {
         } catch (Exception e) {
             log.error(e);
             throw new IntranetException(e);
+        }
+    }
+
+    /**
+     * PUT /activarOferta: Pone fechaBaja a una oferta determinada
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body el oferta activada,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = ApiConstants.OFERTASCONTROLLER_ACTIVAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> activarOferta(@RequestParam("idOferta") Integer idOferta) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_OFERTAID, userLoggedIn, RequestMethod.PUT, idOferta);
+            ofertasService.activarOferta(idOferta, userLoggedIn);
+            return new ResponseEntity<>(idOferta, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
         }
     }
 

@@ -1020,7 +1020,7 @@
                         :items-per-page="itemsPerPage"
                         :call-edit="editOffer"
                         :call-delete="confirmDeleteOffer"
-                        :call-active-item="activateItem"
+                        :call-active-item="activateOffers"
                         :flag-ofertas="true"
                     >
                     </componente-tabla>
@@ -2256,12 +2256,15 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
+        let idToDelete = item.idOferta
+
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
-                  ofertasService.deleteOffers(this.offers[i].idOferta)
+                  ofertasService.deleteOffers(idToDelete)
+                  //ofertasService.deleteOffers(this.offers[i].idOferta)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                         this.getProjectInfo()
@@ -2274,6 +2277,37 @@ export default {
         }
       }
     },
+    activateOffers(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateOffer(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateOffer(item) {
+      for (let i = 0; i < this.offers.length; i++) {
+        if (this.offers[i].idOferta === item.idOferta) {
+         let idActive = item.idOferta
+
+      this.message = this.$t('lActivatingItem')
+      this.dialogLoadSpinner = true;
+      ofertasService.activateOffer(idActive)
+          .then(() => {
+            this.getProjectInfo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.dialogLoadSpinner = false;
+          })
+    }}},
     getOffers() {
       return this.offers
     },
