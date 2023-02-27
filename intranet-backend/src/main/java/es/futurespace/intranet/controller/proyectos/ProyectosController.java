@@ -61,7 +61,6 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> getProyectoDTO(@PathVariable Integer idProyecto) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -86,7 +85,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERDATOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PrProyectos> getProyectoInfoIA(@PathVariable Integer idProyecto) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -111,7 +110,6 @@ public class ProyectosController {
     @PutMapping(value = ApiConstants.PROYECTOCONTROLLER_ACTUALIZAR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> updateProyectoDTO(@PathVariable Integer idProyecto, @RequestBody ProyectosDTO proyectosDTO) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -138,7 +136,6 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<List<ProyectosDTO>> updateProyectosDTOs(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -163,7 +160,6 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_INCORPORARPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ProyectosDTO> createProyectoDTO(@RequestBody ProyectosDTO proyectosDTO) throws IntranetException, MessagingException {
-        proyectoService.actualizarEstadosCron();
         return new ResponseEntity<>(proyectoService.createProyectoDTO(proyectosDTO), HttpStatus.OK);
     }
 
@@ -179,7 +175,6 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_CREARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ProyectosDTO>> createProyectosDTO(@RequestBody List<ProyectosDTO> proyectosDTOList) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -211,7 +206,7 @@ public class ProyectosController {
     public ResponseEntity<Page<GestionProyectosDTO>> getProyectosPageableGestionProyectos(
             Pageable pageable, SolicitudListaProyectosDTO solicitudListaProyectosDTO, String vistaOrigen)
             throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
 
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
@@ -245,7 +240,7 @@ public class ProyectosController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getParentProjectsOfProjects(
             @Param("fromActiveProjects") boolean fromActiveProjects) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -262,7 +257,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERTODOSPROYECTOSACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getAllActiveProjects() throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -285,7 +280,7 @@ public class ProyectosController {
                                                                                   @RequestParam(value = "userTextFilter", required = false, defaultValue = "") String userTextFilter,
                                                                                   @RequestParam Boolean activos,
                                                                                   @RequestParam(required = false) String originView) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -314,7 +309,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERVALIDADORES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmEmpleados>> getEmpleadosCanBeValidators() throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -335,7 +330,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERPROYECTOSHIJO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrProyectos>> getHijos(@PathVariable Integer idProyecto) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -353,7 +348,7 @@ public class ProyectosController {
     @PostMapping(value = ApiConstants.PROYECTOCONTROLLER_EXPORTARPROYECTOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ModelAndView getConsultaExcel(SolicitudListaProyectosDTO solicitudListaProyectosDTO, HttpServletResponse response, String vistaOrigen) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -378,7 +373,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSBRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getProjectsIdsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLoggedIn);
 
@@ -402,7 +397,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSUE_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdsUE(@RequestParam List<Integer> idsUE) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -426,7 +421,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRT_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRT(@RequestParam Integer idCiaRT) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -450,7 +445,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSRC_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdRC(@RequestParam Integer idCiaRC) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -474,7 +469,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSVALIDADOR_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdValidador(@RequestParam Integer idCiaValidador) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -500,7 +495,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERLISTAPROYECTOSMANAGER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<SelectorProyectosDTO>> getProjectsByIdManager(@RequestParam Integer idCiaManager) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
@@ -525,7 +520,7 @@ public class ProyectosController {
     @GetMapping(value = ApiConstants.PROYECTOCONTROLLER_OBTENERIDTODOSEMPLEADOSPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Integer>> getAllEmployeesIdsByProjects(@RequestParam List<Integer> projectsIds) throws IntranetException {
-        proyectoService.actualizarEstadosCron();
+
         String userLogged = SecurityUtils.getCurrentUserLogin();
         ValidationUtils.comprobarLoginUsuario(userLogged);
 
