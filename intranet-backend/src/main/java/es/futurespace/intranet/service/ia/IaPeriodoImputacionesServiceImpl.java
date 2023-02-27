@@ -686,8 +686,6 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
                 if (estado) {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.VALIDADA, null);
                     checkPeriodValidations(imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0));
-                    //Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdPeriodoByIdImputacionProyecto(idImputacionProyecto);
-                    //iaPeriodoImputacionesRepository.postIdEstadoImputacion(VALIDADA,idPeriodoImputacion);
                 } else {
                     numeroRegistros = imputacionesProyectosRepository.validateImputacionProyectoById(idImputacionProyecto, Constants.RECHAZADA, comentario);
                     Integer idPeriodoImputacion = imputacionesProyectosRepository.getIdsPeriodoByIdImputacionProyecto(idImputacionProyecto).get(0);
@@ -785,16 +783,14 @@ public class IaPeriodoImputacionesServiceImpl implements IaPeriodoImputacionesSe
         List<EmEmpleados> activos= empleadosRepository.getAllEmployeesLimited();
 
         Date actual= new Date(System.currentTimeMillis());
-        //LocalDate semana=actual.toLocalDate().plusWeeks(1);
-        //LocalDate nuevalocalDate=localDate.plusWeeks(1);
         for(EmEmpleados empleado: activos) {
-            if (!iaPeriodoImputacionesRepository.existByidCiaEmpleadoAndfechaInicioAndfechaFin(empleado.getIdCiaEmpleado(), actual, java.sql.Date.valueOf(actual.toLocalDate().plusWeeks(1)))) {
+            if (!iaPeriodoImputacionesRepository.existsByidCiaEmpleadoAndfechaInicioAndfechaFin(empleado.getIdCiaEmpleado(), actual, java.sql.Date.valueOf(actual.toLocalDate().plusDays(6)))) {
                 IaPeriodoImputaciones ia = new IaPeriodoImputaciones();
                 ia.setIdEstadoImputacion(1);
                 ia.setIdCiaUsuarioAlta(0);
                 ia.setFechaAlta(actual);
                 ia.setFechaInicio(actual);
-                ia.setFechaFin(java.sql.Date.valueOf(actual.toLocalDate().plusWeeks(1)));
+                ia.setFechaFin(java.sql.Date.valueOf(actual.toLocalDate().plusDays(6)));
                 ia.setIdCiaEmpleado(empleado.getIdCiaEmpleado());
                 iaPeriodoImputacionesRepository.save(ia);
             }
