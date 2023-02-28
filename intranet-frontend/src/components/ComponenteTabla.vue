@@ -71,17 +71,8 @@
 
       <!-- Cabecera para el input de búsqueda por estado -->
       <v-card-title v-if="flagSearchByState && historial" >
-      <!-- Antes, borrar tras solucion
-        <v-text-field class="text-field-class"
-                      outlined v-model="search"
-                      append-icon="mdi-magnify"
-                      :label="$t('ttSearchByState')"
-                      single-line
-                      hide-details
-        >
-        </v-text-field>
-       -->
-       <v-col cols="12" sm="3">
+        
+       <v-row cols="12" sm="3">
         <v-autocomplete
               outlined
               class="text-field-class"
@@ -94,14 +85,12 @@
               @click:clear="selectEstadoVacaciones = ''"
               >
             </v-autocomplete>
-          </v-col>
-          <v-col cols="12" sm="3">
-              <v-btn v-if="searchFunction" 
-              class="mb-4 ml-3" left
-                                      color="primary"
-                                      @click="find">{{ $t('bSearch') }}
-              </v-btn>
-      </v-col>
+            <v-btn v-if="searchFunction" 
+                  class="mb-4 ml-3" right 
+                  color="primary"
+                  @click="find">{{ $t('bSearch') }}
+              </v-btn> 
+          </v-row>
 
       </v-card-title>
 

@@ -254,7 +254,6 @@ export default {
           })
         }
 
-          console.log(this.selectEstado)
     },
     getDatosFromCabecera(){
       /**Para acceder a variables del hijo */
@@ -666,7 +665,6 @@ export default {
         object['diasTotalesPeriodo'] = diasPeriodo
         this.dataTable.push(object)
       }
-      console.log(this.dataTable)
     },
     getAdminUser() {
       this.empleadoAdmin = JSON.parse(this.$store.getters.user).roles.filter(role => role.nombre === "ROLE_ADMIN") ? true : null
@@ -730,10 +728,6 @@ export default {
 
               this.gestionAvisos('warning', this.$t('tOkAlert'), this.$t('lInconsistentVacationDays'), false, false)
             }
-            console.log(this.diasVacacionesPasado)
-            console.log(this.diasVacacionesPresente)
-            console.log(this.diasVacacionesSobreEsfuerzo)
-            console.log(this.diasVacacionesTotal)
 
           })
           .catch((error) => {
