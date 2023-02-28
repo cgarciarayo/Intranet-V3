@@ -886,6 +886,7 @@
                 </v-row>
                 <v-dialog
                     v-model="offerDialog"
+                    ref="offerDialog"
                     persistent
                     max-width="1000px"
                     @click:outside="offerDialog=false; selectedEmpleado = null; autorOferta = null; $refs.formOffer.reset(); closeOffer()"
@@ -1577,6 +1578,13 @@ export default {
       employeeIsOnlyRT: false,
     }
   },
+  watch:{
+    ordersDialog(newValue){
+      if(!newValue){
+        this.$refs.formOrder.currentOrderFile=""
+      }
+    }
+  },
   methods: {
     addPresupuesto(plusBudget, newFinalDate) {
 
@@ -2121,6 +2129,7 @@ export default {
     },
     createOffer() {
       if (this.$refs.formOffer.validate()) {
+        this.currentOfferFile=[]
         this.offerDialog = false
         this.offerSelected.numeroVersion = parseInt(this.numeroVersion)
         this.offerSelected.numeroRevision = parseInt(this.numeroRevision)
@@ -2294,6 +2303,7 @@ export default {
     createOrder() {
       if (this.$refs.formOrder.validate()) {
         this.orderSelected.uri = this.uriOrder
+        this.currentOrderFile=[]
         pedidosService.createOrder(this.orderSelected).then(() => {
           // Se llama al endpoint y guarda el archivo con el nombre del pedido
           pedidosService.uploadOrder(this.orderFile).then(() => {
@@ -2350,7 +2360,7 @@ export default {
           this.ordersDialog = false;
           this.getProjectInfo()
           this.closeOrder()
-          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
+          this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           pedidosService.uploadOrder(this.orderFile).then(() => {
             this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lRegisterAlert'), false, false)
           }).catch((error) => {
@@ -2362,6 +2372,7 @@ export default {
               this.$t('e' + error.response.headers["errorKey"]), false, false)
         })
       }
+
     },
     getOfferFileName(event) {
       this.offerFile = event ? event : null
