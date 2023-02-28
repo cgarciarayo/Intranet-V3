@@ -19,11 +19,14 @@ public class ValidacionesVacacionesDTO {
 
     private Date fechaFin;
 
-    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio, Date fechaFin) {
+    private String estado;
+
+    public ValidacionesVacacionesDTO(List<VcPeriodosVacaciones> periodosVacaciones, SolicitudesVacacionesDTO solicitudesVacaciones, Date fechaInicio, Date fechaFin, String estado) {
         this.periodosVacaciones = periodosVacaciones;
         this.solicitudesVacaciones = solicitudesVacaciones;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+        this.estado=estado;
     }
 }
 
