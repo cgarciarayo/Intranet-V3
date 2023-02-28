@@ -41,16 +41,16 @@ public interface SolicitudesVacacionesRepository extends JpaRepository<VcSolicit
                                                                       @Param("fechaFin") java.sql.Date fechaFin);
 
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
-            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp " +
-            "WHERE(vp.idProyecto IN (SELECT DISTINCT p.idProyecto FROM PrProyectos  as p WHERE p.idCiaRT = :idCiaEmpleado)))")
-    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
-
-    /*"SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
             "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp WHERE( " +
             " vp.idProyecto IN(SELECT DISTINCT p.idProyecto FROM PrProyectos as p WHERE p.idCiaRT = :idCiaEmpleado) AND " +
             "vp.idEstadoVacaciones = 10)" +
             " OR vp.idProyecto IN(SELECT DISTINCT pv.idProyecto FROM PrValidadores as pv WHERE pv.idCiaEmpleado = " +
-            " :idCiaEmpleado AND pv.fechaFin IS NULL))"*/
+            " :idCiaEmpleado AND pv.fechaFin IS NULL))")
+    List<VcSolicitudesVacaciones> findSolicitudPendienteDeValidarPorPLByIdCiaEmpleado(@Param("idCiaEmpleado") Integer idCiaEmpleado);
+
+    /*"SELECT sv FROM VcSolicitudesVacaciones sv WHERE sv.idEstadoVacaciones = 10 AND sv.idSolicitudVacaciones " +
+            "IN (SELECT DISTINCT vp.idSolicitudVacaciones FROM VcSolicitudesVacacionesProyecto vp " +
+            "WHERE(vp.idProyecto IN (SELECT DISTINCT p.idProyecto FROM PrProyectos  as p WHERE p.idCiaRT = :idCiaEmpleado)))*/
     @Query(value = "SELECT sv FROM VcSolicitudesVacaciones sv " +
             "WHERE sv.idCiaEmpleado = :idCiaEmpleado AND " +
             "sv.estadoVacaciones.estado = :estado AND " +
