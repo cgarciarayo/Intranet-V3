@@ -196,4 +196,17 @@ public class OfertasControllerTest{
         }
         Assert.assertEquals(HttpStatus.OK, response.getStatusCode());
     }
+
+    @Test
+    public void activarOfertaTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> result;
+        try{
+            Mockito.doNothing().when(ofertasService).activarOferta(Mockito.anyInt(),Mockito.any());
+            result = ofertasController.activarOferta(0);
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+    }
 }

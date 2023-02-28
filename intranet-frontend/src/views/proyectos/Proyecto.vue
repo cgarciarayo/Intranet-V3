@@ -1021,6 +1021,7 @@
                         :items-per-page="itemsPerPage"
                         :call-edit="editOffer"
                         :call-delete="confirmDeleteOffer"
+                        :call-active-item="activateOffers"
                         :flag-ofertas="true"
                     >
                     </componente-tabla>
@@ -1102,6 +1103,7 @@
                         :items-per-page="itemsPerPage"
                         :call-edit="editOrder"
                         :call-delete="confirmDeleteOrder"
+                        :call-active-item="activateItem"
                         :flag-pedidos="true"
                     >
                     </componente-tabla>
@@ -2263,12 +2265,14 @@ export default {
     deleteOffer(item) {
       for (let i = 0; i < this.offers.length; i++) {
         if (this.offers[i].idOferta === item.idOferta) {
+        let idToDelete = item.idOferta
+
           this.gestionAvisos('question', this.$t('tDeactivateItem'), this.$t('lDeactivateItem'),
               true, true)
           this.$refs.modalDialog.popUpPromise()
               .then((result) => {
                 if (result.isConfirmed) {
-                  ofertasService.deleteOffers(this.offers[i].idOferta)
+                  ofertasService.deleteOffers(idToDelete)
                       .then(() => {
                         this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lEditAlert'), false, false)
                         this.getProjectInfo()
@@ -2281,6 +2285,37 @@ export default {
         }
       }
     },
+    activateOffers(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateOffer(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateOffer(item) {
+      for (let i = 0; i < this.offers.length; i++) {
+        if (this.offers[i].idOferta === item.idOferta) {
+         let idActive = item.idOferta
+
+      this.message = this.$t('lActivatingItem')
+      this.dialogLoadSpinner = true;
+      ofertasService.activateOffer(idActive)
+          .then(() => {
+            this.getProjectInfo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.dialogLoadSpinner = false;
+          })
+    }}},
     getOffers() {
       return this.offers
     },
@@ -2414,6 +2449,37 @@ export default {
         }
       }
     },
+    activateItem(item) {
+      this.gestionAvisos('question', this.$t('tActivateItem'), this.$t('lActivateItem'), true, true)
+      this.$refs.modalDialog.popUpPromise()
+          .then((result) => {
+            if (result.isConfirmed) {
+              this.activateOrder(item)
+            } else if (result.isDenied) {
+              this.isPersistent = false
+            }
+          })
+    },
+    activateOrder(item) {
+      for (let i = 0; i < this.orders.length; i++) {
+        if (this.orders[i].id === item.id) {
+          let idActive = item.id
+
+      this.message = this.$t('lActivatingItem')
+      this.dialogLoadSpinner = true;
+      pedidosService.activateOrder(idActive)
+          .then(() => {
+            this.getProjectInfo()
+            this.gestionAvisos('success', this.$t('tOkAlert'), this.$t('lActivateAlert'), false, false)
+          })
+          .catch((error) => {
+            this.gestionAvisos('error', this.$t('tErrorAlert'),
+                this.$t('e' + error.response.headers["errorKey"]), false, false)
+          })
+          .finally(() => {
+            this.dialogLoadSpinner = false;
+          })
+    }}},
     save() {
       this.message = this.$t("lSavingProfitability");
       this.dialogLoadSpinner = true;
