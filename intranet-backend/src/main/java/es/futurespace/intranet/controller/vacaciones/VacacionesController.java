@@ -171,7 +171,7 @@ public class VacacionesController {
 
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests2(
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequestsEstado(
             @Param("idCiaEmpleado") Integer idCiaEmpleado,
             @RequestParam(required = false) Integer idEstadoVacaciones
     ) throws IntranetException {
