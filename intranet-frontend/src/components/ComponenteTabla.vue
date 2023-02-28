@@ -81,26 +81,27 @@
         >
         </v-text-field>
        -->
-       <v-row>
+       <v-col cols="12" sm="3">
         <v-autocomplete
               outlined
               class="text-field-class"
               v-model="selectEstadoVacaciones"
               :items="itemsEstadoVacaciones"
+
               item-text="estado"
               :label="$t('lState')"
               clearable
               @click:clear="selectEstadoVacaciones = ''"
               >
             </v-autocomplete>
-          </v-row>
-          <v-row>
+          </v-col>
+          <v-col cols="12" sm="3">
               <v-btn v-if="searchFunction" 
-                                      class="mb-4 ml-3" right
+              class="mb-4 ml-3" left
                                       color="primary"
                                       @click="find">{{ $t('bSearch') }}
               </v-btn>
-      </v-row>
+      </v-col>
 
       </v-card-title>
 
@@ -1942,6 +1943,7 @@ export default {
     find(){
         this.searchFunction()
     },
+
   },
   computed:{
     searchData:{
