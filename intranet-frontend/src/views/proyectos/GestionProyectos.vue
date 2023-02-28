@@ -154,9 +154,7 @@ export default {
     },
     getProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
     status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido, pageOptions) {
-
-      console.log(this.clientesSelectedFilter)
-      
+  
       if(pageOptions == undefined){
         this.optionsTable.page = 1
         this.optionsTable.itemsPerPage = 10
@@ -285,7 +283,7 @@ export default {
     },
     exportProjects(filterActive, UE, code, name,originProject,startDateInitial, starDateFinal,finalDateInitial, finalDateFinal , warantyDateInitial, warantyDateFinal, kickOffDate,
                   status,clientesSelectedIds,rtsSelectedIds,rcsSelectedIds, filterEquipoTrabajo,filterOferta,filterPedido){
-
+        console.log(status)
         this.sorting()
         let optionsAux = JSON.parse(JSON.stringify(this.optionsTable))
         optionsAux.page = optionsAux.page-1
@@ -339,6 +337,7 @@ export default {
       estadosProyectoService.getEstadosProyectoForActiveOrAllProjects(this.filterActive)
           .then((response) => {
             this.estadosProyecto = response.data
+
           })
           .catch((error) => {
             this.gestionAvisos('error',this.$t('lErrorAlert'),
@@ -348,7 +347,7 @@ export default {
 
     toggleFilterCheckbox() {
       this.filterActive=this.$refs.componenteCabecera.filterOnlyActive
-      this.estadosSelected = []
+      //this.estadosSelected = []
       this.getEstadosProyecto()
     },
 
