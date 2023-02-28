@@ -712,4 +712,11 @@ public class ImputacionesActividadController {
             throw new IntranetException(ImputacionesActividadController.class);
         }
     }
+
+    @PostMapping(value = ApiConstants.IMPUTACIONESACTIVIDADCONTROLLER_EMPTY_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<HttpStatus> createEmptyIa()
+            throws IntranetException {
+        iaPeriodoImputacionesService.createIaVacia();
+        return ResponseEntity.ok().build();
+    }
 }
