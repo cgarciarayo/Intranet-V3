@@ -229,7 +229,8 @@ public class VacacionesServiceImpl implements VacacionesService {
                         userUidCia);
 
                 /* Save projects of employee */
-                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(), proyectsEmployeeList);
+                saveSolicitudProjecto(vcSolicitudesVacaciones.getIdSolicitudVacaciones(),
+                        vcSolicitudesVacaciones.getIdEstadoVacaciones(),proyectsEmployeeList);
 
                 /* Repeat operations for every vacation requests generated*/
                 for (VcPeriodosVacaciones vacationPeriod : generatedRequest) {
@@ -381,7 +382,7 @@ public class VacacionesServiceImpl implements VacacionesService {
      * @param idSolicitud      el id de la solicitud a la que se quieren asociar los proyectos
      * @param projectsEmployee lista de de proyectos asociados al empleado que ha solicitado las vacaciones
      */
-    private void saveSolicitudProjecto(Integer idSolicitud, List<PrProyectos> projectsEmployee) throws IntranetException {
+    private void saveSolicitudProjecto(Integer idSolicitud, Integer idEstadoVacaciones, List<PrProyectos> projectsEmployee) throws IntranetException {
         Integer userIdCia = SecurityUtils.getCurrentUserUidCia();
 
         for (PrProyectos proyecto : projectsEmployee) {
@@ -389,6 +390,7 @@ public class VacacionesServiceImpl implements VacacionesService {
             solicitudVacacionesProyecto.setIdSolicitudVacaciones(idSolicitud);
             solicitudVacacionesProyecto.setIdProyecto(proyecto.getIdProyecto());
             solicitudVacacionesProyecto.setIdCiaUsuarioAlta(userIdCia);
+            solicitudVacacionesProyecto.setIdEstadoVacaciones(idEstadoVacaciones);
             solicitudesVacacionesProyectoRepository.save(solicitudVacacionesProyecto);
         }
     }
