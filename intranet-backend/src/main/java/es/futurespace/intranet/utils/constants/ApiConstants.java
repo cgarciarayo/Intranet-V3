@@ -525,6 +525,10 @@ public class ApiConstants {
      * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_PATH.
      */
     public static final String VACACIONESCONTROLLER_SOLICITUD_PATH = PATH + "solicitud";
+    /**
+     * The constant VACACIONESCONTROLLER_OBTERNERSOLICITUDES_ESTADOS_PATH.
+     */
+    public static final String VACACIONESCONTROLLER_SOLICITUDES_PATH = PATH + "solicitudes";
 
     /**
      * The constant VACACIONESCONTROLLER_CANCELARSOLICITUD_PATH.

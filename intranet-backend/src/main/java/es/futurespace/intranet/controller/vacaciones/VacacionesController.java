@@ -131,7 +131,8 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
-            @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+            @Param("idCiaEmpleado") Integer idCiaEmpleado
+            ) throws IntranetException {
 
         Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
 
@@ -159,6 +160,52 @@ public class VacacionesController {
             log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
 
             List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriods(userUidCia);
+            return ResponseEntity.ok()
+                    .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
+                    .body(vacationRequestList);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
+
+    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
+    @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequestsEstado(
+            @Param("idCiaEmpleado") Integer idCiaEmpleado,
+            @RequestParam(required = false) Integer idEstadoVacaciones
+    ) throws IntranetException {
+
+
+
+        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
+
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        List<String> listRoles = SecurityUtils.getCurrentUser().getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
+        if (listRoles.contains("ROLE_USER") && !listRoles.contains("ROLE_ADMIN")
+                && userUidCia != idCiaEmpleado.intValue()) {
+            log.error(LogConstants.LOG_ERROR_SOLICITUDVACACIONES,
+                    VacacionesController.class.getSimpleName());
+            throw new IntranetException(
+                    "Solo puede solicitar vacaiones el mismo empleado o un ADMIN " + ErroresEnum.UNAUTHORIZED);
+        } else {
+            EmEmpleados empleado = empleadosService.findEmpleadoByIdCia(idCiaEmpleado);
+            userLoggedIn = empleado.getNombre() + empleado.getPrimerApellido() + empleado.getSegundoApellido();
+            userUidCia = idCiaEmpleado;
+        }
+
+
+        try {
+            log.info(LogConstants.LOG_GET_VACACIONESREQUEST, userLoggedIn, RequestMethod.GET);
+
+            List<ValidacionesVacacionesDTO> vacationRequestList = vacacionesService.getUserVacationPeriodsEstado(userUidCia,idEstadoVacaciones);
             return ResponseEntity.ok()
                     .headers(HeaderUtil.createAlert(Constants.ENTITY_NAME_SOLICITUDES))
                     .body(vacationRequestList);
