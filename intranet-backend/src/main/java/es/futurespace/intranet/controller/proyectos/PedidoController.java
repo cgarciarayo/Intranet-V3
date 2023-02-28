@@ -273,6 +273,30 @@ public class PedidoController {
     }
 
     /**
+     * PUT /activarPedido: Pone fechaBaja a un pedido determinado
+     *
+     * @return el ResponseEntity con estado 200 (OK) y en el body el pedido activado,
+     * o con estado 500 (Internal Server Error)
+     */
+    @PutMapping(value = ApiConstants.PEDIDOCONTROLLER_ACTIVAR_PATH,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Integer> activarPedido(@RequestParam("idPedido") Integer idPedido) throws IntranetException {
+
+        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
+        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
+
+        try {
+            log.info(LogConstants.LOG_ACTIVAR_PEDIDOID, userLoggedIn, RequestMethod.PUT, idPedido);
+            pedidosProyectoService.activarPedido(idPedido, userLoggedIn);
+            return new ResponseEntity<>(idPedido, HttpStatus.OK);
+        } catch (IntranetException e) {
+            log.info(e);
+            throw e;
+        }
+    }
+
+
+    /**
      * GET /getPedidovacio:  devuelve un pedido vacio
      *
      * @return el ResponseEntity con estado 200 (OK) y en el body el Pedido vacío,

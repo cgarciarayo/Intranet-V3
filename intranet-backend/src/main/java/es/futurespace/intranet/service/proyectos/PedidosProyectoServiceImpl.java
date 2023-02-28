@@ -291,6 +291,23 @@ public class PedidosProyectoServiceImpl implements PedidosProyectoService {
     }
 
     /**
+     * Método para activar un pedido
+     *
+     * @param idPedido     identificador del pedido a activar
+     * @param userLoggedIn usuario logeado
+     * @throws Exception excepción relativa a errores
+     */
+    @Override
+    public void activarPedido(int idPedido, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_PEDIDO9, userLoggedIn, idPedido);
+        try {
+            pedidoRepository.activeOrder(idPedido, null);
+        } catch (NullPointerException e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+        }
+    }
+    /**
      * Método para eliminar un pedido
      *
      * @param idPedido     identificador del pedido a eliminar

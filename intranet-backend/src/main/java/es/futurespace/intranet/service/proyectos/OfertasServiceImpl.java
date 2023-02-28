@@ -35,6 +35,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static es.futurespace.intranet.utils.constants.LogConstants.LOG_ERROR_RESPONSE;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.*;
 
 /**
@@ -246,6 +247,16 @@ public class OfertasServiceImpl implements OfertasService {
      * @return devuelve el id de la oferta
      * @throws Exception
      */
+    /*@Override
+    public void bajaOferta(int idOferta, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_RESET_USUOFERTA, userLoggedIn, idOferta);
+        try {
+            ofertasRepository.deleteOffer(idOferta, new Date(System.currentTimeMillis()));
+        } catch (NullPointerException e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(LogConstants.LOG_BORRAR_OFERTA4);
+        }
+    }*/
     @Override
     public Integer bajaOferta(Integer idOferta, Date fechaBaja, String userLoggedIn) throws Exception {
         List<PrOfertas> ofertaList = new ArrayList<>();
@@ -288,6 +299,24 @@ public class OfertasServiceImpl implements OfertasService {
 
         //Eliminamos la oferta de la bbdd
         return idOferta;
+    }
+
+    /**
+     * Método para activar una oferta
+     *
+     * @param idOferta     identificador de la oferta a activar
+     * @param userLoggedIn usuario logeado
+     * @throws Exception excepción relativa a errores
+     */
+    @Override
+    public void activarOferta(int idOferta, String userLoggedIn) throws IntranetException {
+        log.info(LogConstants.LOG_OFERTA_ACTIVAR, userLoggedIn, idOferta);
+        try {
+            ofertasRepository.activarOferta(idOferta, null);
+        } catch (NullPointerException e) {
+            log.error(LOG_ERROR_RESPONSE, userLoggedIn, e.getClass().getSimpleName(), e.getMessage());
+            throw new IntranetException(ErroresEnum.PROJEC_DELETE_PEDIDO_GENERAL_ERROR);
+        }
     }
 
     /**

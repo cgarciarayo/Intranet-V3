@@ -30,6 +30,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.mail.MessagingException;
 import javax.servlet.http.HttpServletResponse;
 import javax.validation.constraints.NotNull;
 import java.sql.Date;
@@ -228,26 +229,10 @@ public class VacacionesController {
     @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @PostMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VcPeriodosVacaciones>> createVacationRequests(@RequestBody List<Date> diasSolicitados,
-                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
+                                                                             @Param("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException, MessagingException {
 
-        Integer userUidCia = SecurityUtils.getCurrentUserUidCia();
-
-        String userLoggedIn = SecurityUtils.getCurrentUserLogin();
-        ValidationUtils.comprobarLoginUsuario(userLoggedIn);
-
-        try {
-            log.info(LogConstants.LOG_CREATE_VACACIONESREQUEST, userLoggedIn, RequestMethod.POST);
-            List<VcPeriodosVacaciones> result = vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia);
-
-            return ResponseEntity.ok().headers(HeaderUtil.createEntityCreationAlert(
-                    Constants.ENTITY_NAME_SOLICITUDES, String.valueOf(result.size()))).body(result);
-        } catch (IntranetException e) {
-            log.info(e);
-            throw e;
-        } catch (Exception e) {
-            log.info(e);
-            throw new IntranetException(e);
-        }
+        Integer userUidCia = idCiaEmpleado != null ? idCiaEmpleado : SecurityUtils.getCurrentUserUidCia();
+        return ResponseEntity.ok(vacacionesService.saveUserVacationPeriods(diasSolicitados, userUidCia));
     }
 
     /**

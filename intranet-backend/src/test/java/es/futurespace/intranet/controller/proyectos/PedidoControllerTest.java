@@ -196,4 +196,16 @@ public class PedidoControllerTest {
         Assert.assertNotNull(result.getBody());
     }
 
+    @Test
+    public void activarPedidoTest(){
+        MockSecurityTest.mockSecurity();
+        ResponseEntity<Integer> result;
+        try{
+            Mockito.doNothing().when(pedidosProyectoService).activarPedido(Mockito.anyInt(),Mockito.any());
+            result = pedidoController.activarPedido(0);
+            Assert.assertEquals(HttpStatus.OK, result.getStatusCode());
+        }catch (Exception e){
+            Assert.fail();
+        }
+    }
 }
