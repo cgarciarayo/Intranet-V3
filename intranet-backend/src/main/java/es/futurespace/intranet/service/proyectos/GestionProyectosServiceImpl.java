@@ -589,8 +589,7 @@ public class GestionProyectosServiceImpl implements GestionProyectosService {
         } else {
             queryBuilder.append(AND_STRING);
         }
-        queryBuilder.replace(175, 197, " ");
-        queryBuilder.append("p.idEstadoProyecto IN ").append(estados.toString()
+        queryBuilder.append(" p.idEstadoProyecto IN ").append(estados.toString()
                 .replace("[", "(").replace("]", ")"));
 
         return false;
