@@ -74,7 +74,6 @@ public class PuestosController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.PUESTOSCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtPuestos>> getPuestos(boolean filtroActivo) throws IntranetException {

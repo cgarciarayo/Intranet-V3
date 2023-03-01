@@ -44,7 +44,6 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = "/rolesEmpleadosWithIdRol",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<EmpleadosDTO>> getAllRolesEmpleados(String userTextFilter, Pageable pageable, @RequestParam("idRol") Integer idRol) throws IntranetException {
@@ -67,7 +66,6 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTARESPONSABLES_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<EmpleadosDTO> getRolesFrom(@RequestParam("idCiaEmpleado") Integer idCiaEmpleado) throws IntranetException {
@@ -88,7 +86,6 @@ public class RolesController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ROLESCONTROLLER_OBTENERLISTAEMPLEADOSSINROL_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<EmpleadosDTO>> getAllRolesEmpleadosExcept(@RequestParam("idRol") Integer idRol) throws IntranetException {

@@ -42,7 +42,6 @@ public class EstadosProyectoController {
      * @return la lista de todos los estados proyecro
      * @throws IntranetException si el usuario loggeado es null
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
@@ -59,7 +58,6 @@ public class EstadosProyectoController {
      * @return la lista de estadosProyecto
      * @throws IntranetException si el usuario loggeado es null
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.ESTADOSPROYECTOCONTROLLER_OBTENERESTADOSPROYECTOLISTAACTIVOS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtEstadosProyecto>> getEstadosProyectoForActiveProjectsOrAllProjects(boolean filterActive) throws IntranetException {

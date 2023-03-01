@@ -48,7 +48,6 @@ public class ValoresController {
      * @param filtroActivo Boolean indicativo de si se filtra por compromisos activos (true) o todos (false)
      * @return una lista con todas los valores de la tabla CM_VALORES
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.VALORESCONTROLLER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtValores>> getAllValores(@RequestParam boolean filtroActivo) throws IntranetException {
         return ResponseEntity.ok(filtroActivo ? valoresService.getValoresFilteredActive() : valoresService.getAllValores());
@@ -78,8 +77,6 @@ public class ValoresController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.VALORESCONTROLLER_OBTENERVALORESID_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CtValores> getValores(@PathVariable Integer idValores) throws IntranetException {

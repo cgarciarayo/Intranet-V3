@@ -63,7 +63,6 @@ public class UnidadesEjecucionController {
     /**
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERLISTAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<CtUnidadesEjecucion>> getAll() throws IntranetException {
 
@@ -76,7 +75,6 @@ public class UnidadesEjecucionController {
     /**
      * método que devuelve la lista con todas las unidades de ejecucion
      **/
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_OBTENERPAGINAUNIDADES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Page<UnidadesEjecucionDTO>> getUnidadesEjecucion(
             Pageable pageable,
@@ -121,8 +119,6 @@ public class UnidadesEjecucionController {
      * ResponseEntity con status 400 (Bad Request)
      * ResponseEntity con status 500 (Internal Server Error)
      */
-
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') ")
     @GetMapping(value = ApiConstants.UNIDADESEJECUCIONCONTROLLER_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<UnidadesEjecucionDTO>> searchUnidadesActivas(boolean filtroActivo) throws IntranetException {
