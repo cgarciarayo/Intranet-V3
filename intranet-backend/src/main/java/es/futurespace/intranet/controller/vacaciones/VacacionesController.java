@@ -128,7 +128,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver la lista
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUD_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequests(
             @Param("idCiaEmpleado") Integer idCiaEmpleado
@@ -169,7 +168,6 @@ public class VacacionesController {
         }
     }
 
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.USER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_SOLICITUDES_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getVacationRequestsEstado(
             @Param("idCiaEmpleado") Integer idCiaEmpleado,
@@ -384,7 +382,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_VALIDADOR') OR hasRole('ROLE_JEFE_PROYECTO') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONPLMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesDTO>> getSolicitudesVacacionesPendienteValidarPLManager() throws IntranetException {
 
@@ -443,8 +440,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.MANAGER + "') ")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERVALIDACIONMANAGER_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<ValidacionesVacacionesGroupByEmpleadoDTO>> getSolicitudesVacacionesPendienteValidarManager() throws IntranetException {
 
@@ -617,8 +612,6 @@ public class VacacionesController {
      * - ResponseEntity con status 500 (Internal Server Error) si no se pudo
      * devolver el objeto con la información
      */
-    @PreAuthorize("hasRole('" + AuthoritiesConstants.RRHH_ADMIN + "') OR hasRole('" + AuthoritiesConstants.DIRECTOR + "')" +
-            " OR hasRole('" + AuthoritiesConstants.PROJECT_LEADER + "') OR hasRole('" + AuthoritiesConstants.MANAGER + "')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTA_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Pair<VacacionesEmpleadoDTO, List<ValidacionesVacacionesDTO>>>> getVacationRequestQuery(
             @PathVariable String originView,
@@ -643,7 +636,6 @@ public class VacacionesController {
         }
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN') OR hasRole('ROLE_MANAGER')")
     @GetMapping(value = ApiConstants.VACACIONESCONTROLLER_OBTENERCONSULTAPASADAS_PATH, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<VacacionesPasadasDTO>> getPastVacationDays(@RequestParam Integer idCiaEmpleado,
                                                                           @RequestParam List<Integer> idEmpleadosList, @RequestParam List<Integer> idRTsList) throws IntranetException {

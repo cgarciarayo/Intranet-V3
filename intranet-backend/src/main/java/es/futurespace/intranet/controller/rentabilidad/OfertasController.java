@@ -6,7 +6,6 @@ import es.futurespace.intranet.service.proyectos.OfertasService;
 import es.futurespace.intranet.utils.SecurityUtils;
 import es.futurespace.intranet.utils.ValidationUtils;
 import es.futurespace.intranet.utils.constants.ApiConstants;
-import es.futurespace.intranet.utils.constants.AuthoritiesConstants;
 import es.futurespace.intranet.utils.constants.Constants;
 import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
@@ -18,7 +17,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -51,8 +49,6 @@ public class OfertasController {
      * @param idProyecto el identificador del proyecto
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas, o con estado 500 (Internal Server Error)
      */
-
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERTODASOFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertaOfId(@NotNull @PathVariable Integer idProyecto) throws IntranetException {
@@ -76,8 +72,6 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ids de proyectos con ofertas,
      * o con estado 500 (Internal Server Error)
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
-
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENERIDSPROYECTOSOFERTAS_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Long>> getIdsProyectosWithOfertas() throws IntranetException {
@@ -97,7 +91,6 @@ public class OfertasController {
      * @return el ResponseEntity con estado 200 (OK) y en el body la lista de ofertas del proyecto con id "idProyecto",
      * o con estado 500 (Internal Server Error)
      */
-    @PreAuthorize("hasAnyRole('" + AuthoritiesConstants.RRHH_ADMIN + "," + AuthoritiesConstants.RESPONSABLE_COMERCIAL + "," + AuthoritiesConstants.PROJECT_LEADER + "," + AuthoritiesConstants.DIRECTOR + "')")
     @GetMapping(value = ApiConstants.OFERTASCONTROLLER_OBTENEROFERTASPROYECTO_PATH,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<PrOfertas>> getOfertasByIdProyecto(@PathVariable Integer idProyecto) throws IntranetException {

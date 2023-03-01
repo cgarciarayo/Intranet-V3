@@ -52,9 +52,15 @@ import java.util.stream.Collectors;
 import static es.futurespace.intranet.utils.constants.Constants.*;
 import static es.futurespace.intranet.utils.enums.ErroresEnum.EMPLOYEE_NOT_FOUND;
 
+/**
+ * The type Imputaciones actividad service.
+ */
 @Service
 @Log4j2
 public class ImputacionesActividadServiceImpl implements ImputacionesActividadService {
+    /**
+     * The Imputaciones mes.
+     */
     List<ImputacionesMesDTO> imputacionesMes = new ArrayList<>();
     private final CalendarioService calendarioService;
     private final PeriodoImputacionesRepository periodoImputacionesRepository;
@@ -74,6 +80,27 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
     private final ConsultaIAsEstadoValidacionesExcelView consultaIAsEstadoValidacionesExcelView;
     private final EmailService emailService;
 
+    /**
+     * Instantiates a new Imputaciones actividad service.
+     *
+     * @param calendarioService                      the calendario service
+     * @param periodoImputacionesRepository          the periodo imputaciones repository
+     * @param imputacionesProyectosRepository        the imputaciones proyectos repository
+     * @param imputacionesHorasRepository            the imputaciones horas repository
+     * @param empleadosRepository                    the empleados repository
+     * @param validadoresRepository                  the validadores repository
+     * @param proyectosRepository                    the proyectos repository
+     * @param calendarioRepository                   the calendario repository
+     * @param tiposActividadRepository               the tipos actividad repository
+     * @param tipoProyectoRepository                 the tipo proyecto repository
+     * @param consultaIAsExcelView                   the consulta i as excel view
+     * @param informesProductividadExcelView         the informes productividad excel view
+     * @param consultaEstadoExcelView                the consulta estado excel view
+     * @param proyectoRepository                     the proyecto repository
+     * @param ctEstadosImputacionesRepository        the ct estados imputaciones repository
+     * @param consultaIAsEstadoValidacionesExcelView the consulta i as estado validaciones excel view
+     * @param emailService                           the email service
+     */
     @Autowired
     public ImputacionesActividadServiceImpl(CalendarioService calendarioService,
                                             PeriodoImputacionesRepository periodoImputacionesRepository,
@@ -410,82 +437,23 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /**
+     * Validate imputacion actividad dto.
+     *
+     * @param imputacionActividadDTO the imputacion actividad dto
+     * @param controlVista           the control vista
+     * @throws IntranetException the intranet exception
+     */
     public void validateImputacionActividadDTO(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
 
         AtomicReference<Boolean> imputationDisabled = new AtomicReference<>(false);
 
         if (controlVista == 1) {
-            // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
-            if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
-                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
-                        LogConstants.LOG_NOT_IMP_ID + imputacionActividadDTO.getIdCiaEmpleado());
-            }
-            // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
-            // Get calendar set to current date and time
-            Calendar c = Calendar.getInstance();
-            c.setTime(imputacionActividadDTO.getFechaInicio());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            Date lunesActual = new Date(c.getTime().getTime());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            Date domingoActual = new Date(c.getTime().getTime());
-
-            log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
-            log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
-                    LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
-
-            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
-                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
-                        LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
-                        LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
-            }
-
+            validateImputacionActividadDTOControlVista1(imputacionActividadDTO);
         } else if (controlVista == 2) {
-            // Comprueba que el usuario sea administrador
-
-            // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
-            // Get calendar set to current date and time
-            Calendar c = Calendar.getInstance();
-            c.setTime(imputacionActividadDTO.getFechaInicio());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            Date lunesActual = new Date(c.getTime().getTime());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            Date domingoActual = new Date(c.getTime().getTime());
-
-            log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
-            log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
-                    LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
-
-            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
-                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
-                        LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
-                        LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
-            }
+            validateImputacionActividadDTOControlVista2(imputacionActividadDTO);
         } else {
-            // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
-            // Get calendar set to current date and time
-            Calendar c = Calendar.getInstance();
-            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            Date lunesActual = new Date(c.getTime().getTime());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            Date domingoActual = new Date(c.getTime().getTime());
-            c.add(Calendar.DATE, -7);
-            c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
-            Date lunesAnterior = new Date(c.getTime().getTime());
-            c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
-            Date domingoAnterior = new Date(c.getTime().getTime());
-
-            log.info(LogConstants.LOG_LUNES_ACTUAL + lunesActual + LogConstants.LOG_DOMINGO_ACTUAL + domingoActual);
-            log.info(LogConstants.LOG_LUNES_ANTERIOR + lunesAnterior + LogConstants.LOG_DOMINGO_ANTERIOR +
-                    domingoAnterior);
-            log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
-                    LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
-
-            if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))
-                    && !(imputacionActividadDTO.getFechaInicio().toString().equals(lunesAnterior.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoAnterior.toString()))) {
-                throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
-                        LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
-                        LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
-            }
+            validarFechasImputacion(imputacionActividadDTO);
 
             //Comprobación de que no se ha imputado a un proyecto fuera de fecha de garantía o fuera de fecha fin en su defecto
             List<ImputacionDTO> listImputaciones = imputacionActividadDTO.getImputaciones();
@@ -519,43 +487,127 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         // Valida las imputaciones
         for (ImputacionDTO imputacion : imputacionActividadDTO.getImputaciones()) {
+            validarImputacion(imputacion);
+        }
+    }
 
-            // Comprueba que el proyecto existe en la base de datos
-            if (!((JpaRepository<PrProyectos, Integer>) proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+    private void validateImputacionActividadDTOControlVista1(ImputacionActividadDTO imputacionActividadDTO)
+            throws IntranetException {
 
-                throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
-            }
+        // Comprueba que el usuario que imputa sea el mismo que el que se va a imputar
+        if (SecurityUtils.getCurrentUserUidCia().intValue() != imputacionActividadDTO.getIdCiaEmpleado().intValue()) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + "(" + SecurityUtils.getCurrentUserUidCia() + ")" +
+                    LogConstants.LOG_NOT_IMP_ID + imputacionActividadDTO.getIdCiaEmpleado());
+        }
 
-            // Comprueba que el tipo actividad existe en la base de datos
-            if (!tiposActividadRepository.findById(imputacion.getIdTipoActividad()).isPresent()) {
-                throw new IntranetException("El tipo de actividad " + imputacion.getIdTipoActividad() + " no existe");
-            }
+        // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
+        // Get calendar set to current date and time
+        Calendar c = Calendar.getInstance();
+        c.setTime(imputacionActividadDTO.getFechaInicio());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesActual = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoActual = new Date(c.getTime().getTime());
 
-            // Comprueba que el estado existe en la base de datos
-            if (!ctEstadosImputacionesRepository.findById(imputacion.getIdEstado()).isPresent()) {
-                throw new IntranetException("El estado " + imputacion.getIdEstado() + " no existe");
-            }
+        log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
+        log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
+                LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
 
-            // Comprueba que el registro de imputacionProyecto existe en la base de datos
-            if (imputacion.getIdImputacionProyecto() != null && !imputacionesProyectosRepository.findById(imputacion.getIdImputacionProyecto()).isPresent()) {
-                throw new IntranetException("El registro de imputacionProyecto " + imputacion.getIdImputacionProyecto() + " no existe");
-            }
+        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
+                    LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
+                    LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
+        }
+    }
 
-            // Valida las horas
-            for (Float hora : imputacion.getHoras()) {
-                if (hora == null || hora < 0 || hora > 24) {
-                    throw new IntranetException("Empleado: " + SecurityUtils.getCurrentUserLogin() + " Proyecto: " + imputacion.getIdProyecto() + " Tipo actividad: " + imputacion.getIdTipoActividad() + " Horas: " + hora);
-                }
-            }
+    private void validateImputacionActividadDTOControlVista2(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+        // Comprueba que las fechas introducidas son el lunes y el domingo de esa misma semana
+        // Get calendar set to current date and time
+        Calendar c = Calendar.getInstance();
+        c.setTime(imputacionActividadDTO.getFechaInicio());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesActual = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoActual = new Date(c.getTime().getTime());
+
+        log.info(LogConstants.LOG_LUNES_SEMANA + lunesActual + LogConstants.LOG_DOMINGO_SEMANA + domingoActual);
+        log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
+                LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
+
+        if (!(imputacionActividadDTO.getFechaInicio().toString().equals(lunesActual.toString()) && imputacionActividadDTO.getFechaFin().toString().equals(domingoActual.toString()))) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
+                    LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
+                    LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
+        }
+    }
+
+    private void validarFechasImputacion(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
+        // Comprueba que la fecha de inicio es menor a la fecha final y que el día actual está comprendido entre las dos fechas
+
+        // Get calendar set to current date and time
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesActual = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoActual = new Date(c.getTime().getTime());
+        c.add(Calendar.DATE, -7);
+        c.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY);
+        Date lunesAnterior = new Date(c.getTime().getTime());
+        c.set(Calendar.DAY_OF_WEEK, Calendar.SUNDAY);
+        Date domingoAnterior = new Date(c.getTime().getTime());
+
+        log.info(LogConstants.LOG_LUNES_ACTUAL + lunesActual + LogConstants.LOG_DOMINGO_ACTUAL + domingoActual);
+        log.info(LogConstants.LOG_LUNES_ANTERIOR + lunesAnterior + LogConstants.LOG_DOMINGO_ANTERIOR +
+                domingoAnterior);
+        log.info(LogConstants.LOG_LUNES_IMPUTADO + imputacionActividadDTO.getFechaInicio() +
+                LogConstants.LOG_DOMINGO_IMPUTADO + imputacionActividadDTO.getFechaFin());
+
+        Date fechaInicio = imputacionActividadDTO.getFechaInicio();
+        Date fechaFin = imputacionActividadDTO.getFechaFin();
+
+        boolean semanaActual = fechaInicio.toString().equals(lunesActual.toString()) && fechaFin.toString().equals(domingoActual.toString());
+        boolean semanaAnterior = fechaInicio.toString().equals(lunesAnterior.toString()) && fechaFin.toString().equals(domingoAnterior.toString());
+
+        if (!semanaActual && !semanaAnterior) {
+            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
+                    LogConstants.LOG_FECHA_INICIO + imputacionActividadDTO.getFechaInicio() +
+                    LogConstants.LOG_FECHA_FIN + imputacionActividadDTO.getFechaFin());
         }
     }
 
     /**
-     * @param imputacionActividadDTO
-     * @param controlVista(Imputacion de la IA = 0,IAs pasadas = 1,IAs administración = 2)
-     * @return
-     * @throws IntranetException
+     * Validar imputaciones.
+     *
+     * @param imputacion the imputacion
      */
+    private void validarImputacion(ImputacionDTO imputacion) throws IntranetException {
+        // Comprueba que el proyecto existe en la base de datos
+        if (!((JpaRepository<PrProyectos, Integer>) proyectosRepository).findById(imputacion.getIdProyecto()).isPresent()) {
+            throw new IntranetException("El proyecto " + imputacion.getIdProyecto() + " no existe");
+        }
+
+        // Comprueba que el tipo actividad existe en la base de datos
+        if (!tiposActividadRepository.findById(imputacion.getIdTipoActividad()).isPresent()) {
+            throw new IntranetException("El tipo de actividad " + imputacion.getIdTipoActividad() + " no existe");
+        }
+
+        // Comprueba que el estado existe en la base de datos
+        if (!ctEstadosImputacionesRepository.findById(imputacion.getIdEstado()).isPresent()) {
+            throw new IntranetException("El estado " + imputacion.getIdEstado() + " no existe");
+        }
+
+        // Comprueba que el registro de imputacionProyecto existe en la base de datos
+        if (imputacion.getIdImputacionProyecto() != null && !imputacionesProyectosRepository.findById(imputacion.getIdImputacionProyecto()).isPresent()) {
+            throw new IntranetException("El registro de imputacionProyecto " + imputacion.getIdImputacionProyecto() + " no existe");
+        }
+
+        // Valida las horas
+        for (Float hora : imputacion.getHoras()) {
+            if (hora == null || hora < 0 || hora > 24) {
+                throw new IntranetException("Empleado: " + SecurityUtils.getCurrentUserLogin() + " Proyecto: " + imputacion.getIdProyecto() + " Tipo actividad: " + imputacion.getIdTipoActividad() + " Horas: " + hora);
+            }
+        }
+    }
 
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIA(ImputacionActividadDTO imputacionActividadDTO, Integer controlVista) throws IntranetException {
@@ -768,8 +820,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
      * En caso de que no exista imputación a un proyecto, se comprueba que el usuario sea
      * validador/PL si es así la IA pasará a validada, si no, seguirá en completada
      *
-     * @param proyecto
-     * @param imputacionesProyectos
+     * @param proyecto              the proyecto
+     * @param imputacionesProyectos the imputaciones proyectos
      * @return el estado de la imputación (Integer)
      */
     public Integer autovalidarIASiEmpleadoEsRToValidador(PrProyectos proyecto, IaImputacionesProyectos imputacionesProyectos) {
@@ -788,6 +840,12 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         return COMPLETADA;
     }
 
+    /**
+     * Enviar correo r ty manager.
+     *
+     * @param imputacionActividadDTO the imputacion actividad dto
+     * @throws IntranetException the intranet exception
+     */
     public void enviarCorreoRTyManager(ImputacionActividadDTO imputacionActividadDTO) throws IntranetException {
 
 
@@ -885,6 +943,15 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
+    /**
+     * Save ia semana largo plazo boolean.
+     *
+     * @param imputacionActividadDTO the imputacion actividad dto
+     * @param fechaInicioLargoPlazo  the fecha inicio largo plazo
+     * @param fechaFinLargoPlazo     the fecha fin largo plazo
+     * @return the boolean
+     * @throws IntranetException the intranet exception
+     */
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIASemanaLargoPlazo(ImputacionActividadDTO imputacionActividadDTO, Date fechaInicioLargoPlazo,
                                           Date fechaFinLargoPlazo) throws IntranetException {
@@ -945,7 +1012,7 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
             }
 
             log.info("Deleted " + imputacionesProyectosRepository.deleteImputaciones(listaImputacionesProyectos,
-                     periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
+                    periodoImputaciones.getIdPeriodoImputacion()) + " imputations");
             return true;
         } catch (Exception e) {
             log.error(e + " - " + e.getStackTrace()[0].getLineNumber());
@@ -986,8 +1053,8 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
 
         List<Integer> listaImputacionesProyectos = new ArrayList<>();
         Integer idImputacionProyecto = null;
-        Integer idImputacionProyectoDiaFuture = null;;
-        Integer idImputacionProyectoDiaFestivo = null;;
+        Integer idImputacionProyectoDiaFuture = null;
+        Integer idImputacionProyectoDiaFestivo = null;
 
         // Inserta un registro en iaImputacionesProyectos con los datos recibidos si existe algún día no especial
         if (diaNoEspecial) {
@@ -1145,24 +1212,13 @@ public class ImputacionesActividadServiceImpl implements ImputacionesActividadSe
         }
     }
 
-    public void validateImputacionActividadDTOLargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
-        // Comprueba que la fecha de inicio es menor a la fecha final
-        Date fechaInicio = imputacionLargoPlazo.getFechaInicio();
-        Date fechaFin = imputacionLargoPlazo.getFechaFin();
-        if (fechaInicio.after(fechaFin)) {
-            throw new IntranetException(SecurityUtils.getCurrentUserLogin() + LogConstants.LOG_ERROR_VALIDAR_FECHAS +
-                    LogConstants.LOG_FECHA_INICIO + fechaInicio +
-                    LogConstants.LOG_FECHA_FIN + fechaFin.toString());
-        }
-    }
-
     @Transactional(rollbackFor = Exception.class)
     public Boolean saveIALargoPlazo(ImputacionLargoPlazoDTO imputacionLargoPlazo) throws IntranetException {
 
         log.debug(imputacionLargoPlazo);
 
         // Valida los datos recibidos
-        this.validateImputacionActividadDTOLargoPlazo(imputacionLargoPlazo);
+        DateUtil.validarInicioAnteriorFin(imputacionLargoPlazo.getFechaInicio(), imputacionLargoPlazo.getFechaFin());
 
         int idEstadoPrimeraSemana;
         int idEstadoUltimaSemana;
