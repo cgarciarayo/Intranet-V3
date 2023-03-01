@@ -886,9 +886,9 @@ public class EmpleadosServiceImpl implements EmpleadosService {
     private void validateVacationDaysUpdate(int consumedPastDays, Integer pendingPastDays, int consumedPresentDays, Integer pendingPresentDays, int consumedOverexertionDays, Integer pendingOverexertionDays, Integer totalDays) throws IntranetException {
         String userLoggedIn = SecurityUtils.getCurrentUserLogin();
 
-        int newPastDays = pendingPastDays + consumedPastDays;
-        int newPresentDays = pendingPresentDays + consumedPresentDays;
-        int newOverexertionDays = pendingOverexertionDays + consumedOverexertionDays;
+        int newPastDays = pendingPastDays - consumedPastDays;
+        int newPresentDays = pendingPresentDays - consumedPresentDays;
+        int newOverexertionDays = pendingOverexertionDays - consumedOverexertionDays;
 
         if (newPastDays < 0 || newPastDays > totalDays || newPresentDays < 0 || newPresentDays > totalDays || newOverexertionDays < 0 || newOverexertionDays > totalDays || (newPastDays + newPresentDays + newOverexertionDays) > totalDays) {
             log.error(LogConstants.LOG_CALCULE_VD, userLoggedIn, IntranetInvalidParamException.class.getSimpleName());

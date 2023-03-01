@@ -28,6 +28,8 @@ import es.futurespace.intranet.utils.constants.LogConstants;
 import es.futurespace.intranet.utils.enums.ErroresEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +53,7 @@ import static es.futurespace.intranet.utils.enums.RolesEnum.*;
 
 @Service
 @Log4j2
+@EnableScheduling
 public class ProyectoServiceImpl implements ProyectoService {
 
     private static final Integer PEDIDO = Constants.PEDIDO;
@@ -116,6 +119,7 @@ public class ProyectoServiceImpl implements ProyectoService {
      * @return el objeto ProyectosDTO generado
      */
     public ProyectosDTO getProyectoDTO(Integer idProyecto, String usserLogged) throws IntranetException {
+
         if (idProyecto == null) {
             throw new IntranetException(PROJECT_ID_IS_NULL);
         }
@@ -126,7 +130,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
         //Datos del proyecto
         PrProyectos pr = proyectoRepository.findProyectoById(idProyecto);
-
+        //setProjectFinalState();
         List<Integer> rolesUser = rolesEmpleadoRepository.findIdRolesByIdCiaEmpleado(SecurityUtils.getCurrentUserUidCia());
 
         if (rolesUser.contains(ROLE_ADMIN.getIdRol()) || rolesUser.contains(ROLE_DIRECTOR.getIdRol()) || rolesUser.contains(ROLE_USER.getIdRol())
@@ -202,6 +206,7 @@ public class ProyectoServiceImpl implements ProyectoService {
         if (idProyecto == null)
             throw new IntranetException(PROJECT_ID_IS_NULL);
         log.info(LogConstants.LOG_PROYECTO_CODE, usserLogged, idProyecto);
+        //setProjectFinalState();
         return proyectoRepository.findProyectoInfoIAById(idProyecto);
     }
 
@@ -243,6 +248,7 @@ public class ProyectoServiceImpl implements ProyectoService {
             }
 
             // Guardar proyecto
+           // setProjectFinalState();
             PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
@@ -311,6 +317,7 @@ public class ProyectoServiceImpl implements ProyectoService {
                 }
 
                 // Guardar proyecto
+                //setProjectFinalState();
                 PrProyectos proyectoCreado = proyectoRepository.saveAndFlush(proyecto);
 
 
@@ -440,6 +447,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
 
             //Guardar Proyecto
+            //setProjectFinalState();
             proyectoRepository.updateProject(proyecto.getIdProyecto(), proyecto.getNombre(),
                     proyecto.getIdCliente(), proyecto.getIdEstadoProyecto(), proyecto.getLugar(),
                     proyecto.getIdTipoProyecto(), proyecto.getIdTipoDesarrollo(), proyecto.getIdUnidadEjecucion(),
@@ -519,7 +527,7 @@ public class ProyectoServiceImpl implements ProyectoService {
 
                 Integer idCiaCurrentRt = proyectoRepository.getProyectoById(idProyecto).getIdCiaRT();
                 Integer idCiaCurrentRc = proyectoRepository.getProyectoById(idProyecto).getIdCiaRC();
-
+                //setProjectFinalState();
                 this.validateResponsableComercial(proyecto);
                 if (proyectosDTO.getValidadores() != null) {
                     this.validateResponsableTecnico(proyecto);
@@ -1016,6 +1024,31 @@ public class ProyectoServiceImpl implements ProyectoService {
                 && SecurityUtils.getCurrentUser().getAuthorities().stream().anyMatch(rol -> rol.getAuthority().equals(ROLE_ADMIN.getNombre()))) {
             log.error(LogConstants.LOG_WITHOUT_MANAGER_OR_ADMIN_ROLE, userLoggedIn);
             throw new IntranetException(UNAUTHORIZED_ROL);
+        }
+    }
+
+    /**
+     * Establece un proyecto como finalizado una vez haya pasado la fecha fin del mismo
+     */
+
+    @Scheduled(cron = "${proyectos.comprobar.fechaFin}")
+   public void setProjectFinalState() {
+        log.info(LogConstants.LOG_CRON2, Constants.USER_LOGGED);
+
+        try { //Acceder a todos los proyectos y actualizar
+            LocalDate today = LocalDate.now();
+            Date sqlToday = Date.valueOf(today);
+
+            List<PrProyectos> listaProyectos = proyectoRepository.getAllActiveProjects();
+
+            for (PrProyectos proyecto : listaProyectos) {
+                if (proyecto.getFechaFin() != null && proyecto.getFechaFin().before(sqlToday)) {
+                    proyectoRepository.projectFinished(proyecto.getIdProyecto(), Constants.FINALIZADA);
+                    log.info(LogConstants.LOG_CRON, Constants.USER_LOGGED);
+                }
+            }
+        } catch (Exception e) {
+            log.error(LogConstants.LOG_ERROR_RESPONSE, ProyectosCron.class.getSimpleName(), e.getClass().getSimpleName(), e.getMessage());
         }
     }
 
